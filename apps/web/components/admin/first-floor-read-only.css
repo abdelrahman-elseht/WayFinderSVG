@@ -1,4 +1,4 @@
-.first-floor-readonly{position:fixed;inset:0;overflow:auto;background:#edf1ef;color:#20323d;font:13px/1.5 'Noto Sans Arabic',sans-serif}
+.first-floor-readonly{position:fixed;inset:0;overflow:auto;background:#edf1ef;color:#20323d;font:13px/1.5 var(--font-ui)}
 .first-floor-header{min-height:112px;padding:20px 24px;display:flex;align-items:center;justify-content:space-between;gap:20px;background:#17333b;color:#f4f7f5}
 .first-floor-kicker{font:12px Consolas,monospace;color:#9ed1ca}
 .first-floor-header h1{font-size:23px;margin:4px 0}

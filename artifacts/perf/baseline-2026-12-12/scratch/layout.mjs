@@ -1,0 +1,12 @@
+import { chromium } from 'playwright';
+const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+const page = await (await browser.newContext({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1 })).newPage();
+await page.goto('http://127.0.0.1:3900/', { waitUntil: 'load' });
+await page.waitForFunction(() => !document.querySelector('.map-drawing-preview'), null, { timeout: 60000 });
+await page.getByRole('button', { name: 'Browse' }).first().click();
+await page.fill('#room-search', 'Audit');
+await page.locator('[data-room-id]').first().click();
+await new Promise(r => setTimeout(r, 600));
+console.log(await page.evaluate(() => ({ btn: document.querySelector('.primary-button')?.getBoundingClientRect().top, card: document.querySelector('.detail-card')?.getBoundingClientRect().top, collapsed: document.querySelector('.map-workspace').className })));
+await page.screenshot({ path: 'F:/projects/WaySvgOpt/artifacts/perf/baseline-2026-12-12/scratch/desk-selected.png' });
+await browser.close();

@@ -6,9 +6,17 @@ import type { FloorBundle, FloorData, NavigationEdge, NavigationGraph, Navigatio
 import { WayfindingApp } from '../../apps/web/components/WayfindingApp';
 import { multiFloorNavigation, routeGraphForTransition } from '../../apps/web/lib/multi-floor-navigation';
 import { findRoute } from '@wayfinding/routing';
+import { clipVisualRouteAtProgress } from '../../apps/web/components/routePlayback';
+import type { VisualRoute } from '../../packages/routing/src/visual-route';
 
+type MapProps = { visualRoute: VisualRoute; reveal: number; liveReveal: { current: number }; playbackPhase?: string };
+// The map reveals the route itself: static `reveal` while not playing, the live ref while playing.
+const revealOf = (props: MapProps) => props.playbackPhase === 'playing' ? props.liveReveal.current : props.reveal;
+// Overall playback progress as the user sees it in the progress bar (written per frame, outside React state).
+const overallProgress = () => Number(document.querySelector('progress.playback-progress')?.getAttribute('value') ?? (document.querySelector('progress.playback-progress') as HTMLProgressElement | null)?.value);
+const visibleOf = (props: MapProps) => clipVisualRouteAtProgress(props.visualRoute, revealOf(props));
 const browser = vi.hoisted(() => ({
-  map: {} as { floor: { id: string; mapAsset: string }; route: Point[]; frameRoute: Point[]; visibleRoute: Point[]; playbackProgress: number },
+  map: {} as { floor: { id: string; mapAsset: string }; route: Point[]; frameRoute: Point[] } & Partial<MapProps>,
   router: { push: vi.fn(), replace: vi.fn() },
 }));
 vi.mock('next/navigation', () => ({ useRouter: () => browser.router }));
@@ -117,16 +125,16 @@ describe('public cross-floor route playback', () => {
     expect(window.location.search).toContain(`floor=${destinationFloor}`);
     expect(browser.router.replace).not.toHaveBeenCalled();
 
-    const landingRoute = browser.map.visibleRoute;
+    const landingRoute = visibleOf(browser.map as MapProps);
     now = 1099;
     act(() => tick(now));
-    expect(browser.map.visibleRoute).toEqual(landingRoute);
+    expect(visibleOf(browser.map as MapProps)).toEqual(landingRoute);
     now = 1116;
     act(() => tick(now));
-    expect(browser.map.playbackProgress).toBeGreaterThan(0.55);
+    expect(overallProgress()).toBeGreaterThan(0.55);
     now = 1132;
     act(() => tick(now));
-    await waitFor(() => expect(browser.map.visibleRoute.at(-1)).toEqual(expect.arrayContaining([expect.any(Number)])));
+    await waitFor(() => expect(visibleOf(browser.map as MapProps).at(-1)).toEqual(expect.arrayContaining([expect.any(Number)])));
   });
 
   it('opens the transition chooser from Go here on a First Floor room with the default start', async () => {
@@ -209,15 +217,15 @@ describe('public cross-floor route playback', () => {
     now = 1000;
     act(() => tick(now));
     await waitFor(() => expect(browser.map.floor.id).toBe('01'));
-    const destinationProgress = browser.map.playbackProgress;
+    const destinationProgress = overallProgress();
 
     now = 2500;
     act(() => tick(now));
-    expect(browser.map.playbackProgress).toBeGreaterThan(destinationProgress);
+    expect(overallProgress()).toBeGreaterThan(destinationProgress);
 
     now = 3800;
     act(() => tick(now));
-    expect(browser.map.playbackProgress).toBeGreaterThan(destinationProgress);
-    await waitFor(() => expect(browser.map.visibleRoute.length).toBeGreaterThan(1));
+    expect(overallProgress()).toBeGreaterThan(destinationProgress);
+    await waitFor(() => expect(visibleOf(browser.map as MapProps).length).toBeGreaterThan(1));
   });
 });

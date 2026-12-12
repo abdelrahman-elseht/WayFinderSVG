@@ -17,7 +17,7 @@ if selected.metadata_only:
     raise SystemExit(0)
 if selected.floor != 'GF':
     from floor_01 import generate
-    generate()
+    generate(selected.floor)
     raise SystemExit(0)
 from shapely.geometry import Point, Polygon
 from explore import ROOT, read, labels, polys, walls, seals, align, paths

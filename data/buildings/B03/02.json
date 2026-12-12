@@ -1,0 +1,3731 @@
+{
+  "schemaVersion": 1,
+  "building": {
+    "id": "B03",
+    "name": {
+      "en": "Building B03",
+      "ar": "المبنى B03"
+    },
+    "floorIds": [
+      "GF",
+      "01",
+      "02"
+    ]
+  },
+  "floor": {
+    "id": "02",
+    "buildingId": "B03",
+    "name": {
+      "en": "Second Floor",
+      "ar": "الدور الثاني"
+    },
+    "level": 2,
+    "viewBox": [
+      90,
+      105,
+      1960,
+      1400
+    ],
+    "mapAsset": "/maps/B03/02/master.svg",
+    "metersPerUnit": null,
+    "calibrationStatus": "unknown"
+  },
+  "rooms": [
+    {
+      "id": "B03-02-S-01",
+      "code": "S-01",
+      "buildingId": "B03",
+      "floorId": "02",
+      "name": {
+        "en": "CORRIDOR 1",
+        "ar": "الممر ١"
+      },
+      "category": "circulation",
+      "polygon": null,
+      "geometryRef": null,
+      "centroid": [
+        914.261,
+        933.398
+      ],
+      "doorNodeId": "B03-02-center-008",
+      "aliases": [
+        "CORRIDOR 1",
+        "S 01",
+        "S01"
+      ],
+      "contentRef": "B03-02-S-01",
+      "public": true,
+      "geometryStatus": "unknown",
+      "provenance": [
+        {
+          "source": "maps/B03/02/source/0002.json#0002-text-0133",
+          "page": 1,
+          "status": "confirmed",
+          "note": "Authoritative Second Floor schedule name preserved exactly; schedule coordinates are never a map position."
+        },
+        {
+          "source": "maps/B03/02/source/0002.json#0002-text-0097",
+          "page": 1,
+          "status": "confirmed",
+          "note": "Plan label 'CORRIDOR 1', tag S-01. Label bbox center is a marker anchor, not a mathematical centroid or route endpoint. "
+        },
+        {
+          "source": "scripts/semantic-map/floors/02.json#translations",
+          "page": 1,
+          "status": "candidate",
+          "note": "Arabic directory names translate the English source schedule."
+        },
+        {
+          "source": "scripts/semantic-map/source_geometry.py",
+          "page": 1,
+          "status": "unknown",
+          "note": "Enclosing face has unrelated labels ['S-01', 'S-03', 'S-04', 'S-06', 'S-08', 'S-25', 'S-26']; marker only."
+        },
+        {
+          "source": "scripts/semantic-map/floors/02.json#/corridorSpines",
+          "page": 1,
+          "status": "candidate",
+          "note": "Route ends inside the labeled circulation area."
+        }
+      ],
+      "navigationNote": {
+        "en": "Route ends inside the labeled circulation area.",
+        "ar": "ينتهي المسار داخل مساحة الحركة المسماة في المخطط."
+      }
+    },
+    {
+      "id": "B03-02-S-02",
+      "code": "S-02",
+      "buildingId": "B03",
+      "floorId": "02",
+      "name": {
+        "en": "CORRIDOR 2",
+        "ar": "الممر ٢"
+      },
+      "category": "circulation",
+      "polygon": null,
+      "geometryRef": null,
+      "centroid": [
+        663.371,
+        855.668
+      ],
+      "doorNodeId": "B03-02-center-003",
+      "aliases": [
+        "CORRIDOR 2",
+        "S 02",
+        "S02"
+      ],
+      "contentRef": "B03-02-S-02",
+      "public": true,
+      "geometryStatus": "unknown",
+      "provenance": [
+        {
+          "source": "maps/B03/02/source/0002.json#0002-text-0135",
+          "page": 1,
+          "status": "confirmed",
+          "note": "Authoritative Second Floor schedule name preserved exactly; schedule coordinates are never a map position."
+        },
+        {
+          "source": "maps/B03/02/source/0002.json#0002-text-0100",
+          "page": 1,
+          "status": "confirmed",
+          "note": "Plan label 'CORRIDOR 2', tag S-02. Label bbox center is a marker anchor, not a mathematical centroid or route endpoint. "
+        },
+        {
+          "source": "scripts/semantic-map/floors/02.json#translations",
+          "page": 1,
+          "status": "candidate",
+          "note": "Arabic directory names translate the English source schedule."
+        },
+        {
+          "source": "scripts/semantic-map/source_geometry.py",
+          "page": 1,
+          "status": "unknown",
+          "note": "Enclosing face has unrelated labels ['S-02']; marker only."
+        },
+        {
+          "source": "scripts/semantic-map/floors/02.json#/corridorSpines",
+          "page": 1,
+          "status": "candidate",
+          "note": "Route ends inside the labeled circulation area."
+        }
+      ],
+      "navigationNote": {
+        "en": "Route ends inside the labeled circulation area.",
+        "ar": "ينتهي المسار داخل مساحة الحركة المسماة في المخطط."
+      }
+    },
+    {
+      "id": "B03-02-S-03",
+      "code": "S-03",
+      "buildingId": "B03",
+      "floorId": "02",
+      "name": {
+        "en": "CORRIDOR 3",
+        "ar": "الممر ٣"
+      },
+      "category": "circulation",
+      "polygon": null,
+      "geometryRef": null,
+      "centroid": [
+        1502.651,
+        967.888
+      ],
+      "doorNodeId": "B03-02-center-023",
+      "aliases": [
+        "CORRIDOR 3",
+        "CORRIDOR 3 ",
+        "S 03",
+        "S03"
+      ],
+      "contentRef": "B03-02-S-03",
+      "public": true,
+      "geometryStatus": "unknown",
+      "provenance": [
+        {
+          "source": "maps/B03/02/source/0002.json#0002-text-0137",
+          "page": 1,
+          "status": "confirmed",
+          "note": "Authoritative Second Floor schedule name preserved exactly; schedule coordinates are never a map position."
+        },
+        {
+          "source": "maps/B03/02/source/0002.json#0002-text-0091",
+          "page": 1,
+          "status": "confirmed",
+          "note": "Plan label 'CORRIDOR 3 ', tag S-03. Label bbox center is a marker anchor, not a mathematical centroid or route endpoint. "
+        },
+        {
+          "source": "scripts/semantic-map/floors/02.json#translations",
+          "page": 1,
+          "status": "candidate",
+          "note": "Arabic directory names translate the English source schedule."
+        },
+        {
+          "source": "scripts/semantic-map/source_geometry.py",
+          "page": 1,
+          "status": "unknown",
+          "note": "Enclosing face has unrelated labels ['S-01', 'S-03', 'S-04', 'S-06', 'S-08', 'S-25', 'S-26']; marker only."
+        },
+        {
+          "source": "scripts/semantic-map/floors/02.json#/corridorSpines",
+          "page": 1,
+          "status": "candidate",
+          "note": "Route ends inside the labeled circulation area."
+        }
+      ],
+      "navigationNote": {
+        "en": "Route ends inside the labeled circulation area.",
+        "ar": "ينتهي المسار داخل مساحة الحركة المسماة في المخطط."
+      }
+    },
+    {
+      "id": "B03-02-S-04",
+      "code": "S-04",
+      "buildingId": "B03",
+      "floorId": "02",
+      "name": {
+        "en": "ELEVATOR LOBBY",
+        "ar": "ردهة المصاعد"
+      },
+      "category": "circulation",
+      "polygon": null,
+      "geometryRef": null,
+      "centroid": [
+        1237.241,
+        1280.034
+      ],
+      "doorNodeId": "B03-02-center-016",
+      "aliases": [
+        "ELEVATOR LOBBY",
+        "S 04",
+        "S04"
+      ],
+      "contentRef": "B03-02-S-04",
+      "public": true,
+      "geometryStatus": "unknown",
+      "provenance": [
+        {
+          "source": "maps/B03/02/source/0002.json#0002-text-0139",
+          "page": 1,
+          "status": "confirmed",
+          "note": "Authoritative Second Floor schedule name preserved exactly; schedule coordinates are never a map position."
+        },
+        {
+          "source": "maps/B03/02/source/0002.json#0002-text-0094",
+          "page": 1,
+          "status": "confirmed",
+          "note": "Plan label 'ELEVATOR LOBBY', tag S-04. Label bbox center is a marker anchor, not a mathematical centroid or route endpoint. "
+        },
+        {
+          "source": "scripts/semantic-map/floors/02.json#translations",
+          "page": 1,
+          "status": "candidate",
+          "note": "Arabic directory names translate the English source schedule."
+        },
+        {
+          "source": "scripts/semantic-map/source_geometry.py",
+          "page": 1,
+          "status": "unknown",
+          "note": "Enclosing face has unrelated labels ['S-01', 'S-03', 'S-04', 'S-06', 'S-08', 'S-25', 'S-26']; marker only."
+        },
+        {
+          "source": "scripts/semantic-map/floors/02.json#/corridorSpines",
+          "page": 1,
+          "status": "candidate",
+          "note": "Route ends inside the labeled circulation area."
+        }
+      ],
+      "navigationNote": {
+        "en": "Route ends inside the labeled circulation area.",
+        "ar": "ينتهي المسار داخل مساحة الحركة المسماة في المخطط."
+      }
+    },
+    {
+      "id": "B03-02-S-05",
+      "code": "S-05",
+      "buildingId": "B03",
+      "floorId": "02",
+      "name": {
+        "en": "STAIR 03",
+        "ar": "الدرج ٠٣"
+      },
+      "category": "circulation",
+      "polygon": [
+        [
+          1174.373,
+          1012.018
+        ],
+        [
+          1159.917,
+          1071.896
+        ],
+        [
+          1197.927,
+          1080.936
+        ],
+        [
+          1198.075,
+          1081.176
+        ],
+        [
+          1197.402,
+          1083.188
+        ],
+        [
+          1159.386,
+          1074.14
+        ],
+        [
+          1157.53,
+          1082.15
+        ],
+        [
+          1411.391,
+          1140.081
+        ],
+        [
+          1426.076,
+          1078.742
+        ],
+        [
+          1436.467,
+          1038.073
+        ],
+        [
+          1195.657,
+          974.62
+        ],
+        [
+          1193.794,
+          981.863
+        ],
+        [
+          1189.747,
+          980.835
+        ],
+        [
+          1191.598,
+          973.55
+        ],
+        [
+          1184.673,
+          971.725
+        ],
+        [
+          1175.395,
+          1007.969
+        ],
+        [
+          1186.363,
+          1010.786
+        ],
+        [
+          1185.334,
+          1014.834
+        ]
+      ],
+      "geometryRef": "semantic:B03-02-S-05",
+      "centroid": [
+        1202.861,
+        1025.308
+      ],
+      "doorNodeId": "B03-02-S-05-approach",
+      "aliases": [
+        "S 05",
+        "S05",
+        "STAIR 03"
+      ],
+      "contentRef": "B03-02-S-05",
+      "public": true,
+      "geometryStatus": "candidate",
+      "provenance": [
+        {
+          "source": "maps/B03/02/source/0002.json#0002-text-0141",
+          "page": 1,
+          "status": "confirmed",
+          "note": "Authoritative Second Floor schedule name preserved exactly; schedule coordinates are never a map position."
+        },
+        {
+          "source": "maps/B03/02/source/0002.json#0002-text-0076",
+          "page": 1,
+          "status": "confirmed",
+          "note": "Plan label 'STAIR 03', tag S-05. Label bbox center is a marker anchor, not a mathematical centroid or route endpoint. "
+        },
+        {
+          "source": "scripts/semantic-map/floors/02.json#translations",
+          "page": 1,
+          "status": "candidate",
+          "note": "Arabic directory names translate the English source schedule."
+        },
+        {
+          "source": "scripts/semantic-map/source_geometry.py",
+          "page": 1,
+          "status": "candidate",
+          "note": "Source wall/door free-space face, 0.20-unit candidate closure buffer and 0.18 simplification. 2 obstruction holes omitted from display-only outer ring; not walking geometry."
+        },
+        {
+          "source": "maps/B03/02/source/0002.json#0002-path-02963",
+          "page": 1,
+          "status": "candidate",
+          "note": "Route ends at the mapped corridor approach. Door access is unverified."
+        }
+      ],
+      "navigationNote": {
+        "en": "Route ends at the mapped corridor approach. Door access is unverified.",
+        "ar": "ينتهي المسار عند نقطة الاقتراب في الممر. لم يتم التحقق من الدخول."
+      }
+    },
+    {
+      "id": "B03-02-S-06",
+      "code": "S-06",
+      "buildingId": "B03",
+      "floorId": "02",
+      "name": {
+        "en": "FEMALE TOILET",
+        "ar": "دورة مياه السيدات"
+      },
+      "category": "restroom",
+      "polygon": [
+        [
+          1408.339,
+          763.824
+        ],
+        [
+          1399.012,
+          791.922
+        ],
+        [
+          1456.495,
+          810.903
+        ],
+        [
+          1455.056,
+          814.655
+        ],
+        [
+          1397.718,
+          795.902
+        ],
+        [
+          1386.411,
+          831.099
+        ],
+        [
+          1442.837,
+          848.855
+        ],
+        [
+          1443.53,
+          845.967
+        ],
+        [
+          1444.773,
+          846.25
+        ],
+        [
+          1445.24,
+          845.67
+        ],
+        [
+          1445.786,
+          845.999
+        ],
+        [
+          1444.782,
+          847.777
+        ],
+        [
+          1442.203,
+          856.422
+        ],
+        [
+          1440.83,
+          856.171
+        ],
+        [
+          1440.241,
+          857.436
+        ],
+        [
+          1439.88,
+          857.092
+        ],
+        [
+          1411.42,
+          848.22
+        ],
+        [
+          1411.59,
+          846.98
+        ],
+        [
+          1412.021,
+          846.909
+        ],
+        [
+          1440.29,
+          855.816
+        ],
+        [
+          1441.015,
+          854.7
+        ],
+        [
+          1441.594,
+          852.842
+        ],
+        [
+          1385.181,
+          835.081
+        ],
+        [
+          1374.26,
+          870.367
+        ],
+        [
+          1430.687,
+          887.468
+        ],
+        [
+          1431.382,
+          884.575
+        ],
+        [
+          1432.626,
+          884.861
+        ],
+        [
+          1433.085,
+          884.28
+        ],
+        [
+          1433.636,
+          884.642
+        ],
+        [
+          1432.639,
+          886.42
+        ],
+        [
+          1430.96,
+          891.87
+        ],
+        [
+          1430.671,
+          891.876
+        ],
+        [
+          1369.434,
+          873.3
+        ],
+        [
+          1349.718,
+          940.772
+        ],
+        [
+          1413.389,
+          958.899
+        ],
+        [
+          1413.191,
+          959.08
+        ],
+        [
+          1412.428,
+          958.86
+        ],
+        [
+          1411.517,
+          962.129
+        ],
+        [
+          1412.307,
+          962.364
+        ],
+        [
+          1412.138,
+          962.707
+        ],
+        [
+          1370.428,
+          950.997
+        ],
+        [
+          1358.428,
+          994.735
+        ],
+        [
+          1396.129,
+          1005.012
+        ],
+        [
+          1395.773,
+          1007.083
+        ],
+        [
+          1395.529,
+          1007.223
+        ],
+        [
+          1357.829,
+          996.955
+        ],
+        [
+          1355.773,
+          1004.674
+        ],
+        [
+          1443.108,
+          1027.694
+        ],
+        [
+          1457.344,
+          975.429
+        ],
+        [
+          1450.22,
+          973.393
+        ],
+        [
+          1450.338,
+          973.051
+        ],
+        [
+          1451.152,
+          973.272
+        ],
+        [
+          1452.062,
+          970.025
+        ],
+        [
+          1451.218,
+          969.563
+        ],
+        [
+          1451.467,
+          969.428
+        ],
+        [
+          1458.472,
+          971.414
+        ],
+        [
+          1470.028,
+          931.253
+        ],
+        [
+          1488.329,
+          871.011
+        ],
+        [
+          1501.11,
+          831.047
+        ],
+        [
+          1521.084,
+          771.54
+        ],
+        [
+          1418.02,
+          735.824
+        ]
+      ],
+      "geometryRef": "semantic:B03-02-S-06",
+      "centroid": [
+        1411.661,
+        905.319
+      ],
+      "doorNodeId": "B03-02-S-06-approach",
+      "aliases": [
+        "FEMALE TOILET",
+        "FEMALE TOILET ",
+        "S 06",
+        "S06",
+        "TOILET"
+      ],
+      "contentRef": "B03-02-S-06",
+      "public": true,
+      "geometryStatus": "candidate",
+      "provenance": [
+        {
+          "source": "maps/B03/02/source/0002.json#0002-text-0143",
+          "page": 1,
+          "status": "confirmed",
+          "note": "Authoritative Second Floor schedule name preserved exactly; schedule coordinates are never a map position."
+        },
+        {
+          "source": "maps/B03/02/source/0002.json#0002-text-0082",
+          "page": 1,
+          "status": "candidate",
+          "note": "Plan label 'FEMALE TOILET ', tag S-06. Label bbox center is a marker anchor, not a mathematical centroid or route endpoint. Two plan labels carry S-06. The FEMALE TOILET label matches the schedule and enclosing room. The generic TOILET label is retained as conflicting evidence; no position is assigned to S-21."
+        },
+        {
+          "source": "scripts/semantic-map/floors/02.json#translations",
+          "page": 1,
+          "status": "candidate",
+          "note": "Arabic directory names translate the English source schedule."
+        },
+        {
+          "source": "scripts/semantic-map/source_geometry.py",
+          "page": 1,
+          "status": "candidate",
+          "note": "Source wall/door free-space face, 0.20-unit candidate closure buffer and 0.18 simplification. 53 obstruction holes omitted from display-only outer ring; not walking geometry."
+        },
+        {
+          "source": "maps/B03/02/source/0002.json#0002-path-03007",
+          "page": 1,
+          "status": "candidate",
+          "note": "Route ends at the mapped corridor approach. Door access is unverified."
+        }
+      ],
+      "navigationNote": {
+        "en": "Route ends at the mapped corridor approach. Door access is unverified.",
+        "ar": "ينتهي المسار عند نقطة الاقتراب في الممر. لم يتم التحقق من الدخول."
+      }
+    },
+    {
+      "id": "B03-02-S-07",
+      "code": "S-07",
+      "buildingId": "B03",
+      "floorId": "02",
+      "name": {
+        "en": "MALE TOILET",
+        "ar": "دورة مياه الرجال"
+      },
+      "category": "restroom",
+      "polygon": [
+        [
+          1258.28,
+          723.983
+        ],
+        [
+          1245.41,
+          763.221
+        ],
+        [
+          1232.961,
+          802.609
+        ],
+        [
+          1215.14,
+          861.75
+        ],
+        [
+          1222.35,
+          863.988
+        ],
+        [
+          1215.956,
+          886.018
+        ],
+        [
+          1208.698,
+          883.918
+        ],
+        [
+          1204.187,
+          899.882
+        ],
+        [
+          1215.804,
+          903.155
+        ],
+        [
+          1226.374,
+          865.538
+        ],
+        [
+          1228.444,
+          865.927
+        ],
+        [
+          1228.583,
+          866.174
+        ],
+        [
+          1217.992,
+          903.763
+        ],
+        [
+          1312.942,
+          930.464
+        ],
+        [
+          1332.871,
+          862.234
+        ],
+        [
+          1311.372,
+          855.721
+        ],
+        [
+          1311.239,
+          855.472
+        ],
+        [
+          1315.782,
+          840.759
+        ],
+        [
+          1337.398,
+          847.36
+        ],
+        [
+          1345.14,
+          822.481
+        ],
+        [
+          1285.529,
+          803.694
+        ],
+        [
+          1285.18,
+          804.76
+        ],
+        [
+          1283.84,
+          804.48
+        ],
+        [
+          1285.863,
+          797.64
+        ],
+        [
+          1286.072,
+          796.528
+        ],
+        [
+          1285.859,
+          796.249
+        ],
+        [
+          1286.126,
+          795.502
+        ],
+        [
+          1286.669,
+          795.546
+        ],
+        [
+          1286.774,
+          796.328
+        ],
+        [
+          1287.953,
+          796.797
+        ],
+        [
+          1286.799,
+          799.746
+        ],
+        [
+          1342.77,
+          817.359
+        ],
+        [
+          1354.228,
+          781.678
+        ],
+        [
+          1296.937,
+          762.93
+        ],
+        [
+          1296.81,
+          762.677
+        ],
+        [
+          1298.244,
+          758.915
+        ],
+        [
+          1355.553,
+          777.638
+        ],
+        [
+          1374.686,
+          720.804
+        ],
+        [
+          1271.47,
+          685.068
+        ]
+      ],
+      "geometryRef": "semantic:B03-02-S-07",
+      "centroid": [
+        1265.981,
+        869.27
+      ],
+      "doorNodeId": "B03-02-S-07-approach",
+      "aliases": [
+        "MALE TOILET",
+        "MALE TOILET ",
+        "S 07",
+        "S07"
+      ],
+      "contentRef": "B03-02-S-07",
+      "public": true,
+      "geometryStatus": "candidate",
+      "provenance": [
+        {
+          "source": "maps/B03/02/source/0002.json#0002-text-0145",
+          "page": 1,
+          "status": "confirmed",
+          "note": "Authoritative Second Floor schedule name preserved exactly; schedule coordinates are never a map position."
+        },
+        {
+          "source": "maps/B03/02/source/0002.json#0002-text-0079",
+          "page": 1,
+          "status": "confirmed",
+          "note": "Plan label 'MALE TOILET ', tag S-07. Label bbox center is a marker anchor, not a mathematical centroid or route endpoint. "
+        },
+        {
+          "source": "scripts/semantic-map/floors/02.json#translations",
+          "page": 1,
+          "status": "candidate",
+          "note": "Arabic directory names translate the English source schedule."
+        },
+        {
+          "source": "scripts/semantic-map/source_geometry.py",
+          "page": 1,
+          "status": "candidate",
+          "note": "Source wall/door free-space face, 0.20-unit candidate closure buffer and 0.18 simplification. 3 obstruction holes omitted from display-only outer ring; not walking geometry."
+        },
+        {
+          "source": "maps/B03/02/source/0002.json#0002-path-02996",
+          "page": 1,
+          "status": "candidate",
+          "note": "Route ends at the mapped corridor approach. Door access is unverified."
+        }
+      ],
+      "navigationNote": {
+        "en": "Route ends at the mapped corridor approach. Door access is unverified.",
+        "ar": "ينتهي المسار عند نقطة الاقتراب في الممر. لم يتم التحقق من الدخول."
+      }
+    },
+    {
+      "id": "B03-02-S-08",
+      "code": "S-08",
+      "buildingId": "B03",
+      "floorId": "02",
+      "name": {
+        "en": "LOBBY",
+        "ar": "الردهة"
+      },
+      "category": "circulation",
+      "polygon": null,
+      "geometryRef": null,
+      "centroid": [
+        1163.111,
+        924.392
+      ],
+      "doorNodeId": "B03-02-center-019",
+      "aliases": [
+        "LOBBY",
+        "S 08",
+        "S08"
+      ],
+      "contentRef": "B03-02-S-08",
+      "public": true,
+      "geometryStatus": "unknown",
+      "provenance": [
+        {
+          "source": "maps/B03/02/source/0002.json#0002-text-0147",
+          "page": 1,
+          "status": "confirmed",
+          "note": "Authoritative Second Floor schedule name preserved exactly; schedule coordinates are never a map position."
+        },
+        {
+          "source": "maps/B03/02/source/0002.json#0002-text-0085",
+          "page": 1,
+          "status": "confirmed",
+          "note": "Plan label 'LOBBY', tag S-08. Label bbox center is a marker anchor, not a mathematical centroid or route endpoint. "
+        },
+        {
+          "source": "scripts/semantic-map/floors/02.json#translations",
+          "page": 1,
+          "status": "candidate",
+          "note": "Arabic directory names translate the English source schedule."
+        },
+        {
+          "source": "scripts/semantic-map/source_geometry.py",
+          "page": 1,
+          "status": "unknown",
+          "note": "Enclosing face has unrelated labels ['S-01', 'S-03', 'S-04', 'S-06', 'S-08', 'S-25', 'S-26']; marker only."
+        },
+        {
+          "source": "scripts/semantic-map/floors/02.json#/corridorSpines",
+          "page": 1,
+          "status": "candidate",
+          "note": "Route ends inside the labeled circulation area."
+        }
+      ],
+      "navigationNote": {
+        "en": "Route ends inside the labeled circulation area.",
+        "ar": "ينتهي المسار داخل مساحة الحركة المسماة في المخطط."
+      }
+    },
+    {
+      "id": "B03-02-S-09",
+      "code": "S-09",
+      "buildingId": "B03",
+      "floorId": "02",
+      "name": {
+        "en": "COPY ROOM",
+        "ar": "غرفة التصوير"
+      },
+      "category": "service",
+      "polygon": [
+        [
+          1210.102,
+          470.328
+        ],
+        [
+          1187.507,
+          528.511
+        ],
+        [
+          1171.257,
+          572.121
+        ],
+        [
+          1278.073,
+          611.216
+        ],
+        [
+          1290.182,
+          578.081
+        ],
+        [
+          1290.439,
+          577.962
+        ],
+        [
+          1292.364,
+          578.86
+        ],
+        [
+          1280.217,
+          611.99
+        ],
+        [
+          1288.002,
+          614.853
+        ],
+        [
+          1313.185,
+          547.985
+        ],
+        [
+          1306.193,
+          545.055
+        ],
+        [
+          1318.58,
+          513.552
+        ]
+      ],
+      "geometryRef": "semantic:B03-02-S-09",
+      "centroid": [
+        1216.121,
+        543.285
+      ],
+      "doorNodeId": "B03-02-S-09-approach",
+      "aliases": [
+        "COPY ROOM",
+        "S 09",
+        "S09"
+      ],
+      "contentRef": "B03-02-S-09",
+      "public": true,
+      "geometryStatus": "candidate",
+      "provenance": [
+        {
+          "source": "maps/B03/02/source/0002.json#0002-text-0149",
+          "page": 1,
+          "status": "confirmed",
+          "note": "Authoritative Second Floor schedule name preserved exactly; schedule coordinates are never a map position."
+        },
+        {
+          "source": "maps/B03/02/source/0002.json#0002-text-0103",
+          "page": 1,
+          "status": "confirmed",
+          "note": "Plan label 'COPY ROOM', tag S-09. Label bbox center is a marker anchor, not a mathematical centroid or route endpoint. "
+        },
+        {
+          "source": "scripts/semantic-map/floors/02.json#translations",
+          "page": 1,
+          "status": "candidate",
+          "note": "Arabic directory names translate the English source schedule."
+        },
+        {
+          "source": "scripts/semantic-map/source_geometry.py",
+          "page": 1,
+          "status": "candidate",
+          "note": "Source wall/door free-space face, 0.20-unit candidate closure buffer and 0.18 simplification. 0 obstruction holes omitted from display-only outer ring; not walking geometry."
+        },
+        {
+          "source": "maps/B03/02/source/0002.json#0002-path-03027",
+          "page": 1,
+          "status": "candidate",
+          "note": "Route ends at the mapped corridor approach. Door access is unverified."
+        }
+      ],
+      "navigationNote": {
+        "en": "Route ends at the mapped corridor approach. Door access is unverified.",
+        "ar": "ينتهي المسار عند نقطة الاقتراب في الممر. لم يتم التحقق من الدخول."
+      }
+    },
+    {
+      "id": "B03-02-S-10",
+      "code": "S-10",
+      "buildingId": "B03",
+      "floorId": "02",
+      "name": {
+        "en": "STAIR 04",
+        "ar": "الدرج ٠٤"
+      },
+      "category": "circulation",
+      "polygon": [
+        [
+          1291.429,
+          628.735
+        ],
+        [
+          1278.832,
+          663.978
+        ],
+        [
+          1315.768,
+          677.27
+        ],
+        [
+          1314.892,
+          679.264
+        ],
+        [
+          1278.075,
+          666.127
+        ],
+        [
+          1276.586,
+          670.392
+        ],
+        [
+          1297.974,
+          677.806
+        ],
+        [
+          1296.74,
+          681.375
+        ],
+        [
+          1378.387,
+          709.656
+        ],
+        [
+          1379.684,
+          706.1
+        ],
+        [
+          1383.424,
+          707.358
+        ],
+        [
+          1379.875,
+          718.127
+        ],
+        [
+          1415.255,
+          730.385
+        ],
+        [
+          1417.557,
+          723.623
+        ],
+        [
+          1410.523,
+          721.145
+        ],
+        [
+          1411.85,
+          717.306
+        ],
+        [
+          1422.727,
+          720.998
+        ],
+        [
+          1421.634,
+          724.636
+        ],
+        [
+          1503.522,
+          753.037
+        ],
+        [
+          1506.138,
+          745.95
+        ],
+        [
+          1527.818,
+          753.456
+        ],
+        [
+          1528.088,
+          752.697
+        ],
+        [
+          1494.356,
+          740.431
+        ],
+        [
+          1495.229,
+          738.486
+        ],
+        [
+          1528.844,
+          750.518
+        ],
+        [
+          1529.355,
+          749.651
+        ],
+        [
+          1529.22,
+          750.652
+        ],
+        [
+          1532.02,
+          751.654
+        ],
+        [
+          1544.87,
+          715.746
+        ],
+        [
+          1541.707,
+          714.618
+        ],
+        [
+          1541.193,
+          715.468
+        ],
+        [
+          1541.33,
+          714.483
+        ],
+        [
+          1537.872,
+          713.224
+        ],
+        [
+          1539.033,
+          709.756
+        ],
+        [
+          1335.635,
+          639.269
+        ],
+        [
+          1335.511,
+          639.015
+        ],
+        [
+          1349.703,
+          600.639
+        ],
+        [
+          1356.964,
+          581.496
+        ],
+        [
+          1357.221,
+          581.383
+        ],
+        [
+          1515.299,
+          644.342
+        ],
+        [
+          1497.322,
+          692.886
+        ],
+        [
+          1536.485,
+          706.455
+        ],
+        [
+          1536.461,
+          705.7
+        ],
+        [
+          1552.323,
+          663.249
+        ],
+        [
+          1568.601,
+          621.222
+        ],
+        [
+          1333.713,
+          527.71
+        ],
+        [
+          1312.187,
+          583.441
+        ],
+        [
+          1298.256,
+          620.972
+        ],
+        [
+          1297.63,
+          621.589
+        ],
+        [
+          1296.748,
+          621.586
+        ],
+        [
+          1296.164,
+          621.042
+        ],
+        [
+          1296.101,
+          620.17
+        ],
+        [
+          1317.543,
+          562.899
+        ],
+        [
+          1332.517,
+          524.79
+        ],
+        [
+          1569.565,
+          619.146
+        ],
+        [
+          1570.096,
+          617.77
+        ],
+        [
+          1331.609,
+          522.819
+        ],
+        [
+          1313.267,
+          569.941
+        ]
+      ],
+      "geometryRef": "semantic:B03-02-S-10",
+      "centroid": [
+        1330.421,
+        658.618
+      ],
+      "doorNodeId": "B03-02-S-10-approach",
+      "aliases": [
+        "S 10",
+        "S10",
+        "STAIR 04"
+      ],
+      "contentRef": "B03-02-S-10",
+      "public": true,
+      "geometryStatus": "candidate",
+      "provenance": [
+        {
+          "source": "maps/B03/02/source/0002.json#0002-text-0151",
+          "page": 1,
+          "status": "confirmed",
+          "note": "Authoritative Second Floor schedule name preserved exactly; schedule coordinates are never a map position."
+        },
+        {
+          "source": "maps/B03/02/source/0002.json#0002-text-0088",
+          "page": 1,
+          "status": "confirmed",
+          "note": "Plan label 'STAIR 04', tag S-10. Label bbox center is a marker anchor, not a mathematical centroid or route endpoint. "
+        },
+        {
+          "source": "scripts/semantic-map/floors/02.json#translations",
+          "page": 1,
+          "status": "candidate",
+          "note": "Arabic directory names translate the English source schedule."
+        },
+        {
+          "source": "scripts/semantic-map/source_geometry.py",
+          "page": 1,
+          "status": "candidate",
+          "note": "Source wall/door free-space face, 0.20-unit candidate closure buffer and 0.18 simplification. 23 obstruction holes omitted from display-only outer ring; not walking geometry."
+        },
+        {
+          "source": "maps/B03/02/source/0002.json#0002-path-03157",
+          "page": 1,
+          "status": "candidate",
+          "note": "Route ends at the mapped corridor approach. Door access is unverified."
+        }
+      ],
+      "navigationNote": {
+        "en": "Route ends at the mapped corridor approach. Door access is unverified.",
+        "ar": "ينتهي المسار عند نقطة الاقتراب في الممر. لم يتم التحقق من الدخول."
+      }
+    },
+    {
+      "id": "B03-02-S-11",
+      "code": "S-11",
+      "buildingId": "B03",
+      "floorId": "02",
+      "name": {
+        "en": "CALIBRATION LAB",
+        "ar": "مختبر المعايرة"
+      },
+      "category": "laboratory",
+      "polygon": [
+        [
+          895.653,
+          381.79
+        ],
+        [
+          885.129,
+          377.638
+        ],
+        [
+          868.997,
+          419.82
+        ],
+        [
+          845.538,
+          483.687
+        ],
+        [
+          830.449,
+          526.466
+        ],
+        [
+          815.81,
+          569.394
+        ],
+        [
+          801.47,
+          612.891
+        ],
+        [
+          787.461,
+          656.99
+        ],
+        [
+          773.932,
+          701.237
+        ],
+        [
+          760.852,
+          745.606
+        ],
+        [
+          742.186,
+          812.219
+        ],
+        [
+          938.779,
+          865.455
+        ],
+        [
+          946.439,
+          837.082
+        ],
+        [
+          946.734,
+          836.945
+        ],
+        [
+          947.423,
+          837.372
+        ],
+        [
+          939.681,
+          865.908
+        ],
+        [
+          938.99,
+          866.208
+        ],
+        [
+          996.955,
+          881.908
+        ],
+        [
+          997.016,
+          881.683
+        ],
+        [
+          996.507,
+          881.308
+        ],
+        [
+          1004.217,
+          852.778
+        ],
+        [
+          1004.495,
+          852.602
+        ],
+        [
+          1005.205,
+          853.024
+        ],
+        [
+          997.515,
+          881.369
+        ],
+        [
+          1019.043,
+          887.179
+        ],
+        [
+          1024.04,
+          868.964
+        ],
+        [
+          1064.124,
+          879.934
+        ],
+        [
+          1076.818,
+          835.164
+        ],
+        [
+          1090.049,
+          790.342
+        ],
+        [
+          1103.819,
+          745.7
+        ],
+        [
+          1118.041,
+          701.389
+        ],
+        [
+          1078.665,
+          688.358
+        ],
+        [
+          1085.793,
+          666.427
+        ],
+        [
+          1125.279,
+          679.461
+        ],
+        [
+          1132.887,
+          656.844
+        ],
+        [
+          1105.174,
+          647.189
+        ],
+        [
+          1105.02,
+          646.877
+        ],
+        [
+          1105.516,
+          646.241
+        ],
+        [
+          1133.416,
+          655.961
+        ],
+        [
+          1133.612,
+          656.67
+        ],
+        [
+          1153.395,
+          599.956
+        ],
+        [
+          1152.787,
+          600.39
+        ],
+        [
+          1124.884,
+          590.639
+        ],
+        [
+          1124.915,
+          589.803
+        ],
+        [
+          1125.226,
+          589.691
+        ],
+        [
+          1152.92,
+          599.369
+        ],
+        [
+          1175.523,
+          537.699
+        ],
+        [
+          1202.7,
+          467.386
+        ],
+        [
+          1113.55,
+          431.875
+        ],
+        [
+          1101.093,
+          463.569
+        ],
+        [
+          1086.837,
+          457.976
+        ],
+        [
+          1086.724,
+          457.717
+        ],
+        [
+          1099.137,
+          426.134
+        ],
+        [
+          908.128,
+          350.048
+        ]
+      ],
+      "geometryRef": "semantic:B03-02-S-11",
+      "centroid": [
+        921.209,
+        631.573
+      ],
+      "doorNodeId": "B03-02-S-11-approach",
+      "aliases": [
+        "CALIBRATION LAB",
+        "S 11",
+        "S11"
+      ],
+      "contentRef": "B03-02-S-11",
+      "public": true,
+      "geometryStatus": "candidate",
+      "provenance": [
+        {
+          "source": "maps/B03/02/source/0002.json#0002-text-0153",
+          "page": 1,
+          "status": "confirmed",
+          "note": "Authoritative Second Floor schedule name preserved exactly; schedule coordinates are never a map position."
+        },
+        {
+          "source": "maps/B03/02/source/0002.json#0002-text-0064",
+          "page": 1,
+          "status": "confirmed",
+          "note": "Plan label 'CALIBRATION LAB', tag S-11. Label bbox center is a marker anchor, not a mathematical centroid or route endpoint. "
+        },
+        {
+          "source": "scripts/semantic-map/floors/02.json#translations",
+          "page": 1,
+          "status": "candidate",
+          "note": "Arabic directory names translate the English source schedule."
+        },
+        {
+          "source": "scripts/semantic-map/source_geometry.py",
+          "page": 1,
+          "status": "candidate",
+          "note": "Source wall/door free-space face, 0.20-unit candidate closure buffer and 0.18 simplification. 0 obstruction holes omitted from display-only outer ring; not walking geometry."
+        },
+        {
+          "source": "maps/B03/02/source/0002.json#0002-path-02946",
+          "page": 1,
+          "status": "candidate",
+          "note": "Route ends at the calibration lab’s double door on Corridor 1."
+        }
+      ],
+      "navigationNote": {
+        "en": "Route ends at the calibration lab’s double door on Corridor 1.",
+        "ar": "ينتهي المسار عند الباب المزدوج لمعمل المعايرة على الممر ١."
+      }
+    },
+    {
+      "id": "B03-02-S-12",
+      "code": "S-12",
+      "buildingId": "B03",
+      "floorId": "02",
+      "name": {
+        "en": "OFFICE AREA 4",
+        "ar": "منطقة المكاتب ٤"
+      },
+      "category": "other",
+      "polygon": [
+        [
+          673.076,
+          1106.429
+        ],
+        [
+          660.027,
+          1174.856
+        ],
+        [
+          648.15,
+          1243.295
+        ],
+        [
+          931.496,
+          1287.782
+        ],
+        [
+          942.623,
+          1224.044
+        ],
+        [
+          954.804,
+          1160.291
+        ],
+        [
+          967.975,
+          1096.747
+        ],
+        [
+          984.224,
+          1024.67
+        ],
+        [
+          962.529,
+          1019.541
+        ],
+        [
+          955.791,
+          1048.158
+        ],
+        [
+          954.984,
+          1048.175
+        ],
+        [
+          954.805,
+          1047.904
+        ],
+        [
+          961.615,
+          1019.134
+        ],
+        [
+          962.283,
+          1018.834
+        ],
+        [
+          903.813,
+          1005.07
+        ],
+        [
+          904.316,
+          1005.599
+        ],
+        [
+          897.535,
+          1034.376
+        ],
+        [
+          896.701,
+          1034.436
+        ],
+        [
+          896.545,
+          1034.136
+        ],
+        [
+          903.279,
+          1005.589
+        ],
+        [
+          705.039,
+          958.821
+        ],
+        [
+          695.425,
+          1000.744
+        ],
+        [
+          686.156,
+          1042.952
+        ]
+      ],
+      "geometryRef": "semantic:B03-02-S-12",
+      "centroid": [
+        755.729,
+        1162.743
+      ],
+      "doorNodeId": "B03-02-S-12-approach",
+      "aliases": [
+        "OFFICE AREA 4",
+        "S 12",
+        "S12"
+      ],
+      "contentRef": "B03-02-S-12",
+      "public": true,
+      "geometryStatus": "candidate",
+      "provenance": [
+        {
+          "source": "maps/B03/02/source/0002.json#0002-text-0155",
+          "page": 1,
+          "status": "confirmed",
+          "note": "Authoritative Second Floor schedule name preserved exactly; schedule coordinates are never a map position."
+        },
+        {
+          "source": "maps/B03/02/source/0002.json#0002-text-0070",
+          "page": 1,
+          "status": "confirmed",
+          "note": "Plan label 'OFFICE AREA 4', tag S-12. Label bbox center is a marker anchor, not a mathematical centroid or route endpoint. "
+        },
+        {
+          "source": "scripts/semantic-map/floors/02.json#translations",
+          "page": 1,
+          "status": "candidate",
+          "note": "Arabic directory names translate the English source schedule."
+        },
+        {
+          "source": "scripts/semantic-map/source_geometry.py",
+          "page": 1,
+          "status": "candidate",
+          "note": "Source wall/door free-space face, 0.20-unit candidate closure buffer and 0.18 simplification. 0 obstruction holes omitted from display-only outer ring; not walking geometry."
+        },
+        {
+          "source": "maps/B03/02/source/0002.json#0002-path-02942",
+          "page": 1,
+          "status": "candidate",
+          "note": "Route ends at the mapped corridor approach. Door access is unverified."
+        }
+      ],
+      "navigationNote": {
+        "en": "Route ends at the mapped corridor approach. Door access is unverified.",
+        "ar": "ينتهي المسار عند نقطة الاقتراب في الممر. لم يتم التحقق من الدخول."
+      }
+    },
+    {
+      "id": "B03-02-S-13",
+      "code": "S-13",
+      "buildingId": "B03",
+      "floorId": "02",
+      "name": {
+        "en": "MEETING ROOM",
+        "ar": "غرفة الاجتماعات"
+      },
+      "category": "office",
+      "polygon": [
+        [
+          411.599,
+          152.448
+        ],
+        [
+          377.057,
+          241.92
+        ],
+        [
+          360.408,
+          287.008
+        ],
+        [
+          336.289,
+          354.956
+        ],
+        [
+          313.221,
+          423.05
+        ],
+        [
+          386.013,
+          447.097
+        ],
+        [
+          392.46,
+          427.577
+        ],
+        [
+          392.713,
+          427.45
+        ],
+        [
+          435.861,
+          441.739
+        ],
+        [
+          429.468,
+          461.471
+        ],
+        [
+          714.423,
+          555.607
+        ],
+        [
+          723.635,
+          527.703
+        ],
+        [
+          724.423,
+          527.74
+        ],
+        [
+          724.58,
+          528.053
+        ],
+        [
+          715.31,
+          556.133
+        ],
+        [
+          714.66,
+          556.161
+        ],
+        [
+          714.588,
+          556.377
+        ],
+        [
+          771.623,
+          575.219
+        ],
+        [
+          771.694,
+          574.995
+        ],
+        [
+          771.18,
+          574.577
+        ],
+        [
+          780.45,
+          546.527
+        ],
+        [
+          780.763,
+          546.37
+        ],
+        [
+          781.431,
+          546.828
+        ],
+        [
+          772.223,
+          574.723
+        ],
+        [
+          805.935,
+          585.851
+        ],
+        [
+          826.501,
+          525.074
+        ],
+        [
+          849.332,
+          460.902
+        ],
+        [
+          873.123,
+          397.119
+        ],
+        [
+          893.709,
+          344.317
+        ],
+        [
+          699.173,
+          266.826
+        ],
+        [
+          686.733,
+          298.479
+        ],
+        [
+          672.35,
+          292.704
+        ],
+        [
+          684.717,
+          261.195
+        ],
+        [
+          497.254,
+          186.55
+        ],
+        [
+          484.803,
+          218.23
+        ],
+        [
+          470.391,
+          212.533
+        ],
+        [
+          482.852,
+          180.827
+        ]
+      ],
+      "geometryRef": "semantic:B03-02-S-13",
+      "centroid": [
+        521.369,
+        343.156
+      ],
+      "doorNodeId": "B03-02-S-13-approach",
+      "aliases": [
+        "MEETING ROOM",
+        "S 13",
+        "S13"
+      ],
+      "contentRef": "B03-02-S-13",
+      "public": true,
+      "geometryStatus": "candidate",
+      "provenance": [
+        {
+          "source": "maps/B03/02/source/0002.json#0002-text-0157",
+          "page": 1,
+          "status": "confirmed",
+          "note": "Authoritative Second Floor schedule name preserved exactly; schedule coordinates are never a map position."
+        },
+        {
+          "source": "maps/B03/02/source/0002.json#0002-text-0061",
+          "page": 1,
+          "status": "confirmed",
+          "note": "Plan label 'MEETING ROOM', tag S-13. Label bbox center is a marker anchor, not a mathematical centroid or route endpoint. "
+        },
+        {
+          "source": "scripts/semantic-map/floors/02.json#translations",
+          "page": 1,
+          "status": "candidate",
+          "note": "Arabic directory names translate the English source schedule."
+        },
+        {
+          "source": "scripts/semantic-map/source_geometry.py",
+          "page": 1,
+          "status": "candidate",
+          "note": "Source wall/door free-space face, 0.20-unit candidate closure buffer and 0.18 simplification. 0 obstruction holes omitted from display-only outer ring; not walking geometry."
+        },
+        {
+          "source": "maps/B03/02/source/0002.json#0002-path-02922",
+          "page": 1,
+          "status": "candidate",
+          "note": "Route ends at the mapped corridor approach. Door access is unverified."
+        }
+      ],
+      "navigationNote": {
+        "en": "Route ends at the mapped corridor approach. Door access is unverified.",
+        "ar": "ينتهي المسار عند نقطة الاقتراب في الممر. لم يتم التحقق من الدخول."
+      }
+    },
+    {
+      "id": "B03-02-S-14",
+      "code": "S-14",
+      "buildingId": "B03",
+      "floorId": "02",
+      "name": {
+        "en": "OFFICE AREA 1",
+        "ar": "منطقة المكاتب ١"
+      },
+      "category": "other",
+      "polygon": [
+        [
+          311.923,
+          427.038
+        ],
+        [
+          289.221,
+          497.72
+        ],
+        [
+          274.641,
+          545.178
+        ],
+        [
+          253.672,
+          616.635
+        ],
+        [
+          240.371,
+          664.247
+        ],
+        [
+          314.296,
+          684.463
+        ],
+        [
+          316.79,
+          675.314
+        ],
+        [
+          360.946,
+          687.42
+        ],
+        [
+          358.435,
+          696.572
+        ],
+        [
+          609.17,
+          765.194
+        ],
+        [
+          628.228,
+          697.794
+        ],
+        [
+          641.548,
+          652.883
+        ],
+        [
+          654.673,
+          610.205
+        ],
+        [
+          654.355,
+          611.028
+        ],
+        [
+          654.032,
+          610.813
+        ],
+        [
+          668.922,
+          569.005
+        ],
+        [
+          668.317,
+          569.43
+        ],
+        [
+          629.616,
+          556.289
+        ],
+        [
+          629.46,
+          555.977
+        ],
+        [
+          629.918,
+          555.309
+        ],
+        [
+          668.463,
+          568.415
+        ],
+        [
+          675.424,
+          547.12
+        ],
+        [
+          428.162,
+          465.428
+        ],
+        [
+          425.777,
+          472.653
+        ],
+        [
+          382.471,
+          458.324
+        ],
+        [
+          384.699,
+          451.071
+        ]
+      ],
+      "geometryRef": "semantic:B03-02-S-14",
+      "centroid": [
+        414.629,
+        601.443
+      ],
+      "doorNodeId": "B03-02-S-14-approach",
+      "aliases": [
+        "OFFICE AREA 1",
+        "S 14",
+        "S14"
+      ],
+      "contentRef": "B03-02-S-14",
+      "public": true,
+      "geometryStatus": "candidate",
+      "provenance": [
+        {
+          "source": "maps/B03/02/source/0002.json#0002-text-0159",
+          "page": 1,
+          "status": "confirmed",
+          "note": "Authoritative Second Floor schedule name preserved exactly; schedule coordinates are never a map position."
+        },
+        {
+          "source": "maps/B03/02/source/0002.json#0002-text-0058",
+          "page": 1,
+          "status": "confirmed",
+          "note": "Plan label 'OFFICE AREA 1', tag S-14. Label bbox center is a marker anchor, not a mathematical centroid or route endpoint. "
+        },
+        {
+          "source": "scripts/semantic-map/floors/02.json#translations",
+          "page": 1,
+          "status": "candidate",
+          "note": "Arabic directory names translate the English source schedule."
+        },
+        {
+          "source": "scripts/semantic-map/source_geometry.py",
+          "page": 1,
+          "status": "candidate",
+          "note": "Source wall/door free-space face, 0.20-unit candidate closure buffer and 0.18 simplification. 0 obstruction holes omitted from display-only outer ring; not walking geometry."
+        },
+        {
+          "source": "maps/B03/02/source/0002.json#0002-path-02888",
+          "page": 1,
+          "status": "candidate",
+          "note": "Route ends at the mapped corridor approach. Door access is unverified."
+        }
+      ],
+      "navigationNote": {
+        "en": "Route ends at the mapped corridor approach. Door access is unverified.",
+        "ar": "ينتهي المسار عند نقطة الاقتراب في الممر. لم يتم التحقق من الدخول."
+      }
+    },
+    {
+      "id": "B03-02-S-15",
+      "code": "S-15",
+      "buildingId": "B03",
+      "floorId": "02",
+      "name": {
+        "en": "OFFICE AREA 2",
+        "ar": "منطقة المكاتب ٢"
+      },
+      "category": "other",
+      "polygon": [
+        [
+          239.255,
+          668.261
+        ],
+        [
+          215.304,
+          759.309
+        ],
+        [
+          203.994,
+          805.087
+        ],
+        [
+          187.795,
+          873.964
+        ],
+        [
+          177.637,
+          919.824
+        ],
+        [
+          252.494,
+          936.197
+        ],
+        [
+          256.537,
+          917.752
+        ],
+        [
+          301.238,
+          927.527
+        ],
+        [
+          297.193,
+          945.978
+        ],
+        [
+          551.619,
+          1001.597
+        ],
+        [
+          567.175,
+          932.465
+        ],
+        [
+          578.186,
+          886.383
+        ],
+        [
+          588.927,
+          843.279
+        ],
+        [
+          600.326,
+          800.396
+        ],
+        [
+          599.756,
+          800.885
+        ],
+        [
+          560.091,
+          790.954
+        ],
+        [
+          560.037,
+          790.107
+        ],
+        [
+          560.283,
+          789.967
+        ],
+        [
+          599.808,
+          799.848
+        ],
+        [
+          608.081,
+          769.218
+        ],
+        [
+          357.334,
+          700.587
+        ],
+        [
+          354.84,
+          709.676
+        ],
+        [
+          310.907,
+          697.653
+        ],
+        [
+          310.767,
+          697.407
+        ],
+        [
+          313.193,
+          688.507
+        ]
+      ],
+      "geometryRef": "semantic:B03-02-S-15",
+      "centroid": [
+        273.089,
+        818.553
+      ],
+      "doorNodeId": "B03-02-S-15-approach",
+      "aliases": [
+        "OFFICE AREA 2",
+        "S 15",
+        "S15"
+      ],
+      "contentRef": "B03-02-S-15",
+      "public": true,
+      "geometryStatus": "candidate",
+      "provenance": [
+        {
+          "source": "maps/B03/02/source/0002.json#0002-text-0161",
+          "page": 1,
+          "status": "confirmed",
+          "note": "Authoritative Second Floor schedule name preserved exactly; schedule coordinates are never a map position."
+        },
+        {
+          "source": "maps/B03/02/source/0002.json#0002-text-0055",
+          "page": 1,
+          "status": "confirmed",
+          "note": "Plan label 'OFFICE AREA 2', tag S-15. Label bbox center is a marker anchor, not a mathematical centroid or route endpoint. "
+        },
+        {
+          "source": "scripts/semantic-map/floors/02.json#translations",
+          "page": 1,
+          "status": "candidate",
+          "note": "Arabic directory names translate the English source schedule."
+        },
+        {
+          "source": "scripts/semantic-map/source_geometry.py",
+          "page": 1,
+          "status": "candidate",
+          "note": "Source wall/door free-space face, 0.20-unit candidate closure buffer and 0.18 simplification. 0 obstruction holes omitted from display-only outer ring; not walking geometry."
+        },
+        {
+          "source": "maps/B03/02/source/0002.json#0002-path-02893",
+          "page": 1,
+          "status": "candidate",
+          "note": "Route ends at the mapped corridor approach. Door access is unverified."
+        }
+      ],
+      "navigationNote": {
+        "en": "Route ends at the mapped corridor approach. Door access is unverified.",
+        "ar": "ينتهي المسار عند نقطة الاقتراب في الممر. لم يتم التحقق من الدخول."
+      }
+    },
+    {
+      "id": "B03-02-S-16",
+      "code": "S-16",
+      "buildingId": "B03",
+      "floorId": "02",
+      "name": {
+        "en": "OFFICE AREA 3",
+        "ar": "منطقة المكاتب ٣"
+      },
+      "category": "other",
+      "polygon": [
+        [
+          171.506,
+          948.331
+        ],
+        [
+          156.506,
+          1022.398
+        ],
+        [
+          147.117,
+          1071.866
+        ],
+        [
+          138.267,
+          1121.454
+        ],
+        [
+          125.968,
+          1195.783
+        ],
+        [
+          201.716,
+          1207.742
+        ],
+        [
+          207.144,
+          1174.141
+        ],
+        [
+          222.449,
+          1176.604
+        ],
+        [
+          217.083,
+          1209.845
+        ],
+        [
+          296.931,
+          1222.71
+        ],
+        [
+          302.342,
+          1189.14
+        ],
+        [
+          509.575,
+          1221.632
+        ],
+        [
+          517.673,
+          1174.186
+        ],
+        [
+          526.313,
+          1126.664
+        ],
+        [
+          539.93,
+          1057.138
+        ],
+        [
+          539.717,
+          1057.095
+        ],
+        [
+          539.052,
+          1059.864
+        ],
+        [
+          538.805,
+          1059.969
+        ],
+        [
+          538.675,
+          1059.733
+        ],
+        [
+          548.997,
+          1016.563
+        ],
+        [
+          548.456,
+          1017.065
+        ],
+        [
+          508.526,
+          1008.125
+        ],
+        [
+          508.345,
+          1007.826
+        ],
+        [
+          508.484,
+          1007.236
+        ],
+        [
+          508.759,
+          1007.134
+        ],
+        [
+          548.496,
+          1016.037
+        ],
+        [
+          550.724,
+          1005.708
+        ],
+        [
+          176.741,
+          923.908
+        ]
+      ],
+      "geometryRef": "semantic:B03-02-S-16",
+      "centroid": [
+        313.829,
+        1106.043
+      ],
+      "doorNodeId": "B03-02-S-16-approach",
+      "aliases": [
+        "OFFICE AREA 3",
+        "S 16",
+        "S16"
+      ],
+      "contentRef": "B03-02-S-16",
+      "public": true,
+      "geometryStatus": "candidate",
+      "provenance": [
+        {
+          "source": "maps/B03/02/source/0002.json#0002-text-0163",
+          "page": 1,
+          "status": "confirmed",
+          "note": "Authoritative Second Floor schedule name preserved exactly; schedule coordinates are never a map position."
+        },
+        {
+          "source": "maps/B03/02/source/0002.json#0002-text-0052",
+          "page": 1,
+          "status": "confirmed",
+          "note": "Plan label 'OFFICE AREA 3', tag S-16. Label bbox center is a marker anchor, not a mathematical centroid or route endpoint. "
+        },
+        {
+          "source": "scripts/semantic-map/floors/02.json#translations",
+          "page": 1,
+          "status": "candidate",
+          "note": "Arabic directory names translate the English source schedule."
+        },
+        {
+          "source": "scripts/semantic-map/source_geometry.py",
+          "page": 1,
+          "status": "candidate",
+          "note": "Source wall/door free-space face, 0.20-unit candidate closure buffer and 0.18 simplification. 0 obstruction holes omitted from display-only outer ring; not walking geometry."
+        },
+        {
+          "source": "maps/B03/02/source/0002.json#0002-path-02898",
+          "page": 1,
+          "status": "candidate",
+          "note": "Route ends at the mapped corridor approach. Door access is unverified."
+        }
+      ],
+      "navigationNote": {
+        "en": "Route ends at the mapped corridor approach. Door access is unverified.",
+        "ar": "ينتهي المسار عند نقطة الاقتراب في الممر. لم يتم التحقق من الدخول."
+      }
+    },
+    {
+      "id": "B03-02-S-17",
+      "code": "S-17",
+      "buildingId": "B03",
+      "floorId": "02",
+      "name": {
+        "en": "IT ROOM",
+        "ar": "غرفة تقنية المعلومات"
+      },
+      "category": "service",
+      "polygon": [
+        [
+          618.244,
+          1097.294
+        ],
+        [
+          618.929,
+          1097.579
+        ],
+        [
+          618.562,
+          1099.517
+        ],
+        [
+          616.686,
+          1099.338
+        ],
+        [
+          616.025,
+          1102.633
+        ],
+        [
+          616.556,
+          1102.799
+        ],
+        [
+          616.37,
+          1103.109
+        ],
+        [
+          567.738,
+          1093.515
+        ],
+        [
+          563.386,
+          1115.626
+        ],
+        [
+          537.439,
+          1110.704
+        ],
+        [
+          525.087,
+          1177.975
+        ],
+        [
+          517.441,
+          1222.864
+        ],
+        [
+          602.907,
+          1236.265
+        ],
+        [
+          605.605,
+          1220.885
+        ],
+        [
+          642.779,
+          1227.15
+        ],
+        [
+          651.503,
+          1177.214
+        ],
+        [
+          663.766,
+          1112.488
+        ],
+        [
+          652.128,
+          1110.161
+        ],
+        [
+          652.194,
+          1109.835
+        ],
+        [
+          652.712,
+          1109.904
+        ],
+        [
+          653.352,
+          1106.578
+        ],
+        [
+          651.531,
+          1106.038
+        ],
+        [
+          651.936,
+          1104.122
+        ],
+        [
+          652.685,
+          1104.113
+        ],
+        [
+          652.989,
+          1102.667
+        ],
+        [
+          618.523,
+          1095.85
+        ]
+      ],
+      "geometryRef": "semantic:B03-02-S-17",
+      "centroid": [
+        555.239,
+        1172.028
+      ],
+      "doorNodeId": "B03-02-S-17-approach",
+      "aliases": [
+        "IT ROOM",
+        "S 17",
+        "S17"
+      ],
+      "contentRef": "B03-02-S-17",
+      "public": true,
+      "geometryStatus": "candidate",
+      "provenance": [
+        {
+          "source": "maps/B03/02/source/0002.json#0002-text-0165",
+          "page": 1,
+          "status": "confirmed",
+          "note": "Authoritative Second Floor schedule name preserved exactly; schedule coordinates are never a map position."
+        },
+        {
+          "source": "maps/B03/02/source/0002.json#0002-text-0067",
+          "page": 1,
+          "status": "confirmed",
+          "note": "Plan label 'IT ROOM', tag S-17. Label bbox center is a marker anchor, not a mathematical centroid or route endpoint. "
+        },
+        {
+          "source": "scripts/semantic-map/floors/02.json#translations",
+          "page": 1,
+          "status": "candidate",
+          "note": "Arabic directory names translate the English source schedule."
+        },
+        {
+          "source": "scripts/semantic-map/source_geometry.py",
+          "page": 1,
+          "status": "candidate",
+          "note": "Source wall/door free-space face, 0.20-unit candidate closure buffer and 0.18 simplification. 23 obstruction holes omitted from display-only outer ring; not walking geometry."
+        },
+        {
+          "source": "maps/B03/02/source/0002.json#0002-path-02899",
+          "page": 1,
+          "status": "candidate",
+          "note": "Route ends at the mapped corridor approach. Door access is unverified."
+        }
+      ],
+      "navigationNote": {
+        "en": "Route ends at the mapped corridor approach. Door access is unverified.",
+        "ar": "ينتهي المسار عند نقطة الاقتراب في الممر. لم يتم التحقق من الدخول."
+      }
+    },
+    {
+      "id": "B03-02-S-18",
+      "code": "S-18",
+      "buildingId": "B03",
+      "floorId": "02",
+      "name": {
+        "en": "SECRETARY",
+        "ar": "السكرتارية"
+      },
+      "category": "other",
+      "polygon": [
+        [
+          1518.0,
+          1380.907
+        ],
+        [
+          1556.623,
+          1387.68
+        ],
+        [
+          1556.095,
+          1389.819
+        ],
+        [
+          1517.604,
+          1383.161
+        ],
+        [
+          1513.892,
+          1405.851
+        ],
+        [
+          1536.239,
+          1409.374
+        ],
+        [
+          1535.066,
+          1416.843
+        ],
+        [
+          1721.363,
+          1446.031
+        ],
+        [
+          1722.533,
+          1438.561
+        ],
+        [
+          1752.809,
+          1443.303
+        ],
+        [
+          1751.639,
+          1450.773
+        ],
+        [
+          1827.382,
+          1462.668
+        ],
+        [
+          1833.443,
+          1425.737
+        ],
+        [
+          1839.983,
+          1388.683
+        ],
+        [
+          1850.604,
+          1333.271
+        ],
+        [
+          1858.215,
+          1296.647
+        ],
+        [
+          1741.332,
+          1271.581
+        ],
+        [
+          1741.351,
+          1271.194
+        ],
+        [
+          1742.286,
+          1271.365
+        ],
+        [
+          1742.933,
+          1268.363
+        ],
+        [
+          1742.982,
+          1268.064
+        ],
+        [
+          1741.191,
+          1267.537
+        ],
+        [
+          1741.596,
+          1265.582
+        ],
+        [
+          1742.376,
+          1265.575
+        ],
+        [
+          1742.68,
+          1264.147
+        ],
+        [
+          1686.159,
+          1252.029
+        ],
+        [
+          1685.856,
+          1253.453
+        ],
+        [
+          1686.54,
+          1253.783
+        ],
+        [
+          1686.125,
+          1255.707
+        ],
+        [
+          1684.259,
+          1255.454
+        ],
+        [
+          1683.546,
+          1258.765
+        ],
+        [
+          1684.427,
+          1258.966
+        ],
+        [
+          1684.261,
+          1259.316
+        ],
+        [
+          1546.724,
+          1229.808
+        ],
+        [
+          1538.936,
+          1267.38
+        ],
+        [
+          1531.526,
+          1305.208
+        ],
+        [
+          1524.649,
+          1342.317
+        ],
+        [
+          1518.111,
+          1380.13
+        ]
+      ],
+      "geometryRef": "semantic:B03-02-S-18",
+      "centroid": [
+        1653.881,
+        1367.448
+      ],
+      "doorNodeId": "B03-02-S-18-approach",
+      "aliases": [
+        "S 18",
+        "S18",
+        "SECRETARY"
+      ],
+      "contentRef": "B03-02-S-18",
+      "public": true,
+      "geometryStatus": "candidate",
+      "provenance": [
+        {
+          "source": "maps/B03/02/source/0002.json#0002-text-0167",
+          "page": 1,
+          "status": "confirmed",
+          "note": "Authoritative Second Floor schedule name preserved exactly; schedule coordinates are never a map position."
+        },
+        {
+          "source": "maps/B03/02/source/0002.json#0002-text-0115",
+          "page": 1,
+          "status": "confirmed",
+          "note": "Plan label 'SECRETARY', tag S-18. Label bbox center is a marker anchor, not a mathematical centroid or route endpoint. "
+        },
+        {
+          "source": "scripts/semantic-map/floors/02.json#translations",
+          "page": 1,
+          "status": "candidate",
+          "note": "Arabic directory names translate the English source schedule."
+        },
+        {
+          "source": "scripts/semantic-map/source_geometry.py",
+          "page": 1,
+          "status": "candidate",
+          "note": "Source wall/door free-space face, 0.20-unit candidate closure buffer and 0.18 simplification. 37 obstruction holes omitted from display-only outer ring; not walking geometry."
+        },
+        {
+          "source": "maps/B03/02/source/0002.json#0002-path-03068",
+          "page": 1,
+          "status": "candidate",
+          "note": "Route ends at the mapped corridor approach. Door access is unverified."
+        }
+      ],
+      "navigationNote": {
+        "en": "Route ends at the mapped corridor approach. Door access is unverified.",
+        "ar": "ينتهي المسار عند نقطة الاقتراب في الممر. لم يتم التحقق من الدخول."
+      }
+    },
+    {
+      "id": "B03-02-S-19",
+      "code": "S-19",
+      "buildingId": "B03",
+      "floorId": "02",
+      "name": {
+        "en": "ARCHIVES",
+        "ar": "الأرشيف"
+      },
+      "category": "other",
+      "polygon": null,
+      "geometryRef": null,
+      "centroid": [
+        1830.881,
+        1247.986
+      ],
+      "doorNodeId": null,
+      "aliases": [
+        "ARCHIVES",
+        "S 19",
+        "S19"
+      ],
+      "contentRef": "B03-02-S-19",
+      "public": true,
+      "geometryStatus": "unknown",
+      "provenance": [
+        {
+          "source": "maps/B03/02/source/0002.json#0002-text-0169",
+          "page": 1,
+          "status": "confirmed",
+          "note": "Authoritative Second Floor schedule name preserved exactly; schedule coordinates are never a map position."
+        },
+        {
+          "source": "maps/B03/02/source/0002.json#0002-text-0112",
+          "page": 1,
+          "status": "confirmed",
+          "note": "Plan label 'ARCHIVES', tag S-19. Label bbox center is a marker anchor, not a mathematical centroid or route endpoint. "
+        },
+        {
+          "source": "scripts/semantic-map/floors/02.json#translations",
+          "page": 1,
+          "status": "candidate",
+          "note": "Arabic directory names translate the English source schedule."
+        },
+        {
+          "source": "scripts/semantic-map/source_geometry.py",
+          "page": 1,
+          "status": "unknown",
+          "note": "Enclosing face has unrelated labels ['S-19', 'S-20']; marker only."
+        }
+      ],
+      "navigationNote": {
+        "en": "The drawing does not resolve an independent approach to the archives.",
+        "ar": "لا يوضح المخطط مسار اقتراب مستقل إلى الأرشيف."
+      }
+    },
+    {
+      "id": "B03-02-S-20",
+      "code": "S-20",
+      "buildingId": "B03",
+      "floorId": "02",
+      "name": {
+        "en": "CHAIRMAN",
+        "ar": "مكتب رئيس مجلس الإدارة"
+      },
+      "category": "other",
+      "polygon": null,
+      "geometryRef": null,
+      "centroid": [
+        1761.281,
+        1119.719
+      ],
+      "doorNodeId": "B03-02-S-20-approach",
+      "aliases": [
+        "CHAIRMAN",
+        "S 20",
+        "S20"
+      ],
+      "contentRef": "B03-02-S-20",
+      "public": true,
+      "geometryStatus": "unknown",
+      "provenance": [
+        {
+          "source": "maps/B03/02/source/0002.json#0002-text-0171",
+          "page": 1,
+          "status": "confirmed",
+          "note": "Authoritative Second Floor schedule name preserved exactly; schedule coordinates are never a map position."
+        },
+        {
+          "source": "maps/B03/02/source/0002.json#0002-text-0118",
+          "page": 1,
+          "status": "confirmed",
+          "note": "Plan label 'CHAIRMAN', tag S-20. Label bbox center is a marker anchor, not a mathematical centroid or route endpoint. "
+        },
+        {
+          "source": "scripts/semantic-map/floors/02.json#translations",
+          "page": 1,
+          "status": "candidate",
+          "note": "Arabic directory names translate the English source schedule."
+        },
+        {
+          "source": "scripts/semantic-map/source_geometry.py",
+          "page": 1,
+          "status": "unknown",
+          "note": "Enclosing face has unrelated labels ['S-19', 'S-20']; marker only."
+        },
+        {
+          "source": "maps/B03/02/source/0002.json#0002-path-00002",
+          "page": 1,
+          "status": "candidate",
+          "note": "Route ends at the chairman’s corridor doorway. Staff access is unverified."
+        }
+      ],
+      "navigationNote": {
+        "en": "Route ends at the chairman’s corridor doorway. Staff access is unverified.",
+        "ar": "ينتهي المسار عند مدخل مكتب رئيس مجلس الإدارة من الممر. لم يتم التحقق من السماح بالدخول."
+      },
+      "displayFootprint": {
+        "polygon": [
+          [
+            1609.616,
+            980.518
+          ],
+          [
+            1573.706,
+            1113.261
+          ],
+          [
+            1548.398,
+            1222.037
+          ],
+          [
+            1859.86,
+            1288.87
+          ],
+          [
+            1915.319,
+            1070.147
+          ]
+        ],
+        "geometryStatus": "candidate",
+        "provenance": [
+          {
+            "source": "maps/B03/02/source/0002.json#0002-text-0118",
+            "page": 1,
+            "status": "candidate",
+            "note": "Outer envelope of the shared Chairman and Archives source face. Internal partitions are omitted from the display roof."
+          },
+          {
+            "source": "maps/B03/02/source/0002.json#0002-text-0112",
+            "page": 1,
+            "status": "candidate",
+            "note": "Outer envelope of the shared Chairman and Archives source face. Internal partitions are omitted from the display roof."
+          }
+        ]
+      }
+    },
+    {
+      "id": "B03-02-S-22",
+      "code": "S-22",
+      "buildingId": "B03",
+      "floorId": "02",
+      "name": {
+        "en": "EXECUTIVE BOARD 1",
+        "ar": "مجلس الإدارة ١"
+      },
+      "category": "other",
+      "polygon": [
+        [
+          1636.769,
+          891.903
+        ],
+        [
+          1623.861,
+          932.989
+        ],
+        [
+          1611.859,
+          972.875
+        ],
+        [
+          1917.562,
+          1062.503
+        ],
+        [
+          1935.509,
+          1003.639
+        ],
+        [
+          1954.608,
+          945.143
+        ],
+        [
+          1882.01,
+          920.555
+        ],
+        [
+          1880.805,
+          924.124
+        ],
+        [
+          1851.966,
+          914.369
+        ],
+        [
+          1851.835,
+          914.135
+        ],
+        [
+          1852.994,
+          910.711
+        ],
+        [
+          1674.359,
+          850.228
+        ],
+        [
+          1673.145,
+          853.804
+        ],
+        [
+          1651.696,
+          846.542
+        ],
+        [
+          1649.063,
+          854.382
+        ],
+        [
+          1686.211,
+          866.537
+        ],
+        [
+          1685.681,
+          868.651
+        ],
+        [
+          1648.339,
+          856.563
+        ]
+      ],
+      "geometryRef": "semantic:B03-02-S-22",
+      "centroid": [
+        1786.541,
+        957.215
+      ],
+      "doorNodeId": "B03-02-S-22-approach",
+      "aliases": [
+        "EXECUTIVE BOARD 1",
+        "S 22",
+        "S22"
+      ],
+      "contentRef": "B03-02-S-22",
+      "public": true,
+      "geometryStatus": "candidate",
+      "provenance": [
+        {
+          "source": "maps/B03/02/source/0002.json#0002-text-0175",
+          "page": 1,
+          "status": "confirmed",
+          "note": "Authoritative Second Floor schedule name preserved exactly; schedule coordinates are never a map position."
+        },
+        {
+          "source": "maps/B03/02/source/0002.json#0002-text-0121",
+          "page": 1,
+          "status": "confirmed",
+          "note": "Plan label 'EXECUTIVE BOARD 1', tag S-22. Label bbox center is a marker anchor, not a mathematical centroid or route endpoint. "
+        },
+        {
+          "source": "scripts/semantic-map/floors/02.json#translations",
+          "page": 1,
+          "status": "candidate",
+          "note": "Arabic directory names translate the English source schedule."
+        },
+        {
+          "source": "scripts/semantic-map/source_geometry.py",
+          "page": 1,
+          "status": "candidate",
+          "note": "Source wall/door free-space face, 0.20-unit candidate closure buffer and 0.18 simplification. 0 obstruction holes omitted from display-only outer ring; not walking geometry."
+        },
+        {
+          "source": "maps/B03/02/source/0002.json#0002-path-03126",
+          "page": 1,
+          "status": "candidate",
+          "note": "Route ends at the mapped corridor approach. Door access is unverified."
+        }
+      ],
+      "navigationNote": {
+        "en": "Route ends at the mapped corridor approach. Door access is unverified.",
+        "ar": "ينتهي المسار عند نقطة الاقتراب في الممر. لم يتم التحقق من الدخول."
+      }
+    },
+    {
+      "id": "B03-02-S-23",
+      "code": "S-23",
+      "buildingId": "B03",
+      "floorId": "02",
+      "name": {
+        "en": "EXECUTIVE BOARD 2",
+        "ar": "مجلس الإدارة ٢"
+      },
+      "category": "other",
+      "polygon": [
+        [
+          1660.112,
+          821.84
+        ],
+        [
+          1697.118,
+          834.851
+        ],
+        [
+          1696.253,
+          836.914
+        ],
+        [
+          1659.371,
+          823.984
+        ],
+        [
+          1656.656,
+          831.821
+        ],
+        [
+          1678.134,
+          839.115
+        ],
+        [
+          1676.923,
+          842.681
+        ],
+        [
+          1855.544,
+          903.189
+        ],
+        [
+          1856.765,
+          899.586
+        ],
+        [
+          1885.763,
+          909.435
+        ],
+        [
+          1884.559,
+          913.003
+        ],
+        [
+          1957.175,
+          937.598
+        ],
+        [
+          1970.072,
+          900.403
+        ],
+        [
+          1983.512,
+          863.2
+        ],
+        [
+          1997.403,
+          826.179
+        ],
+        [
+          2011.674,
+          789.514
+        ],
+        [
+          1940.468,
+          761.142
+        ],
+        [
+          1937.523,
+          768.609
+        ],
+        [
+          1909.197,
+          757.436
+        ],
+        [
+          1909.084,
+          757.177
+        ],
+        [
+          1911.981,
+          749.832
+        ],
+        [
+          1736.792,
+          680.05
+        ],
+        [
+          1734.062,
+          686.919
+        ],
+        [
+          1712.979,
+          678.594
+        ],
+        [
+          1699.247,
+          714.001
+        ],
+        [
+          1685.808,
+          749.759
+        ],
+        [
+          1672.913,
+          785.292
+        ]
+      ],
+      "geometryRef": "semantic:B03-02-S-23",
+      "centroid": [
+        1796.441,
+        804.305
+      ],
+      "doorNodeId": "B03-02-S-23-approach",
+      "aliases": [
+        "EXECUTIVE BOARD 2",
+        "S 23",
+        "S23"
+      ],
+      "contentRef": "B03-02-S-23",
+      "public": true,
+      "geometryStatus": "candidate",
+      "provenance": [
+        {
+          "source": "maps/B03/02/source/0002.json#0002-text-0177",
+          "page": 1,
+          "status": "confirmed",
+          "note": "Authoritative Second Floor schedule name preserved exactly; schedule coordinates are never a map position."
+        },
+        {
+          "source": "maps/B03/02/source/0002.json#0002-text-0124",
+          "page": 1,
+          "status": "confirmed",
+          "note": "Plan label 'EXECUTIVE BOARD 2', tag S-23. Label bbox center is a marker anchor, not a mathematical centroid or route endpoint. "
+        },
+        {
+          "source": "scripts/semantic-map/floors/02.json#translations",
+          "page": 1,
+          "status": "candidate",
+          "note": "Arabic directory names translate the English source schedule."
+        },
+        {
+          "source": "scripts/semantic-map/source_geometry.py",
+          "page": 1,
+          "status": "candidate",
+          "note": "Source wall/door free-space face, 0.20-unit candidate closure buffer and 0.18 simplification. 0 obstruction holes omitted from display-only outer ring; not walking geometry."
+        },
+        {
+          "source": "maps/B03/02/source/0002.json#0002-path-03137",
+          "page": 1,
+          "status": "candidate",
+          "note": "Route ends at the mapped corridor approach. Door access is unverified."
+        }
+      ],
+      "navigationNote": {
+        "en": "Route ends at the mapped corridor approach. Door access is unverified.",
+        "ar": "ينتهي المسار عند نقطة الاقتراب في الممر. لم يتم التحقق من الدخول."
+      }
+    },
+    {
+      "id": "B03-02-S-24",
+      "code": "S-24",
+      "buildingId": "B03",
+      "floorId": "02",
+      "name": {
+        "en": "OFFICE",
+        "ar": "مكتب"
+      },
+      "category": "other",
+      "polygon": [
+        [
+          1570.967,
+          657.962
+        ],
+        [
+          1558.078,
+          692.062
+        ],
+        [
+          1565.832,
+          694.923
+        ],
+        [
+          1578.07,
+          661.823
+        ],
+        [
+          1580.12,
+          662.382
+        ],
+        [
+          1580.238,
+          662.639
+        ],
+        [
+          1567.981,
+          695.712
+        ],
+        [
+          1681.753,
+          737.823
+        ],
+        [
+          1697.523,
+          696.278
+        ],
+        [
+          1708.447,
+          668.407
+        ],
+        [
+          1585.872,
+          619.988
+        ]
+      ],
+      "geometryRef": "semantic:B03-02-S-24",
+      "centroid": [
+        1637.021,
+        682.621
+      ],
+      "doorNodeId": "B03-02-S-24-approach",
+      "aliases": [
+        "OFFICE",
+        "S 24",
+        "S24"
+      ],
+      "contentRef": "B03-02-S-24",
+      "public": true,
+      "geometryStatus": "candidate",
+      "provenance": [
+        {
+          "source": "maps/B03/02/source/0002.json#0002-text-0179",
+          "page": 1,
+          "status": "confirmed",
+          "note": "Authoritative Second Floor schedule name preserved exactly; schedule coordinates are never a map position."
+        },
+        {
+          "source": "maps/B03/02/source/0002.json#0002-text-0106",
+          "page": 1,
+          "status": "confirmed",
+          "note": "Plan label 'OFFICE', tag S-24. Label bbox center is a marker anchor, not a mathematical centroid or route endpoint. "
+        },
+        {
+          "source": "scripts/semantic-map/floors/02.json#translations",
+          "page": 1,
+          "status": "candidate",
+          "note": "Arabic directory names translate the English source schedule."
+        },
+        {
+          "source": "scripts/semantic-map/source_geometry.py",
+          "page": 1,
+          "status": "candidate",
+          "note": "Source wall/door free-space face, 0.20-unit candidate closure buffer and 0.18 simplification. 0 obstruction holes omitted from display-only outer ring; not walking geometry."
+        },
+        {
+          "source": "maps/B03/02/source/0002.json#0002-path-03146",
+          "page": 1,
+          "status": "candidate",
+          "note": "Route ends at the mapped corridor approach. Door access is unverified."
+        }
+      ],
+      "navigationNote": {
+        "en": "Route ends at the mapped corridor approach. Door access is unverified.",
+        "ar": "ينتهي المسار عند نقطة الاقتراب في الممر. لم يتم التحقق من الدخول."
+      }
+    },
+    {
+      "id": "B03-02-S-25",
+      "code": "S-25",
+      "buildingId": "B03",
+      "floorId": "02",
+      "name": {
+        "en": "KITCHENETTE",
+        "ar": "مطبخ صغير"
+      },
+      "category": "other",
+      "polygon": null,
+      "geometryRef": null,
+      "centroid": [
+        968.081,
+        1256.662
+      ],
+      "doorNodeId": null,
+      "aliases": [
+        "KITCHENETTE",
+        "S 25",
+        "S25"
+      ],
+      "contentRef": "B03-02-S-25",
+      "public": true,
+      "geometryStatus": "unknown",
+      "provenance": [
+        {
+          "source": "maps/B03/02/source/0002.json#0002-text-0181",
+          "page": 1,
+          "status": "confirmed",
+          "note": "Authoritative Second Floor schedule name preserved exactly; schedule coordinates are never a map position."
+        },
+        {
+          "source": "maps/B03/02/source/0002.json#0002-text-0073",
+          "page": 1,
+          "status": "confirmed",
+          "note": "Plan label 'KITCHENETTE', tag S-25. Label bbox center is a marker anchor, not a mathematical centroid or route endpoint. "
+        },
+        {
+          "source": "scripts/semantic-map/floors/02.json#translations",
+          "page": 1,
+          "status": "candidate",
+          "note": "Arabic directory names translate the English source schedule."
+        },
+        {
+          "source": "scripts/semantic-map/source_geometry.py",
+          "page": 1,
+          "status": "unknown",
+          "note": "Enclosing face has unrelated labels ['S-01', 'S-03', 'S-04', 'S-06', 'S-08', 'S-25', 'S-26']; marker only."
+        }
+      ],
+      "navigationNote": {
+        "en": "The kitchenette label shares a circulation face; its doorway is unresolved.",
+        "ar": "تقع علامة المطبخ الصغير في مساحة حركة مشتركة ولم يُحدد مدخله."
+      }
+    },
+    {
+      "id": "B03-02-S-26",
+      "code": "S-26",
+      "buildingId": "B03",
+      "floorId": "02",
+      "name": {
+        "en": "VALVE ROOM",
+        "ar": "غرفة الصمامات"
+      },
+      "category": "service",
+      "polygon": null,
+      "geometryRef": null,
+      "centroid": [
+        1427.369,
+        1247.033
+      ],
+      "doorNodeId": null,
+      "aliases": [
+        "S 26",
+        "S26",
+        "VALVE ROOM"
+      ],
+      "contentRef": "B03-02-S-26",
+      "public": true,
+      "geometryStatus": "unknown",
+      "provenance": [
+        {
+          "source": "maps/B03/02/source/0002.json#0002-text-0183",
+          "page": 1,
+          "status": "confirmed",
+          "note": "Authoritative Second Floor schedule name preserved exactly; schedule coordinates are never a map position."
+        },
+        {
+          "source": "maps/B03/02/source/0002.json#0002-text-0127",
+          "page": 1,
+          "status": "confirmed",
+          "note": "Plan label 'VALVE ROOM', tag S-26. Label bbox center is a marker anchor, not a mathematical centroid or route endpoint. "
+        },
+        {
+          "source": "scripts/semantic-map/floors/02.json#translations",
+          "page": 1,
+          "status": "candidate",
+          "note": "Arabic directory names translate the English source schedule."
+        },
+        {
+          "source": "scripts/semantic-map/source_geometry.py",
+          "page": 1,
+          "status": "unknown",
+          "note": "Enclosing face has unrelated labels ['S-01', 'S-03', 'S-04', 'S-06', 'S-08', 'S-25', 'S-26']; marker only."
+        }
+      ],
+      "navigationNote": {
+        "en": "The valve room label falls in a shared face; its doorway is unresolved.",
+        "ar": "تقع علامة غرفة الصمامات في مساحة مشتركة ولم يُحدد مدخلها."
+      }
+    }
+  ],
+  "kiosks": [
+    {
+      "id": "B03-02-kiosk",
+      "buildingId": "B03",
+      "floorId": "02",
+      "name": {
+        "en": "Second Floor Kiosk",
+        "ar": "كشك الدور الثاني"
+      },
+      "nodeId": null,
+      "status": "unknown"
+    }
+  ],
+  "mapFeatures": [
+    {
+      "id": "B03-02-elevator-1",
+      "buildingId": "B03",
+      "floorId": "02",
+      "name": {
+        "en": "Lift car",
+        "ar": "كابينة مصعد"
+      },
+      "kind": "elevator",
+      "polygon": [
+        [
+          1245.58,
+          1134.56
+        ],
+        [
+          1235.62,
+          1183.04
+        ],
+        [
+          1267.42,
+          1189.58
+        ],
+        [
+          1276.66,
+          1191.47
+        ],
+        [
+          1286.62,
+          1142.99
+        ]
+      ],
+      "geometryStatus": "candidate",
+      "accessibility": "unknown",
+      "connectedFloorIds": [],
+      "provenance": [
+        {
+          "source": "maps/B03/02/source/0002.json#0002-path-08232",
+          "page": 1,
+          "status": "candidate",
+          "note": "Source cabin casing or paired escalator rail envelope. Illustrative raised display only; no measured height, accessibility or inter-floor connection inferred."
+        }
+      ]
+    },
+    {
+      "id": "B03-02-elevator-2",
+      "buildingId": "B03",
+      "floorId": "02",
+      "name": {
+        "en": "Lift car",
+        "ar": "كابينة مصعد"
+      },
+      "kind": "elevator",
+      "polygon": [
+        [
+          1308.52,
+          1147.49
+        ],
+        [
+          1298.56,
+          1195.97
+        ],
+        [
+          1330.36,
+          1202.51
+        ],
+        [
+          1339.6,
+          1204.4
+        ],
+        [
+          1349.56,
+          1155.92
+        ]
+      ],
+      "geometryStatus": "candidate",
+      "accessibility": "unknown",
+      "connectedFloorIds": [],
+      "provenance": [
+        {
+          "source": "maps/B03/02/source/0002.json#0002-path-08264",
+          "page": 1,
+          "status": "candidate",
+          "note": "Source cabin casing or paired escalator rail envelope. Illustrative raised display only; no measured height, accessibility or inter-floor connection inferred."
+        }
+      ]
+    }
+  ]
+}

@@ -4,13 +4,17 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import type { FloorData, Point, RoomContent } from '@wayfinding/map-engine';
 import { WayfindingApp } from '../../apps/web/components/WayfindingApp';
-import { createRouteSmoother } from '../../packages/routing/src/visual-route';
+import { createRouteSmoother, type VisualRoute } from '../../packages/routing/src/visual-route';
 import { clipVisualRouteAtProgress } from '../../apps/web/components/routePlayback';
 import { syntheticCorner } from '../fixtures/routing';
 import floorJson from '../../data/buildings/B03/GF.json';
 import contentJson from '../../content/B03/GF.json';
 
-const captured = vi.hoisted(() => ({ props: {} as { route: Point[]; visibleRoute: Point[]; playbackProgress: number } }));
+type MapProps = { visualRoute: VisualRoute; reveal: number; liveReveal: { current: number }; playbackPhase?: string };
+// The map reveals the route itself: static `reveal` while not playing, the live ref while playing.
+const revealOf = (props: MapProps) => props.playbackPhase === 'playing' ? props.liveReveal.current : props.reveal;
+const visibleOf = (props: MapProps) => clipVisualRouteAtProgress(props.visualRoute, revealOf(props));
+const captured = vi.hoisted(() => ({ props: {} as { route: Point[] } & Partial<MapProps> }));
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn(), replace: vi.fn() }) }));
 vi.mock('next/dynamic', () => ({
   default: () => (props: typeof captured.props) => { captured.props = props; return <div />; },
@@ -39,14 +43,14 @@ it.each([false, true])('passes cached visual geometry through playback (reduced 
   expect(visual.points.length).toBeGreaterThan(original.length);
   expect(captured.props.route).toEqual(original);
   if (!reduced) {
-    expect(captured.props.visibleRoute).toEqual([[0, 0]]);
+    expect(visibleOf(captured.props as MapProps)).toEqual([[0, 0]]);
     now = 450;
     act(() => tick(now));
-    expect(captured.props.playbackProgress).toBe(0.5);
-    expect(captured.props.visibleRoute).toEqual(clipVisualRouteAtProgress(visual, 0.5));
+    expect(revealOf(captured.props as MapProps)).toBe(0.5);
+    expect(visibleOf(captured.props as MapProps)).toEqual(clipVisualRouteAtProgress(visual, 0.5));
     now = 900;
     act(() => tick(now));
   }
-  expect(captured.props.visibleRoute).toEqual(visual.points);
+  expect(visibleOf(captured.props as MapProps)).toEqual(visual.points);
   expect(captured.props.route).toEqual(original);
 });

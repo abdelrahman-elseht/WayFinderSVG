@@ -6,7 +6,7 @@ from floor_context import selection
 selected = selection()
 if selected.floor != 'GF':
  from floor_01 import verify
- verify(selected.regenerate)
+ verify(selected.regenerate, selected.floor)
  raise SystemExit(0)
 from shapely.geometry import Point, Polygon, LineString
 from shapely.ops import unary_union

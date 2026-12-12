@@ -83,7 +83,7 @@ describe('3D route endpoint pins in the real R3F scene', () => {
     for (const name of ['endpoint-contact-trim', 'endpoint-contact', 'endpoint-leader']) {
       expect(anchor.getObjectByName(name)).toBeUndefined();
     }
-    frame();
+    frameloop('always'); frame();
     expect(anchor.position.toArray()).toEqual([1.125, .095, -2.75]);
     expect(group('endpoint-float').position.y).not.toBe(HOVER_Y);
     for (const name of ['endpoint-white-trim', 'endpoint-drop', 'endpoint-badge']) expect(material(name).depthTest).toBe(true);
@@ -136,6 +136,7 @@ describe('3D route endpoint pins in the real R3F scene', () => {
     expect(floating.position.toArray()).toEqual([0, HOVER_Y, 0]);
     expect(HOVER_Y).toBeCloseTo(.8775, 10);
     expect(anchor.children).toEqual([floating]);
+    frameloop('always');
     for (const position of [[5, 30, 22], [0, 30, .01], [-22, 15, -5]] as [number, number, number][]) {
       state.camera.position.set(...position); state.camera.lookAt(0, 0, 0);
       for (let i = 0; i < 240; i++) {
@@ -167,16 +168,23 @@ describe('3D route endpoint pins in the real R3F scene', () => {
     expect(state.frameloop).toBe('always');
   });
 
+  it('rests at the hover height without redraw requests when the canvas is on demand', async () => {
+    await mount(<RouteEndpointPin role="origin" position={[0, .095, 0]} forcedColors={false} />);
+    frameloop('always'); frame(); frameloop('demand'); invalidate.mockClear();
+    for (let i = 0; i < 120; i++) frame();
+    expect(group('endpoint-float').position.y).toBe(HOVER_Y);
+    expect(invalidate).not.toHaveBeenCalled();
+  });
+
   it('honors initial and live reduced-motion changes and cleans listeners on unmount', async () => {
     reduced = true;
     const removeVisibility = vi.spyOn(document, 'removeEventListener');
     await mount(<RouteEndpointPin role="destination" position={[0, .095, 0]} forcedColors={false} />);
-    frameloop('demand'); invalidate.mockClear(); frame();
+    frameloop('always'); invalidate.mockClear(); frame();
     expect(group('endpoint-float').position.y).toBe(HOVER_Y);
     expect(invalidate).not.toHaveBeenCalled();
     preferences(false); frame();
     expect(group('endpoint-float').position.y).not.toBe(HOVER_Y);
-    expect(invalidate).toHaveBeenCalled();
     preferences(true); invalidate.mockClear(); frame();
     expect(group('endpoint-float').position.y).toBe(HOVER_Y);
     expect(invalidate).not.toHaveBeenCalled();
@@ -186,14 +194,13 @@ describe('3D route endpoint pins in the real R3F scene', () => {
     expect(removeVisibility).toHaveBeenCalledWith('visibilitychange', expect.any(Function));
   });
 
-  it('stops hidden-page demand invalidation and resumes without a time jump', async () => {
+  it('stops hidden-page animation and resumes without a time jump', async () => {
     await mount(<RouteEndpointPin role="origin" position={[0, .095, 0]} forcedColors={false} />);
-    frameloop('demand'); frame(); visibility(true); invalidate.mockClear();
+    frameloop('always'); frame(); visibility(true); invalidate.mockClear();
     frame(60);
     expect(group('endpoint-float').position.y).toBe(HOVER_Y);
     expect(invalidate).not.toHaveBeenCalled();
     visibility(false); frame(60);
-    expect(invalidate).toHaveBeenCalled();
     expect(Math.abs(group('endpoint-float').position.y - HOVER_Y)).toBeLessThan(.01);
   });
 

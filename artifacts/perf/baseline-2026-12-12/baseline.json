@@ -1,0 +1,1281 @@
+{
+  "meta": {
+    "url": "http://127.0.0.1:3900/",
+    "build": "PfqWcy2F7uaW1JAwopk1y",
+    "browser": "153.0.8010.12",
+    "node": "v22.23.2",
+    "playwright": "1.63.0",
+    "date": "2026-12-12T18:52:35.895Z",
+    "plan": "full",
+    "conditions": [
+      {
+        "name": "throttled-1920x1080",
+        "viewport": "1920x1080",
+        "dpr": 1,
+        "throttled": true,
+        "runs": 3
+      },
+      {
+        "name": "unthrottled-1920x1080",
+        "viewport": "1920x1080",
+        "dpr": 1,
+        "throttled": false,
+        "runs": 1
+      },
+      {
+        "name": "throttled-4k-3840x2160",
+        "viewport": "3840x2160",
+        "dpr": 1,
+        "throttled": true,
+        "runs": 1
+      }
+    ]
+  },
+  "conditions": [
+    {
+      "name": "throttled-1920x1080",
+      "viewport": "1920x1080",
+      "dpr": 1,
+      "throttled": true,
+      "runs": [
+        {
+          "run": 1,
+          "cold": {
+            "ttfb_ms": 1660.8,
+            "fcp_ms": 2812,
+            "lcp_ms": 3844,
+            "dom_content_loaded_ms": 3723.2,
+            "load_event_ms": 3724.4,
+            "map_ready_ms": 7666.3,
+            "transfer_bytes": 837807,
+            "transfer_mb": 0.8,
+            "request_count": 23,
+            "top10": [
+              {
+                "url": "http://127.0.0.1:3900/_next/static/chunks/0eoo_l3my_nwp.js",
+                "type": "Script",
+                "status": 200,
+                "bytes": 245903
+              },
+              {
+                "url": "http://127.0.0.1:3900/maps/B03/GF/master.svg?v=96108092be9fe309",
+                "type": "Image",
+                "status": 200,
+                "bytes": 196108
+              },
+              {
+                "url": "http://127.0.0.1:3900/_next/static/chunks/34wvn5zw0a69w.js",
+                "type": "Script",
+                "status": 200,
+                "bytes": 65056
+              },
+              {
+                "url": "http://127.0.0.1:3900/_next/static/media/noto-sans-arabic-arabic-400-normal.3lnpfdatzd3y2.woff2",
+                "type": "Font",
+                "status": 200,
+                "bytes": 49140
+              },
+              {
+                "url": "http://127.0.0.1:3900/",
+                "type": "Document",
+                "status": 200,
+                "bytes": 45262
+              },
+              {
+                "url": "http://127.0.0.1:3900/_next/static/chunks/3ewp08ebnb49j.js",
+                "type": "Script",
+                "status": 200,
+                "bytes": 44529
+              },
+              {
+                "url": "http://127.0.0.1:3900/_next/static/media/inter-latin-600-normal.2dov6rjg62vru.woff2",
+                "type": "Font",
+                "status": 200,
+                "bytes": 24752
+              },
+              {
+                "url": "http://127.0.0.1:3900/_next/static/media/inter-latin-700-normal.4421omqeymgmp.woff2",
+                "type": "Font",
+                "status": 200,
+                "bytes": 24656
+              },
+              {
+                "url": "http://127.0.0.1:3900/_next/static/media/inter-latin-500-normal.1d14jwmkqqa0f.woff2",
+                "type": "Font",
+                "status": 200,
+                "bytes": 24572
+              },
+              {
+                "url": "http://127.0.0.1:3900/_next/static/media/inter-latin-400-normal.2qdljeg3s-lsl.woff2",
+                "type": "Font",
+                "status": 200,
+                "bytes": 23964
+              }
+            ],
+            "longtask_count_before_map_ready": 13,
+            "longtask_sum_ms": 3604,
+            "longtasks": [
+              {
+                "start_ms": 3334.2,
+                "dur_ms": 221
+              },
+              {
+                "start_ms": 3646.3,
+                "dur_ms": 82
+              },
+              {
+                "start_ms": 3881.7,
+                "dur_ms": 83
+              },
+              {
+                "start_ms": 4102.3,
+                "dur_ms": 72
+              },
+              {
+                "start_ms": 4198.6,
+                "dur_ms": 438
+              },
+              {
+                "start_ms": 4644.1,
+                "dur_ms": 1199
+              },
+              {
+                "start_ms": 6093.7,
+                "dur_ms": 109
+              },
+              {
+                "start_ms": 6219.8,
+                "dur_ms": 603
+              },
+              {
+                "start_ms": 6824,
+                "dur_ms": 438
+              },
+              {
+                "start_ms": 7263.4,
+                "dur_ms": 130
+              },
+              {
+                "start_ms": 7393.4,
+                "dur_ms": 63
+              },
+              {
+                "start_ms": 7469.7,
+                "dur_ms": 67
+              },
+              {
+                "start_ms": 7550.8,
+                "dur_ms": 99
+              }
+            ],
+            "tbt_fcp_to_map_ready_ms": 2954,
+            "tbt_navigation_to_map_ready_ms": 2954,
+            "heap_used_mb": 12.29,
+            "heap_total_mb": 13.06,
+            "heap_measured_after": "load"
+          },
+          "interact": {
+            "pan": {
+              "frames": 206,
+              "window_ms": 5969,
+              "fps_avg": 34.6,
+              "fps_p5": 13.4,
+              "fps_min": 4.8,
+              "frames_over_50ms": 25,
+              "longtasks_count": 21,
+              "longtasks_sum_ms": 1563,
+              "drag_steps_end_x": 970
+            },
+            "zoom": {
+              "frames": 241,
+              "window_ms": 5089,
+              "fps_avg": 48.1,
+              "fps_p5": 23.5,
+              "fps_min": 6.7,
+              "frames_over_50ms": 10,
+              "longtasks_count": 10,
+              "longtasks_sum_ms": 660,
+              "wheel_events": 35
+            }
+          },
+          "route": {
+            "search_to_result_ms": 1027,
+            "tap_to_route_visible_ms": 3340,
+            "playback_completed": true,
+            "playback_duration_ms": 1499,
+            "playback_fps_avg": 20.7,
+            "playback_fps_p5": 10.5,
+            "playback_fps_min": 6,
+            "playback_frames": 32,
+            "playback_frames_over_50ms": 11,
+            "playback_longtask_count": 8,
+            "playback_longtask_sum_ms": 569,
+            "heap_measured_after": "route",
+            "heap_used_mb": 19.49,
+            "heap_total_mb": 22.12
+          },
+          "cross": {
+            "transition_options": [
+              "transition-choice-escalator",
+              "transition-choice-elevator"
+            ],
+            "transition_chosen": "transition-choice-elevator",
+            "choice_to_route_visible_ms": 2285,
+            "playback_completed": true,
+            "playback_duration_ms": 5210,
+            "floor_switch_latency_ms": 5406,
+            "transition_status_visible_ms": 7039,
+            "transition_status_text": "Ground Floor",
+            "transition_fps_avg": 7.5,
+            "transition_fps_p5": 2.1,
+            "transition_fps_min": 0.4,
+            "floor_switch_window_fps_avg": 5.4,
+            "floor_switch_window_fps_min": 1.8,
+            "floor_switch_window_longtask_sum_ms": 1338,
+            "playback_fps_avg": 9,
+            "playback_fps_p5": 3.9,
+            "playback_fps_min": 0.4,
+            "playback_frames_over_50ms": 14,
+            "playback_longtask_count": 16,
+            "playback_longtask_sum_ms": 4033,
+            "heap_measured_after": "cross-floor",
+            "heap_used_mb": 27.14,
+            "heap_total_mb": 28.12
+          }
+        },
+        {
+          "run": 2,
+          "cold": {
+            "ttfb_ms": 1602.6,
+            "fcp_ms": 2632,
+            "lcp_ms": 3268,
+            "dom_content_loaded_ms": 3334.6,
+            "load_event_ms": 3335.5,
+            "map_ready_ms": 6913.1,
+            "transfer_bytes": 837807,
+            "transfer_mb": 0.8,
+            "request_count": 23,
+            "top10": [
+              {
+                "url": "http://127.0.0.1:3900/_next/static/chunks/0eoo_l3my_nwp.js",
+                "type": "Script",
+                "status": 200,
+                "bytes": 245903
+              },
+              {
+                "url": "http://127.0.0.1:3900/maps/B03/GF/master.svg?v=96108092be9fe309",
+                "type": "Image",
+                "status": 200,
+                "bytes": 196108
+              },
+              {
+                "url": "http://127.0.0.1:3900/_next/static/chunks/34wvn5zw0a69w.js",
+                "type": "Script",
+                "status": 200,
+                "bytes": 65056
+              },
+              {
+                "url": "http://127.0.0.1:3900/_next/static/media/noto-sans-arabic-arabic-400-normal.3lnpfdatzd3y2.woff2",
+                "type": "Font",
+                "status": 200,
+                "bytes": 49140
+              },
+              {
+                "url": "http://127.0.0.1:3900/",
+                "type": "Document",
+                "status": 200,
+                "bytes": 45262
+              },
+              {
+                "url": "http://127.0.0.1:3900/_next/static/chunks/3ewp08ebnb49j.js",
+                "type": "Script",
+                "status": 200,
+                "bytes": 44529
+              },
+              {
+                "url": "http://127.0.0.1:3900/_next/static/media/inter-latin-600-normal.2dov6rjg62vru.woff2",
+                "type": "Font",
+                "status": 200,
+                "bytes": 24752
+              },
+              {
+                "url": "http://127.0.0.1:3900/_next/static/media/inter-latin-700-normal.4421omqeymgmp.woff2",
+                "type": "Font",
+                "status": 200,
+                "bytes": 24656
+              },
+              {
+                "url": "http://127.0.0.1:3900/_next/static/media/inter-latin-500-normal.1d14jwmkqqa0f.woff2",
+                "type": "Font",
+                "status": 200,
+                "bytes": 24572
+              },
+              {
+                "url": "http://127.0.0.1:3900/_next/static/media/inter-latin-400-normal.2qdljeg3s-lsl.woff2",
+                "type": "Font",
+                "status": 200,
+                "bytes": 23964
+              }
+            ],
+            "longtask_count_before_map_ready": 14,
+            "longtask_sum_ms": 3150,
+            "longtasks": [
+              {
+                "start_ms": 2880.4,
+                "dur_ms": 229
+              },
+              {
+                "start_ms": 3244.2,
+                "dur_ms": 72
+              },
+              {
+                "start_ms": 3469.8,
+                "dur_ms": 102
+              },
+              {
+                "start_ms": 3715.3,
+                "dur_ms": 69
+              },
+              {
+                "start_ms": 3807.2,
+                "dur_ms": 443
+              },
+              {
+                "start_ms": 4256,
+                "dur_ms": 796
+              },
+              {
+                "start_ms": 5296.7,
+                "dur_ms": 102
+              },
+              {
+                "start_ms": 5409.3,
+                "dur_ms": 492
+              },
+              {
+                "start_ms": 5901.7,
+                "dur_ms": 235
+              },
+              {
+                "start_ms": 6143.8,
+                "dur_ms": 197
+              },
+              {
+                "start_ms": 6340.8,
+                "dur_ms": 68
+              },
+              {
+                "start_ms": 6420.6,
+                "dur_ms": 85
+              },
+              {
+                "start_ms": 6507.1,
+                "dur_ms": 84
+              },
+              {
+                "start_ms": 6592,
+                "dur_ms": 176
+              }
+            ],
+            "tbt_fcp_to_map_ready_ms": 2450,
+            "tbt_navigation_to_map_ready_ms": 2450,
+            "heap_used_mb": 12.28,
+            "heap_total_mb": 13.06,
+            "heap_measured_after": "load"
+          },
+          "interact": {
+            "pan": {
+              "frames": 189,
+              "window_ms": 6180,
+              "fps_avg": 30.5,
+              "fps_p5": 8.3,
+              "fps_min": 4.7,
+              "frames_over_50ms": 28,
+              "longtasks_count": 20,
+              "longtasks_sum_ms": 1529,
+              "drag_steps_end_x": 970
+            },
+            "zoom": {
+              "frames": 252,
+              "window_ms": 5007,
+              "fps_avg": 50.4,
+              "fps_p5": 26.4,
+              "fps_min": 8.4,
+              "frames_over_50ms": 10,
+              "longtasks_count": 9,
+              "longtasks_sum_ms": 580,
+              "wheel_events": 36
+            }
+          },
+          "route": {
+            "search_to_result_ms": 754,
+            "tap_to_route_visible_ms": 2523,
+            "playback_completed": true,
+            "playback_duration_ms": 2241,
+            "playback_fps_avg": 17.4,
+            "playback_fps_p5": 7.6,
+            "playback_fps_min": 4.5,
+            "playback_frames": 40,
+            "playback_frames_over_50ms": 19,
+            "playback_longtask_count": 16,
+            "playback_longtask_sum_ms": 1214,
+            "heap_measured_after": "route",
+            "heap_used_mb": 19.58,
+            "heap_total_mb": 21.62
+          },
+          "cross": {
+            "transition_options": [
+              "transition-choice-escalator",
+              "transition-choice-elevator"
+            ],
+            "transition_chosen": "transition-choice-elevator",
+            "choice_to_route_visible_ms": 2297,
+            "playback_completed": true,
+            "playback_duration_ms": 6817,
+            "floor_switch_latency_ms": 5926,
+            "transition_status_visible_ms": 8467,
+            "transition_status_text": "Ground Floor",
+            "transition_fps_avg": 8.3,
+            "transition_fps_p5": 2.7,
+            "transition_fps_min": 0.4,
+            "floor_switch_window_fps_avg": 6.1,
+            "floor_switch_window_fps_min": 1.7,
+            "floor_switch_window_longtask_sum_ms": 1247,
+            "playback_fps_avg": 8.7,
+            "playback_fps_p5": 3.8,
+            "playback_fps_min": 0.4,
+            "playback_frames_over_50ms": 35,
+            "playback_longtask_count": 30,
+            "playback_longtask_sum_ms": 5126,
+            "heap_measured_after": "cross-floor",
+            "heap_used_mb": 27.19,
+            "heap_total_mb": 28.37
+          }
+        },
+        {
+          "run": 3,
+          "cold": {
+            "ttfb_ms": 1637.4,
+            "fcp_ms": 2664,
+            "lcp_ms": 3116,
+            "dom_content_loaded_ms": 3423.2,
+            "load_event_ms": 3424,
+            "map_ready_ms": 7189.6,
+            "transfer_bytes": 837807,
+            "transfer_mb": 0.8,
+            "request_count": 23,
+            "top10": [
+              {
+                "url": "http://127.0.0.1:3900/_next/static/chunks/0eoo_l3my_nwp.js",
+                "type": "Script",
+                "status": 200,
+                "bytes": 245903
+              },
+              {
+                "url": "http://127.0.0.1:3900/maps/B03/GF/master.svg?v=96108092be9fe309",
+                "type": "Image",
+                "status": 200,
+                "bytes": 196108
+              },
+              {
+                "url": "http://127.0.0.1:3900/_next/static/chunks/34wvn5zw0a69w.js",
+                "type": "Script",
+                "status": 200,
+                "bytes": 65056
+              },
+              {
+                "url": "http://127.0.0.1:3900/_next/static/media/noto-sans-arabic-arabic-400-normal.3lnpfdatzd3y2.woff2",
+                "type": "Font",
+                "status": 200,
+                "bytes": 49140
+              },
+              {
+                "url": "http://127.0.0.1:3900/",
+                "type": "Document",
+                "status": 200,
+                "bytes": 45262
+              },
+              {
+                "url": "http://127.0.0.1:3900/_next/static/chunks/3ewp08ebnb49j.js",
+                "type": "Script",
+                "status": 200,
+                "bytes": 44529
+              },
+              {
+                "url": "http://127.0.0.1:3900/_next/static/media/inter-latin-600-normal.2dov6rjg62vru.woff2",
+                "type": "Font",
+                "status": 200,
+                "bytes": 24752
+              },
+              {
+                "url": "http://127.0.0.1:3900/_next/static/media/inter-latin-700-normal.4421omqeymgmp.woff2",
+                "type": "Font",
+                "status": 200,
+                "bytes": 24656
+              },
+              {
+                "url": "http://127.0.0.1:3900/_next/static/media/inter-latin-500-normal.1d14jwmkqqa0f.woff2",
+                "type": "Font",
+                "status": 200,
+                "bytes": 24572
+              },
+              {
+                "url": "http://127.0.0.1:3900/_next/static/media/inter-latin-400-normal.2qdljeg3s-lsl.woff2",
+                "type": "Font",
+                "status": 200,
+                "bytes": 23964
+              }
+            ],
+            "longtask_count_before_map_ready": 14,
+            "longtask_sum_ms": 3267,
+            "longtasks": [
+              {
+                "start_ms": 3090.7,
+                "dur_ms": 234
+              },
+              {
+                "start_ms": 3326.5,
+                "dur_ms": 102
+              },
+              {
+                "start_ms": 3612.1,
+                "dur_ms": 81
+              },
+              {
+                "start_ms": 3849.7,
+                "dur_ms": 74
+              },
+              {
+                "start_ms": 3952.7,
+                "dur_ms": 497
+              },
+              {
+                "start_ms": 4463.4,
+                "dur_ms": 819
+              },
+              {
+                "start_ms": 5497.3,
+                "dur_ms": 120
+              },
+              {
+                "start_ms": 5628.8,
+                "dur_ms": 492
+              },
+              {
+                "start_ms": 6121.2,
+                "dur_ms": 347
+              },
+              {
+                "start_ms": 6469.7,
+                "dur_ms": 115
+              },
+              {
+                "start_ms": 6585.6,
+                "dur_ms": 56
+              },
+              {
+                "start_ms": 6656.4,
+                "dur_ms": 109
+              },
+              {
+                "start_ms": 6784.4,
+                "dur_ms": 113
+              },
+              {
+                "start_ms": 7141.8,
+                "dur_ms": 108
+              }
+            ],
+            "tbt_fcp_to_map_ready_ms": 2567,
+            "tbt_navigation_to_map_ready_ms": 2567,
+            "heap_used_mb": 12.23,
+            "heap_total_mb": 13.31,
+            "heap_measured_after": "load"
+          },
+          "interact": {
+            "pan": {
+              "frames": 168,
+              "window_ms": 5737,
+              "fps_avg": 29.2,
+              "fps_p5": 10,
+              "fps_min": 1.6,
+              "frames_over_50ms": 22,
+              "longtasks_count": 17,
+              "longtasks_sum_ms": 2082,
+              "drag_steps_end_x": 1330
+            },
+            "zoom": {
+              "frames": 193,
+              "window_ms": 5172,
+              "fps_avg": 37.3,
+              "fps_p5": 13.1,
+              "fps_min": 4.3,
+              "frames_over_50ms": 27,
+              "longtasks_count": 26,
+              "longtasks_sum_ms": 1991,
+              "wheel_events": 33
+            }
+          },
+          "route": {
+            "search_to_result_ms": 3065,
+            "tap_to_route_visible_ms": 5505,
+            "playback_completed": true,
+            "playback_duration_ms": 3089,
+            "playback_fps_avg": 16.2,
+            "playback_fps_p5": 6.2,
+            "playback_fps_min": 2.9,
+            "playback_frames": 51,
+            "playback_frames_over_50ms": 23,
+            "playback_longtask_count": 22,
+            "playback_longtask_sum_ms": 2295,
+            "heap_measured_after": "route",
+            "heap_used_mb": 19.54,
+            "heap_total_mb": 20.62
+          },
+          "cross": {
+            "transition_options": [
+              "transition-choice-escalator",
+              "transition-choice-elevator"
+            ],
+            "transition_chosen": "transition-choice-elevator",
+            "choice_to_route_visible_ms": 2289,
+            "playback_completed": true,
+            "playback_duration_ms": 6132,
+            "floor_switch_latency_ms": 5697,
+            "transition_status_visible_ms": 7830,
+            "transition_status_text": "Ground Floor",
+            "transition_fps_avg": 4.2,
+            "transition_fps_p5": 1.5,
+            "transition_fps_min": 0.3,
+            "floor_switch_window_fps_avg": 1.4,
+            "floor_switch_window_fps_min": 1.1,
+            "floor_switch_window_longtask_sum_ms": 1604,
+            "playback_fps_avg": 4.4,
+            "playback_fps_p5": 1.8,
+            "playback_fps_min": 0.3,
+            "playback_frames_over_50ms": 16,
+            "playback_longtask_count": 17,
+            "playback_longtask_sum_ms": 5240,
+            "heap_measured_after": "cross-floor",
+            "heap_used_mb": 27.15,
+            "heap_total_mb": 28.12
+          }
+        }
+      ],
+      "median": {
+        "run": 2,
+        "cold.ttfb_ms": 1637.4,
+        "cold.fcp_ms": 2664,
+        "cold.lcp_ms": 3268,
+        "cold.dom_content_loaded_ms": 3423.2,
+        "cold.load_event_ms": 3424,
+        "cold.map_ready_ms": 7189.6,
+        "cold.transfer_bytes": 837807,
+        "cold.transfer_mb": 0.8,
+        "cold.request_count": 23,
+        "cold.longtask_count_before_map_ready": 14,
+        "cold.longtask_sum_ms": 3267,
+        "cold.tbt_fcp_to_map_ready_ms": 2567,
+        "cold.tbt_navigation_to_map_ready_ms": 2567,
+        "cold.heap_used_mb": 12.28,
+        "cold.heap_total_mb": 13.06,
+        "interact.pan.frames": 189,
+        "interact.pan.window_ms": 5969,
+        "interact.pan.fps_avg": 30.5,
+        "interact.pan.fps_p5": 10,
+        "interact.pan.fps_min": 4.7,
+        "interact.pan.frames_over_50ms": 25,
+        "interact.pan.longtasks_count": 20,
+        "interact.pan.longtasks_sum_ms": 1563,
+        "interact.pan.drag_steps_end_x": 970,
+        "interact.zoom.frames": 241,
+        "interact.zoom.window_ms": 5089,
+        "interact.zoom.fps_avg": 48.1,
+        "interact.zoom.fps_p5": 23.5,
+        "interact.zoom.fps_min": 6.7,
+        "interact.zoom.frames_over_50ms": 10,
+        "interact.zoom.longtasks_count": 10,
+        "interact.zoom.longtasks_sum_ms": 660,
+        "interact.zoom.wheel_events": 35,
+        "route.search_to_result_ms": 1027,
+        "route.tap_to_route_visible_ms": 3340,
+        "route.playback_duration_ms": 2241,
+        "route.playback_fps_avg": 17.4,
+        "route.playback_fps_p5": 7.6,
+        "route.playback_fps_min": 4.5,
+        "route.playback_frames": 40,
+        "route.playback_frames_over_50ms": 19,
+        "route.playback_longtask_count": 16,
+        "route.playback_longtask_sum_ms": 1214,
+        "route.heap_used_mb": 19.54,
+        "route.heap_total_mb": 21.62,
+        "cross.choice_to_route_visible_ms": 2289,
+        "cross.playback_duration_ms": 6132,
+        "cross.floor_switch_latency_ms": 5697,
+        "cross.transition_status_visible_ms": 7830,
+        "cross.transition_fps_avg": 7.5,
+        "cross.transition_fps_p5": 2.1,
+        "cross.transition_fps_min": 0.4,
+        "cross.floor_switch_window_fps_avg": 5.4,
+        "cross.floor_switch_window_fps_min": 1.7,
+        "cross.floor_switch_window_longtask_sum_ms": 1338,
+        "cross.playback_fps_avg": 8.7,
+        "cross.playback_fps_p5": 3.8,
+        "cross.playback_fps_min": 0.4,
+        "cross.playback_frames_over_50ms": 16,
+        "cross.playback_longtask_count": 17,
+        "cross.playback_longtask_sum_ms": 5126,
+        "cross.heap_used_mb": 27.15,
+        "cross.heap_total_mb": 28.12
+      }
+    },
+    {
+      "name": "unthrottled-1920x1080",
+      "viewport": "1920x1080",
+      "dpr": 1,
+      "throttled": false,
+      "runs": [
+        {
+          "run": 1,
+          "cold": {
+            "ttfb_ms": 2100.7,
+            "fcp_ms": 2224,
+            "lcp_ms": 2380,
+            "dom_content_loaded_ms": 2347.7,
+            "load_event_ms": 2404.9,
+            "map_ready_ms": 3553.9,
+            "transfer_bytes": 837807,
+            "transfer_mb": 0.8,
+            "request_count": 23,
+            "top10": [
+              {
+                "url": "http://127.0.0.1:3900/_next/static/chunks/0eoo_l3my_nwp.js",
+                "type": "Script",
+                "status": 200,
+                "bytes": 245903
+              },
+              {
+                "url": "http://127.0.0.1:3900/maps/B03/GF/master.svg?v=96108092be9fe309",
+                "type": "Image",
+                "status": 200,
+                "bytes": 196108
+              },
+              {
+                "url": "http://127.0.0.1:3900/_next/static/chunks/34wvn5zw0a69w.js",
+                "type": "Script",
+                "status": 200,
+                "bytes": 65056
+              },
+              {
+                "url": "http://127.0.0.1:3900/_next/static/media/noto-sans-arabic-arabic-400-normal.3lnpfdatzd3y2.woff2",
+                "type": "Font",
+                "status": 200,
+                "bytes": 49140
+              },
+              {
+                "url": "http://127.0.0.1:3900/",
+                "type": "Document",
+                "status": 200,
+                "bytes": 45262
+              },
+              {
+                "url": "http://127.0.0.1:3900/_next/static/chunks/3ewp08ebnb49j.js",
+                "type": "Script",
+                "status": 200,
+                "bytes": 44529
+              },
+              {
+                "url": "http://127.0.0.1:3900/_next/static/media/inter-latin-600-normal.2dov6rjg62vru.woff2",
+                "type": "Font",
+                "status": 200,
+                "bytes": 24752
+              },
+              {
+                "url": "http://127.0.0.1:3900/_next/static/media/inter-latin-700-normal.4421omqeymgmp.woff2",
+                "type": "Font",
+                "status": 200,
+                "bytes": 24656
+              },
+              {
+                "url": "http://127.0.0.1:3900/_next/static/media/inter-latin-500-normal.1d14jwmkqqa0f.woff2",
+                "type": "Font",
+                "status": 200,
+                "bytes": 24572
+              },
+              {
+                "url": "http://127.0.0.1:3900/_next/static/media/inter-latin-400-normal.2qdljeg3s-lsl.woff2",
+                "type": "Font",
+                "status": 200,
+                "bytes": 23964
+              }
+            ],
+            "longtask_count_before_map_ready": 5,
+            "longtask_sum_ms": 892,
+            "longtasks": [
+              {
+                "start_ms": 2209.9,
+                "dur_ms": 95
+              },
+              {
+                "start_ms": 2507.4,
+                "dur_ms": 86
+              },
+              {
+                "start_ms": 2594.9,
+                "dur_ms": 576
+              },
+              {
+                "start_ms": 3267.8,
+                "dur_ms": 63
+              },
+              {
+                "start_ms": 3332,
+                "dur_ms": 72
+              }
+            ],
+            "tbt_fcp_to_map_ready_ms": 597,
+            "tbt_navigation_to_map_ready_ms": 642,
+            "heap_used_mb": 12.27,
+            "heap_total_mb": 13.06,
+            "heap_measured_after": "load"
+          },
+          "interact": {
+            "pan": {
+              "frames": 80,
+              "window_ms": 5170,
+              "fps_avg": 15.3,
+              "fps_p5": 6.2,
+              "fps_min": 5.6,
+              "frames_over_50ms": 49,
+              "longtasks_count": 0,
+              "longtasks_sum_ms": 0,
+              "drag_steps_end_x": 1330
+            },
+            "zoom": {
+              "frames": 290,
+              "window_ms": 5074,
+              "fps_avg": 57.8,
+              "fps_p5": 55.2,
+              "fps_min": 13,
+              "frames_over_50ms": 4,
+              "longtasks_count": 0,
+              "longtasks_sum_ms": 0,
+              "wheel_events": 36
+            }
+          },
+          "route": {
+            "search_to_result_ms": 447,
+            "tap_to_route_visible_ms": 1157,
+            "playback_completed": true,
+            "playback_duration_ms": 2012,
+            "playback_fps_avg": 21.4,
+            "playback_fps_p5": 9.9,
+            "playback_fps_min": 4.8,
+            "playback_frames": 44,
+            "playback_frames_over_50ms": 19,
+            "playback_longtask_count": 0,
+            "playback_longtask_sum_ms": 0,
+            "heap_measured_after": "route",
+            "heap_used_mb": 19.63,
+            "heap_total_mb": 21.12
+          },
+          "cross": {
+            "transition_options": [
+              "transition-choice-escalator",
+              "transition-choice-elevator"
+            ],
+            "transition_chosen": "transition-choice-elevator",
+            "choice_to_route_visible_ms": 425,
+            "playback_completed": true,
+            "playback_duration_ms": 6482,
+            "floor_switch_latency_ms": 2323,
+            "transition_status_visible_ms": 6784,
+            "transition_status_text": "Ground Floor",
+            "transition_fps_avg": 9.3,
+            "transition_fps_p5": 1.9,
+            "transition_fps_min": 1.1,
+            "floor_switch_window_fps_avg": 10.2,
+            "floor_switch_window_fps_min": 1.9,
+            "floor_switch_window_longtask_sum_ms": 852,
+            "playback_fps_avg": 9.3,
+            "playback_fps_p5": 1.9,
+            "playback_fps_min": 1.1,
+            "playback_frames_over_50ms": 26,
+            "playback_longtask_count": 4,
+            "playback_longtask_sum_ms": 852,
+            "heap_measured_after": "cross-floor",
+            "heap_used_mb": 27.27,
+            "heap_total_mb": 29.12
+          }
+        }
+      ],
+      "median": {
+        "run": 1,
+        "cold.ttfb_ms": 2100.7,
+        "cold.fcp_ms": 2224,
+        "cold.lcp_ms": 2380,
+        "cold.dom_content_loaded_ms": 2347.7,
+        "cold.load_event_ms": 2404.9,
+        "cold.map_ready_ms": 3553.9,
+        "cold.transfer_bytes": 837807,
+        "cold.transfer_mb": 0.8,
+        "cold.request_count": 23,
+        "cold.longtask_count_before_map_ready": 5,
+        "cold.longtask_sum_ms": 892,
+        "cold.tbt_fcp_to_map_ready_ms": 597,
+        "cold.tbt_navigation_to_map_ready_ms": 642,
+        "cold.heap_used_mb": 12.27,
+        "cold.heap_total_mb": 13.06,
+        "interact.pan.frames": 80,
+        "interact.pan.window_ms": 5170,
+        "interact.pan.fps_avg": 15.3,
+        "interact.pan.fps_p5": 6.2,
+        "interact.pan.fps_min": 5.6,
+        "interact.pan.frames_over_50ms": 49,
+        "interact.pan.longtasks_count": 0,
+        "interact.pan.longtasks_sum_ms": 0,
+        "interact.pan.drag_steps_end_x": 1330,
+        "interact.zoom.frames": 290,
+        "interact.zoom.window_ms": 5074,
+        "interact.zoom.fps_avg": 57.8,
+        "interact.zoom.fps_p5": 55.2,
+        "interact.zoom.fps_min": 13,
+        "interact.zoom.frames_over_50ms": 4,
+        "interact.zoom.longtasks_count": 0,
+        "interact.zoom.longtasks_sum_ms": 0,
+        "interact.zoom.wheel_events": 36,
+        "route.search_to_result_ms": 447,
+        "route.tap_to_route_visible_ms": 1157,
+        "route.playback_duration_ms": 2012,
+        "route.playback_fps_avg": 21.4,
+        "route.playback_fps_p5": 9.9,
+        "route.playback_fps_min": 4.8,
+        "route.playback_frames": 44,
+        "route.playback_frames_over_50ms": 19,
+        "route.playback_longtask_count": 0,
+        "route.playback_longtask_sum_ms": 0,
+        "route.heap_used_mb": 19.63,
+        "route.heap_total_mb": 21.12,
+        "cross.choice_to_route_visible_ms": 425,
+        "cross.playback_duration_ms": 6482,
+        "cross.floor_switch_latency_ms": 2323,
+        "cross.transition_status_visible_ms": 6784,
+        "cross.transition_fps_avg": 9.3,
+        "cross.transition_fps_p5": 1.9,
+        "cross.transition_fps_min": 1.1,
+        "cross.floor_switch_window_fps_avg": 10.2,
+        "cross.floor_switch_window_fps_min": 1.9,
+        "cross.floor_switch_window_longtask_sum_ms": 852,
+        "cross.playback_fps_avg": 9.3,
+        "cross.playback_fps_p5": 1.9,
+        "cross.playback_fps_min": 1.1,
+        "cross.playback_frames_over_50ms": 26,
+        "cross.playback_longtask_count": 4,
+        "cross.playback_longtask_sum_ms": 852,
+        "cross.heap_used_mb": 27.27,
+        "cross.heap_total_mb": 29.12
+      }
+    },
+    {
+      "name": "throttled-4k-3840x2160",
+      "viewport": "3840x2160",
+      "dpr": 1,
+      "throttled": true,
+      "runs": [
+        {
+          "run": 1,
+          "cold": {
+            "ttfb_ms": 2146.2,
+            "fcp_ms": 3644,
+            "lcp_ms": 4428,
+            "dom_content_loaded_ms": 4917.4,
+            "load_event_ms": 4918.1,
+            "map_ready_ms": 9147,
+            "transfer_bytes": 837807,
+            "transfer_mb": 0.8,
+            "request_count": 23,
+            "top10": [
+              {
+                "url": "http://127.0.0.1:3900/_next/static/chunks/0eoo_l3my_nwp.js",
+                "type": "Script",
+                "status": 200,
+                "bytes": 245903
+              },
+              {
+                "url": "http://127.0.0.1:3900/maps/B03/GF/master.svg?v=96108092be9fe309",
+                "type": "Image",
+                "status": 200,
+                "bytes": 196108
+              },
+              {
+                "url": "http://127.0.0.1:3900/_next/static/chunks/34wvn5zw0a69w.js",
+                "type": "Script",
+                "status": 200,
+                "bytes": 65056
+              },
+              {
+                "url": "http://127.0.0.1:3900/_next/static/media/noto-sans-arabic-arabic-400-normal.3lnpfdatzd3y2.woff2",
+                "type": "Font",
+                "status": 200,
+                "bytes": 49140
+              },
+              {
+                "url": "http://127.0.0.1:3900/",
+                "type": "Document",
+                "status": 200,
+                "bytes": 45262
+              },
+              {
+                "url": "http://127.0.0.1:3900/_next/static/chunks/3ewp08ebnb49j.js",
+                "type": "Script",
+                "status": 200,
+                "bytes": 44529
+              },
+              {
+                "url": "http://127.0.0.1:3900/_next/static/media/inter-latin-600-normal.2dov6rjg62vru.woff2",
+                "type": "Font",
+                "status": 200,
+                "bytes": 24752
+              },
+              {
+                "url": "http://127.0.0.1:3900/_next/static/media/inter-latin-700-normal.4421omqeymgmp.woff2",
+                "type": "Font",
+                "status": 200,
+                "bytes": 24656
+              },
+              {
+                "url": "http://127.0.0.1:3900/_next/static/media/inter-latin-500-normal.1d14jwmkqqa0f.woff2",
+                "type": "Font",
+                "status": 200,
+                "bytes": 24572
+              },
+              {
+                "url": "http://127.0.0.1:3900/_next/static/media/inter-latin-400-normal.2qdljeg3s-lsl.woff2",
+                "type": "Font",
+                "status": 200,
+                "bytes": 23964
+              }
+            ],
+            "longtask_count_before_map_ready": 15,
+            "longtask_sum_ms": 3822,
+            "longtasks": [
+              {
+                "start_ms": 4000.7,
+                "dur_ms": 54
+              },
+              {
+                "start_ms": 4375.7,
+                "dur_ms": 395
+              },
+              {
+                "start_ms": 4772.5,
+                "dur_ms": 149
+              },
+              {
+                "start_ms": 5158.6,
+                "dur_ms": 157
+              },
+              {
+                "start_ms": 5438.7,
+                "dur_ms": 566
+              },
+              {
+                "start_ms": 6017.3,
+                "dur_ms": 158
+              },
+              {
+                "start_ms": 6463.5,
+                "dur_ms": 145
+              },
+              {
+                "start_ms": 6622.5,
+                "dur_ms": 800
+              },
+              {
+                "start_ms": 7424,
+                "dur_ms": 201
+              },
+              {
+                "start_ms": 7636,
+                "dur_ms": 452
+              },
+              {
+                "start_ms": 8121.9,
+                "dur_ms": 150
+              },
+              {
+                "start_ms": 8496.8,
+                "dur_ms": 67
+              },
+              {
+                "start_ms": 8665.8,
+                "dur_ms": 132
+              },
+              {
+                "start_ms": 8872.4,
+                "dur_ms": 242
+              },
+              {
+                "start_ms": 9142.7,
+                "dur_ms": 154
+              }
+            ],
+            "tbt_fcp_to_map_ready_ms": 3072,
+            "tbt_navigation_to_map_ready_ms": 3072,
+            "heap_used_mb": 12.37,
+            "heap_total_mb": 13.56,
+            "heap_measured_after": "load"
+          },
+          "route": {
+            "search_to_result_ms": 1789,
+            "tap_to_route_visible_ms": 3820,
+            "playback_completed": true,
+            "playback_duration_ms": 2092,
+            "playback_fps_avg": 11.5,
+            "playback_fps_p5": 4.6,
+            "playback_fps_min": 3.7,
+            "playback_frames": 25,
+            "playback_frames_over_50ms": 13,
+            "playback_longtask_count": 9,
+            "playback_longtask_sum_ms": 940,
+            "heap_measured_after": "route",
+            "heap_used_mb": 19.27,
+            "heap_total_mb": 21.12
+          }
+        }
+      ],
+      "median": {
+        "run": 1,
+        "cold.ttfb_ms": 2146.2,
+        "cold.fcp_ms": 3644,
+        "cold.lcp_ms": 4428,
+        "cold.dom_content_loaded_ms": 4917.4,
+        "cold.load_event_ms": 4918.1,
+        "cold.map_ready_ms": 9147,
+        "cold.transfer_bytes": 837807,
+        "cold.transfer_mb": 0.8,
+        "cold.request_count": 23,
+        "cold.longtask_count_before_map_ready": 15,
+        "cold.longtask_sum_ms": 3822,
+        "cold.tbt_fcp_to_map_ready_ms": 3072,
+        "cold.tbt_navigation_to_map_ready_ms": 3072,
+        "cold.heap_used_mb": 12.37,
+        "cold.heap_total_mb": 13.56,
+        "route.search_to_result_ms": 1789,
+        "route.tap_to_route_visible_ms": 3820,
+        "route.playback_duration_ms": 2092,
+        "route.playback_fps_avg": 11.5,
+        "route.playback_fps_p5": 4.6,
+        "route.playback_fps_min": 3.7,
+        "route.playback_frames": 25,
+        "route.playback_frames_over_50ms": 13,
+        "route.playback_longtask_count": 9,
+        "route.playback_longtask_sum_ms": 940,
+        "route.heap_used_mb": 19.27,
+        "route.heap_total_mb": 21.12
+      }
+    }
+  ],
+  "bundles": {
+    "gzip_level": "zlib default (6)",
+    "total_raw_bytes": 1733722,
+    "total_gzip_bytes": 499696,
+    "chunks": [
+      {
+        "file": "0eoo_l3my_nwp.js",
+        "raw_bytes": 923768,
+        "gzip_bytes": 245318
+      },
+      {
+        "file": "34wvn5zw0a69w.js",
+        "raw_bytes": 204596,
+        "gzip_bytes": 64619
+      },
+      {
+        "file": "3ewp08ebnb49j.js",
+        "raw_bytes": 162205,
+        "gzip_bytes": 44107
+      },
+      {
+        "file": "0cz1d0mv5g_q7.js",
+        "raw_bytes": 112594,
+        "gzip_bytes": 39627
+      },
+      {
+        "file": "2hac5qpp4di2_.js",
+        "raw_bytes": 82295,
+        "gzip_bytes": 25234
+      },
+      {
+        "file": "15f_xc-un4wpc.js",
+        "raw_bytes": 48087,
+        "gzip_bytes": 15470
+      },
+      {
+        "file": "0vr5g0e6seqs3.js",
+        "raw_bytes": 48063,
+        "gzip_bytes": 16347
+      },
+      {
+        "file": "20_nbvuywxr06.js",
+        "raw_bytes": 46717,
+        "gzip_bytes": 15693
+      },
+      {
+        "file": "2e1jr7t2c6ivu.js",
+        "raw_bytes": 31335,
+        "gzip_bytes": 8438
+      },
+      {
+        "file": "2mdolztdas6eu.js",
+        "raw_bytes": 24674,
+        "gzip_bytes": 7359
+      },
+      {
+        "file": "3fntmmi971322.js",
+        "raw_bytes": 14377,
+        "gzip_bytes": 3661
+      },
+      {
+        "file": "1ia0u6v0iffq1.js",
+        "raw_bytes": 13385,
+        "gzip_bytes": 4965
+      },
+      {
+        "file": "turbopack-1z8tvvcl_vy6l.js",
+        "raw_bytes": 9754,
+        "gzip_bytes": 3861
+      },
+      {
+        "file": "0zo3prdd7t-ks.js",
+        "raw_bytes": 6474,
+        "gzip_bytes": 2150
+      },
+      {
+        "file": "10-f0fbfvime2.js",
+        "raw_bytes": 3685,
+        "gzip_bytes": 1771
+      },
+      {
+        "file": "3x2q358v5q0bb.js",
+        "raw_bytes": 559,
+        "gzip_bytes": 322
+      },
+      {
+        "file": "3dm_n9kw--si7.js",
+        "raw_bytes": 524,
+        "gzip_bytes": 299
+      },
+      {
+        "file": "2f_uh85eimhu6.js",
+        "raw_bytes": 382,
+        "gzip_bytes": 242
+      },
+      {
+        "file": "0kbo42edk_kfo.js",
+        "raw_bytes": 248,
+        "gzip_bytes": 213
+      }
+    ]
+  }
+}

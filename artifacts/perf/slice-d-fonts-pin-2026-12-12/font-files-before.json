@@ -1,0 +1,28 @@
+{
+ "codepointsNonAscii": 56,
+ "res": [
+  {
+   "label": "before: 8 static css",
+   "files": 16,
+   "bytes": 364088,
+   "list": [
+    "Inter 400 inter-latin-400-normal.woff2 23664",
+    "Noto Sans Arabic 400 noto-sans-arabic-arabic-400-normal.woff2 48840",
+    "Noto Sans Arabic 400 noto-sans-arabic-symbols-400-normal.woff2 4716",
+    "Noto Sans Arabic 400 noto-sans-arabic-latin-400-normal.woff2 10748",
+    "Inter 500 inter-latin-500-normal.woff2 24272",
+    "Noto Sans Arabic 500 noto-sans-arabic-arabic-500-normal.woff2 53120",
+    "Noto Sans Arabic 500 noto-sans-arabic-symbols-500-normal.woff2 4756",
+    "Noto Sans Arabic 500 noto-sans-arabic-latin-500-normal.woff2 10796",
+    "Inter 600 inter-latin-600-normal.woff2 24452",
+    "Noto Sans Arabic 600 noto-sans-arabic-arabic-600-normal.woff2 53260",
+    "Noto Sans Arabic 600 noto-sans-arabic-symbols-600-normal.woff2 4768",
+    "Noto Sans Arabic 600 noto-sans-arabic-latin-600-normal.woff2 10744",
+    "Inter 700 inter-latin-700-normal.woff2 24356",
+    "Noto Sans Arabic 700 noto-sans-arabic-arabic-700-normal.woff2 50228",
+    "Noto Sans Arabic 700 noto-sans-arabic-symbols-700-normal.woff2 4748",
+    "Noto Sans Arabic 700 noto-sans-arabic-latin-700-normal.woff2 10620"
+   ]
+  }
+ ]
+}

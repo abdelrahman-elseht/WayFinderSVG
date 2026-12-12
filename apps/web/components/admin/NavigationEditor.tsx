@@ -67,13 +67,13 @@ export const SourceEvidencePicker = memo(function SourceEvidencePicker({ referen
     {value && <><code dir="ltr" style={{ display: 'block', overflowWrap: 'anywhere' }}>{value}</code><button type="button" disabled={disabled} onClick={() => onChange('')}>{ar ? 'مسح الدليل المحدد' : 'Clear selected evidence'}</button></>}
   </div>;
 });
-async function api(floorId: 'GF' | '01', action: string, body: Record<string, unknown>) {
+async function api(floorId: 'GF' | '01' | '02', action: string, body: Record<string, unknown>) {
   const response = await fetch('/api/admin/navigation', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Navigation-Editor': '1' }, body: JSON.stringify({ floorId, action, ...body }) });
   const result = await response.json();
   if (!response.ok || result.error) throw new Error(result.error || `Request failed (${response.status})`);
   return result;
 }
-function sessionFromResponse(data: unknown, floorId: 'GF' | '01'): Session {
+function sessionFromResponse(data: unknown, floorId: 'GF' | '01' | '02'): Session {
   if (floorId === 'GF') return data as Session;
   const workerSession = data as Partial<Session> & { evidence?: unknown };
   return {
@@ -94,7 +94,7 @@ const Architecture = memo(function Architecture({ session, layers, hideAreas = f
   </g>;
 });
 
-export default function NavigationEditor({ floorId = 'GF' }: { floorId?: 'GF' | '01' }) {
+export default function NavigationEditor({ floorId = 'GF' }: { floorId?: 'GF' | '01' | '02' }) {
   const [session, setSession] = useState<Session | null>(null);
   const [frames, setFrames] = useState<Frame[]>([]), [cursor, setCursor] = useState(0);
   const [selection, setSelection] = useState<Set<string>>(new Set());
@@ -152,14 +152,14 @@ export default function NavigationEditor({ floorId = 'GF' }: { floorId?: 'GF' | 
     setFocusTransitionSetup(false);
   }, [focusTransitionSetup, leftPanelOpen]);
   const [entryRoom, setEntryRoom] = useState('');
-  const [transitionType, setTransitionType] = useState<'escalator' | 'elevator'>('escalator');
+  const [transitionType, setTransitionType] = useState<'escalator' | 'elevator'>(floorId === '02' ? 'elevator' : 'escalator');
   const [transitionId, setTransitionId] = useState('');
   const [transitionName, setTransitionName] = useState('');
   const [transitionAccessibility, setTransitionAccessibility] = useState<'confirmed' | 'inaccessible' | 'unknown'>('unknown');
   const [transitionRestriction, setTransitionRestriction] = useState<'open' | 'closed' | 'unknown'>('unknown');
   const [bendPoints, setBendPoints] = useState<Point[] | null>(null);
   const [bendEdgeId, setBendEdgeId] = useState('');
-  const floor01 = floorId === '01';
+  const upperFloor = floorId !== 'GF';
   const graphEditing = true;
   const frame = frames[cursor] || emptyFrame;
   const { spines, nodeMoves, deletedNodes, addedEdges } = frame;
@@ -469,18 +469,19 @@ export default function NavigationEditor({ floorId = 'GF' }: { floorId?: 'GF' | 
       'أُضيف اتصال مرشح. لن يُحفظ إلا إذا كان المقطع المستقيم داخل نطاق الحركة الموثق ولا يلامس جداراً. إمكانية الوصول غير مؤكدة.',
     ));
   }
-  function reviewReady() {
+  function reviewReady(defaultNote?: string) {
     if (!sourceReferences.includes(authorSource)) {
       setReviewFocus('source');
-      setMessage('Choose the source evidence for this landing.');
-      return false;
+      setMessage('Choose the drawing or source evidence for this edit.');
+      return null;
     }
     if (!authorNote.trim() || authorNote.trim().length > 2000) {
+      if (!authorNote.trim() && defaultNote) return defaultNote;
       setReviewFocus('note');
-      setMessage('Enter a short review note for this landing.');
-      return false;
+      setMessage('Enter a short review note for this edit.');
+      return null;
     }
-    return true;
+    return authorNote.trim();
   }
   function beginTransitionPlacement() {
     if (!sourceReferences.includes(authorSource) && !reviewReady()) return;
@@ -499,7 +500,8 @@ export default function NavigationEditor({ floorId = 'GF' }: { floorId?: 'GF' | 
       setMessage('Place the landing inside the highlighted green walkable area. Do not add a walkable mask to extend this area.');
       return;
     }
-    if (!reviewReady() || !point.every(Number.isFinite)) return;
+    const note = reviewReady(mode === 'Add junction' ? 'Candidate junction placed on the selected floor drawing.' : undefined);
+    if (!note || !point.every(Number.isFinite)) return;
     if (mode === 'Add transition landing' && !selectedTransition && !transitionName.trim()) {
       setReviewFocus('name');
       setMessage('Name this escalator or lift before placing it.');
@@ -509,15 +511,15 @@ export default function NavigationEditor({ floorId = 'GF' }: { floorId?: 'GF' | 
     if (mode === 'Add room entry' && !session?.floor.rooms.some(room => room.id === roomId)) { setMessage('Choose the room for this entry/approach first.'); return; }
     const created = mode === 'Add transition landing'
       ? {
-          ...createCandidateNode(floorId, point, 'junction', undefined, authorSource, authorNote.trim()),
+          ...createCandidateNode(floorId, point, 'junction', undefined, authorSource, note),
           type: transitionType,
           transitionId: selectedTransition?.transitionId || `B03-transition-${crypto.randomUUID().replaceAll('-', '')}`,
           transitionName: selectedTransition?.transitionName || transitionName.trim(),
           transitionAccessibility: selectedTransition?.transitionAccessibility || transitionAccessibility,
           transitionRestriction: selectedTransition?.transitionRestriction || transitionRestriction,
         }
-      : createCandidateNode(floorId, point, roomId ? 'entrance' : 'junction', roomId, authorSource, authorNote.trim());
-    const binding = roomId ? { roomId, nodeId: created.id, sourceReference: authorSource, note: authorNote.trim() } : null;
+      : createCandidateNode(floorId, point, roomId ? 'entrance' : 'junction', roomId, authorSource, note);
+    const binding = roomId ? { roomId, nodeId: created.id, sourceReference: authorSource, note } : null;
     commitAuthoring({ ...authored, addedNodes: [...authored.addedNodes, created], roomEntryBindings: binding ? [...authored.roomEntryBindings.filter(item => item.roomId !== roomId), binding] : authored.roomEntryBindings }, `Add candidate ${roomId ? 'room approach' : 'junction'} ${created.id}`);
     setTypeFilter('graph'); setRoomFilter(''); setSpineFilter(''); setConnectionFilter('all');
     setLayers(current => current.map((layer, index) => index === (roomId ? 0 : 2) ? { ...layer, visible: true, locked: false, selectable: true } : layer));
@@ -559,12 +561,13 @@ export default function NavigationEditor({ floorId = 'GF' }: { floorId?: 'GF' | 
     setMessage('Click the map to insert a bend in the nearest segment, or edit its coordinates in the inspector. Endpoints stay attached to graph nodes. Finish or cancel explicitly.');
   }
   function finishBends() {
-    if (!reviewReady()) return;
+    const note = reviewReady('Candidate edge bends adjusted against the selected floor drawing.');
+    if (!note) return;
     const owner = graph?.edges.find(item => item.id === bendEdgeId);
     if (!owner || !bendPoints || !bendPoints.every(point => point.every(Number.isFinite))) { setMessage('Choose an existing edge and finite bend coordinates.'); return; }
     const geometry = [owner.geometry[0], ...bendPoints.slice(1, -1), owner.geometry.at(-1)!];
     if (geometry.some((point, i) => i > 0 && point[0] === geometry[i - 1][0] && point[1] === geometry[i - 1][1])) { setMessage('Consecutive edge points must be distinct.'); return; }
-    commitAuthoring({ ...authored, edgeGeometryEdits: { ...authored.edgeGeometryEdits, [owner.id]: { geometry, sourceReference: authorSource, note: authorNote.trim() } } }, `Edit bends of ${owner.id}`);
+    commitAuthoring({ ...authored, edgeGeometryEdits: { ...authored.edgeGeometryEdits, [owner.id]: { geometry, sourceReference: authorSource, note } } }, `Edit bends of ${owner.id}`);
     cancelDrawing(); setMessage('Candidate edge bends updated. Endpoints remain attached; preview/save checks walking-area coverage and walls. Accessibility remains unknown.');
   }
   function bindSelectedEntry() {
@@ -784,7 +787,7 @@ export default function NavigationEditor({ floorId = 'GF' }: { floorId?: 'GF' | 
         <section ref={authoringPanel} className="authoring-tools" aria-label="Candidate geometry authoring">
           <h2>Add an escalator or lift landing</h2>
           <p className="muted">The visible floor drawing is selected as evidence. Place this landing, then pair it on the other floor.</p>
-          <label>Transition kind<select data-transition-kind value={transitionType} disabled={busy || mode === 'Add transition landing'} onChange={event => { setTransitionType(event.target.value as 'escalator' | 'elevator'); setTransitionId(''); setTransitionName(''); }}><option value="escalator">Escalator</option><option value="elevator">Lift</option></select></label>
+          <label>Transition kind<select data-transition-kind value={transitionType} disabled={busy || mode === 'Add transition landing'} onChange={event => { setTransitionType(event.target.value as 'escalator' | 'elevator'); setTransitionId(''); setTransitionName(''); }}>{floorId !== '02' && <option value="escalator">Escalator</option>}<option value="elevator">Lift</option></select></label>
           <label>Pair with landing<select value={transitionId} disabled={busy} onChange={event => { const candidate = transitionOptions.find(item => item.transitionId === event.target.value); setTransitionId(event.target.value); setTransitionName(candidate?.transitionName || ''); if (candidate) { setTransitionType(candidate.type); setTransitionAccessibility(candidate.transitionAccessibility); setTransitionRestriction(candidate.transitionRestriction); } }}><option value="">Start a new pair</option>{transitionOptions.map(candidate => <option key={candidate.transitionId} value={candidate.transitionId}>{candidate.transitionName} · floor {candidate.floorId} · {candidate.type}</option>)}</select></label>
           <label>Transition name<input data-transition-name value={transitionName} disabled={busy || !!selectedTransition} maxLength={80} onChange={event => setTransitionName(event.target.value)} /></label>
           <button className="primary transition-place-button" disabled={busy} onClick={beginTransitionPlacement}>Place landing on drawing</button>
@@ -817,13 +820,13 @@ export default function NavigationEditor({ floorId = 'GF' }: { floorId?: 'GF' | 
         <label>Inspect graph edge<select value={edge?.id || ''} disabled={busy} onChange={event => { setInspect(event.target.value || null); setSelection(new Set()); setNodeSelection(new Set()); }}><option value="">Choose a navigation edge</option>{graph?.edges.filter(item => !roomFilter || [item.from, item.to].some(id => graph.nodes.find(node => node.id === id)?.roomId === roomFilter)).map(item => <option value={item.id} key={item.id}>{item.id} ({item.from} to {item.to})</option>)}</select></label>
         <p className="muted">Graph junctions are purple circles; candidate additions have a filled center. Room approaches have an orange diamond. Source controls are larger teal circles and remain separate from graph topology.</p>
         <h2>Spine operations</h2><p className="muted">Drag unlocked graph nodes and source controls together. Save and publish applies source edits and graph changes immediately; diagnostics remain informational.</p>
-        <details hidden={floor01}><summary>Manual source-reviewed connection</summary><p className="muted">Choose source anchors and evidence. Draw corridor adds intermediate points on the canvas. No proximity auto-connect.</p>
+        <details hidden={upperFloor}><summary>Manual source-reviewed connection</summary><p className="muted">Choose source anchors and evidence. Draw corridor adds intermediate points on the canvas. No proximity auto-connect.</p>
           <label>Start anchor<select value={connectionStart} onChange={e => setConnectionStart(e.target.value)}><option value="">Choose start</option>{sourceAnchors.map(a => <option key={a.id}>{a.id}</option>)}</select></label>
           <label>End anchor<select value={connectionEnd} onChange={e => setConnectionEnd(e.target.value)}><option value="">Choose end</option>{sourceAnchors.map(a => <option key={a.id}>{a.id}</option>)}</select></label>
           <label>Source evidence<select value={connectionEvidence} onChange={e => setConnectionEvidence(e.target.value)}><option value="">Choose reviewed source</option>{session.spines.map(s => <option key={s.id}>{s.id}</option>)}</select></label>
           <label>Source-review justification<textarea value={connectionNote} onChange={e => setConnectionNote(e.target.value)} maxLength={2000} /></label><p>{drawPoints.length} intermediate points</p><button onClick={() => setDrawPoints([])}>Clear drawn points</button><button onClick={addConnection} disabled={busy}>Add reviewed connection</button>
         </details>
-        <button hidden={floor01} disabled={!spines.find(s => s.id === spineFilter && s.kind === 'connection') || busy} onClick={() => { commit(spines.filter(s => s.id !== spineFilter), `Delete reviewed connection ${spineFilter}`); setSpineFilter(''); setSelection(new Set()); }}>Delete selected connection</button>
+        <button hidden={upperFloor} disabled={!spines.find(s => s.id === spineFilter && s.kind === 'connection') || busy} onClick={() => { commit(spines.filter(s => s.id !== spineFilter), `Delete reviewed connection ${spineFilter}`); setSpineFilter(''); setSelection(new Set()); }}>Delete selected connection</button>
         <button disabled={!spineFilter || busy} onClick={() => { commit(spines.map(s => s.id === spineFilter ? session.spines.find(o => o.id === s.id)! : s), `Reset ${spineFilter}`); setSelection(new Set()); }}>Reset selected spine</button>
         <label><input type="checkbox" checked={compare} onChange={e => setCompare(e.target.checked)} /> Original geometry overlay</label>
         <button onClick={() => setView(session.floor.floor.viewBox)}>Fit architectural drawing</button>
@@ -885,7 +888,7 @@ export default function NavigationEditor({ floorId = 'GF' }: { floorId?: 'GF' | 
         <p className="muted">Admin simulation only. Choose two rooms, then run their route over the current preview graph. Safety checks are intentionally not applied here; the normal wayfinding app remains unchanged.</p><label>Starting room<select value={routeStart} onChange={e => { setRouteStart(e.target.value); setRoutes(null); }}>{session.floor.rooms.map(r => <option value={r.id} key={r.id}>{r.code} · {r.name[language]}</option>)}</select></label>
         <label>Destination room<select value={routeEnd} onChange={e => { setRouteEnd(e.target.value); setRoutes(null); }}>{session.floor.rooms.map(r => <option value={r.id} key={r.id}>{r.code} · {r.name[language]}</option>)}</select></label>
         <label><input type="checkbox" checked={accessible} onChange={e => { setAccessible(e.target.checked); setRoutes(null); }} /> Accessible only (unknown excluded)</label><button onClick={() => void testRoute()} disabled={busy}>Run selected room route in admin</button>
-        {!floor01 && <button onClick={() => { setRouteStart('B03-GF-G-37'); setRouteEnd('B03-GF-G-42'); setRoutes(null); }}>G-37 / G-42 regression</button>}
+        {!upperFloor && <button onClick={() => { setRouteStart('B03-GF-G-37'); setRouteEnd('B03-GF-G-42'); setRoutes(null); }}>G-37 / G-42 regression</button>}
         <label><input type="checkbox" checked={split} onChange={e => setSplit(e.target.checked)} /> Side-by-side comparison</label>
         {routes && <div className="route-results">{(['original', 'edited'] as const).map(key => { const records = (key === 'edited' ? report?.report?.edgeEvidence : session.evidence)?.filter(e => routes[key].edgeIds.includes(e.edgeId)) || []; const distances = records.map(e => e.wallClearance).filter((d): d is number => d !== undefined); return <div key={key}><strong>{key}</strong><p>{routes[key].status} · {fmt(routes[key].distance)} du · {routes[key].edgeIds.length} edges</p><p>Minimum wall clearance: {distances.length === routes[key].edgeIds.length && distances.length ? fmt(Math.min(...distances)) : 'Unavailable in baseline report'} du</p><p>Building clearance: unavailable (no verified envelope)</p><p>{routes[key].reason?.[language]}</p></div>; })}{routes.key !== draftKey && <p>Route preview stale. Re-test current edits.</p>}</div>}
         {session.floor.rooms.filter(r => [routeStart, routeEnd].includes(r.id)).map(r => r.navigationNote && <p className="muted" key={r.id}>{r.code}: {r.navigationNote[language]}</p>)}

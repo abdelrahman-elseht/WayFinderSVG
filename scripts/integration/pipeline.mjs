@@ -3,6 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import ts from 'typescript';
+import { prepareMapRasters } from './map-raster.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const command = process.argv[2] ?? 'validate';
@@ -15,7 +16,7 @@ function selectionArgs(argv) {
     seen.add(flag);
     values[flag.slice(2)] = argv[i + 1];
   }
-  if (values.building !== 'B03' || !['GF', '01'].includes(values.floor)) throw new Error(`Unsupported pipeline selection: ${values.building}/${values.floor}`);
+  if (values.building !== 'B03' || !['GF', '01', '02'].includes(values.floor)) throw new Error(`Unsupported pipeline selection: ${values.building}/${values.floor}`);
   return ['--building', values.building, '--floor', values.floor];
 }
 const readJson = filename => JSON.parse(readFileSync(path.join(root, filename), 'utf8'));
@@ -99,15 +100,16 @@ async function main() {
       python('scripts/semantic-map/render_review.py', selected);
       await validateData(); break;
     case 'validate': await validateData(); break;
-    case 'prepare': copyAssets(await validateData()); break;
+    case 'prepare': { const bundles = await validateData(); copyAssets(bundles); await prepareMapRasters(root, bundles); break; }
+    case 'raster': await prepareMapRasters(root, await validateData(), { force: true }); break;
     case 'all':
       python('scripts/map-ingest/ingest.py', selected);
       python('scripts/map-ingest/validate.py', selected);
       python('scripts/semantic-map/generate.py', selected);
       python('scripts/semantic-map/verify.py',[...selected, '--regenerate']);
       python('scripts/semantic-map/render_review.py', selected);
-      copyAssets(await validateData()); break;
-    default: throw new Error('Usage: node scripts/integration/pipeline.mjs [ingest|semantic|review|validate|prepare|all]');
+      { const bundles = await validateData(); copyAssets(bundles); await prepareMapRasters(root, bundles); } break;
+    default: throw new Error('Usage: node scripts/integration/pipeline.mjs [ingest|semantic|review|validate|prepare|raster|all]');
   }
 }
 if(process.argv[1] && path.resolve(process.argv[1])===fileURLToPath(import.meta.url)) {

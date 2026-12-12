@@ -141,3 +141,28 @@ node scripts/semantic-map/check_routes.mjs
 ```
 
 Generation has stable ordering and no timestamps. Verification covers the 54 schedule codes, unique IDs, source evidence references, label containment, non-overlap, byte determinism, wall contacts, full navigable-area coverage, room-interior shortcuts and all-pairs graph connectivity. `GF.navigation-validation.review.json` records the geometry check results. `check_routes.mjs` invokes the actual TypeScript route engine for representative destinations rather than a substitute route algorithm. The PNG uses Pillow's bundled font.
+## B03 Floor 02 drawing review
+
+Part 02 is the only Floor 02 geometry source. The canonical SVG clips exterior
+linework while retaining the pack's display-to-master transform. Walking areas
+come from the circulation faces, with wall and room exclusions. The graph uses
+straight corridor centerlines and short door approaches.
+
+- S-01 is Corridor 1. S-11 is the Calibration Lab. Its approach uses the
+  center of the double doorway on S-01, traced to swing paths
+  `0002-path-02946` and `0002-path-02950`.
+- The directory maps 25 of 27 schedule entries, with 16 candidate contours.
+  S-21 and S-27 have no matching tag. An extra generic TOILET label repeats
+  S-06 and cannot establish an S-21 location.
+- S-19 (Archives) shares an unresolved face with S-20. S-25 (Kitchenette)
+  and S-26 (Valve Room) have labels in shared faces. Their independent doors
+  and approaches remain unresolved. S-20 has a mapped approach to its
+  corridor door. Its raised display uses the outer hull of the shared
+  Chairman and Archives face as a single plain roof. The hull is display
+  geometry and contributes no walkable area.
+- Paths `0002-path-08232` and `0002-path-08264` depict the lift bank beside
+  the S-04 lobby and supply the footprints for the two raised cars. The user
+  identified the bank as serving GF and 01 and chose a shared boarding point
+  on the corridor side, centered between the cars. Separate direct pairs connect
+  that point to the two existing Lift 5 landings. Individual car identity and
+  step-free access remain unknown.

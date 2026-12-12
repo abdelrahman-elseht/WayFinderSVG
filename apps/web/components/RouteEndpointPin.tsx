@@ -54,11 +54,17 @@ export function RouteEndpointPin({ role, position, forcedColors }: Props) {
     if (!visible.current) return;
     // Face the camera even near overhead; thickness and bevels remain real 3D.
     face.current?.quaternion.copy(camera.quaternion);
-    if (!motion.current || !floating.current) return;
+    // Bob only while the canvas is already rendering continuously (route playback); never keep an idle canvas redrawing.
+    if (!motion.current || frameloop !== 'always' || !floating.current) return;
     elapsed.current += Math.min(delta, .05);
     setHeight(REST_Y + Math.sin(elapsed.current * 1.9 + (role === 'destination' ? Math.PI : 0)) * BOB_AMPLITUDE);
-    if (frameloop === 'demand') invalidate();
   });
+
+  useEffect(() => {
+    if (frameloop === 'always') return;
+    setHeight(REST_Y);
+    invalidate();
+  }, [frameloop, invalidate]);
 
   // R3F owns/disposes these declarative geometries and materials on unmount.
   // Pins are noninteractive annotations, not a current-location/access claim.

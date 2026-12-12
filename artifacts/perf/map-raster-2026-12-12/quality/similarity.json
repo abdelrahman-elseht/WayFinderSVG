@@ -1,0 +1,152 @@
+{
+  "GF": {
+    "shipped": 45762,
+    "inkPixelsBeforeCut": 79204,
+    "inkPixelsAfterCut": 45530,
+    "decodedOpaqueInkRgb": [
+      51,
+      66,
+      85
+    ],
+    "expectedInk": "#344255",
+    "crops": [
+      {
+        "x": 700,
+        "y": 0,
+        "sum": 412
+      },
+      {
+        "x": 300,
+        "y": 600,
+        "sum": 399
+      },
+      {
+        "x": 700,
+        "y": 500,
+        "sum": 382
+      }
+    ],
+    "variants": [
+      {
+        "budget": 35840,
+        "bytes": 34939,
+        "alphaQuality": 35,
+        "ssimLuma": 0.9969402049830002,
+        "maeLuma": 0.5629491827876336,
+        "maeAlpha": 0.7620511054992676,
+        "recall": 0.9841625513955664,
+        "spurious": 0.002536056101971508
+      },
+      {
+        "budget": 47104,
+        "bytes": 45762,
+        "alphaQuality": 45,
+        "ssimLuma": 0.9985045077090177,
+        "maeLuma": 0.37315116028003104,
+        "maeAlpha": 0.501868724822998,
+        "recall": 0.9910588030543651,
+        "spurious": 0.00194361337380708
+      }
+    ]
+  },
+  "01": {
+    "shipped": 46603,
+    "inkPixelsBeforeCut": 78907,
+    "inkPixelsAfterCut": 46973,
+    "decodedOpaqueInkRgb": [
+      51,
+      66,
+      85
+    ],
+    "expectedInk": "#344255",
+    "crops": [
+      {
+        "x": 300,
+        "y": 500,
+        "sum": 394
+      },
+      {
+        "x": 700,
+        "y": 0,
+        "sum": 385
+      },
+      {
+        "x": 700,
+        "y": 500,
+        "sum": 362
+      }
+    ],
+    "variants": [
+      {
+        "budget": 35840,
+        "bytes": 35560,
+        "alphaQuality": 37,
+        "ssimLuma": 0.9974606209075946,
+        "maeLuma": 0.5119709077280277,
+        "maeAlpha": 0.6907591819763184,
+        "recall": 0.9892225439022844,
+        "spurious": 0.001672276654589113
+      },
+      {
+        "budget": 47104,
+        "bytes": 46603,
+        "alphaQuality": 48,
+        "ssimLuma": 0.9988381060563388,
+        "maeLuma": 0.3265952055899106,
+        "maeAlpha": 0.43505239486694336,
+        "recall": 0.995393165824898,
+        "spurious": 0.0011462047885888945
+      }
+    ]
+  },
+  "02": {
+    "shipped": 46989,
+    "inkPixelsBeforeCut": 66007,
+    "inkPixelsAfterCut": 42188,
+    "decodedOpaqueInkRgb": [
+      57,
+      70,
+      87
+    ],
+    "expectedInk": "#394657",
+    "crops": [
+      {
+        "x": 800,
+        "y": 500,
+        "sum": 495
+      },
+      {
+        "x": 1200,
+        "y": 600,
+        "sum": 432
+      },
+      {
+        "x": 400,
+        "y": 500,
+        "sum": 317
+      }
+    ],
+    "variants": [
+      {
+        "budget": 35840,
+        "bytes": 35740,
+        "alphaQuality": 46,
+        "ssimLuma": 0.9991690430631774,
+        "maeLuma": 0.25314407202313305,
+        "maeAlpha": 0.34468936920166016,
+        "recall": 0.999741078994445,
+        "spurious": 0.00011709876109510761
+      },
+      {
+        "budget": 47104,
+        "bytes": 46989,
+        "alphaQuality": 61,
+        "ssimLuma": 0.9996516480410026,
+        "maeLuma": 0.14708398257062072,
+        "maeAlpha": 0.19572687149047852,
+        "recall": 0.999835232087374,
+        "spurious": 0.00014110011052841993
+      }
+    ]
+  }
+}

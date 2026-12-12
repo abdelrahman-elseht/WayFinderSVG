@@ -1,32 +1,43 @@
 import { createMapRegistry } from '@wayfinding/map-engine';
 import floor from '@data/buildings/B03/GF.json';
 import graph from '@data/buildings/B03/GF.graph.json';
-import diagnosticGraph from '../../../artifacts/navigation-v2/GF.v2.graph.diagnostic.json';
 import content from '@content/B03/GF.json';
 import firstFloor from '@data/buildings/B03/01.json';
 import firstGraph from '@data/buildings/B03/01.graph.json';
 import firstContent from '@content/B03/01.json';
+import secondFloor from '@data/buildings/B03/02.json';
+import secondGraph from '@data/buildings/B03/02.graph.json';
+import secondContent from '@content/B03/02.json';
 import { WayfindingApp } from '../components/WayfindingApp';
 import { publishedContent } from '../lib/content-store';
 import { publishedNavigation } from '../lib/navigation-store';
-import { publicMapBundle, publicNavigationBundle, publicNavigationRevision } from '../lib/public-navigation-bundle';
-import type { FloorBundle, Room } from '@wayfinding/map-engine';
+import { publicFloorDirectories, publicMapBundle } from '../lib/public-navigation-bundle';
+import type { FloorBundle } from '@wayfinding/map-engine';
 
 export const dynamic = 'force-dynamic';
 
 const diagnosticMode = process.env.NODE_ENV === 'development'
   && process.env.WAYFINDING_GRAPH_MODE === 'navigation-v2-diagnostic';
-const registry = createMapRegistry([
-  // Admin publications can retain geometry findings for inspection.
-  // Keep structural validation, but let this explicitly loaded runtime bundle
-  // render so those edits can be inspected in the public app.
-  { floorData: floor, graph: diagnosticMode ? diagnosticGraph : graph, contents: content, allowUnsafeGeometry: true },
-  { floorData: firstFloor, graph: firstGraph, contents: firstContent, allowUnsafeGeometry: true },
-]);
+// The diagnostic graph is a development-only artifact: import it only when that mode is active.
+let registryPromise: ReturnType<typeof loadRegistry> | undefined;
+async function loadRegistry() {
+  const groundGraph = diagnosticMode
+    ? (await import('../../../artifacts/navigation-v2/GF.v2.graph.diagnostic.json')).default
+    : graph;
+  return createMapRegistry([
+    // Admin publications can retain geometry findings for inspection.
+    // Keep structural validation, but let this explicitly loaded runtime bundle
+    // render so those edits can be inspected in the public app.
+    { floorData: floor, graph: groundGraph, contents: content, allowUnsafeGeometry: true },
+    { floorData: firstFloor, graph: firstGraph, contents: firstContent, allowUnsafeGeometry: true },
+    { floorData: secondFloor, graph: secondGraph, contents: secondContent },
+  ]);
+}
 export default async function Page({ searchParams }: { searchParams: Promise<{ floor?: string }> }) {
   const buildingId = process.env.WAYFINDING_BUILDING_ID ?? floor.building.id;
   const params = await searchParams;
   const floorId = params.floor ?? process.env.WAYFINDING_FLOOR_ID ?? floor.floor.id;
+  const registry = await (registryPromise ??= loadRegistry());
   const bundle = registry.getFloor(buildingId, floorId);
   if (!bundle) throw new Error(`Unregistered kiosk floor: ${buildingId}/${floorId}`);
   const kioskId = process.env.WAYFINDING_KIOSK_ID || undefined;
@@ -34,26 +45,16 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ f
     const kiosk = registry.getKiosk(kioskId);
     if (!kiosk || kiosk.buildingId !== buildingId) throw new Error(`Kiosk ${kioskId} is not registered in building ${buildingId}`);
   }
-  const floorBundles: FloorBundle[] = await Promise.all((['GF', '01'] as const).map(async id => {
+  const floorBundles: FloorBundle[] = await Promise.all((['GF', '01', '02'] as const).map(async id => {
+    if (id === '02') return publishedNavigation(id, secondFloor, secondGraph, secondContent);
     const ground = id === 'GF';
     const contents = await publishedContent(id).catch(() => ground ? content : firstContent);
     if (ground && diagnosticMode) return { ...registry.getFloor(buildingId, id)!, contents };
     return publishedNavigation(id, ground ? floor : firstFloor, ground ? graph : firstGraph, contents);
   }));
-  const publicFloorBundles = floorBundles.map(publicNavigationBundle);
-  const initialBundle = publicMapBundle(publicFloorBundles.find(item => item.floorData.floor.id === floorId) ?? bundle);
-  const directories = publicFloorBundles.map(item => ({
-    floor: item.floorData.floor,
-    rooms: item.floorData.rooms.map((room): Pick<Room, 'id' | 'code' | 'buildingId' | 'floorId' | 'name' | 'category' | 'centroid' | 'doorNodeId' | 'aliases' | 'public' | 'navigationPartial' | 'navigationNote' | 'geometryStatus' | 'contentRef'> => ({
-      id: room.id, code: room.code, buildingId: room.buildingId, floorId: room.floorId,
-      name: room.name, category: room.category, centroid: room.centroid, doorNodeId: room.doorNodeId,
-      aliases: room.aliases, public: room.public, navigationPartial: room.navigationPartial,
-      navigationNote: room.navigationNote, geometryStatus: room.geometryStatus, contentRef: room.contentRef,
-    })),
-    kiosks: item.floorData.kiosks,
-    navigationDefaults: item.floorData.navigationDefaults,
-    revision: publicNavigationRevision(item),
-  }));
+  // Memoised on the identity of the validated bundles, so it is rebuilt only when a floor revision changes.
+  const { publicFloorBundles, directories } = publicFloorDirectories(floorBundles);
+  const initialBundle = publicMapBundle(floorBundles.find(item => item.floorData.floor.id === floorId) ?? bundle);
   const initialRevision = directories.find(item => item.floor.id === floorId)?.revision;
   return <>
     {diagnosticMode && <aside role="status" data-testid="navigation-v2-diagnostic-banner" style={{

@@ -1,0 +1,6 @@
+GF svg {"bytes":963234,"medianMs":1600.7,"medianLongTaskTotalMs":1489,"medianLongTaskCount":2,"maxLongTaskMs":1269}
+GF raster {"bytes":34939,"medianMs":120.8,"medianLongTaskTotalMs":62,"medianLongTaskCount":1,"maxLongTaskMs":410}
+01 svg {"bytes":630869,"medianMs":843,"medianLongTaskTotalMs":826,"medianLongTaskCount":2,"maxLongTaskMs":697}
+01 raster {"bytes":35560,"medianMs":138.2,"medianLongTaskTotalMs":77,"medianLongTaskCount":1,"maxLongTaskMs":328}
+02 svg {"bytes":608115,"medianMs":1295.7,"medianLongTaskTotalMs":1268,"medianLongTaskCount":2,"maxLongTaskMs":2114}
+02 raster {"bytes":35740,"medianMs":102.8,"medianLongTaskTotalMs":55,"medianLongTaskCount":1,"maxLongTaskMs":836}

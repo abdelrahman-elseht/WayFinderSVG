@@ -1,4 +1,4 @@
-"""First-floor approaches and horizontal graph, bounded by reviewed source ink."""
+"""Pack-floor approaches and horizontal graph, bounded by reviewed source ink."""
 import heapq
 import hashlib
 import json
@@ -15,7 +15,8 @@ def simplify_graph(graph, protected_node_ids=()):
     result = json.loads(json.dumps(graph))
     nodes = {node['id']: node for node in result['nodes']}
     edges = {edge['id']: edge for edge in result['edges']}
-    protected = set(protected_node_ids) | {node['id'] for node in result['nodes'] if node.get('roomId')}
+    protected = set(protected_node_ids) | {node['id'] for node in result['nodes']
+        if node.get('roomId') or node['type'] in ('elevator', 'escalator')}
     degree = defaultdict(list)
 
     def rebuild_degree():
@@ -56,7 +57,7 @@ def simplify_graph(graph, protected_node_ids=()):
             protected.add(candidate)
             continue
         geometry = left + right[1:]
-        edge_id = 'B03-01-es-' + hashlib.sha256(
+        edge_id = f"{nodes[a]['buildingId']}-{first['floorId']}-es-" + hashlib.sha256(
             (min(first_id, second_id) + '\0' + max(first_id, second_id)).encode()).hexdigest()[:12]
         merged = dict(metadata_first,
                       pathType='door' if 'door' in path_types else first.get('pathType', 'corridor'),
@@ -81,7 +82,9 @@ def pieces(g):
 
 
 def derive(rooms, context, cfg):
-    prefix = cfg['buildingId'] + '-' + cfg['floorId']
+    building_id, floor_id = cfg['buildingId'], cfg['floorId']
+    prefix = f'{building_id}-{floor_id}'
+    strict = cfg.get('requireCirculationFaces', False)
     spines = unary_union([LineString(p) for p in cfg['corridorSpines']])
     region = unary_union([LineString(p).buffer(cfg['corridorHalfWidth'], cap_style=2, join_style=2) for p in cfg['corridorSpines']])
     # Display faces include omitted obstruction holes. Exclude their full solids
@@ -89,7 +92,7 @@ def derive(rooms, context, cfg):
     solids = [Polygon(r['polygon']).buffer(.3) for r in rooms if r['polygon'] and r['code'] not in cfg['circulationCodes']]
     for face in context['polys']:
         occupants = {l['code'] for l in context['labels'] if face.contains(Point(l['point']))}
-        if face.area < 400000 and occupants and not occupants.issubset(cfg['circulationCodes']):
+        if face.area < 400000 and occupants and (not occupants.intersection(cfg['circulationCodes']) if strict else not occupants.issubset(cfg['circulationCodes'])):
             solids.append(face.buffer(.3))
     solids += [Polygon(p) for p in cfg.get('voidExclusions', [])]
     wall = unary_union(context['walls'])
@@ -100,7 +103,33 @@ def derive(rooms, context, cfg):
     door_opening_clearance = max(2, cfg['corridorHalfWidth'] / 6)
     door_openings = unary_union([s['line'].buffer(door_opening_clearance, cap_style=2, join_style=2) for s in context['seals']])
     door_safe = safe.union(door_openings)
+    if strict:
+        circulation = [face for face in context['polys'] if any(
+            label['code'] in cfg['circulationCodes'] and face.contains(Point(label['point']))
+            for label in context['labels'])]
+        # Limit door joins to source portals drawn between circulation faces.
+        joins = [seal['line'].buffer(2, cap_style=2) for seal in context['seals']
+                 if sum(face.boundary.distance(seal['line']) <= 1 for face in circulation) == 2]
+        door_safe = safe.intersection(unary_union(circulation + joins))
     domain = region.intersection(door_safe)
+    if strict:
+        from reviewed_centerlines import compile_routes
+        nodes, edges, evidence, missing, topology = compile_routes(rooms, context, cfg, door_safe, wall)
+        # Export the original supported corridor faces clipped to the reviewed
+        # centerline band and door spurs. The band cannot add walking surface.
+        band = unary_union([LineString(edge['geometry']).buffer(cfg['corridorHalfWidth'], quad_segs=3)
+                            for edge in edges]).intersection(door_safe)
+        # Remove vector fragments smaller than the export tolerance before
+        # simplifying, with more clearance than the simplification can use.
+        band = band.buffer(-.06, quad_segs=2).simplify(.035, preserve_topology=True)
+        areas = []
+        minx, miny, maxx, maxy = band.bounds
+        for x in range(math.floor(minx/40)*40, math.ceil(maxx/40)*40, 40):
+            for part in pieces(band.intersection(box(x, miny-1, x+40, maxy+1))):
+                for polygon in (constrained_delaunay_triangles(part).geoms if part.interiors else [part]):
+                    if polygon.area > .0001:
+                        areas.append([list(point) for point in polygon.exterior.coords[:-1]])
+        return nodes, edges, areas, evidence, missing, topology
 
     # Reviewed spine traces omit some short landings. Extend a spine to a
     # source-derived door only when the connector stays in source-safe space
@@ -108,7 +137,7 @@ def derive(rooms, context, cfg):
     # the reviewed corridor width rather than using floor coordinates.
     bridge_limit = cfg['corridorHalfWidth'] * 8
     landing_bridges = []
-    for seal in context['seals']:
+    for seal in ([] if strict else context['seals']):
         center = Point([(seal['portal'][0][j] + seal['portal'][1][j]) / 2 for j in range(2)])
         target = spines.interpolate(spines.project(center))
         connector = LineString([center, target])
@@ -188,7 +217,7 @@ def derive(rooms, context, cfg):
             domain = domain.union(LineString(path).buffer(1.5, cap_style=2, join_style=2).intersection(door_safe))
             landing_bridges.append(dict(arcPathId=seal['id'], points=path, halfWidth=1.5))
 
-    if domain.geom_type == 'MultiPolygon' and len(domain.geoms) > 1:
+    if not strict and domain.geom_type == 'MultiPolygon' and len(domain.geoms) > 1:
         main = max(domain.geoms, key=lambda part: part.area)
         for room in rooms:
             if room['code'] in cfg['excludedRoomCodes'] or room['code'] in cfg['circulationCodes']:
@@ -327,7 +356,7 @@ def derive(rooms, context, cfg):
             ar='ينتهي المسار عند نقطة الاقتراب المرسومة من الممر؛ لم يتم التحقق من الدخول أو الإتاحة.' if source else 'ينتهي المسار عند نقطة اقتراب مرسومة في مساحة الحركة المسماة بالمخطط؛ لا يعني ذلك وجود باب أو تحديد الموقع الحالي.')
         if override and override.get('partial'):
             room['navigationPartial'] = True
-        provenance = f"maps/B03/01/source/{source['sourceId']}.json#{arc}" if source else f"scripts/semantic-map/floors/01.json#corridorSpines/{code}"
+        provenance = f"maps/{building_id}/{floor_id}/source/{source['sourceId']}.json#{arc}" if source else f"scripts/semantic-map/floors/{floor_id}.json#corridorSpines/{code}"
         room['provenance'].append(dict(source=provenance, page=1, status='candidate', note=room['navigationNote']['en']))
         endpoints.append((room, approach, k))
         evidence.append(dict(roomId=room['id'], kind='source-door-approach' if source else 'mapped-circulation-approach',
@@ -375,7 +404,7 @@ def derive(rooms, context, cfg):
     nodes = []
     for k in sorted(special):
         degree = len(used[k])
-        nodes.append(dict(id=f'{prefix}-j{k}', buildingId='B03', floorId='01', point=rnd(pos(k)),
+        nodes.append(dict(id=f'{prefix}-j{k}', buildingId=building_id, floorId=floor_id, point=rnd(pos(k)),
             type='junction', reason='junction' if degree > 2 else 'dead-end' if degree == 1 else 'turn', status='candidate'))
     for room, _, k in endpoints:
         if room['doorNodeId'] == f'{prefix}-j{k}':
@@ -404,7 +433,7 @@ def derive(rooms, context, cfg):
         # exported as navigable areas.  A tolerance here can produce an edge
         # whose rounded endpoint falls just outside the polygon bundle.
         assert domain.covers(line) and not wall.intersects(line)
-        edges.append(dict(id=f'{prefix}-e{len(edges):04}', **{'from': a, 'to': b}, floorId='01', pathType=kind,
+        edges.append(dict(id=f'{prefix}-e{len(edges):04}', **{'from': a, 'to': b}, floorId=floor_id, pathType=kind,
             distance=round(line.length, 4), distanceUnit='map-unit', accessibility='unknown', restriction='unknown',
             status='candidate', bidirectional=True, geometry=simplified))
     seen = set()
@@ -422,7 +451,7 @@ def derive(rooms, context, cfg):
         # Reuse it directly; a neighbour connector would add a false detour.
         if room['doorNodeId'] == f'{prefix}-j{k}':
             continue
-        nodes.append(dict(id=room['doorNodeId'], buildingId='B03', floorId='01', point=p, type='door', reason='door', roomId=room['id'], status='candidate'))
+        nodes.append(dict(id=room['doorNodeId'], buildingId=building_id, floorId=floor_id, point=p, type='door', reason='door', roomId=room['id'], status='candidate'))
         add_edge(room['doorNodeId'], f'{prefix}-j{k}', [p, pos(k)], 'door' if room['code'] not in cfg['circulationCodes'] else 'corridor')
     areas = []
     for x in range(math.floor(minx/25)*25, math.ceil(maxx/25)*25, 25):

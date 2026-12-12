@@ -112,3 +112,16 @@ The CMS uses actual semantic/display footprints and canonical source texture UVs
 
 The required data checks in this shared worktree remain blocked by the existing `graph.edges[5]: edge crosses outside navigable areas` failure. The CMS upgrades do not repair or regenerate that graph. Independent browser verification of the sticky/stacked preview and published presentation remains a separate check.
 
+## B03 Floor 02 connections
+
+Floor 02 has public drawing routes and an editable Workshop graph. Its shared
+lift lobby point has separate direct pairs to GF and 01 based on user review.
+Individual car identity and lift accessibility remain unknown.
+
+Without the two experimental Floor 01 strips, the lift connector to
+`B03-01-j143585` is fully covered by the existing walkable union. The
+connector to `B03-01-F-19-approach` loses 17.02 drawing units of coverage.
+Both clear the supplied walls and candidate room footprints. The uncovered
+length still needs source evidence of walkable floor. Routes to or from Floor 02
+omit that connector.
+

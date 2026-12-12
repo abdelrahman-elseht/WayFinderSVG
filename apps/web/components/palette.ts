@@ -29,6 +29,7 @@ export const mapPalette = {
   candidate: '#765300',
   candidateSelected: '#0B356F',
   route: '#006E70',
+  secondFloorRoute: '#1A59AD',
   routeDestination: '#0B356F',
   routeUnderlay: '#FFFFFF',
   endpointUnderlay: '#FFFFFF',

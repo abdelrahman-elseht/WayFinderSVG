@@ -1,0 +1,62 @@
+{
+  "buildingId": "B03",
+  "floorId": "02",
+  "name": {"en": "Second Floor", "ar": "الدور الثاني"},
+  "tagPrefix": "S",
+  "scheduleCount": 27,
+  "wallLayers": [
+    "A-CONC", "A-WALL", "A-WALL-02", "A-GYPSUM BOARD", "A-INT-GLAZ-01",
+    "A-CLADDING-STONE", "A-WALLS-UPSTAND", "A-WALLS-LOUVERS",
+    "04-XA-B03-SECOND FLOOR SKIN$0$A-GLAZ", "04-XA-B03-SECOND FLOOR PLAN$0$A-HANDRAIL",
+    "04-XA-B03-CORE SECOND$0$A-HANDRAIL", "00-XA-B03-CORE TOILET$0$A-WALL-PART"
+  ],
+  "doorLayers": ["A-DOOR", "A-DOOR-STEP"],
+  "requireCirculationFaces": true,
+  "corridorHalfWidth": 43,
+  "corridorSpines": [
+    [[715,585],[639,887],[594,1071]],
+    [[639,887],[699,903],[1096,985]],
+    [[1210,649],[1120,930],[1096,985],[1105,1180],[1260,1265],[1439,1340],[1506,1350]],
+    [[1120,930],[1175,932],[1348,977]],
+    [[1439,1340],[1601,757],[1585,713]]
+  ],
+  "circulationCodes": ["S-01","S-02","S-03","S-04","S-08"],
+  "excludedRoomCodes": ["S-19","S-25","S-26"],
+  "labelChoices": {"S-06": "0002-text-0082"},
+  "conflicts": {
+    "S-06": "Two plan labels carry S-06. The FEMALE TOILET label matches the schedule and enclosing room. The generic TOILET label is retained as conflicting evidence; no position is assigned to S-21."
+  },
+  "unsupportedNotes": {
+    "S-19": {"en":"The drawing does not resolve an independent approach to the archives.","ar":"لا يوضح المخطط مسار اقتراب مستقل إلى الأرشيف."},
+    "S-20": {"en":"The drawing does not resolve an independent approach to the chairman’s office.","ar":"لا يوضح المخطط مسار اقتراب مستقل إلى مكتب رئيس مجلس الإدارة."},
+    "S-25": {"en":"The kitchenette label shares a circulation face; its doorway is unresolved.","ar":"تقع علامة المطبخ الصغير في مساحة حركة مشتركة ولم يُحدد مدخله."},
+    "S-26": {"en":"The valve room label falls in a shared face; its doorway is unresolved.","ar":"تقع علامة غرفة الصمامات في مساحة مشتركة ولم يُحدد مدخلها."}
+  },
+  "liftApproach": {"point": [1277,1245], "sourceIds": ["0002-path-08232","0002-path-08264","0002-text-0094"]},
+  "endpointOverrides": {
+    "S-11": {
+      "arcPathId": "0002-path-02946",
+      "pairedArcPathId": "0002-path-02950",
+      "note": {"en":"Route ends at the calibration lab’s double door on Corridor 1.","ar":"ينتهي المسار عند الباب المزدوج لمعمل المعايرة على الممر ١."}
+    },
+    "S-20": {
+      "arcPathId": "0002-path-00002",
+      "note": {"en":"Route ends at the chairman’s corridor doorway. Staff access is unverified.","ar":"ينتهي المسار عند مدخل مكتب رئيس مجلس الإدارة من الممر. لم يتم التحقق من السماح بالدخول."}
+    }
+  },
+  "availability": {},
+  "planningOrigin": null,
+  "translationNotes": "Arabic directory names translate the English source schedule.",
+  "translations": {
+    "CORRIDOR 1":"الممر ١","CORRIDOR 2":"الممر ٢","CORRIDOR 3":"الممر ٣",
+    "ELEVATOR LOBBY":"ردهة المصاعد","STAIR 03":"الدرج ٠٣","STAIR 04":"الدرج ٠٤",
+    "FEMALE TOILET":"دورة مياه السيدات","MALE TOILET":"دورة مياه الرجال","TOILET":"دورة مياه",
+    "LOBBY":"الردهة","COPY ROOM":"غرفة التصوير","CALIBRATION LAB":"مختبر المعايرة",
+    "OFFICE AREA 1":"منطقة المكاتب ١","OFFICE AREA 2":"منطقة المكاتب ٢",
+    "OFFICE AREA 3":"منطقة المكاتب ٣","OFFICE AREA 4":"منطقة المكاتب ٤",
+    "MEETING ROOM":"غرفة الاجتماعات","IT ROOM":"غرفة تقنية المعلومات",
+    "SECRETARY":"السكرتارية","ARCHIVES":"الأرشيف","CHAIRMAN":"مكتب رئيس مجلس الإدارة",
+    "EXECUTIVE BOARD 1":"مجلس الإدارة ١","EXECUTIVE BOARD 2":"مجلس الإدارة ٢",
+    "OFFICE":"مكتب","KITCHENETTE":"مطبخ صغير","VALVE ROOM":"غرفة الصمامات","ELECTRIC ROOM":"غرفة الكهرباء"
+  }
+}

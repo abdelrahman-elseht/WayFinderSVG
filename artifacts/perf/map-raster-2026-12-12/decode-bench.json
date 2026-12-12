@@ -1,0 +1,248 @@
+{
+  "throttle": 6,
+  "runs": 5,
+  "viewport": "1920x1080",
+  "browser": "153.0.8010.12",
+  "floors": {
+    "GF": {
+      "svg": {
+        "bytes": 963234,
+        "medianMs": 645.8,
+        "medianLongTaskTotalMs": 634,
+        "medianLongTaskCount": 2,
+        "maxLongTaskMs": 665,
+        "samples": [
+          {
+            "ms": 716.3,
+            "longTasks": 2,
+            "longTaskMs": 705,
+            "longTaskMax": 558
+          },
+          {
+            "ms": 826,
+            "longTasks": 2,
+            "longTaskMs": 815,
+            "longTaskMax": 665
+          },
+          {
+            "ms": 623.3,
+            "longTasks": 2,
+            "longTaskMs": 613,
+            "longTaskMax": 482
+          },
+          {
+            "ms": 645.8,
+            "longTasks": 2,
+            "longTaskMs": 634,
+            "longTaskMax": 498
+          },
+          {
+            "ms": 641.6,
+            "longTasks": 2,
+            "longTaskMs": 632,
+            "longTaskMax": 494
+          }
+        ]
+      },
+      "raster": {
+        "bytes": 44959,
+        "medianMs": 76.7,
+        "medianLongTaskTotalMs": 0,
+        "medianLongTaskCount": 0,
+        "maxLongTaskMs": 128,
+        "samples": [
+          {
+            "ms": 207.2,
+            "longTasks": 2,
+            "longTaskMs": 178,
+            "longTaskMax": 128
+          },
+          {
+            "ms": 76.7,
+            "longTasks": 0,
+            "longTaskMs": 0,
+            "longTaskMax": 0
+          },
+          {
+            "ms": 85,
+            "longTasks": 1,
+            "longTaskMs": 54,
+            "longTaskMax": 54
+          },
+          {
+            "ms": 76.1,
+            "longTasks": 0,
+            "longTaskMs": 0,
+            "longTaskMax": 0
+          },
+          {
+            "ms": 76.3,
+            "longTasks": 0,
+            "longTaskMs": 0,
+            "longTaskMax": 0
+          }
+        ]
+      }
+    },
+    "01": {
+      "svg": {
+        "bytes": 630869,
+        "medianMs": 480.8,
+        "medianLongTaskTotalMs": 471,
+        "medianLongTaskCount": 2,
+        "maxLongTaskMs": 539,
+        "samples": [
+          {
+            "ms": 445.8,
+            "longTasks": 2,
+            "longTaskMs": 436,
+            "longTaskMax": 325
+          },
+          {
+            "ms": 460.1,
+            "longTasks": 2,
+            "longTaskMs": 450,
+            "longTaskMax": 336
+          },
+          {
+            "ms": 480.8,
+            "longTasks": 2,
+            "longTaskMs": 471,
+            "longTaskMax": 360
+          },
+          {
+            "ms": 682.6,
+            "longTasks": 2,
+            "longTaskMs": 668,
+            "longTaskMax": 539
+          },
+          {
+            "ms": 483.5,
+            "longTasks": 2,
+            "longTaskMs": 474,
+            "longTaskMax": 360
+          }
+        ]
+      },
+      "raster": {
+        "bytes": 46135,
+        "medianMs": 79,
+        "medianLongTaskTotalMs": 50,
+        "medianLongTaskCount": 1,
+        "maxLongTaskMs": 52,
+        "samples": [
+          {
+            "ms": 80.1,
+            "longTasks": 1,
+            "longTaskMs": 52,
+            "longTaskMax": 52
+          },
+          {
+            "ms": 73.3,
+            "longTasks": 0,
+            "longTaskMs": 0,
+            "longTaskMax": 0
+          },
+          {
+            "ms": 80,
+            "longTasks": 1,
+            "longTaskMs": 50,
+            "longTaskMax": 50
+          },
+          {
+            "ms": 75.7,
+            "longTasks": 1,
+            "longTaskMs": 50,
+            "longTaskMax": 50
+          },
+          {
+            "ms": 79,
+            "longTasks": 1,
+            "longTaskMs": 52,
+            "longTaskMax": 52
+          }
+        ]
+      }
+    },
+    "02": {
+      "svg": {
+        "bytes": 608115,
+        "medianMs": 753.4,
+        "medianLongTaskTotalMs": 743,
+        "medianLongTaskCount": 2,
+        "maxLongTaskMs": 440,
+        "samples": [
+          {
+            "ms": 749.4,
+            "longTasks": 2,
+            "longTaskMs": 741,
+            "longTaskMax": 428
+          },
+          {
+            "ms": 760.3,
+            "longTasks": 2,
+            "longTaskMs": 751,
+            "longTaskMax": 430
+          },
+          {
+            "ms": 753.4,
+            "longTasks": 2,
+            "longTaskMs": 743,
+            "longTaskMax": 440
+          },
+          {
+            "ms": 765.5,
+            "longTasks": 2,
+            "longTaskMs": 754,
+            "longTaskMax": 415
+          },
+          {
+            "ms": 747.5,
+            "longTasks": 2,
+            "longTaskMs": 739,
+            "longTaskMax": 423
+          }
+        ]
+      },
+      "raster": {
+        "bytes": 46428,
+        "medianMs": 78.2,
+        "medianLongTaskTotalMs": 50,
+        "medianLongTaskCount": 1,
+        "maxLongTaskMs": 56,
+        "samples": [
+          {
+            "ms": 78.5,
+            "longTasks": 1,
+            "longTaskMs": 51,
+            "longTaskMax": 51
+          },
+          {
+            "ms": 75.9,
+            "longTasks": 0,
+            "longTaskMs": 0,
+            "longTaskMax": 0
+          },
+          {
+            "ms": 76.3,
+            "longTasks": 1,
+            "longTaskMs": 50,
+            "longTaskMax": 50
+          },
+          {
+            "ms": 78.2,
+            "longTasks": 1,
+            "longTaskMs": 50,
+            "longTaskMax": 50
+          },
+          {
+            "ms": 85.3,
+            "longTasks": 1,
+            "longTaskMs": 56,
+            "longTaskMax": 56
+          }
+        ]
+      }
+    }
+  }
+}

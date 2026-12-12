@@ -1,4 +1,4 @@
-"""Source-backed First Floor admin worker. JSON stdin/stdout, fixed repo paths."""
+"""Source-backed upper floor admin worker. JSON stdin/stdout, fixed repo paths."""
 import hashlib
 import json
 import math
@@ -17,16 +17,20 @@ import navigation_persistence as persistence
 from admin_editor import draft_overlay, publication_edits, reconcile_node_edits
 
 ROOT = Path(__file__).resolve().parents[2]
-CONFIG = 'scripts/semantic-map/floors/01.json'
-FLOOR = 'data/buildings/B03/01.json'
-GRAPH = 'data/buildings/B03/01.graph.json'
-REVIEW = 'data/buildings/B03/01.review.json'
-TOPOLOGY = 'data/buildings/B03/01.shortest-paths.review.json'
-STORE = ROOT / 'artifacts/floor-01-navigation-editor'
+FLOOR_ID = sys.argv[1] if __name__ == '__main__' and len(sys.argv) == 2 else '01'
+if FLOOR_ID not in ('01', '02'):
+    raise ValueError('Unsupported upper floor')
+CONFIG = f'scripts/semantic-map/floors/{FLOOR_ID}.json'
+FLOOR = f'data/buildings/B03/{FLOOR_ID}.json'
+GRAPH = f'data/buildings/B03/{FLOOR_ID}.graph.json'
+REVIEW = f'data/buildings/B03/{FLOOR_ID}.review.json'
+TOPOLOGY = f'data/buildings/B03/{FLOOR_ID}.shortest-paths.review.json'
+STORE = (persistence.snapshot_path(ROOT, FLOOR_ID).with_suffix(f'.{FLOOR_ID}.drafts')
+         if FLOOR_ID == '02' else ROOT / 'artifacts/floor-01-navigation-editor')
 
 
 def read(name):
-    published = persistence.read_snapshot(ROOT, '01')
+    published = persistence.read_snapshot(ROOT, FLOOR_ID)
     if published and name in (CONFIG, GRAPH):
         return copy.deepcopy(published['config'] if name == CONFIG else published['graph'])
     if published and name == FLOOR and isinstance(published.get('floorData'), dict):
@@ -43,7 +47,7 @@ def revision():
     for name in (CONFIG, FLOOR, GRAPH, REVIEW, TOPOLOGY):
         h.update(name.encode('utf-8'))
         h.update((ROOT / name).read_bytes())
-    target = persistence.snapshot_path(ROOT, '01')
+    target = persistence.snapshot_path(ROOT, FLOOR_ID)
     if target.exists():
         h.update(target.read_bytes())
     return h.hexdigest()
@@ -92,7 +96,8 @@ def source_links(graph, config):
 def load():
     config, graph = read(CONFIG), read(GRAPH)
     # Never simplify a published graph again: edited node identities must survive reload.
-    if persistence.read_snapshot(ROOT, '01'):
+    # Floor 02 already has a sparse graph. Keep its bends as editable nodes.
+    if FLOOR_ID == '02' or persistence.read_snapshot(ROOT, FLOOR_ID):
         compact, stats = graph, {'originalNodes': len(graph['nodes']), 'simplifiedNodes': len(graph['nodes']),
                                  'originalEdges': len(graph['edges']), 'simplifiedEdges': len(graph['edges'])}
     else:
@@ -101,19 +106,19 @@ def load():
     review = read(REVIEW)
     topology = read(TOPOLOGY)
     candidates = sorted(p.stem for p in STORE.glob('draft-*.json')) if STORE.exists() else []
-    published = persistence.read_snapshot(ROOT, '01')
+    published = persistence.read_snapshot(ROOT, FLOOR_ID)
     links = published.get('sourceLinks') if published else None
     if links is None:
         links = source_links(compact, config)
-    return {'floorIdentity': {'buildingId': 'B03', 'floorId': '01'},
+    return {'floorIdentity': {'buildingId': 'B03', 'floorId': FLOOR_ID},
             'revision': revision(), 'sourceSpines': spines(config), 'spines': spines(config),
             'floor': floor, 'graph': compact, 'runtimeGraph': compact,
             'config': config, 'sourceLinks': links,
             'capabilities': persistence.CAPABILITIES,
             'authoringSourceReferences': persistence.authoring_source_references(ROOT, floor, spines(config)),
-            'mergeProtectedNodeIds': sorted(persistence.merge_protected_ids(ROOT, '01', floor, config)),
-            'runtimePublication': persistence.publication(ROOT, '01'),
-            'transitionCandidates': persistence.transition_candidates(ROOT, '01', compact),
+            'mergeProtectedNodeIds': sorted(persistence.merge_protected_ids(ROOT, FLOOR_ID, floor, config)),
+            'runtimePublication': persistence.publication(ROOT, FLOOR_ID),
+            'transitionCandidates': persistence.transition_candidates(ROOT, FLOOR_ID, compact),
             'evidence': {'graphReview': review.get('graphReview', {}),
                          'sourceStatusExceptions': [r for r in review.get('rooms', [])
                              if r.get('status') == 'source-status-exception'],
@@ -134,7 +139,8 @@ def atomic(path, data):
         temp.unlink(missing_ok=True)
 
 
-def validate_spines(value, expected):
+def validate_spines(value, expected, view_box):
+    x, y, w, h = view_box
     if not isinstance(value, list) or len(value) != len(expected):
         raise ValueError('Source spine collection and identities are fixed')
     checked = []
@@ -147,8 +153,8 @@ def validate_spines(value, expected):
         for point in points:
             if (not isinstance(point, list) or len(point) != 2 or
                     any(type(axis) not in (int, float) or not math.isfinite(axis) for axis in point) or
-                    not 580 <= point[0] <= 3490 or not 315 <= point[1] <= 1900):
-                raise ValueError('Spine coordinates must be finite points within the First Floor source frame')
+                    not x <= point[0] <= x+w or not y <= point[1] <= y+h):
+                raise ValueError('Spine coordinates must be finite points within the selected floor source frame')
         if any(a == b for a, b in zip(points, points[1:])):
             raise ValueError('Consecutive duplicate spine points are not permitted')
         checked.append({**source, 'coordinates': points})
@@ -157,13 +163,13 @@ def validate_spines(value, expected):
 
 def execute(payload):
     payload = dict(payload)
-    if payload.get('floorId', '01') != '01':
-        raise ValueError('Submission floor does not match Floor 01 worker')
+    if payload.get('floorId', FLOOR_ID) != FLOOR_ID:
+        raise ValueError('Submission floor does not match upper floor worker')
     action = payload.get('action')
     if action == 'load':
         return load()
     if action not in ('preview', 'draft', 'candidate', 'restore', 'validate', 'save'):
-        raise ValueError('Unsupported Floor 01 editor action')
+        raise ValueError('Unsupported upper floor editor action')
     if payload.get('revision') != revision():
         raise ValueError('Source revision changed. Reload before continuing.')
     current = load()
@@ -179,16 +185,16 @@ def execute(payload):
             protected_ids=current.get('mergeProtectedNodeIds', ()),
             source_references=current['authoringSourceReferences'],
             exclusions=current['config'].get('voidExclusions', []),
-            known_transition_nodes=persistence.transition_nodes(ROOT, '01'))
+            known_transition_nodes=persistence.transition_nodes(ROOT, FLOOR_ID))
         return {'candidate': candidate, 'revision': revision(), 'spines': saved['spines'],
                 'nodeMoves': saved.get('explicitNodeMoves', saved.get('nodeMoves', {})), 'deletedNodes': saved.get('deletedNodes', []),
                 'addedEdges': saved.get('addedEdges', []),
                 'nodeMerges': saved.get('nodeMerges', {}),
                 **persistence.authoring_edits(saved),
                 'floorIdentity': current['floorIdentity'], 'draftOnly': True, 'saved': False}
-    proposed = validate_spines(payload.get('spines', current['sourceSpines']), current['sourceSpines'])
+    proposed = validate_spines(payload.get('spines', current['sourceSpines']), current['sourceSpines'], current['floor']['floor']['viewBox'])
     changed = proposed != current['sourceSpines']
-    moves, deleted = validate_node_edits(payload, current['graph'])
+    moves, deleted = validate_node_edits(payload, current['graph'], current['floor']['floor']['viewBox'])
     added_edges = payload.get('addedEdges', [])
     if not isinstance(added_edges, list) or len(added_edges) > 1000:
         raise ValueError('Invalid added-edge collection')
@@ -196,13 +202,13 @@ def execute(payload):
                                       current.get('sourceLinks', []))
     merges = payload.get('nodeMerges', {})
     payload.update(persistence.authoring_edits(payload))
-    protected = persistence.merge_protected_ids(ROOT, '01', current['floor'], current['config']) if merges else ()
+    protected = persistence.merge_protected_ids(ROOT, FLOOR_ID, current['floor'], current['config']) if merges else ()
     source_references = persistence.authoring_source_references(ROOT, current['floor'], current['sourceSpines'])
     overlay, overlay_excluded, edited_floor, merge, normalized_edits = persistence.authored_overlay(
         current['graph'], current['floor'], payload, applied, deleted, added_edges, merges,
         protected_ids=protected, source_references=source_references,
         exclusions=current['config'].get('voidExclusions', []),
-        known_transition_nodes=persistence.transition_nodes(ROOT, '01'))
+        known_transition_nodes=persistence.transition_nodes(ROOT, FLOOR_ID))
     payload.update(normalized_edits)
     merged_links = persistence.merge_source_links(current.get('sourceLinks', []), merge)
     if action == 'validate':
@@ -223,13 +229,13 @@ def execute(payload):
                 'spines': proposed, 'graph': overlay, 'floor': edited_floor,
                 **normalized_edits, 'draftOnly': True, 'saved': False}
     graph, evidence, stats = current['graph'], {}, current['graphSimplification']
-    previous = persistence.read_snapshot(ROOT, '01') or {}
+    previous = persistence.read_snapshot(ROOT, FLOOR_ID) or {}
     authoring = any(normalized_edits.values())
-    if changed and action != 'save' and not merges and not authoring:
+    if FLOOR_ID != '02' and changed and action != 'save' and not merges and not authoring:
         protected_edits = set(moves) | set(deleted) | set(previous.get('nodeMoves', {})) | set(previous.get('deletedNodes', []))
         rebuilt, evidence = preview_graph(proposed, current['floor'], protected_node_ids=protected_edits)
         graph, stats = simplify_graph(rebuilt, protected_node_ids=protected_edits)
-    if action == 'save' or merges or authoring:
+    if FLOOR_ID == '02' or action == 'save' or merges or authoring:
         combined_moves, combined_deleted = publication_edits(previous, applied, deleted, current['graph'])
         graph, excluded = overlay, overlay_excluded
         combined_moves = {key: point for key, point in combined_moves.items() if key not in merge['aliases']}
@@ -247,14 +253,14 @@ def execute(payload):
               'evidence': {**current['evidence'], **evidence}, 'graphSimplification': stats,
               'diagnostics': [], 'errors': [], 'valid': True, 'saved': False,
               'draftOnly': action == 'preview', 'capabilities': persistence.CAPABILITIES,
-              'runtimePublication': persistence.publication(ROOT, '01')}
+              'runtimePublication': persistence.publication(ROOT, FLOOR_ID)}
     if action == 'save':
-        with persistence.locked(ROOT, '01'):
+        with persistence.locked(ROOT, FLOOR_ID):
             if payload['revision'] != revision():
                 raise ValueError('Source changed during reconstruction; no files written')
             config = read(CONFIG)
             config['corridorSpines'] = [item['coordinates'] for item in proposed]
-            snapshot = {'schemaVersion': 1, 'buildingId': 'B03', 'floorId': '01',
+            snapshot = {'schemaVersion': 1, 'buildingId': 'B03', 'floorId': FLOOR_ID,
                         'revision': uuid.uuid4().hex, 'graph': graph, 'config': config,
                         'floorData': edited_floor,
                         'authorship': 'admin-authored loaded-graph overlay; not reconstructed or geometry-verified',
@@ -266,13 +272,16 @@ def execute(payload):
                         'nodeMoves': combined_moves, 'deletedNodes': combined_deleted}
             writes = [(ROOT / CONFIG, encoded(config)), (ROOT / GRAPH, encoded(graph)),
                       (ROOT / FLOOR, encoded(edited_floor))]
-            result['backup'] = persistence.commit(ROOT, '01', STORE, writes, snapshot)
+            if FLOOR_ID == '02':
+                persistence.assert_walkable_graph(graph)
+            result['backup'] = persistence.commit(ROOT, FLOOR_ID, STORE, [] if FLOOR_ID == '02' else writes, snapshot)
         result.update({'saved': True, 'draftOnly': False, 'revision': revision(),
-                       'runtimePublication': persistence.publication(ROOT, '01')})
+                       'runtimePublication': persistence.publication(ROOT, FLOOR_ID)})
     return result
 
 
-def validate_node_edits(payload, graph):
+def validate_node_edits(payload, graph, view_box):
+    x, y, w, h = view_box
     moves, deleted = payload.get('nodeMoves', {}), payload.get('deletedNodes', [])
     if not isinstance(moves, dict) or len(moves) > 1000:
         raise ValueError('Invalid node move collection')
@@ -281,18 +290,18 @@ def validate_node_edits(payload, graph):
         raise ValueError('Invalid deleted-node collection')
     allowed = {node['id'] for node in graph['nodes']} | persistence.pending_node_ids(payload)
     if any(key not in allowed for key in [*moves, *deleted]):
-        raise ValueError('Node edits must reference existing Floor 01 graph nodes')
+        raise ValueError('Node edits must reference existing upper floor graph nodes')
     for point in moves.values():
         if (not isinstance(point, list) or len(point) != 2 or
                 any(type(axis) not in (int, float) or not math.isfinite(axis) for axis in point) or
-                not 580 <= point[0] <= 3490 or not 315 <= point[1] <= 1900):
-            raise ValueError('Node coordinates must be finite points within the First Floor source frame')
+                not x <= point[0] <= x+w or not y <= point[1] <= y+h):
+            raise ValueError('Node coordinates must be finite points within the selected floor source frame')
     return moves, deleted
 
 
 if __name__ == '__main__':
     try:
-        with persistence.locked(ROOT, '01'):
+        with persistence.locked(ROOT, FLOOR_ID):
             pass
         request = json.loads(sys.stdin.buffer.read(300001).decode('utf-8'))
         print(json.dumps(execute(request), ensure_ascii=True, allow_nan=False))

@@ -1,0 +1,13 @@
+import { chromium } from 'playwright';
+const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+const page = await context.newPage();
+await page.goto('http://127.0.0.1:3900/', { waitUntil: 'load' });
+await page.waitForFunction(() => !document.querySelector('.map-drawing-preview'), null, { timeout: 60000 });
+await page.getByRole('button', { name: 'Browse' }).first().click();
+await page.fill('#room-search', 'Audit');
+await page.locator('[data-room-id]').first().click();
+await new Promise(r => setTimeout(r, 800));
+const btns = await page.$$eval('button', bs => bs.filter(b => b.offsetParent !== null || b.getClientRects().length).map(b => (b.className || '') + ' :: ' + b.textContent.trim().slice(0, 60)));
+console.log(btns.join('\n'));
+await browser.close();

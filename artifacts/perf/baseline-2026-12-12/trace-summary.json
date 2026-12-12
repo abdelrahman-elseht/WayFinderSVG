@@ -1,0 +1,451 @@
+{
+  "trace_file": "F:\\projects\\WaySvgOpt\\artifacts\\perf\\baseline-2026-12-12\\trace-route.json",
+  "main_thread": {
+    "process": "Renderer",
+    "thread": "CrRendererMain",
+    "events": 33793
+  },
+  "main_thread_self_total_ms": 9780.3,
+  "buckets": [
+    {
+      "bucket": "scripting",
+      "self_ms": 6475,
+      "pct": 66.2
+    },
+    {
+      "bucket": "other",
+      "self_ms": 2014.2,
+      "pct": 20.6
+    },
+    {
+      "bucket": "paint/composite",
+      "self_ms": 1215.6,
+      "pct": 12.4
+    },
+    {
+      "bucket": "style/layout",
+      "self_ms": 75.1,
+      "pct": 0.8
+    },
+    {
+      "bucket": "loading/parse",
+      "self_ms": 0.4,
+      "pct": 0
+    }
+  ],
+  "top15_main_thread_by_self": [
+    {
+      "name": "FunctionCall",
+      "self_ms": 3932.8,
+      "pct_of_main_thread_self": 40.2,
+      "bucket": "scripting"
+    },
+    {
+      "name": "V8.InvokeApiInterruptCallbacks",
+      "self_ms": 1161.8,
+      "pct_of_main_thread_self": 11.9,
+      "bucket": "scripting"
+    },
+    {
+      "name": "PaintArtifactCompositor::Update",
+      "self_ms": 491,
+      "pct_of_main_thread_self": 5,
+      "bucket": "paint/composite"
+    },
+    {
+      "name": "DecodedDataDocumentParser::AppendBytes",
+      "self_ms": 409,
+      "pct_of_main_thread_self": 4.2,
+      "bucket": "paint/composite"
+    },
+    {
+      "name": "Receive mojo message",
+      "self_ms": 380.6,
+      "pct_of_main_thread_self": 3.9,
+      "bucket": "other"
+    },
+    {
+      "name": "V8.GC_MC_MARK_EMBEDDER_TRACING",
+      "self_ms": 285.4,
+      "pct_of_main_thread_self": 2.9,
+      "bucket": "scripting"
+    },
+    {
+      "name": "V8.HandleInterrupts",
+      "self_ms": 258.9,
+      "pct_of_main_thread_self": 2.6,
+      "bucket": "scripting"
+    },
+    {
+      "name": "Document::recalcStyle",
+      "self_ms": 231,
+      "pct_of_main_thread_self": 2.4,
+      "bucket": "other"
+    },
+    {
+      "name": "ThreadControllerImpl::RunTask",
+      "self_ms": 228.3,
+      "pct_of_main_thread_self": 2.3,
+      "bucket": "other"
+    },
+    {
+      "name": "Paint",
+      "self_ms": 225.5,
+      "pct_of_main_thread_self": 2.3,
+      "bucket": "paint/composite"
+    },
+    {
+      "name": "LocalFrameView::performLayout",
+      "self_ms": 169.2,
+      "pct_of_main_thread_self": 1.7,
+      "bucket": "other"
+    },
+    {
+      "name": "RunMicrotasks",
+      "self_ms": 160.5,
+      "pct_of_main_thread_self": 1.6,
+      "bucket": "scripting"
+    },
+    {
+      "name": "RunTask",
+      "self_ms": 98,
+      "pct_of_main_thread_self": 1,
+      "bucket": "scripting"
+    },
+    {
+      "name": "MessagePort::Accept",
+      "self_ms": 80.4,
+      "pct_of_main_thread_self": 0.8,
+      "bucket": "other"
+    },
+    {
+      "name": "Blink.PrePaint.UpdateTime",
+      "self_ms": 70.6,
+      "pct_of_main_thread_self": 0.7,
+      "bucket": "other"
+    }
+  ],
+  "other_threads_busy": [
+    {
+      "process": "GPU Process",
+      "thread": "CrGpuMain",
+      "busy_ms": 2697.3,
+      "top_events": [
+        "GLContextEGL::MakeCurrent 1700.7ms",
+        "RasterDecoderImpl::DoEndRasterCHROMIUM::Flush 521ms",
+        "RasterDecoderImpl::DoRasterCHROMIUM::Deserializing 148.7ms"
+      ]
+    },
+    {
+      "process": "Renderer",
+      "thread": "ThreadPoolForegroundWorker",
+      "busy_ms": 918.9,
+      "top_events": [
+        "ThreadPool_RunTask 587.8ms",
+        "TaskGraphRunner::RunTask 106.4ms",
+        "RasterImplementation::RasterCHROMIUM 97.5ms"
+      ]
+    },
+    {
+      "process": "Renderer",
+      "thread": "Compositor",
+      "busy_ms": 369.5,
+      "top_events": [
+        "ThreadControllerImpl::RunTask 106.1ms",
+        "Graphics.Pipeline 82.1ms",
+        "RunTask 64.8ms"
+      ]
+    },
+    {
+      "process": "Renderer",
+      "thread": "ThreadPoolForegroundWorker",
+      "busy_ms": 288.2,
+      "top_events": [
+        "ThreadPool_RunTask 163.5ms",
+        "V8.GC_SCAVENGER_BACKGROUND_SCAVENGE_PARALLEL 37.4ms",
+        "V8.GC_MC_BACKGROUND_EVACUATE_COPY 35.7ms"
+      ]
+    },
+    {
+      "process": "GPU Process",
+      "thread": "ThreadPoolForegroundWorker",
+      "busy_ms": 242.1,
+      "top_events": [
+        "ANGLEPlatformImpl::RunWorkerTask 241.8ms",
+        "ThreadPool_RunTask 0.3ms"
+      ]
+    },
+    {
+      "process": "Renderer",
+      "thread": "ThreadPoolForegroundWorker",
+      "busy_ms": 185.8,
+      "top_events": [
+        "ThreadPool_RunTask 72.3ms",
+        "V8.GC_MC_BACKGROUND_MARKING 46ms",
+        "V8.GC_SCAVENGER_BACKGROUND_SCAVENGE_PARALLEL 44.6ms"
+      ]
+    },
+    {
+      "process": "GPU Process",
+      "thread": "VizCompositorThread",
+      "busy_ms": 166.8,
+      "top_events": [
+        "Graphics.Pipeline 55.7ms",
+        "ThreadControllerImpl::RunTask 18.5ms",
+        "DirectRenderer::DrawRenderPass 16.9ms"
+      ]
+    },
+    {
+      "process": "Browser",
+      "thread": "ThreadPoolForegroundWorker",
+      "busy_ms": 158.9,
+      "top_events": [
+        "ThreadPool_RunTask 158.9ms"
+      ]
+    },
+    {
+      "process": "Browser",
+      "thread": "CrBrowserMain",
+      "busy_ms": 127.7,
+      "top_events": [
+        "ThreadControllerImpl::RunTask 65ms",
+        "RunTask 44.8ms",
+        "SimpleWatcher::OnHandleReady 9.9ms"
+      ]
+    },
+    {
+      "process": "Browser",
+      "thread": "ThreadPoolForegroundWorker",
+      "busy_ms": 119.9,
+      "top_events": [
+        "ThreadPool_RunTask 119.9ms"
+      ]
+    },
+    {
+      "process": "Renderer",
+      "thread": "ThreadPoolForegroundWorker",
+      "busy_ms": 115.6,
+      "top_events": [
+        "V8.GC_SCAVENGER_BACKGROUND_SCAVENGE_PARALLEL 44.3ms",
+        "V8.GC_MC_BACKGROUND_MARKING 32.1ms",
+        "ThreadPool_RunTask 22ms"
+      ]
+    },
+    {
+      "process": "Renderer",
+      "thread": "ThreadPoolForegroundWorker",
+      "busy_ms": 102.8,
+      "top_events": [
+        "V8.GC_SCAVENGER_BACKGROUND_SCAVENGE_PARALLEL 40ms",
+        "V8.GC_MC_BACKGROUND_MARKING 38.3ms",
+        "ThreadPool_RunTask 11.7ms"
+      ]
+    },
+    {
+      "process": "Renderer",
+      "thread": "ThreadPoolForegroundWorker",
+      "busy_ms": 102.1,
+      "top_events": [
+        "ThreadPool_RunTask 31.1ms",
+        "V8.GC_SCAVENGER_BACKGROUND_SCAVENGE_PARALLEL 29.9ms",
+        "TaskGraphRunner::RunTask 20.1ms"
+      ]
+    },
+    {
+      "process": "Renderer",
+      "thread": "ThreadPoolForegroundWorker",
+      "busy_ms": 101,
+      "top_events": [
+        "V8.GC_SCAVENGER_BACKGROUND_SCAVENGE_PARALLEL 38.7ms",
+        "ThreadPool_RunTask 25.8ms",
+        "V8.GC_MC_BACKGROUND_MARKING 20.4ms"
+      ]
+    },
+    {
+      "process": "Browser",
+      "thread": "PerfettoTrace",
+      "busy_ms": 60.7,
+      "top_events": [
+        "RunTask 42.3ms",
+        "Receive mojo message 16.7ms",
+        "ThreadControllerImpl::RunTask 0.9ms"
+      ]
+    }
+  ],
+  "gpu_and_raster_threads": [
+    {
+      "process": "GPU Process",
+      "thread": "CrGpuMain",
+      "busy_ms": 2697.3,
+      "top_events": [
+        "GLContextEGL::MakeCurrent 1700.7ms",
+        "RasterDecoderImpl::DoEndRasterCHROMIUM::Flush 521ms",
+        "RasterDecoderImpl::DoRasterCHROMIUM::Deserializing 148.7ms"
+      ]
+    },
+    {
+      "process": "Renderer",
+      "thread": "Compositor",
+      "busy_ms": 369.5,
+      "top_events": [
+        "ThreadControllerImpl::RunTask 106.1ms",
+        "Graphics.Pipeline 82.1ms",
+        "RunTask 64.8ms"
+      ]
+    },
+    {
+      "process": "GPU Process",
+      "thread": "ThreadPoolForegroundWorker",
+      "busy_ms": 242.1,
+      "top_events": [
+        "ANGLEPlatformImpl::RunWorkerTask 241.8ms",
+        "ThreadPool_RunTask 0.3ms"
+      ]
+    },
+    {
+      "process": "GPU Process",
+      "thread": "VizCompositorThread",
+      "busy_ms": 166.8,
+      "top_events": [
+        "Graphics.Pipeline 55.7ms",
+        "ThreadControllerImpl::RunTask 18.5ms",
+        "DirectRenderer::DrawRenderPass 16.9ms"
+      ]
+    },
+    {
+      "process": "GPU Process",
+      "thread": "PerfettoTrace",
+      "busy_ms": 44.2,
+      "top_events": [
+        "RunTask 42.3ms",
+        "ThreadControllerImpl::RunTask 0.8ms",
+        "SimpleWatcher::OnHandleReady 0.6ms"
+      ]
+    },
+    {
+      "process": "GPU Process",
+      "thread": "Chrome_ChildIOThread",
+      "busy_ms": 37.9,
+      "top_events": [
+        "IOHandler::OnIOCompleted 21.5ms",
+        "SimpleWatcher::OnHandleReady 5.6ms",
+        "Receive mojo message 4.4ms"
+      ]
+    }
+  ],
+  "js_profile_total_ms": 8551.8,
+  "top15_js_functions_self": [
+    {
+      "function": "(program) @ (native):0",
+      "self_ms": 3327.8,
+      "pct_of_profile": 38.9
+    },
+    {
+      "function": "(garbage collector) @ (native):0",
+      "self_ms": 768.7,
+      "pct_of_profile": 9
+    },
+    {
+      "function": "(anonymous) @ chunks/20_nbvuywxr06.js:1",
+      "self_ms": 558.6,
+      "pct_of_profile": 6.5
+    },
+    {
+      "function": "(idle) @ (native):0",
+      "self_ms": 191.4,
+      "pct_of_profile": 2.2
+    },
+    {
+      "function": "(anonymous) @ chunks/0eoo_l3my_nwp.js:446",
+      "self_ms": 143.4,
+      "pct_of_profile": 1.7
+    },
+    {
+      "function": "requestAnimationFrame @ (native):0",
+      "self_ms": 126.7,
+      "pct_of_profile": 1.5
+    },
+    {
+      "function": "(anonymous) @ chunks/0eoo_l3my_nwp.js:688",
+      "self_ms": 122.1,
+      "pct_of_profile": 1.4
+    },
+    {
+      "function": "(anonymous) @ chunks/0vr5g0e6seqs3.js:1",
+      "self_ms": 109.4,
+      "pct_of_profile": 1.3
+    },
+    {
+      "function": "(anonymous) @ chunks/0eoo_l3my_nwp.js:1",
+      "self_ms": 91.9,
+      "pct_of_profile": 1.1
+    },
+    {
+      "function": "d @ chunks/20_nbvuywxr06.js:1",
+      "self_ms": 89.8,
+      "pct_of_profile": 1.1
+    },
+    {
+      "function": "commitUpdate @ chunks/0eoo_l3my_nwp.js:688",
+      "self_ms": 87.9,
+      "pct_of_profile": 1
+    },
+    {
+      "function": "(anonymous) @ chunks/34wvn5zw0a69w.js:1",
+      "self_ms": 84.7,
+      "pct_of_profile": 1
+    },
+    {
+      "function": "(anonymous) @ chunks/0eoo_l3my_nwp.js:684",
+      "self_ms": 60.5,
+      "pct_of_profile": 0.7
+    },
+    {
+      "function": "(anonymous) @ (native):0",
+      "self_ms": 56.7,
+      "pct_of_profile": 0.7
+    },
+    {
+      "function": "equ @ chunks/0eoo_l3my_nwp.js:677",
+      "self_ms": 54.7,
+      "pct_of_profile": 0.6
+    }
+  ],
+  "top10_js_files_self": [
+    {
+      "file": "(native or inline)",
+      "self_ms": 5066.7,
+      "pct_of_profile": 59.2
+    },
+    {
+      "file": "chunks/0eoo_l3my_nwp.js",
+      "self_ms": 1898.1,
+      "pct_of_profile": 22.2
+    },
+    {
+      "file": "chunks/20_nbvuywxr06.js",
+      "self_ms": 843.8,
+      "pct_of_profile": 9.9
+    },
+    {
+      "file": "chunks/34wvn5zw0a69w.js",
+      "self_ms": 506.8,
+      "pct_of_profile": 5.9
+    },
+    {
+      "file": "chunks/0vr5g0e6seqs3.js",
+      "self_ms": 151,
+      "pct_of_profile": 1.8
+    },
+    {
+      "file": "chunks/2e1jr7t2c6ivu.js",
+      "self_ms": 54.9,
+      "pct_of_profile": 0.6
+    },
+    {
+      "file": "chunks/turbopack-1z8tvvcl_vy6l.js",
+      "self_ms": 30.6,
+      "pct_of_profile": 0.4
+    }
+  ]
+}

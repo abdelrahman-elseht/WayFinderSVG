@@ -1,0 +1,5 @@
+# grep after (apps/web, source only)
+## Inter|Noto|fontsource
+## font-weight/font shorthand 500|600 and 100-300,800,900
+## package.json fontsource
+(end; empty sections = 0 matches. FloorMap 'layoutInterval' is a false positive of 'Inter')

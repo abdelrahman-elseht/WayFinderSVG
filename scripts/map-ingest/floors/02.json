@@ -1,0 +1,9 @@
+{
+  "buildingId": "B03", "floorId": "02",
+  "sourcePack": "B03_Second_Floor", "output": "maps/B03/02",
+  "schedulePrefix": "S", "scheduleCount": 27,
+  "viewBox": [0, 0, 2100, 1840], "vectorPathCount": 4569,
+  "displayViewBox": [90, 105, 1960, 1400],
+  "displayOutline": [[86,1219],[390,119],[2045,773],[1845,1491]],
+  "sourceHashes": {"0002": "f7123ab9ae68d19c38f7d46c1eaf03f2a95841a74a410b97fe0669af8bfa4b03"}
+}

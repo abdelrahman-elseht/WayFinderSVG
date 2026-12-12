@@ -1,0 +1,6 @@
+[throttled-1920x1080-run1] done {"cold":{"fcp":2812,"map":7666.3},"route":3340,"cross":2285,"errors":[]}
+[throttled-1920x1080-run2] done {"cold":{"fcp":2632,"map":6913.1},"route":2523,"cross":2297,"errors":[]}
+[throttled-1920x1080-run3] done {"cold":{"fcp":2664,"map":7189.6},"route":5505,"cross":2289,"errors":[]}
+[unthrottled-1920x1080-run1] done {"cold":{"fcp":2224,"map":3553.9},"route":1157,"cross":425,"errors":[]}
+[throttled-4k-3840x2160-run1] done {"cold":{"fcp":3644,"map":9147},"route":3820,"errors":[]}
+wrote baseline.json and baseline.md

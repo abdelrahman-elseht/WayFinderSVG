@@ -2,22 +2,28 @@ import { readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { validateFloorBundle, type FloorBundle } from '@wayfinding/map-engine';
 
-export type NavigationFloorId = 'GF' | '01';
+export type NavigationFloorId = 'GF' | '01' | '02';
 
 type SnapshotCacheEntry = { stamp: string; snapshot: {
   schemaVersion: number; buildingId: string; floorId: NavigationFloorId; revision: string;
   graph: unknown; floorData?: unknown;
 } };
 const snapshotCache = new Map<string, SnapshotCacheEntry>();
+const validatedBundles = new Map<NavigationFloorId, {
+  sourceFloor: unknown;
+  graph: unknown;
+  contentKey: string;
+  bundle: FloorBundle;
+}>();
 
 export function navigationStorePath(floorId: NavigationFloorId): string {
   const configured = process.env.WAYFINDING_NAVIGATION_STORE;
   if (configured) {
     const target = path.resolve(configured);
-    return floorId === 'GF' ? target : `${target}.01`;
+    return floorId === 'GF' ? target : `${target}.${floorId}`;
   }
   const target = path.join(process.cwd(), '.data', 'navigation', 'B03-GF.json');
-  return floorId === 'GF' ? target : `${target}.01`;
+  return floorId === 'GF' ? target : `${target}.${floorId}`;
 }
 
 /** Reconcile deleted endpoints in memory without rewriting source room evidence. */
@@ -63,9 +69,8 @@ export async function publishedNavigation(
 ): Promise<FloorBundle> {
   let resolvedFloor = floorData;
   let graph = canonicalGraph;
-  try {
-    const snapshot = await readPublishedSnapshot(floorId);
-    if (!snapshot) throw Object.assign(new Error('Publication not found'), { code: 'ENOENT' });
+  const snapshot = await readPublishedSnapshot(floorId);
+  if (snapshot) {
     if (snapshot.schemaVersion !== 1 || snapshot.buildingId !== 'B03' || snapshot.floorId !== floorId
       || typeof snapshot.revision !== 'string' || !snapshot.graph) {
       throw new Error(`Invalid navigation publication for B03/${floorId}`);
@@ -79,12 +84,16 @@ export async function publishedNavigation(
       }
       resolvedFloor = snapshot.floorData;
     }
-  } catch (error) {
-    if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
   }
-  // Structural errors fail closed; routing separately checks walls/area containment.
-  return validateFloorBundle(
+  // A publication replaces the parsed snapshot. CMS content is returned as a fresh copy,
+  // so compare its serialized value before reusing the last validated revision.
+  const contentKey = JSON.stringify(contents);
+  const cached = validatedBundles.get(floorId);
+  if (cached && cached.sourceFloor === resolvedFloor && cached.graph === graph && cached.contentKey === contentKey) return cached.bundle;
+  const bundle = validateFloorBundle(
     navigationFloorData(resolvedFloor as FloorBundle['floorData'], graph as FloorBundle['graph']),
-    graph, contents, { allowUnsafeGeometry: true },
+    graph, contents, { allowUnsafeGeometry: floorId !== '02' },
   );
+  validatedBundles.set(floorId, { sourceFloor: resolvedFloor, graph, contentKey, bundle });
+  return bundle;
 }

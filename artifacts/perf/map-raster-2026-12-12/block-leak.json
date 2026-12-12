@@ -1,0 +1,46 @@
+{
+  "mask": "closed (footprint union, buffered +r then -r)",
+  "erodeTexels": 4,
+  "maxAllowed": 50,
+  "floors": {
+    "GF": {
+      "blockPolygons": 52,
+      "closingRadius": 13,
+      "widestClosedGap": 23.01,
+      "narrowestCorridor": 28.76,
+      "rawFootprintTexels": 690395,
+      "closedMaskTexels": 719529,
+      "erodedClosedMaskTexels": 659876,
+      "inkInsideBeforeCut": 23226,
+      "inkInsideShipped": 0,
+      "pass": true,
+      "sampleLeakTexels": []
+    },
+    "01": {
+      "blockPolygons": 51,
+      "closingRadius": 22.5,
+      "widestClosedGap": 43.59,
+      "narrowestCorridor": 50.43,
+      "rawFootprintTexels": 646096,
+      "closedMaskTexels": 684375,
+      "erodedClosedMaskTexels": 627803,
+      "inkInsideBeforeCut": 23193,
+      "inkInsideShipped": 0,
+      "pass": true,
+      "sampleLeakTexels": []
+    },
+    "02": {
+      "blockPolygons": 19,
+      "closingRadius": 32.5,
+      "widestClosedGap": 38.19,
+      "narrowestCorridor": 72.58,
+      "rawFootprintTexels": 785145,
+      "closedMaskTexels": 832856,
+      "erodedClosedMaskTexels": 791098,
+      "inkInsideBeforeCut": 17978,
+      "inkInsideShipped": 0,
+      "pass": true,
+      "sampleLeakTexels": []
+    }
+  }
+}

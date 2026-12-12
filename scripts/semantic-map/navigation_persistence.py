@@ -55,14 +55,15 @@ def authoring_source_references(root, floor, spine_records):
 
 
 def transition_nodes(root, floor_id):
-    other_floor = '01' if floor_id == 'GF' else 'GF'
-    publication = read_snapshot(root, other_floor)
-    if publication:
-        other_graph = publication['graph']
-    else:
+    nodes = []
+    for other_floor in ('GF', '01', '02'):
+        if floor_id == other_floor:
+            continue
+        publication = read_snapshot(root, other_floor)
         canonical = root / f'data/buildings/B03/{other_floor}.graph.json'
-        other_graph = json.loads(canonical.read_text('utf-8')) if canonical.exists() else {'nodes': []}
-    return [node for node in other_graph.get('nodes', []) if node.get('type') in ('escalator', 'elevator')]
+        graph = publication['graph'] if publication else json.loads(canonical.read_text('utf-8')) if canonical.exists() else {}
+        nodes.extend(node for node in graph.get('nodes', []) if node.get('type') in ('escalator', 'elevator'))
+    return nodes
 
 
 def transition_candidates(root, floor_id, graph):
@@ -77,6 +78,7 @@ def transition_candidates(root, floor_id, graph):
     return [{key: node[key] for key in required}
             for node in other_nodes
             if node.get('transitionId')
+            and not node['transitionId'].endswith('-unpaired')
             and all(key in node for key in required)
             and counts.get(node['transitionId']) == 1]
 
@@ -194,14 +196,14 @@ def encoded(value):
 
 
 def snapshot_path(root, floor_id):
-    if floor_id not in ('GF', '01'):
+    if floor_id not in ('GF', '01', '02'):
         raise ValueError('Unsupported navigation floor')
     configured = os.environ.get('WAYFINDING_NAVIGATION_STORE')
     if configured:
         target = Path(configured).resolve()
-        return target if floor_id == 'GF' else Path(str(target) + '.01')
+        return target if floor_id == 'GF' else Path(f'{target}.{floor_id}')
     target = root / '.data/navigation/B03-GF.json'
-    return target if floor_id == 'GF' else Path(str(target) + '.01')
+    return target if floor_id == 'GF' else Path(f'{target}.{floor_id}')
 
 
 def read_snapshot(root, floor_id):
@@ -356,6 +358,23 @@ def assert_graph(graph, floor_id):
         if (type(distance) not in (int, float) or not math.isfinite(distance) or distance <= 0 or
                 abs(distance - expected) > max(.01, expected * 1e-5)):
             raise ValueError('Graph distance must agree with positive finite geometry')
+
+
+def assert_walkable_graph(graph):
+    from shapely.geometry import LineString, Point, Polygon
+    from shapely.ops import unary_union
+    from shapely.prepared import prep
+
+    walkable = prep(unary_union([Polygon(area) for area in graph['navigableAreas']]))
+    walls = prep(unary_union([LineString(wall) for wall in graph['walls']]))
+    for node in graph['nodes']:
+        point = Point(node['point'])
+        if not walkable.covers(point) or walls.intersects(point):
+            raise ValueError(f"Node {node['id']} lies outside safe walking space")
+    for edge in graph['edges']:
+        line = LineString(edge['geometry'])
+        if not walkable.covers(line) or walls.intersects(line):
+            raise ValueError(f"Edge {edge['id']} leaves safe walking space")
 
 
 def edited_graph(graph, moves, deleted, additions=(), merges=None, protected_ids=(), *,
@@ -642,13 +661,15 @@ def add_graph_nodes(graph, additions, *, context=None):
         kind, room_id = node.get('type'), node.get('roomId')
         transition = kind in ('escalator', 'elevator')
         if (not isinstance(node_id, str) or not node_id.startswith('B03-' + str(node.get('floorId')) + '-admin-node-')
-                or node_id in ids or node.get('floorId') not in ('GF', '01')
+                or node_id in ids or node.get('floorId') not in ('GF', '01', '02')
                 or node.get('buildingId') != 'B03' or kind not in ('junction', 'entrance', 'escalator', 'elevator')
                 or node.get('status') != 'candidate'
                 or not isinstance(point, list) or len(point) != 2
                 or any(type(axis) not in (int, float) or not math.isfinite(axis) for axis in point)):
             raise ValueError('Added graph node has invalid identity, type, evidence or point')
         if transition:
+            if node['floorId'] == '02' and kind != 'elevator':
+                raise ValueError('Floor 02 supports lift landings only')
             if (not isinstance(node.get('transitionId'), str) or not node['transitionId'].startswith('B03-transition-')
                     or not isinstance(node.get('transitionName'), str) or not node['transitionName'].strip()
                     or node.get('transitionAccessibility') not in ('confirmed', 'inaccessible', 'unknown')

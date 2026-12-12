@@ -1,0 +1,284 @@
+{
+ "pixelSamples": [
+  {
+   "t": 1797113588916,
+   "progress": -1,
+   "label": "translate3d(341.934px, 360.543px, 0px)"
+  },
+  {
+   "t": 1797113589039,
+   "progress": -1,
+   "label": "translate3d(341.934px, 360.543px, 0px)"
+  },
+  {
+   "t": 1797113589133,
+   "progress": -1,
+   "label": "translate3d(341.934px, 360.543px, 0px)"
+  },
+  {
+   "t": 1797113589223,
+   "progress": -1,
+   "label": "translate3d(341.934px, 360.543px, 0px)"
+  },
+  {
+   "t": 1797113589385,
+   "progress": 0,
+   "label": "translate3d(321.534px, 423.455px, 0px)",
+   "pixels": 505
+  },
+  {
+   "t": 1797113592432,
+   "progress": 0.42804206395142597,
+   "label": "translate3d(538.324px, 495.62px, 0px)",
+   "pixels": 1472
+  },
+  {
+   "t": 1797113594011,
+   "progress": 1,
+   "label": "translate3d(260.355px, 494.287px, 0px)",
+   "pixels": 2299
+  }
+ ],
+ "pageSamples": [
+  {
+   "progress": -1,
+   "label": "translate3d(386.711px, 359.763px, 0px)"
+  },
+  {
+   "progress": -1,
+   "label": "translate3d(386.711px, 359.763px, 0px)"
+  },
+  {
+   "progress": -1,
+   "label": "translate3d(386.711px, 359.763px, 0px)"
+  },
+  {
+   "progress": -1,
+   "label": "translate3d(341.934px, 360.543px, 0px)"
+  },
+  {
+   "progress": -1,
+   "label": "translate3d(341.934px, 360.543px, 0px)"
+  },
+  {
+   "progress": -1,
+   "label": "translate3d(341.934px, 360.543px, 0px)"
+  },
+  {
+   "progress": -1,
+   "label": "translate3d(341.934px, 360.543px, 0px)"
+  },
+  {
+   "progress": -1,
+   "label": "translate3d(341.934px, 360.543px, 0px)"
+  },
+  {
+   "progress": -1,
+   "label": "translate3d(341.934px, 360.543px, 0px)"
+  },
+  {
+   "progress": 0,
+   "label": "translate3d(321.534px, 423.455px, 0px)"
+  },
+  {
+   "progress": 0,
+   "label": "translate3d(392.456px, 423.455px, 0px)"
+  },
+  {
+   "progress": 0.0010308056928390753,
+   "label": "translate3d(392.456px, 423.455px, 0px)"
+  },
+  {
+   "progress": 0.037675948070196155,
+   "label": "translate3d(455.264px, 398.969px, 0px)"
+  },
+  {
+   "progress": 0.07952665919331853,
+   "label": "translate3d(511.769px, 381.132px, 0px)"
+  },
+  {
+   "progress": 0.1138524887771479,
+   "label": "translate3d(533.148px, 378.807px, 0px)"
+  },
+  {
+   "progress": 0.1449828206885998,
+   "label": "translate3d(546.14px, 382.141px, 0px)"
+  },
+  {
+   "progress": 0.1764223943201916,
+   "label": "translate3d(556.78px, 399.951px, 0px)"
+  },
+  {
+   "progress": 0.20585189686303537,
+   "label": "translate3d(559.27px, 416.222px, 0px)"
+  },
+  {
+   "progress": 0.2746581768600436,
+   "label": "translate3d(559.262px, 419.977px, 0px)"
+  },
+  {
+   "progress": 0.2746581768600436,
+   "label": "translate3d(559.262px, 419.977px, 0px)"
+  },
+  {
+   "progress": 0.296459717254374,
+   "label": "translate3d(559.029px, 423.858px, 0px)"
+  },
+  {
+   "progress": 0.3393412340856956,
+   "label": "translate3d(556.719px, 436.603px, 0px)"
+  },
+  {
+   "progress": 0.37964573666955936,
+   "label": "translate3d(552.406px, 454.942px, 0px)"
+  },
+  {
+   "progress": 0.39809715857752287,
+   "label": "translate3d(546.776px, 473.81px, 0px)"
+  },
+  {
+   "progress": 0.4020142202072393,
+   "label": "translate3d(543.903px, 482.058px, 0px)"
+  },
+  {
+   "progress": 0.46643957600968156,
+   "label": "translate3d(538.324px, 495.62px, 0px)"
+  },
+  {
+   "progress": 0.4821078225439075,
+   "label": "translate3d(535.659px, 501.125px, 0px)"
+  },
+  {
+   "progress": 0.5342665905954206,
+   "label": "translate3d(524.758px, 511.524px, 0px)"
+  },
+  {
+   "progress": 0.5491101925784474,
+   "label": "translate3d(508.954px, 518.333px, 0px)"
+  },
+  {
+   "progress": 0.5897239368670909,
+   "label": "translate3d(483.996px, 522.858px, 0px)"
+  },
+  {
+   "progress": 0.5991042686811425,
+   "label": "translate3d(476.062px, 523.42px, 0px)"
+  },
+  {
+   "progress": 0.7191931318968948,
+   "label": "translate3d(468.768px, 523.739px, 0px)"
+  },
+  {
+   "progress": 0.7191931318968948,
+   "label": "translate3d(468.768px, 523.739px, 0px)"
+  },
+  {
+   "progress": 0.7602191984688179,
+   "label": "translate3d(461.124px, 523.698px, 0px)"
+  },
+  {
+   "progress": 0.7842369711088963,
+   "label": "translate3d(453.867px, 523.484px, 0px)"
+  },
+  {
+   "progress": 0.8103678954162229,
+   "label": "translate3d(435.254px, 521.009px, 0px)"
+  },
+  {
+   "progress": 0.8103678954162229,
+   "label": "translate3d(435.254px, 521.009px, 0px)"
+  },
+  {
+   "progress": 0.8576818767236805,
+   "label": "translate3d(397.07px, 515.426px, 0px)"
+  },
+  {
+   "progress": 0.8866475166863145,
+   "label": "translate3d(361.108px, 509.803px, 0px)"
+  },
+  {
+   "progress": 0.8866475166863145,
+   "label": "translate3d(361.108px, 509.803px, 0px)"
+  },
+  {
+   "progress": 0.9102529670584734,
+   "label": "translate3d(344.589px, 507.138px, 0px)"
+  },
+  {
+   "progress": 0.9308690809152548,
+   "label": "translate3d(329.293px, 504.635px, 0px)"
+  },
+  {
+   "progress": 0.9712251237960488,
+   "label": "translate3d(315.446px, 502.346px, 0px)"
+  },
+  {
+   "progress": 0.9813270195827996,
+   "label": "translate3d(301.603px, 500.016px, 0px)"
+  },
+  {
+   "progress": 1,
+   "label": "translate3d(288.078px, 497.711px, 0px)"
+  },
+  {
+   "progress": 1,
+   "label": "translate3d(272.979px, 495.362px, 0px)"
+  },
+  {
+   "progress": 1,
+   "label": "translate3d(260.355px, 494.287px, 0px)"
+  },
+  {
+   "progress": 1,
+   "label": "translate3d(260.355px, 494.287px, 0px)"
+  },
+  {
+   "progress": 1,
+   "label": "translate3d(260.355px, 494.287px, 0px)"
+  },
+  {
+   "progress": 1,
+   "label": "translate3d(260.355px, 494.287px, 0px)"
+  },
+  {
+   "progress": 1,
+   "label": "translate3d(260.355px, 494.287px, 0px)"
+  },
+  {
+   "progress": 1,
+   "label": "translate3d(260.355px, 494.287px, 0px)"
+  },
+  {
+   "progress": 1,
+   "label": "translate3d(260.355px, 494.287px, 0px)"
+  },
+  {
+   "progress": 1,
+   "label": "translate3d(260.355px, 494.287px, 0px)"
+  },
+  {
+   "progress": 1,
+   "label": "translate3d(260.355px, 494.287px, 0px)"
+  },
+  {
+   "progress": 1,
+   "label": "translate3d(260.355px, 494.287px, 0px)"
+  },
+  {
+   "progress": 1,
+   "label": "translate3d(260.355px, 494.287px, 0px)"
+  },
+  {
+   "progress": 1,
+   "label": "translate3d(260.355px, 494.287px, 0px)"
+  },
+  {
+   "progress": 1,
+   "label": "translate3d(260.355px, 494.287px, 0px)"
+  },
+  {
+   "progress": 1,
+   "label": "translate3d(260.355px, 494.287px, 0px)"
+  }
+ ]
+}

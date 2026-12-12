@@ -1,0 +1,10 @@
+
+> academy-wayfinding@0.1.0 raster:maps
+> node scripts/integration/pipeline.mjs raster
+
+Validated B03/01: 54 rooms, 282 nodes, 398 edges; graph candidate.
+Validated B03/02: 25 rooms, 46 nodes, 45 edges; graph candidate.
+Validated B03/GF: 54 rooms, 165 nodes, 137 edges; graph candidate.
+Rendered /maps/B03/01/master.raster.avif: 35560 bytes, AVIF alpha quality 37, 51 blocks, closing r=22.5 (closes wall gaps <= 43.59, narrowest corridor 50.43, 6 wide voids left open), ink #344255
+Rendered /maps/B03/02/master.raster.avif: 35740 bytes, AVIF alpha quality 46, 19 blocks, closing r=32.5 (closes wall gaps <= 38.19, narrowest corridor 72.58, 0 wide voids left open), ink #394657
+Rendered /maps/B03/GF/master.raster.avif: 34939 bytes, AVIF alpha quality 35, 52 blocks, closing r=13 (closes wall gaps <= 23.01, narrowest corridor 28.76, 7 wide voids left open), ink #344255

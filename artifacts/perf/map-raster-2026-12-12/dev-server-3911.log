@@ -1,0 +1,19 @@
+▲ Next.js 16.3.5 (Turbopack)
+- Local:         http://localhost:3911
+- Network:       http://100.78.91.24:3911
+- Environments: .env.local
+✓ Ready in 7.8s
+✓ Running next.config.mjs took 106ms
+⚠ Slow filesystem detected. The benchmark took 328ms. If \\?\F:\projects\WaySvgOpt\apps\web\.next\dev is a network drive, consider moving it to a local folder.
+See more: https://nextjs.org/docs/app/guides/local-development
+
+○ Compiling / ...
+ GET /?floor=GF 200 in 10.6s (next.js: 5.7s, application-code: 4.9s)
+ GET /?floor=GF 200 in 1474ms (next.js: 5ms, application-code: 1469ms)
+✓ Compiled in 258ms
+ GET /?floor=GF 200 in 1468ms (next.js: 25ms, application-code: 1443ms)
+ GET /?floor=01 200 in 1377ms (next.js: 6ms, application-code: 1372ms)
+ GET /?floor=01 200 in 1429ms (next.js: 3ms, application-code: 1426ms)
+ GET /?floor=02 200 in 1329ms (next.js: 4ms, application-code: 1326ms)
+ GET /?floor=02 200 in 1561ms (next.js: 3ms, application-code: 1557ms)
+[?25h

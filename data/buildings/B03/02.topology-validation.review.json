@@ -1,0 +1,10 @@
+{
+  "unorderedPairs": 231,
+  "orderedPairs": 462,
+  "maximumExportedToFullGridCostRatio": 1.0,
+  "roundingTolerance": 0.05,
+  "independentCycles": 0,
+  "entranceRootedTreeNegativeControlRejectedPairs": 0,
+  "failures": [],
+  "sourceDisconnections": []
+}

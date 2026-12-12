@@ -1,0 +1,40 @@
+{
+  "note": "Dev server. built = new extrude+outline geometry created, reused = cache hit in blockGeometryFor. Revisit steps must show builtDelta 0.",
+  "steps": [
+    {
+      "step": "initial GF",
+      "built": 52,
+      "reused": 52,
+      "builtDelta": null,
+      "reusedDelta": null
+    },
+    {
+      "step": "switch to 01",
+      "built": 103,
+      "reused": 103,
+      "builtDelta": 51,
+      "reusedDelta": 51
+    },
+    {
+      "step": "switch to GF",
+      "built": 103,
+      "reused": 207,
+      "builtDelta": 0,
+      "reusedDelta": 104
+    },
+    {
+      "step": "switch to 01",
+      "built": 103,
+      "reused": 309,
+      "builtDelta": 0,
+      "reusedDelta": 102
+    },
+    {
+      "step": "switch to GF",
+      "built": 103,
+      "reused": 413,
+      "builtDelta": 0,
+      "reusedDelta": 104
+    }
+  ]
+}

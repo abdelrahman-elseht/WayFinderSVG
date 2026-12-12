@@ -5,7 +5,7 @@ import { Canvas, useThree } from '@react-three/fiber';
 import { Html } from '@react-three/drei';
 import * as THREE from 'three';
 import { presentationColor, type ColorGroup, type Floor, type Language, type Point, type Room, type RoomContent } from '@wayfinding/map-engine';
-import { BlockShape, CAMERA_OFFSET, MapBoundary, useFloorTexture, useForcedColors } from './FloorMap';
+import { BlockShape, CAMERA_OFFSET, MapBoundary, useForcedColors } from './FloorMap';
 import { roomBlock, type MapBlock } from './mapBlocks';
 import { categoryColors } from './palette';
 import { SourceThumbnail } from './DestinationDetails';
@@ -26,7 +26,6 @@ export function roomPreviewFrame(block: MapBlock, center: Point) {
 
 function PreviewScene({ floor, room, content, language, block }: Props & { block: MapBlock }) {
   const { camera, size } = useThree();
-  const { texture } = useFloorTexture(floor.mapAsset);
   const forcedColors = useForcedColors();
   // Keep the floor center for canonical texture UVs, even while framing one room.
   const center = useMemo<Point>(() => [floor.viewBox[0] + floor.viewBox[2] / 2, floor.viewBox[1] + floor.viewBox[3] / 2], [floor.viewBox]);
@@ -40,7 +39,7 @@ function PreviewScene({ floor, room, content, language, block }: Props & { block
   }, [camera, frame, size]);
   return <>
     <ambientLight intensity={1.4} /><directionalLight position={[-12, 24, -8]} intensity={1.7} />
-    <BlockShape block={block} center={center} texture={texture} width={floor.viewBox[2] / 100} depth={floor.viewBox[3] / 100} forcedColors={forcedColors} />
+    <BlockShape block={block} center={center} forcedColors={forcedColors} />
     <Html center position={[frame.target.x, block.height + .13, frame.target.z]}>
       <span className="map-label selected cms-block-sticker" dir={language === 'ar' ? 'rtl' : 'ltr'}><span className="map-pin" /><span>{content.presentation?.stickerLabel?.[language]?.trim() || room.name[language]}</span><bdi>{room.code}</bdi></span>
     </Html>

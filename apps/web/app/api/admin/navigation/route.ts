@@ -12,6 +12,7 @@ let active = 0;
 const workerScripts = {
   GF: 'admin_editor.py',
   '01': 'floor_01_admin_editor.py',
+  '02': 'floor_01_admin_editor.py',
 } as const;
 type FloorId = keyof typeof workerScripts;
 const allowedFloor = (value: unknown): value is FloorId =>
@@ -23,10 +24,15 @@ async function worker(floorId: FloorId, payload: unknown) {
   try {
     return await new Promise<unknown>((resolve, reject) => {
       const local = path.join(root, process.platform === 'win32' ? '.venv/Scripts/python.exe' : '.venv/bin/python');
-      const executable = process.env.PYTHON_EXECUTABLE || (existsSync(local) ? local : 'python3');
+      // Windows installs the real interpreter as `python.exe`; `python3` is
+      // commonly only the Microsoft Store execution alias and cannot launch
+      // the geometry worker. Keep the repository venv and explicit override
+      // ahead of the platform default.
+      const executable = process.env.PYTHON_EXECUTABLE
+        || (existsSync(local) ? local : process.platform === 'win32' ? 'python.exe' : 'python3');
       const script = path.join(root, 'scripts/semantic-map', workerScripts[floorId]);
       if (!existsSync(script)) { reject(new Error(`Admin editor worker is unavailable for floor ${floorId}`)); return; }
-      const child = spawn(executable, [script], {
+      const child = spawn(executable, floorId === 'GF' ? [script] : [script, floorId], {
         cwd: root, shell: false, windowsHide: true, stdio: ['pipe', 'pipe', 'pipe'],
         env: { ...process.env, WAYFINDING_NAVIGATION_STORE: navigationStorePath('GF') },
       });
@@ -38,7 +44,21 @@ async function worker(floorId: FloorId, payload: unknown) {
       child.stdin.on('error', () => { /* Exit/error handler provides the diagnostic. */ });
       child.on('close', code => {
         clearTimeout(timer);
-        try { const result = JSON.parse(output); if (code || result.error) reject(new Error(result.error || 'Worker failed')); else resolve(result); }
+        try {
+          // Geometry workers may write progress diagnostics before their final
+          // JSON response. Read the last parseable JSON line so those logs do
+          // not corrupt the worker protocol.
+          const lines = output.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
+          let result: Record<string, unknown> | undefined;
+          for (let index = lines.length - 1; index >= 0 && !result; index--) {
+            try {
+              const parsed: unknown = JSON.parse(lines[index]);
+              if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) result = parsed as Record<string, unknown>;
+            } catch { /* Continue past worker diagnostics. */ }
+          }
+          if (!result) throw new SyntaxError('Worker did not return JSON');
+          if (code || result.error) reject(new Error(String(result.error || 'Worker failed'))); else resolve(result);
+        }
         catch (err) { reject(err instanceof SyntaxError ? new Error(`Geometry worker failed: ${error}`) : err); }
       });
       child.stdin.end(JSON.stringify(payload));

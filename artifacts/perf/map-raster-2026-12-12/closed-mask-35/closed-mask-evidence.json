@@ -1,0 +1,41 @@
+{
+  "GF": {
+    "closingRadius": 13,
+    "widestClosedGap": 23.01,
+    "narrowestCorridor": 28.76,
+    "openVoidPairs": 7,
+    "smallObjectsTotal": 430,
+    "insideBlocksBefore": 208,
+    "betweenBlockObjectsBefore": 5,
+    "betweenBlockObjectsAfter": 2,
+    "corridorColumnsBefore": 217,
+    "corridorColumnsKeptAfter": 217,
+    "corridorColumnsLost": 0
+  },
+  "01": {
+    "closingRadius": 22.5,
+    "widestClosedGap": 43.59,
+    "narrowestCorridor": 50.43,
+    "openVoidPairs": 6,
+    "smallObjectsTotal": 332,
+    "insideBlocksBefore": 179,
+    "betweenBlockObjectsBefore": 8,
+    "betweenBlockObjectsAfter": 2,
+    "corridorColumnsBefore": 146,
+    "corridorColumnsKeptAfter": 146,
+    "corridorColumnsLost": 0
+  },
+  "02": {
+    "closingRadius": 32.5,
+    "widestClosedGap": 38.19,
+    "narrowestCorridor": 72.58,
+    "openVoidPairs": 0,
+    "smallObjectsTotal": 36,
+    "insideBlocksBefore": 26,
+    "betweenBlockObjectsBefore": 3,
+    "betweenBlockObjectsAfter": 1,
+    "corridorColumnsBefore": 7,
+    "corridorColumnsKeptAfter": 7,
+    "corridorColumnsLost": 0
+  }
+}

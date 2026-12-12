@@ -1,0 +1,7 @@
+{
+ "test": "tests/integration/route-endpoint-pin-idle.test.tsx",
+ "window": "120 frames = 2 s at 60 fps, frameloop demand, motion allowed",
+ "before": 120,
+ "after": 0,
+ "note": "During route playback (frameloop always) the pin still bobs identically; in demand mode it now rests at the hover height."
+}

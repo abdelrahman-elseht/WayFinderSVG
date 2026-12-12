@@ -1,0 +1,17 @@
+{
+  "first": {
+    "data/buildings/B03/02.json": "bfe894a0e36599c4816d6a1c12dc7d34586f24c387c4be495b91c5906123a164",
+    "data/buildings/B03/02.graph.json": "54f888d8525a037ec8bd93722b02a8d63f911e81233f95de7a3e6fda15cea2a9",
+    "data/buildings/B03/02.review.json": "4ba1ae46e08d71f9f696a0f156d333451bf3048467914335d5edad39668bb4ed",
+    "data/buildings/B03/02.shortest-paths.review.json": "7e892c24de6f67ebb9242176b3e4694798101f9043d8da1ef4c2403003bc3d7a",
+    "content/B03/02.json": "bab867d65b18645d7a9c127ffd5aa838c636455f1054215e83b6ba8dcb2250d2"
+  },
+  "second": {
+    "data/buildings/B03/02.json": "bfe894a0e36599c4816d6a1c12dc7d34586f24c387c4be495b91c5906123a164",
+    "data/buildings/B03/02.graph.json": "54f888d8525a037ec8bd93722b02a8d63f911e81233f95de7a3e6fda15cea2a9",
+    "data/buildings/B03/02.review.json": "4ba1ae46e08d71f9f696a0f156d333451bf3048467914335d5edad39668bb4ed",
+    "data/buildings/B03/02.shortest-paths.review.json": "7e892c24de6f67ebb9242176b3e4694798101f9043d8da1ef4c2403003bc3d7a",
+    "content/B03/02.json": "bab867d65b18645d7a9c127ffd5aa838c636455f1054215e83b6ba8dcb2250d2"
+  },
+  "status": "identical"
+}

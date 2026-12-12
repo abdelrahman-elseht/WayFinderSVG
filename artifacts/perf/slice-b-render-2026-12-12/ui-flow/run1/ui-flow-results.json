@@ -1,0 +1,61 @@
+{
+ "rate": 6,
+ "results": [
+  {
+   "name": "block click selects and opens details",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "playback progress rises gradually (>=5 distinct tenths, no 0 then 1 jump)",
+   "ok": true,
+   "detail": "0.00,0.00,0.00,0.04,0.07,0.15,0.18,0.23,0.28,0.40,0.46,0.51,0.54,0.57,0.61,0.67,0.72,0.77,0.81,0.87,0.94,0.96,1.00,1.00,1.00,1.00,1.00,1.00,1.00,1.00,1.00,1.00,1.00,1.00,1.00,1.00,1.00,1.00,1.00,1.00,1.00,1.00,1.00,1.00,1.00"
+  },
+  {
+   "name": "drawn route pixels grow gradually",
+   "ok": true,
+   "detail": "713,1436,2299,2299"
+  },
+  {
+   "name": "camera follows during playback (label layer moves at >=4 distinct positions)",
+   "ok": true,
+   "detail": "26"
+  },
+  {
+   "name": "route fully drawn at end",
+   "ok": true,
+   "detail": "2299 vs 2299"
+  },
+  {
+   "name": "keyboard selects a directory room",
+   "ok": true,
+   "detail": "B03-GF-G-43"
+  },
+  {
+   "name": "floor switch to 01 shows labels",
+   "ok": true,
+   "detail": "47"
+  },
+  {
+   "name": "cross-floor playback visits both floors",
+   "ok": true,
+   "detail": "01,GF"
+  },
+  {
+   "name": "Arabic sets dir=rtl and lang=ar",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "map labels switch to Arabic",
+   "ok": true,
+   "detail": "المدخل الرئيسي, G-01"
+  },
+  {
+   "name": "no console errors",
+   "ok": true,
+   "detail": ""
+  }
+ ],
+ "consoleErrors": []
+}

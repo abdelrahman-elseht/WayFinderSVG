@@ -1,0 +1,12 @@
+PASS block click selects and opens details 
+PASS playback progress rises gradually (>=5 distinct tenths, no 0 then 1 jump) 0.00,0.00,0.00,0.04,0.08,0.11,0.14,0.18,0.21,0.27,0.27,0.30,0.34,0.38,0.40,0.40,0.47,0.48,0.53,0.55,0.59,0.60,0.72,0.72,0.76,0.78,0.81,0.81,0.86,0.89,0.89,0.91,0.93,0.97,0.98,1.00,1.00,1.00,1.00,1.00,1.00,1.00,1.00,1.00,1.00,1.00,1.00,1.00,1.00,1.00,1.00
+PASS drawn route pixels grow gradually 505,1472,2299
+PASS camera follows during playback (label layer moves at >=4 distinct positions) 35
+PASS route fully drawn at end 2299 vs 2299
+PASS keyboard selects a directory room B03-GF-G-43
+PASS floor switch to 01 shows labels 47
+PASS cross-floor playback visits both floors 01,GF
+PASS Arabic sets dir=rtl and lang=ar 
+PASS map labels switch to Arabic المدخل الرئيسي, G-01
+PASS no console errors 
+ALL PASSED

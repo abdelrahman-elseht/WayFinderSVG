@@ -1,0 +1,37 @@
+
+ RUN  v4.1.11 F:/projects/WaySvgOpt
+
+ ❯ tests/integration/map-blocks.test.ts (4 tests | 1 failed) 2755ms
+     × raises every enclosed destination, including formerly missing rooms and stairs 561ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/integration/map-blocks.test.ts > GF raised blocks > raises every enclosed destination, including formerly missing rooms and stairs
+AssertionError: expected [ 2640.738829808602, …(1) ] to deeply equal [ 2641.9859920272534, …(1) ]
+
+- Expected
++ Received
+
+  [
+-   2641.9859920272534,
+-   1618.0615324589392,
++   2640.738829808602,
++   1623.0521700722848,
+  ]
+
+ ❯ tests/integration/map-blocks.test.ts:37:72
+     35|       for (const code of ['G-19', 'G-20', 'G-21']) {
+     36|         const room = floorData.rooms.find(r => r.code === code)!;
+     37|         expect(graph.nodes.find(n => n.id === room.doorNodeId)?.point)…
+       |                                                                        ^
+     38|         expect(room.navigationNote?.en).toContain('Cafeteria entrance'…
+     39|         expect(room.navigationNote?.ar).toContain('الكافتيريا');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 passed (4)
+   Start at  23:59:12
+   Duration  5.36s (transform 1.09s, setup 0ms, import 2.35s, tests 2.75s, environment 0ms)
+

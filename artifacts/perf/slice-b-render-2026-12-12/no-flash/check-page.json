@@ -1,0 +1,21 @@
+{
+  "reload_to_ready_ms": 5498,
+  "cpu_throttle": 6,
+  "viewport": "1920x1080",
+  "map_box": {
+    "x": 402,
+    "y": 206,
+    "width": 1496,
+    "height": 733
+  },
+  "map_asset_requests_on_reload": [
+    "http://127.0.0.1:3913/maps/B03/GF/master.raster.avif?v=7b8422b760c4cfa0"
+  ],
+  "raster_requests": 1,
+  "svg_requests": 0,
+  "page_samples": 142,
+  "samples_before_canvas": 33,
+  "first_canvas_t": 2854,
+  "max_flat_elements_in_map_before_canvas": 0,
+  "max_flat_elements_in_map_ever": 0
+}

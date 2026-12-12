@@ -1,0 +1,73 @@
+ M apps/web/app/api/admin/navigation/route.ts
+ M apps/web/app/api/navigation/[floorId]/route.ts
+ M apps/web/app/globals.css
+ M apps/web/app/page.tsx
+ M apps/web/components/FloorMap.tsx
+ M apps/web/components/WayfindingApp.tsx
+ M apps/web/components/admin/AdminFloorView.tsx
+ M apps/web/components/admin/NavigationEditor.tsx
+ M apps/web/components/admin/editor-model.ts
+ M apps/web/components/mapBlocks.ts
+ M apps/web/components/palette.ts
+ M apps/web/lib/multi-floor-navigation.ts
+ M apps/web/lib/navigation-store.ts
+ M apps/web/lib/public-navigation-bundle.ts
+ M apps/web/next-env.d.ts
+ M artifacts/qa/floor-01/route-matrix.json
+ M artifacts/qa/r2-all-pairs.json
+ M data/buildings/B03/01.graph.json
+ M data/buildings/B03/01.json
+ M data/buildings/B03/GF.graph.json
+ M data/buildings/B03/GF.json
+ M docs/KNOWN_ISSUES.md
+ M docs/SEMANTIC_REVIEW.md
+ M packages/map-engine/src/types.ts
+ M packages/routing/src/visual-route.ts
+ M scripts/floor_context.py
+ M scripts/integration/pipeline.mjs
+ M scripts/map-ingest/pack_adapter.py
+ M scripts/semantic-map/buildings/B03.json
+ M scripts/semantic-map/features.py
+ M scripts/semantic-map/floor_01.py
+ M scripts/semantic-map/floor_01_admin_editor.py
+ M scripts/semantic-map/floor_01_graph.py
+ M scripts/semantic-map/generate.py
+ M scripts/semantic-map/navigation_persistence.py
+ M scripts/semantic-map/source_geometry.py
+ M scripts/semantic-map/verify.py
+ M scripts/semantic-map/verify_topology.py
+ M tests/integration/published-transition-routing.test.ts
+?? .data/navigation/B03-GF.json.01.lock
+?? .data/navigation/B03-GF.json.02
+?? .data/navigation/B03-GF.json.02.backups/
+?? .data/navigation/B03-GF.json.02.drafts/
+?? .data/navigation/B03-GF.json.02.lock
+?? .data/navigation/B03-GF.json.lock
+?? .playwright-cli/
+?? .tmp-39before-01.json
+?? .tmp-989-01.json
+?? .tmp-989-gf.json
+?? .tmp-baseline-01.json
+?? .tmp-baseline-gf.json
+?? apps/web/.next-floor02-qa/
+?? apps/web/.next-perf-baseline/
+?? apps/web/.next-perf-final/
+?? apps/web/.next-perf-optimized/
+?? apps/web/.next-transition-live/
+?? apps/web/public/maps/B03/02/
+?? artifacts/perf/
+?? artifacts/qa/floor-02/
+?? content/B03/02.json
+?? data/buildings/B03/02.graph.json
+?? data/buildings/B03/02.json
+?? data/buildings/B03/02.navigation-validation.review.json
+?? data/buildings/B03/02.review.json
+?? data/buildings/B03/02.semantic-review.png
+?? data/buildings/B03/02.shortest-paths.review.json
+?? data/buildings/B03/02.topology-validation.review.json
+?? known-issues/
+?? maps/B03/02/
+?? scripts/map-ingest/floors/02.json
+?? scripts/semantic-map/floors/02.json
+?? scripts/semantic-map/reviewed_centerlines.py
+?? tests/e2e/floor-02.qa.spec.ts

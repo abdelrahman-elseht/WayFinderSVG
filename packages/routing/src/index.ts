@@ -2,11 +2,15 @@ import type {
   InstructionType, Localized, NavigationEdge, NavigationGraph, NavigationNode,
   Point, RouteInstruction, RouteResult,
 } from '@wayfinding/map-engine';
-import { createPolylineValidator, safePolyline, validConstraints } from './geometry-safety';
+import { createPolylineValidator, validConstraints } from './geometry-safety';
 
 type Unit = RouteResult['distanceUnit'];
 type Step = { edge: NavigationEdge; from: NavigationNode; to: NavigationNode; points: Point[]; cost: number };
-type Prepared = { nodes: Map<string, NavigationNode>; adjacency: Map<string, Step[]>; unit: Unit };
+type Prepared = {
+  nodes: Map<string, NavigationNode>; adjacency: Map<string, Step[]>; unit: Unit;
+  /** Memoised enclosure/wall safety of a node's own point, by node id. */
+  nodeSafe: (node: NavigationNode) => boolean;
+};
 const EPSILON = 1e-7;
 const supported = (graph: NavigationGraph, status: NavigationNode['status']) => status === 'confirmed' || (graph.routingPolicy === 'drawing-based' && status === 'candidate');
 // Content fingerprints invalidate on mutation while avoiding JSON serialization of the full graph.
@@ -37,10 +41,30 @@ function failure(status: Exclude<RouteResult['status'], 'ok'>, reason: Localized
   return { status, reason, nodeIds: [], edgeIds: [], points: [], distance: 0, distanceUnit: unit, instructions: [] };
 }
 
+const hashBits = new Uint32Array(new Float64Array(1).buffer);
+const hashNumber = new Float64Array(hashBits.buffer);
+/** Typed, allocation-free FNV-style mix; equal values hash equal, type tags keep 1 and '1' apart. */
 function hashValue(hash: number, value: unknown): number {
-  const text = `${typeof value}:${typeof value === 'number' && !Number.isFinite(value) ? String(value) : String(value ?? '')};`;
-  for (let index = 0; index < text.length; index++) hash = Math.imul(hash ^ text.charCodeAt(index), 16777619);
-  return hash >>> 0;
+  switch (typeof value) {
+    case 'number':
+      hashNumber[0] = value;
+      hash = Math.imul(hash ^ 1, 16777619);
+      hash = Math.imul(hash ^ hashBits[0], 16777619);
+      return Math.imul(hash ^ hashBits[1], 16777619) >>> 0;
+    case 'string': {
+      hash = Math.imul(hash ^ 2, 16777619);
+      for (let index = 0; index < value.length; index++) hash = Math.imul(hash ^ value.charCodeAt(index), 16777619);
+      return Math.imul(hash ^ value.length, 16777619) >>> 0;
+    }
+    case 'undefined': return Math.imul(hash ^ 3, 16777619) >>> 0;
+    case 'boolean': return Math.imul(hash ^ (value ? 5 : 4), 16777619) >>> 0;
+    default: {
+      const text = String(value ?? '');
+      hash = Math.imul(hash ^ 6, 16777619);
+      for (let index = 0; index < text.length; index++) hash = Math.imul(hash ^ text.charCodeAt(index), 16777619);
+      return hash >>> 0;
+    }
+  }
 }
 
 function graphFingerprint(graph: NavigationGraph): string {
@@ -66,8 +90,16 @@ function graphFingerprint(graph: NavigationGraph): string {
   return hash.toString(16);
 }
 
+/** Detached copy so callers may mutate a returned route without corrupting the cache. */
 function copyRouteResult(result: RouteResult): RouteResult {
-  return structuredClone(result);
+  return {
+    ...result,
+    reason: result.reason && { ...result.reason },
+    nodeIds: [...result.nodeIds],
+    edgeIds: [...result.edgeIds],
+    points: result.points.map(point => [point[0], point[1]] as Point),
+    instructions: result.instructions.map(instruction => ({ ...instruction, text: { ...instruction.text } })),
+  };
 }
 
 function prepare(input: NavigationGraph, accessibleOnly = false, unsafeGeometry = false, fingerprint = graphFingerprint(input)): Prepared | null {
@@ -75,7 +107,8 @@ function prepare(input: NavigationGraph, accessibleOnly = false, unsafeGeometry 
   if (!cached || cached.fingerprint !== fingerprint) { cached = { fingerprint, values: new Map() }; preparedCache.set(input, cached); }
   const key = `${accessibleOnly}:${unsafeGeometry}`;
   if (cached.values.has(key)) return cached.values.get(key)!;
-  const prepared = prepareSnapshot(structuredClone(input), accessibleOnly, unsafeGeometry);
+  // The fingerprint guards every field routing reads, so no defensive deep clone is needed.
+  const prepared = prepareSnapshot(input, accessibleOnly, unsafeGeometry);
   cached.values.set(key, prepared);
   return prepared;
 }
@@ -140,7 +173,55 @@ function prepareSnapshot(graph: NavigationGraph, accessibleOnly: boolean, unsafe
     adjacency.get(from.id)!.push({ edge, from, to, cost, points: edge.geometry });
     if (edge.bidirectional) adjacency.get(to.id)!.push({ edge, from: to, to: from, cost, points: [...edge.geometry].reverse() });
   }
-  return { nodes, adjacency, unit };
+  const nodeSafety = new Map<string, boolean>();
+  const nodeSafe = (node: NavigationNode) => {
+    let safe = nodeSafety.get(node.id);
+    if (safe === undefined) { safe = safeOnFloor(node.floorId, [node.point, node.point]); nodeSafety.set(node.id, safe); }
+    return safe;
+  };
+  return { nodes, adjacency, unit, nodeSafe };
+}
+
+/** Minimal binary min-heap ordered by distance, then discovery order (matches the former insertion-ordered scan). */
+class MinHeap {
+  private ids: string[] = [];
+  private keys: number[] = [];
+  private seqs: number[] = [];
+  get size() { return this.ids.length; }
+  private less(a: number, b: number) {
+    return this.keys[a] < this.keys[b] || (this.keys[a] === this.keys[b] && this.seqs[a] < this.seqs[b]);
+  }
+  private swap(a: number, b: number) {
+    [this.ids[a], this.ids[b]] = [this.ids[b], this.ids[a]];
+    [this.keys[a], this.keys[b]] = [this.keys[b], this.keys[a]];
+    [this.seqs[a], this.seqs[b]] = [this.seqs[b], this.seqs[a]];
+  }
+  push(id: string, key: number, seq: number) {
+    let index = this.ids.push(id) - 1;
+    this.keys.push(key); this.seqs.push(seq);
+    while (index > 0) {
+      const parent = (index - 1) >> 1;
+      if (!this.less(index, parent)) break;
+      this.swap(index, parent); index = parent;
+    }
+  }
+  pop(): { id: string; key: number } {
+    const top = { id: this.ids[0], key: this.keys[0] };
+    const lastId = this.ids.pop()!, lastKey = this.keys.pop()!, lastSeq = this.seqs.pop()!;
+    if (this.ids.length) {
+      this.ids[0] = lastId; this.keys[0] = lastKey; this.seqs[0] = lastSeq;
+      let index = 0;
+      for (;;) {
+        const left = 2 * index + 1, right = left + 1;
+        let smallest = index;
+        if (left < this.ids.length && this.less(left, smallest)) smallest = left;
+        if (right < this.ids.length && this.less(right, smallest)) smallest = right;
+        if (smallest === index) break;
+        this.swap(index, smallest); index = smallest;
+      }
+    }
+    return top;
+  }
 }
 
 /** A* with h=0: admissible even across floors, zero-cost edges, and mixed calibrated units. */
@@ -163,26 +244,28 @@ export function findRoute(
   if (!start || !end) return graph.status === 'confirmed'
     ? failure('invalid', messages.missing, unit) : failure('unconfirmed', messages.unconfirmed, unit);
   if (!supported(graph, start.status) || !supported(graph, end.status)) return failure('unconfirmed', messages.unconfirmed, unit);
-  if (!options.unsafeGeometry && (!safePolyline([start.point, start.point], graph, start.floorId)
-    || !safePolyline([end.point, end.point], graph, end.floorId))) return failure('invalid', messages.invalid, unit);
+  if (!options.unsafeGeometry && (!prepared.nodeSafe(start) || !prepared.nodeSafe(end))) return failure('invalid', messages.invalid, unit);
   const distances = new Map<string, number>([[startId, 0]]);
   const previous = new Map<string, Step>();
-  const open = new Set([startId]);
+  const open = new MinHeap();
+  const seqs = new Map<string, number>([[startId, 0]]);
   const settled = new Set<string>();
+  open.push(startId, 0, 0);
   while (open.size) {
-    let current: string | undefined;
-    for (const id of open) if (current === undefined || distances.get(id)! < distances.get(current)!) current = id;
+    const { id: current, key } = open.pop();
+    if (settled.has(current) || key !== distances.get(current)) continue; // stale heap entry
     if (current === endId) break;
-    open.delete(current!);
-    settled.add(current!);
-    for (const step of prepared.adjacency.get(current!)!) {
+    settled.add(current);
+    for (const step of prepared.adjacency.get(current)!) {
       if (settled.has(step.to.id)) continue;
-      const distance = distances.get(current!)! + step.cost;
+      const distance = key + step.cost;
       if (!Number.isFinite(distance)) continue;
       if (distance < (distances.get(step.to.id) ?? Infinity)) {
         distances.set(step.to.id, distance);
         previous.set(step.to.id, step);
-        open.add(step.to.id);
+        let seq = seqs.get(step.to.id);
+        if (seq === undefined) { seq = seqs.size; seqs.set(step.to.id, seq); }
+        open.push(step.to.id, distance, seq);
       }
     }
   }
@@ -294,7 +377,7 @@ export function generateInstructions(graph: NavigationGraph, nodeIds: string[], 
   if (!prepared) return [];
   const start = prepared.nodes.get(nodeIds[0]);
   if (!start || !supported(graph, start.status)) return [];
-  if (!safePolyline([start.point, start.point], graph, start.floorId)) return [];
+  if (!prepared.nodeSafe(start)) return [];
   const steps: Step[] = [];
   for (let i = 0; i < edgeIds.length; i++) {
     const step = prepared.adjacency.get(nodeIds[i])?.find(item => item.edge.id === edgeIds[i] && item.to.id === nodeIds[i + 1]);

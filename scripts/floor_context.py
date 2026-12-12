@@ -13,7 +13,7 @@ def selection():
     parser.add_argument('--regenerate', action='store_true')
     parser.add_argument('--metadata-only', action='store_true')
     args = parser.parse_args()
-    if args.building != 'B03' or args.floor not in ('GF', '01'):
+    if args.building != 'B03' or args.floor not in ('GF', '01', '02'):
         parser.error(f'Unsupported source/semantic selection: {args.building}/{args.floor}')
     return args
 

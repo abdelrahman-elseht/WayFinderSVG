@@ -1,6 +1,6 @@
 """Affine source geometry and swing/leaf evidence shared by pack-backed floors."""
 import math
-from shapely.geometry import LineString, Point, box
+from shapely.geometry import LineString, Point, Polygon, box
 from shapely.ops import unary_union
 from shapely.strtree import STRtree
 from shapely import set_precision
@@ -29,7 +29,7 @@ def load(cfg):
     base = f"maps/{cfg['buildingId']}/{cfg['floorId']}"
     align = read_json(base + '/alignment.json')
     x, y, w, h = align['viewBox']
-    frame = box(x, y, x+w, y+h)
+    frame = Polygon(align['displayOutline']) if 'displayOutline' in align else box(x, y, x+w, y+h)
     paths, labels, walls, wall_evidence, doorlines, arcs = [], [], [], [], [], []
     for source in align['sources']:
         raw = read_json(base + '/source/' + source['id'] + '.json')

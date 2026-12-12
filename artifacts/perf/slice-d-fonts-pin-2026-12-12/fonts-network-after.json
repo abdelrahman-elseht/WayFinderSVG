@@ -1,0 +1,16 @@
+{
+ "label": "after",
+ "url": "http://127.0.0.1:3912/",
+ "languages": {
+  "en": {
+   "fontRequests": 0,
+   "fontBytes": 0,
+   "fonts": []
+  },
+  "ar": {
+   "fontRequests": 0,
+   "fontBytes": 0,
+   "fonts": []
+  }
+ }
+}

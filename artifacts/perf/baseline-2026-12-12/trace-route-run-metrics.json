@@ -1,0 +1,19 @@
+{
+  "traced_run": {
+    "search_to_result_ms": 1219,
+    "tap_to_route_visible_ms": 2224,
+    "playback_completed": true,
+    "playback_duration_ms": 1917,
+    "playback_fps_avg": 19.8,
+    "playback_fps_p5": 9.8,
+    "playback_fps_min": 6.6,
+    "playback_frames": 39,
+    "playback_frames_over_50ms": 20,
+    "playback_longtask_count": 7,
+    "playback_longtask_sum_ms": 379,
+    "heap_measured_after": "route",
+    "heap_used_mb": 19.68,
+    "heap_total_mb": 20.62
+  },
+  "note": "Measured while tracing is on; overhead inflates timings. Not part of medians."
+}

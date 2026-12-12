@@ -1,0 +1,74 @@
+{
+  "B03/01": {
+    "url": "/maps/B03/01/master.raster.avif",
+    "revision": "216bc632cf2fd09f",
+    "bytes": 35560,
+    "width": 2048,
+    "height": 1024,
+    "format": "avif",
+    "quality": 37,
+    "budget": 35840,
+    "inkColor": "#344255",
+    "cut": {
+      "blocks": 51,
+      "radius": 22.5,
+      "widestClosedGap": 43.59,
+      "openVoidPairs": 6,
+      "narrowestCorridor": 50.43,
+      "wallGapPairs": 54,
+      "corridorPairs": 13,
+      "rawArea": 1420610,
+      "closedArea": 1505431
+    },
+    "inputSha256": "d03edea57c38c3bb43d76b3231dbf9674d154971fcf4d4fbda723dd1df8e83ed",
+    "settingsVersion": 3
+  },
+  "B03/02": {
+    "url": "/maps/B03/02/master.raster.avif",
+    "revision": "0086094f79913939",
+    "bytes": 35740,
+    "width": 2048,
+    "height": 1024,
+    "format": "avif",
+    "quality": 46,
+    "budget": 35840,
+    "inkColor": "#394657",
+    "cut": {
+      "blocks": 19,
+      "radius": 32.5,
+      "widestClosedGap": 38.19,
+      "openVoidPairs": 0,
+      "narrowestCorridor": 72.58,
+      "wallGapPairs": 17,
+      "corridorPairs": 1,
+      "rawArea": 1027597,
+      "closedArea": 1089821
+    },
+    "inputSha256": "dd73f2b8f398756316833f1c3295e5a646e3306e70dcef2f244a9ecacc1c94b3",
+    "settingsVersion": 3
+  },
+  "B03/GF": {
+    "url": "/maps/B03/GF/master.raster.avif",
+    "revision": "7b8422b760c4cfa0",
+    "bytes": 34939,
+    "width": 2048,
+    "height": 1024,
+    "format": "avif",
+    "quality": 35,
+    "budget": 35840,
+    "inkColor": "#344255",
+    "cut": {
+      "blocks": 52,
+      "radius": 13,
+      "widestClosedGap": 23.01,
+      "openVoidPairs": 7,
+      "narrowestCorridor": 28.76,
+      "wallGapPairs": 52,
+      "corridorPairs": 19,
+      "rawArea": 1582034,
+      "closedArea": 1648658
+    },
+    "inputSha256": "b16db96e0b47fb45bb238bb3179b07b1efcbd3c31986243bb53ef5281a47f857",
+    "settingsVersion": 3
+  }
+}

@@ -55,6 +55,37 @@ const copy = (p: Point): Point => [p[0], p[1]];
 const lerp = (a: Point, b: Point, t: number): Point => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
 const equal = (a: Point, b: Point) => distance(a, b) <= 1e-7;
 
+/**
+ * Spatial lookup with the exact `equal` semantics (distance <= 1e-7). Points hash to
+ * 1e-6 grid cells; a query scans the 3x3 neighbourhood, so every match within 1e-7 is
+ * found and the earliest-inserted match wins, like Array.find over the insertion order.
+ */
+const CELL = 1e-6;
+function createPointIndex<T>(entries: Iterable<{ point: Point; value: T }>) {
+  const cells = new Map<string, { point: Point; value: T; order: number }[]>();
+  let order = 0;
+  for (const { point, value } of entries) {
+    if (!Array.isArray(point) || !Number.isFinite(point[0]) || !Number.isFinite(point[1])) { order++; continue; }
+    const key = `${Math.round(point[0] / CELL)},${Math.round(point[1] / CELL)}`;
+    const bucket = cells.get(key);
+    const entry = { point, value, order: order++ };
+    if (bucket) bucket.push(entry); else cells.set(key, [entry]);
+  }
+  return (query: Point): { value: T } | undefined => {
+    if (cells.size === 0) return undefined;
+    const cx = Math.round(query[0] / CELL), cy = Math.round(query[1] / CELL);
+    let best: { value: T; order: number } | undefined;
+    for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) {
+      const bucket = cells.get(`${cx + dx},${cy + dy}`);
+      if (bucket) for (const entry of bucket) if ((!best || entry.order < best.order) && equal(entry.point, query)) best = entry;
+    }
+    return best;
+  };
+}
+
+const cloneRings = <T>(value: T): T => (Array.isArray(value)
+  ? value.map(ring => Array.isArray(ring) ? ring.map(point => Array.isArray(point) ? [...point] : point) : ring) as T : value);
+
 /** Return graph anchors and non-corridor transitions traversed by a route. */
 export function routeProtectedPoints(graph: NavigationGraph, route: RouteResult): Point[] {
   const nodes = new Set(route.nodeIds);
@@ -70,26 +101,37 @@ export function routeProtectedPoints(graph: NavigationGraph, route: RouteResult)
  * and anchor metadata cannot drift apart if the caller later mutates its graph.
  * Missing enclosure evidence disables smoothing rather than assuming free space.
  */
-export function createRouteSmoother(input: NavigationGraph) {
-  const graph = structuredClone(input);
-  const enabled = validConstraints(graph) && graph.navigableAreas.length > 0;
+export function createRouteSmoother(input: NavigationGraph, { preservePolyline = false } = {}) {
+  // Detach only the enclosure geometry that the validator keeps; nodes and edges are read once below.
+  const graph: NavigationGraph = {
+    ...input, walls: cloneRings(input.walls), navigableAreas: cloneRings(input.navigableAreas),
+    floorConstraints: input.floorConstraints && typeof input.floorConstraints === 'object' && !Array.isArray(input.floorConstraints)
+      ? Object.fromEntries(Object.entries(input.floorConstraints).map(([floorId, constraints]) => [floorId, constraints && typeof constraints === 'object'
+        ? { ...constraints, walls: cloneRings(constraints.walls), navigableAreas: cloneRings(constraints.navigableAreas) } : constraints]))
+      : input.floorConstraints,
+  };
+  const enabled = !preservePolyline && validConstraints(graph) && graph.navigableAreas.length > 0;
   const safe = enabled ? createPolylineValidator(graph) : () => false;
   const incident = new Map<string, NavigationGraph['edges']>();
   for (const edge of graph.edges) {
-    for (const id of [edge.from, edge.to]) incident.set(id, [...(incident.get(id) ?? []), edge]);
+    for (const id of [edge.from, edge.to]) {
+      const list = incident.get(id);
+      if (list) list.push(edge); else incident.set(id, [edge]);
+    }
   }
-  const anchors = [
+  const anchorList: { point: Point; value: string }[] = [
     ...graph.nodes.flatMap(node => {
       const edges = incident.get(node.id) ?? [];
       const reason = node.type !== 'junction' ? node.type : node.roomId ? 'room-approach'
         : new Set(edges.map(edge => edge.accessibility)).size > 1 ? 'accessibility-transition'
           : new Set(edges.map(edge => edge.restriction)).size > 1 ? 'restriction-transition'
             : new Set(edges.map(edge => edge.floorId)).size > 1 ? 'floor-transition' : undefined;
-      return reason ? [{ point: node.point, reason }] : [];
+      return reason ? [{ point: copy(node.point), value: reason }] : [];
     }),
     ...graph.edges.filter(edge => edge.pathType !== 'corridor')
-      .flatMap(edge => edge.geometry.map(point => ({ point, reason: `${edge.pathType}-transition` }))),
+      .flatMap(edge => edge.geometry.map(point => ({ point: copy(point), value: `${edge.pathType}-transition` }))),
   ];
+  const anchorReason = createPointIndex(anchorList);
 
   return (source: readonly Point[], options: SmoothingOptions = {}): VisualRoute => {
     if (!source.every(p => p.length === 2 && p.every(Number.isFinite))) {
@@ -114,13 +156,15 @@ export function createRouteSmoother(input: NavigationGraph) {
     if (config.segmentFraction >= 0.5 || config.maxTurnDegrees >= 180
       || config.minTurnDegrees >= config.maxTurnDegrees || config.minRadius > config.radius) return original;
     const protectedIndices = new Set(options.protectedIndices);
-    const protectedPoints = options.protectedPoints ?? [];
+    const protectedLookup = options.protectedPoints?.length
+      ? createPointIndex(options.protectedPoints.map(point => ({ point, value: true }))) : undefined;
+    const isProtectedPoint = (point: Point) => !!protectedLookup?.(point);
     const diagnostics: CornerDiagnostic[] = [];
     const vertices: { point: Point; station: number; locked: boolean; sourceIndex: number; protectionReason?: string }[] = [];
     source.forEach((point, index) => {
       const protectionReason = protectedIndices.has(index) ? 'explicit-anchor'
-        : protectedPoints.some(anchor => equal(anchor, point)) ? 'route-anchor'
-        : anchors.find(anchor => equal(anchor.point, point))?.reason;
+        : isProtectedPoint(point) ? 'route-anchor'
+        : anchorReason(point)?.value;
       const locked = !!protectionReason;
       const previous = vertices.at(-1);
       // Remove exact duplicates only; tiny nonzero segments still carry distance.
@@ -158,18 +202,29 @@ export function createRouteSmoother(input: NavigationGraph) {
       // the entire route happens to fit inside the simplification tolerance.
       return (span > config.simplifyTolerance * 4 || maximumDeviation <= 1e-7) && safe([a.point, c.point]);
     };
-    for (let i = 1; i < vertices.length - 1;) {
-      const [a, b, c] = vertices.slice(i - 1, i + 2);
-      if (canSimplify(a, b, c)) {
-        if (options.onDiagnostics) diagnostics.push({
-          sourceIndex: b.sourceIndex, point: copy(b.point), angleDegrees: originalAngles.get(b.sourceIndex)!,
-          effectiveAngleDegrees: turn(a.point, b.point, c.point),
-          requestedRadius: config.radius, availableRadius: 0, acceptedRadius: 0,
-          applied: false, protected: false, rejectedCandidates: 0, reason: 'safe-simplification',
-        });
-        vertices.splice(i, 1);
-        i = Math.max(1, i - 1);
-      } else i++;
+    // Stack-based equivalent of repeated in-place removal followed by one step back.
+    if (vertices.length > 2) {
+      const kept = [vertices[0]];
+      let current = vertices[1];
+      let next = 2;
+      while (next < vertices.length) {
+        const a = kept[kept.length - 1], b = current, c = vertices[next];
+        if (canSimplify(a, b, c)) {
+          if (options.onDiagnostics) diagnostics.push({
+            sourceIndex: b.sourceIndex, point: copy(b.point), angleDegrees: originalAngles.get(b.sourceIndex)!,
+            effectiveAngleDegrees: turn(a.point, b.point, c.point),
+            requestedRadius: config.radius, availableRadius: 0, acceptedRadius: 0,
+            applied: false, protected: false, rejectedCandidates: 0, reason: 'safe-simplification',
+          });
+          current = kept.length > 1 ? kept.pop()! : vertices[next++];
+        } else {
+          kept.push(current);
+          current = vertices[next++];
+        }
+      }
+      kept.push(current);
+      vertices.length = 0;
+      vertices.push(...kept);
     }
 
     // Fit connected cubic pieces over runs of corridor turns. Each piece has
@@ -302,8 +357,8 @@ export function createRouteSmoother(input: NavigationGraph) {
       sweep.forEach((point, index) => appendSweep(point, sweepStartStation + (sweepEndStation - sweepStartStation) * (sweepTotal ? sweepLengths[index] / sweepTotal : index / (sweep.length - 1))));
       appendSweep(vertices[end + 1].point, vertices[end + 1].station);
       if (safe(sweepCandidate.points)) {
-        candidate.points.splice(0, candidate.points.length, ...sweepCandidate.points);
-        candidate.sourceDistances.splice(0, candidate.sourceDistances.length, ...sweepCandidate.sourceDistances);
+        candidate.points = sweepCandidate.points;
+        candidate.sourceDistances = sweepCandidate.sourceDistances;
       }
       if (safe(candidate.points)) {
         // Keep all route geometry outside the grouped run as exact source
@@ -330,7 +385,7 @@ export function createRouteSmoother(input: NavigationGraph) {
     };
     append(vertices[0].point, 0);
     for (let i = 1; i < vertices.length - 1; i++) {
-      const [a, b, c] = vertices.slice(i - 1, i + 2);
+      const a = vertices[i - 1], b = vertices[i], c = vertices[i + 1];
       const angle = turn(a.point, b.point, c.point);
       const before = distance(a.point, b.point), after = distance(b.point, c.point);
       const diagnostic: CornerDiagnostic = {

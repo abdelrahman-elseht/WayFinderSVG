@@ -1,7 +1,7 @@
-.cms-shell{min-height:100vh;background:#f5f1e8;color:#17343b;font-family:'Noto Sans Arabic',sans-serif}
+.cms-shell{min-height:100vh;background:#f5f1e8;color:#17343b;font-family:var(--font-ui)}
 .cms-shell *{box-sizing:border-box}
 .cms-header{display:flex;justify-content:space-between;gap:24px;padding:32px clamp(18px,4vw,60px);background:#143b43;color:#f8f2df}
-.cms-header h1{margin:4px 0;font:700 clamp(30px,5vw,54px)/1 'Inter',sans-serif;letter-spacing:-2px}
+.cms-header h1{margin:4px 0;font:700 clamp(30px,5vw,54px)/1 var(--font-ui);letter-spacing:-2px}
 .cms-header p{margin:12px 0 0;color:#c9ded7}
 .cms-kicker{font:700 11px/1.2 Consolas,monospace;letter-spacing:2px;text-transform:uppercase;color:#a46411}
 .cms-header .cms-kicker{color:#e5ad4a}
@@ -33,8 +33,8 @@
 .cms-room button{padding:3px 6px;font-size:11px}
 .cms-editor{padding:24px 0;min-width:0}
 .cms-editor-heading{display:flex;justify-content:space-between;align-items:start;gap:15px;border-bottom:1px solid #d8d1c4;padding-bottom:18px}
-.cms-editor h2{font:700 29px/1.2 'Inter',sans-serif;margin:7px 0;overflow-wrap:anywhere}
-.cms-editor h3{font:700 18px 'Inter',sans-serif}
+.cms-editor h2{font:700 29px/1.2 var(--font-ui);margin:7px 0;overflow-wrap:anywhere}
+.cms-editor h3{font:700 18px var(--font-ui)}
 .cms-editor label{display:block;font-size:12px;font-weight:700;margin:16px 0}
 .cms-localized{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:15px;margin-top:22px}
 .cms-localized>span{grid-column:1/-1;font-weight:700}

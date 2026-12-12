@@ -1,0 +1,10 @@
+import { chromium } from 'playwright';
+const t = Date.now(); const log = m => console.log(((Date.now() - t) / 1000).toFixed(1) + 's ' + m);
+const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+log('launched');
+const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+const page = await context.newPage();
+await page.goto('http://127.0.0.1:3900/', { waitUntil: 'load' }); log('loaded');
+await page.waitForFunction(() => !document.querySelector('.map-drawing-preview'), null, { timeout: 60000 }); log('ready');
+await page.screenshot({ path: 'F:/projects/WaySvgOpt/artifacts/perf/baseline-2026-12-12/scratch/explore-load.png', timeout: 60000 }); log('shot');
+await browser.close(); log('closed');

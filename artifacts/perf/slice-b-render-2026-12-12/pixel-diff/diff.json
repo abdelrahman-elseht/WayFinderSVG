@@ -1,0 +1,28 @@
+{
+ "idle-en": {
+  "raw_diff_pct": 1.0212,
+  "diff_after_removing_thin_lines_pct": 0.1889,
+  "thin_line_pct": 0.8324
+ },
+ "selected-en": {
+  "raw_diff_pct": 0.745,
+  "diff_after_removing_thin_lines_pct": 0.1285,
+  "thin_line_pct": 0.6165
+ },
+ "idle-ar": {
+  "raw_diff_pct": 1.0238,
+  "diff_after_removing_thin_lines_pct": 0.1893,
+  "thin_line_pct": 0.8345
+ },
+ "selected-ar": {
+  "raw_diff_pct": 0.7306,
+  "diff_after_removing_thin_lines_pct": 0.1215,
+  "thin_line_pct": 0.6091
+ },
+ "baseline-after-vs-after-idle-en": {
+  "raw_diff_pct": 0.0
+ },
+ "baseline-after-vs-after-idle-ar": {
+  "raw_diff_pct": 0.0
+ }
+}

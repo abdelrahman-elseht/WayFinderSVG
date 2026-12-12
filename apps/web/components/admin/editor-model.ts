@@ -155,7 +155,7 @@ export function applyEdgeGeometryEdits(graph: NavigationGraph, edits: EdgeGeomet
 }
 
 export function createCandidateNode(
-  floorId: 'GF' | '01',
+  floorId: 'GF' | '01' | '02',
   point: Point,
   type: 'junction' | 'entrance',
   roomId?: string,

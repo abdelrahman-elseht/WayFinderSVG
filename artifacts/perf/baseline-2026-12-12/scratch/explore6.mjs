@@ -1,0 +1,22 @@
+import { chromium } from 'playwright';
+const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+const page = await context.newPage();
+await page.goto('http://127.0.0.1:3900/', { waitUntil: 'load' });
+await page.waitForFunction(() => !document.querySelector('.map-drawing-preview'), null, { timeout: 60000 });
+await page.getByRole('button', { name: 'Browse' }).first().click();
+await page.fill('#room-search', 'Audit');
+await page.locator('[data-room-id]').first().click();
+await new Promise(r => setTimeout(r, 500));
+const dump = async label => console.log(label, JSON.stringify(await page.evaluate(() => {
+  const b = document.querySelector('.primary-button').getBoundingClientRect();
+  const c = document.querySelector('.detail-card')?.getBoundingClientRect();
+  const tg = document.querySelector('.details-toggle').getBoundingClientRect();
+  return { btnTop: Math.round(b.top), card: c && [Math.round(c.top), Math.round(c.height)], toggle: [Math.round(tg.x), Math.round(tg.y)], cardScroll: document.querySelector('.detail-card')?.scrollHeight, cardClient: document.querySelector('.detail-card')?.clientHeight, collapsed: document.querySelector('.map-workspace').className };
+})));
+await dump('before');
+await page.locator('.details-toggle').click();
+await new Promise(r => setTimeout(r, 500));
+await dump('after toggle');
+await page.screenshot({ path: 'F:/projects/WaySvgOpt/artifacts/perf/baseline-2026-12-12/scratch/explore-details.png' });
+await browser.close();

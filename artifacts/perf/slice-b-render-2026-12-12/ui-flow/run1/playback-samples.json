@@ -1,0 +1,227 @@
+{
+ "pixelSamples": [
+  {
+   "t": 1797113545300,
+   "progress": -1,
+   "label": "translate3d(341.934px, 360.543px, 0px)"
+  },
+  {
+   "t": 1797113547291,
+   "progress": 0,
+   "label": "translate3d(392.456px, 423.455px, 0px)",
+   "pixels": 713
+  },
+  {
+   "t": 1797113549105,
+   "progress": 0.45876007361031856,
+   "label": "translate3d(543.585px, 461.732px, 0px)",
+   "pixels": 1436
+  },
+  {
+   "t": 1797113550180,
+   "progress": 0.983234010123768,
+   "label": "translate3d(275.118px, 495.451px, 0px)",
+   "pixels": 2299
+  },
+  {
+   "t": 1797113551551,
+   "progress": 1,
+   "label": "translate3d(252.289px, 492.833px, 0px)",
+   "pixels": 2299
+  }
+ ],
+ "pageSamples": [
+  {
+   "progress": -1,
+   "label": "translate3d(386.711px, 359.763px, 0px)"
+  },
+  {
+   "progress": -1,
+   "label": "translate3d(386.711px, 359.763px, 0px)"
+  },
+  {
+   "progress": -1,
+   "label": "translate3d(386.711px, 359.763px, 0px)"
+  },
+  {
+   "progress": 0,
+   "label": "translate3d(341.934px, 360.543px, 0px)"
+  },
+  {
+   "progress": 0,
+   "label": "translate3d(321.534px, 423.455px, 0px)"
+  },
+  {
+   "progress": 0,
+   "label": "translate3d(392.456px, 423.455px, 0px)"
+  },
+  {
+   "progress": 0.0423145737033322,
+   "label": "translate3d(426.966px, 410.001px, 0px)"
+  },
+  {
+   "progress": 0.07200177765402553,
+   "label": "translate3d(478.332px, 390.405px, 0px)"
+  },
+  {
+   "progress": 0.1464259486800788,
+   "label": "translate3d(510.751px, 384.737px, 0px)"
+  },
+  {
+   "progress": 0.17776244173317057,
+   "label": "translate3d(530.72px, 387.406px, 0px)"
+  },
+  {
+   "progress": 0.22646801071981687,
+   "label": "translate3d(541.519px, 398.507px, 0px)"
+  },
+  {
+   "progress": 0.2791937219146796,
+   "label": "translate3d(547.237px, 411.437px, 0px)"
+  },
+  {
+   "progress": 0.39505628178057556,
+   "label": "translate3d(549.007px, 427.482px, 0px)"
+  },
+  {
+   "progress": 0.45876007361031856,
+   "label": "translate3d(547.443px, 447.992px, 0px)"
+  },
+  {
+   "progress": 0.5080841260065243,
+   "label": "translate3d(537.798px, 474.347px, 0px)"
+  },
+  {
+   "progress": 0.5397814010613258,
+   "label": "translate3d(521.956px, 493.761px, 0px)"
+  },
+  {
+   "progress": 0.5671492922031313,
+   "label": "translate3d(495.924px, 510.172px, 0px)"
+  },
+  {
+   "progress": 0.6136901692409595,
+   "label": "translate3d(480.315px, 515.85px, 0px)"
+  },
+  {
+   "progress": 0.6701267809238989,
+   "label": "translate3d(454.791px, 519.052px, 0px)"
+  },
+  {
+   "progress": 0.7171315205112166,
+   "label": "translate3d(437.759px, 519.114px, 0px)"
+  },
+  {
+   "progress": 0.7734135113494462,
+   "label": "translate3d(415.402px, 517.175px, 0px)"
+  },
+  {
+   "progress": 0.808151663185835,
+   "label": "translate3d(390.985px, 514.167px, 0px)"
+  },
+  {
+   "progress": 0.8726285592852073,
+   "label": "translate3d(377.973px, 512.331px, 0px)"
+  },
+  {
+   "progress": 0.9372085359323592,
+   "label": "translate3d(353.127px, 508.604px, 0px)"
+  },
+  {
+   "progress": 0.960865526586088,
+   "label": "translate3d(302.908px, 500.207px, 0px)"
+  },
+  {
+   "progress": 1,
+   "label": "translate3d(275.118px, 495.451px, 0px)"
+  },
+  {
+   "progress": 1,
+   "label": "translate3d(263.197px, 493.393px, 0px)"
+  },
+  {
+   "progress": 1,
+   "label": "translate3d(252.289px, 492.833px, 0px)"
+  },
+  {
+   "progress": 1,
+   "label": "translate3d(252.289px, 492.833px, 0px)"
+  },
+  {
+   "progress": 1,
+   "label": "translate3d(252.289px, 492.833px, 0px)"
+  },
+  {
+   "progress": 1,
+   "label": "translate3d(252.289px, 492.833px, 0px)"
+  },
+  {
+   "progress": 1,
+   "label": "translate3d(252.289px, 492.833px, 0px)"
+  },
+  {
+   "progress": 1,
+   "label": "translate3d(252.289px, 492.833px, 0px)"
+  },
+  {
+   "progress": 1,
+   "label": "translate3d(252.289px, 492.833px, 0px)"
+  },
+  {
+   "progress": 1,
+   "label": "translate3d(252.289px, 492.833px, 0px)"
+  },
+  {
+   "progress": 1,
+   "label": "translate3d(252.289px, 492.833px, 0px)"
+  },
+  {
+   "progress": 1,
+   "label": "translate3d(252.289px, 492.833px, 0px)"
+  },
+  {
+   "progress": 1,
+   "label": "translate3d(252.289px, 492.833px, 0px)"
+  },
+  {
+   "progress": 1,
+   "label": "translate3d(252.289px, 492.833px, 0px)"
+  },
+  {
+   "progress": 1,
+   "label": "translate3d(252.289px, 492.833px, 0px)"
+  },
+  {
+   "progress": 1,
+   "label": "translate3d(252.289px, 492.833px, 0px)"
+  },
+  {
+   "progress": 1,
+   "label": "translate3d(252.289px, 492.833px, 0px)"
+  },
+  {
+   "progress": 1,
+   "label": "translate3d(252.289px, 492.833px, 0px)"
+  },
+  {
+   "progress": 1,
+   "label": "translate3d(252.289px, 492.833px, 0px)"
+  },
+  {
+   "progress": 1,
+   "label": "translate3d(252.289px, 492.833px, 0px)"
+  },
+  {
+   "progress": 1,
+   "label": "translate3d(252.289px, 492.833px, 0px)"
+  },
+  {
+   "progress": 1,
+   "label": "translate3d(252.289px, 492.833px, 0px)"
+  },
+  {
+   "progress": 1,
+   "label": "translate3d(252.289px, 492.833px, 0px)"
+  }
+ ]
+}

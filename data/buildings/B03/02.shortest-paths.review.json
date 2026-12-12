@@ -1,0 +1,1161 @@
+{
+  "method": "Source-reviewed straight corridor centerlines",
+  "pairs": [
+    {
+      "start": "B03-02-center-008",
+      "end": "B03-02-center-003",
+      "distance": 315.388975
+    },
+    {
+      "start": "B03-02-center-008",
+      "end": "B03-02-center-023",
+      "distance": 1130.050651
+    },
+    {
+      "start": "B03-02-center-008",
+      "end": "B03-02-center-016",
+      "distance": 560.40436
+    },
+    {
+      "start": "B03-02-center-008",
+      "end": "B03-02-S-05-approach",
+      "distance": 313.37598
+    },
+    {
+      "start": "B03-02-center-008",
+      "end": "B03-02-S-06-approach",
+      "distance": 491.314897
+    },
+    {
+      "start": "B03-02-center-008",
+      "end": "B03-02-S-07-approach",
+      "distance": 386.984292
+    },
+    {
+      "start": "B03-02-center-008",
+      "end": "B03-02-center-019",
+      "distance": 303.464768
+    },
+    {
+      "start": "B03-02-center-008",
+      "end": "B03-02-S-09-approach",
+      "distance": 603.577878
+    },
+    {
+      "start": "B03-02-center-008",
+      "end": "B03-02-S-10-approach",
+      "distance": 1454.218424
+    },
+    {
+      "start": "B03-02-center-008",
+      "end": "B03-02-S-11-approach",
+      "distance": 116.778754
+    },
+    {
+      "start": "B03-02-center-008",
+      "end": "B03-02-S-12-approach",
+      "distance": 72.083007
+    },
+    {
+      "start": "B03-02-center-008",
+      "end": "B03-02-S-13-approach",
+      "distance": 612.039861
+    },
+    {
+      "start": "B03-02-center-008",
+      "end": "B03-02-S-14-approach",
+      "distance": 618.030366
+    },
+    {
+      "start": "B03-02-center-008",
+      "end": "B03-02-S-15-approach",
+      "distance": 385.655142
+    },
+    {
+      "start": "B03-02-center-008",
+      "end": "B03-02-S-16-approach",
+      "distance": 497.204122
+    },
+    {
+      "start": "B03-02-center-008",
+      "end": "B03-02-S-17-approach",
+      "distance": 516.813977
+    },
+    {
+      "start": "B03-02-center-008",
+      "end": "B03-02-S-18-approach",
+      "distance": 835.074042
+    },
+    {
+      "start": "B03-02-center-008",
+      "end": "B03-02-S-20-approach",
+      "distance": 1079.728956
+    },
+    {
+      "start": "B03-02-center-008",
+      "end": "B03-02-S-22-approach",
+      "distance": 1320.498651
+    },
+    {
+      "start": "B03-02-center-008",
+      "end": "B03-02-S-23-approach",
+      "distance": 1396.420799
+    },
+    {
+      "start": "B03-02-center-008",
+      "end": "B03-02-S-24-approach",
+      "distance": 1412.681299
+    },
+    {
+      "start": "B03-02-center-003",
+      "end": "B03-02-center-023",
+      "distance": 1445.439626
+    },
+    {
+      "start": "B03-02-center-003",
+      "end": "B03-02-center-016",
+      "distance": 875.793335
+    },
+    {
+      "start": "B03-02-center-003",
+      "end": "B03-02-S-05-approach",
+      "distance": 628.764955
+    },
+    {
+      "start": "B03-02-center-003",
+      "end": "B03-02-S-06-approach",
+      "distance": 806.703871
+    },
+    {
+      "start": "B03-02-center-003",
+      "end": "B03-02-S-07-approach",
+      "distance": 702.373267
+    },
+    {
+      "start": "B03-02-center-003",
+      "end": "B03-02-center-019",
+      "distance": 618.853742
+    },
+    {
+      "start": "B03-02-center-003",
+      "end": "B03-02-S-09-approach",
+      "distance": 918.966852
+    },
+    {
+      "start": "B03-02-center-003",
+      "end": "B03-02-S-10-approach",
+      "distance": 1769.607399
+    },
+    {
+      "start": "B03-02-center-003",
+      "end": "B03-02-S-11-approach",
+      "distance": 432.167729
+    },
+    {
+      "start": "B03-02-center-003",
+      "end": "B03-02-S-12-approach",
+      "distance": 387.471982
+    },
+    {
+      "start": "B03-02-center-003",
+      "end": "B03-02-S-13-approach",
+      "distance": 296.650886
+    },
+    {
+      "start": "B03-02-center-003",
+      "end": "B03-02-S-14-approach",
+      "distance": 302.641391
+    },
+    {
+      "start": "B03-02-center-003",
+      "end": "B03-02-S-15-approach",
+      "distance": 70.266168
+    },
+    {
+      "start": "B03-02-center-003",
+      "end": "B03-02-S-16-approach",
+      "distance": 254.479728
+    },
+    {
+      "start": "B03-02-center-003",
+      "end": "B03-02-S-17-approach",
+      "distance": 274.089583
+    },
+    {
+      "start": "B03-02-center-003",
+      "end": "B03-02-S-18-approach",
+      "distance": 1150.463017
+    },
+    {
+      "start": "B03-02-center-003",
+      "end": "B03-02-S-20-approach",
+      "distance": 1395.117931
+    },
+    {
+      "start": "B03-02-center-003",
+      "end": "B03-02-S-22-approach",
+      "distance": 1635.887626
+    },
+    {
+      "start": "B03-02-center-003",
+      "end": "B03-02-S-23-approach",
+      "distance": 1711.809773
+    },
+    {
+      "start": "B03-02-center-003",
+      "end": "B03-02-S-24-approach",
+      "distance": 1728.070274
+    },
+    {
+      "start": "B03-02-center-023",
+      "end": "B03-02-center-016",
+      "distance": 569.646291
+    },
+    {
+      "start": "B03-02-center-023",
+      "end": "B03-02-S-05-approach",
+      "distance": 926.424718
+    },
+    {
+      "start": "B03-02-center-023",
+      "end": "B03-02-S-06-approach",
+      "distance": 1244.525381
+    },
+    {
+      "start": "B03-02-center-023",
+      "end": "B03-02-S-07-approach",
+      "distance": 1140.194777
+    },
+    {
+      "start": "B03-02-center-023",
+      "end": "B03-02-center-019",
+      "distance": 1056.675252
+    },
+    {
+      "start": "B03-02-center-023",
+      "end": "B03-02-S-09-approach",
+      "distance": 1356.788362
+    },
+    {
+      "start": "B03-02-center-023",
+      "end": "B03-02-S-10-approach",
+      "distance": 324.167773
+    },
+    {
+      "start": "B03-02-center-023",
+      "end": "B03-02-S-11-approach",
+      "distance": 1166.397285
+    },
+    {
+      "start": "B03-02-center-023",
+      "end": "B03-02-S-12-approach",
+      "distance": 1163.462098
+    },
+    {
+      "start": "B03-02-center-023",
+      "end": "B03-02-S-13-approach",
+      "distance": 1742.090512
+    },
+    {
+      "start": "B03-02-center-023",
+      "end": "B03-02-S-14-approach",
+      "distance": 1748.081017
+    },
+    {
+      "start": "B03-02-center-023",
+      "end": "B03-02-S-15-approach",
+      "distance": 1515.705793
+    },
+    {
+      "start": "B03-02-center-023",
+      "end": "B03-02-S-16-approach",
+      "distance": 1627.254772
+    },
+    {
+      "start": "B03-02-center-023",
+      "end": "B03-02-S-17-approach",
+      "distance": 1646.864628
+    },
+    {
+      "start": "B03-02-center-023",
+      "end": "B03-02-S-18-approach",
+      "distance": 456.161364
+    },
+    {
+      "start": "B03-02-center-023",
+      "end": "B03-02-S-20-approach",
+      "distance": 157.330263
+    },
+    {
+      "start": "B03-02-center-023",
+      "end": "B03-02-S-22-approach",
+      "distance": 190.448001
+    },
+    {
+      "start": "B03-02-center-023",
+      "end": "B03-02-S-23-approach",
+      "distance": 266.370148
+    },
+    {
+      "start": "B03-02-center-023",
+      "end": "B03-02-S-24-approach",
+      "distance": 282.630648
+    },
+    {
+      "start": "B03-02-center-016",
+      "end": "B03-02-S-05-approach",
+      "distance": 356.778427
+    },
+    {
+      "start": "B03-02-center-016",
+      "end": "B03-02-S-06-approach",
+      "distance": 674.879091
+    },
+    {
+      "start": "B03-02-center-016",
+      "end": "B03-02-S-07-approach",
+      "distance": 570.548486
+    },
+    {
+      "start": "B03-02-center-016",
+      "end": "B03-02-center-019",
+      "distance": 487.028961
+    },
+    {
+      "start": "B03-02-center-016",
+      "end": "B03-02-S-09-approach",
+      "distance": 787.142072
+    },
+    {
+      "start": "B03-02-center-016",
+      "end": "B03-02-S-10-approach",
+      "distance": 893.814063
+    },
+    {
+      "start": "B03-02-center-016",
+      "end": "B03-02-S-11-approach",
+      "distance": 596.750994
+    },
+    {
+      "start": "B03-02-center-016",
+      "end": "B03-02-S-12-approach",
+      "distance": 593.815807
+    },
+    {
+      "start": "B03-02-center-016",
+      "end": "B03-02-S-13-approach",
+      "distance": 1172.444221
+    },
+    {
+      "start": "B03-02-center-016",
+      "end": "B03-02-S-14-approach",
+      "distance": 1178.434727
+    },
+    {
+      "start": "B03-02-center-016",
+      "end": "B03-02-S-15-approach",
+      "distance": 946.059503
+    },
+    {
+      "start": "B03-02-center-016",
+      "end": "B03-02-S-16-approach",
+      "distance": 1057.608482
+    },
+    {
+      "start": "B03-02-center-016",
+      "end": "B03-02-S-17-approach",
+      "distance": 1077.218337
+    },
+    {
+      "start": "B03-02-center-016",
+      "end": "B03-02-S-18-approach",
+      "distance": 274.669682
+    },
+    {
+      "start": "B03-02-center-016",
+      "end": "B03-02-S-20-approach",
+      "distance": 519.324596
+    },
+    {
+      "start": "B03-02-center-016",
+      "end": "B03-02-S-22-approach",
+      "distance": 760.094291
+    },
+    {
+      "start": "B03-02-center-016",
+      "end": "B03-02-S-23-approach",
+      "distance": 836.016438
+    },
+    {
+      "start": "B03-02-center-016",
+      "end": "B03-02-S-24-approach",
+      "distance": 852.276939
+    },
+    {
+      "start": "B03-02-S-05-approach",
+      "end": "B03-02-S-06-approach",
+      "distance": 427.85071
+    },
+    {
+      "start": "B03-02-S-05-approach",
+      "end": "B03-02-S-07-approach",
+      "distance": 323.520106
+    },
+    {
+      "start": "B03-02-S-05-approach",
+      "end": "B03-02-center-019",
+      "distance": 240.000581
+    },
+    {
+      "start": "B03-02-S-05-approach",
+      "end": "B03-02-S-09-approach",
+      "distance": 540.113691
+    },
+    {
+      "start": "B03-02-S-05-approach",
+      "end": "B03-02-S-10-approach",
+      "distance": 1250.592491
+    },
+    {
+      "start": "B03-02-S-05-approach",
+      "end": "B03-02-S-11-approach",
+      "distance": 349.722614
+    },
+    {
+      "start": "B03-02-S-05-approach",
+      "end": "B03-02-S-12-approach",
+      "distance": 346.787427
+    },
+    {
+      "start": "B03-02-S-05-approach",
+      "end": "B03-02-S-13-approach",
+      "distance": 925.415841
+    },
+    {
+      "start": "B03-02-S-05-approach",
+      "end": "B03-02-S-14-approach",
+      "distance": 931.406346
+    },
+    {
+      "start": "B03-02-S-05-approach",
+      "end": "B03-02-S-15-approach",
+      "distance": 699.031122
+    },
+    {
+      "start": "B03-02-S-05-approach",
+      "end": "B03-02-S-16-approach",
+      "distance": 810.580102
+    },
+    {
+      "start": "B03-02-S-05-approach",
+      "end": "B03-02-S-17-approach",
+      "distance": 830.189957
+    },
+    {
+      "start": "B03-02-S-05-approach",
+      "end": "B03-02-S-18-approach",
+      "distance": 631.448109
+    },
+    {
+      "start": "B03-02-S-05-approach",
+      "end": "B03-02-S-20-approach",
+      "distance": 876.103024
+    },
+    {
+      "start": "B03-02-S-05-approach",
+      "end": "B03-02-S-22-approach",
+      "distance": 1116.872719
+    },
+    {
+      "start": "B03-02-S-05-approach",
+      "end": "B03-02-S-23-approach",
+      "distance": 1192.794866
+    },
+    {
+      "start": "B03-02-S-05-approach",
+      "end": "B03-02-S-24-approach",
+      "distance": 1209.055366
+    },
+    {
+      "start": "B03-02-S-06-approach",
+      "end": "B03-02-S-07-approach",
+      "distance": 167.471665
+    },
+    {
+      "start": "B03-02-S-06-approach",
+      "end": "B03-02-center-019",
+      "distance": 187.850129
+    },
+    {
+      "start": "B03-02-S-06-approach",
+      "end": "B03-02-S-09-approach",
+      "distance": 598.035943
+    },
+    {
+      "start": "B03-02-S-06-approach",
+      "end": "B03-02-S-10-approach",
+      "distance": 1568.693154
+    },
+    {
+      "start": "B03-02-S-06-approach",
+      "end": "B03-02-S-11-approach",
+      "distance": 527.661531
+    },
+    {
+      "start": "B03-02-S-06-approach",
+      "end": "B03-02-S-12-approach",
+      "distance": 524.726344
+    },
+    {
+      "start": "B03-02-S-06-approach",
+      "end": "B03-02-S-13-approach",
+      "distance": 1103.354757
+    },
+    {
+      "start": "B03-02-S-06-approach",
+      "end": "B03-02-S-14-approach",
+      "distance": 1109.345263
+    },
+    {
+      "start": "B03-02-S-06-approach",
+      "end": "B03-02-S-15-approach",
+      "distance": 876.970039
+    },
+    {
+      "start": "B03-02-S-06-approach",
+      "end": "B03-02-S-16-approach",
+      "distance": 988.519018
+    },
+    {
+      "start": "B03-02-S-06-approach",
+      "end": "B03-02-S-17-approach",
+      "distance": 1008.128873
+    },
+    {
+      "start": "B03-02-S-06-approach",
+      "end": "B03-02-S-18-approach",
+      "distance": 949.548772
+    },
+    {
+      "start": "B03-02-S-06-approach",
+      "end": "B03-02-S-20-approach",
+      "distance": 1194.203687
+    },
+    {
+      "start": "B03-02-S-06-approach",
+      "end": "B03-02-S-22-approach",
+      "distance": 1434.973382
+    },
+    {
+      "start": "B03-02-S-06-approach",
+      "end": "B03-02-S-23-approach",
+      "distance": 1510.895529
+    },
+    {
+      "start": "B03-02-S-06-approach",
+      "end": "B03-02-S-24-approach",
+      "distance": 1527.156029
+    },
+    {
+      "start": "B03-02-S-07-approach",
+      "end": "B03-02-center-019",
+      "distance": 83.519525
+    },
+    {
+      "start": "B03-02-S-07-approach",
+      "end": "B03-02-S-09-approach",
+      "distance": 493.705338
+    },
+    {
+      "start": "B03-02-S-07-approach",
+      "end": "B03-02-S-10-approach",
+      "distance": 1464.36255
+    },
+    {
+      "start": "B03-02-S-07-approach",
+      "end": "B03-02-S-11-approach",
+      "distance": 423.330926
+    },
+    {
+      "start": "B03-02-S-07-approach",
+      "end": "B03-02-S-12-approach",
+      "distance": 420.395739
+    },
+    {
+      "start": "B03-02-S-07-approach",
+      "end": "B03-02-S-13-approach",
+      "distance": 999.024153
+    },
+    {
+      "start": "B03-02-S-07-approach",
+      "end": "B03-02-S-14-approach",
+      "distance": 1005.014658
+    },
+    {
+      "start": "B03-02-S-07-approach",
+      "end": "B03-02-S-15-approach",
+      "distance": 772.639435
+    },
+    {
+      "start": "B03-02-S-07-approach",
+      "end": "B03-02-S-16-approach",
+      "distance": 884.188414
+    },
+    {
+      "start": "B03-02-S-07-approach",
+      "end": "B03-02-S-17-approach",
+      "distance": 903.798269
+    },
+    {
+      "start": "B03-02-S-07-approach",
+      "end": "B03-02-S-18-approach",
+      "distance": 845.218168
+    },
+    {
+      "start": "B03-02-S-07-approach",
+      "end": "B03-02-S-20-approach",
+      "distance": 1089.873082
+    },
+    {
+      "start": "B03-02-S-07-approach",
+      "end": "B03-02-S-22-approach",
+      "distance": 1330.642777
+    },
+    {
+      "start": "B03-02-S-07-approach",
+      "end": "B03-02-S-23-approach",
+      "distance": 1406.564924
+    },
+    {
+      "start": "B03-02-S-07-approach",
+      "end": "B03-02-S-24-approach",
+      "distance": 1422.825425
+    },
+    {
+      "start": "B03-02-center-019",
+      "end": "B03-02-S-09-approach",
+      "distance": 410.185813
+    },
+    {
+      "start": "B03-02-center-019",
+      "end": "B03-02-S-10-approach",
+      "distance": 1380.843025
+    },
+    {
+      "start": "B03-02-center-019",
+      "end": "B03-02-S-11-approach",
+      "distance": 339.811401
+    },
+    {
+      "start": "B03-02-center-019",
+      "end": "B03-02-S-12-approach",
+      "distance": 336.876214
+    },
+    {
+      "start": "B03-02-center-019",
+      "end": "B03-02-S-13-approach",
+      "distance": 915.504628
+    },
+    {
+      "start": "B03-02-center-019",
+      "end": "B03-02-S-14-approach",
+      "distance": 921.495134
+    },
+    {
+      "start": "B03-02-center-019",
+      "end": "B03-02-S-15-approach",
+      "distance": 689.11991
+    },
+    {
+      "start": "B03-02-center-019",
+      "end": "B03-02-S-16-approach",
+      "distance": 800.668889
+    },
+    {
+      "start": "B03-02-center-019",
+      "end": "B03-02-S-17-approach",
+      "distance": 820.278744
+    },
+    {
+      "start": "B03-02-center-019",
+      "end": "B03-02-S-18-approach",
+      "distance": 761.698643
+    },
+    {
+      "start": "B03-02-center-019",
+      "end": "B03-02-S-20-approach",
+      "distance": 1006.353558
+    },
+    {
+      "start": "B03-02-center-019",
+      "end": "B03-02-S-22-approach",
+      "distance": 1247.123253
+    },
+    {
+      "start": "B03-02-center-019",
+      "end": "B03-02-S-23-approach",
+      "distance": 1323.0454
+    },
+    {
+      "start": "B03-02-center-019",
+      "end": "B03-02-S-24-approach",
+      "distance": 1339.3059
+    },
+    {
+      "start": "B03-02-S-09-approach",
+      "end": "B03-02-S-10-approach",
+      "distance": 1680.956135
+    },
+    {
+      "start": "B03-02-S-09-approach",
+      "end": "B03-02-S-11-approach",
+      "distance": 639.924512
+    },
+    {
+      "start": "B03-02-S-09-approach",
+      "end": "B03-02-S-12-approach",
+      "distance": 636.989325
+    },
+    {
+      "start": "B03-02-S-09-approach",
+      "end": "B03-02-S-13-approach",
+      "distance": 1215.617738
+    },
+    {
+      "start": "B03-02-S-09-approach",
+      "end": "B03-02-S-14-approach",
+      "distance": 1221.608244
+    },
+    {
+      "start": "B03-02-S-09-approach",
+      "end": "B03-02-S-15-approach",
+      "distance": 989.23302
+    },
+    {
+      "start": "B03-02-S-09-approach",
+      "end": "B03-02-S-16-approach",
+      "distance": 1100.781999
+    },
+    {
+      "start": "B03-02-S-09-approach",
+      "end": "B03-02-S-17-approach",
+      "distance": 1120.391854
+    },
+    {
+      "start": "B03-02-S-09-approach",
+      "end": "B03-02-S-18-approach",
+      "distance": 1061.811753
+    },
+    {
+      "start": "B03-02-S-09-approach",
+      "end": "B03-02-S-20-approach",
+      "distance": 1306.466668
+    },
+    {
+      "start": "B03-02-S-09-approach",
+      "end": "B03-02-S-22-approach",
+      "distance": 1547.236363
+    },
+    {
+      "start": "B03-02-S-09-approach",
+      "end": "B03-02-S-23-approach",
+      "distance": 1623.15851
+    },
+    {
+      "start": "B03-02-S-09-approach",
+      "end": "B03-02-S-24-approach",
+      "distance": 1639.41901
+    },
+    {
+      "start": "B03-02-S-10-approach",
+      "end": "B03-02-S-11-approach",
+      "distance": 1490.565058
+    },
+    {
+      "start": "B03-02-S-10-approach",
+      "end": "B03-02-S-12-approach",
+      "distance": 1487.629871
+    },
+    {
+      "start": "B03-02-S-10-approach",
+      "end": "B03-02-S-13-approach",
+      "distance": 2066.258284
+    },
+    {
+      "start": "B03-02-S-10-approach",
+      "end": "B03-02-S-14-approach",
+      "distance": 2072.24879
+    },
+    {
+      "start": "B03-02-S-10-approach",
+      "end": "B03-02-S-15-approach",
+      "distance": 1839.873566
+    },
+    {
+      "start": "B03-02-S-10-approach",
+      "end": "B03-02-S-16-approach",
+      "distance": 1951.422545
+    },
+    {
+      "start": "B03-02-S-10-approach",
+      "end": "B03-02-S-17-approach",
+      "distance": 1971.032401
+    },
+    {
+      "start": "B03-02-S-10-approach",
+      "end": "B03-02-S-18-approach",
+      "distance": 780.329137
+    },
+    {
+      "start": "B03-02-S-10-approach",
+      "end": "B03-02-S-20-approach",
+      "distance": 481.498036
+    },
+    {
+      "start": "B03-02-S-10-approach",
+      "end": "B03-02-S-22-approach",
+      "distance": 256.282604
+    },
+    {
+      "start": "B03-02-S-10-approach",
+      "end": "B03-02-S-23-approach",
+      "distance": 188.385663
+    },
+    {
+      "start": "B03-02-S-10-approach",
+      "end": "B03-02-S-24-approach",
+      "distance": 54.120295
+    },
+    {
+      "start": "B03-02-S-11-approach",
+      "end": "B03-02-S-12-approach",
+      "distance": 150.190201
+    },
+    {
+      "start": "B03-02-S-11-approach",
+      "end": "B03-02-S-13-approach",
+      "distance": 728.818615
+    },
+    {
+      "start": "B03-02-S-11-approach",
+      "end": "B03-02-S-14-approach",
+      "distance": 734.80912
+    },
+    {
+      "start": "B03-02-S-11-approach",
+      "end": "B03-02-S-15-approach",
+      "distance": 502.433897
+    },
+    {
+      "start": "B03-02-S-11-approach",
+      "end": "B03-02-S-16-approach",
+      "distance": 613.982876
+    },
+    {
+      "start": "B03-02-S-11-approach",
+      "end": "B03-02-S-17-approach",
+      "distance": 633.592731
+    },
+    {
+      "start": "B03-02-S-11-approach",
+      "end": "B03-02-S-18-approach",
+      "distance": 871.420676
+    },
+    {
+      "start": "B03-02-S-11-approach",
+      "end": "B03-02-S-20-approach",
+      "distance": 1116.07559
+    },
+    {
+      "start": "B03-02-S-11-approach",
+      "end": "B03-02-S-22-approach",
+      "distance": 1356.845285
+    },
+    {
+      "start": "B03-02-S-11-approach",
+      "end": "B03-02-S-23-approach",
+      "distance": 1432.767432
+    },
+    {
+      "start": "B03-02-S-11-approach",
+      "end": "B03-02-S-24-approach",
+      "distance": 1449.027933
+    },
+    {
+      "start": "B03-02-S-12-approach",
+      "end": "B03-02-S-13-approach",
+      "distance": 684.122868
+    },
+    {
+      "start": "B03-02-S-12-approach",
+      "end": "B03-02-S-14-approach",
+      "distance": 690.113373
+    },
+    {
+      "start": "B03-02-S-12-approach",
+      "end": "B03-02-S-15-approach",
+      "distance": 457.738149
+    },
+    {
+      "start": "B03-02-S-12-approach",
+      "end": "B03-02-S-16-approach",
+      "distance": 569.287129
+    },
+    {
+      "start": "B03-02-S-12-approach",
+      "end": "B03-02-S-17-approach",
+      "distance": 588.896984
+    },
+    {
+      "start": "B03-02-S-12-approach",
+      "end": "B03-02-S-18-approach",
+      "distance": 868.485489
+    },
+    {
+      "start": "B03-02-S-12-approach",
+      "end": "B03-02-S-20-approach",
+      "distance": 1113.140403
+    },
+    {
+      "start": "B03-02-S-12-approach",
+      "end": "B03-02-S-22-approach",
+      "distance": 1353.910098
+    },
+    {
+      "start": "B03-02-S-12-approach",
+      "end": "B03-02-S-23-approach",
+      "distance": 1429.832245
+    },
+    {
+      "start": "B03-02-S-12-approach",
+      "end": "B03-02-S-24-approach",
+      "distance": 1446.092746
+    },
+    {
+      "start": "B03-02-S-13-approach",
+      "end": "B03-02-S-14-approach",
+      "distance": 82.776947
+    },
+    {
+      "start": "B03-02-S-13-approach",
+      "end": "B03-02-S-15-approach",
+      "distance": 331.815325
+    },
+    {
+      "start": "B03-02-S-13-approach",
+      "end": "B03-02-S-16-approach",
+      "distance": 551.130614
+    },
+    {
+      "start": "B03-02-S-13-approach",
+      "end": "B03-02-S-17-approach",
+      "distance": 570.740469
+    },
+    {
+      "start": "B03-02-S-13-approach",
+      "end": "B03-02-S-18-approach",
+      "distance": 1447.113903
+    },
+    {
+      "start": "B03-02-S-13-approach",
+      "end": "B03-02-S-20-approach",
+      "distance": 1691.768817
+    },
+    {
+      "start": "B03-02-S-13-approach",
+      "end": "B03-02-S-22-approach",
+      "distance": 1932.538512
+    },
+    {
+      "start": "B03-02-S-13-approach",
+      "end": "B03-02-S-23-approach",
+      "distance": 2008.460659
+    },
+    {
+      "start": "B03-02-S-13-approach",
+      "end": "B03-02-S-24-approach",
+      "distance": 2024.721159
+    },
+    {
+      "start": "B03-02-S-14-approach",
+      "end": "B03-02-S-15-approach",
+      "distance": 337.80583
+    },
+    {
+      "start": "B03-02-S-14-approach",
+      "end": "B03-02-S-16-approach",
+      "distance": 557.12112
+    },
+    {
+      "start": "B03-02-S-14-approach",
+      "end": "B03-02-S-17-approach",
+      "distance": 576.730975
+    },
+    {
+      "start": "B03-02-S-14-approach",
+      "end": "B03-02-S-18-approach",
+      "distance": 1453.104408
+    },
+    {
+      "start": "B03-02-S-14-approach",
+      "end": "B03-02-S-20-approach",
+      "distance": 1697.759323
+    },
+    {
+      "start": "B03-02-S-14-approach",
+      "end": "B03-02-S-22-approach",
+      "distance": 1938.529018
+    },
+    {
+      "start": "B03-02-S-14-approach",
+      "end": "B03-02-S-23-approach",
+      "distance": 2014.451165
+    },
+    {
+      "start": "B03-02-S-14-approach",
+      "end": "B03-02-S-24-approach",
+      "distance": 2030.711665
+    },
+    {
+      "start": "B03-02-S-15-approach",
+      "end": "B03-02-S-16-approach",
+      "distance": 324.745896
+    },
+    {
+      "start": "B03-02-S-15-approach",
+      "end": "B03-02-S-17-approach",
+      "distance": 344.355751
+    },
+    {
+      "start": "B03-02-S-15-approach",
+      "end": "B03-02-S-18-approach",
+      "distance": 1220.729185
+    },
+    {
+      "start": "B03-02-S-15-approach",
+      "end": "B03-02-S-20-approach",
+      "distance": 1465.384099
+    },
+    {
+      "start": "B03-02-S-15-approach",
+      "end": "B03-02-S-22-approach",
+      "distance": 1706.153794
+    },
+    {
+      "start": "B03-02-S-15-approach",
+      "end": "B03-02-S-23-approach",
+      "distance": 1782.075941
+    },
+    {
+      "start": "B03-02-S-15-approach",
+      "end": "B03-02-S-24-approach",
+      "distance": 1798.336441
+    },
+    {
+      "start": "B03-02-S-16-approach",
+      "end": "B03-02-S-17-approach",
+      "distance": 120.292011
+    },
+    {
+      "start": "B03-02-S-16-approach",
+      "end": "B03-02-S-18-approach",
+      "distance": 1332.278164
+    },
+    {
+      "start": "B03-02-S-16-approach",
+      "end": "B03-02-S-20-approach",
+      "distance": 1576.933078
+    },
+    {
+      "start": "B03-02-S-16-approach",
+      "end": "B03-02-S-22-approach",
+      "distance": 1817.702773
+    },
+    {
+      "start": "B03-02-S-16-approach",
+      "end": "B03-02-S-23-approach",
+      "distance": 1893.62492
+    },
+    {
+      "start": "B03-02-S-16-approach",
+      "end": "B03-02-S-24-approach",
+      "distance": 1909.88542
+    },
+    {
+      "start": "B03-02-S-17-approach",
+      "end": "B03-02-S-18-approach",
+      "distance": 1351.888019
+    },
+    {
+      "start": "B03-02-S-17-approach",
+      "end": "B03-02-S-20-approach",
+      "distance": 1596.542933
+    },
+    {
+      "start": "B03-02-S-17-approach",
+      "end": "B03-02-S-22-approach",
+      "distance": 1837.312628
+    },
+    {
+      "start": "B03-02-S-17-approach",
+      "end": "B03-02-S-23-approach",
+      "distance": 1913.234775
+    },
+    {
+      "start": "B03-02-S-17-approach",
+      "end": "B03-02-S-24-approach",
+      "distance": 1929.495276
+    },
+    {
+      "start": "B03-02-S-18-approach",
+      "end": "B03-02-S-20-approach",
+      "distance": 405.839669
+    },
+    {
+      "start": "B03-02-S-18-approach",
+      "end": "B03-02-S-22-approach",
+      "distance": 646.609365
+    },
+    {
+      "start": "B03-02-S-18-approach",
+      "end": "B03-02-S-23-approach",
+      "distance": 722.531512
+    },
+    {
+      "start": "B03-02-S-18-approach",
+      "end": "B03-02-S-24-approach",
+      "distance": 738.792012
+    },
+    {
+      "start": "B03-02-S-20-approach",
+      "end": "B03-02-S-22-approach",
+      "distance": 347.778263
+    },
+    {
+      "start": "B03-02-S-20-approach",
+      "end": "B03-02-S-23-approach",
+      "distance": 423.70041
+    },
+    {
+      "start": "B03-02-S-20-approach",
+      "end": "B03-02-S-24-approach",
+      "distance": 439.960911
+    },
+    {
+      "start": "B03-02-S-22-approach",
+      "end": "B03-02-S-23-approach",
+      "distance": 198.484979
+    },
+    {
+      "start": "B03-02-S-22-approach",
+      "end": "B03-02-S-24-approach",
+      "distance": 214.745479
+    },
+    {
+      "start": "B03-02-S-23-approach",
+      "end": "B03-02-S-24-approach",
+      "distance": 146.848538
+    }
+  ],
+  "disconnectedPairs": []
+}

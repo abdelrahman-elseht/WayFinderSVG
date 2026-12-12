@@ -1,0 +1,11 @@
+{
+  "nodes": 46,
+  "edges": 45,
+  "navAreas": 4276,
+  "walls": 9410,
+  "roomApproaches": 22,
+  "scheduleEntries": 27,
+  "wallContacts": [],
+  "areaFailures": [],
+  "roomInteriorCrossings": []
+}

@@ -1,0 +1,103 @@
+{
+ "label": "before",
+ "url": "http://127.0.0.1:3912/",
+ "languages": {
+  "en": {
+   "fontRequests": 5,
+   "fontBytes": 145584,
+   "fonts": [
+    {
+     "url": "http://127.0.0.1:3912/_next/static/media/inter-latin-700-normal.4421omqeymgmp.woff2",
+     "status": 200,
+     "bytes": 24356
+    },
+    {
+     "url": "http://127.0.0.1:3912/_next/static/media/inter-latin-400-normal.2qdljeg3s-lsl.woff2",
+     "status": 200,
+     "bytes": 23664
+    },
+    {
+     "url": "http://127.0.0.1:3912/_next/static/media/inter-latin-600-normal.2dov6rjg62vru.woff2",
+     "status": 200,
+     "bytes": 24452
+    },
+    {
+     "url": "http://127.0.0.1:3912/_next/static/media/noto-sans-arabic-arabic-400-normal.3lnpfdatzd3y2.woff2",
+     "status": 200,
+     "bytes": 48840
+    },
+    {
+     "url": "http://127.0.0.1:3912/_next/static/media/inter-latin-500-normal.1d14jwmkqqa0f.woff2",
+     "status": 200,
+     "bytes": 24272
+    }
+   ]
+  },
+  "ar": {
+   "fontRequests": 12,
+   "fontBytes": 345100,
+   "fonts": [
+    {
+     "url": "http://127.0.0.1:3912/_next/static/media/inter-latin-400-normal.2qdljeg3s-lsl.woff2",
+     "status": 200,
+     "bytes": 23664
+    },
+    {
+     "url": "http://127.0.0.1:3912/_next/static/media/inter-latin-600-normal.2dov6rjg62vru.woff2",
+     "status": 200,
+     "bytes": 24452
+    },
+    {
+     "url": "http://127.0.0.1:3912/_next/static/media/inter-latin-700-normal.4421omqeymgmp.woff2",
+     "status": 200,
+     "bytes": 24356
+    },
+    {
+     "url": "http://127.0.0.1:3912/_next/static/media/noto-sans-arabic-arabic-400-normal.3lnpfdatzd3y2.woff2",
+     "status": 200,
+     "bytes": 48840
+    },
+    {
+     "url": "http://127.0.0.1:3912/_next/static/media/inter-latin-500-normal.1d14jwmkqqa0f.woff2",
+     "status": 200,
+     "bytes": 24272
+    },
+    {
+     "url": "http://127.0.0.1:3912/_next/static/media/noto-sans-arabic-latin-400-normal.1akab5ms3pzvq.woff2",
+     "status": 200,
+     "bytes": 10748
+    },
+    {
+     "url": "http://127.0.0.1:3912/_next/static/media/noto-sans-arabic-arabic-700-normal.1fvw6w90d4f53.woff2",
+     "status": 200,
+     "bytes": 50228
+    },
+    {
+     "url": "http://127.0.0.1:3912/_next/static/media/noto-sans-arabic-latin-600-normal.0x3vw3_avfhks.woff2",
+     "status": 200,
+     "bytes": 10744
+    },
+    {
+     "url": "http://127.0.0.1:3912/_next/static/media/noto-sans-arabic-latin-700-normal.3pu4trcyt34fn.woff2",
+     "status": 200,
+     "bytes": 10620
+    },
+    {
+     "url": "http://127.0.0.1:3912/_next/static/media/noto-sans-arabic-arabic-500-normal.1m7c3qu09c8_m.woff2",
+     "status": 200,
+     "bytes": 53120
+    },
+    {
+     "url": "http://127.0.0.1:3912/_next/static/media/noto-sans-arabic-latin-500-normal.350cyljx42__6.woff2",
+     "status": 200,
+     "bytes": 10796
+    },
+    {
+     "url": "http://127.0.0.1:3912/_next/static/media/noto-sans-arabic-arabic-600-normal.0w1jm_52sol9y.woff2",
+     "status": 200,
+     "bytes": 53260
+    }
+   ]
+  }
+ }
+}

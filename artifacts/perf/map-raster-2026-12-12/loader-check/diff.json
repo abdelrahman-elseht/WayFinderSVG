@@ -1,0 +1,35 @@
+{
+  "GF": {
+    "width": 1496,
+    "height": 733,
+    "differingPixels": 14280,
+    "diffPercent": 1.302,
+    "meanAbsChannelDiff": 1.214,
+    "avifRequestsInAvifMode": 1,
+    "svgRequestsInAvifMode": 1,
+    "avifRequestsInSvgMode": 1,
+    "errors": []
+  },
+  "01": {
+    "width": 1496,
+    "height": 733,
+    "differingPixels": 2272,
+    "diffPercent": 0.207,
+    "meanAbsChannelDiff": 0.257,
+    "avifRequestsInAvifMode": 1,
+    "svgRequestsInAvifMode": 1,
+    "avifRequestsInSvgMode": 1,
+    "errors": []
+  },
+  "02": {
+    "width": 1496,
+    "height": 733,
+    "differingPixels": 1991,
+    "diffPercent": 0.182,
+    "meanAbsChannelDiff": 0.15,
+    "avifRequestsInAvifMode": 1,
+    "svgRequestsInAvifMode": 1,
+    "avifRequestsInSvgMode": 1,
+    "errors": []
+  }
+}

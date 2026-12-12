@@ -50,7 +50,7 @@ export interface NavigationAuthoringEdits {
   addedNodes?: {
     id: string;
     buildingId: 'B03';
-    floorId: 'GF' | '01';
+    floorId: 'GF' | '01' | '02';
     point: Point;
     type: 'junction' | 'entrance' | 'escalator' | 'elevator';
     roomId?: string;
