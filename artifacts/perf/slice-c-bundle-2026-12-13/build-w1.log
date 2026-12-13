@@ -1,0 +1,48 @@
+
+> academy-wayfinding@0.1.0 prebuild
+> node scripts/integration/pipeline.mjs prepare
+
+Validated B03/01: 54 rooms, 282 nodes, 398 edges; graph candidate.
+Validated B03/02: 25 rooms, 46 nodes, 45 edges; graph candidate.
+Validated B03/GF: 54 rooms, 165 nodes, 137 edges; graph candidate.
+Prepared /maps/B03/01/master.svg
+Prepared /maps/B03/02/master.svg
+Prepared /maps/B03/GF/master.svg
+Rendered /maps/B03/01/master.raster.avif: 35560 bytes, AVIF alpha quality 37, 51 blocks, closing r=22.5 (closes wall gaps <= 43.59, narrowest corridor 50.43, 6 wide voids left open), ink #344255
+Raster current /maps/B03/02/master.raster.avif (35740 bytes)
+Raster current /maps/B03/GF/master.raster.avif (34939 bytes)
+
+> academy-wayfinding@0.1.0 build
+> next build apps/web --webpack
+
+▲ Next.js 16.3.5 (webpack)
+- Environments: .env.local
+✓ Running next.config.mjs took 23ms
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 13.1s
+  Running TypeScript ...
+  Finished TypeScript in 7.1s ...
+  Collecting page data using 11 workers ...
+  Generating static pages using 11 workers (0/2) ...
+✓ Generating static pages using 11 workers (2/2) in 1204ms
+  Finalizing page optimization ...
+  Collecting build traces ...
+
+Route (app)
+┌ ƒ /
+├ ○ /_not-found
+├ ƒ /admin
+├ ƒ /api/admin/content
+├ ƒ /api/admin/content/upload
+├ ƒ /api/admin/navigation
+├ ƒ /api/media/[name]
+├ ƒ /api/navigation/[floorId]
+└ ƒ /cms
+
+
+ƒ Proxy (Middleware)
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+

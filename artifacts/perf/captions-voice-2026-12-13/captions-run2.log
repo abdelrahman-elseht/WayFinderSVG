@@ -1,0 +1,3 @@
+cross-en {"steps":11,"voice":3,"overlaps":0,"errors":0,"scrub":{"finalCaption":"You have reached the mapped entrance or approach. Follow the destination note to continue.","captionAfterDragTo30pct":"Turn right.","indexAfterDrag":2,"captionAfterHome":"Turn right.","differsFromFinal":true,"speaksDuringScrub":0}}
+cross-ar {"steps":11,"voice":3,"overlaps":0,"errors":0,"scrub":{"finalCaption":"وصلت إلى المدخل أو نقطة الاقتراب الموضحة على المخطط. اتبع ملاحظة الوجهة للمتابعة.","captionAfterDragTo30pct":"انعطف يميناً.","indexAfterDrag":2,"captionAfterHome":"انعطف يميناً.","differsFromFinal":true,"speaksDuringScrub":0}}
+done

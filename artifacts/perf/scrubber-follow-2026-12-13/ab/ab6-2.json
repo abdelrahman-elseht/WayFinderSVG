@@ -1,0 +1,17 @@
+{
+  "playbackStartSec": 8.84,
+  "name": "ab6-2",
+  "scenario": "gf",
+  "follow": false,
+  "cpuRate": 6,
+  "togglePressed": "false",
+  "playbackSeconds": 4.43,
+  "rafFrames": 149,
+  "rafFps": 33.6,
+  "p95GapMs": 50.1,
+  "idleGlClearsOver2s": 0,
+  "floorsSeen": [
+    "GF"
+  ],
+  "consoleErrors": []
+}

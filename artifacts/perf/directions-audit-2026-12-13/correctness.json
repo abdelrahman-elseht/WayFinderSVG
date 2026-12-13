@@ -1,0 +1,463 @@
+{
+  "generatedBy": "artifacts/perf/directions-audit-2026-12-13/scripts/correctness.mjs",
+  "crossStride": 1,
+  "accessibleOnly": false,
+  "cases": 21282,
+  "routesOk": 16578,
+  "elapsedSeconds": 119,
+  "method": {
+    "sign": "delta = wrap(heading_out - heading_in); heading = atan2(dy, dx) in SVG y-down; delta > 0 => right, < 0 => left",
+    "straightBelowDeg": 15,
+    "slightBelowDeg": 45,
+    "thresholdNear": "14-16 or 44-46 deg (counted, not judged)",
+    "reversal": "|delta| > 170 deg (U-turn-like; counted as reversalTurns, not judged left/right)",
+    "destination": "room centroid side relative to incoming heading at the junction before the door edge; ambiguous if |angle| < 10 or > 170 deg; spike = final junction delta > 170 deg"
+  },
+  "perFloor": {
+    "GF": {
+      "routes": 2809,
+      "noRoute": 1232,
+      "noRouteReasons": {
+        "unavailable": 1232
+      },
+      "turns": 6664,
+      "agree": 6368,
+      "disagree": 0,
+      "thresholdNear": 148,
+      "reversalTurns": 148,
+      "countMismatchRoutes": 0,
+      "destinations": 980,
+      "destAgree": 866,
+      "destMismatch": 76,
+      "destMismatchSpike": 1,
+      "destAmbiguous": 38,
+      "destNoRoom": 0
+    },
+    "01": {
+      "routes": 2601,
+      "noRoute": 0,
+      "noRouteReasons": {},
+      "turns": 34120,
+      "agree": 32086,
+      "disagree": 0,
+      "thresholdNear": 525,
+      "reversalTurns": 1509,
+      "countMismatchRoutes": 0,
+      "destinations": 1868,
+      "destAgree": 1619,
+      "destMismatch": 75,
+      "destMismatchSpike": 4,
+      "destAmbiguous": 174,
+      "destNoRoom": 0
+    },
+    "02": {
+      "routes": 484,
+      "noRoute": 0,
+      "noRouteReasons": {},
+      "turns": 1463,
+      "agree": 1463,
+      "disagree": 0,
+      "thresholdNear": 0,
+      "reversalTurns": 0,
+      "countMismatchRoutes": 0,
+      "destinations": 357,
+      "destAgree": 251,
+      "destMismatch": 62,
+      "destMismatchSpike": 0,
+      "destAmbiguous": 44,
+      "destNoRoom": 0
+    },
+    "GF>01": {
+      "routes": 5406,
+      "noRoute": 1428,
+      "noRouteReasons": {
+        "unavailable": 1428
+      },
+      "turns": 56940,
+      "agree": 54894,
+      "disagree": 0,
+      "thresholdNear": 594,
+      "reversalTurns": 1452,
+      "countMismatchRoutes": 0,
+      "destinations": 2886,
+      "destAgree": 2457,
+      "destMismatch": 117,
+      "destMismatchSpike": 0,
+      "destAmbiguous": 312,
+      "destNoRoom": 0
+    },
+    "GF>02": {
+      "routes": 1166,
+      "noRoute": 308,
+      "noRouteReasons": {
+        "unavailable": 308
+      },
+      "turns": 6319,
+      "agree": 6231,
+      "disagree": 0,
+      "thresholdNear": 44,
+      "reversalTurns": 44,
+      "countMismatchRoutes": 0,
+      "destinations": 663,
+      "destAgree": 468,
+      "destMismatch": 117,
+      "destMismatchSpike": 0,
+      "destAmbiguous": 78,
+      "destNoRoom": 0
+    },
+    "01>GF": {
+      "routes": 5406,
+      "noRoute": 1428,
+      "noRouteReasons": {
+        "unavailable": 1428
+      },
+      "turns": 57276,
+      "agree": 55191,
+      "disagree": 0,
+      "thresholdNear": 594,
+      "reversalTurns": 1491,
+      "countMismatchRoutes": 0,
+      "destinations": 2550,
+      "destAgree": 2244,
+      "destMismatch": 204,
+      "destMismatchSpike": 0,
+      "destAmbiguous": 102,
+      "destNoRoom": 0
+    },
+    "01>02": {
+      "routes": 1122,
+      "noRoute": 0,
+      "noRouteReasons": {},
+      "turns": 16207,
+      "agree": 15679,
+      "disagree": 0,
+      "thresholdNear": 110,
+      "reversalTurns": 418,
+      "countMismatchRoutes": 0,
+      "destinations": 867,
+      "destAgree": 612,
+      "destMismatch": 153,
+      "destMismatchSpike": 0,
+      "destAmbiguous": 102,
+      "destNoRoom": 0
+    },
+    "02>GF": {
+      "routes": 1166,
+      "noRoute": 308,
+      "noRouteReasons": {
+        "unavailable": 308
+      },
+      "turns": 6432,
+      "agree": 6344,
+      "disagree": 0,
+      "thresholdNear": 44,
+      "reversalTurns": 44,
+      "countMismatchRoutes": 0,
+      "destinations": 550,
+      "destAgree": 484,
+      "destMismatch": 44,
+      "destMismatchSpike": 0,
+      "destAmbiguous": 22,
+      "destNoRoom": 0
+    },
+    "02>01": {
+      "routes": 1122,
+      "noRoute": 0,
+      "noRouteReasons": {},
+      "turns": 16260,
+      "agree": 15754,
+      "disagree": 0,
+      "thresholdNear": 110,
+      "reversalTurns": 396,
+      "countMismatchRoutes": 0,
+      "destinations": 814,
+      "destAgree": 704,
+      "destMismatch": 22,
+      "destMismatchSpike": 0,
+      "destAmbiguous": 88,
+      "destNoRoom": 0
+    }
+  },
+  "total": {
+    "routes": 21282,
+    "noRoute": 4704,
+    "turns": 201681,
+    "agree": 194010,
+    "disagree": 0,
+    "thresholdNear": 2169,
+    "reversalTurns": 5502,
+    "countMismatchRoutes": 0,
+    "destinations": 11535,
+    "destAgree": 9705,
+    "destMismatch": 870,
+    "destMismatchSpike": 5,
+    "destAmbiguous": 960,
+    "destNoRoom": 0
+  },
+  "reversalSites": {
+    "distinct": 32,
+    "occurrences": 5502,
+    "top": [
+      {
+        "vertex": [
+          1111.27,
+          1113.06
+        ],
+        "instructed": "left",
+        "floors": [
+          "01",
+          "GF>01",
+          "01>GF",
+          "02>01"
+        ],
+        "routesAffected": 1137,
+        "nodeIds": [
+          "B03-01-j157410"
+        ]
+      },
+      {
+        "vertex": [
+          1111.27,
+          1113.06
+        ],
+        "instructed": "right",
+        "floors": [
+          "01",
+          "GF>01",
+          "01>GF",
+          "01>02"
+        ],
+        "routesAffected": 1137,
+        "nodeIds": [
+          "B03-01-j157410"
+        ]
+      },
+      {
+        "vertex": [
+          2700,
+          1416
+        ],
+        "instructed": "right",
+        "floors": [
+          "01",
+          "GF>01",
+          "02>01"
+        ],
+        "routesAffected": 444,
+        "nodeIds": [
+          "B03-01-j208698"
+        ]
+      },
+      {
+        "vertex": [
+          2700,
+          1416
+        ],
+        "instructed": "left",
+        "floors": [
+          "01",
+          "01>GF",
+          "01>02"
+        ],
+        "routesAffected": 444,
+        "nodeIds": [
+          "B03-01-j208698"
+        ]
+      },
+      {
+        "vertex": [
+          1265.24,
+          1328.22
+        ],
+        "instructed": "left",
+        "floors": [
+          "01",
+          "GF>01",
+          "02>01"
+        ],
+        "routesAffected": 352,
+        "nodeIds": [
+          "B03-01-j197495"
+        ]
+      },
+      {
+        "vertex": [
+          1265.24,
+          1328.22
+        ],
+        "instructed": "right",
+        "floors": [
+          "01",
+          "01>GF",
+          "01>02"
+        ],
+        "routesAffected": 352,
+        "nodeIds": [
+          "B03-01-j197495"
+        ]
+      },
+      {
+        "vertex": [
+          1308,
+          1790
+        ],
+        "instructed": "right",
+        "floors": [
+          "GF",
+          "01>GF",
+          "02>GF"
+        ],
+        "routesAffected": 322,
+        "nodeIds": [
+          "B03-GF-v2-j-95364b961a98"
+        ]
+      },
+      {
+        "vertex": [
+          1308,
+          1790
+        ],
+        "instructed": "left",
+        "floors": [
+          "GF",
+          "GF>01",
+          "GF>02"
+        ],
+        "routesAffected": 322,
+        "nodeIds": [
+          "B03-GF-v2-j-0ad9c111e3ce"
+        ]
+      },
+      {
+        "vertex": [
+          2868.43,
+          1531.34
+        ],
+        "instructed": "left",
+        "floors": [
+          "01",
+          "GF>01",
+          "02>01"
+        ],
+        "routesAffected": 296,
+        "nodeIds": [
+          "B03-01-j230179"
+        ]
+      },
+      {
+        "vertex": [
+          2868.43,
+          1531.34
+        ],
+        "instructed": "right",
+        "floors": [
+          "01",
+          "01>GF",
+          "01>02"
+        ],
+        "routesAffected": 296,
+        "nodeIds": [
+          "B03-01-j230179"
+        ]
+      },
+      {
+        "vertex": [
+          1149.61,
+          1269.15
+        ],
+        "instructed": "right",
+        "floors": [
+          "01",
+          "01>GF",
+          "01>02"
+        ],
+        "routesAffected": 93,
+        "nodeIds": [
+          "B03-01-j175280"
+        ]
+      },
+      {
+        "vertex": [
+          1179.19,
+          1352.61
+        ],
+        "instructed": "left",
+        "floors": [
+          "01",
+          "GF>01",
+          "02>01"
+        ],
+        "routesAffected": 88,
+        "nodeIds": [
+          "B03-01-j191033"
+        ]
+      },
+      {
+        "vertex": [
+          1179.19,
+          1352.61
+        ],
+        "instructed": "right",
+        "floors": [
+          "01",
+          "01>GF",
+          "01>02"
+        ],
+        "routesAffected": 88,
+        "nodeIds": [
+          "B03-01-j191033"
+        ]
+      },
+      {
+        "vertex": [
+          1956.05,
+          720.52
+        ],
+        "instructed": "right",
+        "floors": [
+          "01",
+          "01>GF"
+        ],
+        "routesAffected": 41,
+        "nodeIds": [
+          "B03-01-j56155"
+        ]
+      },
+      {
+        "vertex": [
+          1956.05,
+          720.52
+        ],
+        "instructed": "left",
+        "floors": [
+          "01",
+          "GF>01"
+        ],
+        "routesAffected": 41,
+        "nodeIds": [
+          "B03-01-j56155"
+        ]
+      }
+    ]
+  },
+  "destinationSpikeSites": {
+    "distinct": 3,
+    "top": [
+      [
+        "2612.5,874",
+        2
+      ],
+      [
+        "2637,879",
+        2
+      ],
+      [
+        "2953.5,1398.5",
+        1
+      ]
+    ]
+  },
+  "disagreementCounts": {
+    "destination-side-mismatch": 870
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "playbackStartSec": 8.46,
+  "name": "cross-on-2",
+  "scenario": "cross",
+  "follow": true,
+  "cpuRate": 6,
+  "togglePressed": "true",
+  "playbackSeconds": 7.6,
+  "rafFrames": 145,
+  "rafFps": 19.1,
+  "p95GapMs": 166.7,
+  "idleGlClearsOver2s": 0,
+  "floorsSeen": [
+    "GF",
+    "01"
+  ],
+  "consoleErrors": []
+}

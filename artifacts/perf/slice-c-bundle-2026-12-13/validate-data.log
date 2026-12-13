@@ -1,0 +1,8 @@
+
+> academy-wayfinding@0.1.0 validate:data
+> node scripts/integration/pipeline.mjs validate
+
+Validated B03/01: 54 rooms, 282 nodes, 398 edges; graph candidate.
+Validated B03/02: 25 rooms, 46 nodes, 45 edges; graph candidate.
+Validated B03/GF: 54 rooms, 165 nodes, 137 edges; graph candidate.
+validate exit 0

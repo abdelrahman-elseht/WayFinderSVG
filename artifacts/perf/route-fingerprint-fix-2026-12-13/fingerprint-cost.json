@@ -1,0 +1,21 @@
+{
+  "GF": {
+    "nodes": 165,
+    "edges": 137,
+    "oldMedianMs": 0.8906800000000203,
+    "newMedianMs": 0.9408799999999701
+  },
+  "01": {
+    "nodes": 282,
+    "edges": 398,
+    "oldMedianMs": 2.296194999999989,
+    "newMedianMs": 2.4125749999999244
+  },
+  "02": {
+    "nodes": 46,
+    "edges": 45,
+    "oldMedianMs": 1.3209049999999478,
+    "newMedianMs": 1.186989999999969
+  },
+  "oldDistinctOf1024SignFlipSubsets": 2
+}

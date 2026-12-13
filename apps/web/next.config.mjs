@@ -3,6 +3,7 @@ import { fileURLToPath } from 'node:url';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 export default {
   reactStrictMode: true,
+  turbopack: { resolveAlias: { three: '../../node_modules/three/src/Three.js' } },
   outputFileTracingRoot: root,
   devIndicators: false,
   distDir: process.env.NEXT_DIST_DIR || '.next',

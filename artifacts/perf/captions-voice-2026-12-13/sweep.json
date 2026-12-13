@@ -1,0 +1,62 @@
+{
+  "routes": 4113,
+  "note": "English, voice on, every 4th routable pair; maxSlowdown 1 = no slowdown",
+  "rows": [
+    {
+      "maxSlowdown": 1,
+      "highPrioritySpokenShare": 0.8639,
+      "routesWithEveryHighPrioritySpoken": 0.5429,
+      "durationVsBaseMedian": 1,
+      "p90": 1,
+      "max": 1
+    },
+    {
+      "maxSlowdown": 1.1,
+      "highPrioritySpokenShare": 0.8837,
+      "routesWithEveryHighPrioritySpoken": 0.5915,
+      "durationVsBaseMedian": 1,
+      "p90": 1.098,
+      "max": 1.1
+    },
+    {
+      "maxSlowdown": 1.15,
+      "highPrioritySpokenShare": 0.8932,
+      "routesWithEveryHighPrioritySpoken": 0.6139,
+      "durationVsBaseMedian": 1,
+      "p90": 1.147,
+      "max": 1.15
+    },
+    {
+      "maxSlowdown": 1.25,
+      "highPrioritySpokenShare": 0.9135,
+      "routesWithEveryHighPrioritySpoken": 0.6706,
+      "durationVsBaseMedian": 1,
+      "p90": 1.244,
+      "max": 1.25
+    },
+    {
+      "maxSlowdown": 1.5,
+      "highPrioritySpokenShare": 0.9423,
+      "routesWithEveryHighPrioritySpoken": 0.7676,
+      "durationVsBaseMedian": 1,
+      "p90": 1.477,
+      "max": 1.5
+    },
+    {
+      "maxSlowdown": 2,
+      "highPrioritySpokenShare": 0.9664,
+      "routesWithEveryHighPrioritySpoken": 0.8497,
+      "durationVsBaseMedian": 1,
+      "p90": 1.707,
+      "max": 2
+    },
+    {
+      "maxSlowdown": 3,
+      "highPrioritySpokenShare": 0.9838,
+      "routesWithEveryHighPrioritySpoken": 0.9205,
+      "durationVsBaseMedian": 1,
+      "p90": 1.861,
+      "max": 3
+    }
+  ]
+}

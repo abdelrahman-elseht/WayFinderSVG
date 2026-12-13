@@ -1,0 +1,88 @@
+{
+ "before": {
+  "n": 10,
+  "map_ready_ms": {
+   "median": 7717.5,
+   "min": 4745,
+   "max": 15326.2
+  },
+  "evaluate_script_ms": {
+   "median": 818.4,
+   "min": 514.5,
+   "max": 1918
+  },
+  "v8_compile_ms": {
+   "median": 885.5,
+   "min": 526,
+   "max": 2066.8
+  },
+  "function_call_ms": {
+   "median": 1388.3,
+   "min": 971.3,
+   "max": 3832.7
+  },
+  "long_tasks": {
+   "median": 11,
+   "min": 7,
+   "max": 18
+  },
+  "long_task_sum_ms": {
+   "median": 2233,
+   "min": 1602,
+   "max": 5909
+  },
+  "long_task_max_ms": {
+   "median": 504,
+   "min": 373,
+   "max": 1272
+  },
+  "js_decoded_kb": {
+   "median": 1465.1,
+   "min": 1465.1,
+   "max": 1465.1
+  }
+ },
+ "after": {
+  "n": 10,
+  "map_ready_ms": {
+   "median": 8198,
+   "min": 4758.8,
+   "max": 9882.3
+  },
+  "evaluate_script_ms": {
+   "median": 873.9,
+   "min": 596.7,
+   "max": 1957.7
+  },
+  "v8_compile_ms": {
+   "median": 1064.3,
+   "min": 729.5,
+   "max": 2092.8
+  },
+  "function_call_ms": {
+   "median": 1685.8,
+   "min": 1425.5,
+   "max": 3325.5
+  },
+  "long_tasks": {
+   "median": 12,
+   "min": 6,
+   "max": 17
+  },
+  "long_task_sum_ms": {
+   "median": 2756,
+   "min": 1569,
+   "max": 5339
+  },
+  "long_task_max_ms": {
+   "median": 679,
+   "min": 366,
+   "max": 1109
+  },
+  "js_decoded_kb": {
+   "median": 1300.6,
+   "min": 1300.6,
+   "max": 1300.6
+  }
+ }
+}

@@ -1,0 +1,38 @@
+{
+  "budgetGzipBytes": 4096,
+  "rows": [
+    {
+      "name": "route-steps.ts (minified)",
+      "rawBytes": 7469,
+      "gzipBytes": 3298
+    },
+    {
+      "name": "RouteCaptions.tsx (minified)",
+      "rawBytes": 1413,
+      "gzipBytes": 657
+    },
+    {
+      "name": "WayfindingApp additions (minified blocks)",
+      "rawBytes": 1747,
+      "gzipBytes": 789
+    },
+    {
+      "name": "i18n strings en+ar (raw lines)",
+      "rawBytes": 2769,
+      "gzipBytes": 758
+    },
+    {
+      "name": "CSS (raw lines)",
+      "rawBytes": 851,
+      "gzipBytes": 446
+    }
+  ],
+  "jsSumOfSeparateGzip": 5502,
+  "jsOneStreamGzip": 5168,
+  "removedFromAppGzip": 403,
+  "netJsSumOfSeparateGzip": 5099,
+  "netJsOneStreamGzip": 4765,
+  "cssGzip": 446,
+  "withinBudget": false,
+  "note": "estimate; new lucide icons add path data (about 150 B each, 9 icons if none were bundled yet: ArrowUp, ArrowUpLeft, Check, CornerUpLeft, CornerUpRight, Layers, MapPin, Navigation; ArrowUpRight and Volume2/VolumeX already used)"
+}

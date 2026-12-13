@@ -1,0 +1,17 @@
+{
+  "playbackStartSec": 8.58,
+  "name": "ab4-nosync-2",
+  "scenario": "gf",
+  "follow": false,
+  "cpuRate": 6,
+  "togglePressed": "false",
+  "playbackSeconds": 4.38,
+  "rafFrames": 148,
+  "rafFps": 33.8,
+  "p95GapMs": 50.1,
+  "idleGlClearsOver2s": 0,
+  "floorsSeen": [
+    "GF"
+  ],
+  "consoleErrors": []
+}

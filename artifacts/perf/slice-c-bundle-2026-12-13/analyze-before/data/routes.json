@@ -1,0 +1,11 @@
+[
+  "/api/media/[name]",
+  "/api/navigation/[floorId]",
+  "/",
+  "/_not-found",
+  "/admin",
+  "/api/admin/content",
+  "/api/admin/content/upload",
+  "/api/admin/navigation",
+  "/cms"
+]

@@ -35,14 +35,16 @@ export interface RoofNamesModel {
   /** Index range (start, count) per zoom tier; lower tiers are listed first. */
   tierRanges: { start: number; count: number }[];
   setInk(blockId: string, ink: string): void;
+  /** Follow view: fades the text of one block with its roof (1 = fully shown). */
+  setFade(blockId: string, fade: number): void;
   stats: { quads: number; atlasWidth: number; atlasHeight: number; atlasBytes: number; strings: number };
   dispose(): void;
 }
 
-const vertexShader = `attribute vec3 aInk; varying vec2 vUv; varying vec3 vInk;
-void main(){ vUv = uv; vInk = aInk; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
-const fragmentShader = `uniform sampler2D map; varying vec2 vUv; varying vec3 vInk;
-void main(){ float a = texture2D(map, vUv).r; if (a < .02) discard; gl_FragColor = vec4(vInk, a); }`;
+const vertexShader = `attribute vec3 aInk; attribute float aFade; varying vec2 vUv; varying vec3 vInk; varying float vFade;
+void main(){ vUv = uv; vInk = aInk; vFade = aFade; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
+const fragmentShader = `uniform sampler2D map; varying vec2 vUv; varying vec3 vInk; varying float vFade;
+void main(){ float a = texture2D(map, vUv).r * vFade; if (a < .02) discard; gl_FragColor = vec4(vInk, a); }`;
 
 const inkBytes = (hex: string): [number, number, number] => { const n = parseInt(hex.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
 
@@ -114,6 +116,9 @@ export function buildRoofNamesModel(tiers: RoofLabelLayout[][], style: (id: stri
   geometry.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
   const inkAttribute = new THREE.BufferAttribute(ink, 3, true);
   geometry.setAttribute('aInk', inkAttribute);
+  const fade = new Float32Array(quadCount * 4).fill(1);
+  const fadeAttribute = new THREE.BufferAttribute(fade, 1);
+  geometry.setAttribute('aFade', fadeAttribute);
   geometry.setIndex(new THREE.BufferAttribute(index, 1));
   geometry.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e4);
   geometry.setDrawRange(tierRanges[0]?.start ?? 0, tierRanges[0]?.count ?? 0);
@@ -125,6 +130,11 @@ export function buildRoofNamesModel(tiers: RoofLabelLayout[][], style: (id: stri
       const [r, g, b] = inkBytes(hex);
       for (const base of bases) for (let k = 0; k < 4; k++) { const o = (base + k) * 3; ink[o] = r; ink[o + 1] = g; ink[o + 2] = b; }
       inkAttribute.needsUpdate = true;
+    },
+    setFade(blockId, value) {
+      const bases = blockVertices.get(blockId); if (!bases) return;
+      for (const base of bases) fade.fill(value, base, base + 4);
+      fadeAttribute.needsUpdate = true;
     },
     stats: { quads: quadCount, atlasWidth: width, atlasHeight: height, atlasBytes: Math.round(width * height * 4 / 3), strings: list.length },
     dispose() { geometry.dispose(); texture.dispose(); material.dispose(); },

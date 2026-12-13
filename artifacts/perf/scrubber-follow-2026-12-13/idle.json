@@ -1,0 +1,16 @@
+{
+  "followOff": {
+    "phase": "paused",
+    "glClearsOver2s": 0,
+    "reactRendersOver2s": 0,
+    "scrubberDomMutationsOver2s": 0,
+    "errors": []
+  },
+  "followOn": {
+    "phase": "paused",
+    "glClearsOver2s": 0,
+    "reactRendersOver2s": 0,
+    "scrubberDomMutationsOver2s": 0,
+    "errors": []
+  }
+}

@@ -1,0 +1,75 @@
+{
+ "routesOk": 16578,
+ "routesThroughDoor": 7272,
+ "byKind": {
+  "single": 888,
+  "cross": 6384
+ },
+ "examples": [
+  {
+   "key": "single|GF|B03-GF-G-01-approach|B03-GF-G-19-approach|false",
+   "interior": [
+    "B03-GF-G-18-approach"
+   ],
+   "nInstr": 9
+  },
+  {
+   "key": "single|GF|B03-GF-G-01-approach|B03-GF-G-20-approach|false",
+   "interior": [
+    "B03-GF-G-18-approach",
+    "B03-GF-G-19-approach"
+   ],
+   "nInstr": 11
+  },
+  {
+   "key": "single|GF|B03-GF-G-01-approach|B03-GF-G-21-approach|false",
+   "interior": [
+    "B03-GF-G-18-approach",
+    "B03-GF-G-19-approach",
+    "B03-GF-G-20-approach"
+   ],
+   "nInstr": 13
+  },
+  {
+   "key": "single|GF|B03-GF-G-01-approach|B03-GF-G-28-approach|false",
+   "interior": [
+    "B03-GF-G-27-approach"
+   ],
+   "nInstr": 10
+  },
+  {
+   "key": "single|GF|B03-GF-G-04-approach|B03-GF-G-19-approach|false",
+   "interior": [
+    "B03-GF-G-18-approach"
+   ],
+   "nInstr": 10
+  }
+ ],
+ "distinctInteriorDoorNodes": 6,
+ "topInteriorDoorNodes": [
+  [
+   "B03-01-F-19-approach",
+   6394
+  ],
+  [
+   "B03-GF-G-18-approach",
+   954
+  ],
+  [
+   "B03-GF-G-19-approach",
+   640
+  ],
+  [
+   "B03-GF-G-20-approach",
+   322
+  ],
+  [
+   "B03-GF-G-27-approach",
+   322
+  ],
+  [
+   "B03-GF-G-15-approach",
+   2
+  ]
+ ]
+}

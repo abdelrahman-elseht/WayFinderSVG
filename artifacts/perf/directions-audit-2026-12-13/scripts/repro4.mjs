@@ -1,0 +1,11 @@
+import { loader } from './load.mjs';
+const load = await loader();
+const { findRoute } = await load('E:/tmp/waysvg/routing-copy/index.ts');
+const { syntheticCorner } = await load('tests/fixtures/routing.ts');
+const g = syntheticCorner();
+findRoute(g, 'a', 'c');
+g.nodes[2].point = [10, -10];
+g.edges[1].geometry = [[10, 0], [10, -10]];
+findRoute(g, 'a', 'c');
+console.log(globalThis.__fp);
+process.exit(0);

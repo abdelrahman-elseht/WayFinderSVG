@@ -1,0 +1,244 @@
+
+> academy-wayfinding@0.1.0 prebuild
+> node scripts/integration/pipeline.mjs prepare
+
+Validated B03/01: 54 rooms, 282 nodes, 398 edges; graph candidate.
+Validated B03/02: 25 rooms, 46 nodes, 45 edges; graph candidate.
+Validated B03/GF: 54 rooms, 165 nodes, 137 edges; graph candidate.
+Prepared /maps/B03/01/master.svg
+Prepared /maps/B03/02/master.svg
+Prepared /maps/B03/GF/master.svg
+Rendered /maps/B03/01/master.raster.avif: 35560 bytes, AVIF alpha quality 37, 51 blocks, closing r=22.5 (closes wall gaps <= 43.59, narrowest corridor 50.43, 6 wide voids left open), ink #344255
+Raster current /maps/B03/02/master.raster.avif (35740 bytes)
+Raster current /maps/B03/GF/master.raster.avif (34939 bytes)
+
+> academy-wayfinding@0.1.0 build
+> next build apps/web
+
+▲ Next.js 16.3.5 (Turbopack)
+- Environments: .env.local
+✓ Running next.config.mjs took 34ms
+- Experiments (use with caution):
+  ✓ turbopackRemoveUnusedExports
+  ✓ turbopackRemoveUnusedImports
+  ✓ turbopackScopeHoisting
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 4.3s
+  Running TypeScript ...
+  Finished TypeScript in 7.1s ...
+  Collecting page data using 11 workers ...
+  Generating static pages using 11 workers (0/2) ...
+✓ Generating static pages using 11 workers (2/2) in 576ms
+Turbopack build encountered 6 warnings:
+./apps/web/lib/content-store.ts:101:36
+Warning: Dynamic filesystem access causes tracing of the whole project
+  [90m 99 |[0m     [36mconst[0m cached = contentCache.get(target);
+  [90m100 |[0m     [36mif[0m (cached?.stamp === stamp) [36mreturn[0m structuredClone(cached.state);
+[33m[1m>[0m [90m101 |[0m     [36mconst[0m value = [33mJSON[0m.parse([36mawait[0m readFile(target, [32m'utf8'[0m)) [36mas[0m [33mPartial[0m<[33mContentStoreState[0m>;
+  [90m    |[0m                                    [33m[1m^^^^^^^^^^^^^^^^^^^^^^^^[0m
+  [90m102 |[0m     [36mif[0m (!value || ![33mArray[0m.isArray(value.draft) || ![33mArray[0m.isArray(value.published)) {
+  [90m103 |[0m       [36mthrow[0m [36mnew[0m [33mError[0m([32m'Content store must contain draft and published arrays'[0m);
+  [90m104 |[0m     }
+
+Static analysis determined that this filesystem access causes the whole project to be traced and included in the output.
+This is usually unintentional and leads to all source files (including the public folder) to be deployed as part of the server code.
+This can slow down deployments or lead to failures when size limits are exceeded.
+To resolve this, you can
+- make sure the path is statically scoped to some subfolder, for example path.join(process.cwd(), 'data', bar), or
+- only use them in development, or
+- opt out by adding an ignore comment to the highlighted call: fs.readFile(/*turbopackIgnore: true*/ ...), or
+- remove them.
+
+Import traces:
+  #1 [App Route]:
+    ./apps/web/lib/content-store.ts
+    ./apps/web/app/api/navigation/[floorId]/route.ts
+
+  #2 [Server Component]:
+    ./apps/web/lib/content-store.ts
+    ./apps/web/app/cms/page.tsx
+
+  #3 [App Route]:
+    ./apps/web/lib/content-store.ts
+    ./apps/web/lib/media-upload.ts
+    ./apps/web/app/api/admin/content/upload/route.ts
+
+
+./apps/web/lib/content-store.ts:151:39
+Warning: Dynamic filesystem access causes tracing of the whole project
+  [90m149 |[0m ... current: [33mContentStoreState[0m;
+  [90m150 |[0m ... {
+[33m[1m>[0m [90m151 |[0m ...[36monst[0m parsed = [33mJSON[0m.parse([36mawait[0m readFile(target, [32m'utf8'[0m)) [36mas[0m [33mPartial[0m<[33mContentStoreState[0m>;
+  [90m    |[0m                                   [33m[1m^^^^^^^^^^^^^^^^^^^^^^^^[0m
+  [90m152 |[0m ...[36mf[0m (![33mArray[0m.isArray(parsed.draft) || ![33mArray[0m.isArray(parsed.published)) [36mthrow[0m [36mnew[0m [33mError[0m([32m'...[0m
+  [90m153 |[0m ...urrent = normalizeState(parsed [36mas[0m [33mContentStoreState[0m, floorId);
+  [90m154 |[0m ...[36match[0m (error) {
+
+Static analysis determined that this filesystem access causes the whole project to be traced and included in the output.
+This is usually unintentional and leads to all source files (including the public folder) to be deployed as part of the server code.
+This can slow down deployments or lead to failures when size limits are exceeded.
+To resolve this, you can
+- make sure the path is statically scoped to some subfolder, for example path.join(process.cwd(), 'data', bar), or
+- only use them in development, or
+- opt out by adding an ignore comment to the highlighted call: fs.readFile(/*turbopackIgnore: true*/ ...), or
+- remove them.
+
+Import traces:
+  #1 [App Route]:
+    ./apps/web/lib/content-store.ts
+    ./apps/web/app/api/navigation/[floorId]/route.ts
+
+  #2 [Server Component]:
+    ./apps/web/lib/content-store.ts
+    ./apps/web/app/cms/page.tsx
+
+  #3 [App Route]:
+    ./apps/web/lib/content-store.ts
+    ./apps/web/lib/media-upload.ts
+    ./apps/web/app/api/admin/content/upload/route.ts
+
+
+./apps/web/lib/content-store.ts:97:28
+Warning: Dynamic filesystem access causes tracing of the whole project
+  [90m 95 |[0m   [36mconst[0m target = storePath(floorId);
+  [90m 96 |[0m   [36mtry[0m {
+[33m[1m>[0m [90m 97 |[0m     [36mconst[0m metadata = [36mawait[0m stat(target, { bigint: [36mtrue[0m });
+  [90m    |[0m                            [33m[1m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+  [90m 98 |[0m     [36mconst[0m stamp = [32m`[0m${metadata.dev[32m}:[0m${metadata.ino[32m}:[0m${metadata.mtimeNs[32m}:[0m${metadata.ctimeNs[32m..[0m.
+  [90m 99 |[0m     [36mconst[0m cached = contentCache.get(target);
+  [90m100 |[0m     [36mif[0m (cached?.stamp === stamp) [36mreturn[0m structuredClone(cached.state);
+
+Static analysis determined that this filesystem access causes the whole project to be traced and included in the output.
+This is usually unintentional and leads to all source files (including the public folder) to be deployed as part of the server code.
+This can slow down deployments or lead to failures when size limits are exceeded.
+To resolve this, you can
+- make sure the path is statically scoped to some subfolder, for example path.join(process.cwd(), 'data', bar), or
+- only use them in development, or
+- opt out by adding an ignore comment to the highlighted call: fs.stat(/*turbopackIgnore: true*/ ...), or
+- remove them.
+
+Import traces:
+  #1 [App Route]:
+    ./apps/web/lib/content-store.ts
+    ./apps/web/app/api/navigation/[floorId]/route.ts
+
+  #2 [Server Component]:
+    ./apps/web/lib/content-store.ts
+    ./apps/web/app/cms/page.tsx
+
+  #3 [App Route]:
+    ./apps/web/lib/content-store.ts
+    ./apps/web/lib/media-upload.ts
+    ./apps/web/app/api/admin/content/upload/route.ts
+
+
+./apps/web/lib/media-upload.ts:32:26
+Warning: Dynamic filesystem access causes tracing of the whole project
+  [90m30 |[0m   [36mconst[0m base = root();
+  [90m31 |[0m   [36mawait[0m mkdir(base, { recursive: [36mtrue[0m });
+[33m[1m>[0m [90m32 |[0m   [36mconst[0m safeRoot = [36mawait[0m realpath(base);
+  [90m   |[0m                          [33m[1m^^^^^^^^^^^^^^[0m
+  [90m33 |[0m   [36mconst[0m name = [32m`[0m${createHash([32m'sha256'[0m).update(randomUUID()).digest([32m'hex'[0m)[32m}[0m${extension[32m}`[0m;
+  [90m34 |[0m   [36mconst[0m target = path.join(safeRoot, name);
+  [90m35 |[0m   [36mif[0m (path.dirname(target) !== safeRoot) [36mthrow[0m [36mnew[0m [33mError[0m([32m'Invalid media destination.'[0m);
+
+Static analysis determined that this filesystem access causes the whole project to be traced and included in the output.
+This is usually unintentional and leads to all source files (including the public folder) to be deployed as part of the server code.
+This can slow down deployments or lead to failures when size limits are exceeded.
+To resolve this, you can
+- make sure the path is statically scoped to some subfolder, for example path.join(process.cwd(), 'data', bar), or
+- only use them in development, or
+- opt out by adding an ignore comment to the highlighted call: fs.realpath(/*turbopackIgnore: true*/ ...), or
+- remove them.
+
+Import traces:
+  #1 [App Route]:
+    ./apps/web/lib/media-upload.ts
+    ./apps/web/app/api/media/[name]/route.ts
+
+  #2 [App Route]:
+    ./apps/web/lib/media-upload.ts
+    ./apps/web/lib/media-upload.ts
+    ./apps/web/app/api/admin/content/upload/route.ts
+
+
+./apps/web/lib/media-upload.ts:50:28
+Warning: Dynamic filesystem access causes tracing of the whole project
+  [90m48 |[0m   [36mconst[0m base = root();
+  [90m49 |[0m   [36mtry[0m {
+[33m[1m>[0m [90m50 |[0m     [36mconst[0m safeRoot = [36mawait[0m realpath(base);
+  [90m   |[0m                            [33m[1m^^^^^^^^^^^^^^[0m
+  [90m51 |[0m     [36mconst[0m target = path.resolve(safeRoot, name);
+  [90m52 |[0m     [36mif[0m (path.dirname(target) !== safeRoot) [36mreturn[0m [36mnull[0m;
+  [90m53 |[0m     [36mconst[0m { readFile } = [36mawait[0m [36mimport[0m([32m'node:fs/promises'[0m);
+
+Static analysis determined that this filesystem access causes the whole project to be traced and included in the output.
+This is usually unintentional and leads to all source files (including the public folder) to be deployed as part of the server code.
+This can slow down deployments or lead to failures when size limits are exceeded.
+To resolve this, you can
+- make sure the path is statically scoped to some subfolder, for example path.join(process.cwd(), 'data', bar), or
+- only use them in development, or
+- opt out by adding an ignore comment to the highlighted call: fs.realpath(/*turbopackIgnore: true*/ ...), or
+- remove them.
+
+Import traces:
+  #1 [App Route]:
+    ./apps/web/lib/media-upload.ts
+    ./apps/web/app/api/media/[name]/route.ts
+
+  #2 [App Route]:
+    ./apps/web/lib/media-upload.ts
+    ./apps/web/lib/media-upload.ts
+    ./apps/web/app/api/admin/content/upload/route.ts
+
+
+./apps/web/lib/media-upload.ts:10:20
+Warning: Dynamic filesystem access causes tracing of the whole project
+  [90m 8 |[0m ..., [[32m'video/webm'[0m, [32m'.webm'[0m],
+  [90m 9 |[0m ...
+[33m[1m>[0m [90m10 |[0m ....resolve(process.env.[33mWAYFINDING_MEDIA_STORE[0m || path.join(process.cwd(), [32m'.data'[0m, [32m'media.[0m..
+  [90m   |[0m    [33m[1m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+  [90m11 |[0m ...
+  [90m12 |[0m ...eMediaUpload(file: { name: string; [36mtype[0m: string; size: number }) {
+  [90m13 |[0m ...owed.get(file.[36mtype[0m);
+
+Static analysis determined that this filesystem access causes the whole project to be traced and included in the output.
+This is usually unintentional and leads to all source files (including the public folder) to be deployed as part of the server code.
+This can slow down deployments or lead to failures when size limits are exceeded.
+To resolve this, you can
+- make sure the path is statically scoped to some subfolder, for example path.join(process.cwd(), 'data', bar), or
+- only use them in development, or
+- opt out by adding an ignore comment to the highlighted call: path.resolve(/*turbopackIgnore: true*/ ...), or
+- remove them.
+
+Import traces:
+  #1 [App Route]:
+    ./apps/web/lib/media-upload.ts
+    ./apps/web/app/api/media/[name]/route.ts
+
+  #2 [App Route]:
+    ./apps/web/lib/media-upload.ts
+    ./apps/web/lib/media-upload.ts
+    ./apps/web/app/api/admin/content/upload/route.ts
+
+
+  Finalizing page optimization ...
+
+Route (app)
+┌ ƒ /
+├ ○ /_not-found
+├ ƒ /admin
+├ ƒ /api/admin/content
+├ ƒ /api/admin/content/upload
+├ ƒ /api/admin/navigation
+├ ƒ /api/media/[name]
+├ ƒ /api/navigation/[floorId]
+└ ƒ /cms
+
+
+ƒ Proxy (Middleware)
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+

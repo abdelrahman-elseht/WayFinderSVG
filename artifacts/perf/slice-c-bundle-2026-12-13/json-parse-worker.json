@@ -1,0 +1,95 @@
+{
+ "GF": [
+  {
+   "total_ms": 676,
+   "long_tasks_ms": [
+    52
+   ],
+   "ok": true
+  },
+  {
+   "total_ms": 423,
+   "long_tasks_ms": [],
+   "ok": true
+  },
+  {
+   "total_ms": 367,
+   "long_tasks_ms": [],
+   "ok": true
+  },
+  {
+   "total_ms": 401,
+   "long_tasks_ms": [],
+   "ok": true
+  },
+  {
+   "total_ms": 391,
+   "long_tasks_ms": [],
+   "ok": true
+  }
+ ],
+ "01": [
+  {
+   "total_ms": 1004,
+   "long_tasks_ms": [
+    50
+   ],
+   "ok": true
+  },
+  {
+   "total_ms": 790,
+   "long_tasks_ms": [
+    57
+   ],
+   "ok": true
+  },
+  {
+   "total_ms": 850,
+   "long_tasks_ms": [
+    78
+   ],
+   "ok": true
+  },
+  {
+   "total_ms": 861,
+   "long_tasks_ms": [
+    52
+   ],
+   "ok": true
+  },
+  {
+   "total_ms": 845,
+   "long_tasks_ms": [
+    50
+   ],
+   "ok": true
+  }
+ ],
+ "02": [
+  {
+   "total_ms": 35,
+   "long_tasks_ms": [],
+   "ok": true
+  },
+  {
+   "total_ms": 33,
+   "long_tasks_ms": [],
+   "ok": true
+  },
+  {
+   "total_ms": 58,
+   "long_tasks_ms": [],
+   "ok": true
+  },
+  {
+   "total_ms": 27,
+   "long_tasks_ms": [],
+   "ok": true
+  },
+  {
+   "total_ms": 28,
+   "long_tasks_ms": [],
+   "ok": true
+  }
+ ]
+}

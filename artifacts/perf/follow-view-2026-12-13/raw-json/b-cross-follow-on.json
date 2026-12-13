@@ -1,0 +1,18 @@
+{
+  "playbackStartSec": 5.1,
+  "name": "b-cross-follow-on",
+  "scenario": "cross",
+  "follow": true,
+  "cpuRate": 1,
+  "togglePressed": "true",
+  "playbackSeconds": 7.62,
+  "rafFrames": 181,
+  "rafFps": 23.8,
+  "p95GapMs": 83.3,
+  "idleGlClearsOver2s": 0,
+  "floorsSeen": [
+    "GF",
+    "01"
+  ],
+  "consoleErrors": []
+}

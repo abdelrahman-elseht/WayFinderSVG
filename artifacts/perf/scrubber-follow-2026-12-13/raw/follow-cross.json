@@ -1,0 +1,36 @@
+{
+  "args": {
+    "scenario": "cross",
+    "dest": "LIBRARY",
+    "video": "1",
+    "name": "follow-cross"
+  },
+  "checks": [
+    {
+      "name": "chase camera engaged",
+      "ok": true,
+      "detail": 0.9999994572577035
+    },
+    {
+      "name": "roof text and door leaves register as fade targets",
+      "ok": true,
+      "detail": 2
+    },
+    {
+      "name": "0 console errors",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "log": {
+    "picks": [],
+    "maxFaded": 0,
+    "fadeTargets": 2,
+    "blendSeen": 0.9999994572577035,
+    "floors": [
+      "GF",
+      "01"
+    ],
+    "fadedDuringRoute": 0
+  }
+}

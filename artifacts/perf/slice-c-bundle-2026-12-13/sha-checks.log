@@ -1,0 +1,310 @@
+before-build sha master-01: 2f4336069efcbd85fbb9d54507fd0cd208d8bd9adca4641a7bccbde2894df0a8
+2c2
+< 07b9d061f5b525b7386d027d7f6b39073d14a4ca9be166f43c0b81e7d0c31527 *apps/web/public/maps/B03/01/master.display.svg
+---
+> b48eb43770a380b2c9a0490b91398263dae5b6857b157966ea6b69fa84327423 *apps/web/public/maps/B03/01/master.display.svg
+before-build manifest: f784e1d528bfd7a3bc00741dbcd3e100aa211afd0533c485fbf0d712c295530d
+1,3d0
+<  M apps/web/lib/map-raster-manifest.json
+<  M apps/web/next-env.d.ts
+<  M apps/web/public/maps/B03/01/master.display.svg
+== after BEFORE-build (restored from own pre-build copies; first attempt lacked copies of next-env.d.ts, manifest, master.display.svg, rebuilt from HEAD + CRLF; display.svg hash matched)
+master-01 sha: 2f4336069efcbd85fbb9d54507fd0cd208d8bd9adca4641a7bccbde2894df0a8
+public tree identical to pre-build
+manifest sha: 9fde174cefd5795fd3b33cc63631c417db0b6fa1e8de72cdea94c246ebf08e1d (pre-build 9fde174c...)
+tracked git status unchanged
+== before-maps before-build 2026-12-13T04:56:06+02:00
+2f4336069efcbd85fbb9d54507fd0cd208d8bd9adca4641a7bccbde2894df0a8 *apps/web/public/maps/B03/01/master.svg
+warning: in the working copy of 'apps/web/next.config.mjs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'apps/web/public/maps/B03/01/master.display.svg', LF will be replaced by CRLF the next time Git touches it
+ apps/web/next-env.d.ts   | 4 ++--
+ apps/web/next.config.mjs | 1 +
+ 2 files changed, 3 insertions(+), 2 deletions(-)
+build exit 0
+== before-maps after-build restore
+2f4336069efcbd85fbb9d54507fd0cd208d8bd9adca4641a7bccbde2894df0a8 *apps/web/public/maps/B03/01/master.svg
+expect 2f4336069efcbd85fbb9d54507fd0cd208d8bd9adca4641a7bccbde2894df0a8
+warning: in the working copy of 'apps/web/next.config.mjs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'apps/web/public/maps/B03/01/master.display.svg', LF will be replaced by CRLF the next time Git touches it
+ apps/web/next-env.d.ts   | 4 ++--
+ apps/web/next.config.mjs | 1 +
+ 2 files changed, 3 insertions(+), 2 deletions(-)
+== v1-maps before-build 2026-12-13T04:58:04+02:00
+2f4336069efcbd85fbb9d54507fd0cd208d8bd9adca4641a7bccbde2894df0a8 *apps/web/public/maps/B03/01/master.svg
+warning: in the working copy of 'apps/web/components/FloorMap.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'apps/web/next.config.mjs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'apps/web/public/maps/B03/01/master.display.svg', LF will be replaced by CRLF the next time Git touches it
+ apps/web/components/FloorMap.tsx | 5 +++--
+ apps/web/next-env.d.ts           | 4 ++--
+ apps/web/next.config.mjs         | 1 +
+ 3 files changed, 6 insertions(+), 4 deletions(-)
+build exit 0
+== v1-maps after-build restore
+2f4336069efcbd85fbb9d54507fd0cd208d8bd9adca4641a7bccbde2894df0a8 *apps/web/public/maps/B03/01/master.svg
+expect 2f4336069efcbd85fbb9d54507fd0cd208d8bd9adca4641a7bccbde2894df0a8
+warning: in the working copy of 'apps/web/components/FloorMap.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'apps/web/next.config.mjs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'apps/web/public/maps/B03/01/master.display.svg', LF will be replaced by CRLF the next time Git touches it
+ apps/web/components/FloorMap.tsx | 5 +++--
+ apps/web/next-env.d.ts           | 4 ++--
+ apps/web/next.config.mjs         | 1 +
+ 3 files changed, 6 insertions(+), 4 deletions(-)
+== v2-maps before-build 2026-12-13T04:59:19+02:00
+2f4336069efcbd85fbb9d54507fd0cd208d8bd9adca4641a7bccbde2894df0a8 *apps/web/public/maps/B03/01/master.svg
+warning: in the working copy of 'apps/web/components/FloorMap.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'apps/web/components/WayfindingApp.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'apps/web/next.config.mjs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'apps/web/public/maps/B03/01/master.display.svg', LF will be replaced by CRLF the next time Git touches it
+ apps/web/components/FloorMap.tsx      | 24 +++++++++++++++++-------
+ apps/web/components/WayfindingApp.tsx |  9 ++++++---
+ apps/web/next-env.d.ts                |  4 ++--
+ apps/web/next.config.mjs              |  2 ++
+ 4 files changed, 27 insertions(+), 12 deletions(-)
+build exit 0
+== v2-maps after-build restore
+2f4336069efcbd85fbb9d54507fd0cd208d8bd9adca4641a7bccbde2894df0a8 *apps/web/public/maps/B03/01/master.svg
+expect 2f4336069efcbd85fbb9d54507fd0cd208d8bd9adca4641a7bccbde2894df0a8
+warning: in the working copy of 'apps/web/components/FloorMap.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'apps/web/components/WayfindingApp.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'apps/web/next.config.mjs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'apps/web/public/maps/B03/01/master.display.svg', LF will be replaced by CRLF the next time Git touches it
+ apps/web/components/FloorMap.tsx      | 24 +++++++++++++++++-------
+ apps/web/components/WayfindingApp.tsx |  9 ++++++---
+ apps/web/next-env.d.ts                |  4 ++--
+ apps/web/next.config.mjs              |  2 ++
+ 4 files changed, 27 insertions(+), 12 deletions(-)
+== v3-maps before-build 2026-12-13T04:59:56+02:00
+2f4336069efcbd85fbb9d54507fd0cd208d8bd9adca4641a7bccbde2894df0a8 *apps/web/public/maps/B03/01/master.svg
+warning: in the working copy of 'apps/web/components/FloorMap.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'apps/web/components/WayfindingApp.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'apps/web/next.config.mjs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'apps/web/public/maps/B03/01/master.display.svg', LF will be replaced by CRLF the next time Git touches it
+ apps/web/components/FloorMap.tsx      | 24 +++++++++++++++++-------
+ apps/web/components/WayfindingApp.tsx |  9 ++++++---
+ apps/web/next-env.d.ts                |  4 ++--
+ apps/web/next.config.mjs              |  2 ++
+ 4 files changed, 27 insertions(+), 12 deletions(-)
+build exit 1
+== v3-maps after-build restore
+2f4336069efcbd85fbb9d54507fd0cd208d8bd9adca4641a7bccbde2894df0a8 *apps/web/public/maps/B03/01/master.svg
+expect 2f4336069efcbd85fbb9d54507fd0cd208d8bd9adca4641a7bccbde2894df0a8
+warning: in the working copy of 'apps/web/components/FloorMap.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'apps/web/components/WayfindingApp.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'apps/web/next.config.mjs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'apps/web/public/maps/B03/01/master.display.svg', LF will be replaced by CRLF the next time Git touches it
+ apps/web/components/FloorMap.tsx      | 24 +++++++++++++++++-------
+ apps/web/components/WayfindingApp.tsx |  9 ++++++---
+ apps/web/next-env.d.ts                |  4 ++--
+ apps/web/next.config.mjs              |  2 ++
+ 4 files changed, 27 insertions(+), 12 deletions(-)
+== v4-maps before-build 2026-12-13T05:00:32+02:00
+2f4336069efcbd85fbb9d54507fd0cd208d8bd9adca4641a7bccbde2894df0a8 *apps/web/public/maps/B03/01/master.svg
+warning: in the working copy of 'apps/web/components/FloorMap.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'apps/web/components/WayfindingApp.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'apps/web/next.config.mjs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'apps/web/public/maps/B03/01/master.display.svg', LF will be replaced by CRLF the next time Git touches it
+ apps/web/components/FloorMap.tsx      | 24 +++++++++++++++++-------
+ apps/web/components/WayfindingApp.tsx |  9 ++++++---
+ apps/web/next-env.d.ts                |  4 ++--
+ apps/web/next.config.mjs              |  2 ++
+ 4 files changed, 27 insertions(+), 12 deletions(-)
+build exit 0
+== v4-maps after-build restore
+2f4336069efcbd85fbb9d54507fd0cd208d8bd9adca4641a7bccbde2894df0a8 *apps/web/public/maps/B03/01/master.svg
+expect 2f4336069efcbd85fbb9d54507fd0cd208d8bd9adca4641a7bccbde2894df0a8
+warning: in the working copy of 'apps/web/components/FloorMap.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'apps/web/components/WayfindingApp.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'apps/web/next.config.mjs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'apps/web/public/maps/B03/01/master.display.svg', LF will be replaced by CRLF the next time Git touches it
+ apps/web/components/FloorMap.tsx      | 24 +++++++++++++++++-------
+ apps/web/components/WayfindingApp.tsx |  9 ++++++---
+ apps/web/next-env.d.ts                |  4 ++--
+ apps/web/next.config.mjs              |  2 ++
+ 4 files changed, 27 insertions(+), 12 deletions(-)
+== w1 before-build 2026-12-13T05:01:16+02:00
+2f4336069efcbd85fbb9d54507fd0cd208d8bd9adca4641a7bccbde2894df0a8 *apps/web/public/maps/B03/01/master.svg
+warning: in the working copy of 'apps/web/components/FloorMap.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'apps/web/components/WayfindingApp.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'apps/web/next.config.mjs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'apps/web/public/maps/B03/01/master.display.svg', LF will be replaced by CRLF the next time Git touches it
+ apps/web/components/FloorMap.tsx      | 24 +++++++++++++++++-------
+ apps/web/components/WayfindingApp.tsx |  9 ++++++---
+ apps/web/next-env.d.ts                |  4 ++--
+ apps/web/next.config.mjs              |  2 ++
+ 4 files changed, 27 insertions(+), 12 deletions(-)
+build exit 0
+== w1 after-build restore
+2f4336069efcbd85fbb9d54507fd0cd208d8bd9adca4641a7bccbde2894df0a8 *apps/web/public/maps/B03/01/master.svg
+expect 2f4336069efcbd85fbb9d54507fd0cd208d8bd9adca4641a7bccbde2894df0a8
+warning: in the working copy of 'apps/web/components/FloorMap.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'apps/web/components/WayfindingApp.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'apps/web/next.config.mjs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'apps/web/public/maps/B03/01/master.display.svg', LF will be replaced by CRLF the next time Git touches it
+ apps/web/components/FloorMap.tsx      | 24 +++++++++++++++++-------
+ apps/web/components/WayfindingApp.tsx |  9 ++++++---
+ apps/web/next-env.d.ts                |  4 ++--
+ apps/web/next.config.mjs              |  2 ++
+ 4 files changed, 27 insertions(+), 12 deletions(-)
+== before before-build 2026-12-13T05:02:40+02:00
+2f4336069efcbd85fbb9d54507fd0cd208d8bd9adca4641a7bccbde2894df0a8 *apps/web/public/maps/B03/01/master.svg
+warning: in the working copy of 'apps/web/components/FloorMap.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'apps/web/components/WayfindingApp.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'apps/web/next.config.mjs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'apps/web/public/maps/B03/01/master.display.svg', LF will be replaced by CRLF the next time Git touches it
+ apps/web/components/FloorMap.tsx      | 24 +++++++++++++++++-------
+ apps/web/components/WayfindingApp.tsx |  9 ++++++---
+ apps/web/next-env.d.ts                |  4 ++--
+ apps/web/next.config.mjs              |  1 +
+ 4 files changed, 26 insertions(+), 12 deletions(-)
+build exit 0
+== before after-build restore
+2f4336069efcbd85fbb9d54507fd0cd208d8bd9adca4641a7bccbde2894df0a8 *apps/web/public/maps/B03/01/master.svg
+expect 2f4336069efcbd85fbb9d54507fd0cd208d8bd9adca4641a7bccbde2894df0a8
+warning: in the working copy of 'apps/web/components/FloorMap.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'apps/web/components/WayfindingApp.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'apps/web/next.config.mjs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'apps/web/public/maps/B03/01/master.display.svg', LF will be replaced by CRLF the next time Git touches it
+ apps/web/components/FloorMap.tsx      | 24 +++++++++++++++++-------
+ apps/web/components/WayfindingApp.tsx |  9 ++++++---
+ apps/web/next-env.d.ts                |  4 ++--
+ apps/web/next.config.mjs              |  1 +
+ 4 files changed, 26 insertions(+), 12 deletions(-)
+== after-turbo before-build 2026-12-13T05:03:11+02:00
+2f4336069efcbd85fbb9d54507fd0cd208d8bd9adca4641a7bccbde2894df0a8 *apps/web/public/maps/B03/01/master.svg
+warning: in the working copy of 'apps/web/components/FloorMap.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'apps/web/components/WayfindingApp.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'apps/web/next.config.mjs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'apps/web/public/maps/B03/01/master.display.svg', LF will be replaced by CRLF the next time Git touches it
+ apps/web/components/FloorMap.tsx      | 24 +++++++++++++++++-------
+ apps/web/components/WayfindingApp.tsx |  9 ++++++---
+ apps/web/next-env.d.ts                |  4 ++--
+ apps/web/next.config.mjs              |  1 +
+ 4 files changed, 26 insertions(+), 12 deletions(-)
+build exit 0
+== after-turbo after-build restore
+2f4336069efcbd85fbb9d54507fd0cd208d8bd9adca4641a7bccbde2894df0a8 *apps/web/public/maps/B03/01/master.svg
+expect 2f4336069efcbd85fbb9d54507fd0cd208d8bd9adca4641a7bccbde2894df0a8
+warning: in the working copy of 'apps/web/components/FloorMap.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'apps/web/components/WayfindingApp.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'apps/web/components/map-render/INDEX.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'apps/web/next.config.mjs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'apps/web/public/maps/B03/01/master.display.svg', LF will be replaced by CRLF the next time Git touches it
+ apps/web/components/FloorMap.tsx        | 24 +++++++++++++++++-------
+ apps/web/components/WayfindingApp.tsx   |  9 ++++++---
+ apps/web/components/map-render/INDEX.md |  2 ++
+ apps/web/next-env.d.ts                  |  4 ++--
+ apps/web/next.config.mjs                |  1 +
+ 5 files changed, 28 insertions(+), 12 deletions(-)
+== alias before-build 2026-12-13T05:11:48+02:00
+2f4336069efcbd85fbb9d54507fd0cd208d8bd9adca4641a7bccbde2894df0a8 *apps/web/public/maps/B03/01/master.svg
+warning: in the working copy of 'apps/web/components/FloorMap.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'apps/web/components/WayfindingApp.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'apps/web/components/map-render/INDEX.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'apps/web/next.config.mjs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'apps/web/public/maps/B03/01/master.display.svg', LF will be replaced by CRLF the next time Git touches it
+ apps/web/components/FloorMap.tsx        | 24 +++++++++++++++++-------
+ apps/web/components/WayfindingApp.tsx   |  9 ++++++---
+ apps/web/components/map-render/INDEX.md |  2 ++
+ apps/web/next-env.d.ts                  |  4 ++--
+ apps/web/next.config.mjs                |  3 +++
+ 5 files changed, 30 insertions(+), 12 deletions(-)
+build exit 0
+== alias after-build restore
+2f4336069efcbd85fbb9d54507fd0cd208d8bd9adca4641a7bccbde2894df0a8 *apps/web/public/maps/B03/01/master.svg
+expect 2f4336069efcbd85fbb9d54507fd0cd208d8bd9adca4641a7bccbde2894df0a8
+warning: in the working copy of 'apps/web/components/FloorMap.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'apps/web/components/WayfindingApp.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'apps/web/components/map-render/INDEX.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'apps/web/next.config.mjs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'apps/web/public/maps/B03/01/master.display.svg', LF will be replaced by CRLF the next time Git touches it
+ apps/web/components/FloorMap.tsx        | 24 +++++++++++++++++-------
+ apps/web/components/WayfindingApp.tsx   |  9 ++++++---
+ apps/web/components/map-render/INDEX.md |  2 ++
+ apps/web/next-env.d.ts                  |  4 ++--
+ apps/web/next.config.mjs                |  3 +++
+ 5 files changed, 30 insertions(+), 12 deletions(-)
+== alias-noflags before-build 2026-12-13T05:13:04+02:00
+2f4336069efcbd85fbb9d54507fd0cd208d8bd9adca4641a7bccbde2894df0a8 *apps/web/public/maps/B03/01/master.svg
+warning: in the working copy of 'apps/web/components/FloorMap.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'apps/web/components/WayfindingApp.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'apps/web/components/map-render/INDEX.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'apps/web/next.config.mjs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'apps/web/public/maps/B03/01/master.display.svg', LF will be replaced by CRLF the next time Git touches it
+ apps/web/components/FloorMap.tsx        | 24 +++++++++++++++++-------
+ apps/web/components/WayfindingApp.tsx   |  9 ++++++---
+ apps/web/components/map-render/INDEX.md |  2 ++
+ apps/web/next-env.d.ts                  |  4 ++--
+ apps/web/next.config.mjs                |  2 ++
+ 5 files changed, 29 insertions(+), 12 deletions(-)
+build exit 0
+== alias-noflags after-build restore
+2f4336069efcbd85fbb9d54507fd0cd208d8bd9adca4641a7bccbde2894df0a8 *apps/web/public/maps/B03/01/master.svg
+expect 2f4336069efcbd85fbb9d54507fd0cd208d8bd9adca4641a7bccbde2894df0a8
+warning: in the working copy of 'apps/web/components/FloorMap.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'apps/web/components/WayfindingApp.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'apps/web/components/map-render/INDEX.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'apps/web/next.config.mjs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'apps/web/public/maps/B03/01/master.display.svg', LF will be replaced by CRLF the next time Git touches it
+ apps/web/components/FloorMap.tsx        | 24 +++++++++++++++++-------
+ apps/web/components/WayfindingApp.tsx   |  9 ++++++---
+ apps/web/components/map-render/INDEX.md |  2 ++
+ apps/web/next-env.d.ts                  |  4 ++--
+ apps/web/next.config.mjs                |  2 ++
+ 5 files changed, 29 insertions(+), 12 deletions(-)
+== alias-maps before-build 2026-12-13T05:13:42+02:00
+2f4336069efcbd85fbb9d54507fd0cd208d8bd9adca4641a7bccbde2894df0a8 *apps/web/public/maps/B03/01/master.svg
+warning: in the working copy of 'apps/web/components/FloorMap.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'apps/web/components/WayfindingApp.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'apps/web/components/map-render/INDEX.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'apps/web/next.config.mjs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'apps/web/public/maps/B03/01/master.display.svg', LF will be replaced by CRLF the next time Git touches it
+ apps/web/components/FloorMap.tsx        | 24 +++++++++++++++++-------
+ apps/web/components/WayfindingApp.tsx   |  9 ++++++---
+ apps/web/components/map-render/INDEX.md |  2 ++
+ apps/web/next-env.d.ts                  |  4 ++--
+ apps/web/next.config.mjs                |  2 ++
+ 5 files changed, 29 insertions(+), 12 deletions(-)
+build exit 0
+== alias-maps after-build restore
+2f4336069efcbd85fbb9d54507fd0cd208d8bd9adca4641a7bccbde2894df0a8 *apps/web/public/maps/B03/01/master.svg
+expect 2f4336069efcbd85fbb9d54507fd0cd208d8bd9adca4641a7bccbde2894df0a8
+warning: in the working copy of 'apps/web/components/FloorMap.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'apps/web/components/WayfindingApp.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'apps/web/components/map-render/INDEX.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'apps/web/next.config.mjs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'apps/web/public/maps/B03/01/master.display.svg', LF will be replaced by CRLF the next time Git touches it
+ apps/web/components/FloorMap.tsx        | 24 +++++++++++++++++-------
+ apps/web/components/WayfindingApp.tsx   |  9 ++++++---
+ apps/web/components/map-render/INDEX.md |  2 ++
+ apps/web/next-env.d.ts                  |  4 ++--
+ apps/web/next.config.mjs                |  2 ++
+ 5 files changed, 29 insertions(+), 12 deletions(-)
+== final before-build 2026-12-13T05:14:50+02:00
+2f4336069efcbd85fbb9d54507fd0cd208d8bd9adca4641a7bccbde2894df0a8 *apps/web/public/maps/B03/01/master.svg
+warning: in the working copy of 'apps/web/components/FloorMap.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'apps/web/components/WayfindingApp.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'apps/web/components/map-render/INDEX.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'apps/web/next.config.mjs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'apps/web/public/maps/B03/01/master.display.svg', LF will be replaced by CRLF the next time Git touches it
+ apps/web/components/FloorMap.tsx        | 24 +++++++++++++++++-------
+ apps/web/components/WayfindingApp.tsx   |  9 ++++++---
+ apps/web/components/map-render/INDEX.md |  2 ++
+ apps/web/next-env.d.ts                  |  4 ++--
+ apps/web/next.config.mjs                |  1 +
+ 5 files changed, 28 insertions(+), 12 deletions(-)
+build exit 0
+== final after-build restore
+2f4336069efcbd85fbb9d54507fd0cd208d8bd9adca4641a7bccbde2894df0a8 *apps/web/public/maps/B03/01/master.svg
+expect 2f4336069efcbd85fbb9d54507fd0cd208d8bd9adca4641a7bccbde2894df0a8
+warning: in the working copy of 'apps/web/components/FloorMap.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'apps/web/components/WayfindingApp.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'apps/web/components/map-render/INDEX.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'apps/web/next.config.mjs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'apps/web/public/maps/B03/01/master.display.svg', LF will be replaced by CRLF the next time Git touches it
+ apps/web/components/FloorMap.tsx        | 24 +++++++++++++++++-------
+ apps/web/components/WayfindingApp.tsx   |  9 ++++++---
+ apps/web/components/map-render/INDEX.md |  2 ++
+ apps/web/next-env.d.ts                  |  4 ++--
+ apps/web/next.config.mjs                |  1 +
+ 5 files changed, 28 insertions(+), 12 deletions(-)
+2f4336069efcbd85fbb9d54507fd0cd208d8bd9adca4641a7bccbde2894df0a8 *apps/web/public/maps/B03/01/master.svg

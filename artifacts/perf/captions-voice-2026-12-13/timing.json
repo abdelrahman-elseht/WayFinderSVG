@@ -1,0 +1,1955 @@
+{
+ "assumptions": {
+  "wordsPerSecond": 2.5,
+  "latencyMs": 300,
+  "leadMarginMs": 500,
+  "minDwellMs": 900,
+  "maxStretch": 1.25,
+  "note": "speech lengths are estimates, not measured voice timings"
+ },
+ "en": {
+  "voiceOn": {
+   "routes": 16578,
+   "steps": 147200,
+   "spokenCues": 55790,
+   "shareOfStepsSpoken": 0.379,
+   "highPriority": {
+    "steps": 146880,
+    "spoken": 134277,
+    "share": 0.9142,
+    "routesWithAllSpoken": 11168,
+    "ofRoutes": 16578
+   },
+   "optional": {
+    "steps": 320,
+    "spoken": 237
+   },
+   "byKind": {
+    "arrival": {
+     "steps": 16578,
+     "spoken": 15083,
+     "share": 0.9098
+    },
+    "turn": {
+     "steps": 106851,
+     "spoken": 97006,
+     "share": 0.9079
+    },
+    "destination": {
+     "steps": 11535,
+     "spoken": 10811,
+     "share": 0.9372
+    },
+    "enter-corridor": {
+     "steps": 150,
+     "spoken": 97,
+     "share": 0.6467
+    },
+    "start": {
+     "steps": 170,
+     "spoken": 140,
+     "share": 0.8235
+    },
+    "vertical": {
+     "steps": 11916,
+     "spoken": 11377,
+     "share": 0.9548
+    }
+   },
+   "voiceOverlapsAfterRule": 0,
+   "announceOrderViolations": 0,
+   "durationVsBase": {
+    "median": 1,
+    "p90": 1.2438751377592951,
+    "max": 1.2500000000000002,
+    "routesSlowed": 7538,
+    "largestPartFactor": 1.25
+   },
+   "captionWindowMs": {
+    "n": 130622,
+    "median": 900,
+    "p90": 1900,
+    "max": 6192.859803164837,
+    "min": 0
+   },
+   "leadBeforeArrowMs": {
+    "n": 114200,
+    "median": 473.3484086561791,
+    "p90": 2365.527172200548,
+    "max": 6667.451303325198,
+    "min": -400.0000000000009
+   },
+   "windowsUnder500ms": 29592,
+   "windowsUnder900ms": 45495
+  },
+  "voiceOffOrMuted": {
+   "routes": 16578,
+   "steps": 147200,
+   "spokenCues": 52466,
+   "shareOfStepsSpoken": 0.3564,
+   "highPriority": {
+    "steps": 146880,
+    "spoken": 126948,
+    "share": 0.8643,
+    "routesWithAllSpoken": 8979,
+    "ofRoutes": 16578
+   },
+   "optional": {
+    "steps": 320,
+    "spoken": 264
+   },
+   "byKind": {
+    "arrival": {
+     "steps": 16578,
+     "spoken": 13752,
+     "share": 0.8295
+    },
+    "turn": {
+     "steps": 106851,
+     "spoken": 92119,
+     "share": 0.8621
+    },
+    "destination": {
+     "steps": 11535,
+     "spoken": 10097,
+     "share": 0.8753
+    },
+    "enter-corridor": {
+     "steps": 150,
+     "spoken": 103,
+     "share": 0.6867
+    },
+    "start": {
+     "steps": 170,
+     "spoken": 161,
+     "share": 0.9471
+    },
+    "vertical": {
+     "steps": 11916,
+     "spoken": 10980,
+     "share": 0.9215
+    }
+   },
+   "voiceOverlapsAfterRule": 0,
+   "announceOrderViolations": 0,
+   "durationVsBase": {
+    "median": 1,
+    "p90": 1,
+    "max": 1,
+    "routesSlowed": 0,
+    "largestPartFactor": 1
+   },
+   "captionWindowMs": {
+    "n": 130622,
+    "median": 900,
+    "p90": 1806.5562486234817,
+    "max": 6192.859803164837,
+    "min": 0
+   },
+   "leadBeforeArrowMs": {
+    "n": 114200,
+    "median": 293.81444881529296,
+    "p90": 2215.5096695581997,
+    "max": 5557.213656140468,
+    "min": -400.0000000000009
+   },
+   "windowsUnder500ms": 35606,
+   "windowsUnder900ms": 52301
+  }
+ },
+ "ar": {
+  "voiceOn": {
+   "routes": 16578,
+   "steps": 147200,
+   "spokenCues": 54927,
+   "shareOfStepsSpoken": 0.3731,
+   "highPriority": {
+    "steps": 146880,
+    "spoken": 132680,
+    "share": 0.9033,
+    "routesWithAllSpoken": 10659,
+    "ofRoutes": 16578
+   },
+   "optional": {
+    "steps": 320,
+    "spoken": 216
+   },
+   "byKind": {
+    "arrival": {
+     "steps": 16578,
+     "spoken": 14799,
+     "share": 0.8927
+    },
+    "turn": {
+     "steps": 106851,
+     "spoken": 95995,
+     "share": 0.8984
+    },
+    "destination": {
+     "steps": 11535,
+     "spoken": 10604,
+     "share": 0.9193
+    },
+    "enter-corridor": {
+     "steps": 150,
+     "spoken": 79,
+     "share": 0.5267
+    },
+    "start": {
+     "steps": 170,
+     "spoken": 137,
+     "share": 0.8059
+    },
+    "vertical": {
+     "steps": 11916,
+     "spoken": 11282,
+     "share": 0.9468
+    }
+   },
+   "voiceOverlapsAfterRule": 0,
+   "announceOrderViolations": 0,
+   "durationVsBase": {
+    "median": 1.0167666201502257,
+    "p90": 1.2442032154578921,
+    "max": 1.2500000000000002,
+    "routesSlowed": 8256,
+    "largestPartFactor": 1.25
+   },
+   "captionWindowMs": {
+    "n": 130622,
+    "median": 900,
+    "p90": 2000.4740732491073,
+    "max": 6192.859803164837,
+    "min": 0
+   },
+   "leadBeforeArrowMs": {
+    "n": 114200,
+    "median": 442.9234601857388,
+    "p90": 2400,
+    "max": 5694.993535984295,
+    "min": -400.0000000000009
+   },
+   "windowsUnder500ms": 30144,
+   "windowsUnder900ms": 45778
+  },
+  "voiceOffOrMuted": {
+   "routes": 16578,
+   "steps": 147200,
+   "spokenCues": 51211,
+   "shareOfStepsSpoken": 0.3479,
+   "highPriority": {
+    "steps": 146880,
+    "spoken": 124130,
+    "share": 0.8451,
+    "routesWithAllSpoken": 8248,
+    "ofRoutes": 16578
+   },
+   "optional": {
+    "steps": 320,
+    "spoken": 240
+   },
+   "byKind": {
+    "arrival": {
+     "steps": 16578,
+     "spoken": 13137,
+     "share": 0.7924
+    },
+    "turn": {
+     "steps": 106851,
+     "spoken": 90490,
+     "share": 0.8469
+    },
+    "destination": {
+     "steps": 11535,
+     "spoken": 9698,
+     "share": 0.8407
+    },
+    "enter-corridor": {
+     "steps": 150,
+     "spoken": 79,
+     "share": 0.5267
+    },
+    "start": {
+     "steps": 170,
+     "spoken": 161,
+     "share": 0.9471
+    },
+    "vertical": {
+     "steps": 11916,
+     "spoken": 10805,
+     "share": 0.9068
+    }
+   },
+   "voiceOverlapsAfterRule": 0,
+   "announceOrderViolations": 0,
+   "durationVsBase": {
+    "median": 1,
+    "p90": 1,
+    "max": 1,
+    "routesSlowed": 0,
+    "largestPartFactor": 1
+   },
+   "captionWindowMs": {
+    "n": 130622,
+    "median": 900,
+    "p90": 1800,
+    "max": 6192.859803164837,
+    "min": 0
+   },
+   "leadBeforeArrowMs": {
+    "n": 114200,
+    "median": 262.667221799622,
+    "p90": 2210.668923805073,
+    "max": 5200,
+    "min": -400.0000000000009
+   },
+   "windowsUnder500ms": 36470,
+   "windowsUnder900ms": 53323
+  }
+ },
+ "samples": {
+  "GF": [
+   {
+    "key": "single|GF|B03-GF-G-01-approach|B03-GF-G-01-approach|false",
+    "baseTotalMs": 0,
+    "steps": [
+     {
+      "kind": "arrival",
+      "type": "arrival",
+      "caption": "You have arrived at your destination.",
+      "voice": "You have arrived",
+      "baseNodeMs": 0
+     }
+    ],
+    "planVoiceOn": {
+     "announceMs": [
+      0
+     ],
+     "nodeMs": [
+      0
+     ],
+     "voiceStartMs": [
+      0
+     ],
+     "speechMs": [
+      1500
+     ],
+     "spoken": [
+      true
+     ],
+     "covered": [
+      true
+     ],
+     "cue": [
+      "You have arrived"
+     ],
+     "factors": [
+      1
+     ],
+     "totalMs": 0
+    },
+    "planVoiceOff": {
+     "announceMs": [
+      0
+     ],
+     "nodeMs": [
+      0
+     ],
+     "voiceStartMs": [
+      0
+     ],
+     "speechMs": [
+      1500
+     ],
+     "spoken": [
+      true
+     ],
+     "covered": [
+      true
+     ],
+     "cue": [
+      "You have arrived"
+     ],
+     "factors": [
+      1
+     ],
+     "totalMs": 0
+    }
+   },
+   {
+    "key": "single|GF|B03-GF-G-01-approach|B03-GF-G-04-approach|false",
+    "baseTotalMs": 4911.236673205412,
+    "steps": [
+     {
+      "kind": "turn",
+      "type": "left",
+      "caption": "Turn left.",
+      "voice": "Left",
+      "baseNodeMs": 1
+     },
+     {
+      "kind": "turn",
+      "type": "left",
+      "caption": "Turn left.",
+      "voice": "Left",
+      "baseNodeMs": 962
+     },
+     {
+      "kind": "turn",
+      "type": "left",
+      "caption": "Turn left.",
+      "voice": "Left",
+      "baseNodeMs": 4910
+     },
+     {
+      "kind": "arrival",
+      "type": "arrival",
+      "caption": "You have arrived at your destination.",
+      "voice": "You have arrived",
+      "baseNodeMs": 4911
+     }
+    ],
+    "planVoiceOn": {
+     "announceMs": [
+      0,
+      900,
+      2109.716455381933,
+      3009.716455381933
+     ],
+     "nodeMs": [
+      0.6793691402174974,
+      962.2942744504805,
+      4909.716455381933,
+      4911.236673205412
+     ],
+     "voiceStartMs": [
+      0,
+      0,
+      2109.716455381933,
+      0
+     ],
+     "speechMs": [
+      1500,
+      0,
+      2300,
+      0
+     ],
+     "spoken": [
+      true,
+      false,
+      true,
+      false
+     ],
+     "covered": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "cue": [
+      "Left, then Left",
+      "",
+      "Left, then You have arrived",
+      ""
+     ],
+     "factors": [
+      1
+     ],
+     "totalMs": 4911.236673205412
+    },
+    "planVoiceOff": {
+     "announceMs": [
+      0,
+      900,
+      2109.716455381933,
+      3009.716455381933
+     ],
+     "nodeMs": [
+      0.6793691402174974,
+      962.2942744504805,
+      4909.716455381933,
+      4911.236673205412
+     ],
+     "voiceStartMs": [
+      0,
+      0,
+      2109.716455381933,
+      0
+     ],
+     "speechMs": [
+      1500,
+      0,
+      2300,
+      0
+     ],
+     "spoken": [
+      true,
+      false,
+      true,
+      false
+     ],
+     "covered": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "cue": [
+      "Left, then Left",
+      "",
+      "Left, then You have arrived",
+      ""
+     ],
+     "factors": [
+      1
+     ],
+     "totalMs": 4911.236673205412
+    }
+   },
+   {
+    "key": "single|GF|B03-GF-G-01-approach|B03-GF-G-05-approach|false",
+    "baseTotalMs": 1940.2298744504803,
+    "steps": [
+     {
+      "kind": "turn",
+      "type": "left",
+      "caption": "Turn left.",
+      "voice": "Left",
+      "baseNodeMs": 1
+     },
+     {
+      "kind": "turn",
+      "type": "right",
+      "caption": "Turn right.",
+      "voice": "Right",
+      "baseNodeMs": 802
+     },
+     {
+      "kind": "destination",
+      "type": "destination-left",
+      "caption": "Your destination is on the left.",
+      "voice": "Destination on your left",
+      "baseNodeMs": 1879
+     },
+     {
+      "kind": "arrival",
+      "type": "arrival",
+      "caption": "You have arrived at your destination.",
+      "voice": "You have arrived",
+      "baseNodeMs": 1940
+     }
+    ],
+    "planVoiceOn": {
+     "announceMs": [
+      0,
+      802.2942744504805,
+      1702.2942744504805,
+      1940.2298744504803
+     ],
+     "nodeMs": [
+      0.6793691402174974,
+      802.2942744504805,
+      1878.5190744504805,
+      1940.2298744504803
+     ],
+     "voiceStartMs": [
+      0,
+      0,
+      1700,
+      0
+     ],
+     "speechMs": [
+      1500,
+      0,
+      3500,
+      0
+     ],
+     "spoken": [
+      true,
+      false,
+      true,
+      false
+     ],
+     "covered": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "cue": [
+      "Left, then Right",
+      "",
+      "Destination on your left, then You have arrived",
+      ""
+     ],
+     "factors": [
+      1
+     ],
+     "totalMs": 1940.2298744504803
+    },
+    "planVoiceOff": {
+     "announceMs": [
+      0,
+      802.2942744504805,
+      1702.2942744504805,
+      1940.2298744504803
+     ],
+     "nodeMs": [
+      0.6793691402174974,
+      802.2942744504805,
+      1878.5190744504805,
+      1940.2298744504803
+     ],
+     "voiceStartMs": [
+      0,
+      0,
+      1700,
+      0
+     ],
+     "speechMs": [
+      1500,
+      0,
+      3500,
+      0
+     ],
+     "spoken": [
+      true,
+      false,
+      true,
+      false
+     ],
+     "covered": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "cue": [
+      "Left, then Right",
+      "",
+      "Destination on your left, then You have arrived",
+      ""
+     ],
+     "factors": [
+      1
+     ],
+     "totalMs": 1940.2298744504803
+    }
+   }
+  ],
+  "01": [
+   {
+    "key": "single|01|B03-01-F-07-approach|B03-01-F-07-approach|false",
+    "baseTotalMs": 0,
+    "steps": [
+     {
+      "kind": "arrival",
+      "type": "arrival",
+      "caption": "You have arrived at your destination.",
+      "voice": "You have arrived",
+      "baseNodeMs": 0
+     }
+    ],
+    "planVoiceOn": {
+     "announceMs": [
+      0
+     ],
+     "nodeMs": [
+      0
+     ],
+     "voiceStartMs": [
+      0
+     ],
+     "speechMs": [
+      1500
+     ],
+     "spoken": [
+      true
+     ],
+     "covered": [
+      true
+     ],
+     "cue": [
+      "You have arrived"
+     ],
+     "factors": [
+      1
+     ],
+     "totalMs": 0
+    },
+    "planVoiceOff": {
+     "announceMs": [
+      0
+     ],
+     "nodeMs": [
+      0
+     ],
+     "voiceStartMs": [
+      0
+     ],
+     "speechMs": [
+      1500
+     ],
+     "spoken": [
+      true
+     ],
+     "covered": [
+      true
+     ],
+     "cue": [
+      "You have arrived"
+     ],
+     "factors": [
+      1
+     ],
+     "totalMs": 0
+    }
+   },
+   {
+    "key": "single|01|B03-01-F-07-approach|B03-01-F-08-approach|false",
+    "baseTotalMs": 1417.6607832379361,
+    "steps": [
+     {
+      "kind": "turn",
+      "type": "left",
+      "caption": "Turn left.",
+      "voice": "Left",
+      "baseNodeMs": 6
+     },
+     {
+      "kind": "turn",
+      "type": "left",
+      "caption": "Turn left.",
+      "voice": "Left",
+      "baseNodeMs": 161
+     },
+     {
+      "kind": "destination",
+      "type": "destination-left",
+      "caption": "Your destination is on the left.",
+      "voice": "Destination on your left",
+      "baseNodeMs": 1204
+     },
+     {
+      "kind": "turn",
+      "type": "right",
+      "caption": "Turn right.",
+      "voice": "Right",
+      "baseNodeMs": 1412
+     },
+     {
+      "kind": "arrival",
+      "type": "arrival",
+      "caption": "You have arrived at your destination.",
+      "voice": "You have arrived",
+      "baseNodeMs": 1418
+     }
+    ],
+    "planVoiceOn": {
+     "announceMs": [
+      0,
+      177.57219309999255,
+      1700,
+      1700,
+      1700
+     ],
+     "nodeMs": [
+      6.433266843525888,
+      177.57219309999255,
+      1323.957707580173,
+      1553.5368985628645,
+      1559.4268615617298
+     ],
+     "voiceStartMs": [
+      0,
+      0,
+      1700,
+      0,
+      0
+     ],
+     "speechMs": [
+      1500,
+      0,
+      4300,
+      0,
+      0
+     ],
+     "spoken": [
+      true,
+      false,
+      true,
+      false,
+      false
+     ],
+     "covered": [
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "cue": [
+      "Left, then Left",
+      "",
+      "Destination on your left, then Right, then You have arrived",
+      "",
+      ""
+     ],
+     "factors": [
+      1.1
+     ],
+     "totalMs": 1559.4268615617298
+    },
+    "planVoiceOff": {
+     "announceMs": [
+      0,
+      161.42926645453866,
+      1061.4292664545387,
+      1412.3062714207858,
+      1417.6607832379361
+     ],
+     "nodeMs": [
+      5.848424403205352,
+      161.42926645453866,
+      1203.5979159819756,
+      1412.3062714207858,
+      1417.6607832379361
+     ],
+     "voiceStartMs": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "speechMs": [
+      1500,
+      0,
+      4300,
+      0,
+      0
+     ],
+     "spoken": [
+      true,
+      false,
+      false,
+      false,
+      false
+     ],
+     "covered": [
+      true,
+      true,
+      false,
+      false,
+      false
+     ],
+     "cue": [
+      "Left, then Left",
+      "",
+      "Destination on your left, then Right, then You have arrived",
+      "",
+      ""
+     ],
+     "factors": [
+      1
+     ],
+     "totalMs": 1417.6607832379361
+    }
+   },
+   {
+    "key": "single|01|B03-01-F-07-approach|B03-01-F-09-approach|false",
+    "baseTotalMs": 1387.6744932657198,
+    "steps": [
+     {
+      "kind": "turn",
+      "type": "left",
+      "caption": "Turn left.",
+      "voice": "Left",
+      "baseNodeMs": 6
+     },
+     {
+      "kind": "turn",
+      "type": "left",
+      "caption": "Turn left.",
+      "voice": "Left",
+      "baseNodeMs": 161
+     },
+     {
+      "kind": "destination",
+      "type": "destination-left",
+      "caption": "Your destination is on the left.",
+      "voice": "Destination on your left",
+      "baseNodeMs": 1385
+     },
+     {
+      "kind": "arrival",
+      "type": "arrival",
+      "caption": "You have arrived at your destination.",
+      "voice": "You have arrived",
+      "baseNodeMs": 1388
+     }
+    ],
+    "planVoiceOn": {
+     "announceMs": [
+      0,
+      161.42926645453866,
+      1700,
+      1700
+     ],
+     "nodeMs": [
+      5.848424403205352,
+      161.42926645453866,
+      1384.891278548885,
+      1387.6744932657198
+     ],
+     "voiceStartMs": [
+      0,
+      0,
+      1700,
+      0
+     ],
+     "speechMs": [
+      1500,
+      0,
+      3500,
+      0
+     ],
+     "spoken": [
+      true,
+      false,
+      true,
+      false
+     ],
+     "covered": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "cue": [
+      "Left, then Left",
+      "",
+      "Destination on your left, then You have arrived",
+      ""
+     ],
+     "factors": [
+      1
+     ],
+     "totalMs": 1387.6744932657198
+    },
+    "planVoiceOff": {
+     "announceMs": [
+      0,
+      161.42926645453866,
+      1700,
+      1700
+     ],
+     "nodeMs": [
+      5.848424403205352,
+      161.42926645453866,
+      1384.891278548885,
+      1387.6744932657198
+     ],
+     "voiceStartMs": [
+      0,
+      0,
+      1700,
+      0
+     ],
+     "speechMs": [
+      1500,
+      0,
+      3500,
+      0
+     ],
+     "spoken": [
+      true,
+      false,
+      true,
+      false
+     ],
+     "covered": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "cue": [
+      "Left, then Left",
+      "",
+      "Destination on your left, then You have arrived",
+      ""
+     ],
+     "factors": [
+      1
+     ],
+     "totalMs": 1387.6744932657198
+    }
+   }
+  ],
+  "02": [
+   {
+    "key": "single|02|B03-02-S-05-approach|B03-02-S-05-approach|false",
+    "baseTotalMs": 0,
+    "steps": [
+     {
+      "kind": "arrival",
+      "type": "arrival",
+      "caption": "You have arrived at your destination.",
+      "voice": "You have arrived",
+      "baseNodeMs": 0
+     }
+    ],
+    "planVoiceOn": {
+     "announceMs": [
+      0
+     ],
+     "nodeMs": [
+      0
+     ],
+     "voiceStartMs": [
+      0
+     ],
+     "speechMs": [
+      1500
+     ],
+     "spoken": [
+      true
+     ],
+     "covered": [
+      true
+     ],
+     "cue": [
+      "You have arrived"
+     ],
+     "factors": [
+      1
+     ],
+     "totalMs": 0
+    },
+    "planVoiceOff": {
+     "announceMs": [
+      0
+     ],
+     "nodeMs": [
+      0
+     ],
+     "voiceStartMs": [
+      0
+     ],
+     "speechMs": [
+      1500
+     ],
+     "spoken": [
+      true
+     ],
+     "covered": [
+      true
+     ],
+     "cue": [
+      "You have arrived"
+     ],
+     "factors": [
+      1
+     ],
+     "totalMs": 0
+    }
+   },
+   {
+    "key": "single|02|B03-02-S-05-approach|B03-02-S-06-approach|false",
+    "baseTotalMs": 1711.4028411627437,
+    "steps": [
+     {
+      "kind": "turn",
+      "type": "right",
+      "caption": "Turn right.",
+      "voice": "Right",
+      "baseNodeMs": 220
+     },
+     {
+      "kind": "turn",
+      "type": "right",
+      "caption": "Turn right.",
+      "voice": "Right",
+      "baseNodeMs": 740
+     },
+     {
+      "kind": "destination",
+      "type": "destination-left",
+      "caption": "Your destination is on the left.",
+      "voice": "Destination on your left",
+      "baseNodeMs": 1675
+     },
+     {
+      "kind": "arrival",
+      "type": "arrival",
+      "caption": "You have arrived at your destination.",
+      "voice": "You have arrived",
+      "baseNodeMs": 1711
+     }
+    ],
+    "planVoiceOn": {
+     "announceMs": [
+      0,
+      739.856918045207,
+      1639.8569180452068,
+      1711.4028411627437
+     ],
+     "nodeMs": [
+      219.5000942100533,
+      739.856918045207,
+      1675.0295967454308,
+      1711.4028411627437
+     ],
+     "voiceStartMs": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "speechMs": [
+      5100,
+      0,
+      0,
+      0
+     ],
+     "spoken": [
+      true,
+      false,
+      false,
+      false
+     ],
+     "covered": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "cue": [
+      "Right, then Right, then Destination on your left, then You have arrived",
+      "",
+      "",
+      ""
+     ],
+     "factors": [
+      1
+     ],
+     "totalMs": 1711.4028411627437
+    },
+    "planVoiceOff": {
+     "announceMs": [
+      0,
+      739.856918045207,
+      1639.8569180452068,
+      1711.4028411627437
+     ],
+     "nodeMs": [
+      219.5000942100533,
+      739.856918045207,
+      1675.0295967454308,
+      1711.4028411627437
+     ],
+     "voiceStartMs": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "speechMs": [
+      5100,
+      0,
+      0,
+      0
+     ],
+     "spoken": [
+      true,
+      false,
+      false,
+      false
+     ],
+     "covered": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "cue": [
+      "Right, then Right, then Destination on your left, then You have arrived",
+      "",
+      "",
+      ""
+     ],
+     "factors": [
+      1
+     ],
+     "totalMs": 1711.4028411627437
+    }
+   },
+   {
+    "key": "single|02|B03-02-S-05-approach|B03-02-S-07-approach|false",
+    "baseTotalMs": 1294.0804226542289,
+    "steps": [
+     {
+      "kind": "turn",
+      "type": "right",
+      "caption": "Turn right.",
+      "voice": "Right",
+      "baseNodeMs": 220
+     },
+     {
+      "kind": "turn",
+      "type": "right",
+      "caption": "Turn right.",
+      "voice": "Right",
+      "baseNodeMs": 740
+     },
+     {
+      "kind": "destination",
+      "type": "destination-left",
+      "caption": "Your destination is on the left.",
+      "voice": "Destination on your left",
+      "baseNodeMs": 1168
+     },
+     {
+      "kind": "arrival",
+      "type": "arrival",
+      "caption": "You have arrived at your destination.",
+      "voice": "You have arrived",
+      "baseNodeMs": 1294
+     }
+    ],
+    "planVoiceOn": {
+     "announceMs": [
+      0,
+      739.856918045207,
+      1167.7983016922178,
+      1294.0804226542289
+     ],
+     "nodeMs": [
+      219.50009421005333,
+      739.856918045207,
+      1167.7983016922178,
+      1294.0804226542289
+     ],
+     "voiceStartMs": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "speechMs": [
+      5100,
+      0,
+      0,
+      0
+     ],
+     "spoken": [
+      true,
+      false,
+      false,
+      false
+     ],
+     "covered": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "cue": [
+      "Right, then Right, then Destination on your left, then You have arrived",
+      "",
+      "",
+      ""
+     ],
+     "factors": [
+      1
+     ],
+     "totalMs": 1294.0804226542289
+    },
+    "planVoiceOff": {
+     "announceMs": [
+      0,
+      739.856918045207,
+      1167.7983016922178,
+      1294.0804226542289
+     ],
+     "nodeMs": [
+      219.50009421005333,
+      739.856918045207,
+      1167.7983016922178,
+      1294.0804226542289
+     ],
+     "voiceStartMs": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "speechMs": [
+      5100,
+      0,
+      0,
+      0
+     ],
+     "spoken": [
+      true,
+      false,
+      false,
+      false
+     ],
+     "covered": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "cue": [
+      "Right, then Right, then Destination on your left, then You have arrived",
+      "",
+      "",
+      ""
+     ],
+     "factors": [
+      1
+     ],
+     "totalMs": 1294.0804226542289
+    }
+   }
+  ],
+  "cross": [
+   {
+    "key": "cross|GF>01|B03-transition-escalator-west|B03-GF-G-01-approach|B03-01-F-07-approach|false",
+    "baseTotalMs": 4527.412523729037,
+    "steps": [
+     {
+      "kind": "turn",
+      "type": "right",
+      "caption": "Turn right.",
+      "voice": "Right",
+      "baseNodeMs": 1
+     },
+     {
+      "kind": "turn",
+      "type": "right",
+      "caption": "Turn right.",
+      "voice": "Right",
+      "baseNodeMs": 1079
+     },
+     {
+      "kind": "turn",
+      "type": "slight-right",
+      "caption": "Bear slightly right.",
+      "voice": "Slightly right",
+      "baseNodeMs": 1662
+     },
+     {
+      "kind": "vertical",
+      "type": "escalator",
+      "caption": "Take the escalator to First Floor.",
+      "voice": "Escalator to First Floor",
+      "baseNodeMs": 1833
+     },
+     {
+      "kind": "turn",
+      "type": "right",
+      "caption": "Turn right.",
+      "voice": "Right",
+      "baseNodeMs": 2260
+     },
+     {
+      "kind": "turn",
+      "type": "left",
+      "caption": "Turn left.",
+      "voice": "Left",
+      "baseNodeMs": 4370
+     },
+     {
+      "kind": "turn",
+      "type": "right",
+      "caption": "Turn right.",
+      "voice": "Right",
+      "baseNodeMs": 4522
+     },
+     {
+      "kind": "arrival",
+      "type": "arrival",
+      "caption": "You have arrived at your destination.",
+      "voice": "You have arrived",
+      "baseNodeMs": 4527
+     }
+    ],
+    "planVoiceOn": {
+     "announceMs": [
+      0,
+      900,
+      1800,
+      2291.3970684565793,
+      2774.746038008186,
+      5800,
+      5800,
+      5800
+     ],
+     "nodeMs": [
+      0.8492114252718717,
+      1348.6368750945587,
+      2077.563382624944,
+      2291.3970684565793,
+      2774.746038008186,
+      5412.071415796356,
+      5601.95512415729,
+      5609.265654661296
+     ],
+     "voiceStartMs": [
+      0,
+      900,
+      0,
+      0,
+      0,
+      5800,
+      0,
+      0
+     ],
+     "speechMs": [
+      700,
+      4700,
+      0,
+      0,
+      0,
+      3100,
+      0,
+      0
+     ],
+     "spoken": [
+      true,
+      true,
+      false,
+      false,
+      false,
+      true,
+      false,
+      false
+     ],
+     "covered": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "cue": [
+      "Right",
+      "Right, then Slightly right, then Escalator to First Floor, then Right",
+      "",
+      "",
+      "",
+      "Left, then Right, then You have arrived",
+      "",
+      ""
+     ],
+     "factors": [
+      1.25,
+      1,
+      1.25
+     ],
+     "totalMs": 5609.265654661296
+    },
+    "planVoiceOff": {
+     "announceMs": [
+      0,
+      900,
+      1662.0507060999553,
+      1833.1176547652635,
+      2259.796830406549,
+      3159.796830406549,
+      4059.796830406549,
+      4527.412523729037
+     ],
+     "nodeMs": [
+      0.6793691402174974,
+      1078.909500075647,
+      1662.0507060999553,
+      1833.1176547652635,
+      2259.796830406549,
+      4369.657132637085,
+      4521.564099325832,
+      4527.412523729037
+     ],
+     "voiceStartMs": [
+      0,
+      900,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "speechMs": [
+      700,
+      4700,
+      0,
+      0,
+      0,
+      3100,
+      0,
+      0
+     ],
+     "spoken": [
+      true,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "covered": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      false,
+      false,
+      false
+     ],
+     "cue": [
+      "Right",
+      "Right, then Slightly right, then Escalator to First Floor, then Right",
+      "",
+      "",
+      "",
+      "Left, then Right, then You have arrived",
+      "",
+      ""
+     ],
+     "factors": [
+      1,
+      1,
+      1
+     ],
+     "totalMs": 4527.412523729037
+    }
+   },
+   {
+    "key": "cross|GF>01|B03-transition-escalator-west|B03-GF-G-01-approach|B03-01-F-08-approach|false",
+    "baseTotalMs": 5629.956859091166,
+    "steps": [
+     {
+      "kind": "turn",
+      "type": "right",
+      "caption": "Turn right.",
+      "voice": "Right",
+      "baseNodeMs": 1
+     },
+     {
+      "kind": "turn",
+      "type": "right",
+      "caption": "Turn right.",
+      "voice": "Right",
+      "baseNodeMs": 1079
+     },
+     {
+      "kind": "turn",
+      "type": "slight-right",
+      "caption": "Bear slightly right.",
+      "voice": "Slightly right",
+      "baseNodeMs": 1662
+     },
+     {
+      "kind": "vertical",
+      "type": "escalator",
+      "caption": "Take the escalator to First Floor.",
+      "voice": "Escalator to First Floor",
+      "baseNodeMs": 1833
+     },
+     {
+      "kind": "turn",
+      "type": "right",
+      "caption": "Turn right.",
+      "voice": "Right",
+      "baseNodeMs": 2260
+     },
+     {
+      "kind": "destination",
+      "type": "destination-left",
+      "caption": "Your destination is on the left.",
+      "voice": "Destination on your left",
+      "baseNodeMs": 5416
+     },
+     {
+      "kind": "turn",
+      "type": "right",
+      "caption": "Turn right.",
+      "voice": "Right",
+      "baseNodeMs": 5625
+     },
+     {
+      "kind": "arrival",
+      "type": "arrival",
+      "caption": "You have arrived at your destination.",
+      "voice": "You have arrived",
+      "baseNodeMs": 5630
+     }
+    ],
+    "planVoiceOn": {
+     "announceMs": [
+      0,
+      900,
+      1662.0507060999553,
+      1833.1176547652635,
+      2259.796830406549,
+      5800,
+      5800,
+      5800
+     ],
+     "nodeMs": [
+      0.6793691402174974,
+      1078.909500075647,
+      1662.0507060999553,
+      1833.1176547652635,
+      2259.796830406549,
+      5415.893991835206,
+      5624.602347274016,
+      5629.956859091166
+     ],
+     "voiceStartMs": [
+      0,
+      900,
+      0,
+      0,
+      0,
+      5800,
+      0,
+      0
+     ],
+     "speechMs": [
+      700,
+      4700,
+      0,
+      0,
+      0,
+      4300,
+      0,
+      0
+     ],
+     "spoken": [
+      true,
+      true,
+      false,
+      false,
+      false,
+      true,
+      false,
+      false
+     ],
+     "covered": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "cue": [
+      "Right",
+      "Right, then Slightly right, then Escalator to First Floor, then Right",
+      "",
+      "",
+      "",
+      "Destination on your left, then Right, then You have arrived",
+      "",
+      ""
+     ],
+     "factors": [
+      1,
+      1,
+      1
+     ],
+     "totalMs": 5629.956859091166
+    },
+    "planVoiceOff": {
+     "announceMs": [
+      0,
+      900,
+      1662.0507060999553,
+      1833.1176547652635,
+      2259.796830406549,
+      5800,
+      5800,
+      5800
+     ],
+     "nodeMs": [
+      0.6793691402174974,
+      1078.909500075647,
+      1662.0507060999553,
+      1833.1176547652635,
+      2259.796830406549,
+      5415.893991835206,
+      5624.602347274016,
+      5629.956859091166
+     ],
+     "voiceStartMs": [
+      0,
+      900,
+      0,
+      0,
+      0,
+      5800,
+      0,
+      0
+     ],
+     "speechMs": [
+      700,
+      4700,
+      0,
+      0,
+      0,
+      4300,
+      0,
+      0
+     ],
+     "spoken": [
+      true,
+      true,
+      false,
+      false,
+      false,
+      true,
+      false,
+      false
+     ],
+     "covered": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "cue": [
+      "Right",
+      "Right, then Slightly right, then Escalator to First Floor, then Right",
+      "",
+      "",
+      "",
+      "Destination on your left, then Right, then You have arrived",
+      "",
+      ""
+     ],
+     "factors": [
+      1,
+      1,
+      1
+     ],
+     "totalMs": 5629.956859091166
+    }
+   },
+   {
+    "key": "cross|GF>01|B03-transition-escalator-west|B03-GF-G-01-approach|B03-01-F-09-approach|false",
+    "baseTotalMs": 5599.97056911895,
+    "steps": [
+     {
+      "kind": "turn",
+      "type": "right",
+      "caption": "Turn right.",
+      "voice": "Right",
+      "baseNodeMs": 1
+     },
+     {
+      "kind": "turn",
+      "type": "right",
+      "caption": "Turn right.",
+      "voice": "Right",
+      "baseNodeMs": 1079
+     },
+     {
+      "kind": "turn",
+      "type": "slight-right",
+      "caption": "Bear slightly right.",
+      "voice": "Slightly right",
+      "baseNodeMs": 1662
+     },
+     {
+      "kind": "vertical",
+      "type": "escalator",
+      "caption": "Take the escalator to First Floor.",
+      "voice": "Escalator to First Floor",
+      "baseNodeMs": 1833
+     },
+     {
+      "kind": "turn",
+      "type": "right",
+      "caption": "Turn right.",
+      "voice": "Right",
+      "baseNodeMs": 2260
+     },
+     {
+      "kind": "destination",
+      "type": "destination-left",
+      "caption": "Your destination is on the left.",
+      "voice": "Destination on your left",
+      "baseNodeMs": 5597
+     },
+     {
+      "kind": "arrival",
+      "type": "arrival",
+      "caption": "You have arrived at your destination.",
+      "voice": "You have arrived",
+      "baseNodeMs": 5600
+     }
+    ],
+    "planVoiceOn": {
+     "announceMs": [
+      0,
+      900,
+      1662.0507060999553,
+      1833.1176547652635,
+      2259.796830406549,
+      5800,
+      5800
+     ],
+     "nodeMs": [
+      0.6793691402174974,
+      1078.909500075647,
+      1662.0507060999553,
+      1833.1176547652635,
+      2259.796830406549,
+      5597.1873544021155,
+      5599.97056911895
+     ],
+     "voiceStartMs": [
+      0,
+      900,
+      0,
+      0,
+      0,
+      5800,
+      0
+     ],
+     "speechMs": [
+      700,
+      4700,
+      0,
+      0,
+      0,
+      3500,
+      0
+     ],
+     "spoken": [
+      true,
+      true,
+      false,
+      false,
+      false,
+      true,
+      false
+     ],
+     "covered": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "cue": [
+      "Right",
+      "Right, then Slightly right, then Escalator to First Floor, then Right",
+      "",
+      "",
+      "",
+      "Destination on your left, then You have arrived",
+      ""
+     ],
+     "factors": [
+      1,
+      1,
+      1
+     ],
+     "totalMs": 5599.97056911895
+    },
+    "planVoiceOff": {
+     "announceMs": [
+      0,
+      900,
+      1662.0507060999553,
+      1833.1176547652635,
+      2259.796830406549,
+      5800,
+      5800
+     ],
+     "nodeMs": [
+      0.6793691402174974,
+      1078.909500075647,
+      1662.0507060999553,
+      1833.1176547652635,
+      2259.796830406549,
+      5597.1873544021155,
+      5599.97056911895
+     ],
+     "voiceStartMs": [
+      0,
+      900,
+      0,
+      0,
+      0,
+      5800,
+      0
+     ],
+     "speechMs": [
+      700,
+      4700,
+      0,
+      0,
+      0,
+      3500,
+      0
+     ],
+     "spoken": [
+      true,
+      true,
+      false,
+      false,
+      false,
+      true,
+      false
+     ],
+     "covered": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "cue": [
+      "Right",
+      "Right, then Slightly right, then Escalator to First Floor, then Right",
+      "",
+      "",
+      "",
+      "Destination on your left, then You have arrived",
+      ""
+     ],
+     "factors": [
+      1,
+      1,
+      1
+     ],
+     "totalMs": 5599.97056911895
+    }
+   }
+  ]
+ }
+}

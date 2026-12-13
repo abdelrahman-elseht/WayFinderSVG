@@ -43,33 +43,43 @@ function failure(status: Exclude<RouteResult['status'], 'ok'>, reason: Localized
 
 const hashBits = new Uint32Array(new Float64Array(1).buffer);
 const hashNumber = new Float64Array(hashBits.buffer);
-/** Typed, allocation-free FNV-style mix; equal values hash equal, type tags keep 1 and '1' apart. */
-function hashValue(hash: number, value: unknown): number {
+// Two independent 32-bit lanes (64-bit fingerprint). Every 32-bit word of a float64 goes through a
+// sequential multiply/xorshift step, so sign flips, swaps and value moves between fields cannot cancel.
+let laneA = 0;
+let laneB = 0;
+function mixWord(word: number): void {
+  const a = Math.imul(laneA ^ word, 0x85ebca6b);
+  laneA = a ^ (a >>> 13);
+  const b = Math.imul(laneB + word, 0xcc9e2d51);
+  laneB = b ^ (b >>> 15);
+}
+/** Typed, allocation-free hash; equal values hash equal, type tags keep 1 and '1' apart. */
+function hashValue(value: unknown): void {
   switch (typeof value) {
     case 'number':
       hashNumber[0] = value;
-      hash = Math.imul(hash ^ 1, 16777619);
-      hash = Math.imul(hash ^ hashBits[0], 16777619);
-      return Math.imul(hash ^ hashBits[1], 16777619) >>> 0;
-    case 'string': {
-      hash = Math.imul(hash ^ 2, 16777619);
-      for (let index = 0; index < value.length; index++) hash = Math.imul(hash ^ value.charCodeAt(index), 16777619);
-      return Math.imul(hash ^ value.length, 16777619) >>> 0;
-    }
-    case 'undefined': return Math.imul(hash ^ 3, 16777619) >>> 0;
-    case 'boolean': return Math.imul(hash ^ (value ? 5 : 4), 16777619) >>> 0;
+      mixWord(1); mixWord(hashBits[0]); mixWord(hashBits[1]);
+      return;
+    case 'string':
+      mixWord(2);
+      for (let index = 0; index < value.length; index++) mixWord(value.charCodeAt(index));
+      mixWord(value.length);
+      return;
+    case 'undefined': mixWord(3); return;
+    case 'boolean': mixWord(value ? 5 : 4); return;
     default: {
       const text = String(value ?? '');
-      hash = Math.imul(hash ^ 6, 16777619);
-      for (let index = 0; index < text.length; index++) hash = Math.imul(hash ^ text.charCodeAt(index), 16777619);
-      return hash >>> 0;
+      mixWord(6);
+      for (let index = 0; index < text.length; index++) mixWord(text.charCodeAt(index));
+      mixWord(text.length);
     }
   }
 }
 
-function graphFingerprint(graph: NavigationGraph): string {
-  let hash = 2166136261;
-  const add = (value: unknown) => { hash = hashValue(hash, value); };
+/** Exported for the collision unit test only. */
+export function graphFingerprint(graph: NavigationGraph): string {
+  laneA = 2166136261; laneB = 0x811c9dc5 ^ 0x5bd1e995;
+  const add = hashValue;
   add(graph.routingPolicy); add(graph.metersPerUnit); add(graph.calibrationStatus); add(graph.status);
   const addPoints = (points?: Point[]) => { add(points?.length); points?.forEach(point => { add(point?.[0]); add(point?.[1]); }); };
   add('walls'); add(graph.walls?.length); graph.walls?.forEach(wall => { add(wall?.length); wall?.forEach(point => { add(point?.[0]); add(point?.[1]); }); });
@@ -87,7 +97,7 @@ function graphFingerprint(graph: NavigationGraph): string {
     add(constraints.walls.length); constraints.walls.forEach(wall => { add(wall.length); wall.forEach(point => { add(point?.[0]); add(point?.[1]); }); });
     constraints.navigableAreas.forEach(addPoints);
   }
-  return hash.toString(16);
+  return (laneA >>> 0).toString(16).padStart(8, '0') + (laneB >>> 0).toString(16).padStart(8, '0');
 }
 
 /** Detached copy so callers may mutate a returned route without corrupting the cache. */

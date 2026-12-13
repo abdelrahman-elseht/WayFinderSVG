@@ -8,6 +8,7 @@ import * as THREE from 'three';
 import type { MapFeature, Point, Room } from '@wayfinding/map-engine';
 import { highContrastMapPalette, mapPalette } from '../palette';
 import { buildDoorLeaves, leafMatrices, type DoorLeaf } from './doorLeafModel';
+import { registerFadeTarget } from './followFade';
 
 const BASE_Y = .02; // block base height in FloorMap
 const SHARED_BOX = new THREE.BoxGeometry(1, 1, 1);
@@ -29,10 +30,22 @@ export function DoorLeaves({ rooms, features, center, forcedColors, selectedId =
   const leaves = useMemo(() => buildDoorLeaves(rooms, features), [rooms, features]);
   const mesh = useMemo(() => {
     if (!leaves.length) return null;
-    const material = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .9, depthWrite: false }); // the colour lives in instanceColor
+    const material = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .9, depthWrite: false, transparent: true }); // the colour lives in instanceColor
+    // Per-leaf opacity for Follow view (leaves fade with their block); 1 everywhere otherwise.
+    material.onBeforeCompile = shader => {
+      shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nattribute float aFade; varying float vFade;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvFade = aFade;');
+      shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vFade;').replace('#include <opaque_fragment>', '#include <opaque_fragment>\ngl_FragColor.a *= vFade;');
+    };
+    material.customProgramCacheKey = () => 'door-leaf-fade';
     const instanced = new THREE.InstancedMesh(SHARED_BOX, material, leaves.length);
     instanced.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(leaves.length * 3), 3);
     instanced.instanceMatrix = new THREE.InstancedBufferAttribute(matricesFor(leaves, center), 16);
+    const fade = new Float32Array(leaves.length).fill(1);
+    const fadeAttribute = new THREE.InstancedBufferAttribute(fade, 1);
+    instanced.geometry = SHARED_BOX.clone(); instanced.geometry.setAttribute('aFade', fadeAttribute);
+    const ids = new Map<string, number[]>();
+    leaves.forEach((leaf, i) => ids.set(leaf.id, [...(ids.get(leaf.id) ?? []), i]));
+    instanced.userData.setFade = (roomId: string, value: number) => { for (const i of ids.get(roomId) ?? []) fade[i] = value; fadeAttribute.needsUpdate = true; };
     instanced.name = 'door-leaves';
     instanced.renderOrder = 4; // after the blocks, before the route (20); no depth write so the route line always draws over a leaf
     instanced.frustumCulled = false;
@@ -45,7 +58,8 @@ export function DoorLeaves({ rooms, features, center, forcedColors, selectedId =
     if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
     invalidate();
   }, [mesh, leaves, forcedColors, selectedId, invalidate]);
-  useEffect(() => () => { if (mesh) { (mesh.material as THREE.Material).dispose(); mesh.dispose(); } }, [mesh]);
+  useEffect(() => { if (!mesh) return; return registerFadeTarget((id, opacity) => { (mesh.userData.setFade as (roomId: string, value: number) => void)(id, opacity); invalidate(); }); }, [mesh, invalidate]);
+  useEffect(() => () => { if (mesh) { (mesh.material as THREE.Material).dispose(); mesh.geometry.dispose(); mesh.dispose(); } }, [mesh]);
   // Dev/test only: lets browser checks read leaves and draw calls. Ships nothing in production.
   useEffect(() => {
     if (!mesh || typeof window === 'undefined' || process.env.NODE_ENV === 'production') return;

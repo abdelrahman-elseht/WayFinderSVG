@@ -1,0 +1,162 @@
+PASS no floor mark on single-floor route 0
+PASS scrubbing pauses playback {"ph":"paused"}
+PASS progress follows finger to 20% 0.200
+PASS reveal matches part progress 0.200
+PASS arrow tip valid at 20% {"x":1.791137699637252,"z":1.1313577147851948,"valid":true}
+PASS aria-valuenow 20 20
+PASS aria-valuetext has floor and percent Floor GF, 20%
+PASS progress follows finger to 80% 0.800
+PASS tip moved between 20% and 80% [{"x":1.791137699637252,"z":1.1313577147851948,"valid":true},{"x":-3.828734050022092,"z":1.8122067789192033,"valid":true}]
+PASS tip returns to the same place at 20% [{"x":1.791137699637252,"z":1.1313577147851948,"valid":true},{"x":1.791137699637252,"z":1.1313577147851948,"valid":true}]
+PASS React renders <= 1 per 100 ms during drag {"ms":16226,"reactRendersDuring":0,"per100ms":0,"totalSinceDown":0}
+PASS playback resumes after release playing
+PASS resumes from release point (no restart) {"releasedAt":0.4000000236066416,"after60ms":0.4037275934544752,"after860ms":0.5950120487440954,"expectedDelta":0.19491582978510857,"phase0":"playing","phase1":"playing"}
+PASS same pace as before 0.1913 vs 0.1949
+PASS sidebar bar in sync 0.595 0.595
+PASS tap jumps to 30% 0.300
+PASS Home -> 0 0
+PASS Arrow (toward end) +2 2
+PASS PageUp +10 12
+PASS End -> 100 and complete "complete"
+PASS 0 console errors 
+{"floorMarks":0,"dur":4158.205112912392,"startProgress":0.28019300836701816,"drag3s":{"ms":16226,"reactRendersDuring":0,"per100ms":0,"totalSinceDown":0},"resume":{"releasedAt":0.4000000236066416,"after60ms":0.4037275934544752,"after860ms":0.5950120487440954,"expectedDelta":0.19491582978510857,"phase0":"playing","phase1":"playing"},"keyboard":{"v0":30,"home":0,"right":2,"pgup":12,"end":100,"phaseAtEnd":"complete"}}
+ALL PASS
+PASS no floor mark on single-floor route 0
+PASS scrubbing pauses playback {"ph":"paused"}
+PASS progress follows finger to 20% 0.200
+PASS reveal matches part progress 0.200
+PASS arrow tip valid at 20% {"x":1.791137699637252,"z":1.1313577147851948,"valid":true}
+PASS aria-valuenow 20 20
+PASS aria-valuetext has floor and percent Floor GF, 20%
+PASS progress follows finger to 80% 0.800
+PASS tip moved between 20% and 80% [{"x":1.791137699637252,"z":1.1313577147851948,"valid":true},{"x":-3.828734050022092,"z":1.8122067789192033,"valid":true}]
+PASS tip returns to the same place at 20% [{"x":1.791137699637252,"z":1.1313577147851948,"valid":true},{"x":1.791137699637252,"z":1.1313577147851948,"valid":true}]
+PASS React renders <= 1 per 100 ms during drag {"ms":9248,"reactRendersDuring":0,"per100ms":0,"totalSinceDown":0}
+PASS playback resumes after release playing
+PASS resumes from release point (no restart) {"releasedAt":0.4000000236066416,"after60ms":0.41642537977053734,"after860ms":0.6130967747126538,"expectedDelta":0.19568539259670353,"phase0":"playing","phase1":"playing"}
+PASS same pace as before 0.1967 vs 0.1957
+PASS sidebar bar in sync 0.613 0.613
+PASS tap jumps to 30% 0.300
+PASS Home -> 0 0
+PASS Arrow (toward end) +2 2
+PASS PageUp +10 12
+PASS End -> 100 and complete "complete"
+PASS 0 console errors 
+{"floorMarks":0,"dur":4158.205112912392,"startProgress":0.2859166317491393,"drag3s":{"ms":9248,"reactRendersDuring":0,"per100ms":0,"totalSinceDown":0},"resume":{"releasedAt":0.4000000236066416,"after60ms":0.41642537977053734,"after860ms":0.6130967747126538,"expectedDelta":0.19568539259670353,"phase0":"playing","phase1":"playing"},"keyboard":{"v0":30,"home":0,"right":2,"pgup":12,"end":100,"phaseAtEnd":"complete"}}
+ALL PASS
+PASS floor mark shown 1
+PASS scrubbing pauses playback {"ph":"paused"}
+PASS progress follows finger to 20% 0.200
+PASS Follow view chase camera active while dragging {"blend":0.9999999999998318,"persp":true,"faded":0}
+PASS reveal matches part progress 0.586
+PASS arrow tip valid at 20% {"x":2.8918176511685396,"z":1.7759461400176337,"valid":true}
+PASS aria-valuenow 20 20
+PASS aria-valuetext has floor and percent Floor GF, 20%
+PASS floor at 20% is start floor GF
+PASS progress follows finger to 80% 0.800
+PASS tip moved between 20% and 80% [{"x":2.8918176511685396,"z":1.7759461400176337,"valid":true},{"x":2.37598911853639,"z":-3.652576428173852,"valid":true}]
+PASS floor at 80% is destination floor 01
+PASS tip returns to the same place at 20% [{"x":2.8918176511685396,"z":1.7759461400176337,"valid":true},{"x":2.8918176511685396,"z":1.7759461400176337,"valid":true}]
+PASS floor switches back at 20% GF
+PASS floor switches correctly across the boundary both ways []
+PASS React renders <= 1 per 100 ms during drag {"ms":19799,"reactRendersDuring":18,"per100ms":0.091,"totalSinceDown":56}
+PASS playback resumes after release playing
+PASS resumes from release point (no restart) {"releasedAt":0.4000000236066416,"after60ms":0.40145966695638374,"after860ms":0.5044499977814426,"expectedDelta":0.10734296099566373,"phase0":"playing","phase1":"playing"}
+PASS same pace as before 0.1030 vs 0.1073
+PASS sidebar bar in sync 0.504 0.504
+PASS tap jumps to 30% 0.300
+PASS Home -> 0 0
+PASS Arrow (toward end) +2 2
+PASS PageUp +10 12
+PASS End -> 100 and complete "complete"
+PASS 0 console errors 
+{"floorMarks":1,"dur":7604.5973805855465,"startProgress":0.16829293333128115,"follow20":{"blend":0.9999999999998318,"persp":true,"faded":0},"markProgress":0.3411,"boundary":[{"p":0.241,"floor":"GF","select":"GF","ok":true},{"p":0.311,"floor":"GF","select":"GF","ok":true},{"p":0.331,"floor":"GF","select":"GF","ok":true},{"p":0.351,"floor":"01","select":"01","ok":true},{"p":0.371,"floor":"01","select":"01","ok":true},{"p":0.441,"floor":"01","select":"01","ok":true},{"p":0.351,"floor":"01","select":"01","ok":true},{"p":0.331,"floor":"GF","select":"GF","ok":true},{"p":0.311,"floor":"GF","select":"GF","ok":true},{"p":0.241,"floor":"GF","select":"GF","ok":true}],"drag3s":{"ms":19799,"reactRendersDuring":18,"per100ms":0.091,"totalSinceDown":56},"resume":{"releasedAt":0.4000000236066416,"after60ms":0.40145966695638374,"after860ms":0.5044499977814426,"expectedDelta":0.10734296099566373,"phase0":"playing","phase1":"playing"},"keyboard":{"v0":30,"home":0,"right":2,"pgup":12,"end":100,"phaseAtEnd":"complete"}}
+ALL PASS
+PASS floor mark shown 1
+PASS scrubbing pauses playback {"ph":"paused"}
+PASS progress follows finger to 20% 0.200
+PASS reveal matches part progress 0.586
+PASS arrow tip valid at 20% {"x":2.8918176511685396,"z":1.7759461400176337,"valid":true}
+PASS aria-valuenow 20 20
+PASS aria-valuetext has floor and percent Floor GF, 20%
+PASS floor at 20% is start floor GF
+PASS progress follows finger to 80% 0.800
+PASS tip moved between 20% and 80% [{"x":2.8918176511685396,"z":1.7759461400176337,"valid":true},{"x":2.37598911853639,"z":-3.652576428173852,"valid":true}]
+PASS floor at 80% is destination floor 01
+PASS tip returns to the same place at 20% [{"x":2.8918176511685396,"z":1.7759461400176337,"valid":true},{"x":2.8918176511685396,"z":1.7759461400176337,"valid":true}]
+PASS floor switches back at 20% GF
+PASS floor switches correctly across the boundary both ways []
+PASS React renders <= 1 per 100 ms during drag {"ms":10232,"reactRendersDuring":20,"per100ms":0.195,"totalSinceDown":60}
+PASS playback resumes after release playing
+PASS resumes from release point (no restart) {"releasedAt":0.4000000236066416,"after60ms":0.40990192849569695,"after860ms":0.5155879970401959,"expectedDelta":0.10811880745812351,"phase0":"playing","phase1":"playing"}
+PASS same pace as before 0.1057 vs 0.1081
+PASS sidebar bar in sync 0.516 0.516
+PASS tap jumps to 30% 0.300
+PASS Home -> 0 0
+PASS Arrow (toward end) +2 2
+PASS PageUp +10 12
+PASS End -> 100 and complete "complete"
+PASS 0 console errors 
+{"floorMarks":1,"dur":7604.5973805855465,"startProgress":0.16683328998545782,"markProgress":0.3411,"boundary":[{"p":0.241,"floor":"GF","select":"GF","ok":true},{"p":0.311,"floor":"GF","select":"GF","ok":true},{"p":0.331,"floor":"GF","select":"GF","ok":true},{"p":0.351,"floor":"01","select":"01","ok":true},{"p":0.371,"floor":"01","select":"01","ok":true},{"p":0.441,"floor":"01","select":"01","ok":true},{"p":0.351,"floor":"01","select":"01","ok":true},{"p":0.331,"floor":"GF","select":"GF","ok":true},{"p":0.311,"floor":"GF","select":"GF","ok":true},{"p":0.241,"floor":"GF","select":"GF","ok":true}],"drag3s":{"ms":10232,"reactRendersDuring":20,"per100ms":0.195,"totalSinceDown":60},"resume":{"releasedAt":0.4000000236066416,"after60ms":0.40990192849569695,"after860ms":0.5155879970401959,"expectedDelta":0.10811880745812351,"phase0":"playing","phase1":"playing"},"keyboard":{"v0":30,"home":0,"right":2,"pgup":12,"end":100,"phaseAtEnd":"complete"}}
+ALL PASS
+PASS no floor mark on single-floor route 0
+PASS scrubbing pauses playback {"ph":"paused"}
+PASS progress follows finger to 20% 0.200
+PASS reveal matches part progress 0.200
+PASS arrow tip valid at 20% {"x":1.791137703635909,"z":1.1313571012914576,"valid":true}
+PASS aria-valuenow 20 20
+PASS aria-valuetext has floor and percent الطابق GF, 20%
+PASS progress follows finger to 80% 0.800
+PASS tip moved between 20% and 80% [{"x":1.791137703635909,"z":1.1313571012914576,"valid":true},{"x":-3.828733440551407,"z":1.8122067086526932,"valid":true}]
+PASS tip returns to the same place at 20% [{"x":1.791137703635909,"z":1.1313571012914576,"valid":true},{"x":1.791137703635909,"z":1.1313571012914576,"valid":true}]
+PASS React renders <= 1 per 100 ms during drag {"ms":9529,"reactRendersDuring":0,"per100ms":0,"totalSinceDown":0}
+PASS playback resumes after release playing
+PASS resumes from release point (no restart) {"releasedAt":0.40000002360664155,"after60ms":0.4208263170776207,"after860ms":0.6148042421899055,"expectedDelta":0.1943146088419096,"phase0":"playing","phase1":"playing"}
+PASS same pace as before 0.1940 vs 0.1943
+PASS sidebar bar in sync 0.616 0.616
+PASS tap jumps to 30% 0.300
+PASS Home -> 0 0
+PASS Arrow (toward end) +2 2
+PASS PageUp +10 12
+PASS End -> 100 and complete "complete"
+PASS 0 console errors 
+{"floorMarks":0,"dur":4158.205112912392,"startProgress":0.2910390341808943,"drag3s":{"ms":9529,"reactRendersDuring":0,"per100ms":0,"totalSinceDown":0},"resume":{"releasedAt":0.40000002360664155,"after60ms":0.4208263170776207,"after860ms":0.6148042421899055,"expectedDelta":0.1943146088419096,"phase0":"playing","phase1":"playing"},"keyboard":{"v0":30,"home":0,"right":2,"pgup":12,"end":100,"phaseAtEnd":"complete"}}
+ALL PASS
+PASS floor mark shown 1
+PASS scrubbing pauses playback {"ph":"paused"}
+PASS progress follows finger to 20% 0.200
+PASS Follow view chase camera active while dragging {"blend":0.9999999986894251,"persp":true,"faded":0}
+PASS reveal matches part progress 0.372
+PASS arrow tip valid at 20% {"x":1.80911620353716,"z":1.4460233606682846,"valid":true}
+PASS aria-valuenow 20 20
+PASS aria-valuetext has floor and percent الطابق GF, 20%
+PASS floor at 20% is start floor GF
+PASS progress follows finger to 80% 0.800
+PASS tip moved between 20% and 80% [{"x":1.80911620353716,"z":1.4460233606682846,"valid":true},{"x":3.4854074233209213,"z":0.4751785175007763,"valid":true}]
+PASS floor at 80% is destination floor 01
+PASS tip returns to the same place at 20% [{"x":1.80911620353716,"z":1.4460233606682846,"valid":true},{"x":1.80911620353716,"z":1.4460233606682846,"valid":true}]
+PASS floor switches back at 20% GF
+PASS floor switches correctly across the boundary both ways []
+PASS React renders <= 1 per 100 ms during drag {"ms":11674,"reactRendersDuring":20,"per100ms":0.171,"totalSinceDown":60}
+PASS playback resumes after release playing
+PASS resumes from release point (no restart) {"releasedAt":0.40000002360664155,"after60ms":0.4200553091648104,"after860ms":0.6183705915375006,"expectedDelta":0.1959326812994408,"phase0":"playing","phase1":"playing"}
+PASS same pace as before 0.1983 vs 0.1959
+PASS sidebar bar in sync 0.648 0.648
+PASS tap jumps to 30% 0.300
+PASS Home -> 0 0
+PASS Arrow (toward end) +2 2
+PASS PageUp +10 12
+PASS End -> 100 and complete "complete"
+PASS 0 console errors 
+{"floorMarks":1,"dur":4826.657777131018,"startProgress":0.2606772756812184,"follow20":{"blend":0.9999999986894251,"persp":true,"faded":0},"markProgress":0.537417,"boundary":[{"p":0.437,"floor":"GF","select":"GF","ok":true},{"p":0.507,"floor":"GF","select":"GF","ok":true},{"p":0.527,"floor":"GF","select":"GF","ok":true},{"p":0.547,"floor":"01","select":"01","ok":true},{"p":0.567,"floor":"01","select":"01","ok":true},{"p":0.637,"floor":"01","select":"01","ok":true},{"p":0.547,"floor":"01","select":"01","ok":true},{"p":0.527,"floor":"GF","select":"GF","ok":true},{"p":0.507,"floor":"GF","select":"GF","ok":true},{"p":0.437,"floor":"GF","select":"GF","ok":true}],"drag3s":{"ms":11674,"reactRendersDuring":20,"per100ms":0.171,"totalSinceDown":60},"resume":{"releasedAt":0.40000002360664155,"after60ms":0.4200553091648104,"after860ms":0.6183705915375006,"expectedDelta":0.1959326812994408,"phase0":"playing","phase1":"playing"},"keyboard":{"v0":30,"home":0,"right":2,"pgup":12,"end":100,"phaseAtEnd":"complete"}}
+ALL PASS
+PASS chase camera engaged 0.9998950891902884
+PASS roof text and door leaves register as fade targets 2
+FAIL click on a roof while following selects that room [{"clicked":"Stair 02","code":"G-23","shown":"Stair 02","ok":true}]
+PASS 0 console errors 
+PASS chase camera engaged 0.9999994572577035
+PASS roof text and door leaves register as fade targets 2
+PASS 0 console errors 
+roofAttr {"min":0.30000001192092896,"count":872,"low":84}
+{"forced":["B03-GF-G-24","B03-GF-G-23","B03-GF-G-22","B03-GF-G-25"],"faded":["B03-GF-G-22","B03-GF-G-23","B03-GF-G-24","B03-GF-G-25"],"targets":2}
+ALLDONE

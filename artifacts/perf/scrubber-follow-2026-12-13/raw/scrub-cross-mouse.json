@@ -1,0 +1,226 @@
+{
+  "args": {
+    "scenario": "cross",
+    "input": "mouse",
+    "follow": "0",
+    "lang": "en",
+    "name": "scrub-cross-mouse"
+  },
+  "checks": [
+    {
+      "name": "floor mark shown",
+      "ok": true,
+      "detail": 1
+    },
+    {
+      "name": "scrubbing pauses playback",
+      "ok": true,
+      "detail": "{\"ph\":\"paused\"}"
+    },
+    {
+      "name": "progress follows finger to 20%",
+      "ok": true,
+      "detail": "0.200"
+    },
+    {
+      "name": "reveal matches part progress",
+      "ok": true,
+      "detail": "0.586"
+    },
+    {
+      "name": "arrow tip valid at 20%",
+      "ok": true,
+      "detail": "{\"x\":2.8918176511685396,\"z\":1.7759461400176337,\"valid\":true}"
+    },
+    {
+      "name": "aria-valuenow 20",
+      "ok": true,
+      "detail": "20"
+    },
+    {
+      "name": "aria-valuetext has floor and percent",
+      "ok": true,
+      "detail": "Floor GF, 20%"
+    },
+    {
+      "name": "floor at 20% is start floor",
+      "ok": true,
+      "detail": "GF"
+    },
+    {
+      "name": "progress follows finger to 80%",
+      "ok": true,
+      "detail": "0.800"
+    },
+    {
+      "name": "tip moved between 20% and 80%",
+      "ok": true,
+      "detail": "[{\"x\":2.8918176511685396,\"z\":1.7759461400176337,\"valid\":true},{\"x\":2.37598911853639,\"z\":-3.652576428173852,\"valid\":true}]"
+    },
+    {
+      "name": "floor at 80% is destination floor",
+      "ok": true,
+      "detail": "01"
+    },
+    {
+      "name": "tip returns to the same place at 20%",
+      "ok": true,
+      "detail": "[{\"x\":2.8918176511685396,\"z\":1.7759461400176337,\"valid\":true},{\"x\":2.8918176511685396,\"z\":1.7759461400176337,\"valid\":true}]"
+    },
+    {
+      "name": "floor switches back at 20%",
+      "ok": true,
+      "detail": "GF"
+    },
+    {
+      "name": "floor switches correctly across the boundary both ways",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "React renders <= 1 per 100 ms during drag",
+      "ok": true,
+      "detail": "{\"ms\":10232,\"reactRendersDuring\":20,\"per100ms\":0.195,\"totalSinceDown\":60}"
+    },
+    {
+      "name": "playback resumes after release",
+      "ok": true,
+      "detail": "playing"
+    },
+    {
+      "name": "resumes from release point (no restart)",
+      "ok": true,
+      "detail": "{\"releasedAt\":0.4000000236066416,\"after60ms\":0.40990192849569695,\"after860ms\":0.5155879970401959,\"expectedDelta\":0.10811880745812351,\"phase0\":\"playing\",\"phase1\":\"playing\"}"
+    },
+    {
+      "name": "same pace as before",
+      "ok": true,
+      "detail": "0.1057 vs 0.1081"
+    },
+    {
+      "name": "sidebar bar in sync",
+      "ok": true,
+      "detail": "0.516 0.516"
+    },
+    {
+      "name": "tap jumps to 30%",
+      "ok": true,
+      "detail": "0.300"
+    },
+    {
+      "name": "Home -> 0",
+      "ok": true,
+      "detail": 0
+    },
+    {
+      "name": "Arrow (toward end) +2",
+      "ok": true,
+      "detail": 2
+    },
+    {
+      "name": "PageUp +10",
+      "ok": true,
+      "detail": 12
+    },
+    {
+      "name": "End -> 100 and complete",
+      "ok": true,
+      "detail": "\"complete\""
+    },
+    {
+      "name": "0 console errors",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "log": {
+    "floorMarks": 1,
+    "dur": 7604.5973805855465,
+    "startProgress": 0.16683328998545782,
+    "markProgress": 0.3411,
+    "boundary": [
+      {
+        "p": 0.241,
+        "floor": "GF",
+        "select": "GF",
+        "ok": true
+      },
+      {
+        "p": 0.311,
+        "floor": "GF",
+        "select": "GF",
+        "ok": true
+      },
+      {
+        "p": 0.331,
+        "floor": "GF",
+        "select": "GF",
+        "ok": true
+      },
+      {
+        "p": 0.351,
+        "floor": "01",
+        "select": "01",
+        "ok": true
+      },
+      {
+        "p": 0.371,
+        "floor": "01",
+        "select": "01",
+        "ok": true
+      },
+      {
+        "p": 0.441,
+        "floor": "01",
+        "select": "01",
+        "ok": true
+      },
+      {
+        "p": 0.351,
+        "floor": "01",
+        "select": "01",
+        "ok": true
+      },
+      {
+        "p": 0.331,
+        "floor": "GF",
+        "select": "GF",
+        "ok": true
+      },
+      {
+        "p": 0.311,
+        "floor": "GF",
+        "select": "GF",
+        "ok": true
+      },
+      {
+        "p": 0.241,
+        "floor": "GF",
+        "select": "GF",
+        "ok": true
+      }
+    ],
+    "drag3s": {
+      "ms": 10232,
+      "reactRendersDuring": 20,
+      "per100ms": 0.195,
+      "totalSinceDown": 60
+    },
+    "resume": {
+      "releasedAt": 0.4000000236066416,
+      "after60ms": 0.40990192849569695,
+      "after860ms": 0.5155879970401959,
+      "expectedDelta": 0.10811880745812351,
+      "phase0": "playing",
+      "phase1": "playing"
+    },
+    "keyboard": {
+      "v0": 30,
+      "home": 0,
+      "right": 2,
+      "pgup": 12,
+      "end": 100,
+      "phaseAtEnd": "complete"
+    }
+  }
+}

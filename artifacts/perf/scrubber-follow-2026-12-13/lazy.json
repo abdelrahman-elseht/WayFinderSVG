@@ -1,0 +1,18 @@
+{
+  "chunksBeforeToggle": 1,
+  "chunksAfterToggle": 2,
+  "chunks": [
+    {
+      "url": "/_next/static/chunks/apps_web_components_map-render_FollowCamera_tsx_0d2tbv1._.js",
+      "bytes": 966,
+      "at": 1797134613959,
+      "afterToggleMs": -4433
+    },
+    {
+      "url": "/_next/static/chunks/apps_web_components_map-render_0tr-q41._.js",
+      "bytes": 39167,
+      "at": 1797134618576,
+      "afterToggleMs": 184
+    }
+  ]
+}

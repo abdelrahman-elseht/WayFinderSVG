@@ -11,6 +11,7 @@ import secondContent from '@content/B03/02.json';
 import { WayfindingApp } from '../components/WayfindingApp';
 import { publishedContent } from '../lib/content-store';
 import { publishedNavigation } from '../lib/navigation-store';
+import { publishedSettings } from '../lib/kiosk-settings-store';
 import { publicFloorDirectories, publicMapBundle } from '../lib/public-navigation-bundle';
 import type { FloorBundle } from '@wayfinding/map-engine';
 
@@ -61,6 +62,6 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ f
       position: 'fixed', top: 8, left: 8, zIndex: 10000, padding: '8px 12px',
       background: '#fff3cd', color: '#422006', border: '2px solid #b45309', fontWeight: 700,
     }}>DEVELOPMENT TEST ONLY | Navigation V2 diagnostic candidate | G-39 and G-40 have no incident edges</aside>}
-    <WayfindingApp floorBundle={initialBundle} initialGraphLoaded={false} floorDirectories={directories} initialRevision={initialRevision} floorOptions={publicFloorBundles.map(item => item.floorData.floor)} configuredKioskId={kioskId} />
+    <WayfindingApp floorBundle={initialBundle} initialGraphLoaded={false} floorDirectories={directories} initialRevision={initialRevision} floorOptions={publicFloorBundles.map(item => item.floorData.floor)} configuredKioskId={kioskId} settings={await publishedSettings()} />
   </>;
 }

@@ -1,0 +1,2494 @@
+{
+ "turbopack-before": {
+  "median": {
+   "map_ready_ms": 6081.1,
+   "evaluate_script_ms": 873,
+   "v8_compile_ms": 934.5,
+   "function_call_ms": 1335.2,
+   "long_tasks": 11,
+   "long_task_sum_ms": 2334,
+   "long_task_max_ms": 540,
+   "js_files": 12,
+   "js_decoded_kb": 1465.1
+  },
+  "runs": [
+   {
+    "map_ready_ms": 6081.1,
+    "evaluate_script_ms": 873,
+    "v8_compile_ms": 951,
+    "function_call_ms": 1462.1,
+    "long_tasks": 11,
+    "long_task_sum_ms": 2334,
+    "long_task_max_ms": 540,
+    "js_files": 12,
+    "js_decoded_kb": 1465.1,
+    "js_files_list": [
+     [
+      "310vm2bl3xxpt.js",
+      5364
+     ],
+     [
+      "0y-dctk-kmqss.js",
+      32445
+     ],
+     [
+      "27t_qfc-3_lzs.js",
+      229156
+     ],
+     [
+      "3ewp08ebnb49j.js",
+      162205
+     ],
+     [
+      "turbopack-3gtj9pu_61md_.js",
+      9721
+     ],
+     [
+      "3fntmmi971322.js",
+      14377
+     ],
+     [
+      "44rmftmjve7ck.js",
+      448
+     ],
+     [
+      "3ts7ou4_8v_uz.js",
+      49024
+     ],
+     [
+      "31u4__5pydq_p.js",
+      50526
+     ],
+     [
+      "2s7_4iwgtr9oy.js",
+      2493
+     ],
+     [
+      "11ppgk_zi-o_x.js",
+      851145
+     ],
+     [
+      "3unwzmvj8i5vz.js",
+      93396
+     ]
+    ]
+   },
+   {
+    "map_ready_ms": 6149.9,
+    "evaluate_script_ms": 892.1,
+    "v8_compile_ms": 934.5,
+    "function_call_ms": 1325.2,
+    "long_tasks": 10,
+    "long_task_sum_ms": 2402,
+    "long_task_max_ms": 590,
+    "js_files": 12,
+    "js_decoded_kb": 1465.1,
+    "js_files_list": [
+     [
+      "310vm2bl3xxpt.js",
+      5364
+     ],
+     [
+      "0y-dctk-kmqss.js",
+      32445
+     ],
+     [
+      "27t_qfc-3_lzs.js",
+      229156
+     ],
+     [
+      "44rmftmjve7ck.js",
+      448
+     ],
+     [
+      "turbopack-3gtj9pu_61md_.js",
+      9721
+     ],
+     [
+      "3fntmmi971322.js",
+      14377
+     ],
+     [
+      "3ewp08ebnb49j.js",
+      162205
+     ],
+     [
+      "3ts7ou4_8v_uz.js",
+      49024
+     ],
+     [
+      "31u4__5pydq_p.js",
+      50526
+     ],
+     [
+      "2s7_4iwgtr9oy.js",
+      2493
+     ],
+     [
+      "11ppgk_zi-o_x.js",
+      851145
+     ],
+     [
+      "3unwzmvj8i5vz.js",
+      93396
+     ]
+    ]
+   },
+   {
+    "map_ready_ms": 5997.6,
+    "evaluate_script_ms": 768.2,
+    "v8_compile_ms": 850.7,
+    "function_call_ms": 1335.2,
+    "long_tasks": 11,
+    "long_task_sum_ms": 2135,
+    "long_task_max_ms": 479,
+    "js_files": 12,
+    "js_decoded_kb": 1465.1,
+    "js_files_list": [
+     [
+      "310vm2bl3xxpt.js",
+      5364
+     ],
+     [
+      "0y-dctk-kmqss.js",
+      32445
+     ],
+     [
+      "27t_qfc-3_lzs.js",
+      229156
+     ],
+     [
+      "3ewp08ebnb49j.js",
+      162205
+     ],
+     [
+      "turbopack-3gtj9pu_61md_.js",
+      9721
+     ],
+     [
+      "3fntmmi971322.js",
+      14377
+     ],
+     [
+      "44rmftmjve7ck.js",
+      448
+     ],
+     [
+      "3ts7ou4_8v_uz.js",
+      49024
+     ],
+     [
+      "31u4__5pydq_p.js",
+      50526
+     ],
+     [
+      "2s7_4iwgtr9oy.js",
+      2493
+     ],
+     [
+      "11ppgk_zi-o_x.js",
+      851145
+     ],
+     [
+      "3unwzmvj8i5vz.js",
+      93396
+     ]
+    ]
+   }
+  ]
+ },
+ "turbopack-after-kiosk-canvas": {
+  "median": {
+   "map_ready_ms": 5078.5,
+   "evaluate_script_ms": 888.1,
+   "v8_compile_ms": 940.2,
+   "function_call_ms": 1528.7,
+   "long_tasks": 12,
+   "long_task_sum_ms": 2488,
+   "long_task_max_ms": 600,
+   "js_files": 12,
+   "js_decoded_kb": 1445.8
+  },
+  "runs": [
+   {
+    "map_ready_ms": 10582.2,
+    "evaluate_script_ms": 1488.4,
+    "v8_compile_ms": 1523.2,
+    "function_call_ms": 2307.3,
+    "long_tasks": 14,
+    "long_task_sum_ms": 3811,
+    "long_task_max_ms": 1097,
+    "js_files": 12,
+    "js_decoded_kb": 1445.8,
+    "js_files_list": [
+     [
+      "310vm2bl3xxpt.js",
+      5364
+     ],
+     [
+      "0y-dctk-kmqss.js",
+      32445
+     ],
+     [
+      "turbopack-3gtj9pu_61md_.js",
+      9721
+     ],
+     [
+      "3ewp08ebnb49j.js",
+      162205
+     ],
+     [
+      "27t_qfc-3_lzs.js",
+      229156
+     ],
+     [
+      "11k5_xw7x-ee2.js",
+      448
+     ],
+     [
+      "3fntmmi971322.js",
+      14377
+     ],
+     [
+      "3ts7ou4_8v_uz.js",
+      49024
+     ],
+     [
+      "31u4__5pydq_p.js",
+      50526
+     ],
+     [
+      "2s7_4iwgtr9oy.js",
+      2493
+     ],
+     [
+      "11ppgk_zi-o_x.js",
+      851145
+     ],
+     [
+      "3aw3yb6x7-9ks.js",
+      73561
+     ]
+    ]
+   },
+   {
+    "map_ready_ms": 4641.5,
+    "evaluate_script_ms": 805.1,
+    "v8_compile_ms": 900.5,
+    "function_call_ms": 1431.6,
+    "long_tasks": 11,
+    "long_task_sum_ms": 2287,
+    "long_task_max_ms": 525,
+    "js_files": 12,
+    "js_decoded_kb": 1445.8,
+    "js_files_list": [
+     [
+      "310vm2bl3xxpt.js",
+      5364
+     ],
+     [
+      "0y-dctk-kmqss.js",
+      32445
+     ],
+     [
+      "27t_qfc-3_lzs.js",
+      229156
+     ],
+     [
+      "3ewp08ebnb49j.js",
+      162205
+     ],
+     [
+      "turbopack-3gtj9pu_61md_.js",
+      9721
+     ],
+     [
+      "3fntmmi971322.js",
+      14377
+     ],
+     [
+      "11k5_xw7x-ee2.js",
+      448
+     ],
+     [
+      "3ts7ou4_8v_uz.js",
+      49024
+     ],
+     [
+      "31u4__5pydq_p.js",
+      50526
+     ],
+     [
+      "2s7_4iwgtr9oy.js",
+      2493
+     ],
+     [
+      "11ppgk_zi-o_x.js",
+      851145
+     ],
+     [
+      "3aw3yb6x7-9ks.js",
+      73561
+     ]
+    ]
+   },
+   {
+    "map_ready_ms": 5078.5,
+    "evaluate_script_ms": 888.1,
+    "v8_compile_ms": 940.2,
+    "function_call_ms": 1528.7,
+    "long_tasks": 12,
+    "long_task_sum_ms": 2488,
+    "long_task_max_ms": 600,
+    "js_files": 12,
+    "js_decoded_kb": 1445.8,
+    "js_files_list": [
+     [
+      "310vm2bl3xxpt.js",
+      5364
+     ],
+     [
+      "0y-dctk-kmqss.js",
+      32445
+     ],
+     [
+      "27t_qfc-3_lzs.js",
+      229156
+     ],
+     [
+      "3ewp08ebnb49j.js",
+      162205
+     ],
+     [
+      "turbopack-3gtj9pu_61md_.js",
+      9721
+     ],
+     [
+      "3fntmmi971322.js",
+      14377
+     ],
+     [
+      "11k5_xw7x-ee2.js",
+      448
+     ],
+     [
+      "3ts7ou4_8v_uz.js",
+      49024
+     ],
+     [
+      "31u4__5pydq_p.js",
+      50526
+     ],
+     [
+      "2s7_4iwgtr9oy.js",
+      2493
+     ],
+     [
+      "11ppgk_zi-o_x.js",
+      851145
+     ],
+     [
+      "3aw3yb6x7-9ks.js",
+      73561
+     ]
+    ]
+   }
+  ]
+ },
+ "webpack-kiosk-canvas": {
+  "median": {
+   "map_ready_ms": 4754.4,
+   "evaluate_script_ms": 746.1,
+   "v8_compile_ms": 932.2,
+   "function_call_ms": 1379.7,
+   "long_tasks": 10,
+   "long_task_sum_ms": 2070,
+   "long_task_max_ms": 485,
+   "js_files": 14,
+   "js_decoded_kb": 1444
+  },
+  "runs": [
+   {
+    "map_ready_ms": 7518.2,
+    "evaluate_script_ms": 814.7,
+    "v8_compile_ms": 986.5,
+    "function_call_ms": 1533.9,
+    "long_tasks": 11,
+    "long_task_sum_ms": 2358,
+    "long_task_max_ms": 547,
+    "js_files": 14,
+    "js_decoded_kb": 1444,
+    "js_files_list": [
+     [
+      "webpack-a55d5c4c3f92608f.js",
+      3671
+     ],
+     [
+      "87c73c54-fd33669cffb637e8.js",
+      201054
+     ],
+     [
+      "968-a888912fc4c1572a.js",
+      240813
+     ],
+     [
+      "main-app-e2c3478ce08612fb.js",
+      509
+     ],
+     [
+      "868-53a140ca14047edc.js",
+      6559
+     ],
+     [
+      "125-05453f64d4cf7e23.js",
+      27466
+     ],
+     [
+      "997-25c3021b9b42d122.js",
+      14819
+     ],
+     [
+      "page-b5279b130fe138dc.js",
+      50606
+     ],
+     [
+      "63d2ba32.3061e6167ecedc95.js",
+      372268
+     ],
+     [
+      "a73d81b1.b98dc5f550d71714.js",
+      146809
+     ],
+     [
+      "9d78c252.d3c35bc749799816.js",
+      333149
+     ],
+     [
+      "943.4c9b33da22ab65ee.js",
+      42568
+     ],
+     [
+      "530.7c2bda2cfc5065f9.js",
+      37539
+     ],
+     [
+      "659.87275a78c9f5da24.js",
+      797
+     ]
+    ]
+   },
+   {
+    "map_ready_ms": 4754.4,
+    "evaluate_script_ms": 746.1,
+    "v8_compile_ms": 932.2,
+    "function_call_ms": 1379.7,
+    "long_tasks": 10,
+    "long_task_sum_ms": 2070,
+    "long_task_max_ms": 485,
+    "js_files": 14,
+    "js_decoded_kb": 1444,
+    "js_files_list": [
+     [
+      "webpack-a55d5c4c3f92608f.js",
+      3671
+     ],
+     [
+      "87c73c54-fd33669cffb637e8.js",
+      201054
+     ],
+     [
+      "968-a888912fc4c1572a.js",
+      240813
+     ],
+     [
+      "main-app-e2c3478ce08612fb.js",
+      509
+     ],
+     [
+      "868-53a140ca14047edc.js",
+      6559
+     ],
+     [
+      "125-05453f64d4cf7e23.js",
+      27466
+     ],
+     [
+      "997-25c3021b9b42d122.js",
+      14819
+     ],
+     [
+      "page-b5279b130fe138dc.js",
+      50606
+     ],
+     [
+      "63d2ba32.3061e6167ecedc95.js",
+      372268
+     ],
+     [
+      "a73d81b1.b98dc5f550d71714.js",
+      146809
+     ],
+     [
+      "9d78c252.d3c35bc749799816.js",
+      333149
+     ],
+     [
+      "943.4c9b33da22ab65ee.js",
+      42568
+     ],
+     [
+      "530.7c2bda2cfc5065f9.js",
+      37539
+     ],
+     [
+      "659.87275a78c9f5da24.js",
+      797
+     ]
+    ]
+   },
+   {
+    "map_ready_ms": 4143.2,
+    "evaluate_script_ms": 477.9,
+    "v8_compile_ms": 496.6,
+    "function_call_ms": 765.9,
+    "long_tasks": 6,
+    "long_task_sum_ms": 1399,
+    "long_task_max_ms": 341,
+    "js_files": 14,
+    "js_decoded_kb": 1444,
+    "js_files_list": [
+     [
+      "webpack-a55d5c4c3f92608f.js",
+      3671
+     ],
+     [
+      "87c73c54-fd33669cffb637e8.js",
+      201054
+     ],
+     [
+      "main-app-e2c3478ce08612fb.js",
+      509
+     ],
+     [
+      "968-a888912fc4c1572a.js",
+      240813
+     ],
+     [
+      "868-53a140ca14047edc.js",
+      6559
+     ],
+     [
+      "125-05453f64d4cf7e23.js",
+      27466
+     ],
+     [
+      "997-25c3021b9b42d122.js",
+      14819
+     ],
+     [
+      "page-b5279b130fe138dc.js",
+      50606
+     ],
+     [
+      "63d2ba32.3061e6167ecedc95.js",
+      372268
+     ],
+     [
+      "a73d81b1.b98dc5f550d71714.js",
+      146809
+     ],
+     [
+      "9d78c252.d3c35bc749799816.js",
+      333149
+     ],
+     [
+      "943.4c9b33da22ab65ee.js",
+      42568
+     ],
+     [
+      "530.7c2bda2cfc5065f9.js",
+      37539
+     ],
+     [
+      "659.87275a78c9f5da24.js",
+      797
+     ]
+    ]
+   }
+  ]
+ },
+ "turbopack-alias": {
+  "median": {
+   "map_ready_ms": 4278,
+   "evaluate_script_ms": 645,
+   "v8_compile_ms": 784.2,
+   "function_call_ms": 1335.8,
+   "long_tasks": 11,
+   "long_task_sum_ms": 2018,
+   "long_task_max_ms": 483,
+   "js_files": 12,
+   "js_decoded_kb": 1300.6
+  },
+  "runs": [
+   {
+    "map_ready_ms": 7063.9,
+    "evaluate_script_ms": 653.5,
+    "v8_compile_ms": 801.1,
+    "function_call_ms": 1385.1,
+    "long_tasks": 11,
+    "long_task_sum_ms": 2095,
+    "long_task_max_ms": 520,
+    "js_files": 12,
+    "js_decoded_kb": 1300.6,
+    "js_files_list": [
+     [
+      "310vm2bl3xxpt.js",
+      5364
+     ],
+     [
+      "0y-dctk-kmqss.js",
+      32445
+     ],
+     [
+      "27t_qfc-3_lzs.js",
+      229156
+     ],
+     [
+      "3ewp08ebnb49j.js",
+      162205
+     ],
+     [
+      "turbopack-3gtj9pu_61md_.js",
+      9721
+     ],
+     [
+      "3fntmmi971322.js",
+      14377
+     ],
+     [
+      "0xgk2dqgqm6xk.js",
+      448
+     ],
+     [
+      "3ts7ou4_8v_uz.js",
+      49024
+     ],
+     [
+      "31u4__5pydq_p.js",
+      50526
+     ],
+     [
+      "25m32v-g-jy1s.js",
+      2493
+     ],
+     [
+      "1zmfsu7hfjny1.js",
+      648868
+     ],
+     [
+      "3-hne7exfyciv.js",
+      127184
+     ]
+    ]
+   },
+   {
+    "map_ready_ms": 4278,
+    "evaluate_script_ms": 645,
+    "v8_compile_ms": 784.2,
+    "function_call_ms": 1335.8,
+    "long_tasks": 11,
+    "long_task_sum_ms": 2018,
+    "long_task_max_ms": 483,
+    "js_files": 12,
+    "js_decoded_kb": 1300.6,
+    "js_files_list": [
+     [
+      "310vm2bl3xxpt.js",
+      5364
+     ],
+     [
+      "0y-dctk-kmqss.js",
+      32445
+     ],
+     [
+      "27t_qfc-3_lzs.js",
+      229156
+     ],
+     [
+      "3ewp08ebnb49j.js",
+      162205
+     ],
+     [
+      "turbopack-3gtj9pu_61md_.js",
+      9721
+     ],
+     [
+      "3fntmmi971322.js",
+      14377
+     ],
+     [
+      "0xgk2dqgqm6xk.js",
+      448
+     ],
+     [
+      "3ts7ou4_8v_uz.js",
+      49024
+     ],
+     [
+      "31u4__5pydq_p.js",
+      50526
+     ],
+     [
+      "25m32v-g-jy1s.js",
+      2493
+     ],
+     [
+      "1zmfsu7hfjny1.js",
+      648868
+     ],
+     [
+      "3-hne7exfyciv.js",
+      127184
+     ]
+    ]
+   },
+   {
+    "map_ready_ms": 4190.8,
+    "evaluate_script_ms": 641.3,
+    "v8_compile_ms": 771.5,
+    "function_call_ms": 1308.3,
+    "long_tasks": 11,
+    "long_task_sum_ms": 1983,
+    "long_task_max_ms": 478,
+    "js_files": 12,
+    "js_decoded_kb": 1300.6,
+    "js_files_list": [
+     [
+      "310vm2bl3xxpt.js",
+      5364
+     ],
+     [
+      "0y-dctk-kmqss.js",
+      32445
+     ],
+     [
+      "27t_qfc-3_lzs.js",
+      229156
+     ],
+     [
+      "3ewp08ebnb49j.js",
+      162205
+     ],
+     [
+      "turbopack-3gtj9pu_61md_.js",
+      9721
+     ],
+     [
+      "3fntmmi971322.js",
+      14377
+     ],
+     [
+      "0xgk2dqgqm6xk.js",
+      448
+     ],
+     [
+      "3ts7ou4_8v_uz.js",
+      49024
+     ],
+     [
+      "31u4__5pydq_p.js",
+      50526
+     ],
+     [
+      "25m32v-g-jy1s.js",
+      2493
+     ],
+     [
+      "1zmfsu7hfjny1.js",
+      648868
+     ],
+     [
+      "3-hne7exfyciv.js",
+      127184
+     ]
+    ]
+   }
+  ]
+ },
+ "final-after": {
+  "median": {
+   "map_ready_ms": 5144.8,
+   "evaluate_script_ms": 708.5,
+   "v8_compile_ms": 884.3,
+   "function_call_ms": 1524.2,
+   "long_tasks": 11,
+   "long_task_sum_ms": 2280,
+   "long_task_max_ms": 545,
+   "js_files": 12,
+   "js_decoded_kb": 1300.6
+  },
+  "runs": [
+   {
+    "map_ready_ms": 7349.4,
+    "evaluate_script_ms": 731.6,
+    "v8_compile_ms": 884.3,
+    "function_call_ms": 1524.2,
+    "long_tasks": 11,
+    "long_task_sum_ms": 2280,
+    "long_task_max_ms": 545,
+    "js_files": 12,
+    "js_decoded_kb": 1300.6,
+    "js_files_list": [
+     [
+      "310vm2bl3xxpt.js",
+      5364
+     ],
+     [
+      "0y-dctk-kmqss.js",
+      32445
+     ],
+     [
+      "27t_qfc-3_lzs.js",
+      229156
+     ],
+     [
+      "3ewp08ebnb49j.js",
+      162205
+     ],
+     [
+      "turbopack-3gtj9pu_61md_.js",
+      9721
+     ],
+     [
+      "3fntmmi971322.js",
+      14377
+     ],
+     [
+      "0xgk2dqgqm6xk.js",
+      448
+     ],
+     [
+      "3ts7ou4_8v_uz.js",
+      49024
+     ],
+     [
+      "31u4__5pydq_p.js",
+      50526
+     ],
+     [
+      "25m32v-g-jy1s.js",
+      2493
+     ],
+     [
+      "1zmfsu7hfjny1.js",
+      648868
+     ],
+     [
+      "3-hne7exfyciv.js",
+      127184
+     ]
+    ]
+   },
+   {
+    "map_ready_ms": 5144.8,
+    "evaluate_script_ms": 708.5,
+    "v8_compile_ms": 889.3,
+    "function_call_ms": 1651.9,
+    "long_tasks": 12,
+    "long_task_sum_ms": 2722,
+    "long_task_max_ms": 627,
+    "js_files": 12,
+    "js_decoded_kb": 1300.6,
+    "js_files_list": [
+     [
+      "310vm2bl3xxpt.js",
+      5364
+     ],
+     [
+      "0y-dctk-kmqss.js",
+      32445
+     ],
+     [
+      "27t_qfc-3_lzs.js",
+      229156
+     ],
+     [
+      "3ewp08ebnb49j.js",
+      162205
+     ],
+     [
+      "turbopack-3gtj9pu_61md_.js",
+      9721
+     ],
+     [
+      "3fntmmi971322.js",
+      14377
+     ],
+     [
+      "0xgk2dqgqm6xk.js",
+      448
+     ],
+     [
+      "3ts7ou4_8v_uz.js",
+      49024
+     ],
+     [
+      "31u4__5pydq_p.js",
+      50526
+     ],
+     [
+      "25m32v-g-jy1s.js",
+      2493
+     ],
+     [
+      "1zmfsu7hfjny1.js",
+      648868
+     ],
+     [
+      "3-hne7exfyciv.js",
+      127184
+     ]
+    ]
+   },
+   {
+    "map_ready_ms": 4280.9,
+    "evaluate_script_ms": 624.6,
+    "v8_compile_ms": 763.4,
+    "function_call_ms": 1294.9,
+    "long_tasks": 10,
+    "long_task_sum_ms": 1917,
+    "long_task_max_ms": 470,
+    "js_files": 12,
+    "js_decoded_kb": 1300.6,
+    "js_files_list": [
+     [
+      "310vm2bl3xxpt.js",
+      5364
+     ],
+     [
+      "0y-dctk-kmqss.js",
+      32445
+     ],
+     [
+      "27t_qfc-3_lzs.js",
+      229156
+     ],
+     [
+      "3ewp08ebnb49j.js",
+      162205
+     ],
+     [
+      "turbopack-3gtj9pu_61md_.js",
+      9721
+     ],
+     [
+      "3fntmmi971322.js",
+      14377
+     ],
+     [
+      "0xgk2dqgqm6xk.js",
+      448
+     ],
+     [
+      "3ts7ou4_8v_uz.js",
+      49024
+     ],
+     [
+      "31u4__5pydq_p.js",
+      50526
+     ],
+     [
+      "25m32v-g-jy1s.js",
+      2493
+     ],
+     [
+      "1zmfsu7hfjny1.js",
+      648868
+     ],
+     [
+      "3-hne7exfyciv.js",
+      127184
+     ]
+    ]
+   }
+  ]
+ },
+ "before-rerun": {
+  "median": {
+   "map_ready_ms": 5005.9,
+   "evaluate_script_ms": 761.1,
+   "v8_compile_ms": 845.4,
+   "function_call_ms": 1348.8,
+   "long_tasks": 11,
+   "long_task_sum_ms": 2142,
+   "long_task_max_ms": 479,
+   "js_files": 12,
+   "js_decoded_kb": 1465.1
+  },
+  "runs": [
+   {
+    "map_ready_ms": 7387.3,
+    "evaluate_script_ms": 758.7,
+    "v8_compile_ms": 845.4,
+    "function_call_ms": 1348.8,
+    "long_tasks": 11,
+    "long_task_sum_ms": 2142,
+    "long_task_max_ms": 479,
+    "js_files": 12,
+    "js_decoded_kb": 1465.1,
+    "js_files_list": [
+     [
+      "310vm2bl3xxpt.js",
+      5364
+     ],
+     [
+      "0y-dctk-kmqss.js",
+      32445
+     ],
+     [
+      "27t_qfc-3_lzs.js",
+      229156
+     ],
+     [
+      "3ewp08ebnb49j.js",
+      162205
+     ],
+     [
+      "turbopack-3gtj9pu_61md_.js",
+      9721
+     ],
+     [
+      "3fntmmi971322.js",
+      14377
+     ],
+     [
+      "44rmftmjve7ck.js",
+      448
+     ],
+     [
+      "3ts7ou4_8v_uz.js",
+      49024
+     ],
+     [
+      "31u4__5pydq_p.js",
+      50526
+     ],
+     [
+      "2s7_4iwgtr9oy.js",
+      2493
+     ],
+     [
+      "11ppgk_zi-o_x.js",
+      851145
+     ],
+     [
+      "3unwzmvj8i5vz.js",
+      93396
+     ]
+    ]
+   },
+   {
+    "map_ready_ms": 5005.9,
+    "evaluate_script_ms": 836.7,
+    "v8_compile_ms": 936.6,
+    "function_call_ms": 1496.6,
+    "long_tasks": 11,
+    "long_task_sum_ms": 2328,
+    "long_task_max_ms": 544,
+    "js_files": 12,
+    "js_decoded_kb": 1465.1,
+    "js_files_list": [
+     [
+      "310vm2bl3xxpt.js",
+      5364
+     ],
+     [
+      "0y-dctk-kmqss.js",
+      32445
+     ],
+     [
+      "27t_qfc-3_lzs.js",
+      229156
+     ],
+     [
+      "3ewp08ebnb49j.js",
+      162205
+     ],
+     [
+      "turbopack-3gtj9pu_61md_.js",
+      9721
+     ],
+     [
+      "3fntmmi971322.js",
+      14377
+     ],
+     [
+      "44rmftmjve7ck.js",
+      448
+     ],
+     [
+      "3ts7ou4_8v_uz.js",
+      49024
+     ],
+     [
+      "31u4__5pydq_p.js",
+      50526
+     ],
+     [
+      "2s7_4iwgtr9oy.js",
+      2493
+     ],
+     [
+      "11ppgk_zi-o_x.js",
+      851145
+     ],
+     [
+      "3unwzmvj8i5vz.js",
+      93396
+     ]
+    ]
+   },
+   {
+    "map_ready_ms": 4492.1,
+    "evaluate_script_ms": 761.1,
+    "v8_compile_ms": 844.3,
+    "function_call_ms": 1322.2,
+    "long_tasks": 10,
+    "long_task_sum_ms": 2045,
+    "long_task_max_ms": 469,
+    "js_files": 12,
+    "js_decoded_kb": 1465.1,
+    "js_files_list": [
+     [
+      "310vm2bl3xxpt.js",
+      5364
+     ],
+     [
+      "0y-dctk-kmqss.js",
+      32445
+     ],
+     [
+      "27t_qfc-3_lzs.js",
+      229156
+     ],
+     [
+      "3ewp08ebnb49j.js",
+      162205
+     ],
+     [
+      "turbopack-3gtj9pu_61md_.js",
+      9721
+     ],
+     [
+      "3fntmmi971322.js",
+      14377
+     ],
+     [
+      "44rmftmjve7ck.js",
+      448
+     ],
+     [
+      "3ts7ou4_8v_uz.js",
+      49024
+     ],
+     [
+      "31u4__5pydq_p.js",
+      50526
+     ],
+     [
+      "2s7_4iwgtr9oy.js",
+      2493
+     ],
+     [
+      "11ppgk_zi-o_x.js",
+      851145
+     ],
+     [
+      "3unwzmvj8i5vz.js",
+      93396
+     ]
+    ]
+   }
+  ]
+ },
+ "before-5runs-a": {
+  "median": {
+   "map_ready_ms": 7717.5,
+   "evaluate_script_ms": 818.4,
+   "v8_compile_ms": 874.4,
+   "function_call_ms": 1388.3,
+   "long_tasks": 11,
+   "long_task_sum_ms": 2233,
+   "long_task_max_ms": 493,
+   "js_files": 12,
+   "js_decoded_kb": 1465.1
+  },
+  "runs": [
+   {
+    "map_ready_ms": 8790.2,
+    "evaluate_script_ms": 818.4,
+    "v8_compile_ms": 760.2,
+    "function_call_ms": 1388.3,
+    "long_tasks": 9,
+    "long_task_sum_ms": 2233,
+    "long_task_max_ms": 493,
+    "js_files": 12,
+    "js_decoded_kb": 1465.1,
+    "js_files_list": [
+     [
+      "310vm2bl3xxpt.js",
+      5364
+     ],
+     [
+      "0y-dctk-kmqss.js",
+      32445
+     ],
+     [
+      "27t_qfc-3_lzs.js",
+      229156
+     ],
+     [
+      "turbopack-3gtj9pu_61md_.js",
+      9721
+     ],
+     [
+      "3ewp08ebnb49j.js",
+      162205
+     ],
+     [
+      "3fntmmi971322.js",
+      14377
+     ],
+     [
+      "44rmftmjve7ck.js",
+      448
+     ],
+     [
+      "3ts7ou4_8v_uz.js",
+      49024
+     ],
+     [
+      "31u4__5pydq_p.js",
+      50526
+     ],
+     [
+      "2s7_4iwgtr9oy.js",
+      2493
+     ],
+     [
+      "11ppgk_zi-o_x.js",
+      851145
+     ],
+     [
+      "3unwzmvj8i5vz.js",
+      93396
+     ]
+    ]
+   },
+   {
+    "map_ready_ms": 5069.2,
+    "evaluate_script_ms": 621,
+    "v8_compile_ms": 665.4,
+    "function_call_ms": 997.3,
+    "long_tasks": 7,
+    "long_task_sum_ms": 1652,
+    "long_task_max_ms": 425,
+    "js_files": 12,
+    "js_decoded_kb": 1465.1,
+    "js_files_list": [
+     [
+      "310vm2bl3xxpt.js",
+      5364
+     ],
+     [
+      "0y-dctk-kmqss.js",
+      32445
+     ],
+     [
+      "27t_qfc-3_lzs.js",
+      229156
+     ],
+     [
+      "44rmftmjve7ck.js",
+      448
+     ],
+     [
+      "3fntmmi971322.js",
+      14377
+     ],
+     [
+      "turbopack-3gtj9pu_61md_.js",
+      9721
+     ],
+     [
+      "3ewp08ebnb49j.js",
+      162205
+     ],
+     [
+      "31u4__5pydq_p.js",
+      50526
+     ],
+     [
+      "3ts7ou4_8v_uz.js",
+      49024
+     ],
+     [
+      "2s7_4iwgtr9oy.js",
+      2493
+     ],
+     [
+      "11ppgk_zi-o_x.js",
+      851145
+     ],
+     [
+      "3unwzmvj8i5vz.js",
+      93396
+     ]
+    ]
+   },
+   {
+    "map_ready_ms": 9205.6,
+    "evaluate_script_ms": 1645.7,
+    "v8_compile_ms": 1571.5,
+    "function_call_ms": 2851.9,
+    "long_tasks": 13,
+    "long_task_sum_ms": 4607,
+    "long_task_max_ms": 1191,
+    "js_files": 12,
+    "js_decoded_kb": 1465.1,
+    "js_files_list": [
+     [
+      "310vm2bl3xxpt.js",
+      5364
+     ],
+     [
+      "0y-dctk-kmqss.js",
+      32445
+     ],
+     [
+      "27t_qfc-3_lzs.js",
+      229156
+     ],
+     [
+      "3ewp08ebnb49j.js",
+      162205
+     ],
+     [
+      "turbopack-3gtj9pu_61md_.js",
+      9721
+     ],
+     [
+      "3fntmmi971322.js",
+      14377
+     ],
+     [
+      "44rmftmjve7ck.js",
+      448
+     ],
+     [
+      "3ts7ou4_8v_uz.js",
+      49024
+     ],
+     [
+      "31u4__5pydq_p.js",
+      50526
+     ],
+     [
+      "2s7_4iwgtr9oy.js",
+      2493
+     ],
+     [
+      "11ppgk_zi-o_x.js",
+      851145
+     ],
+     [
+      "3unwzmvj8i5vz.js",
+      93396
+     ]
+    ]
+   },
+   {
+    "map_ready_ms": 7717.5,
+    "evaluate_script_ms": 1028.7,
+    "v8_compile_ms": 1248.6,
+    "function_call_ms": 1925.2,
+    "long_tasks": 11,
+    "long_task_sum_ms": 2683,
+    "long_task_max_ms": 517,
+    "js_files": 12,
+    "js_decoded_kb": 1465.1,
+    "js_files_list": [
+     [
+      "310vm2bl3xxpt.js",
+      5364
+     ],
+     [
+      "0y-dctk-kmqss.js",
+      32445
+     ],
+     [
+      "27t_qfc-3_lzs.js",
+      229156
+     ],
+     [
+      "3ewp08ebnb49j.js",
+      162205
+     ],
+     [
+      "turbopack-3gtj9pu_61md_.js",
+      9721
+     ],
+     [
+      "3fntmmi971322.js",
+      14377
+     ],
+     [
+      "44rmftmjve7ck.js",
+      448
+     ],
+     [
+      "3ts7ou4_8v_uz.js",
+      49024
+     ],
+     [
+      "31u4__5pydq_p.js",
+      50526
+     ],
+     [
+      "2s7_4iwgtr9oy.js",
+      2493
+     ],
+     [
+      "11ppgk_zi-o_x.js",
+      851145
+     ],
+     [
+      "3unwzmvj8i5vz.js",
+      93396
+     ]
+    ]
+   },
+   {
+    "map_ready_ms": 5668.2,
+    "evaluate_script_ms": 813.9,
+    "v8_compile_ms": 874.4,
+    "function_call_ms": 1310.2,
+    "long_tasks": 11,
+    "long_task_sum_ms": 2151,
+    "long_task_max_ms": 475,
+    "js_files": 12,
+    "js_decoded_kb": 1465.1,
+    "js_files_list": [
+     [
+      "310vm2bl3xxpt.js",
+      5364
+     ],
+     [
+      "0y-dctk-kmqss.js",
+      32445
+     ],
+     [
+      "27t_qfc-3_lzs.js",
+      229156
+     ],
+     [
+      "3ewp08ebnb49j.js",
+      162205
+     ],
+     [
+      "turbopack-3gtj9pu_61md_.js",
+      9721
+     ],
+     [
+      "3fntmmi971322.js",
+      14377
+     ],
+     [
+      "44rmftmjve7ck.js",
+      448
+     ],
+     [
+      "3ts7ou4_8v_uz.js",
+      49024
+     ],
+     [
+      "31u4__5pydq_p.js",
+      50526
+     ],
+     [
+      "2s7_4iwgtr9oy.js",
+      2493
+     ],
+     [
+      "11ppgk_zi-o_x.js",
+      851145
+     ],
+     [
+      "3unwzmvj8i5vz.js",
+      93396
+     ]
+    ]
+   }
+  ]
+ },
+ "after-5runs-a": {
+  "median": {
+   "map_ready_ms": 7847.3,
+   "evaluate_script_ms": 799.1,
+   "v8_compile_ms": 1055.8,
+   "function_call_ms": 1613.9,
+   "long_tasks": 12,
+   "long_task_sum_ms": 2603,
+   "long_task_max_ms": 569,
+   "js_files": 12,
+   "js_decoded_kb": 1300.6
+  },
+  "runs": [
+   {
+    "map_ready_ms": 9882.3,
+    "evaluate_script_ms": 799.1,
+    "v8_compile_ms": 1055.8,
+    "function_call_ms": 1613.9,
+    "long_tasks": 12,
+    "long_task_sum_ms": 2603,
+    "long_task_max_ms": 601,
+    "js_files": 12,
+    "js_decoded_kb": 1300.6,
+    "js_files_list": [
+     [
+      "310vm2bl3xxpt.js",
+      5364
+     ],
+     [
+      "0y-dctk-kmqss.js",
+      32445
+     ],
+     [
+      "3ewp08ebnb49j.js",
+      162205
+     ],
+     [
+      "27t_qfc-3_lzs.js",
+      229156
+     ],
+     [
+      "turbopack-3gtj9pu_61md_.js",
+      9721
+     ],
+     [
+      "3fntmmi971322.js",
+      14377
+     ],
+     [
+      "0xgk2dqgqm6xk.js",
+      448
+     ],
+     [
+      "3ts7ou4_8v_uz.js",
+      49024
+     ],
+     [
+      "31u4__5pydq_p.js",
+      50526
+     ],
+     [
+      "25m32v-g-jy1s.js",
+      2493
+     ],
+     [
+      "1zmfsu7hfjny1.js",
+      648868
+     ],
+     [
+      "3-hne7exfyciv.js",
+      127184
+     ]
+    ]
+   },
+   {
+    "map_ready_ms": 9581.6,
+    "evaluate_script_ms": 1957.7,
+    "v8_compile_ms": 2092.8,
+    "function_call_ms": 3325.5,
+    "long_tasks": 16,
+    "long_task_sum_ms": 5339,
+    "long_task_max_ms": 1109,
+    "js_files": 12,
+    "js_decoded_kb": 1300.6,
+    "js_files_list": [
+     [
+      "310vm2bl3xxpt.js",
+      5364
+     ],
+     [
+      "0y-dctk-kmqss.js",
+      32445
+     ],
+     [
+      "turbopack-3gtj9pu_61md_.js",
+      9721
+     ],
+     [
+      "3ewp08ebnb49j.js",
+      162205
+     ],
+     [
+      "27t_qfc-3_lzs.js",
+      229156
+     ],
+     [
+      "3fntmmi971322.js",
+      14377
+     ],
+     [
+      "0xgk2dqgqm6xk.js",
+      448
+     ],
+     [
+      "31u4__5pydq_p.js",
+      50526
+     ],
+     [
+      "3ts7ou4_8v_uz.js",
+      49024
+     ],
+     [
+      "25m32v-g-jy1s.js",
+      2493
+     ],
+     [
+      "1zmfsu7hfjny1.js",
+      648868
+     ],
+     [
+      "3-hne7exfyciv.js",
+      127184
+     ]
+    ]
+   },
+   {
+    "map_ready_ms": 5398.9,
+    "evaluate_script_ms": 596.7,
+    "v8_compile_ms": 836.2,
+    "function_call_ms": 1541.8,
+    "long_tasks": 10,
+    "long_task_sum_ms": 2255,
+    "long_task_max_ms": 366,
+    "js_files": 12,
+    "js_decoded_kb": 1300.6,
+    "js_files_list": [
+     [
+      "310vm2bl3xxpt.js",
+      5364
+     ],
+     [
+      "0y-dctk-kmqss.js",
+      32445
+     ],
+     [
+      "27t_qfc-3_lzs.js",
+      229156
+     ],
+     [
+      "turbopack-3gtj9pu_61md_.js",
+      9721
+     ],
+     [
+      "3ewp08ebnb49j.js",
+      162205
+     ],
+     [
+      "3fntmmi971322.js",
+      14377
+     ],
+     [
+      "0xgk2dqgqm6xk.js",
+      448
+     ],
+     [
+      "31u4__5pydq_p.js",
+      50526
+     ],
+     [
+      "3ts7ou4_8v_uz.js",
+      49024
+     ],
+     [
+      "25m32v-g-jy1s.js",
+      2493
+     ],
+     [
+      "1zmfsu7hfjny1.js",
+      648868
+     ],
+     [
+      "3-hne7exfyciv.js",
+      127184
+     ]
+    ]
+   },
+   {
+    "map_ready_ms": 7847.3,
+    "evaluate_script_ms": 1009.6,
+    "v8_compile_ms": 1064.3,
+    "function_call_ms": 1685.8,
+    "long_tasks": 12,
+    "long_task_sum_ms": 2756,
+    "long_task_max_ms": 569,
+    "js_files": 12,
+    "js_decoded_kb": 1300.6,
+    "js_files_list": [
+     [
+      "310vm2bl3xxpt.js",
+      5364
+     ],
+     [
+      "0y-dctk-kmqss.js",
+      32445
+     ],
+     [
+      "27t_qfc-3_lzs.js",
+      229156
+     ],
+     [
+      "3ewp08ebnb49j.js",
+      162205
+     ],
+     [
+      "turbopack-3gtj9pu_61md_.js",
+      9721
+     ],
+     [
+      "3fntmmi971322.js",
+      14377
+     ],
+     [
+      "0xgk2dqgqm6xk.js",
+      448
+     ],
+     [
+      "3ts7ou4_8v_uz.js",
+      49024
+     ],
+     [
+      "31u4__5pydq_p.js",
+      50526
+     ],
+     [
+      "25m32v-g-jy1s.js",
+      2493
+     ],
+     [
+      "1zmfsu7hfjny1.js",
+      648868
+     ],
+     [
+      "3-hne7exfyciv.js",
+      127184
+     ]
+    ]
+   },
+   {
+    "map_ready_ms": 4940,
+    "evaluate_script_ms": 706.1,
+    "v8_compile_ms": 866.1,
+    "function_call_ms": 1480.9,
+    "long_tasks": 11,
+    "long_task_sum_ms": 2238,
+    "long_task_max_ms": 521,
+    "js_files": 12,
+    "js_decoded_kb": 1300.6,
+    "js_files_list": [
+     [
+      "310vm2bl3xxpt.js",
+      5364
+     ],
+     [
+      "0y-dctk-kmqss.js",
+      32445
+     ],
+     [
+      "27t_qfc-3_lzs.js",
+      229156
+     ],
+     [
+      "3ewp08ebnb49j.js",
+      162205
+     ],
+     [
+      "turbopack-3gtj9pu_61md_.js",
+      9721
+     ],
+     [
+      "3fntmmi971322.js",
+      14377
+     ],
+     [
+      "0xgk2dqgqm6xk.js",
+      448
+     ],
+     [
+      "3ts7ou4_8v_uz.js",
+      49024
+     ],
+     [
+      "31u4__5pydq_p.js",
+      50526
+     ],
+     [
+      "25m32v-g-jy1s.js",
+      2493
+     ],
+     [
+      "1zmfsu7hfjny1.js",
+      648868
+     ],
+     [
+      "3-hne7exfyciv.js",
+      127184
+     ]
+    ]
+   }
+  ]
+ },
+ "before-5runs-b": {
+  "median": {
+   "map_ready_ms": 6537,
+   "evaluate_script_ms": 817.1,
+   "v8_compile_ms": 885.5,
+   "function_call_ms": 1378.4,
+   "long_tasks": 11,
+   "long_task_sum_ms": 2195,
+   "long_task_max_ms": 504,
+   "js_files": 12,
+   "js_decoded_kb": 1465.1
+  },
+  "runs": [
+   {
+    "map_ready_ms": 15326.2,
+    "evaluate_script_ms": 1918,
+    "v8_compile_ms": 2066.8,
+    "function_call_ms": 3832.7,
+    "long_tasks": 18,
+    "long_task_sum_ms": 5909,
+    "long_task_max_ms": 1117,
+    "js_files": 12,
+    "js_decoded_kb": 1465.1,
+    "js_files_list": [
+     [
+      "310vm2bl3xxpt.js",
+      5364
+     ],
+     [
+      "0y-dctk-kmqss.js",
+      32445
+     ],
+     [
+      "27t_qfc-3_lzs.js",
+      229156
+     ],
+     [
+      "3ewp08ebnb49j.js",
+      162205
+     ],
+     [
+      "turbopack-3gtj9pu_61md_.js",
+      9721
+     ],
+     [
+      "3fntmmi971322.js",
+      14377
+     ],
+     [
+      "44rmftmjve7ck.js",
+      448
+     ],
+     [
+      "3ts7ou4_8v_uz.js",
+      49024
+     ],
+     [
+      "31u4__5pydq_p.js",
+      50526
+     ],
+     [
+      "2s7_4iwgtr9oy.js",
+      2493
+     ],
+     [
+      "11ppgk_zi-o_x.js",
+      851145
+     ],
+     [
+      "3unwzmvj8i5vz.js",
+      93396
+     ]
+    ]
+   },
+   {
+    "map_ready_ms": 9935.7,
+    "evaluate_script_ms": 1728.4,
+    "v8_compile_ms": 1850.6,
+    "function_call_ms": 3515.6,
+    "long_tasks": 17,
+    "long_task_sum_ms": 5241,
+    "long_task_max_ms": 1272,
+    "js_files": 12,
+    "js_decoded_kb": 1465.1,
+    "js_files_list": [
+     [
+      "310vm2bl3xxpt.js",
+      5364
+     ],
+     [
+      "0y-dctk-kmqss.js",
+      32445
+     ],
+     [
+      "27t_qfc-3_lzs.js",
+      229156
+     ],
+     [
+      "3ewp08ebnb49j.js",
+      162205
+     ],
+     [
+      "turbopack-3gtj9pu_61md_.js",
+      9721
+     ],
+     [
+      "3fntmmi971322.js",
+      14377
+     ],
+     [
+      "44rmftmjve7ck.js",
+      448
+     ],
+     [
+      "3ts7ou4_8v_uz.js",
+      49024
+     ],
+     [
+      "31u4__5pydq_p.js",
+      50526
+     ],
+     [
+      "2s7_4iwgtr9oy.js",
+      2493
+     ],
+     [
+      "11ppgk_zi-o_x.js",
+      851145
+     ],
+     [
+      "3unwzmvj8i5vz.js",
+      93396
+     ]
+    ]
+   },
+   {
+    "map_ready_ms": 4745,
+    "evaluate_script_ms": 514.5,
+    "v8_compile_ms": 526,
+    "function_call_ms": 1109.1,
+    "long_tasks": 11,
+    "long_task_sum_ms": 1805,
+    "long_task_max_ms": 373,
+    "js_files": 12,
+    "js_decoded_kb": 1465.1,
+    "js_files_list": [
+     [
+      "310vm2bl3xxpt.js",
+      5364
+     ],
+     [
+      "0y-dctk-kmqss.js",
+      32445
+     ],
+     [
+      "27t_qfc-3_lzs.js",
+      229156
+     ],
+     [
+      "turbopack-3gtj9pu_61md_.js",
+      9721
+     ],
+     [
+      "3ewp08ebnb49j.js",
+      162205
+     ],
+     [
+      "44rmftmjve7ck.js",
+      448
+     ],
+     [
+      "3fntmmi971322.js",
+      14377
+     ],
+     [
+      "3ts7ou4_8v_uz.js",
+      49024
+     ],
+     [
+      "31u4__5pydq_p.js",
+      50526
+     ],
+     [
+      "2s7_4iwgtr9oy.js",
+      2493
+     ],
+     [
+      "11ppgk_zi-o_x.js",
+      851145
+     ],
+     [
+      "3unwzmvj8i5vz.js",
+      93396
+     ]
+    ]
+   },
+   {
+    "map_ready_ms": 4899.8,
+    "evaluate_script_ms": 578.6,
+    "v8_compile_ms": 630.2,
+    "function_call_ms": 971.3,
+    "long_tasks": 7,
+    "long_task_sum_ms": 1602,
+    "long_task_max_ms": 430,
+    "js_files": 12,
+    "js_decoded_kb": 1465.1,
+    "js_files_list": [
+     [
+      "0y-dctk-kmqss.js",
+      32445
+     ],
+     [
+      "310vm2bl3xxpt.js",
+      5364
+     ],
+     [
+      "27t_qfc-3_lzs.js",
+      229156
+     ],
+     [
+      "3ewp08ebnb49j.js",
+      162205
+     ],
+     [
+      "3fntmmi971322.js",
+      14377
+     ],
+     [
+      "turbopack-3gtj9pu_61md_.js",
+      9721
+     ],
+     [
+      "44rmftmjve7ck.js",
+      448
+     ],
+     [
+      "3ts7ou4_8v_uz.js",
+      49024
+     ],
+     [
+      "31u4__5pydq_p.js",
+      50526
+     ],
+     [
+      "2s7_4iwgtr9oy.js",
+      2493
+     ],
+     [
+      "11ppgk_zi-o_x.js",
+      851145
+     ],
+     [
+      "3unwzmvj8i5vz.js",
+      93396
+     ]
+    ]
+   },
+   {
+    "map_ready_ms": 6537,
+    "evaluate_script_ms": 817.1,
+    "v8_compile_ms": 885.5,
+    "function_call_ms": 1378.4,
+    "long_tasks": 11,
+    "long_task_sum_ms": 2195,
+    "long_task_max_ms": 504,
+    "js_files": 12,
+    "js_decoded_kb": 1465.1,
+    "js_files_list": [
+     [
+      "310vm2bl3xxpt.js",
+      5364
+     ],
+     [
+      "0y-dctk-kmqss.js",
+      32445
+     ],
+     [
+      "27t_qfc-3_lzs.js",
+      229156
+     ],
+     [
+      "3ewp08ebnb49j.js",
+      162205
+     ],
+     [
+      "turbopack-3gtj9pu_61md_.js",
+      9721
+     ],
+     [
+      "3fntmmi971322.js",
+      14377
+     ],
+     [
+      "44rmftmjve7ck.js",
+      448
+     ],
+     [
+      "3ts7ou4_8v_uz.js",
+      49024
+     ],
+     [
+      "31u4__5pydq_p.js",
+      50526
+     ],
+     [
+      "2s7_4iwgtr9oy.js",
+      2493
+     ],
+     [
+      "11ppgk_zi-o_x.js",
+      851145
+     ],
+     [
+      "3unwzmvj8i5vz.js",
+      93396
+     ]
+    ]
+   }
+  ]
+ },
+ "after-5runs-b": {
+  "median": {
+   "map_ready_ms": 8198,
+   "evaluate_script_ms": 873.9,
+   "v8_compile_ms": 1095.9,
+   "function_call_ms": 2413.9,
+   "long_tasks": 13,
+   "long_task_sum_ms": 3738,
+   "long_task_max_ms": 719,
+   "js_files": 12,
+   "js_decoded_kb": 1300.6
+  },
+  "runs": [
+   {
+    "map_ready_ms": 8984.3,
+    "evaluate_script_ms": 873.9,
+    "v8_compile_ms": 1095.9,
+    "function_call_ms": 2448.8,
+    "long_tasks": 13,
+    "long_task_sum_ms": 3738,
+    "long_task_max_ms": 679,
+    "js_files": 12,
+    "js_decoded_kb": 1300.6,
+    "js_files_list": [
+     [
+      "310vm2bl3xxpt.js",
+      5364
+     ],
+     [
+      "0y-dctk-kmqss.js",
+      32445
+     ],
+     [
+      "27t_qfc-3_lzs.js",
+      229156
+     ],
+     [
+      "3ewp08ebnb49j.js",
+      162205
+     ],
+     [
+      "turbopack-3gtj9pu_61md_.js",
+      9721
+     ],
+     [
+      "3fntmmi971322.js",
+      14377
+     ],
+     [
+      "0xgk2dqgqm6xk.js",
+      448
+     ],
+     [
+      "3ts7ou4_8v_uz.js",
+      49024
+     ],
+     [
+      "31u4__5pydq_p.js",
+      50526
+     ],
+     [
+      "25m32v-g-jy1s.js",
+      2493
+     ],
+     [
+      "1zmfsu7hfjny1.js",
+      648868
+     ],
+     [
+      "3-hne7exfyciv.js",
+      127184
+     ]
+    ]
+   },
+   {
+    "map_ready_ms": 5361.5,
+    "evaluate_script_ms": 686.3,
+    "v8_compile_ms": 901.9,
+    "function_call_ms": 1586.7,
+    "long_tasks": 10,
+    "long_task_sum_ms": 2386,
+    "long_task_max_ms": 797,
+    "js_files": 12,
+    "js_decoded_kb": 1300.6,
+    "js_files_list": [
+     [
+      "310vm2bl3xxpt.js",
+      5364
+     ],
+     [
+      "0y-dctk-kmqss.js",
+      32445
+     ],
+     [
+      "27t_qfc-3_lzs.js",
+      229156
+     ],
+     [
+      "3ewp08ebnb49j.js",
+      162205
+     ],
+     [
+      "turbopack-3gtj9pu_61md_.js",
+      9721
+     ],
+     [
+      "3fntmmi971322.js",
+      14377
+     ],
+     [
+      "0xgk2dqgqm6xk.js",
+      448
+     ],
+     [
+      "3ts7ou4_8v_uz.js",
+      49024
+     ],
+     [
+      "31u4__5pydq_p.js",
+      50526
+     ],
+     [
+      "25m32v-g-jy1s.js",
+      2493
+     ],
+     [
+      "1zmfsu7hfjny1.js",
+      648868
+     ],
+     [
+      "3-hne7exfyciv.js",
+      127184
+     ]
+    ]
+   },
+   {
+    "map_ready_ms": 8198,
+    "evaluate_script_ms": 1459.2,
+    "v8_compile_ms": 1374.3,
+    "function_call_ms": 2413.9,
+    "long_tasks": 13,
+    "long_task_sum_ms": 4326,
+    "long_task_max_ms": 857,
+    "js_files": 12,
+    "js_decoded_kb": 1300.6,
+    "js_files_list": [
+     [
+      "310vm2bl3xxpt.js",
+      5364
+     ],
+     [
+      "0y-dctk-kmqss.js",
+      32445
+     ],
+     [
+      "27t_qfc-3_lzs.js",
+      229156
+     ],
+     [
+      "3ewp08ebnb49j.js",
+      162205
+     ],
+     [
+      "turbopack-3gtj9pu_61md_.js",
+      9721
+     ],
+     [
+      "3fntmmi971322.js",
+      14377
+     ],
+     [
+      "0xgk2dqgqm6xk.js",
+      448
+     ],
+     [
+      "3ts7ou4_8v_uz.js",
+      49024
+     ],
+     [
+      "31u4__5pydq_p.js",
+      50526
+     ],
+     [
+      "25m32v-g-jy1s.js",
+      2493
+     ],
+     [
+      "1zmfsu7hfjny1.js",
+      648868
+     ],
+     [
+      "3-hne7exfyciv.js",
+      127184
+     ]
+    ]
+   },
+   {
+    "map_ready_ms": 4758.8,
+    "evaluate_script_ms": 617.7,
+    "v8_compile_ms": 729.5,
+    "function_call_ms": 1425.5,
+    "long_tasks": 6,
+    "long_task_sum_ms": 1569,
+    "long_task_max_ms": 394,
+    "js_files": 12,
+    "js_decoded_kb": 1300.6,
+    "js_files_list": [
+     [
+      "310vm2bl3xxpt.js",
+      5364
+     ],
+     [
+      "0y-dctk-kmqss.js",
+      32445
+     ],
+     [
+      "27t_qfc-3_lzs.js",
+      229156
+     ],
+     [
+      "3ewp08ebnb49j.js",
+      162205
+     ],
+     [
+      "turbopack-3gtj9pu_61md_.js",
+      9721
+     ],
+     [
+      "3fntmmi971322.js",
+      14377
+     ],
+     [
+      "0xgk2dqgqm6xk.js",
+      448
+     ],
+     [
+      "3ts7ou4_8v_uz.js",
+      49024
+     ],
+     [
+      "31u4__5pydq_p.js",
+      50526
+     ],
+     [
+      "25m32v-g-jy1s.js",
+      2493
+     ],
+     [
+      "1zmfsu7hfjny1.js",
+      648868
+     ],
+     [
+      "3-hne7exfyciv.js",
+      127184
+     ]
+    ]
+   },
+   {
+    "map_ready_ms": 9312.3,
+    "evaluate_script_ms": 1409.9,
+    "v8_compile_ms": 1498.3,
+    "function_call_ms": 2828.2,
+    "long_tasks": 17,
+    "long_task_sum_ms": 4483,
+    "long_task_max_ms": 719,
+    "js_files": 12,
+    "js_decoded_kb": 1300.6,
+    "js_files_list": [
+     [
+      "310vm2bl3xxpt.js",
+      5364
+     ],
+     [
+      "0y-dctk-kmqss.js",
+      32445
+     ],
+     [
+      "27t_qfc-3_lzs.js",
+      229156
+     ],
+     [
+      "3ewp08ebnb49j.js",
+      162205
+     ],
+     [
+      "turbopack-3gtj9pu_61md_.js",
+      9721
+     ],
+     [
+      "3fntmmi971322.js",
+      14377
+     ],
+     [
+      "0xgk2dqgqm6xk.js",
+      448
+     ],
+     [
+      "3ts7ou4_8v_uz.js",
+      49024
+     ],
+     [
+      "31u4__5pydq_p.js",
+      50526
+     ],
+     [
+      "25m32v-g-jy1s.js",
+      2493
+     ],
+     [
+      "1zmfsu7hfjny1.js",
+      648868
+     ],
+     [
+      "3-hne7exfyciv.js",
+      127184
+     ]
+    ]
+   }
+  ]
+ }
+}

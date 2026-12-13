@@ -1,0 +1,47 @@
+{
+  "args": {
+    "scenario": "gf",
+    "dest": "Lounge",
+    "video": "1",
+    "name": "follow-gf"
+  },
+  "checks": [
+    {
+      "name": "chase camera engaged",
+      "ok": true,
+      "detail": 0.9998950891902884
+    },
+    {
+      "name": "roof text and door leaves register as fade targets",
+      "ok": true,
+      "detail": 2
+    },
+    {
+      "name": "click on a roof while following selects that room",
+      "ok": false,
+      "detail": "[{\"clicked\":\"Stair 02\",\"code\":\"G-23\",\"shown\":\"Stair 02\",\"ok\":true}]"
+    },
+    {
+      "name": "0 console errors",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "log": {
+    "picks": [
+      {
+        "clicked": "Stair 02",
+        "code": "G-23",
+        "shown": "Stair 02",
+        "ok": true
+      }
+    ],
+    "maxFaded": 0,
+    "fadeTargets": 2,
+    "blendSeen": 0.9998950891902884,
+    "floors": [
+      "GF"
+    ],
+    "fadedDuringRoute": 0
+  }
+}

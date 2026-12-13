@@ -1,0 +1,63 @@
+== graph-fingerprint
+ RUN  v4.1.11 F:/projects/WaySvgOpt
+
+
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+   Start at  07:06:58
+   Duration  358ms (transform 82ms, setup 0ms, import 122ms, tests 24ms, environment 0ms)
+
+== instructions
+ RUN  v4.1.11 F:/projects/WaySvgOpt
+
+
+ Test Files  1 passed (1)
+      Tests  22 passed (22)
+   Start at  07:07:00
+   Duration  332ms (transform 85ms, setup 0ms, import 129ms, tests 20ms, environment 0ms)
+
+== routing
+ RUN  v4.1.11 F:/projects/WaySvgOpt
+
+
+ Test Files  1 passed (1)
+      Tests  44 passed (44)
+   Start at  07:07:02
+   Duration  346ms (transform 92ms, setup 0ms, import 140ms, tests 26ms, environment 0ms)
+
+== visual-route
+ RUN  v4.1.11 F:/projects/WaySvgOpt
+
+
+ Test Files  1 passed (1)
+      Tests  19 passed (19)
+   Start at  07:07:04
+   Duration  554ms (transform 92ms, setup 0ms, import 137ms, tests 225ms, environment 0ms)
+
+== multifloor-navigation
+ RUN  v4.1.11 F:/projects/WaySvgOpt
+
+
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  07:07:07
+   Duration  333ms (transform 92ms, setup 0ms, import 141ms, tests 14ms, environment 0ms)
+
+== published-navigation-caching
+ RUN  v4.1.11 F:/projects/WaySvgOpt
+
+
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  07:07:09
+   Duration  3.52s (transform 682ms, setup 0ms, import 1.71s, tests 1.63s, environment 0ms)
+
+== integration/published-transition-routing
+ RUN  v4.1.11 F:/projects/WaySvgOpt
+
+
+ Test Files  1 passed (1)
+      Tests  10 passed (10)
+   Start at  07:07:15
+   Duration  4.12s (transform 1.15s, setup 0ms, import 2.75s, tests 1.20s, environment 0ms)
+

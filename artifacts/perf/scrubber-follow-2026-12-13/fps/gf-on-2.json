@@ -1,0 +1,17 @@
+{
+  "playbackStartSec": 7.8,
+  "name": "gf-on-2",
+  "scenario": "gf",
+  "follow": true,
+  "cpuRate": 6,
+  "togglePressed": "true",
+  "playbackSeconds": 4.28,
+  "rafFrames": 118,
+  "rafFps": 27.6,
+  "p95GapMs": 83.3,
+  "idleGlClearsOver2s": 0,
+  "floorsSeen": [
+    "GF"
+  ],
+  "consoleErrors": []
+}

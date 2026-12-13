@@ -1,0 +1,18 @@
+{
+  "playbackStartSec": 9.32,
+  "name": "ab7-cross-f1-1",
+  "scenario": "cross",
+  "follow": true,
+  "cpuRate": 6,
+  "togglePressed": "true",
+  "playbackSeconds": 7.52,
+  "rafFrames": 119,
+  "rafFps": 15.8,
+  "p95GapMs": 166.7,
+  "idleGlClearsOver2s": 0,
+  "floorsSeen": [
+    "GF",
+    "01"
+  ],
+  "consoleErrors": []
+}

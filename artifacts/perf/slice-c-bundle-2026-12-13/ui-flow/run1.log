@@ -1,0 +1,12 @@
+PASS roof click selects the block, opens details and announces it Selected room: Auditorium, G-05.  
+PASS playback progress rises gradually (>=5 distinct tenths, no 0 then 1 jump) 0.00,0.00,0.00,0.03,0.06,0.07,0.09,0.12,0.14,0.16,0.18,0.22,0.23,0.23,0.23,0.36,0.38,0.43,0.45,0.46,0.49,0.52,0.54,0.55,0.58,0.58,0.61,0.63,0.64,0.68,0.69,0.71,0.71,0.71,0.84,0.85,0.88,0.88,0.93,0.94,0.94,1.00,1.00,1.00,1.00,1.00,1.00,1.00,1.00,1.00,1.00,1.00,1.00,1.00,1.00,1.00,1.00
+PASS drawn route pixels grow gradually 619,1391,2396
+PASS camera follows during playback (roof position moves at >=4 distinct positions) 37
+PASS route fully drawn at end 2396 vs 2396
+PASS keyboard selects a directory room B03-GF-G-43
+PASS floor switch to 01 shows roof names 35
+PASS cross-floor playback visits both floors 01,GF
+PASS Arabic sets dir=rtl and lang=ar 
+PASS roof names switch to Arabic قاعة المحاضرات | G-05
+PASS no console errors 
+ALL PASSED

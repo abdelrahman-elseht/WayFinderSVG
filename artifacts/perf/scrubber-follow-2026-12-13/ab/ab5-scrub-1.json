@@ -1,0 +1,17 @@
+{
+  "playbackStartSec": 8.74,
+  "name": "ab5-scrub-1",
+  "scenario": "gf",
+  "follow": false,
+  "cpuRate": 6,
+  "togglePressed": "false",
+  "playbackSeconds": 4.85,
+  "rafFrames": 129,
+  "rafFps": 26.6,
+  "p95GapMs": 66.7,
+  "idleGlClearsOver2s": 0,
+  "floorsSeen": [
+    "GF"
+  ],
+  "consoleErrors": []
+}

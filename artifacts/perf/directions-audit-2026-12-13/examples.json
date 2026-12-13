@@ -1,0 +1,677 @@
+{
+ "GF-median-instructions": {
+  "key": "single|GF|B03-GF-G-01-approach|B03-GF-G-28-approach|false",
+  "kind": "single",
+  "floors": [
+   "GF"
+  ],
+  "start": "B03-GF-G-01-approach",
+  "end": "B03-GF-G-28-approach",
+  "nInstr": 10,
+  "routeDistanceMapUnits": 847.97,
+  "distanceUnit": "map-unit",
+  "instructions": [
+   {
+    "type": "start",
+    "nodeId": "B03-GF-G-01-approach",
+    "legMapUnits": 0.17,
+    "en": "Start here and follow the route.",
+    "ar": "ابدأ من هنا واتبع المسار."
+   },
+   {
+    "type": "enter-corridor",
+    "nodeId": "B03-GF-G-01-approach",
+    "legMapUnits": null,
+    "en": "Enter the corridor.",
+    "ar": "ادخل الممر."
+   },
+   {
+    "type": "right",
+    "nodeId": "B03-GF-v2-j-81ec2eb08e3f",
+    "legMapUnits": 204.12,
+    "en": "Turn right.",
+    "ar": "انعطف يميناً."
+   },
+   {
+    "type": "continue",
+    "nodeId": "B03-GF-v2-j-cccef55d6a84",
+    "legMapUnits": 65.44,
+    "en": "Continue straight.",
+    "ar": "تابع السير مباشرة."
+   },
+   {
+    "type": "right",
+    "nodeId": "B03-GF-v2-j-221f938248ea",
+    "legMapUnits": 145.79,
+    "en": "Turn right.",
+    "ar": "انعطف يميناً."
+   },
+   {
+    "type": "continue",
+    "nodeId": "B03-GF-v2-j-aafca631b91d",
+    "legMapUnits": 369.7,
+    "en": "Continue straight.",
+    "ar": "تابع السير مباشرة."
+   },
+   {
+    "type": "left",
+    "nodeId": "B03-GF-v2-j-fc2eaa37c988",
+    "legMapUnits": 62.18,
+    "en": "Turn left.",
+    "ar": "انعطف يساراً."
+   },
+   {
+    "type": "slight-left",
+    "nodeId": "B03-GF-G-27-approach",
+    "legMapUnits": 0.58,
+    "en": "Bear slightly left.",
+    "ar": "اتجه قليلاً إلى اليسار."
+   },
+   {
+    "type": "enter-corridor",
+    "nodeId": "B03-GF-G-27-approach",
+    "legMapUnits": null,
+    "en": "Enter the corridor.",
+    "ar": "ادخل الممر."
+   },
+   {
+    "type": "arrival",
+    "nodeId": "B03-GF-G-28-approach",
+    "legMapUnits": 0,
+    "en": "You have arrived at your destination.",
+    "ar": "لقد وصلت إلى وجهتك."
+   }
+  ]
+ },
+ "GF-max-instructions": {
+  "key": "single|GF|B03-GF-G-13-approach|B03-GF-G-32-approach|false",
+  "kind": "single",
+  "floors": [
+   "GF"
+  ],
+  "start": "B03-GF-G-13-approach",
+  "end": "B03-GF-G-32-approach",
+  "nInstr": 20,
+  "routeDistanceMapUnits": 2280.06,
+  "distanceUnit": "map-unit",
+  "instructions": [
+   {
+    "type": "start",
+    "nodeId": "B03-GF-G-13-approach",
+    "legMapUnits": 10.03,
+    "en": "Start here and follow the route.",
+    "ar": "ابدأ من هنا واتبع المسار."
+   },
+   {
+    "type": "left",
+    "nodeId": "B03-GF-v2-j-ebdca8f143d5",
+    "legMapUnits": 31.71,
+    "en": "Turn left.",
+    "ar": "انعطف يساراً."
+   },
+   {
+    "type": "enter-corridor",
+    "nodeId": "B03-GF-v2-j-ebdca8f143d5",
+    "legMapUnits": null,
+    "en": "Enter the corridor.",
+    "ar": "ادخل الممر."
+   },
+   {
+    "type": "left",
+    "nodeId": "B03-GF-v2-j-a7e2a7db6794",
+    "legMapUnits": 163.25,
+    "en": "Turn left.",
+    "ar": "انعطف يساراً."
+   },
+   {
+    "type": "continue",
+    "nodeId": "B03-GF-v2-j-199d2ae231c5",
+    "legMapUnits": 35.26,
+    "en": "Continue straight.",
+    "ar": "تابع السير مباشرة."
+   },
+   {
+    "type": "right",
+    "nodeId": "B03-GF-v2-j-1a8114cf51f6",
+    "legMapUnits": 219.57,
+    "en": "Turn right.",
+    "ar": "انعطف يميناً."
+   },
+   {
+    "type": "slight-right",
+    "nodeId": "B03-GF-v2-j-1a8114cf51f6",
+    "legMapUnits": null,
+    "en": "Bear slightly right.",
+    "ar": "اتجه قليلاً إلى اليمين."
+   },
+   {
+    "type": "right",
+    "nodeId": "B03-GF-v2-j-1a8114cf51f6",
+    "legMapUnits": null,
+    "en": "Turn right.",
+    "ar": "انعطف يميناً."
+   },
+   {
+    "type": "slight-right",
+    "nodeId": "B03-GF-v2-j-9e511ecb3437",
+    "legMapUnits": 53.96,
+    "en": "Bear slightly right.",
+    "ar": "اتجه قليلاً إلى اليمين."
+   },
+   {
+    "type": "continue",
+    "nodeId": "B03-GF-v2-j-9b013a41491c",
+    "legMapUnits": 62.33,
+    "en": "Continue straight.",
+    "ar": "تابع السير مباشرة."
+   },
+   {
+    "type": "left",
+    "nodeId": "B03-GF-v2-j-de925df8482a",
+    "legMapUnits": 296.98,
+    "en": "Turn left.",
+    "ar": "انعطف يساراً."
+   },
+   {
+    "type": "continue",
+    "nodeId": "B03-GF-v2-j-221f938248ea",
+    "legMapUnits": 1079.47,
+    "en": "Continue straight.",
+    "ar": "تابع السير مباشرة."
+   },
+   {
+    "type": "left",
+    "nodeId": "B03-GF-v2-j-3eb048920b86",
+    "legMapUnits": 50.43,
+    "en": "Turn left.",
+    "ar": "انعطف يساراً."
+   },
+   {
+    "type": "slight-right",
+    "nodeId": "B03-GF-v2-j-95364b961a98",
+    "legMapUnits": 231.53,
+    "en": "Bear slightly right.",
+    "ar": "اتجه قليلاً إلى اليمين."
+   },
+   {
+    "type": "slight-right",
+    "nodeId": "B03-GF-v2-j-95364b961a98",
+    "legMapUnits": null,
+    "en": "Bear slightly right.",
+    "ar": "اتجه قليلاً إلى اليمين."
+   },
+   {
+    "type": "slight-left",
+    "nodeId": "B03-GF-v2-j-95364b961a98",
+    "legMapUnits": null,
+    "en": "Bear slightly left.",
+    "ar": "اتجه قليلاً إلى اليسار."
+   },
+   {
+    "type": "right",
+    "nodeId": "B03-GF-v2-j-95364b961a98",
+    "legMapUnits": null,
+    "en": "Turn right.",
+    "ar": "انعطف يميناً."
+   },
+   {
+    "type": "continue",
+    "nodeId": "B03-GF-v2-j-0ad9c111e3ce",
+    "legMapUnits": 43.88,
+    "en": "Continue straight.",
+    "ar": "تابع السير مباشرة."
+   },
+   {
+    "type": "destination-left",
+    "nodeId": "B03-GF-G-32-approach",
+    "legMapUnits": 1.64,
+    "en": "Your destination is on the left.",
+    "ar": "وجهتك على اليسار."
+   },
+   {
+    "type": "arrival",
+    "nodeId": "B03-GF-G-32-approach",
+    "legMapUnits": 0,
+    "en": "You have arrived at your destination.",
+    "ar": "لقد وصلت إلى وجهتك."
+   }
+  ]
+ },
+ "01-reversal-spur": {
+  "key": "single|01|B03-01-F-07-approach|B03-01-F-23-approach|false",
+  "kind": "single",
+  "floors": [
+   "01"
+  ],
+  "start": "B03-01-F-07-approach",
+  "end": "B03-01-F-23-approach",
+  "nInstr": 21,
+  "routeDistanceMapUnits": 1217.36,
+  "distanceUnit": "map-unit",
+  "instructions": [
+   {
+    "type": "start",
+    "nodeId": "B03-01-F-07-approach",
+    "legMapUnits": 4.46,
+    "en": "Start here and follow the route.",
+    "ar": "ابدأ من هنا واتبع المسار."
+   },
+   {
+    "type": "left",
+    "nodeId": "B03-01-F-07-approach",
+    "legMapUnits": null,
+    "en": "Turn left.",
+    "ar": "انعطف يساراً."
+   },
+   {
+    "type": "continue",
+    "nodeId": "B03-01-j47778",
+    "legMapUnits": 34.98,
+    "en": "Continue straight.",
+    "ar": "تابع السير مباشرة."
+   },
+   {
+    "type": "enter-corridor",
+    "nodeId": "B03-01-j47778",
+    "legMapUnits": null,
+    "en": "Enter the corridor.",
+    "ar": "ادخل الممر."
+   },
+   {
+    "type": "right",
+    "nodeId": "B03-01-j56346",
+    "legMapUnits": 129.21,
+    "en": "Turn right.",
+    "ar": "انعطف يميناً."
+   },
+   {
+    "type": "slight-left",
+    "nodeId": "B03-01-j56301",
+    "legMapUnits": 0.42,
+    "en": "Bear slightly left.",
+    "ar": "اتجه قليلاً إلى اليسار."
+   },
+   {
+    "type": "right",
+    "nodeId": "B03-01-j56297",
+    "legMapUnits": 0.4,
+    "en": "Turn right.",
+    "ar": "انعطف يميناً."
+   },
+   {
+    "type": "left",
+    "nodeId": "B03-01-j69894",
+    "legMapUnits": 137.83,
+    "en": "Turn left.",
+    "ar": "انعطف يساراً."
+   },
+   {
+    "type": "continue",
+    "nodeId": "B03-01-j84194",
+    "legMapUnits": 374.96,
+    "en": "Continue straight.",
+    "ar": "تابع السير مباشرة."
+   },
+   {
+    "type": "left",
+    "nodeId": "B03-01-j159255",
+    "legMapUnits": 97.18,
+    "en": "Turn left.",
+    "ar": "انعطف يساراً."
+   },
+   {
+    "type": "slight-right",
+    "nodeId": "B03-01-j192910",
+    "legMapUnits": 1.37,
+    "en": "Bear slightly right.",
+    "ar": "اتجه قليلاً إلى اليمين."
+   },
+   {
+    "type": "right",
+    "nodeId": "B03-01-j197200",
+    "legMapUnits": 102.57,
+    "en": "Turn right.",
+    "ar": "انعطف يميناً."
+   },
+   {
+    "type": "left",
+    "nodeId": "B03-01-j207205",
+    "legMapUnits": 228.66,
+    "en": "Turn left.",
+    "ar": "انعطف يساراً."
+   },
+   {
+    "type": "left",
+    "nodeId": "B03-01-j215813",
+    "legMapUnits": 0.17,
+    "en": "Turn left.",
+    "ar": "انعطف يساراً."
+   },
+   {
+    "type": "slight-left",
+    "nodeId": "B03-01-j227269",
+    "legMapUnits": 0.49,
+    "en": "Bear slightly left.",
+    "ar": "اتجه قليلاً إلى اليسار."
+   },
+   {
+    "type": "continue",
+    "nodeId": "B03-01-j221556",
+    "legMapUnits": 0.11,
+    "en": "Continue straight.",
+    "ar": "تابع السير مباشرة."
+   },
+   {
+    "type": "slight-right",
+    "nodeId": "B03-01-j213699",
+    "legMapUnits": 62.33,
+    "en": "Bear slightly right.",
+    "ar": "اتجه قليلاً إلى اليمين."
+   },
+   {
+    "type": "right",
+    "nodeId": "B03-01-j212984",
+    "legMapUnits": 0.48,
+    "en": "Turn right.",
+    "ar": "انعطف يميناً."
+   },
+   {
+    "type": "right",
+    "nodeId": "B03-01-j208698",
+    "legMapUnits": 23,
+    "en": "Turn right.",
+    "ar": "انعطف يميناً."
+   },
+   {
+    "type": "destination-right",
+    "nodeId": "B03-01-F-23-approach",
+    "legMapUnits": 18.74,
+    "en": "Your destination is on the right.",
+    "ar": "وجهتك على اليمين."
+   },
+   {
+    "type": "arrival",
+    "nodeId": "B03-01-F-23-approach",
+    "legMapUnits": 0,
+    "en": "You have arrived at your destination.",
+    "ar": "لقد وصلت إلى وجهتك."
+   }
+  ]
+ },
+ "02-median-instructions": {
+  "key": "single|02|B03-02-S-05-approach|B03-02-S-13-approach|false",
+  "kind": "single",
+  "floors": [
+   "02"
+  ],
+  "start": "B03-02-S-05-approach",
+  "end": "B03-02-S-13-approach",
+  "nInstr": 9,
+  "routeDistanceMapUnits": 925.42,
+  "distanceUnit": "map-unit",
+  "instructions": [
+   {
+    "type": "start",
+    "nodeId": "B03-02-S-05-approach",
+    "legMapUnits": 54.88,
+    "en": "Start here and follow the route.",
+    "ar": "ابدأ من هنا واتبع المسار."
+   },
+   {
+    "type": "right",
+    "nodeId": "B03-02-center-014",
+    "legMapUnits": 70.08,
+    "en": "Turn right.",
+    "ar": "انعطف يميناً."
+   },
+   {
+    "type": "enter-corridor",
+    "nodeId": "B03-02-center-014",
+    "legMapUnits": null,
+    "en": "Enter the corridor.",
+    "ar": "ادخل الممر."
+   },
+   {
+    "type": "left",
+    "nodeId": "B03-02-center-011",
+    "legMapUnits": 148.2,
+    "en": "Turn left.",
+    "ar": "انعطف يساراً."
+   },
+   {
+    "type": "continue",
+    "nodeId": "B03-02-center-010",
+    "legMapUnits": 319.27,
+    "en": "Continue straight.",
+    "ar": "تابع السير مباشرة."
+   },
+   {
+    "type": "right",
+    "nodeId": "B03-02-center-004",
+    "legMapUnits": 36.33,
+    "en": "Turn right.",
+    "ar": "انعطف يميناً."
+   },
+   {
+    "type": "continue",
+    "nodeId": "B03-02-center-003",
+    "legMapUnits": 275.08,
+    "en": "Continue straight.",
+    "ar": "تابع السير مباشرة."
+   },
+   {
+    "type": "destination-right",
+    "nodeId": "B03-02-S-13-approach",
+    "legMapUnits": 21.57,
+    "en": "Your destination is on the right.",
+    "ar": "وجهتك على اليمين."
+   },
+   {
+    "type": "arrival",
+    "nodeId": "B03-02-S-13-approach",
+    "legMapUnits": 0,
+    "en": "You have arrived at your destination.",
+    "ar": "لقد وصلت إلى وجهتك."
+   }
+  ]
+ },
+ "cross-GF-01-median-instructions": {
+  "key": "cross|GF>01|B03-transition-escalator-west|B03-GF-G-01-approach|B03-01-F-23-approach|false",
+  "kind": "cross",
+  "floors": [
+   "GF",
+   "01"
+  ],
+  "start": "B03-GF-G-01-approach",
+  "end": "B03-01-F-23-approach",
+  "nInstr": 25,
+  "routeDistanceMapUnits": 1961.07,
+  "distanceUnit": "map-unit",
+  "instructions": [
+   {
+    "type": "start",
+    "nodeId": "B03-GF-G-01-approach",
+    "legMapUnits": 0.17,
+    "en": "Start here and follow the route.",
+    "ar": "ابدأ من هنا واتبع المسار."
+   },
+   {
+    "type": "enter-corridor",
+    "nodeId": "B03-GF-G-01-approach",
+    "legMapUnits": null,
+    "en": "Enter the corridor.",
+    "ar": "ادخل الممر."
+   },
+   {
+    "type": "right",
+    "nodeId": "B03-GF-v2-j-81ec2eb08e3f",
+    "legMapUnits": 204.12,
+    "en": "Turn right.",
+    "ar": "انعطف يميناً."
+   },
+   {
+    "type": "continue",
+    "nodeId": "B03-GF-v2-j-cccef55d6a84",
+    "legMapUnits": 65.44,
+    "en": "Continue straight.",
+    "ar": "تابع السير مباشرة."
+   },
+   {
+    "type": "right",
+    "nodeId": "B03-GF-v2-j-221f938248ea",
+    "legMapUnits": 145.79,
+    "en": "Turn right.",
+    "ar": "انعطف يميناً."
+   },
+   {
+    "type": "slight-right",
+    "nodeId": "B03-GF-v2-j-aafca631b91d",
+    "legMapUnits": 42.77,
+    "en": "Bear slightly right.",
+    "ar": "اتجه قليلاً إلى اليمين."
+   },
+   {
+    "type": "escalator",
+    "nodeId": "B03-GF-admin-node-escalator-transition",
+    "legMapUnits": 0,
+    "en": "Take the escalator to floor 01.",
+    "ar": "استخدم السلم الكهربائي إلى الطابق 01."
+   },
+   {
+    "type": "continue",
+    "nodeId": "B03-01-admin-node-escalator-transition",
+    "legMapUnits": 56.67,
+    "en": "Continue straight.",
+    "ar": "تابع السير مباشرة."
+   },
+   {
+    "type": "right",
+    "nodeId": "B03-01-j48320",
+    "legMapUnits": 57.59,
+    "en": "Turn right.",
+    "ar": "انعطف يميناً."
+   },
+   {
+    "type": "continue",
+    "nodeId": "B03-01-j49764",
+    "legMapUnits": 340.25,
+    "en": "Continue straight.",
+    "ar": "تابع السير مباشرة."
+   },
+   {
+    "type": "left",
+    "nodeId": "B03-01-j56297",
+    "legMapUnits": 0.4,
+    "en": "Turn left.",
+    "ar": "انعطف يساراً."
+   },
+   {
+    "type": "left",
+    "nodeId": "B03-01-j69894",
+    "legMapUnits": 137.83,
+    "en": "Turn left.",
+    "ar": "انعطف يساراً."
+   },
+   {
+    "type": "continue",
+    "nodeId": "B03-01-j84194",
+    "legMapUnits": 374.96,
+    "en": "Continue straight.",
+    "ar": "تابع السير مباشرة."
+   },
+   {
+    "type": "left",
+    "nodeId": "B03-01-j159255",
+    "legMapUnits": 97.18,
+    "en": "Turn left.",
+    "ar": "انعطف يساراً."
+   },
+   {
+    "type": "slight-right",
+    "nodeId": "B03-01-j192910",
+    "legMapUnits": 1.37,
+    "en": "Bear slightly right.",
+    "ar": "اتجه قليلاً إلى اليمين."
+   },
+   {
+    "type": "right",
+    "nodeId": "B03-01-j197200",
+    "legMapUnits": 102.57,
+    "en": "Turn right.",
+    "ar": "انعطف يميناً."
+   },
+   {
+    "type": "left",
+    "nodeId": "B03-01-j207205",
+    "legMapUnits": 228.66,
+    "en": "Turn left.",
+    "ar": "انعطف يساراً."
+   },
+   {
+    "type": "left",
+    "nodeId": "B03-01-j215813",
+    "legMapUnits": 0.17,
+    "en": "Turn left.",
+    "ar": "انعطف يساراً."
+   },
+   {
+    "type": "slight-left",
+    "nodeId": "B03-01-j227269",
+    "legMapUnits": 0.49,
+    "en": "Bear slightly left.",
+    "ar": "اتجه قليلاً إلى اليسار."
+   },
+   {
+    "type": "continue",
+    "nodeId": "B03-01-j221556",
+    "legMapUnits": 0.11,
+    "en": "Continue straight.",
+    "ar": "تابع السير مباشرة."
+   },
+   {
+    "type": "slight-right",
+    "nodeId": "B03-01-j213699",
+    "legMapUnits": 62.33,
+    "en": "Bear slightly right.",
+    "ar": "اتجه قليلاً إلى اليمين."
+   },
+   {
+    "type": "right",
+    "nodeId": "B03-01-j212984",
+    "legMapUnits": 0.48,
+    "en": "Turn right.",
+    "ar": "انعطف يميناً."
+   },
+   {
+    "type": "right",
+    "nodeId": "B03-01-j208698",
+    "legMapUnits": 23,
+    "en": "Turn right.",
+    "ar": "انعطف يميناً."
+   },
+   {
+    "type": "destination-right",
+    "nodeId": "B03-01-F-23-approach",
+    "legMapUnits": 18.74,
+    "en": "Your destination is on the right.",
+    "ar": "وجهتك على اليمين."
+   },
+   {
+    "type": "arrival",
+    "nodeId": "B03-01-F-23-approach",
+    "legMapUnits": 0,
+    "en": "You have arrived at your destination.",
+    "ar": "لقد وصلت إلى وجهتك."
+   }
+  ]
+ },
+ "_rules": {
+  "medianGF": 10,
+  "medianF2": 9,
+  "medianCrossGF01": 25,
+  "gfCases": 1577,
+  "f2Cases": 484,
+  "crossCases": 3978,
+  "selection": "median = lower median of instruction counts over all routed cases of that group; ties resolved by first in enumeration order"
+ }
+}

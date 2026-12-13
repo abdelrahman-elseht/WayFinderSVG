@@ -1,0 +1,4 @@
+# Fingerprint fix notes
+- Old hash (d037f11): XOR of the two 32-bit halves of each float64 into one FNV state. Sign flips change only bit 31, so two flips cancel. Measured: 2 distinct fingerprints across 1024 sign-flip subsets of 10 wall coordinates (fingerprint-cost.json).
+- New hash: two 32-bit lanes (A: xor/imul/xorshift, B: add/imul/xorshift), every word of each float64 mixed sequentially; 16 hex char key. graphFingerprint exported for tests.
+- Parity: the FIRST parity run (0 mismatches over 15,356, parity-report.json from 05:45 run) used an earlier, heavier mixer. The mixer was then simplified for speed. A final-code capture+compare run (-t "route parity") was started afterwards; see parity-report.json if present. If absent, the final-code parity run had not finished when this was written.

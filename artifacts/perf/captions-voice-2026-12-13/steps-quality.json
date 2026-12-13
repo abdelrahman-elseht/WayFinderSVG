@@ -1,0 +1,100 @@
+{
+ "generatedBy": "artifacts/perf/captions-voice-2026-12-13/scripts/steps-quality.mjs",
+ "routes": 16578,
+ "stepsPerRoute": {
+  "before": {
+   "n": 16578,
+   "median": 21,
+   "p90": 32,
+   "max": 49,
+   "min": 2
+  },
+  "after": {
+   "n": 16578,
+   "median": 9,
+   "p90": 13,
+   "max": 18,
+   "min": 1
+  },
+  "beforeByScope": {
+   "GF": {
+    "n": 1577,
+    "median": 10,
+    "p90": 15,
+    "max": 20,
+    "min": 2
+   },
+   "01": {
+    "n": 2601,
+    "median": 20,
+    "p90": 30,
+    "max": 40,
+    "min": 2
+   },
+   "02": {
+    "n": 484,
+    "median": 9,
+    "p90": 13,
+    "max": 15,
+    "min": 2
+   },
+   "cross": {
+    "n": 11916,
+    "median": 23,
+    "p90": 33,
+    "max": 49,
+    "min": 4
+   }
+  },
+  "afterByScope": {
+   "GF": {
+    "n": 1577,
+    "median": 5,
+    "p90": 9,
+    "max": 13,
+    "min": 1
+   },
+   "01": {
+    "n": 2601,
+    "median": 6,
+    "p90": 9,
+    "max": 12,
+    "min": 1
+   },
+   "02": {
+    "n": 484,
+    "median": 5,
+    "p90": 7,
+    "max": 8,
+    "min": 1
+   },
+   "cross": {
+    "n": 11916,
+    "median": 10,
+    "p90": 13,
+    "max": 18,
+    "min": 2
+   }
+  }
+ },
+ "fidelity": {
+  "keptTurns": 106851,
+  "leftRightChangesVsSource": 0,
+  "routesWhereKeptSidesNotSubsequence": 0,
+  "mergedTurnsWhoseTypeDiffersFromRepresentative": 8
+ },
+ "alwaysKept": {
+  "sourceVertical": 11916,
+  "keptVertical": 11916,
+  "droppedVertical": 0,
+  "sourceDestination": 11535,
+  "keptDestination": 11535,
+  "droppedDestination": 0,
+  "routesWithoutFinalArrival": 0
+ },
+ "alignment": {
+  "sourceInstructionsNotPlacedOnGeometry": 0,
+  "routesAffected": 0,
+  "routesWithEmptyStepList": 0
+ }
+}

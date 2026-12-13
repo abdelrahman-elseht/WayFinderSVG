@@ -1,6 +1,7 @@
-import { createHash, randomUUID } from 'node:crypto';
-import { mkdir, open, readFile, rename, rm, stat } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
+import { mkdir, readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
+import { acquireLock, writeFileAtomic } from './atomic-file';
 import type { ColorGroup, RoomContent } from '@wayfinding/map-engine';
 import { presentationColor, validateColorGroups, validateFloorBundle } from '@wayfinding/map-engine';
 import floor from '@data/buildings/B03/GF.json';
@@ -122,19 +123,6 @@ function resolvePublished(state: Required<ContentStoreState>): RoomContent[] {
   });
 }
 
-async function acquireLock(lockPath: string): Promise<() => Promise<void>> {
-  for (let attempt = 0; attempt < 100; attempt++) {
-    try {
-      const handle = await open(lockPath, 'wx');
-      return async () => { await handle.close(); await rm(lockPath, { force: true }); };
-    } catch (error) {
-      if ((error as NodeJS.ErrnoException).code !== 'EEXIST') throw error;
-      await new Promise(resolve => setTimeout(resolve, 25));
-    }
-  }
-  throw new Error('Timed out waiting for content store lock');
-}
-
 export async function writeContentState(
   state: ContentStoreState,
   expectedRevision: string,
@@ -144,7 +132,7 @@ export async function writeContentState(
   const next = normalizeState(state, floorId);
   const target = storePath(floorId);
   await mkdir(path.dirname(target), { recursive: true });
-  const release = await acquireLock(`${target}.lock`);
+  const release = await acquireLock(`${target}.lock`, 'content store');
   try {
     let current: ContentStoreState;
     try {
@@ -157,19 +145,7 @@ export async function writeContentState(
       current = { floorId, draft: base, published: base };
     }
     if (current.floorId !== floorId || contentRevision(current, floorId) !== expectedRevision) throw new StaleContentRevisionError();
-    const temporary = `${target}.${process.pid}.${randomUUID()}.tmp`;
-    try {
-      const handle = await open(temporary, 'wx');
-      try {
-        await handle.writeFile(`${JSON.stringify(next, null, 2)}\n`, 'utf8');
-        await handle.sync();
-      } finally {
-        await handle.close();
-      }
-      await rename(temporary, target);
-    } finally {
-      await rm(temporary, { force: true });
-    }
+    await writeFileAtomic(target, `${JSON.stringify(next, null, 2)}\n`);
     return contentRevision(next, floorId);
   } finally {
     await release();

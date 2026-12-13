@@ -11,3 +11,4 @@ playwright-report/
 tmp/
 .env*.local
 artifacts/navigation-editor/
+.data/settings/

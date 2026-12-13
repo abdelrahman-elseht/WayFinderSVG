@@ -1,0 +1,17 @@
+{
+  "playbackStartSec": 8.32,
+  "name": "ab-noscrub-3",
+  "scenario": "gf",
+  "follow": false,
+  "cpuRate": 6,
+  "togglePressed": "false",
+  "playbackSeconds": 4.83,
+  "rafFrames": 151,
+  "rafFps": 31.2,
+  "p95GapMs": 50,
+  "idleGlClearsOver2s": 0,
+  "floorsSeen": [
+    "GF"
+  ],
+  "consoleErrors": []
+}

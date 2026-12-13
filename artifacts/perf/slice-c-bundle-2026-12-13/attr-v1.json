@@ -1,0 +1,1049 @@
+[
+ {
+  "chunk": "2awuijfpa5ls8.js",
+  "raw": 924137,
+  "gzip": 247998,
+  "packages": {
+   "three": 691773,
+   "@react-three/fiber": 146707,
+   "src": 24103,
+   "apps/web/components/FloorMap.tsx": 8919,
+   "apps/web/components/map-render/roofTextLayout.ts": 7538,
+   "scheduler": 3512,
+   "apps/web/components/map-render/roofNamesModel.ts": 3506,
+   "apps/web/components/RouteEndpointPin.tsx": 2713,
+   "apps/web/components/map-render/RouteLine.tsx": 2467,
+   "apps/web/components/map-render/doorLeafModel.ts": 2206,
+   "apps/web/components/map-render/RoofNames.tsx": 2070,
+   "apps/web/components/map-render/KioskCanvas.tsx": 1867,
+   "use-sync-external-store": 1603,
+   "its-fine": 1414,
+   "apps/web/components/map-render/DoorLeaves.tsx": 1357,
+   "@react-three/drei": 1062,
+   "suspend-react": 979,
+   "apps/web/components/map-render/roofPlan.ts": 796,
+   "apps/web/components/map-render/blockGeometryCache.ts": 786,
+   "apps/web/components/map-render/labelModel.ts": 744,
+   "apps/web/components/map-render/routeReveal.ts": 681,
+   "zustand": 583,
+   "apps/web/components/map-render/BorderLine.tsx": 465,
+   "apps/web/components/mapBlocks.ts": 446,
+   "@babel/runtime": 263
+  },
+  "topModules": [
+   [
+    "nm/three/build/three.core.js",
+    375115
+   ],
+   [
+    "nm/three/build/three.module.js",
+    316658
+   ],
+   [
+    "nm/@react-three/fiber/dist/events-156d8d12.esm.js",
+    146707
+   ],
+   [
+    "nm/src/controls/OrbitControls.ts",
+    13431
+   ],
+   [
+    "turbopack:///[project]/apps/web/components/FloorMap.tsx",
+    8919
+   ],
+   [
+    "turbopack:///[project]/apps/web/components/map-render/roofTextLayout.ts",
+    7538
+   ],
+   [
+    "nm/src/lines/LineSegments2.js",
+    3809
+   ],
+   [
+    "turbopack:///[project]/apps/web/components/map-render/roofNamesModel.ts",
+    3506
+   ],
+   [
+    "nm/scheduler/cjs/scheduler.production.js",
+    3460
+   ],
+   [
+    "nm/src/lines/LineSegmentsGeometry.js",
+    2806
+   ],
+   [
+    "turbopack:///[project]/apps/web/components/RouteEndpointPin.tsx",
+    2713
+   ],
+   [
+    "turbopack:///[project]/apps/web/components/map-render/RouteLine.tsx",
+    2467
+   ],
+   [
+    "nm/src/lines/LineMaterial.js",
+    2310
+   ],
+   [
+    "turbopack:///[project]/apps/web/components/map-render/doorLeafModel.ts",
+    2206
+   ],
+   [
+    "turbopack:///[project]/apps/web/components/map-render/RoofNames.tsx",
+    2070
+   ],
+   [
+    "turbopack:///[project]/apps/web/components/map-render/KioskCanvas.tsx",
+    1867
+   ],
+   [
+    "nm/its-fine/src/index.tsx",
+    1414
+   ],
+   [
+    "turbopack:///[project]/apps/web/components/map-render/DoorLeaves.tsx",
+    1357
+   ],
+   [
+    "nm/@react-three/drei/core/OrbitControls.js",
+    1062
+   ],
+   [
+    "nm/suspend-react/index.js",
+    979
+   ],
+   [
+    "nm/src/controls/EventDispatcher.ts",
+    801
+   ],
+   [
+    "turbopack:///[project]/apps/web/components/map-render/roofPlan.ts",
+    796
+   ],
+   [
+    "nm/use-sync-external-store/cjs/use-sync-external-store-shim/with-selector.production.js",
+    792
+   ],
+   [
+    "turbopack:///[project]/apps/web/components/map-render/blockGeometryCache.ts",
+    786
+   ],
+   [
+    "nm/src/lines/LineGeometry.js",
+    762
+   ]
+  ]
+ },
+ {
+  "chunk": "0x3utf92twtqv.js",
+  "raw": 229067,
+  "gzip": 71635,
+  "packages": {
+   "next": 228896
+  },
+  "topModules": [
+   [
+    "nm/next/dist/compiled/react-dom/cjs/react-dom-client.production.js",
+    200702
+   ],
+   [
+    "nm/next/src/client/components/app-router.tsx",
+    5531
+   ],
+   [
+    "nm/next/src/client/app-index.tsx",
+    3783
+   ],
+   [
+    "nm/next/dist/compiled/scheduler/cjs/scheduler.production.js",
+    3460
+   ],
+   [
+    "nm/next/src/client/components/router-reducer/create-initial-router-state.ts",
+    2269
+   ],
+   [
+    "nm/next/dist/build/polyfills/polyfill-module.js",
+    1712
+   ],
+   [
+    "nm/next/src/client/components/app-router-announcer.tsx",
+    1435
+   ],
+   [
+    "nm/next/src/client/components/errors/graceful-degrade-boundary.tsx",
+    1269
+   ],
+   [
+    "nm/next/src/client/asset-prefix.ts",
+    959
+   ],
+   [
+    "nm/next/src/client/set-attributes-from-props.ts",
+    959
+   ],
+   [
+    "nm/next/src/client/react-client-callbacks/error-boundary-callbacks.ts",
+    950
+   ],
+   [
+    "nm/next/src/client/app-bootstrap.ts",
+    848
+   ],
+   [
+    "nm/next/src/client/components/router-reducer/reducers/find-head-in-cache.ts",
+    808
+   ],
+   [
+    "nm/next/src/client/components/errors/root-error-boundary.tsx",
+    720
+   ],
+   [
+    "nm/next/src/lib/is-error.ts",
+    612
+   ],
+   [
+    "nm/next/src/client/react-client-callbacks/on-recoverable-error.ts",
+    609
+   ],
+   [
+    "nm/next/src/client/app-next-turbopack.ts",
+    462
+   ],
+   [
+    "nm/next/src/client/react-client-callbacks/report-global-error.ts",
+    445
+   ],
+   [
+    "nm/next/src/shared/lib/is-plain-object.ts",
+    418
+   ],
+   [
+    "nm/next/dist/compiled/react-dom/client.js",
+    319
+   ],
+   [
+    "nm/next/src/client/register-deployment-id-global.ts",
+    316
+   ],
+   [
+    "nm/next/src/shared/lib/head-manager-context.shared-runtime.ts",
+    206
+   ],
+   [
+    "nm/next/dist/compiled/scheduler/index.js",
+    56
+   ],
+   [
+    "nm/next/src/lib/require-instrumentation-client.ts",
+    48
+   ]
+  ]
+ },
+ {
+  "chunk": "06e9x1tdjl979.js",
+  "raw": 161984,
+  "gzip": 44096,
+  "packages": {
+   "next": 161601
+  },
+  "topModules": [
+   [
+    "nm/next/dist/compiled/react-server-dom-turbopack/cjs/react-server-dom-turbopack-client.browser.production.js",
+    23169
+   ],
+   [
+    "nm/next/src/client/components/segment-cache/cache.ts",
+    23008
+   ],
+   [
+    "nm/next/src/client/components/segment-cache/scheduler.ts",
+    13463
+   ],
+   [
+    "nm/next/src/client/components/router-reducer/ppr-navigations.ts",
+    10401
+   ],
+   [
+    "nm/next/src/lib/constants.ts",
+    6561
+   ],
+   [
+    "nm/next/src/client/components/segment-cache/navigation.ts",
+    6436
+   ],
+   [
+    "nm/next/src/client/components/segment-cache/optimistic-routes.ts",
+    5452
+   ],
+   [
+    "nm/next/src/client/components/router-reducer/reducers/server-action-reducer.ts",
+    4760
+   ],
+   [
+    "nm/next/src/client/components/app-router-instance.ts",
+    4606
+   ],
+   [
+    "nm/next/src/client/components/router-reducer/fetch-server-response.ts",
+    4371
+   ],
+   [
+    "nm/next/src/client/components/links.ts",
+    3204
+   ],
+   [
+    "nm/next/src/client/components/router-reducer/compute-changed-path.ts",
+    2551
+   ],
+   [
+    "nm/next/src/client/components/segment-cache/vary-path.ts",
+    2517
+   ],
+   [
+    "nm/next/src/client/components/segment-cache/cache-map.ts",
+    2439
+   ],
+   [
+    "nm/next/src/client/route-params.ts",
+    2203
+   ],
+   [
+    "nm/next/src/client/flight-data-helpers.ts",
+    1962
+   ],
+   [
+    "nm/next/src/client/components/error-boundary.tsx",
+    1746
+   ],
+   [
+    "nm/next/src/client/components/app-router-headers.ts",
+    1734
+   ],
+   [
+    "nm/next/src/shared/lib/router/utils/interception-routes.ts",
+    1577
+   ],
+   [
+    "nm/next/src/shared/lib/instant-messages.ts",
+    1546
+   ],
+   [
+    "nm/next/src/client/components/segment-cache/bfcache.ts",
+    1435
+   ],
+   [
+    "nm/next/src/client/components/redirect-boundary.tsx",
+    1334
+   ],
+   [
+    "nm/next/src/client/components/use-action-queue.ts",
+    1268
+   ],
+   [
+    "nm/next/src/client/components/router-reducer/set-cache-busting-search-param.ts",
+    1203
+   ],
+   [
+    "nm/next/src/shared/lib/app-router-types.ts",
+    1202
+   ]
+  ]
+ },
+ {
+  "chunk": "0cz1d0mv5g_q7.js",
+  "raw": 112594,
+  "gzip": 39627
+ },
+ {
+  "chunk": "2412qwja8pmkv.js",
+  "raw": 82338,
+  "gzip": 25270,
+  "packages": {
+   "apps/web/components/admin/NavigationEditor.tsx": 72786,
+   "apps/web/components/admin/editor-model.ts": 8791,
+   "apps/web/components/admin/AdminFloorView.tsx": 566
+  },
+  "topModules": [
+   [
+    "turbopack:///[project]/apps/web/components/admin/NavigationEditor.tsx",
+    72786
+   ],
+   [
+    "turbopack:///[project]/apps/web/components/admin/editor-model.ts",
+    8791
+   ],
+   [
+    "turbopack:///[project]/apps/web/components/admin/AdminFloorView.tsx",
+    566
+   ]
+  ]
+ },
+ {
+  "chunk": "21kn92h6ev9rz.js",
+  "raw": 54880,
+  "gzip": 17990,
+  "packages": {
+   "apps/web/components/admin/CmsEditor.tsx": 14925,
+   "packages/i18n/src/index.ts": 13164,
+   "apps/web/components/DestinationDetails.tsx": 4617,
+   "apps/web/components/admin/RoofTextControls.tsx": 4099,
+   "next": 3974,
+   "apps/web/components/SignLanguageDialog.tsx": 3804,
+   "lucide-react": 3442,
+   "apps/web/components/blockFootprint.ts": 2141,
+   "apps/web/components/RoomContentPresentation.tsx": 1339,
+   "apps/web/components/palette.ts": 1199,
+   "packages/map-engine/src/color-groups.ts": 1057,
+   "apps/web/components/map-render/roofInk.ts": 777,
+   "shared": 147
+  },
+  "topModules": [
+   [
+    "turbopack:///[project]/apps/web/components/admin/CmsEditor.tsx",
+    14925
+   ],
+   [
+    "turbopack:///[project]/packages/i18n/src/index.ts",
+    13164
+   ],
+   [
+    "turbopack:///[project]/apps/web/components/DestinationDetails.tsx",
+    4617
+   ],
+   [
+    "turbopack:///[project]/apps/web/components/admin/RoofTextControls.tsx",
+    4099
+   ],
+   [
+    "turbopack:///[project]/apps/web/components/SignLanguageDialog.tsx",
+    3804
+   ],
+   [
+    "turbopack:///[project]/apps/web/components/blockFootprint.ts",
+    2141
+   ],
+   [
+    "turbopack:///[project]/apps/web/components/RoomContentPresentation.tsx",
+    1339
+   ],
+   [
+    "turbopack:///[project]/apps/web/components/palette.ts",
+    1199
+   ],
+   [
+    "turbopack:///[project]/packages/map-engine/src/color-groups.ts",
+    1057
+   ],
+   [
+    "nm/next/src/shared/lib/lazy-dynamic/loadable.tsx",
+    858
+   ],
+   [
+    "nm/next/src/shared/lib/lazy-dynamic/preload-chunks.tsx",
+    849
+   ],
+   [
+    "nm/next/src/server/app-render/async-local-storage.ts",
+    780
+   ],
+   [
+    "turbopack:///[project]/apps/web/components/map-render/roofInk.ts",
+    777
+   ],
+   [
+    "nm/lucide-react/src/icons/building-2.ts",
+    690
+   ],
+   [
+    "nm/next/src/shared/lib/app-dynamic.tsx",
+    465
+   ],
+   [
+    "nm/lucide-react/src/icons/triangle-alert.ts",
+    411
+   ],
+   [
+    "nm/next/src/shared/lib/lazy-dynamic/dynamic-bailout-to-csr.tsx",
+    363
+   ],
+   [
+    "nm/lucide-react/src/icons/hand.ts",
+    323
+   ],
+   [
+    "nm/next/src/shared/lib/encode-uri-path.ts",
+    308
+   ],
+   [
+    "nm/lucide-react/src/Icon.ts",
+    290
+   ],
+   [
+    "nm/lucide-react/src/icons/map-pin.ts",
+    274
+   ],
+   [
+    "nm/lucide-react/src/createLucideIcon.ts",
+    263
+   ],
+   [
+    "nm/lucide-react/src/icons/x.ts",
+    221
+   ],
+   [
+    "nm/next/src/server/app-render/work-async-storage-instance.ts",
+    219
+   ],
+   [
+    "nm/lucide-react/src/defaultAttributes.ts",
+    213
+   ]
+  ]
+ },
+ {
+  "chunk": "2wdgm7b1367it.js",
+  "raw": 50569,
+  "gzip": 17185,
+  "packages": {
+   "packages/i18n/src/index.ts": 13164,
+   "packages/routing/src/index.ts": 11099,
+   "apps/web/components/DestinationDetails.tsx": 4617,
+   "next": 3974,
+   "apps/web/components/SignLanguageDialog.tsx": 3787,
+   "packages/routing/src/geometry-safety.ts": 3629,
+   "lucide-react": 3446,
+   "apps/web/components/blockFootprint.ts": 2141,
+   "apps/web/components/routePlayback.ts": 1863,
+   "apps/web/components/RoomContentPresentation.tsx": 1339,
+   "apps/web/components/palette.ts": 1172,
+   "shared": 143
+  },
+  "topModules": [
+   [
+    "turbopack:///[project]/packages/i18n/src/index.ts",
+    13164
+   ],
+   [
+    "turbopack:///[project]/packages/routing/src/index.ts",
+    11099
+   ],
+   [
+    "turbopack:///[project]/apps/web/components/DestinationDetails.tsx",
+    4617
+   ],
+   [
+    "turbopack:///[project]/apps/web/components/SignLanguageDialog.tsx",
+    3787
+   ],
+   [
+    "turbopack:///[project]/packages/routing/src/geometry-safety.ts",
+    3629
+   ],
+   [
+    "turbopack:///[project]/apps/web/components/blockFootprint.ts",
+    2141
+   ],
+   [
+    "turbopack:///[project]/apps/web/components/routePlayback.ts",
+    1863
+   ],
+   [
+    "turbopack:///[project]/apps/web/components/RoomContentPresentation.tsx",
+    1339
+   ],
+   [
+    "turbopack:///[project]/apps/web/components/palette.ts",
+    1172
+   ],
+   [
+    "nm/next/src/shared/lib/lazy-dynamic/loadable.tsx",
+    858
+   ],
+   [
+    "nm/next/src/shared/lib/lazy-dynamic/preload-chunks.tsx",
+    849
+   ],
+   [
+    "nm/next/src/server/app-render/async-local-storage.ts",
+    780
+   ],
+   [
+    "nm/lucide-react/src/icons/building-2.ts",
+    675
+   ],
+   [
+    "nm/next/src/shared/lib/app-dynamic.tsx",
+    465
+   ],
+   [
+    "nm/lucide-react/src/icons/triangle-alert.ts",
+    402
+   ],
+   [
+    "nm/next/src/shared/lib/lazy-dynamic/dynamic-bailout-to-csr.tsx",
+    363
+   ],
+   [
+    "nm/lucide-react/src/icons/hand.ts",
+    332
+   ],
+   [
+    "nm/next/src/shared/lib/encode-uri-path.ts",
+    308
+   ],
+   [
+    "nm/lucide-react/src/Icon.ts",
+    293
+   ],
+   [
+    "nm/lucide-react/src/icons/map-pin.ts",
+    274
+   ],
+   [
+    "nm/lucide-react/src/createLucideIcon.ts",
+    261
+   ],
+   [
+    "nm/lucide-react/src/icons/x.ts",
+    221
+   ],
+   [
+    "nm/next/src/server/app-render/work-async-storage-instance.ts",
+    219
+   ],
+   [
+    "nm/lucide-react/src/defaultAttributes.ts",
+    216
+   ],
+   [
+    "nm/lucide-react/src/icons/square.ts",
+    157
+   ]
+  ]
+ },
+ {
+  "chunk": "333qmk137_19i.js",
+  "raw": 48521,
+  "gzip": 16416,
+  "packages": {
+   "apps/web/components/WayfindingApp.tsx": 28125,
+   "packages/routing/src/visual-route.ts": 9507,
+   "apps/web/components/TransitionChoiceDialog.tsx": 3358,
+   "apps/web/lib/multi-floor-navigation.ts": 2554,
+   "lucide-react": 2255,
+   "packages/search/src/index.ts": 1860,
+   "packages/audio/src/index.ts": 643,
+   "next": 24
+  },
+  "topModules": [
+   [
+    "turbopack:///[project]/apps/web/components/WayfindingApp.tsx",
+    28125
+   ],
+   [
+    "turbopack:///[project]/packages/routing/src/visual-route.ts",
+    9507
+   ],
+   [
+    "turbopack:///[project]/apps/web/components/TransitionChoiceDialog.tsx",
+    3358
+   ],
+   [
+    "turbopack:///[project]/apps/web/lib/multi-floor-navigation.ts",
+    2554
+   ],
+   [
+    "turbopack:///[project]/packages/search/src/index.ts",
+    1860
+   ],
+   [
+    "turbopack:///[project]/packages/audio/src/index.ts",
+    643
+   ],
+   [
+    "nm/lucide-react/src/icons/locate-fixed.ts",
+    470
+   ],
+   [
+    "nm/lucide-react/src/icons/volume-2.ts",
+    334
+   ],
+   [
+    "nm/lucide-react/src/icons/layers.ts",
+    299
+   ],
+   [
+    "nm/lucide-react/src/icons/check.ts",
+    281
+   ],
+   [
+    "nm/lucide-react/src/icons/rotate-ccw.ts",
+    259
+   ],
+   [
+    "nm/lucide-react/src/icons/volume-x.ts",
+    210
+   ],
+   [
+    "nm/lucide-react/src/icons/arrow-up-right.ts",
+    107
+   ],
+   [
+    "nm/lucide-react/src/icons/arrow-up-down.ts",
+    85
+   ],
+   [
+    "nm/lucide-react/src/icons/compass.ts",
+    63
+   ],
+   [
+    "nm/lucide-react/src/icons/plus.ts",
+    54
+   ],
+   [
+    "nm/lucide-react/src/icons/chevron-down.ts",
+    46
+   ],
+   [
+    "nm/lucide-react/src/icons/minus.ts",
+    31
+   ],
+   [
+    "nm/next/navigation.js",
+    24
+   ],
+   [
+    "nm/lucide-react/src/icons/search.ts",
+    16
+   ]
+  ]
+ },
+ {
+  "chunk": "2jpzc_wrltk7n.js",
+  "raw": 32389,
+  "gzip": 8594,
+  "packages": {
+   "next": 31428,
+   "@swc/helpers": 778
+  },
+  "topModules": [
+   [
+    "nm/next/dist/compiled/react/cjs/react.production.js",
+    7792
+   ],
+   [
+    "nm/next/dist/compiled/react-dom/cjs/react-dom.production.js",
+    3660
+   ],
+   [
+    "nm/next/src/client/components/navigation.ts",
+    2674
+   ],
+   [
+    "nm/next/dist/compiled/process/browser.js",
+    1913
+   ],
+   [
+    "nm/next/src/client/components/redirect.ts",
+    1557
+   ],
+   [
+    "nm/next/src/client/components/navigation.react-server.ts",
+    1110
+   ],
+   [
+    "nm/next/src/client/components/http-access-fallback/http-access-fallback.ts",
+    1078
+   ],
+   [
+    "nm/next/src/shared/lib/segment.ts",
+    1035
+   ],
+   [
+    "nm/next/src/client/components/readonly-url-search-params.ts",
+    846
+   ],
+   [
+    "nm/next/src/client/components/redirect-error.ts",
+    777
+   ],
+   [
+    "nm/@swc/helpers/cjs/_interop_require_wildcard.cjs",
+    693
+   ],
+   [
+    "nm/next/src/shared/lib/hooks-client-context.shared-runtime.ts",
+    692
+   ],
+   [
+    "nm/next/src/client/components/unauthorized.ts",
+    640
+   ],
+   [
+    "nm/next/src/client/components/forbidden.ts",
+    638
+   ],
+   [
+    "nm/next/src/client/components/unrecognized-action-error.ts",
+    638
+   ],
+   [
+    "nm/next/src/shared/lib/deployment-id.ts",
+    612
+   ],
+   [
+    "nm/next/src/client/components/server-async-storage.browser.ts",
+    551
+   ],
+   [
+    "nm/next/src/client/components/unstable-rethrow.browser.ts",
+    517
+   ],
+   [
+    "nm/next/src/client/components/navigation-dynamic-rendering.browser.ts",
+    516
+   ],
+   [
+    "nm/next/src/client/components/handle-isr-error.tsx",
+    511
+   ],
+   [
+    "nm/next/src/client/components/redirect-status-code.ts",
+    504
+   ],
+   [
+    "nm/next/src/shared/lib/app-router-context.shared-runtime.ts",
+    499
+   ],
+   [
+    "nm/next/src/client/components/not-found.ts",
+    495
+   ],
+   [
+    "nm/next/src/shared/lib/lazy-dynamic/bailout-to-csr.ts",
+    468
+   ],
+   [
+    "nm/next/src/client/components/is-next-router-error.ts",
+    422
+   ]
+  ]
+ },
+ {
+  "chunk": "3bt-0556oqwkw.js",
+  "raw": 27266,
+  "gzip": 7845,
+  "packages": {
+   "@react-three/fiber": 18676,
+   "apps/web/components/RoomBlockPreview.tsx": 3513,
+   "react-use-measure": 3068,
+   "apps/web/components/routePlayback.ts": 1815
+  },
+  "topModules": [
+   [
+    "nm/@react-three/fiber/dist/react-three-fiber.esm.js",
+    18676
+   ],
+   [
+    "turbopack:///[project]/apps/web/components/RoomBlockPreview.tsx",
+    3513
+   ],
+   [
+    "nm/react-use-measure/src/index.ts",
+    3068
+   ],
+   [
+    "turbopack:///[project]/apps/web/components/routePlayback.ts",
+    1815
+   ]
+  ]
+ },
+ {
+  "chunk": "1t7p3i5x2f8x5.js",
+  "raw": 14912,
+  "gzip": 5522,
+  "packages": {
+   "packages/routing/src/index.ts": 11099,
+   "packages/routing/src/geometry-safety.ts": 3629
+  },
+  "topModules": [
+   [
+    "turbopack:///[project]/packages/routing/src/index.ts",
+    11099
+   ],
+   [
+    "turbopack:///[project]/packages/routing/src/geometry-safety.ts",
+    3629
+   ]
+  ]
+ },
+ {
+  "chunk": "0h7j95za6o12g.js",
+  "raw": 14354,
+  "gzip": 3677,
+  "packages": {
+   "next": 14097
+  },
+  "topModules": [
+   [
+    "nm/next/src/client/components/layout-router.tsx",
+    5282
+   ],
+   [
+    "nm/next/src/client/components/http-access-fallback/error-boundary.tsx",
+    1727
+   ],
+   [
+    "nm/next/src/client/components/client-page.tsx",
+    817
+   ],
+   [
+    "nm/next/src/client/components/bfcache-state-manager.ts",
+    743
+   ],
+   [
+    "nm/next/src/client/components/instant-validation/boundary.tsx",
+    706
+   ],
+   [
+    "nm/next/src/client/components/client-segment.tsx",
+    663
+   ],
+   [
+    "nm/next/src/client/components/instant-validation/impl.browser.tsx",
+    603
+   ],
+   [
+    "nm/next/src/client/components/client-boundary-params.browser.ts",
+    566
+   ],
+   [
+    "nm/next/src/client/components/render-from-template-context.tsx",
+    525
+   ],
+   [
+    "nm/next/src/client/request/search-params.browser.prod.ts",
+    503
+   ],
+   [
+    "nm/next/src/client/request/params.browser.prod.ts",
+    497
+   ],
+   [
+    "nm/next/src/client/request/params.browser.ts",
+    436
+   ],
+   [
+    "nm/next/src/client/request/search-params.browser.ts",
+    432
+   ],
+   [
+    "nm/next/src/shared/lib/router/utils/disable-smooth-scroll.ts",
+    428
+   ],
+   [
+    "nm/next/src/lib/metadata/generate/icon-mark.tsx",
+    169
+   ]
+  ]
+ },
+ {
+  "chunk": "turbopack-2swdsc_ib75ns.js",
+  "raw": 9764,
+  "gzip": 3885,
+  "packages": {
+   "turbopack:///[turbopack]/shared/runtime/runtime-utils.ts": 4372,
+   "turbopack:///[turbopack]/browser/runtime/dom/runtime-backend-dom.ts": 2377,
+   "turbopack:///[turbopack]/browser/runtime/base/runtime-base.ts": 2071,
+   "turbopack:///[turbopack]/browser/runtime/base/build-base.ts": 604
+  },
+  "topModules": [
+   [
+    "turbopack:///[turbopack]/shared/runtime/runtime-utils.ts",
+    4372
+   ],
+   [
+    "turbopack:///[turbopack]/browser/runtime/dom/runtime-backend-dom.ts",
+    2377
+   ],
+   [
+    "turbopack:///[turbopack]/browser/runtime/base/runtime-base.ts",
+    2071
+   ],
+   [
+    "turbopack:///[turbopack]/browser/runtime/base/build-base.ts",
+    604
+   ]
+  ]
+ },
+ {
+  "chunk": "1qgxedji5cv89.js",
+  "raw": 5407,
+  "gzip": 2006,
+  "packages": {
+   "next": 4179
+  },
+  "topModules": [
+   [
+    "nm/next/src/client/components/builtin/error-styles.tsx",
+    2761
+   ],
+   [
+    "nm/next/src/client/components/builtin/global-error.tsx",
+    1418
+   ]
+  ]
+ },
+ {
+  "chunk": "0c4bg6yukrj3j.js",
+  "raw": 2435,
+  "gzip": 1223,
+  "packages": {
+   "packages/map-engine/src/color-groups.ts": 1057,
+   "apps/web/components/map-render/roofInk.ts": 777
+  },
+  "topModules": [
+   [
+    "turbopack:///[project]/packages/map-engine/src/color-groups.ts",
+    1057
+   ],
+   [
+    "turbopack:///[project]/apps/web/components/map-render/roofInk.ts",
+    777
+   ]
+  ]
+ },
+ {
+  "chunk": "06gxgta2xry1n.js",
+  "raw": 2400,
+  "gzip": 1206,
+  "packages": {
+   "packages/map-engine/src/color-groups.ts": 1057,
+   "apps/web/components/map-render/roofInk.ts": 777
+  },
+  "topModules": [
+   [
+    "turbopack:///[project]/packages/map-engine/src/color-groups.ts",
+    1057
+   ],
+   [
+    "turbopack:///[project]/apps/web/components/map-render/roofInk.ts",
+    777
+   ]
+  ]
+ },
+ {
+  "chunk": "1920es8-kzisl.js",
+  "raw": 425,
+  "gzip": 274,
+  "packages": {},
+  "topModules": []
+ },
+ {
+  "chunk": "2b_-u4dpjs1e6.js",
+  "raw": 291,
+  "gzip": 246,
+  "packages": {},
+  "topModules": []
+ }
+]

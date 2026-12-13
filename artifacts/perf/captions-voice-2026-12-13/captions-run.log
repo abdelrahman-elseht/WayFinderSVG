@@ -1,0 +1,5 @@
+gf-en {"steps":4,"voice":3,"overlaps":0,"errors":0,"scrub":{"finalCaption":"You have arrived at your destination.","captionAfterDragTo30pct":"Turn right.","indexAfterDrag":1,"captionAfterHome":"Turn right.","differsFromFinal":true,"speaksDuringScrub":0}}
+gf-ar {"steps":4,"voice":3,"overlaps":0,"errors":0,"scrub":{"finalCaption":"لقد وصلت إلى وجهتك.","captionAfterDragTo30pct":"انعطف يميناً.","indexAfterDrag":1,"captionAfterHome":"انعطف يميناً.","differsFromFinal":true,"speaksDuringScrub":0}}
+cross-en {"steps":11,"voice":3,"overlaps":0,"errors":0,"scrub":{"finalCaption":"You have reached the mapped entrance or approach. Follow the destination note to continue.","captionAfterDragTo30pct":"Turn right.","indexAfterDrag":2,"captionAfterHome":"Turn right.","differsFromFinal":true,"speaksDuringScrub":0}}
+cross-ar {"steps":11,"voice":3,"overlaps":0,"errors":0,"scrub":{"finalCaption":"وصلت إلى المدخل أو نقطة الاقتراب الموضحة على المخطط. اتبع ملاحظة الوجهة للمتابعة.","captionAfterDragTo30pct":"انعطف يميناً.","indexAfterDrag":2,"captionAfterHome":"انعطف يميناً.","differsFromFinal":true,"speaksDuringScrub":0}}
+done

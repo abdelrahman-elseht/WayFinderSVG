@@ -1,0 +1,200 @@
+=== tests/unit/i18n.test.ts
+
+ RUN  v4.1.11 F:/projects/WaySvgOpt
+
+
+ Test Files  1 passed (1)
+      Tests  21 passed (21)
+   Start at  06:23:24
+   Duration  287ms (transform 50ms, setup 0ms, import 79ms, tests 8ms, environment 0ms)
+
+=== tests/unit/instructions.test.ts
+
+ RUN  v4.1.11 F:/projects/WaySvgOpt
+
+
+ Test Files  1 passed (1)
+      Tests  22 passed (22)
+   Start at  06:23:27
+   Duration  390ms (transform 85ms, setup 0ms, import 133ms, tests 22ms, environment 0ms)
+
+=== tests/integration/app-state.qa.test.tsx
+
+ RUN  v4.1.11 F:/projects/WaySvgOpt
+
+
+ Test Files  1 passed (1)
+      Tests  8 passed (8)
+   Start at  06:23:29
+   Duration  5.29s (transform 634ms, setup 0ms, import 1.48s, tests 2.77s, environment 826ms)
+
+=== tests/integration/visual-playback.qa.test.tsx
+
+ RUN  v4.1.11 F:/projects/WaySvgOpt
+
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  06:23:40
+   Duration  2.42s (transform 451ms, setup 0ms, import 882ms, tests 466ms, environment 817ms)
+
+=== tests/integration/multifloor-wayfinding.test.tsx
+
+ RUN  v4.1.11 F:/projects/WaySvgOpt
+
+ ❯ tests/integration/multifloor-wayfinding.test.tsx (5 tests | 2 failed) 1361ms
+     × switches floors during paired escalator playback from GF to 01 289ms
+     × switches floors during paired escalator playback from 01 to GF 271ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/integration/multifloor-wayfinding.test.tsx > public cross-floor route playback > switches floors during paired escalator playback from GF to 01
+AssertionError: expected 'DirectionsRoute on floor planFollow t…' to contain 'Take the escalator to floor 01.'
+
+Expected: "Take the escalator to floor 01."
+Received: "DirectionsRoute on floor planFollow the route on the drawing. Physical access and distance scale are unverified.01Take the escalator to 01.You have arrived at your destination.Pause route playbackStop route playbackReset route playbackFollow viewMute audio"
+
+ ❯ tests/integration/multifloor-wayfinding.test.tsx:111:60
+    109|     await waitFor(() => expect(screen.getByTestId('route-status').clas…
+    110|     const instruction = transitionType === 'elevator' ? 'Take the elev…
+    111|     expect(screen.getByTestId('route-status').textContent).toContain(`…
+       |                                                            ^
+    112|     await waitFor(() => expect(browser.map.floor.id).toBe(startFloor));
+    113|     expect(browser.map.floor.mapAsset).toBe(`/maps/SYNTHETIC_TEST_BUIL…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/integration/multifloor-wayfinding.test.tsx > public cross-floor route playback > switches floors during paired escalator playback from 01 to GF
+AssertionError: expected 'DirectionsRoute on floor planFollow t…' to contain 'Take the elevator to floor GF.'
+
+Expected: "Take the elevator to floor GF."
+Received: "DirectionsRoute on floor planFollow the route on the drawing. Physical access and distance scale are unverified.GFTake the elevator to GF.You have arrived at your destination.Pause route playbackStop route playbackReset route playbackFollow viewMute audio"
+
+ ❯ tests/integration/multifloor-wayfinding.test.tsx:111:60
+    109|     await waitFor(() => expect(screen.getByTestId('route-status').clas…
+    110|     const instruction = transitionType === 'elevator' ? 'Take the elev…
+    111|     expect(screen.getByTestId('route-status').textContent).toContain(`…
+       |                                                            ^
+    112|     await waitFor(() => expect(browser.map.floor.id).toBe(startFloor));
+    113|     expect(browser.map.floor.mapAsset).toBe(`/maps/SYNTHETIC_TEST_BUIL…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 3 passed (5)
+   Start at  06:23:44
+   Duration  3.17s (transform 400ms, setup 0ms, import 749ms, tests 1.36s, environment 822ms)
+
+=== tests/integration/route-scrubber.test.tsx
+
+ RUN  v4.1.11 F:/projects/WaySvgOpt
+
+
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Start at  06:23:50
+   Duration  1.32s (transform 87ms, setup 0ms, import 230ms, tests 73ms, environment 800ms)
+
+=== tests/unit/scrubber-model.test.ts
+
+ RUN  v4.1.11 F:/projects/WaySvgOpt
+
+
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+   Start at  06:23:54
+   Duration  317ms (transform 58ms, setup 0ms, import 94ms, tests 7ms, environment 0ms)
+
+=== tests/integration/destination-details.test.tsx
+
+ RUN  v4.1.11 F:/projects/WaySvgOpt
+
+
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+   Start at  06:23:56
+   Duration  3.43s (transform 378ms, setup 0ms, import 1.88s, tests 450ms, environment 881ms)
+
+=== tests/integration/cms-editor.test.tsx
+
+ RUN  v4.1.11 F:/projects/WaySvgOpt
+
+
+ Test Files  1 passed (1)
+      Tests  13 passed (13)
+   Start at  06:24:02
+   Duration  6.95s (transform 465ms, setup 0ms, import 2.01s, tests 3.87s, environment 839ms)
+
+=== tests/unit/kiosk-catalogue.test.ts
+
+ RUN  v4.1.11 F:/projects/WaySvgOpt
+
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  06:24:11
+   Duration  440ms (transform 41ms, setup 0ms, import 201ms, tests 5ms, environment 0ms)
+
+=== tests/unit/content-store.test.ts
+
+ RUN  v4.1.11 F:/projects/WaySvgOpt
+
+ ❯ tests/unit/content-store.test.ts (20 tests | 2 failed) 26094ms
+     × isolates GF and 01 drafts, published content, color groups and revisions 5988ms
+     × isolates draft category colors until groups and assignments are published together 5677ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/content-store.test.ts > CMS content store > isolates GF and 01 drafts, published content, color groups and revisions
+Error: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ tests/unit/content-store.test.ts:131:3
+    129|   });
+    130|
+    131|   it('isolates GF and 01 drafts, published content, color groups and r…
+       |   ^
+    132|     const ground = await useStore();
+    133|     const first = await readContentState('01');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/unit/content-store.test.ts > CMS content store > isolates draft category colors until groups and assignments are published together
+Error: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ tests/unit/content-store.test.ts:146:3
+    144|   });
+    145|
+    146|   it('isolates draft category colors until groups and assignments are …
+       |   ^
+    147|     const state = await useStore();
+    148|     const edited = structuredClone(state.draft);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 18 passed (20)
+   Start at  06:24:14
+   Duration  28.91s (transform 1.09s, setup 0ms, import 2.59s, tests 26.09s, environment 0ms)
+
+=== tests/unit/content-route.test.ts
+
+ RUN  v4.1.11 F:/projects/WaySvgOpt
+
+
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Start at  06:24:46
+   Duration  15.00s (transform 1.09s, setup 0ms, import 2.55s, tests 12.24s, environment 0ms)
+
+=== tests/unit/route-playback.test.ts
+
+ RUN  v4.1.11 F:/projects/WaySvgOpt
+
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  06:25:03
+   Duration  281ms (transform 41ms, setup 0ms, import 71ms, tests 5ms, environment 0ms)
+

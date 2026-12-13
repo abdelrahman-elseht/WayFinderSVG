@@ -1,0 +1,17 @@
+{
+  "playbackStartSec": 4.42,
+  "name": "a-gf-follow-on",
+  "scenario": "gf",
+  "follow": true,
+  "cpuRate": 1,
+  "togglePressed": "true",
+  "playbackSeconds": 5.68,
+  "rafFrames": 136,
+  "rafFps": 23.9,
+  "p95GapMs": 83.4,
+  "idleGlClearsOver2s": 0,
+  "floorsSeen": [
+    "GF"
+  ],
+  "consoleErrors": []
+}

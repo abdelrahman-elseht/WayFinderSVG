@@ -1,0 +1,13 @@
+.kiosk-settings{background:#fff;color:#17343b;font-family:var(--font-ui);padding:16px clamp(18px,4vw,60px);border-bottom:1px solid #c9d6d3}
+.kiosk-settings h2{margin:0 0 10px;font-size:18px;font-weight:700}
+.kiosk-settings ul{list-style:none;margin:0;padding:0;display:flex;gap:28px;flex-wrap:wrap}
+.kiosk-settings label{display:flex;gap:12px;align-items:flex-start;cursor:pointer;max-width:430px}
+.kiosk-settings input[role=switch]{width:44px;height:26px;margin:2px 0 0;accent-color:#006e70;flex:none}
+.kiosk-settings strong{display:block;font-size:16px;font-weight:700}
+.kiosk-settings small{display:block;font-size:13px;line-height:1.6;color:#435766}
+.kiosk-settings-actions{display:flex;gap:10px;margin-top:12px}
+.kiosk-settings-actions button{min-height:44px;padding:0 16px;border:1px solid #006e70;border-radius:6px;background:#fff;color:#006e70;font:inherit;font-weight:700;cursor:pointer}
+.kiosk-settings-actions button:last-child{background:#006e70;color:#fff}
+.kiosk-settings-actions button:disabled{opacity:.5;cursor:not-allowed}
+.kiosk-settings input:focus-visible,.kiosk-settings-actions button:focus-visible{outline:3px solid #e4a63e;outline-offset:2px}
+.kiosk-settings p{margin:10px 0 0;font-size:14px}.kiosk-settings-error{color:#a12525;font-weight:700}

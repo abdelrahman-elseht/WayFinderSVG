@@ -1,0 +1,18 @@
+{
+  "playbackStartSec": 9.04,
+  "name": "cross-off-1",
+  "scenario": "cross",
+  "follow": false,
+  "cpuRate": 6,
+  "togglePressed": "false",
+  "playbackSeconds": 7.85,
+  "rafFrames": 189,
+  "rafFps": 24.1,
+  "p95GapMs": 100,
+  "idleGlClearsOver2s": 0,
+  "floorsSeen": [
+    "GF",
+    "01"
+  ],
+  "consoleErrors": []
+}

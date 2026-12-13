@@ -1,0 +1,18 @@
+{
+  "playbackStartSec": 8.01,
+  "name": "fps6x-cross-follow-off",
+  "scenario": "cross",
+  "follow": false,
+  "cpuRate": 6,
+  "togglePressed": "false",
+  "playbackSeconds": 7.78,
+  "rafFrames": 192,
+  "rafFps": 24.7,
+  "p95GapMs": 83.3,
+  "idleGlClearsOver2s": 0,
+  "floorsSeen": [
+    "GF",
+    "01"
+  ],
+  "consoleErrors": []
+}

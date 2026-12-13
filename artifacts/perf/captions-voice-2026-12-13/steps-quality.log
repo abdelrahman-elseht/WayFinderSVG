@@ -1,0 +1,151 @@
+{"n":16578,"median":9,"p90":13,"max":18,"min":1}
+{
+ "en": {
+  "routes": 16578,
+  "steps": 147200,
+  "spokenCues": 55790,
+  "shareOfStepsSpoken": 0.379,
+  "highPriority": {
+   "steps": 146880,
+   "spoken": 134277,
+   "share": 0.9142,
+   "routesWithAllSpoken": 11168,
+   "ofRoutes": 16578
+  },
+  "optional": {
+   "steps": 320,
+   "spoken": 237
+  },
+  "byKind": {
+   "arrival": {
+    "steps": 16578,
+    "spoken": 15083,
+    "share": 0.9098
+   },
+   "turn": {
+    "steps": 106851,
+    "spoken": 97006,
+    "share": 0.9079
+   },
+   "destination": {
+    "steps": 11535,
+    "spoken": 10811,
+    "share": 0.9372
+   },
+   "enter-corridor": {
+    "steps": 150,
+    "spoken": 97,
+    "share": 0.6467
+   },
+   "start": {
+    "steps": 170,
+    "spoken": 140,
+    "share": 0.8235
+   },
+   "vertical": {
+    "steps": 11916,
+    "spoken": 11377,
+    "share": 0.9548
+   }
+  },
+  "voiceOverlapsAfterRule": 0,
+  "announceOrderViolations": 0,
+  "durationVsBase": {
+   "median": 1,
+   "p90": 1.2438751377592951,
+   "max": 1.2500000000000002,
+   "routesSlowed": 7538,
+   "largestPartFactor": 1.25
+  },
+  "captionWindowMs": {
+   "n": 130622,
+   "median": 900,
+   "p90": 1900,
+   "max": 6192.859803164837,
+   "min": 0
+  },
+  "leadBeforeArrowMs": {
+   "n": 114200,
+   "median": 473.3484086561791,
+   "p90": 2365.527172200548,
+   "max": 6667.451303325198,
+   "min": -400.0000000000009
+  },
+  "windowsUnder500ms": 29592,
+  "windowsUnder900ms": 45495
+ },
+ "enOff": {
+  "routes": 16578,
+  "steps": 147200,
+  "spokenCues": 52466,
+  "shareOfStepsSpoken": 0.3564,
+  "highPriority": {
+   "steps": 146880,
+   "spoken": 126948,
+   "share": 0.8643,
+   "routesWithAllSpoken": 8979,
+   "ofRoutes": 16578
+  },
+  "optional": {
+   "steps": 320,
+   "spoken": 264
+  },
+  "byKind": {
+   "arrival": {
+    "steps": 16578,
+    "spoken": 13752,
+    "share": 0.8295
+   },
+   "turn": {
+    "steps": 106851,
+    "spoken": 92119,
+    "share": 0.8621
+   },
+   "destination": {
+    "steps": 11535,
+    "spoken": 10097,
+    "share": 0.8753
+   },
+   "enter-corridor": {
+    "steps": 150,
+    "spoken": 103,
+    "share": 0.6867
+   },
+   "start": {
+    "steps": 170,
+    "spoken": 161,
+    "share": 0.9471
+   },
+   "vertical": {
+    "steps": 11916,
+    "spoken": 10980,
+    "share": 0.9215
+   }
+  },
+  "voiceOverlapsAfterRule": 0,
+  "announceOrderViolations": 0,
+  "durationVsBase": {
+   "median": 1,
+   "p90": 1,
+   "max": 1,
+   "routesSlowed": 0,
+   "largestPartFactor": 1
+  },
+  "captionWindowMs": {
+   "n": 130622,
+   "median": 900,
+   "p90": 1806.5562486234817,
+   "max": 6192.859803164837,
+   "min": 0
+  },
+  "leadBeforeArrowMs": {
+   "n": 114200,
+   "median": 293.81444881529296,
+   "p90": 2215.5096695581997,
+   "max": 5557.213656140468,
+   "min": -400.0000000000009
+  },
+  "windowsUnder500ms": 35606,
+  "windowsUnder900ms": 52301
+ }
+}

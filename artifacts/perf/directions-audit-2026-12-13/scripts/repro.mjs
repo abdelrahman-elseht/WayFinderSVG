@@ -1,0 +1,11 @@
+import { loader } from './load.mjs';
+const load = await loader();
+const { findRoute, generateInstructions } = await load('packages/routing/src/index.ts');
+const { syntheticCorner, syntheticNode, syntheticEdge, syntheticGraph } = await load('tests/fixtures/routing.ts');
+const g = syntheticCorner();
+console.log('orig', findRoute(g, 'a', 'c').instructions.map(i => [i.type, i.text.ar]));
+g.nodes[2].point = [10, -10];
+g.edges[1].geometry = [[10, 0], [10, -10]];
+const r = findRoute(g, 'a', 'c');
+console.log('mut', r.status, r.points, r.instructions.map(i => [i.type, i.text.en, i.text.ar]));
+process.exit(0);

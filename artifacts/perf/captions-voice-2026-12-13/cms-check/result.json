@@ -1,0 +1,252 @@
+{
+  "loginMethod": "HTTP Basic header from apps/web/.env.local on /cms (same as roof-controls cms-flow)",
+  "checks": [
+    {
+      "name": "Kiosk default: caption strip visible with text",
+      "ok": true,
+      "detail": "{\"box\":{\"x\":415,\"y\":803,\"w\":1175,\"h\":94,\"top\":803,\"bottom\":897,\"visible\":true},\"step\":\"1\",\"current\":\"Turn right.\",\"next\":\"NextYour destination is on the left.\"}"
+    },
+    {
+      "name": "Kiosk default: caption strip sits above the playback bar",
+      "ok": true,
+      "detail": "{\"captionsBottom\":897,\"playbarTop\":1088,\"captionsBox\":{\"x\":415,\"y\":803,\"w\":1175,\"h\":94,\"top\":803,\"bottom\":897,\"visible\":true},\"playbarBox\":{\"x\":50,\"y\":1088,\"w\":279,\"h\":176,\"top\":1088,\"bottom\":1264,\"visible\":true}}"
+    },
+    {
+      "name": "Kiosk default: mute button visible",
+      "ok": true,
+      "detail": "{\"box\":{\"x\":150,\"y\":1200,\"w\":117,\"h\":48,\"top\":1200,\"bottom\":1248,\"visible\":true},\"pressed\":\"false\"}"
+    },
+    {
+      "name": "CMS loads and shows the kiosk switches on by default",
+      "ok": true,
+      "detail": "{\"captions\":true,\"voice\":true}"
+    },
+    {
+      "name": "CMS switch setting-captions set to off before saving",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "CMS switch setting-voice set to off before saving",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "CMS: both switches off, saved as draft and published",
+      "ok": true,
+      "detail": "{\"draft\":{\"captionsEnabled\":false,\"voiceEnabled\":false},\"published\":{\"captionsEnabled\":false,\"voiceEnabled\":false}}"
+    },
+    {
+      "name": "Kiosk off: route playing (control for the absence checks)",
+      "ok": true,
+      "detail": "{\"phase\":\"playing\",\"routeSteps\":4}"
+    },
+    {
+      "name": "Kiosk off: caption strip absent",
+      "ok": true,
+      "detail": "null"
+    },
+    {
+      "name": "Kiosk off: mute button absent",
+      "ok": true,
+      "detail": "null"
+    },
+    {
+      "name": "CMS switch setting-captions set to on before saving",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "CMS switch setting-voice set to on before saving",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "CMS: both switches on, saved as draft and published",
+      "ok": true,
+      "detail": "{\"draft\":{\"captionsEnabled\":true,\"voiceEnabled\":true},\"published\":{\"captionsEnabled\":true,\"voiceEnabled\":true}}"
+    },
+    {
+      "name": "Kiosk back on: caption strip visible with text",
+      "ok": true,
+      "detail": "{\"box\":{\"x\":415,\"y\":803,\"w\":1175,\"h\":94,\"top\":803,\"bottom\":897,\"visible\":true},\"step\":\"1\",\"current\":\"Turn right.\",\"next\":\"NextYour destination is on the left.\"}"
+    },
+    {
+      "name": "Kiosk back on: mute button visible",
+      "ok": true,
+      "detail": "{\"box\":{\"x\":150,\"y\":1200,\"w\":117,\"h\":48,\"top\":1200,\"bottom\":1248,\"visible\":true},\"pressed\":\"false\"}"
+    },
+    {
+      "name": "Kiosk console errors: 0",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "CMS console errors: 0",
+      "ok": true,
+      "detail": "[]"
+    }
+  ],
+  "steps": {
+    "beforeAnyChange": {
+      "storeFileExisted": false
+    },
+    "kioskDefaults": {
+      "phase": "playing",
+      "captions": {
+        "box": {
+          "x": 415,
+          "y": 803,
+          "w": 1175,
+          "h": 94,
+          "top": 803,
+          "bottom": 897,
+          "visible": true
+        },
+        "step": "1",
+        "current": "Turn right.",
+        "next": "NextYour destination is on the left."
+      },
+      "mute": {
+        "box": {
+          "x": 150,
+          "y": 1200,
+          "w": 117,
+          "h": 48,
+          "top": 1200,
+          "bottom": 1248,
+          "visible": true
+        },
+        "pressed": "false"
+      },
+      "playbackBar": {
+        "x": 50,
+        "y": 1088,
+        "w": 279,
+        "h": 176,
+        "top": 1088,
+        "bottom": 1264,
+        "visible": true
+      },
+      "playbackToggle": {
+        "x": 50,
+        "y": 1088,
+        "w": 154,
+        "h": 48,
+        "top": 1088,
+        "bottom": 1136,
+        "visible": true
+      },
+      "routeSteps": 4
+    },
+    "cmsDefaults": {
+      "captions": true,
+      "voice": true
+    },
+    "kioskOff": {
+      "phase": "playing",
+      "captions": null,
+      "mute": null,
+      "playbackBar": {
+        "x": 50,
+        "y": 1088,
+        "w": 279,
+        "h": 176,
+        "top": 1088,
+        "bottom": 1264,
+        "visible": true
+      },
+      "playbackToggle": {
+        "x": 50,
+        "y": 1088,
+        "w": 154,
+        "h": 48,
+        "top": 1088,
+        "bottom": 1136,
+        "visible": true
+      },
+      "routeSteps": 4
+    },
+    "kioskOnAgain": {
+      "phase": "playing",
+      "captions": {
+        "box": {
+          "x": 415,
+          "y": 803,
+          "w": 1175,
+          "h": 94,
+          "top": 803,
+          "bottom": 897,
+          "visible": true
+        },
+        "step": "1",
+        "current": "Turn right.",
+        "next": "NextYour destination is on the left."
+      },
+      "mute": {
+        "box": {
+          "x": 150,
+          "y": 1200,
+          "w": 117,
+          "h": 48,
+          "top": 1200,
+          "bottom": 1248,
+          "visible": true
+        },
+        "pressed": "false"
+      },
+      "playbackBar": {
+        "x": 50,
+        "y": 1088,
+        "w": 279,
+        "h": 176,
+        "top": 1088,
+        "bottom": 1264,
+        "visible": true
+      },
+      "playbackToggle": {
+        "x": 50,
+        "y": 1088,
+        "w": 154,
+        "h": 48,
+        "top": 1088,
+        "bottom": 1136,
+        "visible": true
+      },
+      "routeSteps": 4
+    }
+  },
+  "consoleErrors": {
+    "kiosk": [],
+    "cms": []
+  },
+  "storeFile": {
+    "afterOff": {
+      "draft": {
+        "captionsEnabled": false,
+        "voiceEnabled": false
+      },
+      "published": {
+        "captionsEnabled": false,
+        "voiceEnabled": false
+      }
+    },
+    "afterOn": {
+      "draft": {
+        "captionsEnabled": true,
+        "voiceEnabled": true
+      },
+      "published": {
+        "captionsEnabled": true,
+        "voiceEnabled": true
+      }
+    }
+  },
+  "autoStartSeen": [
+    true,
+    true,
+    true
+  ],
+  "passed": true,
+  "summary": "17/17 checks passed"
+}

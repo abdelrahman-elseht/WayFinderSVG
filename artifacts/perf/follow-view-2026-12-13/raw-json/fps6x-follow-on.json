@@ -1,0 +1,17 @@
+{
+  "playbackStartSec": 8.27,
+  "name": "fps6x-follow-on",
+  "scenario": "gf",
+  "follow": true,
+  "cpuRate": 6,
+  "togglePressed": "true",
+  "playbackSeconds": 4.27,
+  "rafFrames": 135,
+  "rafFps": 31.6,
+  "p95GapMs": 50.1,
+  "idleGlClearsOver2s": 0,
+  "floorsSeen": [
+    "GF"
+  ],
+  "consoleErrors": []
+}

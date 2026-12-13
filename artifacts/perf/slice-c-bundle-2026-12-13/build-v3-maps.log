@@ -1,0 +1,442 @@
+
+> academy-wayfinding@0.1.0 prebuild
+> node scripts/integration/pipeline.mjs prepare
+
+Validated B03/01: 54 rooms, 282 nodes, 398 edges; graph candidate.
+Validated B03/02: 25 rooms, 46 nodes, 45 edges; graph candidate.
+Validated B03/GF: 54 rooms, 165 nodes, 137 edges; graph candidate.
+Prepared /maps/B03/01/master.svg
+Prepared /maps/B03/02/master.svg
+Prepared /maps/B03/GF/master.svg
+Rendered /maps/B03/01/master.raster.avif: 35560 bytes, AVIF alpha quality 37, 51 blocks, closing r=22.5 (closes wall gaps <= 43.59, narrowest corridor 50.43, 6 wide voids left open), ink #344255
+Raster current /maps/B03/02/master.raster.avif (35740 bytes)
+Raster current /maps/B03/GF/master.raster.avif (34939 bytes)
+
+> academy-wayfinding@0.1.0 build
+> next build apps/web
+
+▲ Next.js 16.3.5 (Turbopack)
+- Environments: .env.local
+✓ Running next.config.mjs took 35ms
+- Experiments (use with caution):
+  ✓ turbopackModuleFragments
+  ✓ turbopackRemoveUnusedExports
+  ✓ turbopackRemoveUnusedImports
+  ✓ turbopackScopeHoisting
+
+  Creating an optimized production build ...
+
+thread 'tokio-rt-worker' (51248) panicked at turbopack\crates\turbopack-ecmascript\src\module_fragments\graph.rs:746:16:
+index out of bounds: the len is 8 but the index is 9
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+thread 'tokio-rt-worker' (47844) panicked at turbopack\crates\turbopack-ecmascript\src\module_fragments\graph.rs:746:16:
+index out of bounds: the len is 8 but the index is 9
+
+thread 'tokio-rt-worker' (57512) panicked at turbopack\crates\turbopack-ecmascript\src\module_fragments\graph.rs:746:16:
+index out of bounds: the len is 8 but the index is 9
+
+thread 'tokio-rt-worker' (61448) panicked at turbopack\crates\turbopack-ecmascript\src\module_fragments\graph.rs:746:16:
+index out of bounds: the len is 49 but the index is 49
+
+thread 'tokio-rt-worker' (46708) panicked at turbopack\crates\turbopack-ecmascript\src\module_fragments\graph.rs:746:16:
+index out of bounds: the len is 49 but the index is 49
+Turbopack build encountered 4 warnings:
+./packages/map-engine/src/types.ts
+Warning: unexpected export *
+export * used with module [project]/packages/map-engine/src/types.ts [app-client] (ecmascript) <exports> which has no exports
+Typescript only: Did you want to export only types with `export type * from "..."`?
+Note: Using `export type` is more efficient than `export *` as it won't emit any runtime code.
+
+
+./packages/map-engine/src/types.ts
+Warning: unexpected export *
+export * used with module [project]/packages/map-engine/src/types.ts [app-route] (ecmascript) <exports> which has no exports
+Typescript only: Did you want to export only types with `export type * from "..."`?
+Note: Using `export type` is more efficient than `export *` as it won't emit any runtime code.
+
+
+./packages/map-engine/src/types.ts
+Warning: unexpected export *
+export * used with module [project]/packages/map-engine/src/types.ts [app-rsc] (ecmascript) <exports> which has no exports
+Typescript only: Did you want to export only types with `export type * from "..."`?
+Note: Using `export type` is more efficient than `export *` as it won't emit any runtime code.
+
+
+./packages/map-engine/src/types.ts
+Warning: unexpected export *
+export * used with module [project]/packages/map-engine/src/types.ts [app-ssr] (ecmascript) <exports> which has no exports
+Typescript only: Did you want to export only types with `export type * from "..."`?
+Note: Using `export type` is more efficient than `export *` as it won't emit any runtime code.
+
+
+
+> Build error occurred
+Error: Turbopack build failed with 35 errors:
+./node_modules/next/dist/esm/server/app-render/create-error-handler.js:4:1
+Error: Module not found: Can't resolve '../pipe-readable'
+index out of bounds: the len is 8 but the index is 9
+
+Debug info:
+- Execution of <ModuleAssetContext as AssetContext>::process_resolve_result failed
+- Execution of <ModuleAssetContext as AssetContext>::process failed
+- Execution of EcmascriptModulePartAsset::select_part failed
+- Execution of split_module failed
+- index out of bounds: the len is 8 but the index is 9
+
+
+https://nextjs.org/docs/messages/module-not-found
+
+
+./node_modules/next/dist/esm/server/render-result.js
+Error: Module not found: Can't resolve './pipe-readable'
+index out of bounds: the len is 8 but the index is 9
+
+Debug info:
+- Execution of <ModuleAssetContext as AssetContext>::process_resolve_result failed
+- Execution of <ModuleAssetContext as AssetContext>::process failed
+- Execution of EcmascriptModulePartAsset::select_part failed
+- Execution of split_module failed
+- index out of bounds: the len is 8 but the index is 9
+
+
+https://nextjs.org/docs/messages/module-not-found
+
+
+./node_modules/next/dist/esm/server/render-result.js:2:1
+Error: Module not found: Can't resolve './pipe-readable'
+index out of bounds: the len is 8 but the index is 9
+
+Debug info:
+- Execution of <ModuleAssetContext as AssetContext>::process_resolve_result failed
+- Execution of <ModuleAssetContext as AssetContext>::process failed
+- Execution of EcmascriptModulePartAsset::select_part failed
+- Execution of split_module failed
+- index out of bounds: the len is 8 but the index is 9
+
+
+https://nextjs.org/docs/messages/module-not-found
+
+
+./node_modules/next/dist/esm/server/send-response.js
+Error: Module not found: Can't resolve './pipe-readable'
+index out of bounds: the len is 8 but the index is 9
+
+Debug info:
+- Execution of <ModuleAssetContext as AssetContext>::process_resolve_result failed
+- Execution of <ModuleAssetContext as AssetContext>::process failed
+- Execution of EcmascriptModulePartAsset::select_part failed
+- Execution of split_module failed
+- index out of bounds: the len is 8 but the index is 9
+
+
+https://nextjs.org/docs/messages/module-not-found
+
+
+./node_modules/next/dist/esm/server/send-response.js:2:1
+Error: Module not found: Can't resolve './pipe-readable'
+index out of bounds: the len is 8 but the index is 9
+
+Debug info:
+- Execution of <ModuleAssetContext as AssetContext>::process_resolve_result failed
+- Execution of <ModuleAssetContext as AssetContext>::process failed
+- Execution of EcmascriptModulePartAsset::select_part failed
+- Execution of split_module failed
+- index out of bounds: the len is 8 but the index is 9
+
+
+https://nextjs.org/docs/messages/module-not-found
+
+
+./apps/web/components/FloorMap.tsx
+Error: Module not found: Can't resolve '@react-three/fiber'
+index out of bounds: the len is 49 but the index is 49
+
+Debug info:
+- Execution of <ModuleAssetContext as AssetContext>::process_resolve_result failed
+- Execution of <ModuleAssetContext as AssetContext>::process failed
+- Execution of EcmascriptModulePartAsset::select_part failed
+- Execution of split_module failed
+- index out of bounds: the len is 49 but the index is 49
+
+
+https://nextjs.org/docs/messages/module-not-found
+
+
+./apps/web/components/RoomBlockPreview.tsx
+Error: Module not found: Can't resolve '@react-three/fiber'
+index out of bounds: the len is 49 but the index is 49
+
+Debug info:
+- Execution of <ModuleAssetContext as AssetContext>::process_resolve_result failed
+- Execution of <ModuleAssetContext as AssetContext>::process failed
+- Execution of EcmascriptModulePartAsset::select_part failed
+- Execution of split_module failed
+- index out of bounds: the len is 49 but the index is 49
+
+
+https://nextjs.org/docs/messages/module-not-found
+
+
+./apps/web/components/RouteEndpointPin.tsx
+Error: Module not found: Can't resolve '@react-three/fiber'
+index out of bounds: the len is 49 but the index is 49
+
+Debug info:
+- Execution of <ModuleAssetContext as AssetContext>::process_resolve_result failed
+- Execution of <ModuleAssetContext as AssetContext>::process failed
+- Execution of EcmascriptModulePartAsset::select_part failed
+- Execution of split_module failed
+- index out of bounds: the len is 49 but the index is 49
+
+
+https://nextjs.org/docs/messages/module-not-found
+
+
+./apps/web/components/map-render/BorderLine.tsx
+Error: Module not found: Can't resolve '@react-three/fiber'
+index out of bounds: the len is 49 but the index is 49
+
+Debug info:
+- Execution of <ModuleAssetContext as AssetContext>::process_resolve_result failed
+- Execution of <ModuleAssetContext as AssetContext>::process failed
+- Execution of EcmascriptModulePartAsset::select_part failed
+- Execution of split_module failed
+- index out of bounds: the len is 49 but the index is 49
+
+
+https://nextjs.org/docs/messages/module-not-found
+
+
+./apps/web/components/map-render/DoorLeaves.tsx
+Error: Module not found: Can't resolve '@react-three/fiber'
+index out of bounds: the len is 49 but the index is 49
+
+Debug info:
+- Execution of <ModuleAssetContext as AssetContext>::process_resolve_result failed
+- Execution of <ModuleAssetContext as AssetContext>::process failed
+- Execution of EcmascriptModulePartAsset::select_part failed
+- Execution of split_module failed
+- index out of bounds: the len is 49 but the index is 49
+
+
+https://nextjs.org/docs/messages/module-not-found
+
+
+./apps/web/components/map-render/FollowCamera.tsx
+Error: Module not found: Can't resolve '@react-three/fiber'
+index out of bounds: the len is 49 but the index is 49
+
+Debug info:
+- Execution of <ModuleAssetContext as AssetContext>::process_resolve_result failed
+- Execution of <ModuleAssetContext as AssetContext>::process failed
+- Execution of EcmascriptModulePartAsset::select_part failed
+- Execution of split_module failed
+- index out of bounds: the len is 49 but the index is 49
+
+
+https://nextjs.org/docs/messages/module-not-found
+
+
+./apps/web/components/map-render/KioskCanvas.tsx
+Error: Module not found: Can't resolve '@react-three/fiber'
+index out of bounds: the len is 49 but the index is 49
+
+Debug info:
+- Execution of <ModuleAssetContext as AssetContext>::process_resolve_result failed
+- Execution of <ModuleAssetContext as AssetContext>::process failed
+- Execution of EcmascriptModulePartAsset::select_part failed
+- Execution of split_module failed
+- index out of bounds: the len is 49 but the index is 49
+
+
+https://nextjs.org/docs/messages/module-not-found
+
+
+./apps/web/components/map-render/RoofNames.tsx
+Error: Module not found: Can't resolve '@react-three/fiber'
+index out of bounds: the len is 49 but the index is 49
+
+Debug info:
+- Execution of <ModuleAssetContext as AssetContext>::process_resolve_result failed
+- Execution of <ModuleAssetContext as AssetContext>::process failed
+- Execution of EcmascriptModulePartAsset::select_part failed
+- Execution of split_module failed
+- index out of bounds: the len is 49 but the index is 49
+
+
+https://nextjs.org/docs/messages/module-not-found
+
+
+./apps/web/components/map-render/RouteLine.tsx
+Error: Module not found: Can't resolve '@react-three/fiber'
+index out of bounds: the len is 49 but the index is 49
+
+Debug info:
+- Execution of <ModuleAssetContext as AssetContext>::process_resolve_result failed
+- Execution of <ModuleAssetContext as AssetContext>::process failed
+- Execution of EcmascriptModulePartAsset::select_part failed
+- Execution of split_module failed
+- index out of bounds: the len is 49 but the index is 49
+
+
+https://nextjs.org/docs/messages/module-not-found
+
+
+./node_modules/@react-three/drei/core/OrbitControls.js
+Error: Module not found: Can't resolve '@react-three/fiber'
+index out of bounds: the len is 49 but the index is 49
+
+Debug info:
+- Execution of <ModuleAssetContext as AssetContext>::process_resolve_result failed
+- Execution of <ModuleAssetContext as AssetContext>::process failed
+- Execution of EcmascriptModulePartAsset::select_part failed
+- Execution of split_module failed
+- index out of bounds: the len is 49 but the index is 49
+
+
+https://nextjs.org/docs/messages/module-not-found
+
+
+./node_modules/next/dist/esm/server/app-render/collect-segment-data.js
+Error: Export HEAD_REQUEST_KEY doesn't exist in target module
+The export HEAD_REQUEST_KEY was not found in module [project]/node_modules/next/dist/esm/shared/lib/segment-cache/segment-value-encoding.js [app-rsc] (ecmascript) <internal part 3>.
+Did you mean to import appendSegmentRequestKeyPart?
+All exports of the module are statically known (It doesn't have dynamic exports). So it's known statically that the requested export doesn't exist.
+
+
+./node_modules/next/dist/esm/server/resume-data-cache/cache-store.js
+Error: Export MIN_PRERENDERABLE_EXPIRE doesn't exist in target module
+The export MIN_PRERENDERABLE_EXPIRE was not found in module [project]/node_modules/next/dist/esm/server/use-cache/constants.js [app-rsc] (ecmascript) <internal part 2>.
+Did you mean to import a?
+All exports of the module are statically known (It doesn't have dynamic exports). So it's known statically that the requested export doesn't exist.
+
+
+./node_modules/next/dist/esm/client/route-params.js
+Error: Export ROOT_SEGMENT_REQUEST_KEY doesn't exist in target module
+The export ROOT_SEGMENT_REQUEST_KEY was not found in module [project]/node_modules/next/dist/esm/shared/lib/segment-cache/segment-value-encoding.js [app-ssr] (ecmascript) <internal part 2>.
+Did you mean to import HEAD_REQUEST_KEY?
+All exports of the module are statically known (It doesn't have dynamic exports). So it's known statically that the requested export doesn't exist.
+
+
+./node_modules/next/dist/esm/server/app-render/collect-segment-data.js
+Error: Export ROOT_SEGMENT_REQUEST_KEY doesn't exist in target module
+The export ROOT_SEGMENT_REQUEST_KEY was not found in module [project]/node_modules/next/dist/esm/shared/lib/segment-cache/segment-value-encoding.js [app-rsc] (ecmascript) <internal part 2>.
+Did you mean to import HEAD_REQUEST_KEY?
+All exports of the module are statically known (It doesn't have dynamic exports). So it's known statically that the requested export doesn't exist.
+
+
+./node_modules/next/dist/esm/server/app-render/collect-segment-data.js
+Error: Export appendSegmentRequestKeyPart doesn't exist in target module
+The export appendSegmentRequestKeyPart was not found in module [project]/node_modules/next/dist/esm/shared/lib/segment-cache/segment-value-encoding.js [app-rsc] (ecmascript) <internal part 4>.
+Did you mean to import a?
+All exports of the module are statically known (It doesn't have dynamic exports). So it's known statically that the requested export doesn't exist.
+
+
+./node_modules/next/dist/esm/server/resume-data-cache/cache-store.js
+Error: Export arrayBufferToString doesn't exist in target module
+The export arrayBufferToString was not found in module [project]/node_modules/next/dist/esm/server/app-render/encryption-utils.js [app-rsc] (ecmascript) <internal part 3>.
+Did you mean to import encrypt?
+All exports of the module are statically known (It doesn't have dynamic exports). So it's known statically that the requested export doesn't exist.
+
+
+./node_modules/next/dist/esm/build/templates/app-route.js
+Error: Export fromNodeOutgoingHttpHeaders doesn't exist in target module
+The export fromNodeOutgoingHttpHeaders was not found in module [project]/node_modules/next/dist/esm/server/web/utils.js [app-route] (ecmascript) <internal part 3>.
+Did you mean to import toNodeOutgoingHttpHeaders?
+All exports of the module are statically known (It doesn't have dynamic exports). So it's known statically that the requested export doesn't exist.
+
+
+./node_modules/next/dist/esm/server/web/adapter.js
+Error: Export fromNodeOutgoingHttpHeaders doesn't exist in target module
+The export fromNodeOutgoingHttpHeaders was not found in module [project]/node_modules/next/dist/esm/server/web/utils.js [middleware] (ecmascript) <internal part 3>.
+Did you mean to import toNodeOutgoingHttpHeaders?
+All exports of the module are statically known (It doesn't have dynamic exports). So it's known statically that the requested export doesn't exist.
+
+
+./node_modules/next/dist/esm/server/web/spec-extension/adapters/next-request.js
+Error: Export fromNodeOutgoingHttpHeaders doesn't exist in target module
+The export fromNodeOutgoingHttpHeaders was not found in module [project]/node_modules/next/dist/esm/server/web/utils.js [app-route] (ecmascript) <internal part 3>.
+Did you mean to import toNodeOutgoingHttpHeaders?
+All exports of the module are statically known (It doesn't have dynamic exports). So it's known statically that the requested export doesn't exist.
+
+
+./node_modules/next/dist/esm/server/response-cache/index.js
+Error: Export fromResponseCacheEntry doesn't exist in target module
+The export fromResponseCacheEntry was not found in module [project]/node_modules/next/dist/esm/server/response-cache/utils.js [app-route] (ecmascript) <internal part 9>.
+Did you mean to import routeKindToIncrementalCacheKind?
+All exports of the module are statically known (It doesn't have dynamic exports). So it's known statically that the requested export doesn't exist.
+
+
+./node_modules/next/dist/esm/server/response-cache/index.js
+Error: Export fromResponseCacheEntry doesn't exist in target module
+The export fromResponseCacheEntry was not found in module [project]/node_modules/next/dist/esm/server/response-cache/utils.js [app-rsc] (ecmascript) <internal part 9>.
+Did you mean to import routeKindToIncrementalCacheKind?
+All exports of the module are statically known (It doesn't have dynamic exports). So it's known statically that the requested export doesn't exist.
+
+
+./node_modules/next/dist/esm/server/response-cache/index.js
+Error: Export fromResponseCacheEntry doesn't exist in target module
+The export fromResponseCacheEntry was not found in module [project]/node_modules/next/dist/esm/server/response-cache/utils.js [middleware] (ecmascript) <internal part 9>.
+Did you mean to import routeKindToIncrementalCacheKind?
+All exports of the module are statically known (It doesn't have dynamic exports). So it's known statically that the requested export doesn't exist.
+
+
+./node_modules/next/dist/esm/client/components/layout-router.js
+Error: Export getParamValueFromCacheKey doesn't exist in target module
+The export getParamValueFromCacheKey was not found in module [project]/node_modules/next/dist/esm/client/route-params.js [app-ssr] (ecmascript) <internal part 19>.
+Did you mean to import canonicalizeURLPart?
+All exports of the module are statically known (It doesn't have dynamic exports). So it's known statically that the requested export doesn't exist.
+
+
+./node_modules/next/dist/esm/client/components/redirect-boundary.js
+Error: Export getRedirectTypeFromError doesn't exist in target module
+The export getRedirectTypeFromError was not found in module [project]/node_modules/next/dist/esm/client/components/redirect.js [app-ssr] (ecmascript) <internal part 10>.
+Did you mean to import getRedirectStatusCodeFromError?
+All exports of the module are statically known (It doesn't have dynamic exports). So it's known statically that the requested export doesn't exist.
+
+
+./node_modules/next/dist/esm/client/components/redirect-boundary.js
+Error: Export getURLFromRedirectError doesn't exist in target module
+The export getURLFromRedirectError was not found in module [project]/node_modules/next/dist/esm/client/components/redirect.js [app-ssr] (ecmascript) <internal part 9>.
+Did you mean to import getRedirectTypeFromError?
+All exports of the module are statically known (It doesn't have dynamic exports). So it's known statically that the requested export doesn't exist.
+
+
+./node_modules/next/dist/esm/lib/metadata/resolvers/resolve-opengraph.js
+Error: Export isFullStringUrl doesn't exist in target module
+The export isFullStringUrl was not found in module [project]/node_modules/next/dist/esm/lib/url.js [app-rsc] (ecmascript) <internal part 3>.
+Did you mean to import d?
+All exports of the module are statically known (It doesn't have dynamic exports). So it's known statically that the requested export doesn't exist.
+
+
+./node_modules/next/dist/esm/shared/lib/router/utils/is-dynamic.js
+Error: Export isInterceptionRouteAppPath doesn't exist in target module
+The export isInterceptionRouteAppPath was not found in module [project]/node_modules/next/dist/esm/shared/lib/router/utils/interception-routes.js [middleware] (ecmascript) <internal part 3>.
+Did you mean to import INTERCEPTION_ROUTE_MARKERS?
+All exports of the module are statically known (It doesn't have dynamic exports). So it's known statically that the requested export doesn't exist.
+
+
+./node_modules/next/dist/esm/build/templates/app-route.js
+Error: Export toNodeOutgoingHttpHeaders doesn't exist in target module
+The export toNodeOutgoingHttpHeaders was not found in module [project]/node_modules/next/dist/esm/server/web/utils.js [app-route] (ecmascript) <internal part 5>.
+Did you mean to import splitCookiesString?
+All exports of the module are statically known (It doesn't have dynamic exports). So it's known statically that the requested export doesn't exist.
+
+
+./node_modules/next/dist/esm/build/templates/middleware.js
+Error: Export toNodeOutgoingHttpHeaders doesn't exist in target module
+The export toNodeOutgoingHttpHeaders was not found in module [project]/node_modules/next/dist/esm/server/web/utils.js [middleware] (ecmascript) <internal part 5>.
+Did you mean to import splitCookiesString?
+All exports of the module are statically known (It doesn't have dynamic exports). So it's known statically that the requested export doesn't exist.
+
+
+./node_modules/next/dist/esm/server/web/spec-extension/request.js
+Error: Export toNodeOutgoingHttpHeaders doesn't exist in target module
+The export toNodeOutgoingHttpHeaders was not found in module [project]/node_modules/next/dist/esm/server/web/utils.js [app-route] (ecmascript) <internal part 5>.
+Did you mean to import splitCookiesString?
+All exports of the module are statically known (It doesn't have dynamic exports). So it's known statically that the requested export doesn't exist.
+
+
+    at <unknown> (https://nextjs.org/docs/messages/module-not-found)
+    ... collapsed 14 duplicate lines matching above 1 lines 14 times...

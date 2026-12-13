@@ -1,6 +1,7 @@
 'use client';
-import { Component, memo, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type MutableRefObject } from 'react';
-import { Canvas, useFrame, useThree } from '@react-three/fiber';
+import { Component, lazy, memo, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type MutableRefObject } from 'react';
+import { useFrame, useThree } from '@react-three/fiber';
+import { KioskCanvas } from './map-render/KioskCanvas';
 import { OrbitControls } from '@react-three/drei';
 import * as THREE from 'three';
 import type { OrbitControls as OrbitControlsType } from 'three-stdlib';
@@ -10,17 +11,20 @@ import type { PlaybackPhase } from './routePlayback';
 import { featureBlock, roomBlock, type MapBlock } from './mapBlocks';
 import type { VisualRoute } from '../../../packages/routing/src/visual-route';
 import { BorderLine } from './map-render/BorderLine';
+import { blocksAreTransparent } from './map-render/followFade';
 import { blockGeometryFor, retainBlockGeometry } from './map-render/blockGeometryCache';
 import { DoorLeaves } from './map-render/DoorLeaves';
 import { RoofNames, type RoofHoverHandle } from './map-render/RoofNames';
 import { roofNameBlocks, roofTextOptionsFor, stickerLabelsFor } from './map-render/labelModel';
 import { RouteLine, type RouteTip } from './map-render/RouteLine';
+// Loaded only when Follow view first plays; off, nothing of it ships or runs.
+const FollowCamera = lazy(() => import('./map-render/FollowCamera').then(module => ({ default: module.FollowCamera })));
 import { RouteEndpointPin } from './RouteEndpointPin';
 import { mapRasterFor } from '../lib/map-raster';
 
 import { categoryColors, highContrastMapPalette, mapPalette } from './palette';
 export { categoryColors } from './palette';
-type Props = { floor: Floor; rooms: Room[]; contents?: RoomContent[]; mapFeatures?: MapFeature[]; language: Language; selectedId: string | null; onSelect: (id: string) => void; onDrawingReady?: (asset: string) => void; route: Point[]; frameRoute?: Point[]; /** Full smoothed route of the active floor part; the map reveals it itself. */ visualRoute?: VisualRoute; /** Reveal 0..1 while not playing. */ reveal?: number; /** Live reveal 0..1 read every frame while playing, so React does not render per frame. */ liveReveal?: MutableRefObject<number>; playbackPhase?: PlaybackPhase; followCamera?: boolean; zoom: number; reset: number };
+type Props = { floor: Floor; rooms: Room[]; contents?: RoomContent[]; mapFeatures?: MapFeature[]; language: Language; selectedId: string | null; onSelect: (id: string) => void; onDrawingReady?: (asset: string) => void; route: Point[]; frameRoute?: Point[]; /** Full smoothed route of the active floor part; the map reveals it itself. */ visualRoute?: VisualRoute; /** Reveal 0..1 while not playing. */ reveal?: number; /** Live reveal 0..1 read every frame while playing, so React does not render per frame. */ liveReveal?: MutableRefObject<number>; playbackPhase?: PlaybackPhase; followCamera?: boolean; /** Follow view: chase camera behind the route tip while playing (prototype). */ followView?: boolean; /** The scrubber is being dragged: the map renders every frame and follows the dragged position. */ scrubbing?: boolean; zoom: number; reset: number };
 const SCALE = 100;
 const MAP_TEXTURE_WIDTH = 2048;
 const MAP_TEXTURE_HEIGHT = 1024;
@@ -112,8 +116,8 @@ export const BlockShape = memo(function BlockShape({ block, center, selected = f
   const select = onSelect ?? (onSelectBlock ? () => onSelectBlock(block.id) : undefined);
   return <group>
     <mesh name={block.id} userData={{ mapBlock: true, height: block.height }} geometry={built.extrude} rotation={[-Math.PI / 2, 0, 0]} position={[0, .02, 0]} onClick={select ? event => { event.stopPropagation(); select(); } : undefined} onPointerOver={select ? event => { event.stopPropagation(); setHovered(true); onHover?.(block.id); } : undefined} onPointerOut={() => { setHovered(false); onHover?.(null); }}>
-      <meshStandardMaterial attach="material-0" ref={material} color={targetColor} roughness={.95} />
-      <meshStandardMaterial attach="material-1" color={forcedColors ? highContrastMapPalette.roomSide : selected ? mapPalette.selectionSide : block.color ?? categoryColors[block.category]} roughness={1} />
+      <meshStandardMaterial attach="material-0" ref={material} color={targetColor} roughness={.95} transparent={blocksAreTransparent()} />
+      <meshStandardMaterial attach="material-1" color={forcedColors ? highContrastMapPalette.roomSide : selected ? mapPalette.selectionSide : block.color ?? categoryColors[block.category]} roughness={1} transparent={blocksAreTransparent()} />
     </mesh>
     {/* Roofs are one plain colour. Outlines exist only in forced-colors mode, where colour alone cannot separate blocks. */}
     {forcedColors && <BorderLine geometry={built.outline} color={selected ? highContrastMapPalette.selectionOutline : highContrastMapPalette.outline} lineWidth={selected ? 2.4 : 1.5} />}
@@ -141,12 +145,15 @@ export function RouteOverlay({ route, fullRoute = route, center, forcedColors, c
   </group>;
 }
 function Scene(props: Props) {
-  const { floor, rooms, language, selectedId, onSelect, route, playbackPhase = 'idle', followCamera = false, zoom, reset } = props;
+  const { floor, rooms, language, selectedId, onSelect, route, playbackPhase = 'idle', followCamera = false, followView = false, scrubbing = false, zoom, reset } = props;
+  const live = playbackPhase === 'playing' || scrubbing;
   const { size, camera } = useThree();
   const controls = useRef<OrbitControlsType>(null);
   const followTarget = useRef(new THREE.Vector3());
   const cameraTargetPosition = useRef(new THREE.Vector3());
   const routeTip = useRef<RouteTip>({ x: 0, z: 0, valid: false }).current;
+  // Dev/test only: the live route tip (scene units) for browser checks. Ships nothing in production.
+  useEffect(() => { if (process.env.NODE_ENV !== 'production') (window as unknown as { __routeTip?: unknown }).__routeTip = { tip: routeTip, camera: () => camera, floorId: floor.id }; }, [routeTip, camera, floor.id]);
   const forcedColors = useForcedColors();
   const center = useMemo<Point>(() => [floor.viewBox[0] + floor.viewBox[2] / 2, floor.viewBox[1] + floor.viewBox[3] / 2], [floor.viewBox]);
   const width = floor.viewBox[2] / SCALE; const depth = floor.viewBox[3] / SCALE;
@@ -196,13 +203,21 @@ function Scene(props: Props) {
   useEffect(() => { controls.current?.target.set(0, 0, 0); camera.position.copy(CAMERA_OFFSET); camera.lookAt(0, 0, 0); controls.current?.update(); }, [reset, camera]);
   useFrame(() => {
     // The tip is the end of the revealed route, written by RouteLine every frame while playing.
-    if (playbackPhase !== 'playing' || !followCamera || !routeTip.valid) return;
+    if (!live || !followCamera || followView || !routeTip.valid) return;
     followTarget.current.set(routeTip.x, 0, routeTip.z);
     controls.current?.target.lerp(followTarget.current, .18);
     cameraTargetPosition.current.copy(CAMERA_OFFSET).add(followTarget.current);
     camera.position.lerp(cameraTargetPosition.current, .18);
     camera.lookAt(controls.current?.target ?? followTarget.current);
   });
+  // Follow view camera exists only while playing with it on, and until it has eased back to the overview.
+  const followActive = followView && live && !!props.liveReveal;
+  const followActiveRef = useRef(false); followActiveRef.current = followActive;
+  // Fetch the chase camera chunk when the toggle is turned on (not before), so the first playback does not wait for it.
+  useEffect(() => { if (followView) void import('./map-render/FollowCamera'); }, [followView]);
+  const [followMounted, setFollowMounted] = useState(false);
+  useEffect(() => { if (followActive) setFollowMounted(true); }, [followActive]);
+  const settleFollow = useCallback(() => { if (!followActiveRef.current) setFollowMounted(false); }, []);
   return <>
     <ambientLight intensity={1.4} /><directionalLight position={[-12, 24, -8]} intensity={1.7} />
     <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -.02, 0]}><planeGeometry args={[width, depth]} /><meshBasicMaterial key={inkTexture?.uuid ?? 'loading'} map={inkTexture} transparent opacity={inkTexture ? 1 : 0} depthWrite={false} toneMapped={false} /></mesh>
@@ -212,9 +227,10 @@ function Scene(props: Props) {
       onSelect={liftLobby ? selectLift : undefined}
       forcedColors={forcedColors} />)}
     <DoorLeaves rooms={rooms} features={props.mapFeatures} center={center} forcedColors={forcedColors} selectedId={selectedId} onSelect={onSelect} />
-    <RouteOverlay route={props.visualRoute?.points ?? route} fullRoute={route} visual={props.visualRoute} reveal={props.reveal ?? 1} liveReveal={props.liveReveal} playing={playbackPhase === 'playing'} tip={routeTip} center={center} forcedColors={forcedColors} color={floor.id === '02' ? mapPalette.secondFloorRoute : undefined} />
+    <RouteOverlay route={props.visualRoute?.points ?? route} fullRoute={route} visual={props.visualRoute} reveal={props.reveal ?? 1} liveReveal={props.liveReveal} playing={live} tip={routeTip} center={center} forcedColors={forcedColors} color={floor.id === '02' ? mapPalette.secondFloorRoute : undefined} />
     <RoofNames blocks={roofBlocks} floorId={floor.id} language={language} center={center} selectedId={selectedId} forcedColors={forcedColors} refPx={refPx} hover={roofHover} />
-    <OrbitControls ref={controls} enableRotate={false} enableDamping={false} minZoom={8} maxZoom={160} mouseButtons={{ LEFT: THREE.MOUSE.PAN, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.PAN }} touches={{ ONE: THREE.TOUCH.PAN, TWO: THREE.TOUCH.DOLLY_PAN }} />
+    {followMounted && props.liveReveal && <Suspense fallback={null}><FollowCamera active={followActive} visual={props.visualRoute} liveReveal={props.liveReveal} tip={routeTip} center={center} blocks={blocks} floorId={floor.id} onSettled={settleFollow} /></Suspense>}
+    <OrbitControls ref={controls} enabled={!followMounted} enableRotate={false} enableDamping={false} minZoom={8} maxZoom={160} mouseButtons={{ LEFT: THREE.MOUSE.PAN, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.PAN }} touches={{ ONE: THREE.TOUCH.PAN, TWO: THREE.TOUCH.DOLLY_PAN }} />
   </>;
 }
 export class MapBoundary extends Component<{ children: React.ReactNode; fallback: React.ReactNode; onFallback?: () => void }, { error: boolean }> {
@@ -235,6 +251,6 @@ export default function FloorMap(props: Props) {
   const fallback = <div className="map-fallback"><img src={props.floor.mapAsset} alt={t(props.language, 'sourceDrawing')} /><p>{t(props.language, 'mapKeyboardHelp')}</p></div>;
   if (supported === false) return fallback;
   if (supported === null) return null;
-  const frameloop = props.playbackPhase === 'playing' ? 'always' : 'demand';
-  return <MapBoundary fallback={fallback} onFallback={showFallback}><Canvas frameloop={frameloop} orthographic camera={{ position: [5, 30, 22], zoom: 25, near: .1, far: 150 }} gl={{ antialias: true, alpha: true }} dpr={[1, 1.25]} aria-label={t(props.language, 'map')}><Suspense fallback={null}><Scene {...props} onSelect={select} /></Suspense></Canvas></MapBoundary>;
+  const frameloop = props.playbackPhase === 'playing' || props.scrubbing ? 'always' : 'demand';
+  return <MapBoundary fallback={fallback} onFallback={showFallback}><KioskCanvas frameloop={frameloop} orthographic camera={{ position: [5, 30, 22], zoom: 25, near: .1, far: 150 }} gl={{ antialias: true, alpha: true }} dpr={[1, 1.25]} aria-label={t(props.language, 'map')}><Suspense fallback={null}><Scene {...props} onSelect={select} /></Suspense></KioskCanvas></MapBoundary>;
 }

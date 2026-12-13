@@ -1,0 +1,462 @@
+{
+  "gf-en": {
+    "steps": 4,
+    "panelMatchesCaptionSteps": true,
+    "ariaLive": {
+      "role": "status",
+      "live": "polite",
+      "dir": "ltr",
+      "lang": "en"
+    },
+    "rows": [
+      {
+        "i": 0,
+        "kind": "turn",
+        "text": "Turn right.",
+        "arrivalMs": 1,
+        "plannedAnnounceMs": 0,
+        "captionShownAtMs": 2,
+        "leadMs": -1,
+        "spoken": true
+      },
+      {
+        "i": 1,
+        "kind": "turn",
+        "text": "Turn right.",
+        "arrivalMs": 1079,
+        "plannedAnnounceMs": 900,
+        "captionShownAtMs": 1024,
+        "leadMs": 55,
+        "spoken": false
+      },
+      {
+        "i": 2,
+        "kind": "destination",
+        "text": "Your destination is on the left.",
+        "arrivalMs": 3900,
+        "plannedAnnounceMs": 1800,
+        "captionShownAtMs": 1805,
+        "leadMs": 2094,
+        "spoken": true
+      },
+      {
+        "i": 3,
+        "kind": "arrival",
+        "text": "You have arrived at your destination.",
+        "arrivalMs": 4158,
+        "plannedAnnounceMs": 2700,
+        "captionShownAtMs": 2733,
+        "leadMs": 1425,
+        "spoken": false
+      }
+    ],
+    "voice": [
+      {
+        "text": "Lounge. G-29. Verified room information has not been supplied. This is a placeholder; confirm the room use and access with academy staff.",
+        "atWallMs": -1457,
+        "muted": false
+      },
+      {
+        "text": "Turn right.",
+        "atWallMs": -8,
+        "muted": false
+      },
+      {
+        "text": "Your destination is on the left.",
+        "atWallMs": 1795,
+        "muted": false
+      }
+    ],
+    "voiceOverlapsVsEstimate": [],
+    "scrub": {
+      "finalCaption": "You have arrived at your destination.",
+      "captionAfterDragTo30pct": "Turn right.",
+      "indexAfterDrag": 1,
+      "captionAfterHome": "Turn right.",
+      "differsFromFinal": true,
+      "speaksDuringScrub": 0
+    },
+    "totalMs": 4158.205112912392,
+    "consoleErrors": []
+  },
+  "gf-ar": {
+    "steps": 4,
+    "panelMatchesCaptionSteps": true,
+    "ariaLive": {
+      "role": "status",
+      "live": "polite",
+      "dir": "rtl",
+      "lang": "ar"
+    },
+    "rows": [
+      {
+        "i": 0,
+        "kind": "turn",
+        "text": "انعطف يميناً.",
+        "arrivalMs": 1,
+        "plannedAnnounceMs": 0,
+        "captionShownAtMs": 41,
+        "leadMs": -40,
+        "spoken": true
+      },
+      {
+        "i": 1,
+        "kind": "turn",
+        "text": "انعطف يميناً.",
+        "arrivalMs": 1079,
+        "plannedAnnounceMs": 900,
+        "captionShownAtMs": 934,
+        "leadMs": 145,
+        "spoken": false
+      },
+      {
+        "i": 2,
+        "kind": "destination",
+        "text": "وجهتك على اليسار.",
+        "arrivalMs": 3900,
+        "plannedAnnounceMs": 1900,
+        "captionShownAtMs": 1909,
+        "leadMs": 1991,
+        "spoken": true
+      },
+      {
+        "i": 3,
+        "kind": "arrival",
+        "text": "لقد وصلت إلى وجهتك.",
+        "arrivalMs": 4158,
+        "plannedAnnounceMs": 2800,
+        "captionShownAtMs": 2825,
+        "leadMs": 1333,
+        "spoken": false
+      }
+    ],
+    "voice": [
+      {
+        "text": "الاستراحة. G-29. لم تُقدَّم معلومات موثقة عن هذا المكان. هذا نص مؤقت؛ يُرجى تأكيد استخدام المكان وإمكانية الدخول إليه مع موظفي الأكاديمية.",
+        "atWallMs": -1655,
+        "muted": false
+      },
+      {
+        "text": "انعطف يميناً.",
+        "atWallMs": -38,
+        "muted": false
+      },
+      {
+        "text": "وجهتك على اليسار.",
+        "atWallMs": 1867,
+        "muted": false
+      }
+    ],
+    "voiceOverlapsVsEstimate": [],
+    "scrub": {
+      "finalCaption": "لقد وصلت إلى وجهتك.",
+      "captionAfterDragTo30pct": "انعطف يميناً.",
+      "indexAfterDrag": 1,
+      "captionAfterHome": "انعطف يميناً.",
+      "differsFromFinal": true,
+      "speaksDuringScrub": 0
+    },
+    "totalMs": 4158.205112912392,
+    "consoleErrors": []
+  },
+  "cross-en": {
+    "steps": 11,
+    "panelMatchesCaptionSteps": true,
+    "ariaLive": {
+      "role": "status",
+      "live": "polite",
+      "dir": "ltr",
+      "lang": "en"
+    },
+    "rows": [
+      {
+        "i": 0,
+        "kind": "turn",
+        "text": "Turn right.",
+        "arrivalMs": 1,
+        "plannedAnnounceMs": 0,
+        "captionShownAtMs": 39,
+        "leadMs": -38,
+        "spoken": true
+      },
+      {
+        "i": 1,
+        "kind": "turn",
+        "text": "Turn left.",
+        "arrivalMs": 1079,
+        "plannedAnnounceMs": 900,
+        "captionShownAtMs": 934,
+        "leadMs": 145,
+        "spoken": false
+      },
+      {
+        "i": 2,
+        "kind": "turn",
+        "text": "Turn right.",
+        "arrivalMs": 2267,
+        "plannedAnnounceMs": 1800,
+        "captionShownAtMs": 1840,
+        "leadMs": 427,
+        "spoken": false
+      },
+      {
+        "i": 3,
+        "kind": "turn",
+        "text": "Turn left.",
+        "arrivalMs": 2516,
+        "plannedAnnounceMs": 2516,
+        "captionShownAtMs": 2524,
+        "leadMs": -8,
+        "spoken": false
+      },
+      {
+        "i": 4,
+        "kind": "vertical",
+        "text": "Take the elevator to First Floor.",
+        "arrivalMs": 2594,
+        "plannedAnnounceMs": 2594,
+        "captionShownAtMs": 2601,
+        "leadMs": -7,
+        "spoken": true
+      },
+      {
+        "i": 5,
+        "kind": "turn",
+        "text": "Turn right.",
+        "arrivalMs": 3010,
+        "plannedAnnounceMs": 3010,
+        "captionShownAtMs": null,
+        "leadMs": null,
+        "spoken": false
+      },
+      {
+        "i": 6,
+        "kind": "turn",
+        "text": "Turn left.",
+        "arrivalMs": 3016,
+        "plannedAnnounceMs": 3016,
+        "captionShownAtMs": 3083,
+        "leadMs": -67,
+        "spoken": false
+      },
+      {
+        "i": 7,
+        "kind": "turn",
+        "text": "Turn right.",
+        "arrivalMs": 3404,
+        "plannedAnnounceMs": 3404,
+        "captionShownAtMs": 3441,
+        "leadMs": -37,
+        "spoken": false
+      },
+      {
+        "i": 8,
+        "kind": "destination",
+        "text": "The mapped entrance or approach is on the left.",
+        "arrivalMs": 7354,
+        "plannedAnnounceMs": 4304,
+        "captionShownAtMs": 4330,
+        "leadMs": 3024,
+        "spoken": false
+      },
+      {
+        "i": 9,
+        "kind": "turn",
+        "text": "Turn right.",
+        "arrivalMs": 7603,
+        "plannedAnnounceMs": 6003,
+        "captionShownAtMs": 6033,
+        "leadMs": 1570,
+        "spoken": false
+      },
+      {
+        "i": 10,
+        "kind": "arrival",
+        "text": "You have reached the mapped entrance or approach. Follow the destination note to continue.",
+        "arrivalMs": 7605,
+        "plannedAnnounceMs": 6903,
+        "captionShownAtMs": 6918,
+        "leadMs": 687,
+        "spoken": true
+      }
+    ],
+    "voice": [
+      {
+        "text": "Turn right.",
+        "atWallMs": -39,
+        "muted": false
+      },
+      {
+        "text": "Take the elevator to First Floor.",
+        "atWallMs": 2559,
+        "muted": false
+      },
+      {
+        "text": "You have reached the mapped entrance or approach. Follow the destination note to continue.",
+        "atWallMs": 6876,
+        "muted": false
+      }
+    ],
+    "voiceOverlapsVsEstimate": [],
+    "scrub": {
+      "finalCaption": "You have reached the mapped entrance or approach. Follow the destination note to continue.",
+      "captionAfterDragTo30pct": "Turn right.",
+      "indexAfterDrag": 2,
+      "captionAfterHome": "Turn right.",
+      "differsFromFinal": true,
+      "speaksDuringScrub": 0
+    },
+    "totalMs": 7604.5973805855465,
+    "consoleErrors": []
+  },
+  "cross-ar": {
+    "steps": 11,
+    "panelMatchesCaptionSteps": true,
+    "ariaLive": {
+      "role": "status",
+      "live": "polite",
+      "dir": "rtl",
+      "lang": "ar"
+    },
+    "rows": [
+      {
+        "i": 0,
+        "kind": "turn",
+        "text": "انعطف يميناً.",
+        "arrivalMs": 1,
+        "plannedAnnounceMs": 0,
+        "captionShownAtMs": 39,
+        "leadMs": -38,
+        "spoken": true
+      },
+      {
+        "i": 1,
+        "kind": "turn",
+        "text": "انعطف يساراً.",
+        "arrivalMs": 1079,
+        "plannedAnnounceMs": 900,
+        "captionShownAtMs": 921,
+        "leadMs": 158,
+        "spoken": false
+      },
+      {
+        "i": 2,
+        "kind": "turn",
+        "text": "انعطف يميناً.",
+        "arrivalMs": 2267,
+        "plannedAnnounceMs": 1800,
+        "captionShownAtMs": 1807,
+        "leadMs": 460,
+        "spoken": false
+      },
+      {
+        "i": 3,
+        "kind": "turn",
+        "text": "انعطف يساراً.",
+        "arrivalMs": 2516,
+        "plannedAnnounceMs": 2516,
+        "captionShownAtMs": 2541,
+        "leadMs": -25,
+        "spoken": false
+      },
+      {
+        "i": 4,
+        "kind": "vertical",
+        "text": "استخدم المصعد إلى الدور الأول.",
+        "arrivalMs": 2594,
+        "plannedAnnounceMs": 2594,
+        "captionShownAtMs": 2604,
+        "leadMs": -10,
+        "spoken": true
+      },
+      {
+        "i": 5,
+        "kind": "turn",
+        "text": "انعطف يميناً.",
+        "arrivalMs": 3010,
+        "plannedAnnounceMs": 3010,
+        "captionShownAtMs": null,
+        "leadMs": null,
+        "spoken": false
+      },
+      {
+        "i": 6,
+        "kind": "turn",
+        "text": "انعطف يساراً.",
+        "arrivalMs": 3016,
+        "plannedAnnounceMs": 3016,
+        "captionShownAtMs": 3077,
+        "leadMs": -61,
+        "spoken": false
+      },
+      {
+        "i": 7,
+        "kind": "turn",
+        "text": "انعطف يميناً.",
+        "arrivalMs": 3404,
+        "plannedAnnounceMs": 3404,
+        "captionShownAtMs": 3431,
+        "leadMs": -27,
+        "spoken": false
+      },
+      {
+        "i": 8,
+        "kind": "destination",
+        "text": "المدخل أو نقطة الاقتراب الموضحة على المخطط على اليسار.",
+        "arrivalMs": 7354,
+        "plannedAnnounceMs": 4304,
+        "captionShownAtMs": 4330,
+        "leadMs": 3025,
+        "spoken": false
+      },
+      {
+        "i": 9,
+        "kind": "turn",
+        "text": "انعطف يميناً.",
+        "arrivalMs": 7603,
+        "plannedAnnounceMs": 6003,
+        "captionShownAtMs": 6010,
+        "leadMs": 1592,
+        "spoken": false
+      },
+      {
+        "i": 10,
+        "kind": "arrival",
+        "text": "وصلت إلى المدخل أو نقطة الاقتراب الموضحة على المخطط. اتبع ملاحظة الوجهة للمتابعة.",
+        "arrivalMs": 7605,
+        "plannedAnnounceMs": 6903,
+        "captionShownAtMs": 6926,
+        "leadMs": 679,
+        "spoken": true
+      }
+    ],
+    "voice": [
+      {
+        "text": "انعطف يميناً.",
+        "atWallMs": -40,
+        "muted": false
+      },
+      {
+        "text": "استخدم المصعد إلى الدور الأول.",
+        "atWallMs": 2562,
+        "muted": false
+      },
+      {
+        "text": "وصلت إلى المدخل أو نقطة الاقتراب الموضحة على المخطط. اتبع ملاحظة الوجهة للمتابعة.",
+        "atWallMs": 6883,
+        "muted": false
+      }
+    ],
+    "voiceOverlapsVsEstimate": [],
+    "scrub": {
+      "finalCaption": "وصلت إلى المدخل أو نقطة الاقتراب الموضحة على المخطط. اتبع ملاحظة الوجهة للمتابعة.",
+      "captionAfterDragTo30pct": "انعطف يميناً.",
+      "indexAfterDrag": 2,
+      "captionAfterHome": "انعطف يميناً.",
+      "differsFromFinal": true,
+      "speaksDuringScrub": 0
+    },
+    "totalMs": 7604.5973805855465,
+    "consoleErrors": []
+  }
+}

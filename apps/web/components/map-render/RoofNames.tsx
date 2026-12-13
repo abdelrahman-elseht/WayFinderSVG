@@ -10,6 +10,7 @@ import { roofInkForState } from './roofInk';
 import { buildRoofNamesModel, createCanvasMeasure } from './roofNamesModel';
 import { HIDE_BELOW, ROOF_TIER_ZOOMS, hasPlannedTiers, planKey, planRoofLayouts } from './roofPlan';
 import type { RoofNameBlock } from './labelModel';
+import { registerFadeTarget } from './followFade';
 
 /** BlockShape reports pointer hover here; RoofNames installs the handler. */
 export interface RoofHoverHandle { set: (id: string | null) => void }
@@ -40,6 +41,7 @@ export function RoofNames({ blocks, floorId, language, center, selectedId, force
     return { built: buildRoofNamesModel(tiers, id => { const b = byId.get(id); return b && { top: b.top, ink: roofInkForState('normal', b.color, b.customInk) }; }, center, measurer), tiers, byId };
   }, [forcedColors, blocks, key, refPx, tierCount, center]);
   useEffect(() => () => model?.built.dispose(), [model]);
+  useEffect(() => { if (!model) return; const unregister = registerFadeTarget((id, opacity) => { model.built.setFade(id, opacity); invalidate(); }); return unregister; }, [model, invalidate]);
 
   const tier = useRef(0); const shown = useRef(true);
   const selectedRef = useRef(selectedId); selectedRef.current = selectedId;
@@ -95,7 +97,7 @@ export function RoofNames({ blocks, floorId, language, center, selectedId, force
       return tiers.map(layouts => layouts.map(layout => ({ ...layout, polygon: model.byId.get(layout.id)?.polygon, code: model.byId.get(layout.id)?.code, color: model.byId.get(layout.id)?.color })));
     };
     (window as unknown as { __roofNames?: unknown }).__roofNames = {
-      floorId, language, labels, layoutWith, stats: model.built.stats, tiers: model.tiers.length,
+      floorId, language, center, labels, layoutWith, stats: model.built.stats, tiers: model.tiers.length,
       project: (id: string) => {
         const layout = model.tiers[0].find(item => item.id === id); const block = model.byId.get(id); if (!layout || !block) return null;
         const rect = gl.domElement.getBoundingClientRect(); const v = new THREE.Vector3((layout.center[0] - center[0]) / 100, block.top, (layout.center[1] - center[1]) / 100).project(camera);
