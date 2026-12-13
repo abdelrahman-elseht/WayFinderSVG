@@ -1,0 +1,38 @@
+{
+  "door": {
+    "token": "#3949AB",
+    "vs": {
+      "floorBacking": 7.3,
+      "corridorFlat": 6.43,
+      "classroom": 6.31,
+      "office": 6.23,
+      "laboratory": 6.13,
+      "service": 5.73,
+      "restroom": 5.94,
+      "other": 6.31,
+      "hoverRoof": 4.64,
+      "selectedRoof": 1.55
+    }
+  },
+  "selectedShade": {
+    "token": "#7986CB",
+    "vs": {
+      "floorBacking": 3.26,
+      "corridorFlat": 2.87,
+      "classroom": 2.81,
+      "office": 2.78,
+      "laboratory": 2.74,
+      "service": 2.56,
+      "restroom": 2.65,
+      "other": 2.82,
+      "hoverRoof": 2.07,
+      "selectedRoof": 3.47
+    }
+  },
+  "forcedColors": {
+    "door": "#000000",
+    "vsRoom_F2F2F2": 18.76,
+    "vsRoomSide_D6D6D6": 14.45,
+    "vsSelection_FFFFFF": 21
+  }
+}

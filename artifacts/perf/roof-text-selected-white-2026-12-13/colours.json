@@ -1,0 +1,33 @@
+{
+ "room": "B03-GF-G-05",
+ "customColour": "#8B0000",
+ "labelCustomInk": "#8b0000",
+ "zoomBefore": 37.532002048131076,
+ "zoomAfter": 116.00652430393573,
+ "cms": {
+  "warningWithDarkRed": "Contrast: roof 8.17:1, hover roof 6.01:1. التباين: السقف 8.17:1، عند التمرير 6.01:1.",
+  "selectedNote": "The name turns white while the room is selected, whatever color is set here.",
+  "warningWithLowContrast": "Contrast: roof 1.31:1, hover roof 1.04:1. Warning: below 4.5:1 on the roof, hover roof; the name may be hard to read. Saving is still allowed. التباين: السقف 1.31:1، عند التمرير 1.04:1. تحذير: أقل من 4.5:1 على السقف، سقف التمرير؛ وقد يصعب قراءة الاسم. الحفظ مسموح."
+ },
+ "unselected": {
+  "roof": "#D3D8DC",
+  "text": "#8B0000"
+ },
+ "hover": {
+  "roof": "#BBCCCA",
+  "text": "#8B0000"
+ },
+ "zoomSelected": 113.77662048387892,
+ "selected": {
+  "roof": "#00286C",
+  "text": "#FFFFFF"
+ },
+ "idleFramesIn2s": 0,
+ "drawCalls": {
+  "withText": 23,
+  "without": 22,
+  "textCalls": 1,
+  "textures": 2,
+  "geometries": 55
+ }
+}

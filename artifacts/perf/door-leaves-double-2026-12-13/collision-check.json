@@ -1,0 +1,44 @@
+{
+  "GF": {
+    "notchedBlocks": 36,
+    "doors": 36,
+    "leaves": 72,
+    "outward": 36,
+    "inward": 0,
+    "closed": 0,
+    "collisions": 0,
+    "collisionDetail": [],
+    "toleranceArea": 0.3,
+    "leafWidthMin": 9.204055468240576,
+    "leafWidthMax": 16.365491506520723,
+    "closedRooms": []
+  },
+  "01": {
+    "notchedBlocks": 39,
+    "doors": 39,
+    "leaves": 78,
+    "outward": 39,
+    "inward": 0,
+    "closed": 0,
+    "collisions": 0,
+    "collisionDetail": [],
+    "toleranceArea": 0.3,
+    "leafWidthMin": 9.317234167205562,
+    "leafWidthMax": 14.784276852535035,
+    "closedRooms": []
+  },
+  "02": {
+    "notchedBlocks": 17,
+    "doors": 17,
+    "leaves": 34,
+    "outward": 17,
+    "inward": 0,
+    "closed": 0,
+    "collisions": 0,
+    "collisionDetail": [],
+    "toleranceArea": 0.3,
+    "leafWidthMin": 14.577262291199927,
+    "leafWidthMax": 29.18586399509031,
+    "closedRooms": []
+  }
+}

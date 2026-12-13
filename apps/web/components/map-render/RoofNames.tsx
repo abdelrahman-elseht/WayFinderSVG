@@ -6,8 +6,7 @@ import { useEffect, useMemo, useRef, useState, type MutableRefObject } from 'rea
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import type { Language, Point } from '@wayfinding/map-engine';
-import { mapPalette } from '../palette';
-import { roofInk } from './roofInk';
+import { roofInkForState } from './roofInk';
 import { buildRoofNamesModel, createCanvasMeasure } from './roofNamesModel';
 import { HIDE_BELOW, ROOF_TIER_ZOOMS, hasPlannedTiers, planKey, planRoofLayouts } from './roofPlan';
 import type { RoofNameBlock } from './labelModel';
@@ -15,7 +14,6 @@ import type { RoofNameBlock } from './labelModel';
 /** BlockShape reports pointer hover here; RoofNames installs the handler. */
 export interface RoofHoverHandle { set: (id: string | null) => void }
 const noRaycast = () => {};
-const selectedInk = roofInk(mapPalette.selection); const hoverInk = roofInk(mapPalette.hover);
 let measurer: ReturnType<typeof createCanvasMeasure> | null = null;
 
 export function RoofNames({ blocks, floorId, language, center, selectedId, forcedColors, refPx, hover, fixedTier = false }: {
@@ -39,7 +37,7 @@ export function RoofNames({ blocks, floorId, language, center, selectedId, force
     measurer ??= createCanvasMeasure();
     const tiers = planRoofLayouts(key, blocks, measurer.measure, refPx, tierCount);
     const byId = new Map(blocks.map(block => [block.id, block]));
-    return { built: buildRoofNamesModel(tiers, id => { const b = byId.get(id); return b && { top: b.top, ink: b.customInk ?? roofInk(b.color) }; }, center, measurer), tiers, byId };
+    return { built: buildRoofNamesModel(tiers, id => { const b = byId.get(id); return b && { top: b.top, ink: roofInkForState('normal', b.color, b.customInk) }; }, center, measurer), tiers, byId };
   }, [forcedColors, blocks, key, refPx, tierCount, center]);
   useEffect(() => () => model?.built.dispose(), [model]);
 
@@ -61,19 +59,17 @@ export function RoofNames({ blocks, floorId, language, center, selectedId, force
   useFrame(applyTier);
   useEffect(() => { tier.current = 0; applyTier(); invalidate(); }, [model, refPx]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Ink follows the roof colour of the block: selected (dark roof) and hovered roofs get their own contrast ink.
+  // Ink follows the roof state: selected is always white, a custom CMS colour applies to the normal and hover roofs, otherwise automatic contrast ink.
   const inkFor = (id: string) => {
     const block = model?.byId.get(id);
-    if (block?.customInk) return block.customInk;
-    if (id === selectedRef.current) return selectedInk;
-    if (id === hovered.current) return hoverInk;
-    return block ? roofInk(block.color) : selectedInk;
+    const state = id === selectedRef.current ? 'selected' : id === hovered.current ? 'hover' : 'normal';
+    return roofInkForState(state, block?.color ?? '#FFFFFF', block?.customInk);
   };
   useEffect(() => {
     if (!model) return;
     const id = selectedId; if (id) model.built.setInk(id, inkFor(id));
     invalidate();
-    return () => { if (id) { const b = model.byId.get(id); model.built.setInk(id, b?.customInk ?? (hovered.current === id ? hoverInk : roofInk(b?.color ?? '#FFFFFF'))); } };
+    return () => { if (id) { const b = model.byId.get(id); model.built.setInk(id, roofInkForState(hovered.current === id ? 'hover' : 'normal', b?.color ?? '#FFFFFF', b?.customInk)); } };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [model, selectedId, invalidate]);
   useEffect(() => {

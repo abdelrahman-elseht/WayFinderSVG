@@ -1,6 +1,6 @@
 'use client';
-// Owns: the door leaves of one floor as a single InstancedMesh (one draw call): instance matrices cached per floor content,
-// click-to-select, forced-colors colour and GPU cleanup. No per-frame work and no invalidate calls.
+// Owns: the double-door leaves (2 per door) of one floor as a single InstancedMesh (one draw call): instance matrices cached per floor content,
+// click-to-select, forced-colors colour, the lighter per-instance shade on the selected room's leaves and GPU cleanup. No per-frame work and no invalidate calls.
 // Does not own: leaf placement and swing (doorLeafModel.ts), the notch (../blockFootprint.ts), the colour token (../palette.ts).
 import { useEffect, useMemo } from 'react';
 import { useThree } from '@react-three/fiber';
@@ -24,13 +24,14 @@ function matricesFor(leaves: DoorLeaf[], center: Point): Float32Array {
   return built;
 }
 
-export function DoorLeaves({ rooms, features, center, forcedColors, onSelect }: { rooms: Room[]; features?: MapFeature[]; center: Point; forcedColors: boolean; onSelect: (id: string) => void }) {
+export function DoorLeaves({ rooms, features, center, forcedColors, selectedId = null, onSelect }: { rooms: Room[]; features?: MapFeature[]; center: Point; forcedColors: boolean; selectedId?: string | null; onSelect: (id: string) => void }) {
   const { invalidate, gl, scene, camera } = useThree();
   const leaves = useMemo(() => buildDoorLeaves(rooms, features), [rooms, features]);
   const mesh = useMemo(() => {
     if (!leaves.length) return null;
-    const material = new THREE.MeshStandardMaterial({ color: mapPalette.door, roughness: .9, depthWrite: false });
+    const material = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .9, depthWrite: false }); // the colour lives in instanceColor
     const instanced = new THREE.InstancedMesh(SHARED_BOX, material, leaves.length);
+    instanced.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(leaves.length * 3), 3);
     instanced.instanceMatrix = new THREE.InstancedBufferAttribute(matricesFor(leaves, center), 16);
     instanced.name = 'door-leaves';
     instanced.renderOrder = 4; // after the blocks, before the route (20); no depth write so the route line always draws over a leaf
@@ -39,9 +40,11 @@ export function DoorLeaves({ rooms, features, center, forcedColors, onSelect }: 
   }, [leaves, center]);
   useEffect(() => {
     if (!mesh) return;
-    (mesh.material as THREE.MeshStandardMaterial).color.set(forcedColors ? highContrastMapPalette.door : mapPalette.door);
+    const base = new THREE.Color(forcedColors ? highContrastMapPalette.door : mapPalette.door), selected = new THREE.Color(mapPalette.doorSelected);
+    leaves.forEach((leaf, i) => mesh.setColorAt(i, !forcedColors && leaf.id === selectedId ? selected : base));
+    if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
     invalidate();
-  }, [mesh, forcedColors, invalidate]);
+  }, [mesh, leaves, forcedColors, selectedId, invalidate]);
   useEffect(() => () => { if (mesh) { (mesh.material as THREE.Material).dispose(); mesh.dispose(); } }, [mesh]);
   // Dev/test only: lets browser checks read leaves and draw calls. Ships nothing in production.
   useEffect(() => {

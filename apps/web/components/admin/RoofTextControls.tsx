@@ -15,8 +15,8 @@ export function patchRoofText(current: RoofTextPresentation | undefined, patch: 
   return Object.keys(next).length ? next : undefined;
 }
 
-const STATE_EN = { roof: 'roof', hover: 'hover roof', selected: 'selected roof' } as const;
-const STATE_AR = { roof: 'السقف', hover: 'سقف التمرير', selected: 'السقف المحدد' } as const;
+const STATE_EN = { roof: 'roof', hover: 'hover roof' } as const;
+const STATE_AR = { roof: 'السقف', hover: 'سقف التمرير' } as const;
 const ratio = (value: number) => `${value.toFixed(2)}:1`;
 
 export function RoofTextControls({ value, roofColor, count, onChange }: { value: RoofTextPresentation | undefined; roofColor: string; count: number; onChange: (patch: Partial<RoofTextPresentation> | null) => void }) {
@@ -35,15 +35,17 @@ export function RoofTextControls({ value, roofColor, count, onChange }: { value:
       <label>Text color / لون النص<input type="color" aria-describedby="cms-roof-contrast" disabled={value?.hidden} value={value?.color || automatic} onChange={event => onChange({ color: event.target.value })} /></label>
       <button type="button" disabled={!value?.color} onClick={() => onChange({ color: undefined })}>Automatic color / لون تلقائي</button>
     </div>
+    <p className="cms-note-inline" id="cms-roof-selected-note">The name turns white while the room is selected, whatever color is set here.</p>
+    <p className="cms-note-inline" dir="rtl" lang="ar">يتحول الاسم إلى الأبيض عند تحديد الغرفة، أيًا كان اللون المختار هنا.</p>
     <div id="cms-roof-contrast" role="status" aria-live="polite" className={report?.warn ? 'cms-field-error' : 'cms-note-inline'}>
       {count > 1 ? <>
         <p>Contrast is checked per room when a single room is edited.</p><p dir="rtl" lang="ar">يُفحص التباين لكل غرفة عند تحرير غرفة واحدة.</p></>
         : !report ? <>
           <p>Automatic color: contrast is always at least {MIN_TEXT_CONTRAST}:1.</p><p dir="rtl" lang="ar">اللون التلقائي يحقق تباينًا لا يقل عن {MIN_TEXT_CONTRAST}:1.</p></>
         : <>
-          <p>Contrast: roof {ratio(report.normal)}, hover roof {ratio(report.hover)}, selected roof {ratio(report.selected)}.
+          <p>Contrast: roof {ratio(report.normal)}, hover roof {ratio(report.hover)}.
             {report.warn && <strong> Warning: below {MIN_TEXT_CONTRAST}:1 on the {report.failing.map(state => STATE_EN[state]).join(', ')}; the name may be hard to read. Saving is still allowed.</strong>}</p>
-          <p dir="rtl" lang="ar">التباين: السقف {ratio(report.normal)}، عند التمرير {ratio(report.hover)}، عند التحديد {ratio(report.selected)}.
+          <p dir="rtl" lang="ar">التباين: السقف {ratio(report.normal)}، عند التمرير {ratio(report.hover)}.
             {report.warn && <strong> تحذير: أقل من {MIN_TEXT_CONTRAST}:1 على {report.failing.map(state => STATE_AR[state]).join('، ')}؛ وقد يصعب قراءة الاسم. الحفظ مسموح.</strong>}</p></>}
     </div>
     <button type="button" onClick={() => onChange(null)}>Reset roof name to defaults / إعادة اسم السقف للافتراضي</button>

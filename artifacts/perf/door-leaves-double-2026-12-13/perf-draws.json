@@ -1,0 +1,36 @@
+{
+  "GF": {
+    "withDoors": 107,
+    "without": 106,
+    "doorCalls": 1,
+    "leaves": 72,
+    "idleRenderedFramesOver2s": 0
+  },
+  "click": {
+    "at": [
+      829,
+      578
+    ],
+    "detailsShowMeetingRoom": true,
+    "snippet": [
+      "Meeting Room — G-30 · Ground Floor",
+      "Meeting Room — G-30 · Ground Floor",
+      "Meeting Room"
+    ],
+    "unconfirmedNote": true
+  },
+  "01": {
+    "withDoors": 105,
+    "without": 104,
+    "doorCalls": 1,
+    "leaves": 78,
+    "idleRenderedFramesOver2s": 0
+  },
+  "02": {
+    "withDoors": 41,
+    "without": 40,
+    "doorCalls": 1,
+    "leaves": 34,
+    "idleRenderedFramesOver2s": 0
+  }
+}

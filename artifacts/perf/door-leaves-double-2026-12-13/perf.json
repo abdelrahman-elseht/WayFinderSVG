@@ -1,0 +1,14 @@
+{
+ "setup": "next dev port 3924 NEXT_DIST_DIR=.next-doors, 1920x1080, 6x CPU throttle, swiftshader, slice-b measure.mjs --runs 1 each",
+ "previousDoorRun": { "first": 3040, "revisit": 1505, "limit5pct": { "first": 3192, "revisit": 1580 } },
+ "runs": [
+  { "file": "measure-1.json", "first": 6352, "revisit": 1610, "note": "first run after code change: dev compile in the measured switch" },
+  { "file": "measure-2.json", "first": 3289, "revisit": 1594 },
+  { "file": "measure-3.json", "first": 3023, "revisit": 1503 },
+  { "file": "measure-4.json", "first": 3067, "revisit": 1659, "note": "extra run" },
+  { "file": "measure-5.json", "first": 3022, "revisit": 1527, "note": "extra run" }
+ ],
+ "median3": { "first": 3289, "revisit": 1594, "firstVsPrevious": "+8.2%", "revisitVsPrevious": "+5.9%", "met": false },
+ "median5": { "first": 3067, "revisit": 1594, "firstVsPrevious": "+0.9%", "revisitVsPrevious": "+5.9%" },
+ "drawCalls": "perf-draws via probe.mjs: doorCalls 1 on GF, 01, 02; idleRenderedFramesOver2s 0 on all three (see probe output in notes)"
+}

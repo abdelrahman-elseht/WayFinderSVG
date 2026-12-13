@@ -1,7 +1,7 @@
-// Owns: pure plan-coordinate model of the display door leaves: one thin panel per door notch (blockFootprint.ts roomDoorNotch),
-// its hinge end, swing (outward / inward / closed) and the collision check that picks the swing. Draws nothing.
+// Owns: pure plan-coordinate model of the display double doors: two thin leaves per door notch (blockFootprint.ts roomDoorNotch),
+// each half the cut span and hinged at one outer end, their shared swing (outward / inward / closed) and the collision check that picks it. Draws nothing.
 // Does not own: the notch cut (../blockFootprint.ts), instancing and materials (DoorLeaves.tsx), the door colour (../palette.ts).
-// Decision: docs/DECISIONS.md D023. Illustrative only: hinge side and swing are NOT source facts (see doorHingeIndex).
+// Decision: docs/DECISIONS.md D023. Illustrative only: double-door form and swing are NOT source facts.
 import type { MapFeature, Point, Room } from '@wayfinding/map-engine';
 import { BLOCK_HEIGHT, roomBlockFootprint, roomBlockHeight, roomDoorNotch } from '../blockFootprint';
 
@@ -15,14 +15,17 @@ export const DOOR_COLLISION_AREA = .3;
 
 export type DoorSwing = 'outward' | 'inward' | 'closed';
 export interface DoorLeaf {
+  /** Room id of the block this leaf belongs to (click target). */
   id: string;
+  /** 0 for the leaf hinged at the notch end p1, 1 for the leaf hinged at p2. */
+  side: 0 | 1;
   swing: DoorSwing;
   /** Swing angle in degrees from the closed position (0 for closed). */
   angle: number;
   hinge: Point;
   /** Free end of the leaf centre line. */
   free: Point;
-  /** Leaf length: the notch span actually cut. */
+  /** Leaf length: half the notch span actually cut. */
   width: number;
   /** Footprint quad of the leaf (thickness included). */
   corners: [Point, Point, Point, Point];
@@ -31,16 +34,6 @@ export interface DoorLeaf {
 }
 
 const rad = (degrees: number) => degrees * Math.PI / 180;
-
-/**
- * Hinge rule (one rule for every floor, illustrative): standing in the corridor facing into the block (along the inward normal),
- * the hinge is on the left-hand end of the opening. Plan coordinates have y down, so the left of facing direction (fx, fy) is (fy, -fx).
- * Returns 0 when p1 is the hinge end, 1 for p2.
- */
-export function doorHingeIndex(p1: Point, p2: Point, inward: Point): 0 | 1 {
-  const left: Point = [inward[1], -inward[0]];
-  return p1[0] * left[0] + p1[1] * left[1] >= p2[0] * left[0] + p2[1] * left[1] ? 0 : 1;
-}
 
 /** Leaf footprint quad: centre line pivot -> pivot + dir*width, thickness split evenly either side. */
 export function leafQuad(pivot: Point, dir: Point, width: number, thickness = DOOR_LEAF_THICKNESS): [Point, Point, Point, Point] {
@@ -101,9 +94,10 @@ export function worstOverlap(quad: readonly Point[], solids: readonly Solid[]): 
 }
 
 /**
- * One leaf per raised block that got a door notch. Swing order: outward by DOOR_SWING_DEGREES into the corridor, else inward by the
- * same angle, else closed in the notch mouth. A swing is accepted when the leaf quad overlaps no block footprint (own block included)
- * by more than DOOR_COLLISION_AREA.
+ * One double door (two leaves, ordered side 0 then 1) per raised block that got a door notch. Each leaf is half the cut span, hinged at an
+ * outer end of the opening and swung symmetrically. Swing order for the pair: both outward by DOOR_SWING_DEGREES into the corridor, else both
+ * inward by the same angle, else both closed in the notch mouth. A swing is accepted when neither leaf quad overlaps any block footprint
+ * (own block included) by more than DOOR_COLLISION_AREA.
  */
 export function buildDoorLeaves(rooms: readonly Room[], features: readonly MapFeature[] = []): DoorLeaf[] {
   const solids = doorSolids(rooms, features);
@@ -114,23 +108,26 @@ export function buildDoorLeaves(rooms: readonly Room[], features: readonly MapFe
     const { p1, p2, inward: n } = notch;
     const width = Math.hypot(p2[0] - p1[0], p2[1] - p1[1]);
     if (width <= 0) continue;
-    const hingeAt = doorHingeIndex(p1, p2, n);
-    const hinge = hingeAt === 0 ? p1 : p2, other = hingeAt === 0 ? p2 : p1;
-    const d0: Point = [(other[0] - hinge[0]) / width, (other[1] - hinge[1]) / width];
     const half = DOOR_LEAF_THICKNESS / 2, sin = Math.sin(rad(DOOR_SWING_DEGREES)), cos = Math.cos(rad(DOOR_SWING_DEGREES));
-    const attempt = (swing: DoorSwing): DoorLeaf & { overlap: number } => {
-      const s = swing === 'inward' ? 1 : -1; // which side of the mouth line the leaf sits on
-      const angle = swing === 'closed' ? 0 : DOOR_SWING_DEGREES;
-      const lean = swing === 'closed' ? 0 : s * sin;
-      const dir: Point = [d0[0] * (swing === 'closed' ? 1 : cos) + n[0] * lean, d0[1] * (swing === 'closed' ? 1 : cos) + n[1] * lean];
-      const pivot: Point = [hinge[0] + n[0] * s * half, hinge[1] + n[1] * s * half];
-      const corners = leafQuad(pivot, dir, width);
-      return { id: room.id, swing, angle, hinge: pivot, free: [pivot[0] + dir[0] * width, pivot[1] + dir[1] * width], width, corners, height: BLOCK_HEIGHT * DOOR_LEAF_HEIGHT_RATIO, overlap: worstOverlap(corners, solids).area };
+    const leafWidth = width / 2, height = BLOCK_HEIGHT * DOOR_LEAF_HEIGHT_RATIO;
+    const d0: Point = [(p2[0] - p1[0]) / width, (p2[1] - p1[1]) / width]; // p1 -> p2
+    const attempt = (swing: DoorSwing): { pair: DoorLeaf[]; overlap: number } => {
+      const s = swing === 'inward' ? 1 : -1; // which side of the mouth line the leaves sit on
+      const closed = swing === 'closed';
+      const angle = closed ? 0 : DOOR_SWING_DEGREES;
+      const lean = closed ? 0 : s * sin, along = closed ? 1 : cos;
+      const pair = ([0, 1] as const).map((side): DoorLeaf => {
+        const sign = side === 0 ? 1 : -1; // leaf 1 runs from p2 back toward p1
+        const hinge = side === 0 ? p1 : p2;
+        const dir: Point = [sign * d0[0] * along + n[0] * lean, sign * d0[1] * along + n[1] * lean];
+        const pivot: Point = [hinge[0] + n[0] * s * half, hinge[1] + n[1] * s * half];
+        return { id: room.id, side, swing, angle, hinge: pivot, free: [pivot[0] + dir[0] * leafWidth, pivot[1] + dir[1] * leafWidth], width: leafWidth, corners: leafQuad(pivot, dir, leafWidth), height };
+      });
+      return { pair, overlap: Math.max(...pair.map(l => worstOverlap(l.corners, solids).area)) };
     };
     let chosen = attempt('outward');
     if (chosen.overlap > DOOR_COLLISION_AREA) { const inward = attempt('inward'); chosen = inward.overlap <= DOOR_COLLISION_AREA ? inward : attempt('closed'); }
-    const { overlap: _overlap, ...leaf } = chosen;
-    leaves.push(leaf);
+    leaves.push(...chosen.pair);
   }
   return leaves;
 }

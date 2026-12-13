@@ -1,0 +1,5 @@
+
+> academy-wayfinding@0.1.0 typecheck
+> tsc --noEmit
+
+tests/unit/door-leaf-model.test.ts(4,71): error TS2305: Module '"../../apps/web/components/map-render/doorLeafModel"' has no exported member 'doorHingeIndex'.

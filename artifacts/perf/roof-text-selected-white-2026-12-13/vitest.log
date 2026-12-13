@@ -1,0 +1,93 @@
+=== roof-ink
+ RUN  v4.1.11 F:/projects/WaySvgOpt
+
+
+ Test Files  1 passed (1)
+      Tests  18 passed (18)
+   Start at  03:24:02
+   Duration  258ms (transform 36ms, setup 0ms, import 67ms, tests 8ms, environment 0ms)
+
+=== roof-text-layout
+ RUN  v4.1.11 F:/projects/WaySvgOpt
+
+
+ Test Files  1 passed (1)
+      Tests  21 passed (21)
+   Start at  03:24:04
+   Duration  330ms (transform 70ms, setup 0ms, import 105ms, tests 44ms, environment 0ms)
+
+=== map-label-render
+ RUN  v4.1.11 F:/projects/WaySvgOpt
+
+No test files found, exiting with code 1
+
+filter: tests/unit/map-label-render.test.ts
+include: tests/unit/**/*.test.{ts,tsx}, tests/integration/**/*.test.{ts,tsx}
+exclude:  **/node_modules/**, **/.git/**
+
+=== cms-editor
+ RUN  v4.1.11 F:/projects/WaySvgOpt
+
+No test files found, exiting with code 1
+
+filter: tests/unit/cms-editor.test.ts
+include: tests/unit/**/*.test.{ts,tsx}, tests/integration/**/*.test.{ts,tsx}
+exclude:  **/node_modules/**, **/.git/**
+
+=== route-endpoint-pin-idle
+ RUN  v4.1.11 F:/projects/WaySvgOpt
+
+No test files found, exiting with code 1
+
+filter: tests/unit/route-endpoint-pin-idle.test.ts
+include: tests/unit/**/*.test.{ts,tsx}, tests/integration/**/*.test.{ts,tsx}
+exclude:  **/node_modules/**, **/.git/**
+
+=== map-content-presentation
+ RUN  v4.1.11 F:/projects/WaySvgOpt
+
+
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  03:24:12
+   Duration  488ms (transform 186ms, setup 0ms, import 300ms, tests 8ms, environment 0ms)
+
+=== map-label-render
+[33m(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.[39m
+
+ RUN  v4.1.11 F:/projects/WaySvgOpt
+
+
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+   Start at  03:24:19
+   Duration  1.54s (transform 315ms, setup 0ms, import 536ms, tests 142ms, environment 682ms)
+
+=== cms-editor
+[33m(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.[39m
+
+ RUN  v4.1.11 F:/projects/WaySvgOpt
+
+
+ Test Files  1 passed (1)
+      Tests  13 passed (13)
+   Start at  03:24:23
+   Duration  5.93s (transform 446ms, setup 0ms, import 1.74s, tests 3.30s, environment 691ms)
+
+=== route-endpoint-pin-idle
+[33m(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.[39m
+
+ RUN  v4.1.11 F:/projects/WaySvgOpt
+
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  03:24:31
+   Duration  1.42s (transform 232ms, setup 0ms, import 426ms, tests 105ms, environment 698ms)
+

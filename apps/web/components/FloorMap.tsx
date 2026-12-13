@@ -211,7 +211,7 @@ function Scene(props: Props) {
       selected={!!liftLobby && liftLobby.id === selectedId}
       onSelect={liftLobby ? selectLift : undefined}
       forcedColors={forcedColors} />)}
-    <DoorLeaves rooms={rooms} features={props.mapFeatures} center={center} forcedColors={forcedColors} onSelect={onSelect} />
+    <DoorLeaves rooms={rooms} features={props.mapFeatures} center={center} forcedColors={forcedColors} selectedId={selectedId} onSelect={onSelect} />
     <RouteOverlay route={props.visualRoute?.points ?? route} fullRoute={route} visual={props.visualRoute} reveal={props.reveal ?? 1} liveReveal={props.liveReveal} playing={playbackPhase === 'playing'} tip={routeTip} center={center} forcedColors={forcedColors} color={floor.id === '02' ? mapPalette.secondFloorRoute : undefined} />
     <RoofNames blocks={roofBlocks} floorId={floor.id} language={language} center={center} selectedId={selectedId} forcedColors={forcedColors} refPx={refPx} hover={roofHover} />
     <OrbitControls ref={controls} enableRotate={false} enableDamping={false} minZoom={8} maxZoom={160} mouseButtons={{ LEFT: THREE.MOUSE.PAN, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.PAN }} touches={{ ONE: THREE.TOUCH.PAN, TWO: THREE.TOUCH.DOLLY_PAN }} />

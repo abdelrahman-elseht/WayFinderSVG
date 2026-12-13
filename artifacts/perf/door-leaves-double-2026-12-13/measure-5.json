@@ -1,0 +1,157 @@
+{
+  "url": "http://127.0.0.1:3924/",
+  "rate": 6,
+  "viewport": "1920x1080",
+  "runs": [
+    {
+      "cold": {
+        "map_ready_ms": 5911,
+        "master_svg_requests": 0,
+        "master_svg_urls": [],
+        "raster_requests_cold": 1,
+        "raster_urls_cold": [
+          "http://127.0.0.1:3924/maps/B03/GF/master.raster.avif?v=7b8422b760c4cfa0"
+        ]
+      },
+      "floor_switch": {
+        "gf_to_01_first": {
+          "ms": 3022,
+          "commits": 17
+        },
+        "01_to_gf": {
+          "ms": 1964,
+          "commits": 15
+        },
+        "gf_to_01_second": {
+          "ms": 1527,
+          "commits": 13
+        },
+        "01_to_gf_second": {
+          "ms": 1503,
+          "commits": 13
+        }
+      },
+      "raster_requests_after_switches": [
+        "http://127.0.0.1:3924/maps/B03/GF/master.raster.avif?v=7b8422b760c4cfa0",
+        "http://127.0.0.1:3924/maps/B03/01/master.raster.avif?v=216bc632cf2fd09f"
+      ],
+      "same_floor": {
+        "completed": true,
+        "window_ms": 5766,
+        "frames": 91,
+        "fps_avg": 15.6,
+        "top_frame_gaps_ms": [
+          [
+            1533,
+            1017
+          ],
+          [
+            533,
+            0
+          ],
+          [
+            500,
+            2983
+          ],
+          [
+            267,
+            2550
+          ],
+          [
+            267,
+            5500
+          ]
+        ],
+        "commits_total": 18,
+        "commits_by_root": {
+          "#document": 6,
+          "unknown": 10,
+          "NEXTJS-PORTAL": 2
+        },
+        "commits_first_5s": 16,
+        "commits_per_100ms": 0.32
+      },
+      "route_ready_ms_after_click": 4575,
+      "cross_floor_playback_only": {
+        "window_ms": 5300,
+        "frames": 95,
+        "fps_avg": 17.7,
+        "top_frame_gaps_ms": [
+          [
+            933,
+            367
+          ],
+          [
+            417,
+            1500
+          ],
+          [
+            333,
+            1983
+          ],
+          [
+            300,
+            5000
+          ],
+          [
+            200,
+            1300
+          ]
+        ],
+        "commits_total": 24,
+        "commits_by_root": {
+          "unknown": 10,
+          "#document": 7,
+          "NEXTJS-PORTAL": 7
+        },
+        "commits_first_5s": 22,
+        "commits_per_100ms": 0.44
+      },
+      "cross_floor": {
+        "completed": true,
+        "window_ms": 9933,
+        "frames": 101,
+        "fps_avg": 10.1,
+        "top_frame_gaps_ms": [
+          [
+            2383,
+            0
+          ],
+          [
+            1067,
+            2383
+          ],
+          [
+            933,
+            5000
+          ],
+          [
+            567,
+            3900
+          ],
+          [
+            450,
+            3450
+          ]
+        ],
+        "commits_total": 39,
+        "commits_by_root": {
+          "#document": 12,
+          "unknown": 17,
+          "NEXTJS-PORTAL": 10
+        },
+        "commits_first_5s": 21,
+        "commits_per_100ms": 0.42
+      }
+    }
+  ],
+  "median": {
+    "same_floor_fps": 15.6,
+    "cross_floor_fps": 10.1,
+    "cross_floor_playback_only_fps": 17.7,
+    "same_floor_commits_per_100ms": 0.32,
+    "floor_switch_first_ms": 3022,
+    "floor_switch_revisit_ms": 1527,
+    "master_svg_requests": 0
+  }
+}
