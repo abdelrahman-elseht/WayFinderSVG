@@ -1,0 +1,703 @@
+{
+ "result": {
+  "lang": "en",
+  "idleSeconds": 200,
+  "focusAfterReset": {
+   "tag": "INPUT",
+   "id": "kb-search-input",
+   "role": "textbox",
+   "name": "Find destination",
+   "pressed": null,
+   "expanded": null,
+   "checked": null
+  },
+  "liveAfterReset": "Session reset",
+  "expectedLive": "Session reset",
+  "ok": true,
+  "consoleErrors": 0,
+  "errors": []
+ },
+ "ax": [
+  {
+   "label": "initial",
+   "interactive": 22,
+   "unnamed": 0,
+   "over20": 4,
+   "longest": [
+    {
+     "role": "checkbox",
+     "name": "Verified accessible routes only",
+     "length": 31
+    },
+    {
+     "role": "button",
+     "name": "Use default starting point",
+     "length": 26
+    },
+    {
+     "role": "link",
+     "name": "Skip to room directory",
+     "length": 22
+    },
+    {
+     "role": "button",
+     "name": "Accessibility options",
+     "length": 21
+    },
+    {
+     "role": "button",
+     "name": "Reset route / start",
+     "length": 19
+    },
+    {
+     "role": "link",
+     "name": "Search destination",
+     "length": 18
+    },
+    {
+     "role": "link",
+     "name": "Accessibility menu",
+     "length": 18
+    },
+    {
+     "role": "link",
+     "name": "Academy wayfinding",
+     "length": 18
+    }
+   ]
+  },
+  {
+   "label": "route-ready",
+   "interactive": 39,
+   "unnamed": 0,
+   "over20": 5,
+   "longest": [
+    {
+     "role": "checkbox",
+     "name": "Verified accessible routes only",
+     "length": 31
+    },
+    {
+     "role": "button",
+     "name": "Use default starting point",
+     "length": 26
+    },
+    {
+     "role": "link",
+     "name": "Skip to room directory",
+     "length": 22
+    },
+    {
+     "role": "slider",
+     "name": "Route preview position",
+     "length": 22
+    },
+    {
+     "role": "button",
+     "name": "Accessibility options",
+     "length": 21
+    },
+    {
+     "role": "button",
+     "name": "Start route playback",
+     "length": 20
+    },
+    {
+     "role": "button",
+     "name": "Reset route playback",
+     "length": 20
+    },
+    {
+     "role": "button",
+     "name": "Reset route / start",
+     "length": 19
+    }
+   ]
+  },
+  {
+   "label": "a11y-panel-open",
+   "interactive": 75,
+   "unnamed": 0,
+   "over20": 11,
+   "longest": [
+    {
+     "role": "checkbox",
+     "name": "Verified accessible routes only",
+     "length": 31
+    },
+    {
+     "role": "radio",
+     "name": "Colour: Deuteranopia (green)",
+     "length": 28
+    },
+    {
+     "role": "button",
+     "name": "Use default starting point",
+     "length": 26
+    },
+    {
+     "role": "radio",
+     "name": "Contrast: Yellow on black",
+     "length": 25
+    },
+    {
+     "role": "radio",
+     "name": "Colour: Tritanopia (blue)",
+     "length": 25
+    },
+    {
+     "role": "radio",
+     "name": "Colour: Protanopia (red)",
+     "length": 24
+    },
+    {
+     "role": "radio",
+     "name": "Contrast: High contrast",
+     "length": 23
+    },
+    {
+     "role": "radio",
+     "name": "Colour: Black and white",
+     "length": 23
+    }
+   ]
+  },
+  {
+   "label": "after-reset",
+   "interactive": 22,
+   "unnamed": 0,
+   "over20": 4,
+   "longest": [
+    {
+     "role": "checkbox",
+     "name": "Verified accessible routes only",
+     "length": 31
+    },
+    {
+     "role": "button",
+     "name": "Use default starting point",
+     "length": 26
+    },
+    {
+     "role": "link",
+     "name": "Skip to room directory",
+     "length": 22
+    },
+    {
+     "role": "button",
+     "name": "Accessibility options",
+     "length": 21
+    },
+    {
+     "role": "button",
+     "name": "Reset route / start",
+     "length": 19
+    },
+    {
+     "role": "link",
+     "name": "Search destination",
+     "length": 18
+    },
+    {
+     "role": "link",
+     "name": "Accessibility menu",
+     "length": 18
+    },
+    {
+     "role": "link",
+     "name": "Academy wayfinding",
+     "length": 18
+    }
+   ]
+  }
+ ],
+ "log": [
+  {
+   "action": "page loaded",
+   "key": "",
+   "focus": {
+    "tag": "BODY",
+    "role": "",
+    "name": ""
+   },
+   "live": ""
+  },
+  {
+   "action": "Tab: first skip link",
+   "key": "Tab",
+   "focus": {
+    "tag": "A",
+    "id": "",
+    "role": "link",
+    "name": "Search destination",
+    "pressed": null,
+    "expanded": null,
+    "checked": null
+   },
+   "live": ""
+  },
+  {
+   "action": "Enter on \"Search destination\"",
+   "key": "Enter",
+   "focus": {
+    "tag": "INPUT",
+    "id": "kb-search-input",
+    "role": "textbox",
+    "name": "Find destination",
+    "pressed": null,
+    "expanded": null,
+    "checked": null
+   },
+   "live": ""
+  },
+  {
+   "action": "typed auditorium",
+   "key": "type",
+   "focus": {
+    "tag": "INPUT",
+    "id": "kb-search-input",
+    "role": "textbox",
+    "name": "Find destination",
+    "pressed": null,
+    "expanded": null,
+    "checked": null
+   },
+   "live": ""
+  },
+  {
+   "matchCountMessage": "1 match"
+  },
+  {
+   "action": "ArrowDown into matches",
+   "key": "ArrowDown",
+   "focus": {
+    "tag": "BUTTON",
+    "id": "",
+    "role": "button",
+    "name": "Auditorium, G-05",
+    "pressed": null,
+    "expanded": null,
+    "checked": null
+   },
+   "live": ""
+  },
+  {
+   "action": "ArrowUp back to input",
+   "key": "ArrowUp",
+   "focus": {
+    "tag": "INPUT",
+    "id": "kb-search-input",
+    "role": "textbox",
+    "name": "Find destination",
+    "pressed": null,
+    "expanded": null,
+    "checked": null
+   },
+   "live": ""
+  },
+  {
+   "escapeClearedTo": ""
+  },
+  {
+   "action": "Escape clears",
+   "key": "Escape",
+   "focus": {
+    "tag": "INPUT",
+    "id": "kb-search-input",
+    "role": "textbox",
+    "name": "Find destination",
+    "pressed": null,
+    "expanded": null,
+    "checked": null
+   },
+   "live": ""
+  },
+  {
+   "action": "Enter selects a match (one match: select; several: focus first)",
+   "key": "Enter",
+   "focus": {
+    "tag": "P",
+    "id": "kb-summary",
+    "role": "text",
+    "name": "Auditorium, G-05. Finding route.",
+    "pressed": null,
+    "expanded": null,
+    "checked": null
+   },
+   "live": ""
+  },
+  {
+   "action": "summary after route ready",
+   "key": "",
+   "focus": {
+    "tag": "P",
+    "id": "kb-summary",
+    "role": "text",
+    "name": "Auditorium, G-05. Route ready.",
+    "pressed": null,
+    "expanded": null,
+    "checked": null
+   },
+   "live": "Auditorium, G-05. Route ready."
+  },
+  {
+   "action": "Tab x1 to Start route",
+   "key": "Tab",
+   "focus": {
+    "tag": "BUTTON",
+    "id": "",
+    "role": "button",
+    "name": "Start route",
+    "pressed": null,
+    "expanded": null,
+    "checked": null
+   },
+   "live": "Auditorium, G-05. Route ready."
+  },
+  {
+   "action": "Enter: Start route",
+   "key": "Enter",
+   "focus": {
+    "tag": "SECTION",
+    "id": "kb-directions",
+    "role": "region",
+    "name": "DirectionsStep 1 of 4: Turn left.Next stepPrevious stepRepeat stepWhere am ITurn left.Turn right.Your destination is on the left.You have arrived at your destination.",
+    "pressed": null,
+    "expanded": null,
+    "checked": null
+   },
+   "live": "Step 1 of 4: Turn left."
+  },
+  {
+   "steps": 4
+  },
+  {
+   "action": "Tab x2 to Next step",
+   "key": "Tab",
+   "focus": {
+    "tag": "BUTTON",
+    "id": "",
+    "role": "button",
+    "name": "Next step",
+    "pressed": null,
+    "expanded": null,
+    "checked": null
+   },
+   "live": "Step 1 of 4: Turn left."
+  },
+  {
+   "action": "Enter: Next step #1",
+   "key": "Enter",
+   "focus": {
+    "tag": "BUTTON",
+    "id": "",
+    "role": "button",
+    "name": "Next step",
+    "pressed": null,
+    "expanded": null,
+    "checked": null
+   },
+   "live": "Step 2 of 4: Turn right."
+  },
+  {
+   "action": "Enter: Next step #2",
+   "key": "Enter",
+   "focus": {
+    "tag": "BUTTON",
+    "id": "",
+    "role": "button",
+    "name": "Next step",
+    "pressed": null,
+    "expanded": null,
+    "checked": null
+   },
+   "live": "Step 3 of 4: Your destination is on the left."
+  },
+  {
+   "action": "Enter: Next step #3",
+   "key": "Enter",
+   "focus": {
+    "tag": "BUTTON",
+    "id": "",
+    "role": "button",
+    "name": "Next step",
+    "pressed": null,
+    "expanded": null,
+    "checked": null
+   },
+   "live": "Step 4 of 4: You have arrived at your destination."
+  },
+  {
+   "action": "Tab x1 to Previous step",
+   "key": "Tab",
+   "focus": {
+    "tag": "BUTTON",
+    "id": "",
+    "role": "button",
+    "name": "Previous step",
+    "pressed": null,
+    "expanded": null,
+    "checked": null
+   },
+   "live": "Step 4 of 4: You have arrived at your destination."
+  },
+  {
+   "action": "Enter: Previous step",
+   "key": "Enter",
+   "focus": {
+    "tag": "BUTTON",
+    "id": "",
+    "role": "button",
+    "name": "Previous step",
+    "pressed": null,
+    "expanded": null,
+    "checked": null
+   },
+   "live": "Step 3 of 4: Your destination is on the left."
+  },
+  {
+   "action": "Tab x1 to Repeat step",
+   "key": "Tab",
+   "focus": {
+    "tag": "BUTTON",
+    "id": "",
+    "role": "button",
+    "name": "Repeat step",
+    "pressed": null,
+    "expanded": null,
+    "checked": null
+   },
+   "live": "Step 3 of 4: Your destination is on the left."
+  },
+  {
+   "action": "Enter: Repeat step",
+   "key": "Enter",
+   "focus": {
+    "tag": "BUTTON",
+    "id": "",
+    "role": "button",
+    "name": "Repeat step",
+    "pressed": null,
+    "expanded": null,
+    "checked": null
+   },
+   "live": "Step 3 of 4: Your destination is on the left."
+  },
+  {
+   "action": "Tab x1 to Where am I",
+   "key": "Tab",
+   "focus": {
+    "tag": "BUTTON",
+    "id": "",
+    "role": "button",
+    "name": "Where am I",
+    "pressed": null,
+    "expanded": null,
+    "checked": null
+   },
+   "live": "Step 3 of 4: Your destination is on the left."
+  },
+  {
+   "action": "Enter: Where am I",
+   "key": "Enter",
+   "focus": {
+    "tag": "BUTTON",
+    "id": "",
+    "role": "button",
+    "name": "Where am I",
+    "pressed": null,
+    "expanded": null,
+    "checked": null
+   },
+   "live": "Step 3 of 4: Your destination is on the left."
+  },
+  {
+   "playbackSync": {
+    "phase": "paused",
+    "caption": 2,
+    "current": "Your destination is on the left.",
+    "progress": 0.878,
+    "scrubber": "88"
+   }
+  },
+  {
+   "action": "Shift+Tab x7 to Accessibility menu",
+   "key": "Shift+Tab",
+   "focus": {
+    "tag": "A",
+    "id": "",
+    "role": "link",
+    "name": "Accessibility menu",
+    "pressed": null,
+    "expanded": null,
+    "checked": null
+   },
+   "live": "Step 3 of 4: Your destination is on the left."
+  },
+  {
+   "action": "Enter on \"Accessibility menu\" skip link",
+   "key": "Enter",
+   "focus": {
+    "tag": "BUTTON",
+    "id": "qa-open",
+    "role": "button",
+    "name": "Accessibility options",
+    "pressed": null,
+    "expanded": "false",
+    "checked": null
+   },
+   "live": "Step 3 of 4: Your destination is on the left."
+  },
+  {
+   "action": "Enter: open the accessibility panel",
+   "key": "Enter",
+   "focus": {
+    "tag": "BUTTON",
+    "id": "qa-open",
+    "role": "button",
+    "name": "Accessibility options",
+    "pressed": null,
+    "expanded": "true",
+    "checked": null
+   },
+   "live": "Step 3 of 4: Your destination is on the left."
+  },
+  {
+   "beforeToggle": {
+    "tag": "BUTTON",
+    "id": "",
+    "role": "switch",
+    "name": "Reading focus",
+    "pressed": null,
+    "expanded": null,
+    "checked": "false"
+   }
+  },
+  {
+   "action": "Space toggles Reading focus",
+   "key": "Space",
+   "focus": {
+    "tag": "BUTTON",
+    "id": "",
+    "role": "switch",
+    "name": "Reading focus",
+    "pressed": null,
+    "expanded": null,
+    "checked": "true"
+   },
+   "live": "Step 3 of 4: Your destination is on the left."
+  },
+  {
+   "toggled": {
+    "before": {
+     "tag": "BUTTON",
+     "id": "",
+     "role": "switch",
+     "name": "Reading focus",
+     "pressed": null,
+     "expanded": null,
+     "checked": "false"
+    },
+    "after": {
+     "tag": "BUTTON",
+     "id": "",
+     "role": "switch",
+     "name": "Reading focus",
+     "pressed": null,
+     "expanded": null,
+     "checked": "true"
+    }
+   }
+  },
+  {
+   "action": "Escape closes panel",
+   "key": "Escape",
+   "focus": {
+    "tag": "BUTTON",
+    "id": "qa-open",
+    "role": "button",
+    "name": "Accessibility options, 1",
+    "pressed": null,
+    "expanded": "false",
+    "checked": null
+   },
+   "live": "Step 3 of 4: Your destination is on the left."
+  },
+  {
+   "afterEscapePanelClosed": true,
+   "focusBack": {
+    "tag": "BUTTON",
+    "id": "qa-open",
+    "role": "button",
+    "name": "Accessibility options, 1",
+    "pressed": null,
+    "expanded": "false",
+    "checked": null
+   }
+  },
+  {
+   "action": "idle warning shown",
+   "key": "",
+   "focus": {
+    "tag": "BUTTON",
+    "id": "",
+    "role": "button",
+    "name": "I'm still here",
+    "pressed": null,
+    "expanded": null,
+    "checked": null
+   },
+   "live": "Step 3 of 4: Your destination is on the left."
+  },
+  {
+   "idleDialogFocus": {
+    "tag": "BUTTON",
+    "id": "",
+    "role": "button",
+    "name": "I'm still here",
+    "pressed": null,
+    "expanded": null,
+    "checked": null
+   }
+  },
+  {
+   "idleTrapFocusAfter4Tabs": {
+    "tag": "BUTTON",
+    "id": "",
+    "role": "button",
+    "name": "I'm still here",
+    "pressed": null,
+    "expanded": null,
+    "checked": null
+   }
+  },
+  {
+   "idleEscape": {
+    "dialogGone": true,
+    "focus": {
+     "tag": "BUTTON",
+     "id": "qa-open",
+     "role": "button",
+     "name": "Accessibility options, 1",
+     "pressed": null,
+     "expanded": "false",
+     "checked": null
+    }
+   }
+  },
+  {
+   "action": "after idle reset",
+   "key": "",
+   "focus": {
+    "tag": "INPUT",
+    "id": "kb-search-input",
+    "role": "textbox",
+    "name": "Find destination",
+    "pressed": null,
+    "expanded": null,
+    "checked": null
+   },
+   "live": "Session reset"
+  }
+ ]
+}

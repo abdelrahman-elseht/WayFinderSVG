@@ -1,0 +1,9 @@
+/* Owns: the look of Braille cells and sign pictures shown by AltRender.tsx. Fetched with that lazy chunk.
+   Tokens: --ink, --green, --line, --white, --font-ui from globals.css. No hex colour, font stack or raw px font size (tests/unit/a11y-css-tokens.test.ts). */
+.alt-source{display:block;font-size:.7em;font-weight:400;line-height:1.3;margin-bottom:.25em}
+.alt-braille{display:block;margin-top:.15em;font-family:var(--font-braille);font-weight:400;font-size:1.15em;line-height:1.5;letter-spacing:.06em;color:var(--green);overflow-wrap:anywhere;unicode-bidi:isolate}
+.alt-signs{display:flex;flex-wrap:wrap;align-items:center;gap:.2em .12em;--alt-size:max(2em,40px)}
+.alt-signs img{width:var(--alt-size);height:var(--alt-size);object-fit:cover;border:1px solid var(--line);border-radius:6px;background:var(--white)}
+.alt-gap{flex:none;width:.6em}
+.alt-char{display:grid;place-items:center;min-width:calc(var(--alt-size) / 2);height:var(--alt-size);font-weight:700;color:var(--ink)}
+.route-destination-alt{margin:0 0 .5em}

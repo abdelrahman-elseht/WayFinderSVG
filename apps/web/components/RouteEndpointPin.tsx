@@ -3,7 +3,8 @@ import { useEffect, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { BLOCK_HEIGHT } from './mapBlocks';
-import { highContrastMapPalette, mapPalette } from './palette';
+import { highContrastMapPalette } from './palette';
+import { useMapTheme } from './a11y/a11y-store';
 
 type Props = { role: 'origin' | 'destination'; position: [number, number, number]; forcedColors: boolean };
 
@@ -26,7 +27,8 @@ export function RouteEndpointPin({ role, position, forcedColors }: Props) {
   const visible = useRef(true);
   const elapsed = useRef(0);
   const { camera, invalidate, frameloop } = useThree();
-  const palette = forcedColors ? highContrastMapPalette : mapPalette;
+  const theme = useMapTheme();
+  const palette = forcedColors ? highContrastMapPalette : theme.palette;
   const color = role === 'origin' ? palette.route : palette.routeDestination;
 
   const setHeight = (height: number) => {

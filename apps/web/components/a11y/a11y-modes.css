@@ -1,0 +1,80 @@
+/* Owns: the always-loaded accessibility CSS: tokens, the round button, and every option's effect on the kiosk, keyed on the data-a11y-* attributes
+   from settings-model.ts rootAttributes(). No attribute means no rule matches, so default settings cost nothing.
+   Does not own: the lazy panel look (a11y-panel.css) or colour maths (colour-modes.ts). Colours and sizes come from the tokens below, the existing
+   globals.css tokens (--font-ui, --ink, --green, --line, --mint, --white, --radius) and the hard-coded kiosk palette of kiosk.css that these modes override.
+   Checked by tests/unit/a11y-css-tokens.test.ts: no hex colour or font stack outside this :root block. */
+:root{--font-braille:"Segoe UI Symbol","Apple Braille","DejaVu Sans",var(--font-ui);
+  --qa-scale:1;--qa-button:64px;--qa-target:56px;--qa-panel-w:460px;--qa-gap:12px;--qa-pad:20px;--qa-gutter:calc(var(--qa-button) * var(--qa-scale) + 32px);
+  --qa-fs-body:18px;--qa-fs-small:15px;--qa-fs-head:20px;--qa-fs-title:26px;
+  --qa-z-mask:80;--qa-z-ui:95;--qa-z-idle:120;
+  --qa-focus:#0B356F;--qa-on-ink:#fff;--qa-hl:#FFE066;--qa-hl-ink:#000;
+  --qa-hc-bg:#fff;--qa-hc-fg:#000;--qa-hc-accent:#0B356F;--qa-dark-bg:#0E141A;--qa-yellow-bg:#000;
+}
+@media(min-width:2560px){:root{--qa-scale:1.75}}
+
+/* Button: lower start corner of the map area. The legend, scrubber, captions and welcome card start after it. */
+.qa-button{position:absolute;bottom:18px;inset-inline-start:16px;z-index:var(--qa-z-ui);width:var(--qa-button);height:var(--qa-button);display:grid;place-items:center;border-radius:50%;background:var(--green);color:var(--qa-on-ink);border:3px solid var(--white);box-shadow:0 4px 18px color-mix(in srgb,var(--ink) 35%,transparent);transform:scale(var(--qa-scale));transform-origin:left bottom}
+[dir=rtl] .qa-button,.wayfinding-app[dir=rtl] .qa-button{transform-origin:right bottom}
+.qa-button:focus-visible{outline:4px solid var(--qa-focus);outline-offset:3px}
+.qa-button[aria-expanded=true]{background:var(--ink)}
+.qa-badge{position:absolute;top:-6px;inset-inline-end:-6px;min-width:28px;height:28px;padding:0 6px;display:grid;place-items:center;border-radius:14px;background:var(--qa-hl);color:var(--qa-hl-ink);border:2px solid var(--ink);font-size:var(--qa-fs-small);font-weight:700;line-height:1}
+.qa-filter-defs{position:absolute;width:0;height:0;overflow:hidden}
+.map-bottom,.route-scrubber,.route-captions{inset-inline-start:var(--qa-gutter)}
+.map-welcome,.map-evidence{inset-inline-start:var(--qa-gutter)}
+
+/* Text size: the text-bearing regions are scaled with zoom, and their widths/insets follow. Captions scale through their font size. */
+[data-a11y-text="1"]{--a11y-text:1.15}[data-a11y-text="2"]{--a11y-text:1.3}[data-a11y-text="3"]{--a11y-text:1.5}[data-a11y-text="4"]{--a11y-text:1.75}
+[data-a11y-caption="1"]{--a11y-capx:1.25}[data-a11y-caption="2"]{--a11y-capx:1.5}
+[data-a11y-text] :is(.app-header,.directory-panel,.detail-card,.map-topline,.map-bottom,.map-welcome,.map-evidence,.app-footer){zoom:var(--a11y-text)}
+[data-a11y-text] .directory-shell:not(.is-collapsed){flex-basis:calc(var(--directory-expanded-width) * var(--a11y-text))}
+[data-a11y-text] .map-canvas{inset-block-start:calc(115px * var(--a11y-text))}
+[data-a11y-text] .route-scrubber{bottom:calc(70px * var(--a11y-text))}
+[data-a11y-text] .route-captions{bottom:calc(152px * var(--a11y-text))}
+[data-a11y-text] .has-selection .map-canvas{inset-inline-end:calc(305px * var(--a11y-text))}
+[data-a11y-text] .has-selection .map-control-stack{inset-inline-end:calc(352px * var(--a11y-text))}
+[data-a11y-text] .has-selection :is(.route-captions,.route-scrubber){inset-inline-end:calc(352px * var(--a11y-text) + 60px)}
+[data-a11y-text] :is(.route-captions,.route-scrubber){inset-inline-end:calc(88px * var(--a11y-text) + 60px)}
+[data-a11y-text] .map-workspace{--details-card-width:calc(306px * var(--a11y-text))}
+:is([data-a11y-text],[data-a11y-caption]) .caption-current{font-size:calc(28px * var(--a11y-text,1) * var(--a11y-capx,1))}
+:is([data-a11y-text],[data-a11y-caption]) .caption-next{font-size:calc(18px * var(--a11y-text,1) * var(--a11y-capx,1))}
+:is([data-a11y-text],[data-a11y-caption]) .caption-next small{font-size:calc(14px * var(--a11y-text,1) * var(--a11y-capx,1))}
+:is([data-a11y-text],[data-a11y-caption]) .caption-current svg{width:calc(34px * var(--a11y-text,1) * var(--a11y-capx,1));height:calc(34px * var(--a11y-text,1) * var(--a11y-capx,1))}
+
+/* Contrast and colour: one SVG filter on the DOM regions that sit beside the canvas, never on the 3D canvas (its colours are swapped in JS). */
+:is([data-a11y-contrast=dark],[data-a11y-contrast=yellow],[data-a11y-colour]) :is(.app-header,.directory-shell,.app-footer,.map-topline,.map-bottom,.map-control-stack,.map-welcome,.map-evidence,.detail-card,.route-captions,.route-scrubber,.qa-panel){filter:url(#a11y-dom)}
+[data-a11y-contrast=dark] .map-workspace{background-color:var(--qa-dark-bg);background-image:none}
+[data-a11y-contrast=yellow] .map-workspace{background-color:var(--qa-yellow-bg);background-image:none}
+[data-a11y-contrast=high]{--muted:var(--qa-hc-fg);--line:var(--qa-hc-fg);--ink:var(--qa-hc-fg);--green:var(--qa-hc-fg);--mint:var(--qa-hc-bg);--canvas:var(--qa-hc-bg);--brand-gold:var(--qa-hc-fg)}
+[data-a11y-contrast=high] .wayfinding-app :is(.app-header,.directory-shell,.directory-panel,.map-workspace,.app-footer,.detail-card,.room-preview,.map-welcome,.map-control-stack,.search-box,.route-result,.directory-room,.secondary-button,.route-scrubber,.route-captions,.map-evidence,.floor-select,.language-button,select,input){background:var(--qa-hc-bg);background-image:none;color:var(--qa-hc-fg);border:2px solid var(--qa-hc-fg)}
+[data-a11y-contrast=high] .wayfinding-app :is(p,span,small,strong,h1,h2,h3,label,li,b,bdi,a,div,button,select,input,legend){color:var(--qa-hc-fg)}
+[data-a11y-contrast=high] .wayfinding-app :is(.primary-button,.directory-room.active,.mode-tabs button.active,.panel-collapse-control,.qa-button){background:var(--qa-hc-accent);color:var(--qa-on-ink);border-color:var(--qa-hc-accent)}
+[data-a11y-contrast=high] .wayfinding-app :is(.primary-button,.directory-room.active,.mode-tabs button.active,.panel-collapse-control) :is(span,small,strong,b,bdi,svg){color:var(--qa-on-ink)}
+[data-a11y-contrast=high] .wayfinding-app :is(button,a,select,input):focus-visible{outline:4px solid var(--qa-hc-accent);outline-offset:2px}
+[data-a11y-contrast=high] .route-scrubber .scrubber-fill{background:var(--qa-hc-fg)}[data-a11y-contrast=high] .scrubber-thumb{border-color:var(--qa-hc-fg)}
+[data-a11y-contrast=high] .map-control-stack>span{background:var(--qa-hc-fg)}
+
+/* Reading and cognitive. Letter spacing is never applied to Arabic (it breaks the joined letters); line and word spacing are. */
+[data-a11y-dyslexia] .wayfinding-app *{word-spacing:.16em!important;line-height:1.8!important}
+[data-a11y-dyslexia] .wayfinding-app .map-topline *{line-height:1.4!important}
+[data-a11y-dyslexia] .wayfinding-app[data-language=en] *{letter-spacing:.12em!important}
+[data-a11y-dyslexia=font] .wayfinding-app[data-language=en] *{font-family:Verdana,Tahoma,var(--font-ui)!important}
+[data-a11y-dyslexia=font] .wayfinding-app[data-language=ar] *{font-family:Tahoma,var(--font-ui)!important}
+[data-a11y-simplified] :is(.campus-tag,.directory-footer,.map-legend,.map-evidence,.directory-intro>p:last-child,.directory-intro .eyebrow,.map-topline>div>p:last-child,.room-preview,.detail-location,.geometry-note,.app-footer>span:not(:last-child)){display:none!important}
+[data-a11y-highlight] [data-testid=route-steps] li[aria-current=step]{background:var(--qa-hl);color:var(--qa-hl-ink);font-weight:700;outline:3px solid var(--qa-hl-ink);outline-offset:2px;border-radius:6px;padding-inline:8px}
+
+/* Motion and motor */
+[data-a11y-motion=reduced] *,[data-a11y-motion=reduced] *::before,[data-a11y-motion=reduced] *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+[data-a11y-targets=large] .wayfinding-app :is(button,select,.checkbox-label,.scrubber-hit,input[type=search]):not(.qa-button){min-height:var(--qa-target);min-width:var(--qa-target)}
+[data-a11y-targets=large] .wayfinding-app input[type=checkbox]{width:32px;height:32px}
+[data-a11y-targets=large] .wayfinding-app .map-control-stack{width:calc(var(--qa-target) + 2px)}
+[data-a11y-targets=large] .wayfinding-app .map-control-stack button{width:var(--qa-target);height:var(--qa-target)}
+[data-a11y-reach=on] .wayfinding-app{flex-direction:column-reverse}
+[data-a11y-reach=on] .app-header{border-bottom:0;border-top:1px solid var(--line)}
+[data-a11y-reach=on] .app-footer{border-top:0;border-bottom:1px solid var(--line)}
+[data-a11y-reach=on] .directory-panel{justify-content:flex-end}
+[data-a11y-reach=on] .detail-card{top:auto;max-height:62%}
+[data-a11y-reach=on] .map-topline{top:auto;bottom:320px;inset-inline-end:88px;align-items:flex-end;justify-content:flex-end}
+[data-a11y-reach=on] .has-selection .map-topline{inset-inline-end:352px}
+[data-a11y-reach=on] .map-topline>div{display:none}
+[data-a11y-reach=on] .floor-select{pointer-events:auto}
+[data-a11y-reach=on] .map-control-stack{bottom:170px}

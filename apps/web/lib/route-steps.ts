@@ -293,7 +293,8 @@ export interface StepPlan {
   totalMs: number;
 }
 
-export const speechEstimateMs = (text: string) => Math.round(text.trim().split(/\s+/).filter(Boolean).length / WORDS_PER_SECOND * 1000 + SPEECH_LATENCY_MS);
+/** Speech length estimate. `rate` is the visitor's speech rate (1 = normal); the engine latency does not scale with it. */
+export const speechEstimateMs = (text: string, rate = 1) => Math.round(text.trim().split(/\s+/).filter(Boolean).length / (WORDS_PER_SECOND * rate) * 1000 + SPEECH_LATENCY_MS);
 
 /**
  * Voice timeline for the eligible cues, in order. A cue prefers to start SPEECH + margin before the arrow reaches its point; it may start up
@@ -324,7 +325,7 @@ function voiceTimeline(T: number[], eligible: boolean[], speechMs: number[]) {
  * `voice` on, floor parts are slowed by at most MAX_STRETCH (never past the 9000 ms part cap, never a pause) where those cues would collide.
  * Optional cues (start, enter-corridor) are voiced only if they fit without moving anything. Voice cues never overlap.
  */
-export function planSteps(steps: readonly RouteStep[], parts: readonly RoutePlaybackPart[], language: Language, voice: boolean, maxStretch = MAX_STRETCH): StepPlan {
+export function planSteps(steps: readonly RouteStep[], parts: readonly RoutePlaybackPart[], language: Language, voice: boolean, maxStretch = MAX_STRETCH, speechRate = 1): StepPlan {
   const factors = parts.map(() => 1);
   const room = parts.map(part => part.kind === 'floor' && part.duration > 0 && part.duration < PART_CAP_MS ? Math.min(maxStretch, PART_CAP_MS / part.duration) : 1);
   const times = () => {
@@ -337,7 +338,7 @@ export function planSteps(steps: readonly RouteStep[], parts: readonly RoutePlay
     if (steps[i].value >= 3 && steps[i - 1].value >= 3 && steps[i].nodeMs - steps[i - 1].nodeMs < CLUSTER_MS && steps.filter((_, k) => lead[k] === lead[i - 1]).length < MAX_CLUSTER) lead[i] = lead[i - 1];
   }
   const cue = steps.map((_, i) => lead[i] === i ? steps.filter((__, k) => lead[k] === i).map(step => step.voice[language]).join(`, ${t(language, 'voiceThen')} `) : '');
-  const speechMs = cue.map(text => text ? speechEstimateMs(text) : 0);
+  const speechMs = cue.map(text => text ? speechEstimateMs(text, speechRate) : 0);
   const must = steps.map((step, i) => step.value >= 3 && lead[i] === i);
   if (voice) for (let guard = 0; guard < 400; guard++) {
     const { conflict } = voiceTimeline(times().T, must, speechMs);

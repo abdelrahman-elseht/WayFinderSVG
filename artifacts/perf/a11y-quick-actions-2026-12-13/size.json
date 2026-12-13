@@ -1,0 +1,60 @@
+{
+  "summary": {
+    "stubJsGzip": 2810,
+    "editsGzipUpperBound": 2705,
+    "alwaysLoadedJsGzipEstimate": 5515,
+    "alwaysLoadedCssGzip": 2097,
+    "kioskCssFixGzipNote": "strip end rules in kiosk.css: about 150 B",
+    "lazyJsGzipUnion": 6701,
+    "lazyJsPlusColourGzipUnion": 8410,
+    "lazyCssGzip": 1707,
+    "note": "Stub = what every visitor downloads whether or not the panel is opened. Lazy = fetched on first open (panel, ~one request), first reading aid, first idle warning, or first contrast/colour mode."
+  },
+  "rows": [
+    {
+      "name": "stub: QuickActions + a11y-store + settings-model + ink-invert",
+      "group": "stub",
+      "rawBytes": 6777,
+      "gzipBytes": 2810
+    },
+    {
+      "name": "lazy: panel (shell + sections + controls + strings)",
+      "group": "lazy",
+      "rawBytes": 15439,
+      "gzipBytes": 5396
+    },
+    {
+      "name": "lazy: reading mask",
+      "group": "lazy",
+      "rawBytes": 8644,
+      "gzipBytes": 3598
+    },
+    {
+      "name": "lazy: idle dialog",
+      "group": "lazy",
+      "rawBytes": 7646,
+      "gzipBytes": 3236
+    },
+    {
+      "name": "lazy: colour modes (matrices, palettes, filter markup; only with a contrast or colour mode)",
+      "group": "lazy",
+      "rawBytes": 3573,
+      "gzipBytes": 1743
+    },
+    {
+      "name": "edits to existing files (added lines, raw text; upper bound)",
+      "rawBytes": 7186,
+      "gzipBytes": 2705
+    },
+    {
+      "name": "a11y-modes.css (comments and whitespace stripped)",
+      "rawBytes": 7828,
+      "gzipBytes": 2097
+    },
+    {
+      "name": "a11y-panel.css (comments and whitespace stripped)",
+      "rawBytes": 6550,
+      "gzipBytes": 1707
+    }
+  ]
+}

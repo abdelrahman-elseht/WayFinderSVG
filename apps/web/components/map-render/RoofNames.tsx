@@ -7,6 +7,7 @@ import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import type { Language, Point } from '@wayfinding/map-engine';
 import { roofInkForState } from './roofInk';
+import { useMapTheme } from '../a11y/a11y-store';
 import { buildRoofNamesModel, createCanvasMeasure } from './roofNamesModel';
 import { HIDE_BELOW, ROOF_TIER_ZOOMS, hasPlannedTiers, planKey, planRoofLayouts } from './roofPlan';
 import type { RoofNameBlock } from './labelModel';
@@ -23,6 +24,7 @@ export function RoofNames({ blocks, floorId, language, center, selectedId, force
   fixedTier?: boolean;
 }) {
   const { camera, gl, scene, invalidate, size } = useThree();
+  const theme = useMapTheme();
   const meshRef = useRef<THREE.Mesh>(null);
   const key = useMemo(() => planKey(floorId, language, refPx, blocks), [floorId, language, refPx, blocks]);
   const [grown, setGrown] = useState<string | null>(null);
@@ -38,8 +40,8 @@ export function RoofNames({ blocks, floorId, language, center, selectedId, force
     measurer ??= createCanvasMeasure();
     const tiers = planRoofLayouts(key, blocks, measurer.measure, refPx, tierCount);
     const byId = new Map(blocks.map(block => [block.id, block]));
-    return { built: buildRoofNamesModel(tiers, id => { const b = byId.get(id); return b && { top: b.top, ink: roofInkForState('normal', b.color, b.customInk) }; }, center, measurer), tiers, byId };
-  }, [forcedColors, blocks, key, refPx, tierCount, center]);
+    return { built: buildRoofNamesModel(tiers, id => { const b = byId.get(id); return b && { top: b.top, ink: roofInkForState('normal', theme.color(b.color), b.customInk, theme.palette.hover) }; }, center, measurer), tiers, byId };
+  }, [forcedColors, blocks, key, refPx, tierCount, center, theme]);
   useEffect(() => () => model?.built.dispose(), [model]);
   useEffect(() => { if (!model) return; const unregister = registerFadeTarget((id, opacity) => { model.built.setFade(id, opacity); invalidate(); }); return unregister; }, [model, invalidate]);
 
@@ -65,13 +67,13 @@ export function RoofNames({ blocks, floorId, language, center, selectedId, force
   const inkFor = (id: string) => {
     const block = model?.byId.get(id);
     const state = id === selectedRef.current ? 'selected' : id === hovered.current ? 'hover' : 'normal';
-    return roofInkForState(state, block?.color ?? '#FFFFFF', block?.customInk);
+    return roofInkForState(state, theme.color(block?.color ?? '#FFFFFF'), block?.customInk, theme.palette.hover);
   };
   useEffect(() => {
     if (!model) return;
     const id = selectedId; if (id) model.built.setInk(id, inkFor(id));
     invalidate();
-    return () => { if (id) { const b = model.byId.get(id); model.built.setInk(id, roofInkForState(hovered.current === id ? 'hover' : 'normal', b?.color ?? '#FFFFFF', b?.customInk)); } };
+    return () => { if (id) { const b = model.byId.get(id); model.built.setInk(id, roofInkForState(hovered.current === id ? 'hover' : 'normal', theme.color(b?.color ?? '#FFFFFF'), b?.customInk, theme.palette.hover)); } };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [model, selectedId, invalidate]);
   useEffect(() => {

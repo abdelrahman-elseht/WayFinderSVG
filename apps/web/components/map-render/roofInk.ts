@@ -22,10 +22,11 @@ export function roofInk(roofColor: string): string {
 /** Roof text on a selected roof is always white (D022); a custom CMS colour applies to the normal and hover roofs only. */
 export const SELECTED_ROOF_INK = '#FFFFFF';
 export type RoofInkState = 'normal' | 'hover' | 'selected';
-export function roofInkForState(state: RoofInkState, roofColor: string, customInk?: string): string {
+/** `hoverColor` is the hover roof of the active map theme (the default palette's unless a contrast mode swaps it). */
+export function roofInkForState(state: RoofInkState, roofColor: string, customInk?: string, hoverColor: string = mapPalette.hover): string {
   if (state === 'selected') return SELECTED_ROOF_INK;
   if (customInk) return customInk;
-  return roofInk(state === 'hover' ? mapPalette.hover : roofColor);
+  return roofInk(state === 'hover' ? hoverColor : roofColor);
 }
 
 export interface RoofTextContrast { normal: number; hover: number; min: number; /** States below 4.5:1, in the order roof, hover. */ failing: ('roof' | 'hover')[]; warn: boolean }

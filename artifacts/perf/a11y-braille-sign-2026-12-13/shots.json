@@ -1,0 +1,202 @@
+[
+ {
+  "lang": "en",
+  "name": "0-off",
+  "braille": [],
+  "brailleCount": 0,
+  "signImgs": 0,
+  "signBlocks": 0,
+  "srText": [],
+  "captionLive": "polite",
+  "stepItems": 4,
+  "requestsSinceStart": 0
+ },
+ {
+  "lang": "en",
+  "name": "1-braille",
+  "braille": [
+   {
+    "text": "⠠⠇⠕⠥⠝⠛⠑",
+    "dir": "ltr",
+    "ariaHidden": "true"
+   },
+   {
+    "text": "⠠⠞⠥⠗⠝ ⠗⠊⠛⠓⠞⠲",
+    "dir": "ltr",
+    "ariaHidden": "true"
+   },
+   {
+    "text": "⠠⠞⠥⠗⠝ ⠗⠊⠛⠓⠞⠲",
+    "dir": "ltr",
+    "ariaHidden": "true"
+   }
+  ],
+  "brailleCount": 7,
+  "signImgs": 0,
+  "signBlocks": 0,
+  "srText": [],
+  "captionLive": "polite",
+  "stepItems": 4,
+  "requestsSinceStart": 1
+ },
+ {
+  "lang": "en",
+  "name": "2-signs",
+  "braille": [],
+  "brailleCount": 0,
+  "signImgs": 116,
+  "signBlocks": 7,
+  "srText": [
+   "Lounge",
+   "Turn right.",
+   "Turn right."
+  ],
+  "captionLive": "polite",
+  "stepItems": 4,
+  "requestsSinceStart": 18
+ },
+ {
+  "lang": "en",
+  "name": "3-both",
+  "braille": [
+   {
+    "text": "⠠⠇⠕⠥⠝⠛⠑",
+    "dir": "ltr",
+    "ariaHidden": "true"
+   },
+   {
+    "text": "⠠⠞⠥⠗⠝ ⠗⠊⠛⠓⠞⠲",
+    "dir": "ltr",
+    "ariaHidden": "true"
+   },
+   {
+    "text": "⠠⠞⠥⠗⠝ ⠗⠊⠛⠓⠞⠲",
+    "dir": "ltr",
+    "ariaHidden": "true"
+   }
+  ],
+  "brailleCount": 7,
+  "signImgs": 116,
+  "signBlocks": 7,
+  "srText": [
+   "Lounge",
+   "Turn right.",
+   "Turn right."
+  ],
+  "captionLive": "polite",
+  "stepItems": 4,
+  "requestsSinceStart": 18
+ },
+ {
+  "lang": "en",
+  "name": "4-all-off",
+  "alt": 0
+ },
+ {
+  "lang": "en",
+  "name": "summary",
+  "consoleErrors": [],
+  "signRequests": 17,
+  "badStatus": []
+ },
+ {
+  "lang": "ar",
+  "name": "0-off",
+  "braille": [],
+  "brailleCount": 0,
+  "signImgs": 0,
+  "signBlocks": 0,
+  "srText": [],
+  "captionLive": "polite",
+  "stepItems": 4,
+  "requestsSinceStart": 0
+ },
+ {
+  "lang": "ar",
+  "name": "1-braille",
+  "braille": [
+   {
+    "text": "⠁⠧⠎⠞⠗⠁⠱⠡",
+    "dir": "ltr",
+    "ariaHidden": "true"
+   },
+   {
+    "text": "⠁⠝⠷⠾⠋ ⠊⠍⠊⠝⠁⠆⠲",
+    "dir": "ltr",
+    "ariaHidden": "true"
+   },
+   {
+    "text": "⠁⠝⠷⠾⠋ ⠊⠍⠊⠝⠁⠆⠲",
+    "dir": "ltr",
+    "ariaHidden": "true"
+   }
+  ],
+  "brailleCount": 7,
+  "signImgs": 0,
+  "signBlocks": 0,
+  "srText": [],
+  "captionLive": "polite",
+  "stepItems": 4,
+  "requestsSinceStart": 1
+ },
+ {
+  "lang": "ar",
+  "name": "2-signs",
+  "braille": [],
+  "brailleCount": 0,
+  "signImgs": 81,
+  "signBlocks": 7,
+  "srText": [
+   "الاستراحة",
+   "انعطف يميناً.",
+   "انعطف يميناً."
+  ],
+  "captionLive": "polite",
+  "stepItems": 4,
+  "requestsSinceStart": 23
+ },
+ {
+  "lang": "ar",
+  "name": "3-both",
+  "braille": [
+   {
+    "text": "⠁⠧⠎⠞⠗⠁⠱⠡",
+    "dir": "ltr",
+    "ariaHidden": "true"
+   },
+   {
+    "text": "⠁⠝⠷⠾⠋ ⠊⠍⠊⠝⠁⠆⠲",
+    "dir": "ltr",
+    "ariaHidden": "true"
+   },
+   {
+    "text": "⠁⠝⠷⠾⠋ ⠊⠍⠊⠝⠁⠆⠲",
+    "dir": "ltr",
+    "ariaHidden": "true"
+   }
+  ],
+  "brailleCount": 7,
+  "signImgs": 81,
+  "signBlocks": 7,
+  "srText": [
+   "الاستراحة",
+   "انعطف يميناً.",
+   "انعطف يميناً."
+  ],
+  "captionLive": "polite",
+  "stepItems": 4,
+  "requestsSinceStart": 23
+ },
+ {
+  "lang": "ar",
+  "name": "4-all-off",
+  "alt": 0
+ },
+ {
+  "lang": "ar",
+  "name": "summary",
+  "consoleErrors": [],
+  "signRequests": 22,
+  "badStatus": []
+ }
+]

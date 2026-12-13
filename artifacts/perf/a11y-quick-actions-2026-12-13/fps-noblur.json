@@ -1,0 +1,52 @@
+{
+  "summary": {
+    "offAvgFps": 17.7,
+    "maskStillAvgFps": null,
+    "maskMovingAvgFps": null,
+    "maskNoBlurAvgFps": 16.52,
+    "maskStillVsOffPercent": null,
+    "maskMovingVsOffPercent": null
+  },
+  "runs": [
+    {
+      "variant": "off",
+      "run": 1,
+      "maskPresent": false,
+      "frames": 80,
+      "seconds": 4.6,
+      "fps": 17.17,
+      "p95GapMs": 383,
+      "consoleErrors": 0
+    },
+    {
+      "variant": "mask-noblur",
+      "run": 1,
+      "maskPresent": true,
+      "frames": 86,
+      "seconds": 4.9,
+      "fps": 17.35,
+      "p95GapMs": 217,
+      "consoleErrors": 0
+    },
+    {
+      "variant": "off",
+      "run": 2,
+      "maskPresent": false,
+      "frames": 86,
+      "seconds": 4.67,
+      "fps": 18.22,
+      "p95GapMs": 267,
+      "consoleErrors": 0
+    },
+    {
+      "variant": "mask-noblur",
+      "run": 2,
+      "maskPresent": true,
+      "frames": 74,
+      "seconds": 4.65,
+      "fps": 15.7,
+      "p95GapMs": 417,
+      "consoleErrors": 0
+    }
+  ]
+}

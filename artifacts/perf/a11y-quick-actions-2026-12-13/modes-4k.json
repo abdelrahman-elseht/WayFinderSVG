@@ -1,0 +1,24 @@
+[
+  {
+    "size": "4k",
+    "lang": "en",
+    "mode": "text-max",
+    "countText": "1 options on"
+  },
+  {
+    "size": "4k",
+    "lang": "en",
+    "consoleErrors": []
+  },
+  {
+    "size": "4k",
+    "lang": "ar",
+    "mode": "text-max",
+    "countText": "1 خيارات مفعلة"
+  },
+  {
+    "size": "4k",
+    "lang": "ar",
+    "consoleErrors": []
+  }
+]

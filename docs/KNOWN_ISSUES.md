@@ -21,6 +21,8 @@ stale editors.
 Malformed overrides fail closed and the public app falls back to canonical
 validated content. The CMS currently covers GF only.
 
+**Sign pictures need review by a Deaf reviewer (2026-12-13, CMS and content staff only; not shown on the kiosk).** The visitor option "Sign language" shows hand-shape pictures: letters of the Arabic sign alphabet (a Wikimedia Commons chart, CC BY-SA 4.0) and of the one-handed English manual alphabet (public domain), spelled out letter by letter. No licensed picture exists for the direction words (left, right, straight, back, lift, stairs, escalator, floor, destination, start, here, enter), so they are fingerspelled too, which is not how Deaf signers say them. Before the option is promoted, an Egyptian Deaf reviewer or interpreter must check the alphabet pictures and supply or approve word signs; a room `signLanguageVideo`, where present, stays the preferred option. Missing words and sources: `apps/web/public/sign/manifest.json` (`missingWords`), `apps/web/public/sign/ATTRIBUTION.md`, D028.
+
 Raised-block correction (2026-10-12): previously missing enclosed-room blocks now have candidate source-derived display outlines on GF and 01, including lifts/escalators. Original semantic unknowns are retained where label position or closure interpretation prevents promoting a contour. Open circulation, the skylight void and schedule-only First Floor entries without source positions are intentionally not fabricated as solid blocks. GF G-19/G-20/G-21 routes now stop at the cafeteria suite entrance; internal suite access remains unmapped and is explained in both languages. See `SEMANTIC_REVIEW.md` for generation evidence.
 
 ## Visual route rounding limits (2026-10-18)

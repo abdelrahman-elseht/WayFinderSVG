@@ -1,0 +1,12 @@
+/* Owns: the keyboard-access panel (KeyboardNav.tsx). Clipped away until focus is inside it, then a fixed readable panel. Tokens: --brand-blue from kiosk.css. */
+.kb-nav{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+.kb-nav:focus-within{position:fixed;inset-block-start:12px;inset-inline-start:12px;width:min(460px,calc(100vw - 24px));height:auto;max-height:calc(100vh - 24px);overflow:auto;clip:auto;white-space:normal;z-index:95;background:#fff;color:#111;border:3px solid var(--brand-blue);border-radius:12px;padding:16px;font-size:20px;line-height:1.4}
+.kb-nav h2{font-size:1.1em;margin:12px 0 4px}
+.kb-nav input{display:block;width:100%;font:inherit;padding:8px;border:2px solid #111;border-radius:6px}
+.kb-nav button{font:inherit;padding:8px 12px;margin:4px 4px 4px 0;border:2px solid var(--brand-blue);border-radius:6px;background:#fff;color:#111}
+.kb-nav .kb-match{display:block;width:100%;text-align:start}
+.kb-nav ul,.kb-nav ol{margin:4px 0;padding-inline-start:24px}
+.kb-nav [aria-current=step]{font-weight:700}
+.kb-nav :focus-visible{outline:4px solid var(--brand-blue);outline-offset:2px}
+.kb-hint{margin:2px 0;font-size:.8em;color:#444}
+.kb-steps-actions{display:flex;flex-wrap:wrap}

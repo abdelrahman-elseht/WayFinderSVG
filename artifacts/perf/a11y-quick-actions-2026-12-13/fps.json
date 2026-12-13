@@ -1,0 +1,101 @@
+{
+  "summary": {
+    "offAvgFps": 16.96,
+    "maskStillAvgFps": 3.85,
+    "maskMovingAvgFps": 3.8,
+    "maskStillVsOffPercent": -77.3,
+    "maskMovingVsOffPercent": -77.6
+  },
+  "runs": [
+    {
+      "variant": "off",
+      "run": 1,
+      "maskPresent": false,
+      "frames": 87,
+      "seconds": 4.78,
+      "fps": 17.98,
+      "p95GapMs": 200,
+      "consoleErrors": 0
+    },
+    {
+      "variant": "mask-still",
+      "run": 1,
+      "maskPresent": true,
+      "frames": 20,
+      "seconds": 5.23,
+      "fps": 3.63,
+      "p95GapMs": 750,
+      "consoleErrors": 0
+    },
+    {
+      "variant": "mask-moving",
+      "run": 1,
+      "maskPresent": true,
+      "frames": 17,
+      "seconds": 5.12,
+      "fps": 3.13,
+      "p95GapMs": 733,
+      "consoleErrors": 0
+    },
+    {
+      "variant": "off",
+      "run": 2,
+      "maskPresent": false,
+      "frames": 85,
+      "seconds": 5.4,
+      "fps": 15.56,
+      "p95GapMs": 383,
+      "consoleErrors": 0
+    },
+    {
+      "variant": "mask-still",
+      "run": 2,
+      "maskPresent": true,
+      "frames": 20,
+      "seconds": 5.43,
+      "fps": 3.5,
+      "p95GapMs": 800,
+      "consoleErrors": 0
+    },
+    {
+      "variant": "mask-moving",
+      "run": 2,
+      "maskPresent": true,
+      "frames": 22,
+      "seconds": 4.87,
+      "fps": 4.32,
+      "p95GapMs": 500,
+      "consoleErrors": 0
+    },
+    {
+      "variant": "off",
+      "run": 3,
+      "maskPresent": false,
+      "frames": 81,
+      "seconds": 4.62,
+      "fps": 17.33,
+      "p95GapMs": 383,
+      "consoleErrors": 0
+    },
+    {
+      "variant": "mask-still",
+      "run": 3,
+      "maskPresent": true,
+      "frames": 24,
+      "seconds": 5.2,
+      "fps": 4.42,
+      "p95GapMs": 500,
+      "consoleErrors": 0
+    },
+    {
+      "variant": "mask-moving",
+      "run": 3,
+      "maskPresent": true,
+      "frames": 20,
+      "seconds": 4.82,
+      "fps": 3.94,
+      "p95GapMs": 533,
+      "consoleErrors": 0
+    }
+  ]
+}

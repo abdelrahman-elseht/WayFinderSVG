@@ -1,0 +1,33 @@
+{"action":"page loaded","focus":": ","live":""}
+{"action":"Tab: first skip link","focus":"link: ابحث عن وجهة","live":""}
+{"action":"Enter on \"Search destination\"","focus":"textbox: ابحث عن غرفة","live":""}
+{"action":"typed قاعة المحاضرات","focus":"textbox: ابحث عن غرفة","live":""}
+count: نتيجة واحدة
+{"action":"ArrowDown into matches","focus":"button: قاعة المحاضرات, G-05","live":""}
+{"action":"ArrowUp back to input","focus":"textbox: ابحث عن غرفة","live":""}
+{"action":"Escape clears","focus":"textbox: ابحث عن غرفة","live":""}
+{"action":"Enter selects a match (one match: select; several: focus first)","focus":"text: قاعة المحاضرات، G-05. جارٍ البحث عن المسار.","live":""}
+{"action":"summary after route ready","focus":"text: قاعة المحاضرات، G-05. المسار جاهز.","live":"قاعة المحاضرات، G-05. المسار جاهز."}
+{"action":"Tab x1 to ابدأ المسار","focus":"button: ابدأ المسار","live":"قاعة المحاضرات، G-05. المسار جاهز."}
+{"action":"Enter: Start route","focus":"region: الاتجاهاتالخطوة 1 من 4: انعطف يساراً.الخطوة التاليةالخطوة السابقةكرر الخطوةأين أنا","live":"الخطوة 1 من 4: انعطف يساراً."}
+{"action":"Tab x2 to الخطوة التالية","focus":"button: الخطوة التالية","live":"الخطوة 1 من 4: انعطف يساراً."}
+{"action":"Enter: Next step #1","focus":"button: الخطوة التالية","live":"الخطوة 2 من 4: انعطف يميناً."}
+{"action":"Enter: Next step #2","focus":"button: الخطوة التالية","live":"الخطوة 3 من 4: وجهتك على اليسار."}
+{"action":"Enter: Next step #3","focus":"button: الخطوة التالية","live":"الخطوة 4 من 4: لقد وصلت إلى وجهتك."}
+{"action":"Tab x1 to الخطوة السابقة","focus":"button: الخطوة السابقة","live":"الخطوة 4 من 4: لقد وصلت إلى وجهتك."}
+{"action":"Enter: Previous step","focus":"button: الخطوة السابقة","live":"الخطوة 3 من 4: وجهتك على اليسار."}
+{"action":"Tab x1 to كرر الخطوة","focus":"button: كرر الخطوة","live":"الخطوة 3 من 4: وجهتك على اليسار."}
+{"action":"Enter: Repeat step","focus":"button: كرر الخطوة","live":"الخطوة 3 من 4: وجهتك على اليسار."}
+{"action":"Tab x1 to أين أنا","focus":"button: أين أنا","live":"الخطوة 3 من 4: وجهتك على اليسار."}
+{"action":"Enter: Where am I","focus":"button: أين أنا","live":"الخطوة 3 من 4: وجهتك على اليسار."}
+sync {"phase":"paused","caption":2,"current":"وجهتك على اليسار.","progress":0.878,"scrubber":"88"}
+{"action":"Shift+Tab x7 to قائمة سهولة الاستخدام","focus":"link: قائمة سهولة الاستخدام","live":"الخطوة 3 من 4: وجهتك على اليسار."}
+{"action":"Enter on \"Accessibility menu\" skip link","focus":"button: خيارات سهولة الاستخدام","live":"الخطوة 3 من 4: وجهتك على اليسار."}
+{"action":"Enter: open the accessibility panel","focus":"button: خيارات سهولة الاستخدام","live":"الخطوة 3 من 4: وجهتك على اليسار."}
+{"action":"Space toggles تركيز القراءة","focus":"switch: تركيز القراءة","live":"الخطوة 3 من 4: وجهتك على اليسار."}
+toggled {"before":{"tag":"BUTTON","id":"","role":"switch","name":"تركيز القراءة","pressed":null,"expanded":null,"checked":"false"},"after":{"tag":"BUTTON","id":"","role":"switch","name":"تركيز القراءة","pressed":null,"expanded":null,"checked":"true"}}
+{"action":"Escape closes panel","focus":"button: خيارات سهولة الاستخدام, 1","live":"الخطوة 3 من 4: وجهتك على اليسار."}
+{"action":"idle warning shown","focus":"button: ما زلت هنا","live":"الخطوة 3 من 4: وجهتك على اليسار."}
+idle escape {"idleEscape":{"dialogGone":true,"focus":{"tag":"BUTTON","id":"qa-open","role":"button","name":"خيارات سهولة الاستخدام, 1","pressed":null,"expanded":"false","checked":null}}}
+{"action":"after idle reset","focus":"textbox: ابحث عن غرفة","live":"تمت إعادة الضبط"}
+RESULT {"lang":"ar","idleSeconds":200,"focusAfterReset":{"tag":"INPUT","id":"kb-search-input","role":"textbox","name":"ابحث عن غرفة","pressed":null,"expanded":null,"checked":null},"liveAfterReset":"تمت إعادة الضبط","expectedLive":"تمت إعادة الضبط","ok":true,"consoleErrors":0,"errors":[]}

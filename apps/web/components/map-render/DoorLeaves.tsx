@@ -6,7 +6,8 @@ import { useEffect, useMemo } from 'react';
 import { useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import type { MapFeature, Point, Room } from '@wayfinding/map-engine';
-import { highContrastMapPalette, mapPalette } from '../palette';
+import { highContrastMapPalette } from '../palette';
+import { useMapTheme } from '../a11y/a11y-store';
 import { buildDoorLeaves, leafMatrices, type DoorLeaf } from './doorLeafModel';
 import { registerFadeTarget } from './followFade';
 
@@ -27,6 +28,7 @@ function matricesFor(leaves: DoorLeaf[], center: Point): Float32Array {
 
 export function DoorLeaves({ rooms, features, center, forcedColors, selectedId = null, onSelect }: { rooms: Room[]; features?: MapFeature[]; center: Point; forcedColors: boolean; selectedId?: string | null; onSelect: (id: string) => void }) {
   const { invalidate, gl, scene, camera } = useThree();
+  const theme = useMapTheme();
   const leaves = useMemo(() => buildDoorLeaves(rooms, features), [rooms, features]);
   const mesh = useMemo(() => {
     if (!leaves.length) return null;
@@ -53,11 +55,11 @@ export function DoorLeaves({ rooms, features, center, forcedColors, selectedId =
   }, [leaves, center]);
   useEffect(() => {
     if (!mesh) return;
-    const base = new THREE.Color(forcedColors ? highContrastMapPalette.door : mapPalette.door), selected = new THREE.Color(mapPalette.doorSelected);
+    const base = new THREE.Color(forcedColors ? highContrastMapPalette.door : theme.palette.door), selected = new THREE.Color(theme.palette.doorSelected);
     leaves.forEach((leaf, i) => mesh.setColorAt(i, !forcedColors && leaf.id === selectedId ? selected : base));
     if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
     invalidate();
-  }, [mesh, leaves, forcedColors, selectedId, invalidate]);
+  }, [mesh, leaves, forcedColors, selectedId, invalidate, theme]);
   useEffect(() => { if (!mesh) return; return registerFadeTarget((id, opacity) => { (mesh.userData.setFade as (roomId: string, value: number) => void)(id, opacity); invalidate(); }); }, [mesh, invalidate]);
   useEffect(() => () => { if (mesh) { (mesh.material as THREE.Material).dispose(); mesh.geometry.dispose(); mesh.dispose(); } }, [mesh]);
   // Dev/test only: lets browser checks read leaves and draw calls. Ships nothing in production.

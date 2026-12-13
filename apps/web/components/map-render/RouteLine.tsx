@@ -7,7 +7,8 @@ import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { Line2, LineGeometry, LineMaterial } from 'three-stdlib';
 import type { VisualRoute } from '../../../../packages/routing/src/visual-route';
-import { highContrastMapPalette, mapPalette } from '../palette';
+import { highContrastMapPalette } from '../palette';
+import { useMapTheme } from '../a11y/a11y-store';
 import { createReveal, revealRoute } from './routeReveal';
 
 const SCALE = 100;
@@ -39,7 +40,8 @@ export function RouteLine({ visual, center, forcedColors, color, reveal, liveRev
     return { geometry, underlay, core, lines: [makeLine(underlay, 20), makeLine(core, 21)], positions, lastReveal: Number.NaN, modified: -1, reveal: createReveal() };
   }, [visual, center]);
   const arrow = useRef<THREE.Mesh>(null);
-  const forced = forcedColors ? highContrastMapPalette : mapPalette;
+  const theme = useMapTheme();
+  const forced = forcedColors ? highContrastMapPalette : theme.palette;
 
   useEffect(() => () => { rig.geometry.dispose(); rig.underlay.dispose(); rig.core.dispose(); }, [rig]);
   useEffect(() => { rig.underlay.resolution.set(size.width, size.height); rig.core.resolution.set(size.width, size.height); }, [rig, size.width, size.height]);

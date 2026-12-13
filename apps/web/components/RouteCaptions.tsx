@@ -8,6 +8,7 @@ import { ArrowRight, ArrowUpRight, Check, Layers, MapPin, Navigation, type Lucid
 import type { Language } from '@wayfinding/map-engine';
 import { t } from '@wayfinding/i18n';
 import type { RouteStep } from '../lib/route-steps';
+import { AltText } from './a11y/AltText';
 
 /** Icons the kiosk bundle already holds. Left variants are the right icon mirrored in CSS (.is-left), so no icon is added. */
 function iconFor(step: RouteStep): LucideIcon {
@@ -22,14 +23,14 @@ function iconFor(step: RouteStep): LucideIcon {
 }
 const mirror = (step: RouteStep) => step.side === 'left' ? 'is-left' : undefined;
 
-export function RouteCaptions({ steps, index, language, rtl }: { steps: readonly RouteStep[]; index: number; language: Language; rtl: boolean }) {
+export function RouteCaptions({ steps, index, language, rtl, quiet = false }: { steps: readonly RouteStep[]; index: number; language: Language; rtl: boolean; /** The keyboard panel announces steps itself (D029). */ quiet?: boolean }) {
   const current = steps[Math.min(Math.max(index, 0), steps.length - 1)];
   const next = steps[index + 1];
   if (!current) return null;
   const Icon = iconFor(current), NextIcon = next ? iconFor(next) : null;
-  return <div className="route-captions" dir={rtl ? 'rtl' : 'ltr'} lang={language} role="status" aria-live="polite" aria-atomic="true"
+  return <div className="route-captions" dir={rtl ? 'rtl' : 'ltr'} lang={language} role="status" aria-live={quiet ? 'off' : 'polite'} aria-atomic="true"
     aria-label={t(language, 'captionsLabel')} data-testid="route-captions" data-step={index}>
-    <p className="caption-current" data-testid="caption-current"><Icon size={34} aria-hidden="true" className={mirror(current)} /><span>{current.text[language]}</span></p>
-    {next && NextIcon && <p className="caption-next" data-testid="caption-next"><small>{t(language, 'captionNext')}</small><NextIcon size={20} aria-hidden="true" className={next && mirror(next)} /><span>{next.text[language]}</span></p>}
+    <p className="caption-current" data-testid="caption-current"><Icon size={34} aria-hidden="true" className={mirror(current)} /><span><AltText text={current.text[language]} language={language} /></span></p>
+    {next && NextIcon && <p className="caption-next" data-testid="caption-next"><small>{t(language, 'captionNext')}</small><NextIcon size={20} aria-hidden="true" className={next && mirror(next)} /><span><AltText text={next.text[language]} language={language} /></span></p>}
   </div>;
 }

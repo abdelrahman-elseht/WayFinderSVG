@@ -21,6 +21,8 @@ import { RouteLine, type RouteTip } from './map-render/RouteLine';
 const FollowCamera = lazy(() => import('./map-render/FollowCamera').then(module => ({ default: module.FollowCamera })));
 import { RouteEndpointPin } from './RouteEndpointPin';
 import { mapRasterFor } from '../lib/map-raster';
+import { useA11y, useMapTheme } from './a11y/a11y-store';
+import { inkInvertShader } from './a11y/ink-invert';
 
 import { categoryColors, highContrastMapPalette, mapPalette } from './palette';
 export { categoryColors } from './palette';
@@ -101,14 +103,17 @@ export function useFloorTexture(asset: string) {
 }
 export function useForcedColors() {
   const [forcedColors, setForcedColors] = useState(false);
+  // The visitor's high-contrast mode uses the same palette path as the operating system's forced colours.
+  const highContrast = useA11y(settings => settings.contrast === 'high');
   useEffect(() => { const media = window.matchMedia('(forced-colors: active)'); const update = () => setForcedColors(media.matches); update(); media.addEventListener('change', update); return () => media.removeEventListener('change', update); }, []);
-  return forcedColors;
+  return forcedColors || highContrast;
 }
 export const CAMERA_OFFSET = new THREE.Vector3(5, 30, 22);
 export const BlockShape = memo(function BlockShape({ block, center, selected = false, onSelect, onSelectBlock, onHover, forcedColors }: { block: MapBlock; center: Point; selected?: boolean; onSelect?: () => void; /** Stable alternative to onSelect: receives the block id, so parents need no per-block closure. */ onSelectBlock?: (id: string) => void; /** Reports roof hover so roof names can switch ink; stable across renders. */ onHover?: (id: string | null) => void; forcedColors: boolean }) {
   const [hovered, setHovered] = useState(false);
+  const theme = useMapTheme();
   const material = useRef<THREE.MeshStandardMaterial>(null);
-  const targetColor = useMemo(() => new THREE.Color(forcedColors ? selected ? highContrastMapPalette.selection : hovered ? highContrastMapPalette.hover : highContrastMapPalette.room : selected ? mapPalette.selection : hovered ? mapPalette.hover : block.color ?? categoryColors[block.category]), [forcedColors, selected, hovered, block.category, block.color]);
+  const targetColor = useMemo(() => new THREE.Color(forcedColors ? selected ? highContrastMapPalette.selection : hovered ? highContrastMapPalette.hover : highContrastMapPalette.room : selected ? theme.palette.selection : hovered ? theme.palette.hover : theme.color(block.color ?? categoryColors[block.category])), [forcedColors, selected, hovered, block.category, block.color, theme]);
   useEffect(() => { material.current?.color.copy(targetColor); }, [targetColor]);
   // Geometry is cached by content, so a floor switch or remount does not rebuild it.
   const built = useMemo(() => blockGeometryFor(block, center), [block, center]);
@@ -117,7 +122,7 @@ export const BlockShape = memo(function BlockShape({ block, center, selected = f
   return <group>
     <mesh name={block.id} userData={{ mapBlock: true, height: block.height }} geometry={built.extrude} rotation={[-Math.PI / 2, 0, 0]} position={[0, .02, 0]} onClick={select ? event => { event.stopPropagation(); select(); } : undefined} onPointerOver={select ? event => { event.stopPropagation(); setHovered(true); onHover?.(block.id); } : undefined} onPointerOut={() => { setHovered(false); onHover?.(null); }}>
       <meshStandardMaterial attach="material-0" ref={material} color={targetColor} roughness={.95} transparent={blocksAreTransparent()} />
-      <meshStandardMaterial attach="material-1" color={forcedColors ? highContrastMapPalette.roomSide : selected ? mapPalette.selectionSide : block.color ?? categoryColors[block.category]} roughness={1} transparent={blocksAreTransparent()} />
+      <meshStandardMaterial attach="material-1" color={forcedColors ? highContrastMapPalette.roomSide : selected ? theme.palette.selectionSide : theme.color(block.color ?? categoryColors[block.category])} roughness={1} transparent={blocksAreTransparent()} />
     </mesh>
     {/* Roofs are one plain colour. Outlines exist only in forced-colors mode, where colour alone cannot separate blocks. */}
     {forcedColors && <BorderLine geometry={built.outline} color={selected ? highContrastMapPalette.selectionOutline : highContrastMapPalette.outline} lineWidth={selected ? 2.4 : 1.5} />}
@@ -130,7 +135,9 @@ function staticVisualRoute(points: Point[]): VisualRoute {
   for (let index = 1; index < points.length; index += 1) sourceDistances.push(sourceDistances[index - 1] + Math.hypot(points[index][0] - points[index - 1][0], points[index][1] - points[index - 1][1]));
   return { points, sourceDistances, sourceLength: sourceDistances[sourceDistances.length - 1] ?? 0 };
 }
-export function RouteOverlay({ route, fullRoute = route, center, forcedColors, color = mapPalette.route, visual, reveal = 1, liveReveal, playing = false, tip }: { route: Point[]; fullRoute?: Point[]; center: Point; forcedColors: boolean; color?: string; visual?: VisualRoute; reveal?: number; liveReveal?: MutableRefObject<number>; playing?: boolean; tip?: RouteTip }) {
+export function RouteOverlay({ route, fullRoute = route, center, forcedColors, color, visual, reveal = 1, liveReveal, playing = false, tip }: { route: Point[]; fullRoute?: Point[]; center: Point; forcedColors: boolean; color?: string; visual?: VisualRoute; reveal?: number; liveReveal?: MutableRefObject<number>; playing?: boolean; tip?: RouteTip }) {
+  const theme = useMapTheme();
+  const routeColor = color ?? theme.palette.route;
   const endpointPoints = useMemo(() => fullRoute.map(([x, y]) => [(x - center[0]) / SCALE, .095, (y - center[1]) / SCALE] as [number, number, number]), [fullRoute, center]);
   const staticVisual = useMemo(() => visual ? null : staticVisualRoute(route), [visual, route]);
   const line = visual ?? staticVisual!;
@@ -139,7 +146,7 @@ export function RouteOverlay({ route, fullRoute = route, center, forcedColors, c
   return <group renderOrder={20}>
     {/* Route widths are screen-space pixels so zooming the orthographic camera
         does not make the underlay/core grow or disappear. */}
-    {line.points.length >= 2 && <RouteLine visual={line} center={center} forcedColors={forcedColors} color={color} reveal={visual ? reveal : 1} liveReveal={liveReveal} playing={playing} tip={tip} />}
+    {line.points.length >= 2 && <RouteLine visual={line} center={center} forcedColors={forcedColors} color={routeColor} reveal={visual ? reveal : 1} liveReveal={liveReveal} playing={playing} tip={tip} />}
     <RouteEndpointPin role="origin" position={endpointPoints[0]} forcedColors={forcedColors} />
     <RouteEndpointPin role="destination" position={endpointPoints[endpointPoints.length - 1]} forcedColors={forcedColors} />
   </group>;
@@ -147,7 +154,10 @@ export function RouteOverlay({ route, fullRoute = route, center, forcedColors, c
 function Scene(props: Props) {
   const { floor, rooms, language, selectedId, onSelect, route, playbackPhase = 'idle', followCamera = false, followView = false, scrubbing = false, zoom, reset } = props;
   const live = playbackPhase === 'playing' || scrubbing;
-  const { size, camera } = useThree();
+  const { size, camera, invalidate } = useThree();
+  const theme = useMapTheme();
+  // Colour theme swaps mutate materials in child effects; one more frame shows them (the loop is on demand).
+  useEffect(() => { invalidate(); }, [theme, invalidate]);
   const controls = useRef<OrbitControlsType>(null);
   const followTarget = useRef(new THREE.Vector3());
   const cameraTargetPosition = useRef(new THREE.Vector3());
@@ -220,14 +230,14 @@ function Scene(props: Props) {
   const settleFollow = useCallback(() => { if (!followActiveRef.current) setFollowMounted(false); }, []);
   return <>
     <ambientLight intensity={1.4} /><directionalLight position={[-12, 24, -8]} intensity={1.7} />
-    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -.02, 0]}><planeGeometry args={[width, depth]} /><meshBasicMaterial key={inkTexture?.uuid ?? 'loading'} map={inkTexture} transparent opacity={inkTexture ? 1 : 0} depthWrite={false} toneMapped={false} /></mesh>
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -.02, 0]}><planeGeometry args={[width, depth]} /><meshBasicMaterial key={`${inkTexture?.uuid ?? 'loading'}${theme.inkInvert ? '-light' : ''}`} map={inkTexture} transparent opacity={inkTexture ? 1 : 0} depthWrite={false} toneMapped={false} {...inkInvertShader(theme.inkInvert)} /></mesh>
     {blocks.map(block => <BlockShape key={block.id} block={block} center={center} selected={block.id === selectedId} onSelectBlock={onSelect} onHover={onRoofHover} forcedColors={forcedColors} />)}
     {equipment.map(block => <BlockShape key={block.id} block={block} center={center}
       selected={!!liftLobby && liftLobby.id === selectedId}
       onSelect={liftLobby ? selectLift : undefined}
       forcedColors={forcedColors} />)}
     <DoorLeaves rooms={rooms} features={props.mapFeatures} center={center} forcedColors={forcedColors} selectedId={selectedId} onSelect={onSelect} />
-    <RouteOverlay route={props.visualRoute?.points ?? route} fullRoute={route} visual={props.visualRoute} reveal={props.reveal ?? 1} liveReveal={props.liveReveal} playing={live} tip={routeTip} center={center} forcedColors={forcedColors} color={floor.id === '02' ? mapPalette.secondFloorRoute : undefined} />
+    <RouteOverlay route={props.visualRoute?.points ?? route} fullRoute={route} visual={props.visualRoute} reveal={props.reveal ?? 1} liveReveal={props.liveReveal} playing={live} tip={routeTip} center={center} forcedColors={forcedColors} color={floor.id === '02' ? theme.palette.secondFloorRoute : undefined} />
     <RoofNames blocks={roofBlocks} floorId={floor.id} language={language} center={center} selectedId={selectedId} forcedColors={forcedColors} refPx={refPx} hover={roofHover} />
     {followMounted && props.liveReveal && <Suspense fallback={null}><FollowCamera active={followActive} visual={props.visualRoute} liveReveal={props.liveReveal} tip={routeTip} center={center} blocks={blocks} floorId={floor.id} onSettled={settleFollow} /></Suspense>}
     <OrbitControls ref={controls} enabled={!followMounted} enableRotate={false} enableDamping={false} minZoom={8} maxZoom={160} mouseButtons={{ LEFT: THREE.MOUSE.PAN, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.PAN }} touches={{ ONE: THREE.TOUCH.PAN, TWO: THREE.TOUCH.DOLLY_PAN }} />

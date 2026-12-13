@@ -1,0 +1,19 @@
+typecheck exit 0
+== tests/integration/a11y-quick-actions.test.tsx
+      Tests  18 passed (18)
+== tests/integration/a11y-alt-text.test.tsx
+      Tests  9 passed (9)
+== tests/integration/route-captions.test.tsx
+      Tests  4 passed (4)
+== tests/integration/route-scrubber.test.tsx
+      Tests  6 passed (6)
+== tests/integration/app-state.qa.test.tsx
+      Tests  8 passed (8)
+== tests/integration/visual-playback.qa.test.tsx
+      Tests  2 passed (2)
+== tests/unit/i18n.test.ts
+      Tests  21 passed (21)
+== tests/unit/route-steps.test.ts
+      Tests  13 passed (13)
+== tests/integration/a11y-keyboard-nav.test.tsx
+      Tests  9 passed (9)

@@ -1,0 +1,55 @@
+{
+ "note": "Estimates from rolldown-minified modules, no production build run. Edits to existing files are small additive lines (AltText import and tags in RouteCaptions.tsx and WayfindingApp.tsx, 2 fields in settings-model.ts, one section in sections.tsx).",
+ "rows": [
+  {
+   "name": "always loaded: AltText.tsx (switch + lazy import)",
+   "group": "stub",
+   "rawBytes": 556,
+   "gzipBytes": 350
+  },
+  {
+   "name": "lazy JS: AltRender + braille + sign-tokens (fetched when Braille or Sign language turns on)",
+   "group": "lazy",
+   "rawBytes": 4781,
+   "gzipBytes": 2431
+  },
+  {
+   "name": "lazy JS: braille.ts alone",
+   "group": "lazy-part",
+   "rawBytes": 2226,
+   "gzipBytes": 1226
+  },
+  {
+   "name": "lazy JS: sign-tokens.ts alone",
+   "group": "lazy-part",
+   "rawBytes": 1791,
+   "gzipBytes": 969
+  },
+  {
+   "name": "lazy CSS: alt-text.css (comments and whitespace stripped)",
+   "group": "lazy",
+   "rawBytes": 759,
+   "gzipBytes": 402
+  },
+  {
+   "name": "panel strings added to the lazy panel chunk (4 strings x 2 languages + section title)",
+   "group": "lazy-part",
+   "rawBytes": 693,
+   "gzipBytes": 391
+  }
+ ],
+ "manifest": {
+  "rawBytes": 4934,
+  "gzipBytes": 1061,
+  "fetched": "once, when Sign language first turns on"
+ },
+ "signAssets": {
+  "count": 56,
+  "totalBytes": 71286,
+  "maxBytes": 2388,
+  "minBytes": 684,
+  "over4KB": 0,
+  "loaded": "each picture only when its letter is on screen with Sign language on (loading=\"lazy\")"
+ },
+ "extraWorkWhenOff": "AltText: two useSyncExternalStore booleans per rendered text and one fragment; no import, no fetch, no timers."
+}

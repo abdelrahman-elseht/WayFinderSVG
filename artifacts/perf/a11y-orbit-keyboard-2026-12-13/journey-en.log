@@ -1,0 +1,33 @@
+{"action":"page loaded","focus":": ","live":""}
+{"action":"Tab: first skip link","focus":"link: Search destination","live":""}
+{"action":"Enter on \"Search destination\"","focus":"textbox: Find destination","live":""}
+{"action":"typed auditorium","focus":"textbox: Find destination","live":""}
+count: 1 match
+{"action":"ArrowDown into matches","focus":"button: Auditorium, G-05","live":""}
+{"action":"ArrowUp back to input","focus":"textbox: Find destination","live":""}
+{"action":"Escape clears","focus":"textbox: Find destination","live":""}
+{"action":"Enter selects a match (one match: select; several: focus first)","focus":"text: Auditorium, G-05. Finding route.","live":""}
+{"action":"summary after route ready","focus":"text: Auditorium, G-05. Route ready.","live":"Auditorium, G-05. Route ready."}
+{"action":"Tab x1 to Start route","focus":"button: Start route","live":"Auditorium, G-05. Route ready."}
+{"action":"Enter: Start route","focus":"region: DirectionsStep 1 of 4: Turn left.Next stepPrevious stepRepeat stepWhere am ITurn l","live":"Step 1 of 4: Turn left."}
+{"action":"Tab x2 to Next step","focus":"button: Next step","live":"Step 1 of 4: Turn left."}
+{"action":"Enter: Next step #1","focus":"button: Next step","live":"Step 2 of 4: Turn right."}
+{"action":"Enter: Next step #2","focus":"button: Next step","live":"Step 3 of 4: Your destination is on the left."}
+{"action":"Enter: Next step #3","focus":"button: Next step","live":"Step 4 of 4: You have arrived at your destination."}
+{"action":"Tab x1 to Previous step","focus":"button: Previous step","live":"Step 4 of 4: You have arrived at your destination."}
+{"action":"Enter: Previous step","focus":"button: Previous step","live":"Step 3 of 4: Your destination is on the left."}
+{"action":"Tab x1 to Repeat step","focus":"button: Repeat step","live":"Step 3 of 4: Your destination is on the left."}
+{"action":"Enter: Repeat step","focus":"button: Repeat step","live":"Step 3 of 4: Your destination is on the left."}
+{"action":"Tab x1 to Where am I","focus":"button: Where am I","live":"Step 3 of 4: Your destination is on the left."}
+{"action":"Enter: Where am I","focus":"button: Where am I","live":"Step 3 of 4: Your destination is on the left."}
+sync {"phase":"paused","caption":2,"current":"Your destination is on the left.","progress":0.878,"scrubber":"88"}
+{"action":"Shift+Tab x7 to Accessibility menu","focus":"link: Accessibility menu","live":"Step 3 of 4: Your destination is on the left."}
+{"action":"Enter on \"Accessibility menu\" skip link","focus":"button: Accessibility options","live":"Step 3 of 4: Your destination is on the left."}
+{"action":"Enter: open the accessibility panel","focus":"button: Accessibility options","live":"Step 3 of 4: Your destination is on the left."}
+{"action":"Space toggles Reading focus","focus":"switch: Reading focus","live":"Step 3 of 4: Your destination is on the left."}
+toggled {"before":{"tag":"BUTTON","id":"","role":"switch","name":"Reading focus","pressed":null,"expanded":null,"checked":"false"},"after":{"tag":"BUTTON","id":"","role":"switch","name":"Reading focus","pressed":null,"expanded":null,"checked":"true"}}
+{"action":"Escape closes panel","focus":"button: Accessibility options, 1","live":"Step 3 of 4: Your destination is on the left."}
+{"action":"idle warning shown","focus":"button: I'm still here","live":"Step 3 of 4: Your destination is on the left."}
+idle escape {"idleEscape":{"dialogGone":true,"focus":{"tag":"BUTTON","id":"qa-open","role":"button","name":"Accessibility options, 1","pressed":null,"expanded":"false","checked":null}}}
+{"action":"after idle reset","focus":"textbox: Find destination","live":"Session reset"}
+RESULT {"lang":"en","idleSeconds":200,"focusAfterReset":{"tag":"INPUT","id":"kb-search-input","role":"textbox","name":"Find destination","pressed":null,"expanded":null,"checked":null},"liveAfterReset":"Session reset","expectedLive":"Session reset","ok":true,"consoleErrors":0,"errors":[]}

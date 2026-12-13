@@ -1,0 +1,430 @@
+[
+  {
+    "size": "hd",
+    "lang": "en",
+    "mode": "text-max",
+    "countText": "1 options on"
+  },
+  {
+    "size": "hd",
+    "lang": "en",
+    "mode": "contrast-high",
+    "countText": "1 options on"
+  },
+  {
+    "size": "hd",
+    "lang": "en",
+    "mode": "contrast-dark",
+    "countText": "1 options on"
+  },
+  {
+    "size": "hd",
+    "lang": "en",
+    "mode": "contrast-yellow",
+    "countText": "1 options on"
+  },
+  {
+    "size": "hd",
+    "lang": "en",
+    "mode": "colour-protanopia",
+    "countText": "1 options on"
+  },
+  {
+    "size": "hd",
+    "lang": "en",
+    "mode": "colour-deuteranopia",
+    "countText": "1 options on"
+  },
+  {
+    "size": "hd",
+    "lang": "en",
+    "mode": "colour-tritanopia",
+    "countText": "1 options on"
+  },
+  {
+    "size": "hd",
+    "lang": "en",
+    "mode": "colour-monochrome",
+    "countText": "1 options on"
+  },
+  {
+    "size": "hd",
+    "lang": "en",
+    "mode": "focus-mask",
+    "countText": "1 options on"
+  },
+  {
+    "size": "hd",
+    "lang": "en",
+    "mode": "reading-guide",
+    "countText": "1 options on"
+  },
+  {
+    "size": "hd",
+    "lang": "en",
+    "mode": "dyslexia",
+    "countText": "2 options on"
+  },
+  {
+    "size": "hd",
+    "lang": "en",
+    "mode": "simplified",
+    "countText": "1 options on"
+  },
+  {
+    "size": "hd",
+    "lang": "en",
+    "mode": "highlight-step",
+    "countText": "1 options on"
+  },
+  {
+    "size": "hd",
+    "lang": "en",
+    "mode": "large-targets",
+    "countText": "1 options on"
+  },
+  {
+    "size": "hd",
+    "lang": "en",
+    "mode": "reach-mode",
+    "countText": "1 options on"
+  },
+  {
+    "size": "hd",
+    "lang": "en",
+    "mode": "caption-size-max",
+    "countText": "1 options on"
+  },
+  {
+    "size": "hd",
+    "lang": "en",
+    "mode": "reduced-motion",
+    "countText": "1 options on"
+  },
+  {
+    "size": "hd",
+    "lang": "en",
+    "consoleErrors": []
+  },
+  {
+    "size": "hd",
+    "lang": "ar",
+    "mode": "text-max",
+    "countText": "1 خيارات مفعلة"
+  },
+  {
+    "size": "hd",
+    "lang": "ar",
+    "mode": "contrast-high",
+    "countText": "1 خيارات مفعلة"
+  },
+  {
+    "size": "hd",
+    "lang": "ar",
+    "mode": "contrast-dark",
+    "countText": "1 خيارات مفعلة"
+  },
+  {
+    "size": "hd",
+    "lang": "ar",
+    "mode": "contrast-yellow",
+    "countText": "1 خيارات مفعلة"
+  },
+  {
+    "size": "hd",
+    "lang": "ar",
+    "mode": "colour-protanopia",
+    "countText": "1 خيارات مفعلة"
+  },
+  {
+    "size": "hd",
+    "lang": "ar",
+    "mode": "colour-deuteranopia",
+    "countText": "1 خيارات مفعلة"
+  },
+  {
+    "size": "hd",
+    "lang": "ar",
+    "mode": "colour-tritanopia",
+    "countText": "1 خيارات مفعلة"
+  },
+  {
+    "size": "hd",
+    "lang": "ar",
+    "mode": "colour-monochrome",
+    "countText": "1 خيارات مفعلة"
+  },
+  {
+    "size": "hd",
+    "lang": "ar",
+    "mode": "focus-mask",
+    "countText": "1 خيارات مفعلة"
+  },
+  {
+    "size": "hd",
+    "lang": "ar",
+    "mode": "reading-guide",
+    "countText": "1 خيارات مفعلة"
+  },
+  {
+    "size": "hd",
+    "lang": "ar",
+    "mode": "dyslexia",
+    "countText": "2 خيارات مفعلة"
+  },
+  {
+    "size": "hd",
+    "lang": "ar",
+    "mode": "simplified",
+    "countText": "1 خيارات مفعلة"
+  },
+  {
+    "size": "hd",
+    "lang": "ar",
+    "mode": "highlight-step",
+    "countText": "1 خيارات مفعلة"
+  },
+  {
+    "size": "hd",
+    "lang": "ar",
+    "mode": "large-targets",
+    "countText": "1 خيارات مفعلة"
+  },
+  {
+    "size": "hd",
+    "lang": "ar",
+    "mode": "reach-mode",
+    "countText": "1 خيارات مفعلة"
+  },
+  {
+    "size": "hd",
+    "lang": "ar",
+    "mode": "caption-size-max",
+    "countText": "1 خيارات مفعلة"
+  },
+  {
+    "size": "hd",
+    "lang": "ar",
+    "mode": "reduced-motion",
+    "countText": "1 خيارات مفعلة"
+  },
+  {
+    "size": "hd",
+    "lang": "ar",
+    "consoleErrors": []
+  },
+  {
+    "size": "4k",
+    "lang": "en",
+    "mode": "text-max",
+    "countText": "1 options on"
+  },
+  {
+    "size": "4k",
+    "lang": "en",
+    "mode": "contrast-high",
+    "countText": "1 options on"
+  },
+  {
+    "size": "4k",
+    "lang": "en",
+    "mode": "contrast-dark",
+    "countText": "1 options on"
+  },
+  {
+    "size": "4k",
+    "lang": "en",
+    "mode": "contrast-yellow",
+    "countText": "1 options on"
+  },
+  {
+    "size": "4k",
+    "lang": "en",
+    "mode": "colour-protanopia",
+    "countText": "1 options on"
+  },
+  {
+    "size": "4k",
+    "lang": "en",
+    "mode": "colour-deuteranopia",
+    "countText": "1 options on"
+  },
+  {
+    "size": "4k",
+    "lang": "en",
+    "mode": "colour-tritanopia",
+    "countText": "1 options on"
+  },
+  {
+    "size": "4k",
+    "lang": "en",
+    "mode": "colour-monochrome",
+    "countText": "1 options on"
+  },
+  {
+    "size": "4k",
+    "lang": "en",
+    "mode": "focus-mask",
+    "countText": "1 options on"
+  },
+  {
+    "size": "4k",
+    "lang": "en",
+    "mode": "reading-guide",
+    "countText": "1 options on"
+  },
+  {
+    "size": "4k",
+    "lang": "en",
+    "mode": "dyslexia",
+    "countText": "2 options on"
+  },
+  {
+    "size": "4k",
+    "lang": "en",
+    "mode": "simplified",
+    "countText": "1 options on"
+  },
+  {
+    "size": "4k",
+    "lang": "en",
+    "mode": "highlight-step",
+    "countText": "1 options on"
+  },
+  {
+    "size": "4k",
+    "lang": "en",
+    "mode": "large-targets",
+    "countText": "1 options on"
+  },
+  {
+    "size": "4k",
+    "lang": "en",
+    "mode": "reach-mode",
+    "countText": "1 options on"
+  },
+  {
+    "size": "4k",
+    "lang": "en",
+    "mode": "caption-size-max",
+    "countText": "1 options on"
+  },
+  {
+    "size": "4k",
+    "lang": "en",
+    "mode": "reduced-motion",
+    "countText": "1 options on"
+  },
+  {
+    "size": "4k",
+    "lang": "en",
+    "consoleErrors": []
+  },
+  {
+    "size": "4k",
+    "lang": "ar",
+    "mode": "text-max",
+    "countText": "1 خيارات مفعلة"
+  },
+  {
+    "size": "4k",
+    "lang": "ar",
+    "mode": "contrast-high",
+    "countText": "1 خيارات مفعلة"
+  },
+  {
+    "size": "4k",
+    "lang": "ar",
+    "mode": "contrast-dark",
+    "countText": "1 خيارات مفعلة"
+  },
+  {
+    "size": "4k",
+    "lang": "ar",
+    "mode": "contrast-yellow",
+    "countText": "1 خيارات مفعلة"
+  },
+  {
+    "size": "4k",
+    "lang": "ar",
+    "mode": "colour-protanopia",
+    "countText": "1 خيارات مفعلة"
+  },
+  {
+    "size": "4k",
+    "lang": "ar",
+    "mode": "colour-deuteranopia",
+    "countText": "1 خيارات مفعلة"
+  },
+  {
+    "size": "4k",
+    "lang": "ar",
+    "mode": "colour-tritanopia",
+    "countText": "1 خيارات مفعلة"
+  },
+  {
+    "size": "4k",
+    "lang": "ar",
+    "mode": "colour-monochrome",
+    "countText": "1 خيارات مفعلة"
+  },
+  {
+    "size": "4k",
+    "lang": "ar",
+    "mode": "focus-mask",
+    "countText": "1 خيارات مفعلة"
+  },
+  {
+    "size": "4k",
+    "lang": "ar",
+    "mode": "reading-guide",
+    "countText": "1 خيارات مفعلة"
+  },
+  {
+    "size": "4k",
+    "lang": "ar",
+    "mode": "dyslexia",
+    "countText": "2 خيارات مفعلة"
+  },
+  {
+    "size": "4k",
+    "lang": "ar",
+    "mode": "simplified",
+    "countText": "1 خيارات مفعلة"
+  },
+  {
+    "size": "4k",
+    "lang": "ar",
+    "mode": "highlight-step",
+    "countText": "1 خيارات مفعلة"
+  },
+  {
+    "size": "4k",
+    "lang": "ar",
+    "mode": "large-targets",
+    "countText": "1 خيارات مفعلة"
+  },
+  {
+    "size": "4k",
+    "lang": "ar",
+    "mode": "reach-mode",
+    "countText": "1 خيارات مفعلة"
+  },
+  {
+    "size": "4k",
+    "lang": "ar",
+    "mode": "caption-size-max",
+    "countText": "1 خيارات مفعلة"
+  },
+  {
+    "size": "4k",
+    "lang": "ar",
+    "mode": "reduced-motion",
+    "countText": "1 خيارات مفعلة"
+  },
+  {
+    "size": "4k",
+    "lang": "ar",
+    "consoleErrors": []
+  }
+]

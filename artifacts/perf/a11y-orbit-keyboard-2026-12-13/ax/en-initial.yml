@@ -1,0 +1,357 @@
+- link "Search destination":
+  - /url: "#kb-search"
+- link "Directions":
+  - /url: "#kb-directions"
+- link "Accessibility menu":
+  - /url: "#qa-open"
+- region "Keyboard access":
+  - search "Search destination":
+    - text: Find destination
+    - textbox "Find destination"
+    - paragraph: Type a room name or code.
+    - status
+  - region "Directions":
+    - heading "Directions" [level=2]
+    - paragraph: No route yet.
+  - status
+- link "Skip to room directory":
+  - /url: "#directory"
+- banner:
+  - link "Academy wayfinding":
+    - /url: "#directory"
+    - strong: NAID
+    - text: CAMPUS WAYFINDING
+  - text: Building B03 Ground Floor Source-based floor plan
+  - button "Switch to Arabic": EN العربية
+  - button "Mute audio":
+    - img
+- main:
+  - button "Collapse directory" [expanded]:
+    - img
+  - complementary "Room directory":
+    - paragraph: Building B03 · Ground Floor
+    - heading "Where would you like to go?" [level=1]
+    - paragraph: One floor. Every destination.
+    - group "Plan your visit":
+      - button "Browse":
+        - img
+        - text: Browse
+      - button "Navigate" [pressed]:
+        - img
+        - text: Navigate
+    - text: Starting point
+    - combobox "Starting point":
+      - option "Main Entrance (default)" [selected]
+      - option "Main Entrance — G-01 · Ground Floor"
+      - option "Corridor 1 — G-02 · Ground Floor"
+      - option "Corridor 2 — G-03 · Ground Floor"
+      - option "Corridor 3 — G-04 · Ground Floor"
+      - option "Auditorium — G-05 · Ground Floor"
+      - option "Storage — G-06 · Ground Floor"
+      - option "Vip Salon — G-07 · Ground Floor"
+      - option "Stairs 3 — G-08 · Ground Floor"
+      - option "Elevator Lobby — G-09 · Ground Floor"
+      - option "Valve Room — G-10 · Ground Floor"
+      - option "Storage — G-11 · Ground Floor"
+      - option "Female Toilets — G-12 · Ground Floor"
+      - option "Male Toilets — G-13 · Ground Floor"
+      - option "Lobby — G-14 · Ground Floor"
+      - option "Translation Room — G-15 · Ground Floor"
+      - option "Audio Visual — G-16 · Ground Floor"
+      - option "Stairs 4 — G-17 · Ground Floor"
+      - option "Cafeteria — G-18 · Ground Floor"
+      - option "Service — G-19 · Ground Floor"
+      - option "Kitchen — G-20 · Ground Floor"
+      - option "Storage — G-21 · Ground Floor"
+      - option "Security Room — G-22 · Ground Floor"
+      - option "Stair 02 — G-23 · Ground Floor"
+      - option "Exhibition Room — G-24 · Ground Floor"
+      - option "Operations Office — G-25 · Ground Floor"
+      - option "Skylight — G-26 · Ground Floor"
+      - option "Reception — G-27 · Ground Floor"
+      - option "Clinic — G-28 · Ground Floor"
+      - option "Lounge — G-29 · Ground Floor"
+      - option "Meeting Room — G-30 · Ground Floor"
+      - option "Lobby — G-31 · Ground Floor"
+      - option "Stairs 1 — G-32 · Ground Floor"
+      - option "Prayer Room — G-33 · Ground Floor"
+      - option "Storage — G-34 · Ground Floor"
+      - option "Copy Room — G-35 · Ground Floor"
+      - option "Archives Room — G-36 · Ground Floor"
+      - option "Garbage Chute — G-37 · Ground Floor"
+      - option "Control Room — G-38 · Ground Floor"
+      - option "Services — G-39 · Ground Floor"
+      - option "Storage — G-40 · Ground Floor"
+      - option "Female Toilet — G-41 · Ground Floor"
+      - option "Male Toilet — G-42 · Ground Floor"
+      - option "Mechanical Lab — G-43 · Ground Floor"
+      - option "Av Control Room — G-44 · Ground Floor"
+      - option "Physical Training Lab 1 — G-45 · Ground Floor"
+      - option "Physical Training Lab 2 — G-46 · Ground Floor"
+      - option "Av Studio — G-47 · Ground Floor"
+      - option "Service Room — G-48 · Ground Floor"
+      - option "Hvac Cabinet — G-49 · Ground Floor"
+      - option "Visual Training Lab 1 — G-50 · Ground Floor"
+      - option "It Room — G-51 · Ground Floor"
+      - option "Elect Room — G-52 · Ground Floor"
+      - option "Elevator Lobby — G-53 · Ground Floor"
+      - option "Stairs 5 — G-54 · Ground Floor"
+      - option "CORRIDOR 1 — F-01 · First Floor"
+      - option "CORRIDOR 2 — F-02 · First Floor"
+      - option "CORRIDOR 3 — F-03 · First Floor"
+      - option "CORRIDOR 4 — F-04 · First Floor"
+      - option "CORRIDOR 5 — F-05 · First Floor"
+      - option "CORRIDOR 6 — F-06 · First Floor"
+      - option "BUSINESS DEVELOPMENT — F-07 · First Floor"
+      - option "INCUBATOR 1 — F-08 · First Floor"
+      - option "INCUBATOR 2 — F-09 · First Floor"
+      - option "BIONICS AND REHABILITATION LAB — F-11 · First Floor"
+      - option "FEMALE CHANGING ROOM — F-12 · First Floor"
+      - option "MALE CHANGING ROOM — F-13 · First Floor"
+      - option "RECORDING ROOM 1 — F-14 · First Floor"
+      - option "RECORDING ROOM 2 — F-15 · First Floor"
+      - option "RECORDING ROOM 3 — F-16 · First Floor"
+      - option "STAIR 03 — F-17 · First Floor"
+      - option "VALVE ROOM — F-19 · First Floor"
+      - option "HEARING DIFFICULTIES TRAINING 1 — F-20 · First Floor"
+      - option "HEARING DIFFICULTIES TRAINING 2 — F-21 · First Floor"
+      - option "LOBBY — F-22 · First Floor"
+      - option "FEMALE TOILET — F-23 · First Floor"
+      - option "MALE TOILET — F-24 · First Floor"
+      - option "MULTI-PURPOSE TRAINING — F-25 · First Floor"
+      - option "STORAGE — F-26 · First Floor"
+      - option "STAIR 04 — F-27 · First Floor"
+      - option "STAIR 02 — F-30 · First Floor"
+      - option "LIBRARY — F-31 · First Floor"
+      - option "LABS OPERATIONS — F-32 · First Floor"
+      - option "STUNTING TRAINING — F-33 · First Floor"
+      - option "INTELLECTUAL DIFFICULTIES LAB 1 — F-34 · First Floor"
+      - option "VR LAB 2 — F-35 · First Floor"
+      - option "ELECTRONICS AND ROBOTICS LAB — F-36 · First Floor"
+      - option "ELEVATOR LOBBY — F-37 · First Floor"
+      - option "STAIR 01 — F-38 · First Floor"
+      - option "PRAYER ROOM — F-39 · First Floor"
+      - option "PANTRY — F-40 · First Floor"
+      - option "COPY ROOM — F-41 · First Floor"
+      - option "STAFF — F-42 · First Floor"
+      - option "GARBAGE CHUTE — F-43 · First Floor"
+      - option "MALE TOILET — F-44 · First Floor"
+      - option "SERVICES — F-46 · First Floor"
+      - option "STORAGE — F-47 · First Floor"
+      - option "FEMALE TOILET — F-48 · First Floor"
+      - option "SERVICE CORRIDOR — F-49 · First Floor"
+      - option "WET LAB — F-50 · First Floor"
+      - option "LOT LAB — F-51 · First Floor"
+      - option "ADVANCED ENGINEERING LAB — F-52 · First Floor"
+      - option "MEETING ROOM — F-53 · First Floor"
+      - option "VISUAL TRAINING LAB — F-54 · First Floor"
+      - option "AL LAB — F-55 · First Floor"
+      - option "IT ROOM — F-56 · First Floor"
+      - option "ELECT ROOM — F-57 · First Floor"
+      - option "ELEVATOR LOBBY — F-58 · First Floor"
+      - option "STAIR 05 — F-59 · First Floor"
+      - option "CORRIDOR 1 — S-01 · Second Floor"
+      - option "CORRIDOR 2 — S-02 · Second Floor"
+      - option "CORRIDOR 3 — S-03 · Second Floor"
+      - option "ELEVATOR LOBBY — S-04 · Second Floor"
+      - option "STAIR 03 — S-05 · Second Floor"
+      - option "FEMALE TOILET — S-06 · Second Floor"
+      - option "MALE TOILET — S-07 · Second Floor"
+      - option "LOBBY — S-08 · Second Floor"
+      - option "COPY ROOM — S-09 · Second Floor"
+      - option "STAIR 04 — S-10 · Second Floor"
+      - option "CALIBRATION LAB — S-11 · Second Floor"
+      - option "OFFICE AREA 4 — S-12 · Second Floor"
+      - option "MEETING ROOM — S-13 · Second Floor"
+      - option "OFFICE AREA 1 — S-14 · Second Floor"
+      - option "OFFICE AREA 2 — S-15 · Second Floor"
+      - option "OFFICE AREA 3 — S-16 · Second Floor"
+      - option "IT ROOM — S-17 · Second Floor"
+      - option "SECRETARY — S-18 · Second Floor"
+      - option "ARCHIVES — S-19 · Second Floor"
+      - option "CHAIRMAN — S-20 · Second Floor"
+      - option "EXECUTIVE BOARD 1 — S-22 · Second Floor"
+      - option "EXECUTIVE BOARD 2 — S-23 · Second Floor"
+      - option "OFFICE — S-24 · Second Floor"
+      - option "KITCHENETTE — S-25 · Second Floor"
+      - option "VALVE ROOM — S-26 · Second Floor"
+    - img
+    - text: Destination
+    - combobox "Destination":
+      - option "Choose a destination" [selected]
+      - option "Main Entrance — G-01 · Ground Floor"
+      - option "Corridor 1 — G-02 · Ground Floor"
+      - option "Corridor 2 — G-03 · Ground Floor"
+      - option "Corridor 3 — G-04 · Ground Floor"
+      - option "Auditorium — G-05 · Ground Floor"
+      - option "Storage — G-06 · Ground Floor"
+      - option "Vip Salon — G-07 · Ground Floor"
+      - option "Stairs 3 — G-08 · Ground Floor"
+      - option "Elevator Lobby — G-09 · Ground Floor"
+      - option "Valve Room — G-10 · Ground Floor"
+      - option "Storage — G-11 · Ground Floor"
+      - option "Female Toilets — G-12 · Ground Floor"
+      - option "Male Toilets — G-13 · Ground Floor"
+      - option "Lobby — G-14 · Ground Floor"
+      - option "Translation Room — G-15 · Ground Floor"
+      - option "Audio Visual — G-16 · Ground Floor"
+      - option "Stairs 4 — G-17 · Ground Floor"
+      - option "Cafeteria — G-18 · Ground Floor"
+      - option "Service — G-19 · Ground Floor"
+      - option "Kitchen — G-20 · Ground Floor"
+      - option "Storage — G-21 · Ground Floor"
+      - option "Security Room — G-22 · Ground Floor"
+      - option "Stair 02 — G-23 · Ground Floor"
+      - option "Exhibition Room — G-24 · Ground Floor"
+      - option "Operations Office — G-25 · Ground Floor"
+      - option "Skylight — G-26 · Ground Floor"
+      - option "Reception — G-27 · Ground Floor"
+      - option "Clinic — G-28 · Ground Floor"
+      - option "Lounge — G-29 · Ground Floor"
+      - option "Meeting Room — G-30 · Ground Floor"
+      - option "Lobby — G-31 · Ground Floor"
+      - option "Stairs 1 — G-32 · Ground Floor"
+      - option "Prayer Room — G-33 · Ground Floor"
+      - option "Storage — G-34 · Ground Floor"
+      - option "Copy Room — G-35 · Ground Floor"
+      - option "Archives Room — G-36 · Ground Floor"
+      - option "Garbage Chute — G-37 · Ground Floor"
+      - option "Control Room — G-38 · Ground Floor"
+      - option "Services — G-39 · Ground Floor"
+      - option "Storage — G-40 · Ground Floor"
+      - option "Female Toilet — G-41 · Ground Floor"
+      - option "Male Toilet — G-42 · Ground Floor"
+      - option "Mechanical Lab — G-43 · Ground Floor"
+      - option "Av Control Room — G-44 · Ground Floor"
+      - option "Physical Training Lab 1 — G-45 · Ground Floor"
+      - option "Physical Training Lab 2 — G-46 · Ground Floor"
+      - option "Av Studio — G-47 · Ground Floor"
+      - option "Service Room — G-48 · Ground Floor"
+      - option "Hvac Cabinet — G-49 · Ground Floor"
+      - option "Visual Training Lab 1 — G-50 · Ground Floor"
+      - option "It Room — G-51 · Ground Floor"
+      - option "Elect Room — G-52 · Ground Floor"
+      - option "Elevator Lobby — G-53 · Ground Floor"
+      - option "Stairs 5 — G-54 · Ground Floor"
+      - option "CORRIDOR 1 — F-01 · First Floor"
+      - option "CORRIDOR 2 — F-02 · First Floor"
+      - option "CORRIDOR 3 — F-03 · First Floor"
+      - option "CORRIDOR 4 — F-04 · First Floor"
+      - option "CORRIDOR 5 — F-05 · First Floor"
+      - option "CORRIDOR 6 — F-06 · First Floor"
+      - option "BUSINESS DEVELOPMENT — F-07 · First Floor"
+      - option "INCUBATOR 1 — F-08 · First Floor"
+      - option "INCUBATOR 2 — F-09 · First Floor"
+      - option "BIONICS AND REHABILITATION LAB — F-11 · First Floor"
+      - option "FEMALE CHANGING ROOM — F-12 · First Floor"
+      - option "MALE CHANGING ROOM — F-13 · First Floor"
+      - option "RECORDING ROOM 1 — F-14 · First Floor"
+      - option "RECORDING ROOM 2 — F-15 · First Floor"
+      - option "RECORDING ROOM 3 — F-16 · First Floor"
+      - option "STAIR 03 — F-17 · First Floor"
+      - option "VALVE ROOM — F-19 · First Floor"
+      - option "HEARING DIFFICULTIES TRAINING 1 — F-20 · First Floor"
+      - option "HEARING DIFFICULTIES TRAINING 2 — F-21 · First Floor"
+      - option "LOBBY — F-22 · First Floor"
+      - option "FEMALE TOILET — F-23 · First Floor"
+      - option "MALE TOILET — F-24 · First Floor"
+      - option "MULTI-PURPOSE TRAINING — F-25 · First Floor"
+      - option "STORAGE — F-26 · First Floor"
+      - option "STAIR 04 — F-27 · First Floor"
+      - option "STAIR 02 — F-30 · First Floor"
+      - option "LIBRARY — F-31 · First Floor"
+      - option "LABS OPERATIONS — F-32 · First Floor"
+      - option "STUNTING TRAINING — F-33 · First Floor"
+      - option "INTELLECTUAL DIFFICULTIES LAB 1 — F-34 · First Floor"
+      - option "VR LAB 2 — F-35 · First Floor"
+      - option "ELECTRONICS AND ROBOTICS LAB — F-36 · First Floor"
+      - option "ELEVATOR LOBBY — F-37 · First Floor"
+      - option "STAIR 01 — F-38 · First Floor"
+      - option "PRAYER ROOM — F-39 · First Floor"
+      - option "PANTRY — F-40 · First Floor"
+      - option "COPY ROOM — F-41 · First Floor"
+      - option "STAFF — F-42 · First Floor"
+      - option "GARBAGE CHUTE — F-43 · First Floor"
+      - option "MALE TOILET — F-44 · First Floor"
+      - option "SERVICES — F-46 · First Floor"
+      - option "STORAGE — F-47 · First Floor"
+      - option "FEMALE TOILET — F-48 · First Floor"
+      - option "SERVICE CORRIDOR — F-49 · First Floor"
+      - option "WET LAB — F-50 · First Floor"
+      - option "LOT LAB — F-51 · First Floor"
+      - option "ADVANCED ENGINEERING LAB — F-52 · First Floor"
+      - option "MEETING ROOM — F-53 · First Floor"
+      - option "VISUAL TRAINING LAB — F-54 · First Floor"
+      - option "AL LAB — F-55 · First Floor"
+      - option "IT ROOM — F-56 · First Floor"
+      - option "ELECT ROOM — F-57 · First Floor"
+      - option "ELEVATOR LOBBY — F-58 · First Floor"
+      - option "STAIR 05 — F-59 · First Floor"
+      - option "CORRIDOR 1 — S-01 · Second Floor"
+      - option "CORRIDOR 2 — S-02 · Second Floor"
+      - option "CORRIDOR 3 — S-03 · Second Floor"
+      - option "ELEVATOR LOBBY — S-04 · Second Floor"
+      - option "STAIR 03 — S-05 · Second Floor"
+      - option "FEMALE TOILET — S-06 · Second Floor"
+      - option "MALE TOILET — S-07 · Second Floor"
+      - option "LOBBY — S-08 · Second Floor"
+      - option "COPY ROOM — S-09 · Second Floor"
+      - option "STAIR 04 — S-10 · Second Floor"
+      - option "CALIBRATION LAB — S-11 · Second Floor"
+      - option "OFFICE AREA 4 — S-12 · Second Floor"
+      - option "MEETING ROOM — S-13 · Second Floor"
+      - option "OFFICE AREA 1 — S-14 · Second Floor"
+      - option "OFFICE AREA 2 — S-15 · Second Floor"
+      - option "OFFICE AREA 3 — S-16 · Second Floor"
+      - option "IT ROOM — S-17 · Second Floor"
+      - option "SECRETARY — S-18 · Second Floor"
+      - option "ARCHIVES — S-19 · Second Floor"
+      - option "CHAIRMAN — S-20 · Second Floor"
+      - option "EXECUTIVE BOARD 1 — S-22 · Second Floor"
+      - option "EXECUTIVE BOARD 2 — S-23 · Second Floor"
+      - option "OFFICE — S-24 · Second Floor"
+      - option "KITCHENETTE — S-25 · Second Floor"
+      - option "VALVE ROOM — S-26 · Second Floor"
+    - paragraph:
+      - img
+      - text: The main entrance is the default starting point for planning, not your current location.
+    - checkbox "Verified accessible routes only"
+    - text: Verified accessible routes only
+    - button "Use default starting point"
+    - button "Clear route":
+      - img
+    - img
+    - paragraph: Directory listing does not confirm public access.
+  - region "Floor map":
+    - paragraph: Floor overview
+    - heading "Ground Floor" [level=2]
+    - paragraph: 54 rooms on this floor · B03
+    - img
+    - text: Floor
+    - combobox "Floor":
+      - option "Ground Floor · GF" [selected]
+      - option "First Floor · 01"
+      - option "Second Floor · 02"
+    - img
+    - img
+    - text: Outlines under review
+    - group "Map controls":
+      - button "Zoom in":
+        - img
+      - button "Zoom out":
+        - img
+      - button "Reset map view":
+        - img
+    - img
+    - strong: Select a room to view details
+    - paragraph: Find a room in the directory or select its marker on the map.
+    - button "Accessibility options"
+    - text: Room marker Selected Drag to move the map
+    - button "Reset route / start":
+      - img
+      - text: Reset route / start
+- contentinfo:
+  - text: B03 / Ground Floor Kiosk position not configured
+  - img
+  - text: Physical accessibility has not been verified.
+- alert

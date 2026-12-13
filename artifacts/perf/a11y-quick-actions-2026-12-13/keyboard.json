@@ -1,0 +1,68 @@
+{
+  "en": {
+    "lang": "en",
+    "steps": [
+      {
+        "step": "focus on button",
+        "tag": "BUTTON",
+        "testid": "a11y-button",
+        "role": null,
+        "label": "Accessibility options",
+        "inPanel": false
+      }
+    ],
+    "tabsToReachButton": 17,
+    "expandedAfterEnter": "true",
+    "focusAfterOpen": {
+      "tag": "BUTTON",
+      "testid": null,
+      "role": null,
+      "label": "Close",
+      "inPanel": true
+    },
+    "tabbedControls": 32,
+    "focusLeftPanel": 0,
+    "shiftTabStaysInPanel": true,
+    "reachedSwitchByTab": true,
+    "targetsAttrAfterSpace": "large",
+    "badgeAfter": "1",
+    "panelClosedAfterEscape": true,
+    "focusReturnedToButton": true,
+    "reopenedWithSpace": true,
+    "resetByKeyboard": true,
+    "consoleErrors": []
+  },
+  "ar": {
+    "lang": "ar",
+    "steps": [
+      {
+        "step": "focus on button",
+        "tag": "BUTTON",
+        "testid": "a11y-button",
+        "role": null,
+        "label": "خيارات سهولة الاستخدام",
+        "inPanel": false
+      }
+    ],
+    "tabsToReachButton": 14,
+    "expandedAfterEnter": "true",
+    "focusAfterOpen": {
+      "tag": "BUTTON",
+      "testid": null,
+      "role": null,
+      "label": "إغلاق",
+      "inPanel": true
+    },
+    "tabbedControls": 32,
+    "focusLeftPanel": 0,
+    "shiftTabStaysInPanel": true,
+    "reachedSwitchByTab": true,
+    "targetsAttrAfterSpace": "large",
+    "badgeAfter": "1",
+    "panelClosedAfterEscape": true,
+    "focusReturnedToButton": true,
+    "reopenedWithSpace": true,
+    "resetByKeyboard": true,
+    "consoleErrors": []
+  }
+}
