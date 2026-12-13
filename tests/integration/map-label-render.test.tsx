@@ -1,80 +1,102 @@
 // @vitest-environment jsdom
-import { useEffect, useMemo, useRef } from 'react';
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+// Owns: roof-name wiring: which blocks get a name (corridor policy, CMS sticker labels, language), the RoofNames mesh
+// (never raycast, hidden in forced-colors, ink follows selection, GPU resources disposed on unmount). Text fitting itself is
+// covered in tests/unit/roof-text-layout.test.ts; the real canvas atlas needs a browser (artifacts/perf/roof-names-2026-12-13).
+import { act } from 'react';
+import { createRequire } from 'node:module';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { createRoot, extend, type Catalogue, type RootState, type RootStore } from '@react-three/fiber';
 import * as THREE from 'three';
 import type { Room, RoomContent } from '@wayfinding/map-engine';
-import { MapLabelLayer } from '../../apps/web/components/map-render/MapLabelLayer';
-import { MapLabelProjector } from '../../apps/web/components/map-render/MapLabelProjector';
-import { LabelRegistry } from '../../apps/web/components/map-render/labelModel';
+import { roofNameBlocks, stickerLabelsFor } from '../../apps/web/components/map-render/labelModel';
+import { roomBlock } from '../../apps/web/components/mapBlocks';
 import ground from '../../data/buildings/B03/GF.json';
 import first from '../../data/buildings/B03/01.json';
 
-const frames = vi.hoisted(() => new Set<() => void>());
-const camera = new THREE.OrthographicCamera(-400, 400, 300, -300, .1, 150);
-camera.zoom = 25;
-camera.position.set(5, 30, 22);
-camera.lookAt(0, 0, 0);
-camera.updateProjectionMatrix();
-camera.updateMatrixWorld();
-vi.mock('@react-three/fiber', () => ({
-  useThree: () => ({ camera, size: { width: 800, height: 600 }, invalidate: () => {} }),
-  useFrame: (callback: () => void) => useEffect(() => { frames.add(callback); return () => { frames.delete(callback); }; }, [callback]),
-}));
-afterEach(() => { cleanup(); frames.clear(); });
+const built = vi.hoisted(() => ({ calls: [] as { texts: string[]; tiers: number }[], models: [] as { setInk: ReturnType<typeof vi.fn>; dispose: ReturnType<typeof vi.fn>; geometry: unknown }[] }));
+vi.mock('../../apps/web/components/map-render/roofNamesModel', async () => {
+  const THREE = await import('three');
+  return {
+    createCanvasMeasure: () => ({ measure: (text: string) => ({ width: text.length * .55, ascent: .72, descent: .2 }), context: {} }),
+    buildRoofNamesModel: (tiers: { lines: { text: string }[] }[][]) => {
+      built.calls.push({ texts: tiers[0].flatMap(layout => layout.lines.map(line => line.text)), tiers: tiers.length });
+      const model = { geometry: new THREE.BufferGeometry(), material: new THREE.MeshBasicMaterial(), texture: new THREE.Texture(), tierRanges: tiers.map(() => ({ start: 0, count: 6 })), setInk: vi.fn(), dispose: vi.fn(), stats: { quads: 0, atlasWidth: 0, atlasHeight: 0, atlasBytes: 0, strings: 0 } };
+      built.models.push(model); return model;
+    },
+  };
+});
+import { RoofNames } from '../../apps/web/components/map-render/RoofNames';
 
-function Labels({ rooms, contents, language, selectedId, onSelect }: { rooms: Room[]; contents?: RoomContent[]; language: 'en' | 'ar'; selectedId: string | null; onSelect: (id: string) => void }) {
-  const registry = useMemo(() => new LabelRegistry(), []);
-  const visible = useRef<ReadonlySet<string>>(new Set());
-  return <>
-    <MapLabelProjector rooms={rooms} contents={contents} language={language} selectedId={selectedId} center={[0, 0]} registry={registry} visibleRef={visible} />
-    <MapLabelLayer rooms={rooms} contents={contents} language={language} selectedId={selectedId} onSelect={onSelect} registry={registry} visibleRef={visible} host={document.body} />
-  </>;
-}
+const corridors = ['B03-GF-G-02', 'B03-GF-G-03', 'B03-GF-G-04', 'B03-01-F-01', 'B03-01-F-02', 'B03-01-F-03', 'B03-01-F-04', 'B03-01-F-05', 'B03-01-F-06', 'B03-01-F-49'];
+const rooms = [...ground.rooms, ...first.rooms] as unknown as Room[];
+const blocksOf = (list: Room[]) => list.flatMap(room => { const block = roomBlock(room); return block ? [block] : []; });
 
-describe('single-layer map labels', () => {
-  it.each(['en', 'ar'] as const)('omits all ten corridor labels, even when selected, but retains other labels in %s', language => {
-    const rooms = [...ground.rooms, ...first.rooms] as Room[];
-    const corridors = ['B03-GF-G-02', 'B03-GF-G-03', 'B03-GF-G-04', 'B03-01-F-01', 'B03-01-F-02', 'B03-01-F-03', 'B03-01-F-04', 'B03-01-F-05', 'B03-01-F-06', 'B03-01-F-49'];
-    const original = rooms.map(room => room.id);
-    const { rerender } = render(<Labels rooms={rooms} language={language} selectedId={null} onSelect={vi.fn()} />);
-    for (const id of corridors) {
-      expect(rooms.some(room => room.id === id)).toBe(true);
-      rerender(<Labels rooms={rooms} language={language} selectedId={id} onSelect={vi.fn()} />);
-      expect(screen.queryByRole('button', { name: `${rooms.find(room => room.id === id)!.name[language]}, ${rooms.find(room => room.id === id)!.code}`, hidden: true })).toBeNull();
-    }
-    expect(document.querySelectorAll('[data-map-label-layer] button')).toHaveLength(rooms.length - 10);
-    for (const room of rooms.filter(room => !corridors.includes(room.id))) expect(screen.getByRole('button', { name: `${room.name[language]}, ${room.code}`, hidden: true })).toBeTruthy();
-    expect(rooms.map(room => room.id)).toEqual(original);
+describe('roof name blocks', () => {
+  it.each(['en', 'ar'] as const)('carry every footprint block except the ten corridors, in %s', language => {
+    const blocks = blocksOf(rooms); const named = roofNameBlocks(blocks, rooms, stickerLabelsFor(), language);
+    expect(named.some(block => corridors.includes(block.id))).toBe(false);
+    expect(named.length).toBe(blocks.filter(block => !corridors.includes(block.id)).length);
+    for (const block of named) { const room = rooms.find(item => item.id === block.id)!; expect(block.name).toBe(room.name[language]); expect(block.code).toBe(room.code); expect(block.dir).toBe(language === 'ar' ? 'rtl' : 'ltr'); }
+  });
+  it('prefers a CMS sticker label and keeps the roof colour', () => {
+    const room = rooms.find(item => roomBlock(item) && !corridors.includes(item.id))! as Room;
+    const content = { id: room.contentRef, presentation: { stickerLabel: { en: ' CMS display name ', ar: 'اسم' }, blockColor: '#123456' } } as RoomContent;
+    const [named] = roofNameBlocks([roomBlock(room, content)!], [room], stickerLabelsFor([content]), 'en');
+    expect(named.name).toBe('CMS display name'); expect(named.color).toBe('#123456');
+  });
+});
+
+extend(createRequire(import.meta.url)('three') as Catalogue);
+let root: ReturnType<typeof createRoot>; let store: RootStore;
+beforeEach(async () => {
+  built.calls.length = 0; built.models.length = 0;
+  vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
+  root = createRoot(document.createElement('canvas'));
+  await root.configure({ frameloop: 'never', orthographic: true, size: { width: 1496, height: 733, top: 0, left: 0 }, camera: { position: [5, 30, 22], zoom: 37.5 }, gl: { render: vi.fn(), setSize: vi.fn(), setPixelRatio: vi.fn(), domElement: document.createElement('canvas') } as unknown as THREE.WebGLRenderer });
+});
+afterEach(async () => { await act(async () => root.unmount()); vi.unstubAllGlobals(); });
+
+const gfBlocks = (language: 'en' | 'ar') => roofNameBlocks(blocksOf(ground.rooms as unknown as Room[]), ground.rooms as unknown as Room[], stickerLabelsFor(), language);
+const center: [number, number] = [2200, 1275];
+const mount = async (props: Partial<Parameters<typeof RoofNames>[0]> = {}) => {
+  const hover = { current: { set: () => {} } };
+  const element = (extra: Partial<Parameters<typeof RoofNames>[0]>) => <RoofNames blocks={gfBlocks('en')} floorId="GF" language="en" center={center} selectedId={null} forcedColors={false} refPx={37.5} hover={hover} {...props} {...extra} />;
+  await act(async () => { store = root.render(element({})); });
+  return { rerender: (extra: Partial<Parameters<typeof RoofNames>[0]>) => act(async () => { store = root.render(element(extra)); }), state: () => (store as RootStore).getState() as RootState };
+};
+const roofMesh = (scene: THREE.Scene) => scene.children.find(child => (child as THREE.Mesh).isMesh && (child as THREE.Mesh).renderOrder === 6) as THREE.Mesh | undefined;
+
+describe('RoofNames', () => {
+  it('adds one merged mesh that is never raycast', async () => {
+    const view = await mount();
+    const mesh = roofMesh(view.state().scene)!;
+    expect(mesh).toBeTruthy();
+    const hits: THREE.Intersection[] = [];
+    mesh.raycast(new THREE.Raycaster(), hits);
+    expect(hits).toHaveLength(0);
+    expect(built.calls[0].tiers).toBe(1);
   });
 
-  it('positions labels from the frame loop and toggles compact markers without React state', () => {
-    const source = ground.rooms.find(room => room.id === 'B03-GF-G-02') as Room;
-    const near = { ...source, id: 'near-a', code: 'A', centroid: [0, 0] as [number, number] };
-    const overlapping = { ...near, id: 'near-b', code: 'B' };
-    const far = { ...near, id: 'far', code: 'C', centroid: [900, 900] as [number, number] };
-    render(<Labels rooms={[near, overlapping, far]} language="en" selectedId={null} onSelect={vi.fn()} />);
-    act(() => [...frames].forEach(callback => callback()));
-    const wrapper = screen.getByRole('button', { name: `${near.name.en}, A` }).parentElement!.parentElement as HTMLElement;
-    expect(wrapper.style.transform).toMatch(/^translate3d\(.*px,.*px,0\)$/);
-    expect(wrapper.style.display).toBe('');
-    expect(screen.getByRole('button', { name: `${near.name.en}, A` }).className).not.toContain('compact-marker');
-    expect(screen.getByRole('button', { name: `${near.name.en}, B` }).className).toContain('compact-marker');
+  it('draws nothing in forced-colors mode', async () => {
+    const view = await mount({ forcedColors: true });
+    expect(roofMesh(view.state().scene)).toBeUndefined();
+    expect(built.calls).toHaveLength(0);
   });
 
-  it('excludes selected corridors before collision priority while preserving CMS labels and selection', () => {
-    const source = ground.rooms.find(room => room.id === 'B03-GF-G-02') as Room;
-    const corridor = { ...source, centroid: [0, 0] as [number, number] };
-    const other = { ...corridor, id: 'custom-non-corridor', contentRef: 'cms-label', code: 'ROOM' };
-    const content = { id: 'cms-label', presentation: { stickerLabel: { en: 'CMS display name', ar: 'CMS Arabic' } } } as RoomContent;
-    const onSelect = vi.fn();
-    render(<Labels rooms={[corridor, other]} contents={[content]} language="en" selectedId={corridor.id} onSelect={onSelect} />);
-    act(() => [...frames].forEach(callback => callback()));
-    const button = screen.getByRole('button', { name: 'CMS display name, ROOM' });
-    expect(button.className).not.toContain('compact-marker');
-    expect(screen.getAllByRole('button')).toHaveLength(1);
-    expect(button.getAttribute('tabindex')).toBe('-1');
-    fireEvent.click(button);
-    expect(onSelect).toHaveBeenCalledWith(other.id);
+  it('rebuilds with Arabic text on language change and disposes the previous model', async () => {
+    const view = await mount();
+    const english = built.models[0];
+    await view.rerender({ language: 'ar', blocks: gfBlocks('ar') });
+    expect(built.calls.at(-1)!.texts.some(text => /[\u0600-\u06FF]/.test(text))).toBe(true);
+    expect(english.dispose).toHaveBeenCalled();
+  });
+
+  it('switches the selected roof to light ink and releases GPU resources on unmount', async () => {
+    const view = await mount({ selectedId: 'B03-GF-G-05' });
+    const model = built.models.at(-1)!;
+    expect(model.setInk).toHaveBeenCalledWith('B03-GF-G-05', '#FFFFFF');
+    await act(async () => root.unmount());
+    expect(model.dispose).toHaveBeenCalled();
+    void view;
   });
 });

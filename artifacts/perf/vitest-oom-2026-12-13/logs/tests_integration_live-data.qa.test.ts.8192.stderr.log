@@ -1,0 +1,36 @@
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/integration/live-data.qa.test.ts > independent live B03 data/service integration > routes actual entrance to clinic and cross-wing rooms using candidate drawing evidence
+AssertionError: G-54 → G-02: expected 'unavailable' to be 'ok' // Object.is equality
+
+Expected: "ok"
+Received: "unavailable"
+
+ ❯ tests/integration/live-data.qa.test.ts:31:39
+     29|   for(const [a,b] of [['G-01','G-28'],['G-45','G-05'],['G-54','G-02']]…
+     30|    const route=findRoute(graph,room(a).doorNodeId,room(b).doorNodeId);
+     31|    expect(route.status,`${a} → ${b}`).toBe('ok');
+       |                                       ^
+     32|    expect(route.points.length).toBeGreaterThan(1);
+     33|    expect(route.instructions.length).toBeGreaterThan(1);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/integration/live-data.qa.test.ts > independent live B03 data/service integration > connects every ordered pair of 54 actual approach endpoints
+AssertionError: [{"from":"G-01","to":"G-02","status":"unavailable","reason":{"en":"The destination has no confirmed navigation point.","ar":"لا توجد نقطة ملاحة مؤكدة للوجهة."}},{"from":"G-01","to":"G-03","status":"unavailable","reason":{"en":"No confirmed open route connects these points.","ar":"لا يوجد مسار مفتوح ومؤكد يربط بين هاتين النقطتين."}},{"from":"G-01","to":"G-08","status":"unavailable","reason":{"en":"No confirmed open route connects these points.","ar":"لا يوجد مسار مفتوح ومؤكد يربط بين هاتين النقطتين."}},{"from":"G-01","to":"G-14","status":"unavailable","reason":{"en":"No confirmed open route connects these points.","ar":"لا يوجد مسار مفتوح ومؤكد يربط بين هاتين النقطتين."}},{"from":"G-01","to":"G-15","status":"unavailable","reason":{"en":"No confirmed open route connects these points.","ar":"لا يوجد مسار مفتوح ومؤكد يربط بين هاتين النقطتين."}}]: expected 1339 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 1339
+
+ ❯ tests/integration/live-data.qa.test.ts:53:88
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+

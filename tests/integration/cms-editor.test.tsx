@@ -117,7 +117,7 @@ describe('CMS room editing', () => {
     expectRoom(0);
     fireEvent.click(screen.getByRole('button', { name: `Edit ${rooms[1].code}` }));
     expectRoom(1, 'Updated second room');
-    expect(screen.getAllByRole('checkbox').filter(input => (input as HTMLInputElement).checked)).toHaveLength(2);
+    expect(screen.getAllByRole('checkbox').filter(input => (input as HTMLInputElement).checked && input.closest('.cms-room-items'))).toHaveLength(2);
   });
 
   it('applies explicit bulk edits to both selected rooms and exits bulk mode when Edit is pressed', () => {
@@ -211,5 +211,28 @@ describe('CMS room editing', () => {
     expect(payload.action).toBe('save');
     expect(payload.floorId).toBe('GF');
     expect(screen.getByRole('region', { name: 'Room block preview' }).getAttribute('data-color')).toBe('#2d7f74');
+  });
+});
+
+describe('CMS roof name controls', () => {
+  it('edits roofText through labelled controls, warns on low contrast, allows saving, and resets to absent', async () => {
+    const fetcher = vi.fn(async () => new Response(JSON.stringify({ revision: 'r2' }), { status: 200 }));
+    vi.stubGlobal('fetch', fetcher);
+    mount();
+    const group = screen.getByRole('group', { name: /Roof name on the map/ });
+    fireEvent.change(within(group).getByLabelText(/Text color/), { target: { value: '#cccccc' } });
+    expect(group.querySelector('#cms-roof-contrast')!.textContent).toMatch(/Warning: below 4\.5:1/);
+    fireEvent.change(within(group).getByLabelText(/What to show/), { target: { value: 'both' } });
+    fireEvent.change(within(group).getByLabelText(/Text size/), { target: { value: 'larger' } });
+    fireEvent.click(within(group).getByLabelText(/Show name on the roof/));
+    fireEvent.click(screen.getByRole('button', { name: 'Save draft' }));
+    await screen.findByText('Draft saved safely; public content is unchanged.');
+    expect(screen.queryByRole('alert')).toBeNull();
+    const saved = JSON.parse((fetcher.mock.calls[0] as unknown as [string, { body: string }])[1].body).contents[0].presentation.roofText;
+    expect(saved).toEqual({ color: '#cccccc', content: 'both', size: 'larger', hidden: true });
+    fireEvent.click(within(group).getByRole('button', { name: /Reset roof name/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Save draft' }));
+    await vi.waitFor(() => expect(fetcher).toHaveBeenCalledTimes(2));
+    expect(JSON.parse((fetcher.mock.calls[1] as unknown as [string, { body: string }])[1].body).contents[0].presentation?.roofText).toBeUndefined();
   });
 });

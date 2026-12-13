@@ -1,0 +1,18 @@
+
+ RUN  v4.1.11 E:/tmp/waysvg/sandbox
+
+ ✓ tests/unit/navigation-editor-performance.test.tsx > navigation editor derivation cache on GF > reuses graph derivations for zoom, pan, marquee, layer and inspector-only changes 496ms 59 MB heap used
+ ✓ tests/unit/navigation-editor-performance.test.tsx > navigation editor derivation cache on GF > skips wall diagnostics without a graph node and reuses them until its geometry changes 395ms 57 MB heap used
+ ✓ tests/unit/navigation-editor-performance.test.tsx > navigation editor derivation cache on GF > rebuilds the live source preview but not the committed graph during a drag, then follows undo/redo 327ms 58 MB heap used
+ ✓ tests/unit/navigation-editor-performance.test.tsx > navigation editor derivation cache on 01 > reuses graph derivations for zoom, pan, marquee, layer and inspector-only changes 354ms 63 MB heap used
+ ✓ tests/unit/navigation-editor-performance.test.tsx > navigation editor derivation cache on 01 > skips wall diagnostics without a graph node and reuses them until its geometry changes 417ms 64 MB heap used
+ ✓ tests/unit/navigation-editor-performance.test.tsx > navigation editor derivation cache on 01 > rebuilds the live source preview but not the committed graph during a drag, then follows undo/redo 287ms 74 MB heap used
+ ✓ tests/unit/navigation-editor-performance.test.tsx > returns an empty merge by identity without inspecting edge geometry or dropping parallel evidence 1ms 74 MB heap used
+ ✓ tests/unit/navigation-editor-performance.test.tsx > invalidates cached graphs when loading a different floor session 173ms 79 MB heap used
+ ↓ tests/unit/navigation-editor-performance.test.tsx > reports same-process baseline/patched jsdom commit timings
+
+ Test Files  1 passed (1)
+      Tests  8 passed | 1 skipped (9)
+   Start at  01:24:45
+   Duration  3.90s (transform 251ms, setup 0ms, import 493ms, tests 2.45s, environment 755ms)
+

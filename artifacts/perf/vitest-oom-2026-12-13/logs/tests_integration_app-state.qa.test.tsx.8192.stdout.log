@@ -1,0 +1,17 @@
+
+ RUN  v4.1.11 E:/tmp/waysvg/sandbox
+
+ ✓ tests/integration/app-state.qa.test.tsx > independent React UI state with real data and isolated map rendering > automatically speaks room details and supports replay, stop, mute and Arabic changes 363ms 87 MB heap used
+ ✓ tests/integration/app-state.qa.test.tsx > independent React UI state with real data and isolated map rendering > keeps destination options name-first while retaining the code identifier in both languages 79ms 88 MB heap used
+ ✓ tests/integration/app-state.qa.test.tsx > independent React UI state with real data and isolated map rendering > selects real route endpoints then restores the named planning default without inventing a kiosk 874ms 104 MB heap used
+ ✓ tests/integration/app-state.qa.test.tsx > independent React UI state with real data and isolated map rendering > qualifies clinic arrival at the mapped reception approach in both languages 325ms 115 MB heap used
+ ✓ tests/integration/app-state.qa.test.tsx > independent React UI state with real data and isolated map rendering > retains configured kiosk precedence in an explicitly synthetic fixture 157ms 123 MB heap used
+ ✓ tests/integration/app-state.qa.test.tsx > independent React UI state with real data and isolated map rendering > shows sign language media only when configured and restores focus after closing 281ms 138 MB heap used
+ ✓ tests/integration/app-state.qa.test.tsx > independent React UI state with real data and isolated map rendering > localizes and reports failed sign language playback without autoplay 148ms 144 MB heap used
+ ✓ tests/integration/app-state.qa.test.tsx > independent React UI state with real data and isolated map rendering > keeps the action hidden when a destination has no recording 179ms 152 MB heap used
+
+ Test Files  1 passed (1)
+      Tests  8 passed (8)
+   Start at  01:20:53
+   Duration  4.41s (transform 533ms, setup 0ms, import 983ms, tests 2.41s, environment 785ms)
+

@@ -1,0 +1,15 @@
+
+ RUN  v4.1.11 E:/tmp/waysvg/sandbox
+
+ ✓ tests/unit/content-route.test.ts > content category API snapshots > validates and saves per-locale sticker labels: {"en":"Welcome","ar":""} 2010ms 120 MB heap used
+ ✓ tests/unit/content-route.test.ts > content category API snapshots > validates and saves per-locale sticker labels: {"en":"","ar":"مرحبا"} 1644ms 131 MB heap used
+ ✓ tests/unit/content-route.test.ts > content category API snapshots > validates and saves per-locale sticker labels: {"en":"                                                                                                                                                                ","ar":""} 1748ms 146 MB heap used
+ ✓ tests/unit/content-route.test.ts > content category API snapshots > saves and publishes assignments and groups atomically, rejecting stale and dangling snapshots 4156ms 192 MB heap used
+ ✓ tests/unit/content-route.test.ts > content category API snapshots > keeps the 300 KB request bound and rejects invalid category definitions without writes 1173ms 205 MB heap used
+ ✓ tests/unit/content-route.test.ts > content category API snapshots > requires an allowed floor ID and validates content against that floor 1529ms 228 MB heap used
+
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Start at  01:23:11
+   Duration  14.51s (transform 985ms, setup 0ms, import 2.05s, tests 12.26s, environment 0ms)
+

@@ -1,0 +1,552 @@
+[
+  {
+    "file": "tests/unit/content-store.test.ts",
+    "peak8192": 730,
+    "peakDefault": 685.2,
+    "heapUsed8192": 319,
+    "tests": "Tests  2 failed | 17 passed (19)",
+    "oomDefault": false,
+    "exitDefault": 1,
+    "exit8192": 1
+  },
+  {
+    "file": "tests/unit/content-route.test.ts",
+    "peak8192": 668.1,
+    "peakDefault": 665.4,
+    "heapUsed8192": 228,
+    "tests": "Tests  6 passed (6)",
+    "oomDefault": false,
+    "exitDefault": 0,
+    "exit8192": 0
+  },
+  {
+    "file": "tests/unit/route-parity.harness.test.ts",
+    "peak8192": 617.6,
+    "peakDefault": 643.1,
+    "heapUsed8192": null,
+    "tests": "Tests  3 skipped (3)",
+    "oomDefault": false,
+    "exitDefault": 0,
+    "exit8192": 0
+  },
+  {
+    "file": "tests/unit/public-navigation-route.test.ts",
+    "peak8192": 600.7,
+    "peakDefault": 630.5,
+    "heapUsed8192": 121,
+    "tests": "Tests  1 passed (1)",
+    "oomDefault": false,
+    "exitDefault": 0,
+    "exit8192": 0
+  },
+  {
+    "file": "tests/integration/published-transition-routing.test.ts",
+    "peak8192": 598.9,
+    "peakDefault": 607.2,
+    "heapUsed8192": 161,
+    "tests": "Tests  10 passed (10)",
+    "oomDefault": false,
+    "exitDefault": 0,
+    "exit8192": 0
+  },
+  {
+    "file": "tests/integration/admin-floor-view.test.tsx",
+    "peak8192": 591.6,
+    "peakDefault": 619.3,
+    "heapUsed8192": 163,
+    "tests": "Tests  1 failed (1)",
+    "oomDefault": false,
+    "exitDefault": 1,
+    "exit8192": 1
+  },
+  {
+    "file": "tests/integration/floor-01.qa.test.ts",
+    "peak8192": 576.5,
+    "peakDefault": 573.8,
+    "heapUsed8192": 131,
+    "tests": "Tests  4 passed (4)",
+    "oomDefault": false,
+    "exitDefault": 0,
+    "exit8192": 0
+  },
+  {
+    "file": "tests/integration/visual-route.qa.test.ts",
+    "peak8192": 546.3,
+    "peakDefault": 554.5,
+    "heapUsed8192": 109,
+    "tests": "Tests  2 passed (2)",
+    "oomDefault": false,
+    "exitDefault": 0,
+    "exit8192": 0
+  },
+  {
+    "file": "tests/integration/edited-runtime-graph.test.ts",
+    "peak8192": 544.9,
+    "peakDefault": 544.4,
+    "heapUsed8192": 112,
+    "tests": "Tests  1 failed | 1 passed (2)",
+    "oomDefault": false,
+    "exitDefault": 1,
+    "exit8192": 1
+  },
+  {
+    "file": "tests/integration/map-blocks.test.ts",
+    "peak8192": 544.7,
+    "peakDefault": 537.6,
+    "heapUsed8192": 115,
+    "tests": "Tests  1 failed | 3 passed (4)",
+    "oomDefault": false,
+    "exitDefault": 1,
+    "exit8192": 1
+  },
+  {
+    "file": "tests/unit/published-navigation-caching.test.ts",
+    "peak8192": 494.6,
+    "peakDefault": 501,
+    "heapUsed8192": 108,
+    "tests": "Tests  4 passed (4)",
+    "oomDefault": false,
+    "exitDefault": 0,
+    "exit8192": 0
+  },
+  {
+    "file": "tests/unit/navigation-store.test.ts",
+    "peak8192": 478.7,
+    "peakDefault": 478.8,
+    "heapUsed8192": 88,
+    "tests": "Tests  4 passed (4)",
+    "oomDefault": false,
+    "exitDefault": 0,
+    "exit8192": 0
+  },
+  {
+    "file": "tests/integration/floor-01-route-quality.test.ts",
+    "peak8192": 477.6,
+    "peakDefault": 477.2,
+    "heapUsed8192": 87,
+    "tests": "Tests  1 passed (1)",
+    "oomDefault": false,
+    "exitDefault": 0,
+    "exit8192": 0
+  },
+  {
+    "file": "tests/unit/validator-segment-cuts.test.ts",
+    "peak8192": 465.7,
+    "peakDefault": 338.1,
+    "heapUsed8192": 63,
+    "tests": "Tests  2 failed | 14 passed (16)",
+    "oomDefault": false,
+    "exitDefault": 1,
+    "exit8192": 1
+  },
+  {
+    "file": "tests/integration/app-state.qa.test.tsx",
+    "peak8192": 447,
+    "peakDefault": 451.6,
+    "heapUsed8192": 152,
+    "tests": "Tests  8 passed (8)",
+    "oomDefault": false,
+    "exitDefault": 0,
+    "exit8192": 0
+  },
+  {
+    "file": "tests/unit/public-navigation-bundle.test.ts",
+    "peak8192": 423.1,
+    "peakDefault": 528,
+    "heapUsed8192": 86,
+    "tests": "Tests  2 failed | 2 passed (4)",
+    "oomDefault": false,
+    "exitDefault": 1,
+    "exit8192": 1
+  },
+  {
+    "file": "tests/unit/navigation-editor-selection.test.tsx",
+    "peak8192": 401.2,
+    "peakDefault": 414.2,
+    "heapUsed8192": 166,
+    "tests": "Tests  20 passed (20)",
+    "oomDefault": false,
+    "exitDefault": 0,
+    "exit8192": 0
+  },
+  {
+    "file": "tests/integration/cms-editor.test.tsx",
+    "peak8192": 397.4,
+    "peakDefault": 397,
+    "heapUsed8192": 131,
+    "tests": "Tests  12 passed (12)",
+    "oomDefault": false,
+    "exitDefault": 0,
+    "exit8192": 0
+  },
+  {
+    "file": "tests/unit/navigation-editor-authoring.test.tsx",
+    "peak8192": 391.9,
+    "peakDefault": 391.5,
+    "heapUsed8192": 177,
+    "tests": "Tests  26 passed (26)",
+    "oomDefault": false,
+    "exitDefault": 0,
+    "exit8192": 0
+  },
+  {
+    "file": "tests/unit/navigation-editor-drawing-state.test.tsx",
+    "peak8192": 383.3,
+    "peakDefault": 387.7,
+    "heapUsed8192": 150,
+    "tests": "Tests  36 passed (36)",
+    "oomDefault": false,
+    "exitDefault": 0,
+    "exit8192": 0
+  },
+  {
+    "file": "tests/integration/map-label-render.test.tsx",
+    "peak8192": 353.5,
+    "peakDefault": 353.8,
+    "heapUsed8192": 85,
+    "tests": "Tests  4 passed (4)",
+    "oomDefault": false,
+    "exitDefault": 0,
+    "exit8192": 0
+  },
+  {
+    "file": "tests/integration/destination-details.test.tsx",
+    "peak8192": 344.8,
+    "peakDefault": 335.3,
+    "heapUsed8192": 104,
+    "tests": "Tests  7 passed (7)",
+    "oomDefault": false,
+    "exitDefault": 0,
+    "exit8192": 0
+  },
+  {
+    "file": "tests/integration/multifloor-wayfinding.test.tsx",
+    "peak8192": 326.4,
+    "peakDefault": 330.6,
+    "heapUsed8192": 96,
+    "tests": "Tests  5 passed (5)",
+    "oomDefault": false,
+    "exitDefault": 0,
+    "exit8192": 0
+  },
+  {
+    "file": "tests/unit/map-raster.test.ts",
+    "peak8192": 322.9,
+    "peakDefault": 330.9,
+    "heapUsed8192": 64,
+    "tests": "Tests  14 passed (14)",
+    "oomDefault": false,
+    "exitDefault": 0,
+    "exit8192": 0
+  },
+  {
+    "file": "tests/unit/navigation-source-picker.test.tsx",
+    "peak8192": 321.4,
+    "peakDefault": 333.6,
+    "heapUsed8192": 69,
+    "tests": "Tests  6 passed (6)",
+    "oomDefault": false,
+    "exitDefault": 0,
+    "exit8192": 0
+  },
+  {
+    "file": "tests/integration/visual-playback.qa.test.tsx",
+    "peak8192": 320.2,
+    "peakDefault": 326.2,
+    "heapUsed8192": 79,
+    "tests": "Tests  2 passed (2)",
+    "oomDefault": false,
+    "exitDefault": 0,
+    "exit8192": 0
+  },
+  {
+    "file": "tests/unit/navigation-editor-walkable-layer.test.tsx",
+    "peak8192": 314.7,
+    "peakDefault": 311,
+    "heapUsed8192": 57,
+    "tests": "Tests  2 passed (2)",
+    "oomDefault": false,
+    "exitDefault": 0,
+    "exit8192": 0
+  },
+  {
+    "file": "tests/unit/navigation-editor-performance.test.tsx",
+    "peak8192": 309.5,
+    "peakDefault": 328.8,
+    "heapUsed8192": 79,
+    "tests": "Tests  8 passed | 1 skipped (9)",
+    "oomDefault": false,
+    "exitDefault": 0,
+    "exit8192": 0
+  },
+  {
+    "file": "tests/integration/route-endpoint-pin.test.tsx",
+    "peak8192": 281.8,
+    "peakDefault": 287.4,
+    "heapUsed8192": 61,
+    "tests": "Tests  14 passed (14)",
+    "oomDefault": false,
+    "exitDefault": 0,
+    "exit8192": 0
+  },
+  {
+    "file": "tests/integration/visual-corners.qa.test.ts",
+    "peak8192": 266.6,
+    "peakDefault": 265.1,
+    "heapUsed8192": 56,
+    "tests": "Tests  4 failed (4)",
+    "oomDefault": false,
+    "exitDefault": 1,
+    "exit8192": 1
+  },
+  {
+    "file": "tests/integration/navigation-v2-routing.qa.test.ts",
+    "peak8192": 236.9,
+    "peakDefault": 111.2,
+    "heapUsed8192": 37,
+    "tests": "Tests  2 failed | 1 passed (3)",
+    "oomDefault": false,
+    "exitDefault": 1,
+    "exit8192": 1
+  },
+  {
+    "file": "tests/integration/live-data.qa.test.ts",
+    "peak8192": 234.9,
+    "peakDefault": null,
+    "heapUsed8192": 40,
+    "tests": "Tests  2 failed | 3 passed (5)",
+    "oomDefault": null,
+    "exitDefault": null,
+    "exit8192": 1
+  },
+  {
+    "file": "tests/unit/navigation-authoring.test.ts",
+    "peak8192": 231.3,
+    "peakDefault": 236.8,
+    "heapUsed8192": 12,
+    "tests": "Tests  6 passed (6)",
+    "oomDefault": false,
+    "exitDefault": 0,
+    "exit8192": 0
+  },
+  {
+    "file": "tests/unit/block-geometry-cache.test.ts",
+    "peak8192": 226.1,
+    "peakDefault": 94.8,
+    "heapUsed8192": 39,
+    "tests": "Tests  4 passed (4)",
+    "oomDefault": false,
+    "exitDefault": 0,
+    "exit8192": 0
+  },
+  {
+    "file": "tests/integration/availability-contract.qa.test.ts",
+    "peak8192": 222.3,
+    "peakDefault": 222,
+    "heapUsed8192": 43,
+    "tests": "Tests  7 passed (7)",
+    "oomDefault": false,
+    "exitDefault": 0,
+    "exit8192": 0
+  },
+  {
+    "file": "tests/integration/route-endpoint-pin-idle.test.tsx",
+    "peak8192": 219.1,
+    "peakDefault": 227,
+    "heapUsed8192": 57,
+    "tests": "Tests  1 passed (1)",
+    "oomDefault": false,
+    "exitDefault": 0,
+    "exit8192": 0
+  },
+  {
+    "file": "tests/unit/routing.test.ts",
+    "peak8192": 95.3,
+    "peakDefault": 98.7,
+    "heapUsed8192": 14,
+    "tests": "Tests  44 passed (44)",
+    "oomDefault": false,
+    "exitDefault": 0,
+    "exit8192": 0
+  },
+  {
+    "file": "tests/unit/navigation-editor.test.ts",
+    "peak8192": 92.2,
+    "peakDefault": 99,
+    "heapUsed8192": 13,
+    "tests": "Tests  16 passed (16)",
+    "oomDefault": false,
+    "exitDefault": 0,
+    "exit8192": 0
+  },
+  {
+    "file": "tests/unit/map-label-policy.test.ts",
+    "peak8192": 92,
+    "peakDefault": 98.9,
+    "heapUsed8192": 11,
+    "tests": "Tests  35 passed (35)",
+    "oomDefault": false,
+    "exitDefault": 0,
+    "exit8192": 0
+  },
+  {
+    "file": "tests/unit/media-upload.test.ts",
+    "peak8192": 91.9,
+    "peakDefault": 98.4,
+    "heapUsed8192": 11,
+    "tests": "Tests  2 passed (2)",
+    "oomDefault": false,
+    "exitDefault": 0,
+    "exit8192": 0
+  },
+  {
+    "file": "tests/unit/route-playback.test.ts",
+    "peak8192": 91.9,
+    "peakDefault": 100.6,
+    "heapUsed8192": 11,
+    "tests": "Tests  3 passed (3)",
+    "oomDefault": false,
+    "exitDefault": 0,
+    "exit8192": 0
+  },
+  {
+    "file": "tests/integration/floor-01-safety.qa.test.ts",
+    "peak8192": 91.4,
+    "peakDefault": 93.5,
+    "heapUsed8192": 12,
+    "tests": "Tests  15 passed (15)",
+    "oomDefault": false,
+    "exitDefault": 0,
+    "exit8192": 0
+  },
+  {
+    "file": "tests/unit/navigation-route.test.ts",
+    "peak8192": 91.3,
+    "peakDefault": 99.3,
+    "heapUsed8192": 14,
+    "tests": "Tests  5 passed (5)",
+    "oomDefault": false,
+    "exitDefault": 0,
+    "exit8192": 0
+  },
+  {
+    "file": "tests/unit/availability.test.ts",
+    "peak8192": 91.1,
+    "peakDefault": 95.1,
+    "heapUsed8192": 11,
+    "tests": "Tests  3 passed (3)",
+    "oomDefault": false,
+    "exitDefault": 0,
+    "exit8192": 0
+  },
+  {
+    "file": "tests/unit/audio.test.ts",
+    "peak8192": 90.9,
+    "peakDefault": 94.9,
+    "heapUsed8192": 12,
+    "tests": "Tests  6 passed (6)",
+    "oomDefault": false,
+    "exitDefault": 0,
+    "exit8192": 0
+  },
+  {
+    "file": "tests/unit/instructions.test.ts",
+    "peak8192": 90.9,
+    "peakDefault": 97.9,
+    "heapUsed8192": 13,
+    "tests": "Tests  1 failed | 21 passed (22)",
+    "oomDefault": false,
+    "exitDefault": 1,
+    "exit8192": 1
+  },
+  {
+    "file": "tests/unit/route-reveal.test.ts",
+    "peak8192": 90.8,
+    "peakDefault": 98.2,
+    "heapUsed8192": 12,
+    "tests": "Tests  6 passed (6)",
+    "oomDefault": false,
+    "exitDefault": 0,
+    "exit8192": 0
+  },
+  {
+    "file": "tests/unit/visual-route.test.ts",
+    "peak8192": 90.8,
+    "peakDefault": 94.5,
+    "heapUsed8192": 19,
+    "tests": "Tests  19 passed (19)",
+    "oomDefault": false,
+    "exitDefault": 0,
+    "exit8192": 0
+  },
+  {
+    "file": "tests/unit/upload-route.test.ts",
+    "peak8192": 90.6,
+    "peakDefault": 93.5,
+    "heapUsed8192": 13,
+    "tests": "Tests  2 passed (2)",
+    "oomDefault": false,
+    "exitDefault": 0,
+    "exit8192": 0
+  },
+  {
+    "file": "tests/unit/map-content-presentation.test.ts",
+    "peak8192": 90.4,
+    "peakDefault": 98.7,
+    "heapUsed8192": 17,
+    "tests": "Tests  3 passed (3)",
+    "oomDefault": false,
+    "exitDefault": 0,
+    "exit8192": 0
+  },
+  {
+    "file": "tests/unit/search.test.ts",
+    "peak8192": 90.1,
+    "peakDefault": 98.8,
+    "heapUsed8192": 12,
+    "tests": "Tests  9 passed (9)",
+    "oomDefault": false,
+    "exitDefault": 0,
+    "exit8192": 0
+  },
+  {
+    "file": "tests/unit/multifloor-navigation.test.ts",
+    "peak8192": 89.9,
+    "peakDefault": 98.6,
+    "heapUsed8192": 12,
+    "tests": "Tests  4 passed (4)",
+    "oomDefault": false,
+    "exitDefault": 0,
+    "exit8192": 0
+  },
+  {
+    "file": "tests/unit/palette.test.ts",
+    "peak8192": 89.9,
+    "peakDefault": 98.2,
+    "heapUsed8192": 11,
+    "tests": "Tests  2 passed (2)",
+    "oomDefault": false,
+    "exitDefault": 0,
+    "exit8192": 0
+  },
+  {
+    "file": "tests/unit/i18n.test.ts",
+    "peak8192": 89.8,
+    "peakDefault": 100,
+    "heapUsed8192": 11,
+    "tests": "Tests  21 passed (21)",
+    "oomDefault": false,
+    "exitDefault": 0,
+    "exit8192": 0
+  },
+  {
+    "file": "tests/integration/route-safety.qa.test.ts",
+    "peak8192": 89.7,
+    "peakDefault": 94.8,
+    "heapUsed8192": 13,
+    "tests": "Tests  6 passed (6)",
+    "oomDefault": false,
+    "exitDefault": 0,
+    "exit8192": 0
+  }
+]

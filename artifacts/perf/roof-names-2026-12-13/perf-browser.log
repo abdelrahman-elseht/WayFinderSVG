@@ -1,0 +1,99 @@
+{
+ "viewport": "1920x1080",
+ "perFloor": {
+  "GF|en": {
+   "withText": 106,
+   "without": 105,
+   "textCalls": 1,
+   "textures": 2,
+   "geometries": 54,
+   "atlas": {
+    "quads": 222,
+    "atlasWidth": 1024,
+    "atlasHeight": 433,
+    "atlasBytes": 591189,
+    "strings": 70
+   },
+   "atlasMB": 0.564
+  },
+  "01|en": {
+   "withText": 104,
+   "without": 103,
+   "textCalls": 1,
+   "textures": 3,
+   "geometries": 105,
+   "atlas": {
+    "quads": 251,
+    "atlasWidth": 1024,
+    "atlasHeight": 592,
+    "atlasBytes": 808277,
+    "strings": 92
+   },
+   "atlasMB": 0.771
+  },
+  "02|en": {
+   "withText": 40,
+   "without": 39,
+   "textCalls": 1,
+   "textures": 4,
+   "geometries": 124,
+   "atlas": {
+    "quads": 101,
+    "atlasWidth": 1024,
+    "atlasHeight": 222,
+    "atlasBytes": 303104,
+    "strings": 31
+   },
+   "atlasMB": 0.289
+  },
+  "GF|ar": {
+   "withText": 106,
+   "without": 105,
+   "textCalls": 1,
+   "textures": 4,
+   "geometries": 124,
+   "atlas": {
+    "quads": 225,
+    "atlasWidth": 1024,
+    "atlasHeight": 552,
+    "atlasBytes": 753664,
+    "strings": 77
+   },
+   "atlasMB": 0.719
+  },
+  "01|ar": {
+   "withText": 104,
+   "without": 103,
+   "textCalls": 1,
+   "textures": 4,
+   "geometries": 124,
+   "atlas": {
+    "quads": 263,
+    "atlasWidth": 1024,
+    "atlasHeight": 589,
+    "atlasBytes": 804181,
+    "strings": 94
+   },
+   "atlasMB": 0.767
+  },
+  "02|ar": {
+   "withText": 40,
+   "without": 39,
+   "textCalls": 1,
+   "textures": 4,
+   "geometries": 124,
+   "atlas": {
+    "quads": 100,
+    "atlasWidth": 1024,
+    "atlasHeight": 279,
+    "atlasBytes": 380928,
+    "strings": 34
+   },
+   "atlasMB": 0.363
+  }
+ },
+ "idle": {
+  "seconds": 2,
+  "rendersDuringIdle": 0
+ }
+}

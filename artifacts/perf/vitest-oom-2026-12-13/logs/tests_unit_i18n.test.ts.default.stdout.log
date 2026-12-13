@@ -1,0 +1,30 @@
+
+ RUN  v4.1.11 E:/tmp/waysvg/sandbox
+
+ ✓ tests/unit/i18n.test.ts > language resolution > resolves Arabic locale ar 2ms 11 MB heap used
+ ✓ tests/unit/i18n.test.ts > language resolution > resolves Arabic locale AR 0ms 11 MB heap used
+ ✓ tests/unit/i18n.test.ts > language resolution > resolves Arabic locale ar-EG 0ms 12 MB heap used
+ ✓ tests/unit/i18n.test.ts > language resolution > resolves Arabic locale  ar_SA  0ms 12 MB heap used
+ ✓ tests/unit/i18n.test.ts > language resolution > resolves Arabic locale ar-Arab-EG 0ms 12 MB heap used
+ ✓ tests/unit/i18n.test.ts > language resolution > defaults unsupported values safely to English: en 0ms 12 MB heap used
+ ✓ tests/unit/i18n.test.ts > language resolution > defaults unsupported values safely to English: EN-us 0ms 12 MB heap used
+ ✓ tests/unit/i18n.test.ts > language resolution > defaults unsupported values safely to English: fr 0ms 12 MB heap used
+ ✓ tests/unit/i18n.test.ts > language resolution > defaults unsupported values safely to English: arabic 1ms 12 MB heap used
+ ✓ tests/unit/i18n.test.ts > language resolution > defaults unsupported values safely to English:  0ms 12 MB heap used
+ ✓ tests/unit/i18n.test.ts > language resolution > defaults unsupported values safely to English: arbitrary 0ms 12 MB heap used
+ ✓ tests/unit/i18n.test.ts > language resolution > defaults unsupported values safely to English: ar-! 0ms 12 MB heap used
+ ✓ tests/unit/i18n.test.ts > language resolution > defaults unsupported values safely to English: null 0ms 12 MB heap used
+ ✓ tests/unit/i18n.test.ts > language resolution > defaults unsupported values safely to English: undefined 0ms 12 MB heap used
+ ✓ tests/unit/i18n.test.ts > language resolution > defaults unsupported values safely to English: {} 0ms 12 MB heap used
+ ✓ tests/unit/i18n.test.ts > language resolution > defaults unsupported values safely to English: 4 0ms 12 MB heap used
+ ✓ tests/unit/i18n.test.ts > language resolution > defaults unsupported values safely to English: ar 0ms 12 MB heap used
+ ✓ tests/unit/i18n.test.ts > language resolution > uses the language direction consistently 0ms 12 MB heap used
+ ✓ tests/unit/i18n.test.ts > visitor messages > has complete nonempty Arabic and English dictionaries 1ms 12 MB heap used
+ ✓ tests/unit/i18n.test.ts > visitor messages > localizes interactive and unavailable states 0ms 12 MB heap used
+ ✓ tests/unit/i18n.test.ts > visitor messages > returns unknown keys visibly and does not expose prototype properties 0ms 12 MB heap used
+
+ Test Files  1 passed (1)
+      Tests  21 passed (21)
+   Start at  01:18:56
+   Duration  292ms (transform 47ms, setup 0ms, import 76ms, tests 10ms, environment 0ms)
+

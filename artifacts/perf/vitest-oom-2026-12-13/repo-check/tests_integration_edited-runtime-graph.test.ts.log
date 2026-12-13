@@ -1,0 +1,31 @@
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.11 F:/projects/WaySvgOpt
+
+ × tests/integration/edited-runtime-graph.test.ts > intentionally unsafe edited runtime graph > loads the edited geometry through the explicit runtime path while strict validation rejects it 3155ms
+   → Missing registered floor: B03/02
+ ✓ tests/integration/edited-runtime-graph.test.ts > intentionally unsafe edited runtime graph > still rejects malformed graph references in runtime diagnostic mode 50ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/integration/edited-runtime-graph.test.ts > intentionally unsafe edited runtime graph > loads the edited geometry through the explicit runtime path while strict validation rejects it
+Error: Missing registered floor: B03/02
+ ❯ createMapRegistry packages/map-engine/src/registry.ts:30:56
+     28|   }
+     29|   for (const building of buildings.values()) for (const floorId of bui…
+     30|     if(!floors.has(`${building.id}/${floorId}`)) throw new Error(`Miss…
+       |                                                        ^
+     31|   }
+     32|   return {
+ ❯ tests/integration/edited-runtime-graph.test.ts:18:22
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed (2)
+   Start at  01:26:30
+   Duration  5.00s (transform 931ms, setup 0ms, import 1.34s, tests 3.21s, environment 0ms)
+

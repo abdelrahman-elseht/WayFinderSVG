@@ -53,6 +53,18 @@ describe('CMS content store', () => {
     expect(() => validateFloorBundle(floor, graph, contents, { allowUnsafeGeometry: true })).toThrow(/stickerLabel/);
   });
 
+  it('accepts valid roof text options and rejects malformed ones', () => {
+    const contents = structuredClone(canonical);
+    contents[0].presentation = { roofText: { color: '#AaBbCc', hidden: true, content: 'both', size: 'larger' } };
+    expect(() => validateFloorBundle(floor, graph, contents, { allowUnsafeGeometry: true })).not.toThrow();
+    contents[0].presentation = { roofText: {} };
+    expect(() => validateFloorBundle(floor, graph, contents, { allowUnsafeGeometry: true })).not.toThrow();
+    for (const roofText of [{ color: 'red' }, { color: '#fff' }, { hidden: 'no' }, { content: 'title' }, { size: 'huge' }, { font: 'serif' }, [], null, 'x']) {
+      contents[0].presentation = { roofText } as unknown as RoomContent['presentation'];
+      expect(() => validateFloorBundle(floor, graph, contents, { allowUnsafeGeometry: true })).toThrow(/roofText/);
+    }
+  });
+
   it('keeps semantic names and descriptions bilingual and nonblank', () => {
     for (const language of ['en', 'ar'] as const) {
       const contents = structuredClone(canonical);

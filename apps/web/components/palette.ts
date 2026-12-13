@@ -33,6 +33,8 @@ export const mapPalette = {
   routeDestination: '#0B356F',
   routeUnderlay: '#FFFFFF',
   endpointUnderlay: '#FFFFFF',
+  // Door leaves (D023): 4.1:1 to 5.3:1 against the floor and category roofs (3.3:1 hover, 2.2:1 selected roof); used by no other element.
+  door: '#B4440F',
 } as const;
 
 export const highContrastMapPalette = {
@@ -48,6 +50,7 @@ export const highContrastMapPalette = {
   routeDestination: '#0B356F',
   routeUnderlay: '#FFFFFF',
   endpointUnderlay: '#FFFFFF',
+  door: '#000000',
 } as const;
 
 export const interactionColors = {

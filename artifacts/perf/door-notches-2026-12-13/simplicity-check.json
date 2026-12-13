@@ -1,0 +1,1428 @@
+{
+  "depth": 10,
+  "floors": {
+    "GF": {
+      "notched": 36,
+      "selfIntersectingNotched": 0,
+      "selfIntersectingBefore": 0,
+      "addedVerticesHistogram": {
+        "2": 5,
+        "3": 17,
+        "4": 14
+      },
+      "areaRemovedBelowWidthTimesDepth": [
+        {
+          "code": "G-05",
+          "areaRemoved": 266.22,
+          "expectedMax": 335.24
+        },
+        {
+          "code": "G-07",
+          "areaRemoved": 231.72,
+          "expectedMax": 278.25
+        },
+        {
+          "code": "G-08",
+          "areaRemoved": 276.32,
+          "expectedMax": 354.75
+        },
+        {
+          "code": "G-10",
+          "areaRemoved": 184.08,
+          "expectedMax": 269.86
+        },
+        {
+          "code": "G-11",
+          "areaRemoved": 251.76,
+          "expectedMax": 326.55
+        },
+        {
+          "code": "G-12",
+          "areaRemoved": 308.51,
+          "expectedMax": 354.75
+        },
+        {
+          "code": "G-13",
+          "areaRemoved": 306.06,
+          "expectedMax": 354.75
+        },
+        {
+          "code": "G-15",
+          "areaRemoved": 254.35,
+          "expectedMax": 326.55
+        },
+        {
+          "code": "G-16",
+          "areaRemoved": 251.42,
+          "expectedMax": 326.54
+        },
+        {
+          "code": "G-18",
+          "areaRemoved": 239.89,
+          "expectedMax": 278.25
+        },
+        {
+          "code": "G-22",
+          "areaRemoved": 254.12,
+          "expectedMax": 326.55
+        },
+        {
+          "code": "G-24",
+          "areaRemoved": 238.06,
+          "expectedMax": 278.25
+        },
+        {
+          "code": "G-25",
+          "areaRemoved": 305.6,
+          "expectedMax": 354.75
+        },
+        {
+          "code": "G-27",
+          "areaRemoved": 287,
+          "expectedMax": 354.75
+        },
+        {
+          "code": "G-29",
+          "areaRemoved": 233.16,
+          "expectedMax": 278.25
+        },
+        {
+          "code": "G-30",
+          "areaRemoved": 229.52,
+          "expectedMax": 278.25
+        },
+        {
+          "code": "G-32",
+          "areaRemoved": 271.55,
+          "expectedMax": 354.75
+        },
+        {
+          "code": "G-33",
+          "areaRemoved": 306.28,
+          "expectedMax": 354.75
+        },
+        {
+          "code": "G-34",
+          "areaRemoved": 251.97,
+          "expectedMax": 299.25
+        },
+        {
+          "code": "G-35",
+          "areaRemoved": 254.37,
+          "expectedMax": 326.55
+        },
+        {
+          "code": "G-36",
+          "areaRemoved": 254.24,
+          "expectedMax": 326.55
+        },
+        {
+          "code": "G-37",
+          "areaRemoved": 257.16,
+          "expectedMax": 326.55
+        },
+        {
+          "code": "G-38",
+          "areaRemoved": 225.38,
+          "expectedMax": 299.25
+        },
+        {
+          "code": "G-39",
+          "areaRemoved": 282.65,
+          "expectedMax": 354.75
+        },
+        {
+          "code": "G-41",
+          "areaRemoved": 285.15,
+          "expectedMax": 354.76
+        },
+        {
+          "code": "G-42",
+          "areaRemoved": 308.62,
+          "expectedMax": 354.76
+        },
+        {
+          "code": "G-43",
+          "areaRemoved": 232.21,
+          "expectedMax": 278.25
+        },
+        {
+          "code": "G-45",
+          "areaRemoved": 232.24,
+          "expectedMax": 278.25
+        },
+        {
+          "code": "G-46",
+          "areaRemoved": 229.81,
+          "expectedMax": 278.24
+        },
+        {
+          "code": "G-47",
+          "areaRemoved": 238.17,
+          "expectedMax": 278.25
+        },
+        {
+          "code": "G-48",
+          "areaRemoved": 283.08,
+          "expectedMax": 354.76
+        },
+        {
+          "code": "G-49",
+          "areaRemoved": 327.31,
+          "expectedMax": 406.06
+        },
+        {
+          "code": "G-50",
+          "areaRemoved": 232.13,
+          "expectedMax": 278.25
+        },
+        {
+          "code": "G-51",
+          "areaRemoved": 245.99,
+          "expectedMax": 326.54
+        },
+        {
+          "code": "G-52",
+          "areaRemoved": 246.32,
+          "expectedMax": 326.54
+        },
+        {
+          "code": "G-54",
+          "areaRemoved": 308.45,
+          "expectedMax": 354.75
+        }
+      ],
+      "rows": [
+        {
+          "code": "G-05",
+          "notched": true,
+          "addedVertices": 3,
+          "openingWidth": 33.52,
+          "areaRemoved": 266.22,
+          "expectedMax": 335.24,
+          "selfIntersections": 0,
+          "baseSelfIntersections": 0
+        },
+        {
+          "code": "G-07",
+          "notched": true,
+          "addedVertices": 3,
+          "openingWidth": 27.83,
+          "areaRemoved": 231.72,
+          "expectedMax": 278.25,
+          "selfIntersections": 0,
+          "baseSelfIntersections": 0
+        },
+        {
+          "code": "G-08",
+          "notched": true,
+          "addedVertices": 4,
+          "openingWidth": 35.47,
+          "areaRemoved": 276.32,
+          "expectedMax": 354.75,
+          "selfIntersections": 0,
+          "baseSelfIntersections": 0
+        },
+        {
+          "code": "G-10",
+          "notched": true,
+          "addedVertices": 3,
+          "openingWidth": 26.99,
+          "areaRemoved": 184.08,
+          "expectedMax": 269.86,
+          "selfIntersections": 0,
+          "baseSelfIntersections": 0
+        },
+        {
+          "code": "G-11",
+          "notched": true,
+          "addedVertices": 4,
+          "openingWidth": 32.65,
+          "areaRemoved": 251.76,
+          "expectedMax": 326.55,
+          "selfIntersections": 0,
+          "baseSelfIntersections": 0
+        },
+        {
+          "code": "G-12",
+          "notched": true,
+          "addedVertices": 3,
+          "openingWidth": 35.48,
+          "areaRemoved": 308.51,
+          "expectedMax": 354.75,
+          "selfIntersections": 0,
+          "baseSelfIntersections": 0
+        },
+        {
+          "code": "G-13",
+          "notched": true,
+          "addedVertices": 4,
+          "openingWidth": 35.48,
+          "areaRemoved": 306.06,
+          "expectedMax": 354.75,
+          "selfIntersections": 0,
+          "baseSelfIntersections": 0
+        },
+        {
+          "code": "G-15",
+          "notched": true,
+          "addedVertices": 3,
+          "openingWidth": 32.66,
+          "areaRemoved": 254.35,
+          "expectedMax": 326.55,
+          "selfIntersections": 0,
+          "baseSelfIntersections": 0
+        },
+        {
+          "code": "G-16",
+          "notched": true,
+          "addedVertices": 4,
+          "openingWidth": 32.65,
+          "areaRemoved": 251.42,
+          "expectedMax": 326.54,
+          "selfIntersections": 0,
+          "baseSelfIntersections": 0
+        },
+        {
+          "code": "G-18",
+          "notched": true,
+          "addedVertices": 4,
+          "openingWidth": 27.83,
+          "areaRemoved": 239.89,
+          "expectedMax": 278.25,
+          "selfIntersections": 0,
+          "baseSelfIntersections": 0
+        },
+        {
+          "code": "G-22",
+          "notched": true,
+          "addedVertices": 3,
+          "openingWidth": 32.65,
+          "areaRemoved": 254.12,
+          "expectedMax": 326.55,
+          "selfIntersections": 0,
+          "baseSelfIntersections": 0
+        },
+        {
+          "code": "G-24",
+          "notched": true,
+          "addedVertices": 4,
+          "openingWidth": 27.83,
+          "areaRemoved": 238.06,
+          "expectedMax": 278.25,
+          "selfIntersections": 0,
+          "baseSelfIntersections": 0
+        },
+        {
+          "code": "G-25",
+          "notched": true,
+          "addedVertices": 4,
+          "openingWidth": 35.47,
+          "areaRemoved": 305.6,
+          "expectedMax": 354.75,
+          "selfIntersections": 0,
+          "baseSelfIntersections": 0
+        },
+        {
+          "code": "G-27",
+          "notched": true,
+          "addedVertices": 2,
+          "openingWidth": 35.48,
+          "areaRemoved": 287,
+          "expectedMax": 354.75,
+          "selfIntersections": 0,
+          "baseSelfIntersections": 0
+        },
+        {
+          "code": "G-29",
+          "notched": true,
+          "addedVertices": 3,
+          "openingWidth": 27.83,
+          "areaRemoved": 233.16,
+          "expectedMax": 278.25,
+          "selfIntersections": 0,
+          "baseSelfIntersections": 0
+        },
+        {
+          "code": "G-30",
+          "notched": true,
+          "addedVertices": 4,
+          "openingWidth": 27.83,
+          "areaRemoved": 229.52,
+          "expectedMax": 278.25,
+          "selfIntersections": 0,
+          "baseSelfIntersections": 0
+        },
+        {
+          "code": "G-32",
+          "notched": true,
+          "addedVertices": 4,
+          "openingWidth": 35.47,
+          "areaRemoved": 271.55,
+          "expectedMax": 354.75,
+          "selfIntersections": 0,
+          "baseSelfIntersections": 0
+        },
+        {
+          "code": "G-33",
+          "notched": true,
+          "addedVertices": 4,
+          "openingWidth": 35.48,
+          "areaRemoved": 306.28,
+          "expectedMax": 354.75,
+          "selfIntersections": 0,
+          "baseSelfIntersections": 0
+        },
+        {
+          "code": "G-34",
+          "notched": true,
+          "addedVertices": 3,
+          "openingWidth": 29.92,
+          "areaRemoved": 251.97,
+          "expectedMax": 299.25,
+          "selfIntersections": 0,
+          "baseSelfIntersections": 0
+        },
+        {
+          "code": "G-35",
+          "notched": true,
+          "addedVertices": 3,
+          "openingWidth": 32.65,
+          "areaRemoved": 254.37,
+          "expectedMax": 326.55,
+          "selfIntersections": 0,
+          "baseSelfIntersections": 0
+        },
+        {
+          "code": "G-36",
+          "notched": true,
+          "addedVertices": 3,
+          "openingWidth": 32.65,
+          "areaRemoved": 254.24,
+          "expectedMax": 326.55,
+          "selfIntersections": 0,
+          "baseSelfIntersections": 0
+        },
+        {
+          "code": "G-37",
+          "notched": true,
+          "addedVertices": 2,
+          "openingWidth": 32.65,
+          "areaRemoved": 257.16,
+          "expectedMax": 326.55,
+          "selfIntersections": 0,
+          "baseSelfIntersections": 0
+        },
+        {
+          "code": "G-38",
+          "notched": true,
+          "addedVertices": 3,
+          "openingWidth": 29.93,
+          "areaRemoved": 225.38,
+          "expectedMax": 299.25,
+          "selfIntersections": 0,
+          "baseSelfIntersections": 0
+        },
+        {
+          "code": "G-39",
+          "notched": true,
+          "addedVertices": 3,
+          "openingWidth": 35.48,
+          "areaRemoved": 282.65,
+          "expectedMax": 354.75,
+          "selfIntersections": 0,
+          "baseSelfIntersections": 0
+        },
+        {
+          "code": "G-41",
+          "notched": true,
+          "addedVertices": 2,
+          "openingWidth": 35.48,
+          "areaRemoved": 285.15,
+          "expectedMax": 354.76,
+          "selfIntersections": 0,
+          "baseSelfIntersections": 0
+        },
+        {
+          "code": "G-42",
+          "notched": true,
+          "addedVertices": 3,
+          "openingWidth": 35.48,
+          "areaRemoved": 308.62,
+          "expectedMax": 354.76,
+          "selfIntersections": 0,
+          "baseSelfIntersections": 0
+        },
+        {
+          "code": "G-43",
+          "notched": true,
+          "addedVertices": 3,
+          "openingWidth": 27.83,
+          "areaRemoved": 232.21,
+          "expectedMax": 278.25,
+          "selfIntersections": 0,
+          "baseSelfIntersections": 0
+        },
+        {
+          "code": "G-45",
+          "notched": true,
+          "addedVertices": 3,
+          "openingWidth": 27.83,
+          "areaRemoved": 232.24,
+          "expectedMax": 278.25,
+          "selfIntersections": 0,
+          "baseSelfIntersections": 0
+        },
+        {
+          "code": "G-46",
+          "notched": true,
+          "addedVertices": 4,
+          "openingWidth": 27.82,
+          "areaRemoved": 229.81,
+          "expectedMax": 278.24,
+          "selfIntersections": 0,
+          "baseSelfIntersections": 0
+        },
+        {
+          "code": "G-47",
+          "notched": true,
+          "addedVertices": 4,
+          "openingWidth": 27.82,
+          "areaRemoved": 238.17,
+          "expectedMax": 278.25,
+          "selfIntersections": 0,
+          "baseSelfIntersections": 0
+        },
+        {
+          "code": "G-48",
+          "notched": true,
+          "addedVertices": 3,
+          "openingWidth": 35.48,
+          "areaRemoved": 283.08,
+          "expectedMax": 354.76,
+          "selfIntersections": 0,
+          "baseSelfIntersections": 0
+        },
+        {
+          "code": "G-49",
+          "notched": true,
+          "addedVertices": 2,
+          "openingWidth": 40.61,
+          "areaRemoved": 327.31,
+          "expectedMax": 406.06,
+          "selfIntersections": 0,
+          "baseSelfIntersections": 0
+        },
+        {
+          "code": "G-50",
+          "notched": true,
+          "addedVertices": 3,
+          "openingWidth": 27.83,
+          "areaRemoved": 232.13,
+          "expectedMax": 278.25,
+          "selfIntersections": 0,
+          "baseSelfIntersections": 0
+        },
+        {
+          "code": "G-51",
+          "notched": true,
+          "addedVertices": 4,
+          "openingWidth": 32.65,
+          "areaRemoved": 245.99,
+          "expectedMax": 326.54,
+          "selfIntersections": 0,
+          "baseSelfIntersections": 0
+        },
+        {
+          "code": "G-52",
+          "notched": true,
+          "addedVertices": 4,
+          "openingWidth": 32.65,
+          "areaRemoved": 246.32,
+          "expectedMax": 326.54,
+          "selfIntersections": 0,
+          "baseSelfIntersections": 0
+        },
+        {
+          "code": "G-54",
+          "notched": true,
+          "addedVertices": 2,
+          "openingWidth": 35.48,
+          "areaRemoved": 308.45,
+          "expectedMax": 354.75,
+          "selfIntersections": 0,
+          "baseSelfIntersections": 0
+        }
+      ]
+    },
+    "01": {
+      "notched": 39,
+      "selfIntersectingNotched": 0,
+      "selfIntersectingBefore": 0,
+      "addedVerticesHistogram": {
+        "3": 17,
+        "4": 22
+      },
+      "areaRemovedBelowWidthTimesDepth": [
+        {
+          "code": "F-07",
+          "areaRemoved": 294.18,
+          "expectedMax": 306.56
+        },
+        {
+          "code": "F-08",
+          "areaRemoved": 295.43,
+          "expectedMax": 306.56
+        },
+        {
+          "code": "F-09",
+          "areaRemoved": 220.9,
+          "expectedMax": 222.86
+        },
+        {
+          "code": "F-11",
+          "areaRemoved": 214.05,
+          "expectedMax": 222.86
+        },
+        {
+          "code": "F-14",
+          "areaRemoved": 294.15,
+          "expectedMax": 306.56
+        },
+        {
+          "code": "F-15",
+          "areaRemoved": 294.17,
+          "expectedMax": 306.57
+        },
+        {
+          "code": "F-16",
+          "areaRemoved": 294.11,
+          "expectedMax": 306.56
+        },
+        {
+          "code": "F-19",
+          "areaRemoved": 186.34,
+          "expectedMax": 206.21
+        },
+        {
+          "code": "F-20",
+          "areaRemoved": 295.58,
+          "expectedMax": 306.57
+        },
+        {
+          "code": "F-21",
+          "areaRemoved": 295.58,
+          "expectedMax": 306.56
+        },
+        {
+          "code": "F-23",
+          "areaRemoved": 271.68,
+          "expectedMax": 289.91
+        },
+        {
+          "code": "F-24",
+          "areaRemoved": 274.06,
+          "expectedMax": 289.92
+        },
+        {
+          "code": "F-25",
+          "areaRemoved": 295.51,
+          "expectedMax": 306.56
+        },
+        {
+          "code": "F-26",
+          "areaRemoved": 243.47,
+          "expectedMax": 262.01
+        },
+        {
+          "code": "F-30",
+          "areaRemoved": 271.49,
+          "expectedMax": 289.95
+        },
+        {
+          "code": "F-31",
+          "areaRemoved": 220.82,
+          "expectedMax": 223.05
+        },
+        {
+          "code": "F-32",
+          "areaRemoved": 295.69,
+          "expectedMax": 306.45
+        },
+        {
+          "code": "F-33",
+          "areaRemoved": 292.73,
+          "expectedMax": 306.45
+        },
+        {
+          "code": "F-34",
+          "areaRemoved": 295.55,
+          "expectedMax": 306.45
+        },
+        {
+          "code": "F-35",
+          "areaRemoved": 288.95,
+          "expectedMax": 306.45
+        },
+        {
+          "code": "F-36",
+          "areaRemoved": 220.93,
+          "expectedMax": 223.05
+        },
+        {
+          "code": "F-38",
+          "areaRemoved": 271.62,
+          "expectedMax": 289.95
+        },
+        {
+          "code": "F-39",
+          "areaRemoved": 271.7,
+          "expectedMax": 289.95
+        },
+        {
+          "code": "F-40",
+          "areaRemoved": 214.59,
+          "expectedMax": 235.05
+        },
+        {
+          "code": "F-41",
+          "areaRemoved": 245.73,
+          "expectedMax": 262.05
+        },
+        {
+          "code": "F-42",
+          "areaRemoved": 243.89,
+          "expectedMax": 262.05
+        },
+        {
+          "code": "F-43",
+          "areaRemoved": 243.42,
+          "expectedMax": 262.06
+        },
+        {
+          "code": "F-44",
+          "areaRemoved": 271.58,
+          "expectedMax": 289.95
+        },
+        {
+          "code": "F-46",
+          "areaRemoved": 187.69,
+          "expectedMax": 206.25
+        },
+        {
+          "code": "F-47",
+          "areaRemoved": 243.36,
+          "expectedMax": 262.05
+        },
+        {
+          "code": "F-48",
+          "areaRemoved": 273.89,
+          "expectedMax": 289.95
+        },
+        {
+          "code": "F-50",
+          "areaRemoved": 214.13,
+          "expectedMax": 223.05
+        },
+        {
+          "code": "F-51",
+          "areaRemoved": 214.19,
+          "expectedMax": 223.05
+        },
+        {
+          "code": "F-52",
+          "areaRemoved": 214.29,
+          "expectedMax": 223.05
+        },
+        {
+          "code": "F-53",
+          "areaRemoved": 221.15,
+          "expectedMax": 223.05
+        },
+        {
+          "code": "F-54",
+          "areaRemoved": 213.94,
+          "expectedMax": 223.05
+        },
+        {
+          "code": "F-55",
+          "areaRemoved": 214.3,
+          "expectedMax": 223.05
+        },
+        {
+          "code": "F-56",
+          "areaRemoved": 242.95,
+          "expectedMax": 262.05
+        },
+        {
+          "code": "F-59",
+          "areaRemoved": 271.47,
+          "expectedMax": 289.91
+        }
+      ],
+      "rows": [
+        {
+          "code": "F-07",
+          "notched": true,
+          "addedVertices": 3,
+          "openingWidth": 30.66,
+          "areaRemoved": 294.18,
+          "expectedMax": 306.56,
+          "selfIntersections": 0,
+          "baseSelfIntersections": 0
+        },
+        {
+          "code": "F-08",
+          "notched": true,
+          "addedVertices": 3,
+          "openingWidth": 30.66,
+          "areaRemoved": 295.43,
+          "expectedMax": 306.56,
+          "selfIntersections": 0,
+          "baseSelfIntersections": 0
+        },
+        {
+          "code": "F-09",
+          "notched": true,
+          "addedVertices": 3,
+          "openingWidth": 22.29,
+          "areaRemoved": 220.9,
+          "expectedMax": 222.86,
+          "selfIntersections": 0,
+          "baseSelfIntersections": 0
+        },
+        {
+          "code": "F-11",
+          "notched": true,
+          "addedVertices": 4,
+          "openingWidth": 22.29,
+          "areaRemoved": 214.05,
+          "expectedMax": 222.86,
+          "selfIntersections": 0,
+          "baseSelfIntersections": 0
+        },
+        {
+          "code": "F-14",
+          "notched": true,
+          "addedVertices": 3,
+          "openingWidth": 30.66,
+          "areaRemoved": 294.15,
+          "expectedMax": 306.56,
+          "selfIntersections": 0,
+          "baseSelfIntersections": 0
+        },
+        {
+          "code": "F-15",
+          "notched": true,
+          "addedVertices": 3,
+          "openingWidth": 30.66,
+          "areaRemoved": 294.17,
+          "expectedMax": 306.57,
+          "selfIntersections": 0,
+          "baseSelfIntersections": 0
+        },
+        {
+          "code": "F-16",
+          "notched": true,
+          "addedVertices": 3,
+          "openingWidth": 30.66,
+          "areaRemoved": 294.11,
+          "expectedMax": 306.56,
+          "selfIntersections": 0,
+          "baseSelfIntersections": 0
+        },
+        {
+          "code": "F-19",
+          "notched": true,
+          "addedVertices": 4,
+          "openingWidth": 20.62,
+          "areaRemoved": 186.34,
+          "expectedMax": 206.21,
+          "selfIntersections": 0,
+          "baseSelfIntersections": 0
+        },
+        {
+          "code": "F-20",
+          "notched": true,
+          "addedVertices": 3,
+          "openingWidth": 30.66,
+          "areaRemoved": 295.58,
+          "expectedMax": 306.57,
+          "selfIntersections": 0,
+          "baseSelfIntersections": 0
+        },
+        {
+          "code": "F-21",
+          "notched": true,
+          "addedVertices": 3,
+          "openingWidth": 30.66,
+          "areaRemoved": 295.58,
+          "expectedMax": 306.56,
+          "selfIntersections": 0,
+          "baseSelfIntersections": 0
+        },
+        {
+          "code": "F-23",
+          "notched": true,
+          "addedVertices": 4,
+          "openingWidth": 28.99,
+          "areaRemoved": 271.68,
+          "expectedMax": 289.91,
+          "selfIntersections": 0,
+          "baseSelfIntersections": 0
+        },
+        {
+          "code": "F-24",
+          "notched": true,
+          "addedVertices": 3,
+          "openingWidth": 28.99,
+          "areaRemoved": 274.06,
+          "expectedMax": 289.92,
+          "selfIntersections": 0,
+          "baseSelfIntersections": 0
+        },
+        {
+          "code": "F-25",
+          "notched": true,
+          "addedVertices": 3,
+          "openingWidth": 30.66,
+          "areaRemoved": 295.51,
+          "expectedMax": 306.56,
+          "selfIntersections": 0,
+          "baseSelfIntersections": 0
+        },
+        {
+          "code": "F-26",
+          "notched": true,
+          "addedVertices": 4,
+          "openingWidth": 26.2,
+          "areaRemoved": 243.47,
+          "expectedMax": 262.01,
+          "selfIntersections": 0,
+          "baseSelfIntersections": 0
+        },
+        {
+          "code": "F-30",
+          "notched": true,
+          "addedVertices": 4,
+          "openingWidth": 29,
+          "areaRemoved": 271.49,
+          "expectedMax": 289.95,
+          "selfIntersections": 0,
+          "baseSelfIntersections": 0
+        },
+        {
+          "code": "F-31",
+          "notched": true,
+          "addedVertices": 3,
+          "openingWidth": 22.3,
+          "areaRemoved": 220.82,
+          "expectedMax": 223.05,
+          "selfIntersections": 0,
+          "baseSelfIntersections": 0
+        },
+        {
+          "code": "F-32",
+          "notched": true,
+          "addedVertices": 3,
+          "openingWidth": 30.64,
+          "areaRemoved": 295.69,
+          "expectedMax": 306.45,
+          "selfIntersections": 0,
+          "baseSelfIntersections": 0
+        },
+        {
+          "code": "F-33",
+          "notched": true,
+          "addedVertices": 4,
+          "openingWidth": 30.64,
+          "areaRemoved": 292.73,
+          "expectedMax": 306.45,
+          "selfIntersections": 0,
+          "baseSelfIntersections": 0
+        },
+        {
+          "code": "F-34",
+          "notched": true,
+          "addedVertices": 3,
+          "openingWidth": 30.65,
+          "areaRemoved": 295.55,
+          "expectedMax": 306.45,
+          "selfIntersections": 0,
+          "baseSelfIntersections": 0
+        },
+        {
+          "code": "F-35",
+          "notched": true,
+          "addedVertices": 4,
+          "openingWidth": 30.64,
+          "areaRemoved": 288.95,
+          "expectedMax": 306.45,
+          "selfIntersections": 0,
+          "baseSelfIntersections": 0
+        },
+        {
+          "code": "F-36",
+          "notched": true,
+          "addedVertices": 3,
+          "openingWidth": 22.31,
+          "areaRemoved": 220.93,
+          "expectedMax": 223.05,
+          "selfIntersections": 0,
+          "baseSelfIntersections": 0
+        },
+        {
+          "code": "F-38",
+          "notched": true,
+          "addedVertices": 4,
+          "openingWidth": 28.99,
+          "areaRemoved": 271.62,
+          "expectedMax": 289.95,
+          "selfIntersections": 0,
+          "baseSelfIntersections": 0
+        },
+        {
+          "code": "F-39",
+          "notched": true,
+          "addedVertices": 4,
+          "openingWidth": 29,
+          "areaRemoved": 271.7,
+          "expectedMax": 289.95,
+          "selfIntersections": 0,
+          "baseSelfIntersections": 0
+        },
+        {
+          "code": "F-40",
+          "notched": true,
+          "addedVertices": 4,
+          "openingWidth": 23.51,
+          "areaRemoved": 214.59,
+          "expectedMax": 235.05,
+          "selfIntersections": 0,
+          "baseSelfIntersections": 0
+        },
+        {
+          "code": "F-41",
+          "notched": true,
+          "addedVertices": 3,
+          "openingWidth": 26.21,
+          "areaRemoved": 245.73,
+          "expectedMax": 262.05,
+          "selfIntersections": 0,
+          "baseSelfIntersections": 0
+        },
+        {
+          "code": "F-42",
+          "notched": true,
+          "addedVertices": 4,
+          "openingWidth": 26.21,
+          "areaRemoved": 243.89,
+          "expectedMax": 262.05,
+          "selfIntersections": 0,
+          "baseSelfIntersections": 0
+        },
+        {
+          "code": "F-43",
+          "notched": true,
+          "addedVertices": 4,
+          "openingWidth": 26.21,
+          "areaRemoved": 243.42,
+          "expectedMax": 262.06,
+          "selfIntersections": 0,
+          "baseSelfIntersections": 0
+        },
+        {
+          "code": "F-44",
+          "notched": true,
+          "addedVertices": 4,
+          "openingWidth": 28.99,
+          "areaRemoved": 271.58,
+          "expectedMax": 289.95,
+          "selfIntersections": 0,
+          "baseSelfIntersections": 0
+        },
+        {
+          "code": "F-46",
+          "notched": true,
+          "addedVertices": 4,
+          "openingWidth": 20.63,
+          "areaRemoved": 187.69,
+          "expectedMax": 206.25,
+          "selfIntersections": 0,
+          "baseSelfIntersections": 0
+        },
+        {
+          "code": "F-47",
+          "notched": true,
+          "addedVertices": 4,
+          "openingWidth": 26.21,
+          "areaRemoved": 243.36,
+          "expectedMax": 262.05,
+          "selfIntersections": 0,
+          "baseSelfIntersections": 0
+        },
+        {
+          "code": "F-48",
+          "notched": true,
+          "addedVertices": 3,
+          "openingWidth": 28.99,
+          "areaRemoved": 273.89,
+          "expectedMax": 289.95,
+          "selfIntersections": 0,
+          "baseSelfIntersections": 0
+        },
+        {
+          "code": "F-50",
+          "notched": true,
+          "addedVertices": 4,
+          "openingWidth": 22.3,
+          "areaRemoved": 214.13,
+          "expectedMax": 223.05,
+          "selfIntersections": 0,
+          "baseSelfIntersections": 0
+        },
+        {
+          "code": "F-51",
+          "notched": true,
+          "addedVertices": 4,
+          "openingWidth": 22.31,
+          "areaRemoved": 214.19,
+          "expectedMax": 223.05,
+          "selfIntersections": 0,
+          "baseSelfIntersections": 0
+        },
+        {
+          "code": "F-52",
+          "notched": true,
+          "addedVertices": 4,
+          "openingWidth": 22.3,
+          "areaRemoved": 214.29,
+          "expectedMax": 223.05,
+          "selfIntersections": 0,
+          "baseSelfIntersections": 0
+        },
+        {
+          "code": "F-53",
+          "notched": true,
+          "addedVertices": 3,
+          "openingWidth": 22.3,
+          "areaRemoved": 221.15,
+          "expectedMax": 223.05,
+          "selfIntersections": 0,
+          "baseSelfIntersections": 0
+        },
+        {
+          "code": "F-54",
+          "notched": true,
+          "addedVertices": 4,
+          "openingWidth": 22.31,
+          "areaRemoved": 213.94,
+          "expectedMax": 223.05,
+          "selfIntersections": 0,
+          "baseSelfIntersections": 0
+        },
+        {
+          "code": "F-55",
+          "notched": true,
+          "addedVertices": 4,
+          "openingWidth": 22.31,
+          "areaRemoved": 214.3,
+          "expectedMax": 223.05,
+          "selfIntersections": 0,
+          "baseSelfIntersections": 0
+        },
+        {
+          "code": "F-56",
+          "notched": true,
+          "addedVertices": 4,
+          "openingWidth": 26.2,
+          "areaRemoved": 242.95,
+          "expectedMax": 262.05,
+          "selfIntersections": 0,
+          "baseSelfIntersections": 0
+        },
+        {
+          "code": "F-59",
+          "notched": true,
+          "addedVertices": 4,
+          "openingWidth": 28.99,
+          "areaRemoved": 271.47,
+          "expectedMax": 289.91,
+          "selfIntersections": 0,
+          "baseSelfIntersections": 0
+        }
+      ]
+    },
+    "02": {
+      "notched": 17,
+      "selfIntersectingNotched": 0,
+      "selfIntersectingBefore": 0,
+      "addedVerticesHistogram": {
+        "2": 1,
+        "3": 3,
+        "4": 13
+      },
+      "areaRemovedBelowWidthTimesDepth": [
+        {
+          "code": "S-05",
+          "areaRemoved": 369.06,
+          "expectedMax": 393.15
+        },
+        {
+          "code": "S-06",
+          "areaRemoved": 369.3,
+          "expectedMax": 393.15
+        },
+        {
+          "code": "S-07",
+          "areaRemoved": 369.78,
+          "expectedMax": 393.15
+        },
+        {
+          "code": "S-09",
+          "areaRemoved": 332.1,
+          "expectedMax": 355.35
+        },
+        {
+          "code": "S-10",
+          "areaRemoved": 356.73,
+          "expectedMax": 393.15
+        },
+        {
+          "code": "S-11",
+          "areaRemoved": 583.72,
+          "expectedMax": 604.83
+        },
+        {
+          "code": "S-12",
+          "areaRemoved": 291.55,
+          "expectedMax": 302.25
+        },
+        {
+          "code": "S-13",
+          "areaRemoved": 291.57,
+          "expectedMax": 302.25
+        },
+        {
+          "code": "S-14",
+          "areaRemoved": 405.23,
+          "expectedMax": 415.65
+        },
+        {
+          "code": "S-15",
+          "areaRemoved": 404.98,
+          "expectedMax": 415.65
+        },
+        {
+          "code": "S-16",
+          "areaRemoved": 405.22,
+          "expectedMax": 415.65
+        },
+        {
+          "code": "S-17",
+          "areaRemoved": 331.24,
+          "expectedMax": 355.35
+        },
+        {
+          "code": "S-18",
+          "areaRemoved": 364.25,
+          "expectedMax": 393.15
+        },
+        {
+          "code": "S-20",
+          "areaRemoved": 371.98,
+          "expectedMax": 393.15
+        },
+        {
+          "code": "S-22",
+          "areaRemoved": 371.86,
+          "expectedMax": 393.15
+        },
+        {
+          "code": "S-23",
+          "areaRemoved": 372.27,
+          "expectedMax": 393.15
+        },
+        {
+          "code": "S-24",
+          "areaRemoved": 331.82,
+          "expectedMax": 355.35
+        }
+      ],
+      "rows": [
+        {
+          "code": "S-05",
+          "notched": true,
+          "addedVertices": 4,
+          "openingWidth": 39.32,
+          "areaRemoved": 369.06,
+          "expectedMax": 393.15,
+          "selfIntersections": 0,
+          "baseSelfIntersections": 0
+        },
+        {
+          "code": "S-06",
+          "notched": true,
+          "addedVertices": 4,
+          "openingWidth": 39.32,
+          "areaRemoved": 369.3,
+          "expectedMax": 393.15,
+          "selfIntersections": 0,
+          "baseSelfIntersections": 0
+        },
+        {
+          "code": "S-07",
+          "notched": true,
+          "addedVertices": 4,
+          "openingWidth": 39.31,
+          "areaRemoved": 369.78,
+          "expectedMax": 393.15,
+          "selfIntersections": 0,
+          "baseSelfIntersections": 0
+        },
+        {
+          "code": "S-09",
+          "notched": true,
+          "addedVertices": 4,
+          "openingWidth": 35.54,
+          "areaRemoved": 332.1,
+          "expectedMax": 355.35,
+          "selfIntersections": 0,
+          "baseSelfIntersections": 0
+        },
+        {
+          "code": "S-10",
+          "notched": true,
+          "addedVertices": 4,
+          "openingWidth": 39.32,
+          "areaRemoved": 356.73,
+          "expectedMax": 393.15,
+          "selfIntersections": 0,
+          "baseSelfIntersections": 0
+        },
+        {
+          "code": "S-11",
+          "notched": true,
+          "addedVertices": 4,
+          "openingWidth": 60.48,
+          "areaRemoved": 583.72,
+          "expectedMax": 604.83,
+          "selfIntersections": 0,
+          "baseSelfIntersections": 0
+        },
+        {
+          "code": "S-12",
+          "notched": true,
+          "addedVertices": 4,
+          "openingWidth": 30.23,
+          "areaRemoved": 291.55,
+          "expectedMax": 302.25,
+          "selfIntersections": 0,
+          "baseSelfIntersections": 0
+        },
+        {
+          "code": "S-13",
+          "notched": true,
+          "addedVertices": 4,
+          "openingWidth": 30.23,
+          "areaRemoved": 291.57,
+          "expectedMax": 302.25,
+          "selfIntersections": 0,
+          "baseSelfIntersections": 0
+        },
+        {
+          "code": "S-14",
+          "notched": true,
+          "addedVertices": 4,
+          "openingWidth": 41.56,
+          "areaRemoved": 405.23,
+          "expectedMax": 415.65,
+          "selfIntersections": 0,
+          "baseSelfIntersections": 0
+        },
+        {
+          "code": "S-15",
+          "notched": true,
+          "addedVertices": 4,
+          "openingWidth": 41.57,
+          "areaRemoved": 404.98,
+          "expectedMax": 415.65,
+          "selfIntersections": 0,
+          "baseSelfIntersections": 0
+        },
+        {
+          "code": "S-16",
+          "notched": true,
+          "addedVertices": 4,
+          "openingWidth": 41.57,
+          "areaRemoved": 405.22,
+          "expectedMax": 415.65,
+          "selfIntersections": 0,
+          "baseSelfIntersections": 0
+        },
+        {
+          "code": "S-17",
+          "notched": true,
+          "addedVertices": 4,
+          "openingWidth": 35.53,
+          "areaRemoved": 331.24,
+          "expectedMax": 355.35,
+          "selfIntersections": 0,
+          "baseSelfIntersections": 0
+        },
+        {
+          "code": "S-18",
+          "notched": true,
+          "addedVertices": 3,
+          "openingWidth": 39.32,
+          "areaRemoved": 364.25,
+          "expectedMax": 393.15,
+          "selfIntersections": 0,
+          "baseSelfIntersections": 0
+        },
+        {
+          "code": "S-20",
+          "notched": true,
+          "addedVertices": 3,
+          "openingWidth": 39.31,
+          "areaRemoved": 371.98,
+          "expectedMax": 393.15,
+          "selfIntersections": 0,
+          "baseSelfIntersections": 0
+        },
+        {
+          "code": "S-22",
+          "notched": true,
+          "addedVertices": 2,
+          "openingWidth": 39.32,
+          "areaRemoved": 371.86,
+          "expectedMax": 393.15,
+          "selfIntersections": 0,
+          "baseSelfIntersections": 0
+        },
+        {
+          "code": "S-23",
+          "notched": true,
+          "addedVertices": 3,
+          "openingWidth": 39.32,
+          "areaRemoved": 372.27,
+          "expectedMax": 393.15,
+          "selfIntersections": 0,
+          "baseSelfIntersections": 0
+        },
+        {
+          "code": "S-24",
+          "notched": true,
+          "addedVertices": 4,
+          "openingWidth": 35.53,
+          "areaRemoved": 331.82,
+          "expectedMax": 355.35,
+          "selfIntersections": 0,
+          "baseSelfIntersections": 0
+        }
+      ]
+    }
+  },
+  "totalNotched": 92,
+  "totalSelfIntersecting": 0
+}

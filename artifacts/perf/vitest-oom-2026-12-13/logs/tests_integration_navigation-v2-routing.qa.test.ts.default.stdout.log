@@ -1,0 +1,14 @@
+
+ RUN  v4.1.11 E:/tmp/waysvg/sandbox
+
+ × tests/integration/navigation-v2-routing.qa.test.ts > Navigation V2 diagnostic route comparison > satisfies the existing runtime floor and graph data contract without runtime promotion 224ms 26 MB heap used
+   → expected [Function] to not throw an error but 'DataContractError: graph.edges[33]: e…' was thrown
+ × tests/integration/navigation-v2-routing.qa.test.ts > Navigation V2 diagnostic route comparison > benchmarks identical source endpoints through legacy and V2 with strict route validation 143ms 33 MB heap used
+   → expected 'invalid' not to be 'invalid' // Object.is equality
+ ✓ tests/integration/navigation-v2-routing.qa.test.ts > Navigation V2 diagnostic route comparison > keeps shared approach identities and candidate/unknown semantics 2ms 34 MB heap used
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 1 passed (3)
+   Start at  01:16:54
+   Duration  812ms (transform 131ms, setup 0ms, import 231ms, tests 370ms, environment 0ms)
+

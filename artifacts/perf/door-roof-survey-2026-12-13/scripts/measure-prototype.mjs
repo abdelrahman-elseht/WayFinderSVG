@@ -1,0 +1,15 @@
+import fs from 'node:fs';
+import { createRequire } from 'node:module';
+const { chromium } = createRequire('F:/projects/WaySvgOpt/package.json')('playwright');
+const EV = 'F:/projects/WaySvgOpt/artifacts/perf/door-roof-survey-2026-12-13';
+const browser = await chromium.launch({ headless: true });
+const page = await browser.newPage({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1 });
+await page.goto('file:///F:/projects/WaySvgOpt/artifacts/perf/door-roof-survey-2026-12-13/prototype/index.html');
+await page.waitForFunction(() => window.__results !== undefined);
+await page.evaluate(() => document.fonts.ready);
+const results = await page.evaluate(() => window.__results);
+await page.screenshot({ path: `${EV}/prototype/roof-text-1920x1080.png`, fullPage: false });
+const ua = await page.evaluate(() => navigator.userAgent);
+fs.writeFileSync('E:/tmp/waysvg/text-widths.json', JSON.stringify({ userAgent: ua, ...results }, null, 2));
+console.log('fontCheck', results.fontCheck, 'fallback', JSON.stringify(results.fallbackCheck), 'samples', JSON.stringify(results.samples), 'names', results.names.length, ua);
+await browser.close();

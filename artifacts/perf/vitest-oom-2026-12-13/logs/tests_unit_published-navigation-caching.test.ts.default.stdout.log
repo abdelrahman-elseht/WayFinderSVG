@@ -1,0 +1,13 @@
+
+ RUN  v4.1.11 E:/tmp/waysvg/sandbox
+
+ ✓ tests/unit/published-navigation-caching.test.ts > published navigation is computed once per revision > validates once and reuses public bundles, directories and revision hashes across requests 500ms 72 MB heap used
+ ✓ tests/unit/published-navigation-caching.test.ts > published navigation is computed once per revision > revalidates when the content revision changes 881ms 97 MB heap used
+ ✓ tests/unit/published-navigation-caching.test.ts > published navigation is computed once per revision > does not import the diagnostic graph on the public render path 1ms 97 MB heap used
+ ✓ tests/unit/published-navigation-caching.test.ts > multi-floor graph memoisation > reuses the merged graph and transition graphs for the same floor graphs 417ms 103 MB heap used
+
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  01:20:27
+   Duration  3.86s (transform 765ms, setup 0ms, import 1.84s, tests 1.80s, environment 0ms)
+

@@ -1,0 +1,14 @@
+
+ RUN  v4.1.11 E:/tmp/waysvg/sandbox
+
+ × tests/integration/map-blocks.test.ts > GF raised blocks > raises every enclosed destination, including formerly missing rooms and stairs 565ms 91 MB heap used
+   → expected [ 2640.738829808602, …(1) ] to deeply equal [ 2641.9859920272534, …(1) ]
+ ✓ tests/integration/map-blocks.test.ts > GF raised blocks > rejects unsupported display geometry without weakening semantic label validation 7ms 96 MB heap used
+ ✓ tests/integration/map-blocks.test.ts > 01 raised blocks > raises every enclosed destination, including formerly missing rooms and stairs 2121ms 104 MB heap used
+ ✓ tests/integration/map-blocks.test.ts > 01 raised blocks > rejects unsupported display geometry without weakening semantic label validation 3ms 106 MB heap used
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 passed (4)
+   Start at  01:16:36
+   Duration  5.12s (transform 1.02s, setup 0ms, import 2.20s, tests 2.70s, environment 0ms)
+

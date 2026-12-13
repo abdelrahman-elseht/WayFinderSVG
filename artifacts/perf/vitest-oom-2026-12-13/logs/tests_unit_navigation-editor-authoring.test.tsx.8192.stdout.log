@@ -1,0 +1,35 @@
+
+ RUN  v4.1.11 E:/tmp/waysvg/sandbox
+
+ ✓ tests/unit/navigation-editor-authoring.test.tsx > admin-authoring interactions on GF > puts transition setup one click away and focuses its first choice 285ms 56 MB heap used
+ ✓ tests/unit/navigation-editor-authoring.test.tsx > admin-authoring interactions on GF > uses the visible floor drawing without opening or choosing a path 298ms 65 MB heap used
+ ✓ tests/unit/navigation-editor-authoring.test.tsx > admin-authoring interactions on GF > rejects transition landings outside supported walkable areas before saving 245ms 74 MB heap used
+ ✓ tests/unit/navigation-editor-authoring.test.tsx > admin-authoring interactions on GF > requires source review, finishes/edits/subtracts masks, cancels without changes and supports undo/redo 1403ms 64 MB heap used
+ ✓ tests/unit/navigation-editor-authoring.test.tsx > admin-authoring interactions on GF > places/moves/connects junctions and room approaches, keeps candidates distinct, then clears overlays after publish 725ms 80 MB heap used
+ ✓ tests/unit/navigation-editor-authoring.test.tsx > admin-authoring interactions on GF > places a named candidate escalator landing for a later opposite-floor pair 461ms 74 MB heap used
+ ✓ tests/unit/navigation-editor-authoring.test.tsx > admin-authoring interactions on GF > reuses the saved opposite-floor transition identity when placing the paired lift landing 377ms 90 MB heap used
+ ✓ tests/unit/navigation-editor-authoring.test.tsx > admin-authoring interactions on GF > selects graph edges, edits anchored bends, cancels, and submits edited geometry without changing direction 823ms 95 MB heap used
+ ✓ tests/unit/navigation-editor-authoring.test.tsx > admin-authoring interactions on GF > restores all four collections, previews and resets them 439ms 103 MB heap used
+ ✓ tests/unit/navigation-editor-authoring.test.tsx > admin-authoring interactions on GF > removes a pending node and its endpoint binding without sending an unknown tombstone 463ms 104 MB heap used
+ ✓ tests/unit/navigation-editor-authoring.test.tsx > admin-authoring interactions on GF > replaces current authoring with empty collections when restoring a legacy draft 517ms 107 MB heap used
+ ✓ tests/unit/navigation-editor-authoring.test.tsx > admin-authoring interactions on GF > retains all authoring history and displays backend rejection without pretending to publish 362ms 119 MB heap used
+ ✓ tests/unit/navigation-editor-authoring.test.tsx > admin-authoring interactions on 01 > puts transition setup one click away and focuses its first choice 157ms 121 MB heap used
+ ✓ tests/unit/navigation-editor-authoring.test.tsx > admin-authoring interactions on 01 > uses the visible floor drawing without opening or choosing a path 267ms 123 MB heap used
+ ✓ tests/unit/navigation-editor-authoring.test.tsx > admin-authoring interactions on 01 > rejects transition landings outside supported walkable areas before saving 198ms 129 MB heap used
+ ✓ tests/unit/navigation-editor-authoring.test.tsx > admin-authoring interactions on 01 > requires source review, finishes/edits/subtracts masks, cancels without changes and supports undo/redo 1232ms 141 MB heap used
+ ✓ tests/unit/navigation-editor-authoring.test.tsx > admin-authoring interactions on 01 > places/moves/connects junctions and room approaches, keeps candidates distinct, then clears overlays after publish 638ms 149 MB heap used
+ ✓ tests/unit/navigation-editor-authoring.test.tsx > admin-authoring interactions on 01 > places a named candidate escalator landing for a later opposite-floor pair 483ms 154 MB heap used
+ ✓ tests/unit/navigation-editor-authoring.test.tsx > admin-authoring interactions on 01 > reuses the saved opposite-floor transition identity when placing the paired lift landing 322ms 169 MB heap used
+ ✓ tests/unit/navigation-editor-authoring.test.tsx > admin-authoring interactions on 01 > selects graph edges, edits anchored bends, cancels, and submits edited geometry without changing direction 858ms 170 MB heap used
+ ✓ tests/unit/navigation-editor-authoring.test.tsx > admin-authoring interactions on 01 > restores all four collections, previews and resets them 517ms 176 MB heap used
+ ✓ tests/unit/navigation-editor-authoring.test.tsx > admin-authoring interactions on 01 > removes a pending node and its endpoint binding without sending an unknown tombstone 467ms 177 MB heap used
+ ✓ tests/unit/navigation-editor-authoring.test.tsx > admin-authoring interactions on 01 > replaces current authoring with empty collections when restoring a legacy draft 523ms 88 MB heap used
+ ✓ tests/unit/navigation-editor-authoring.test.tsx > admin-authoring interactions on 01 > retains all authoring history and displays backend rejection without pretending to publish 341ms 99 MB heap used
+ ✓ tests/unit/navigation-editor-authoring.test.tsx > normalizes pending-node coordinates without mutating stored history 0ms 99 MB heap used
+ ✓ tests/unit/navigation-editor-authoring.test.tsx > anchors bend payloads, preserves edge direction and retains candidate/unknown qualifications 1ms 99 MB heap used
+
+ Test Files  1 passed (1)
+      Tests  26 passed (26)
+   Start at  01:24:13
+   Duration  13.89s (transform 258ms, setup 0ms, import 502ms, tests 12.40s, environment 775ms)
+

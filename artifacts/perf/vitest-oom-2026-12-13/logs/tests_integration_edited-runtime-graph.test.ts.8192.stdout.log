@@ -1,0 +1,12 @@
+
+ RUN  v4.1.11 E:/tmp/waysvg/sandbox
+
+ × tests/integration/edited-runtime-graph.test.ts > intentionally unsafe edited runtime graph > loads the edited geometry through the explicit runtime path while strict validation rejects it 3216ms 111 MB heap used
+   → Missing registered floor: B03/02
+ ✓ tests/integration/edited-runtime-graph.test.ts > intentionally unsafe edited runtime graph > still rejects malformed graph references in runtime diagnostic mode 52ms 112 MB heap used
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed (2)
+   Start at  01:21:12
+   Duration  4.86s (transform 951ms, setup 0ms, import 1.37s, tests 3.27s, environment 0ms)
+

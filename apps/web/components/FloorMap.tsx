@@ -11,9 +11,9 @@ import { featureBlock, roomBlock, type MapBlock } from './mapBlocks';
 import type { VisualRoute } from '../../../packages/routing/src/visual-route';
 import { BorderLine } from './map-render/BorderLine';
 import { blockGeometryFor, retainBlockGeometry } from './map-render/blockGeometryCache';
-import { LabelRegistry } from './map-render/labelModel';
-import { MapLabelLayer } from './map-render/MapLabelLayer';
-import { MapLabelProjector } from './map-render/MapLabelProjector';
+import { DoorLeaves } from './map-render/DoorLeaves';
+import { RoofNames, type RoofHoverHandle } from './map-render/RoofNames';
+import { roofNameBlocks, roofTextOptionsFor, stickerLabelsFor } from './map-render/labelModel';
 import { RouteLine, type RouteTip } from './map-render/RouteLine';
 import { RouteEndpointPin } from './RouteEndpointPin';
 import { mapRasterFor } from '../lib/map-raster';
@@ -101,7 +101,7 @@ export function useForcedColors() {
   return forcedColors;
 }
 export const CAMERA_OFFSET = new THREE.Vector3(5, 30, 22);
-export const BlockShape = memo(function BlockShape({ block, center, selected = false, onSelect, onSelectBlock, forcedColors }: { block: MapBlock; center: Point; selected?: boolean; onSelect?: () => void; /** Stable alternative to onSelect: receives the block id, so parents need no per-block closure. */ onSelectBlock?: (id: string) => void; forcedColors: boolean }) {
+export const BlockShape = memo(function BlockShape({ block, center, selected = false, onSelect, onSelectBlock, onHover, forcedColors }: { block: MapBlock; center: Point; selected?: boolean; onSelect?: () => void; /** Stable alternative to onSelect: receives the block id, so parents need no per-block closure. */ onSelectBlock?: (id: string) => void; /** Reports roof hover so roof names can switch ink; stable across renders. */ onHover?: (id: string | null) => void; forcedColors: boolean }) {
   const [hovered, setHovered] = useState(false);
   const material = useRef<THREE.MeshStandardMaterial>(null);
   const targetColor = useMemo(() => new THREE.Color(forcedColors ? selected ? highContrastMapPalette.selection : hovered ? highContrastMapPalette.hover : highContrastMapPalette.room : selected ? mapPalette.selection : hovered ? mapPalette.hover : block.color ?? categoryColors[block.category]), [forcedColors, selected, hovered, block.category, block.color]);
@@ -111,7 +111,7 @@ export const BlockShape = memo(function BlockShape({ block, center, selected = f
   useEffect(() => retainBlockGeometry(built), [built]);
   const select = onSelect ?? (onSelectBlock ? () => onSelectBlock(block.id) : undefined);
   return <group>
-    <mesh name={block.id} userData={{ mapBlock: true, height: block.height }} geometry={built.extrude} rotation={[-Math.PI / 2, 0, 0]} position={[0, .02, 0]} onClick={select ? event => { event.stopPropagation(); select(); } : undefined} onPointerOver={select ? event => { event.stopPropagation(); setHovered(true); } : undefined} onPointerOut={() => setHovered(false)}>
+    <mesh name={block.id} userData={{ mapBlock: true, height: block.height }} geometry={built.extrude} rotation={[-Math.PI / 2, 0, 0]} position={[0, .02, 0]} onClick={select ? event => { event.stopPropagation(); select(); } : undefined} onPointerOver={select ? event => { event.stopPropagation(); setHovered(true); onHover?.(block.id); } : undefined} onPointerOut={() => { setHovered(false); onHover?.(null); }}>
       <meshStandardMaterial attach="material-0" ref={material} color={targetColor} roughness={.95} />
       <meshStandardMaterial attach="material-1" color={forcedColors ? highContrastMapPalette.roomSide : selected ? mapPalette.selectionSide : block.color ?? categoryColors[block.category]} roughness={1} />
     </mesh>
@@ -140,8 +140,7 @@ export function RouteOverlay({ route, fullRoute = route, center, forcedColors, c
     <RouteEndpointPin role="destination" position={endpointPoints[endpointPoints.length - 1]} forcedColors={forcedColors} />
   </group>;
 }
-type SceneProps = Props & { labelRegistry: LabelRegistry; labelVisible: MutableRefObject<ReadonlySet<string>> };
-function Scene(props: SceneProps) {
+function Scene(props: Props) {
   const { floor, rooms, language, selectedId, onSelect, route, playbackPhase = 'idle', followCamera = false, zoom, reset } = props;
   const { size, camera } = useThree();
   const controls = useRef<OrbitControlsType>(null);
@@ -162,6 +161,13 @@ function Scene(props: SceneProps) {
   const selected = rooms.find(room => room.id === selectedId);
   const contentById = useMemo(() => new Map((props.contents ?? []).map(item => [item.id, item])), [props.contents]);
   const blocks = useMemo(() => rooms.map(room => roomBlock(room, contentById.get(room.contentRef))).filter((block): block is MapBlock => block !== null), [rooms, contentById]);
+  const stickers = useMemo(() => stickerLabelsFor(props.contents), [props.contents]);
+  const roofHover = useRef<RoofHoverHandle>({ set: () => {} });
+  const onRoofHover = useCallback((id: string | null) => roofHover.current.set(id), []);
+  // Room names lie flat on the roof of every block that has a footprint (corridors excluded by map-label-policy).
+  const roofOptions = useMemo(() => roofTextOptionsFor(props.contents), [props.contents]);
+  const roofBlocks = useMemo(() => roofNameBlocks(blocks, rooms, stickers, language, roofOptions), [blocks, rooms, stickers, language, roofOptions]);
+  const refPx = Math.min(size.width / (width * 1.13), size.height / (depth * 1.26));
   const equipment = useMemo(() => (props.mapFeatures ?? []).map(featureBlock), [props.mapFeatures]);
   const liftLobby = floor.id === '02' ? rooms.find(room => room.code === 'S-04') : undefined;
   const liftLobbyId = liftLobby?.id;
@@ -200,13 +206,14 @@ function Scene(props: SceneProps) {
   return <>
     <ambientLight intensity={1.4} /><directionalLight position={[-12, 24, -8]} intensity={1.7} />
     <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -.02, 0]}><planeGeometry args={[width, depth]} /><meshBasicMaterial key={inkTexture?.uuid ?? 'loading'} map={inkTexture} transparent opacity={inkTexture ? 1 : 0} depthWrite={false} toneMapped={false} /></mesh>
-    {blocks.map(block => <BlockShape key={block.id} block={block} center={center} selected={block.id === selectedId} onSelectBlock={onSelect} forcedColors={forcedColors} />)}
+    {blocks.map(block => <BlockShape key={block.id} block={block} center={center} selected={block.id === selectedId} onSelectBlock={onSelect} onHover={onRoofHover} forcedColors={forcedColors} />)}
     {equipment.map(block => <BlockShape key={block.id} block={block} center={center}
       selected={!!liftLobby && liftLobby.id === selectedId}
       onSelect={liftLobby ? selectLift : undefined}
       forcedColors={forcedColors} />)}
+    <DoorLeaves rooms={rooms} features={props.mapFeatures} center={center} forcedColors={forcedColors} onSelect={onSelect} />
     <RouteOverlay route={props.visualRoute?.points ?? route} fullRoute={route} visual={props.visualRoute} reveal={props.reveal ?? 1} liveReveal={props.liveReveal} playing={playbackPhase === 'playing'} tip={routeTip} center={center} forcedColors={forcedColors} color={floor.id === '02' ? mapPalette.secondFloorRoute : undefined} />
-    <MapLabelProjector rooms={rooms} contents={props.contents} language={language} selectedId={selectedId} center={center} playbackPhase={playbackPhase} registry={props.labelRegistry} visibleRef={props.labelVisible} />
+    <RoofNames blocks={roofBlocks} floorId={floor.id} language={language} center={center} selectedId={selectedId} forcedColors={forcedColors} refPx={refPx} hover={roofHover} />
     <OrbitControls ref={controls} enableRotate={false} enableDamping={false} minZoom={8} maxZoom={160} mouseButtons={{ LEFT: THREE.MOUSE.PAN, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.PAN }} touches={{ ONE: THREE.TOUCH.PAN, TWO: THREE.TOUCH.DOLLY_PAN }} />
   </>;
 }
@@ -218,9 +225,6 @@ export class MapBoundary extends Component<{ children: React.ReactNode; fallback
 }
 export default function FloorMap(props: Props) {
   const [supported, setSupported] = useState<boolean | null>(null);
-  const [labelHost, setLabelHost] = useState<HTMLElement | null>(null);
-  const labelRegistry = useMemo(() => new LabelRegistry(), []);
-  const labelVisible = useRef<ReadonlySet<string>>(new Set());
   const onSelectRef = useRef(props.onSelect); onSelectRef.current = props.onSelect;
   const select = useCallback((id: string) => onSelectRef.current(id), []);
   useEffect(() => { try { const canvas = document.createElement('canvas'); const gl = canvas.getContext('webgl2'); setSupported(Boolean(gl)); gl?.getExtension('WEBGL_lose_context')?.loseContext(); } catch { setSupported(false); } }, []);
@@ -232,5 +236,5 @@ export default function FloorMap(props: Props) {
   if (supported === false) return fallback;
   if (supported === null) return null;
   const frameloop = props.playbackPhase === 'playing' ? 'always' : 'demand';
-  return <MapBoundary fallback={fallback} onFallback={showFallback}><Canvas frameloop={frameloop} onCreated={state => setLabelHost((state.events.connected as HTMLElement | undefined) ?? state.gl.domElement.parentElement)} orthographic camera={{ position: [5, 30, 22], zoom: 25, near: .1, far: 150 }} gl={{ antialias: true, alpha: true }} dpr={[1, 1.25]} aria-label={t(props.language, 'map')}><Suspense fallback={null}><Scene {...props} onSelect={select} labelRegistry={labelRegistry} labelVisible={labelVisible} /></Suspense></Canvas><MapLabelLayer rooms={props.rooms} contents={props.contents} language={props.language} selectedId={props.selectedId} onSelect={select} registry={labelRegistry} visibleRef={labelVisible} host={labelHost} /></MapBoundary>;
+  return <MapBoundary fallback={fallback} onFallback={showFallback}><Canvas frameloop={frameloop} orthographic camera={{ position: [5, 30, 22], zoom: 25, near: .1, far: 150 }} gl={{ antialias: true, alpha: true }} dpr={[1, 1.25]} aria-label={t(props.language, 'map')}><Suspense fallback={null}><Scene {...props} onSelect={select} /></Suspense></Canvas></MapBoundary>;
 }

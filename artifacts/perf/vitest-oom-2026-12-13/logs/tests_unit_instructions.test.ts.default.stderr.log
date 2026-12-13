@@ -1,0 +1,22 @@
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/instructions.test.ts > synthetic bilingual geometry instructions > announces a destination on the correct side, only for a destination door
+AssertionError: expected 'وجهتك على اليمين.' to be 'وجهتك على اليسار.' // Object.is equality
+
+Expected: "وجهتك على اليسار."
+Received: "وجهتك على اليمين."
+
+ ❯ tests/unit/instructions.test.ts:33:64
+     31|     graph.nodes[2].point = [10, -10];
+     32|     graph.edges[1].geometry = [[10, 0], [10, -10]];
+     33|     expect(findRoute(graph, 'a', 'c').instructions[1].text.ar).toBe('و…
+       |                                                                ^
+     34|     graph.edges[1].pathType = 'corridor';
+     35|     expect(findRoute(graph, 'a', 'c').instructions[1].type).toBe('left…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

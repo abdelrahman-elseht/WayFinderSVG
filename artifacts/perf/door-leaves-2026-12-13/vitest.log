@@ -1,0 +1,33 @@
+### tests/integration/route-endpoint-pin-idle.test.tsx
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+### tests/integration/map-label-render.test.tsx
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+### tests/integration/destination-details.test.tsx
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+### tests/integration/multifloor-wayfinding.test.tsx
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+### tests/integration/visual-playback.qa.test.tsx
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+### tests/unit/block-footprint-notch.test.ts
+ Test Files  1 passed (1)
+      Tests  9 passed (9)
+### tests/unit/door-leaf-model.test.ts
+ Test Files  1 passed (1)
+      Tests  10 passed (10)
+### tests/unit/door-leaf-collision.test.ts
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+### tests/integration/door-leaves.test.tsx
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+### tests/unit/door-leaf-model.test.ts (rerun after type fixes)
+ Test Files  1 passed (1)
+      Tests  10 passed (10)
+### tests/unit/door-leaf-collision.test.ts (rerun after type fixes)
+ Test Files  1 passed (1)
+      Tests  1 passed (1)

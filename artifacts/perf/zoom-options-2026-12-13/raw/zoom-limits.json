@@ -1,0 +1,73 @@
+{
+  "plane_world": [
+    31.0,
+    15.5
+  ],
+  "camera_R": [
+    0.9751328557914598,
+    0.0,
+    -0.22162110358896817
+  ],
+  "camera_U": [
+    -0.17712377976226018,
+    0.6010400259932696,
+    -0.7793446309539447
+  ],
+  "textures": {
+    "2048": {
+      "css_px_per_texel_per_unitZ_max": 0.015,
+      "Z_limit_dpr1": 66.66,
+      "Z_limit_dpr1.25": 53.33,
+      "ratio_at_Z160_dpr1": 2.4,
+      "ratio_at_Z160_dpr1.25": 3.0,
+      "texel_axes_px_per_Z": [
+        0.015,
+        0.01226
+      ]
+    },
+    "3072": {
+      "css_px_per_texel_per_unitZ_max": 0.01,
+      "Z_limit_dpr1": 99.99,
+      "Z_limit_dpr1.25": 79.99,
+      "ratio_at_Z160_dpr1": 1.6,
+      "ratio_at_Z160_dpr1.25": 2.0,
+      "texel_axes_px_per_Z": [
+        0.01,
+        0.00818
+      ]
+    },
+    "4096": {
+      "css_px_per_texel_per_unitZ_max": 0.0075,
+      "Z_limit_dpr1": 133.32,
+      "Z_limit_dpr1.25": 106.65,
+      "ratio_at_Z160_dpr1": 1.2,
+      "ratio_at_Z160_dpr1.25": 1.5,
+      "texel_axes_px_per_Z": [
+        0.0075,
+        0.00613
+      ]
+    }
+  },
+  "button_path": {
+    "1080p_canvas_1526x855_noroute": {
+      "base_Z": 43.56,
+      "max_Z_button": 130.69,
+      "ratio_2048_dpr1": 1.96
+    },
+    "4K_canvas_3446x1935_noroute": {
+      "base_Z": 98.37,
+      "max_Z_button": 295.12,
+      "ratio_2048_dpr1": 4.427
+    },
+    "1080p_canvas_1526x855_route4": {
+      "base_Z": 213.75,
+      "max_Z_button": 641.25,
+      "ratio_2048_dpr1": 9.619
+    },
+    "1080p_canvas_1526x855_route12": {
+      "base_Z": 71.25,
+      "max_Z_button": 213.75,
+      "ratio_2048_dpr1": 3.206
+    }
+  }
+}

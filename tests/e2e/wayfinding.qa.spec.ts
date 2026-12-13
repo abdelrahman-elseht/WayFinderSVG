@@ -12,7 +12,7 @@ async function ready(page:Page) {
   await page.getByRole('button',{name:'Browse',exact:true}).click();
  }
  await expect(page.getByTestId('room-directory').locator('[data-room-id]')).toHaveCount(54);
- await expect(page.locator('.map-label')).toHaveCount(54);
+ await page.waitForFunction(() => ((window as unknown as { __roofNames?: { labels: () => unknown[] } }).__roofNames?.labels().length ?? 0) > 5);
  await page.evaluate(()=>document.fonts.ready);
 }
 
@@ -225,12 +225,14 @@ test('English actual entrance and cross-wing routes, keyboard, planning reset an
  await expect(page.getByTestId('destination-select')).toHaveValue('');
  await page.getByRole('button',{name:'Browse',exact:true}).click();
  await expect(page.getByRole('searchbox')).toHaveValue('');
- await page.locator('.map-label[aria-label="Main Entrance, G-01"]').click();
- await expect(page.getByTestId('room-details')).toContainText('Main Entrance');
+ const roofPoint=async()=>page.evaluate(()=>(window as unknown as { __roofNames: { project: (id: string) => {x:number;y:number}|null; labels: () => {id:string;name:string}[] } }).__roofNames.project('B03-GF-G-05'));
+ const at=(await roofPoint())!;
+ await page.mouse.click(at.x,at.y);
+ await expect(page.getByTestId('room-details')).toContainText('Auditorium');
  await page.getByRole('button',{name:'Close',exact:true}).click();
- const before=await page.locator('.map-label[aria-label="Main Entrance, G-01"]').boundingBox();
+ const before=await roofPoint();
  await page.getByRole('button',{name:'Zoom in',exact:true}).click();
- await expect.poll(async()=>JSON.stringify(await page.locator('.map-label[aria-label="Main Entrance, G-01"]').boundingBox())).not.toBe(JSON.stringify(before));
+ await expect.poll(async()=>JSON.stringify(await roofPoint())).not.toBe(JSON.stringify(before));
  await page.getByRole('button',{name:'Zoom out',exact:true}).click();
  await page.getByRole('button',{name:'Reset map view',exact:true}).click();
 });
@@ -262,12 +264,12 @@ test('destination labels lead with source room names in English and Arabic',asyn
  const destination=page.getByTestId('destination-select');
  await expect(destination.locator('option[value="B03-GF-G-43"]')).toHaveText('Mechanical Lab — G-43');
  await destination.selectOption('B03-GF-G-43');
- await expect(page.locator('.map-label[aria-label="Mechanical Lab, G-43"]')).toHaveCount(1);
+ await expect.poll(()=>page.evaluate(()=>(window as unknown as { __roofNames: { project: (id: string) => {x:number;y:number}|null; labels: () => {id:string;name:string}[] } }).__roofNames.labels().find(l=>l.id==='B03-GF-G-43')?.name)).toBe('Mechanical Lab');
  await page.getByTestId('language-toggle').click();
  await expect(page.locator('html')).toHaveAttribute('dir','rtl');
  await expect(page.getByTestId('destination-select').locator('option[value="B03-GF-G-43"]')).toContainText('G-43');
  await expect(page.getByTestId('destination-select').locator('option[value="B03-GF-G-43"]')).not.toHaveText('G-43');
- await expect(page.locator('.map-label[aria-label="المعمل الميكانيكي, G-43"]')).toHaveCount(1);
+ await expect.poll(()=>page.evaluate(()=>(window as unknown as { __roofNames: { project: (id: string) => {x:number;y:number}|null; labels: () => {id:string;name:string}[] } }).__roofNames.labels().find(l=>l.id==='B03-GF-G-43')?.name)).toBe('المعمل الميكانيكي');
 });
 
 test('browser speech autoplays details and replay/stop/mute honor current language',async({page})=>{

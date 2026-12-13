@@ -1,0 +1,114 @@
+{
+ "drawCalls": {
+  "note": "renderer.info.render.calls for one frame with vs without the roof text mesh, 1920x1080, dev server; the roof text is one mesh = 1 draw call on every floor and language",
+  "perFloorLang": {
+   "GF|en": {
+    "frameWithText": 106,
+    "frameWithout": 105,
+    "roofTextCalls": 1
+   },
+   "01|en": {
+    "frameWithText": 104,
+    "frameWithout": 103,
+    "roofTextCalls": 1
+   },
+   "02|en": {
+    "frameWithText": 40,
+    "frameWithout": 39,
+    "roofTextCalls": 1
+   },
+   "GF|ar": {
+    "frameWithText": 106,
+    "frameWithout": 105,
+    "roofTextCalls": 1
+   },
+   "01|ar": {
+    "frameWithText": 104,
+    "frameWithout": 103,
+    "roofTextCalls": 1
+   },
+   "02|ar": {
+    "frameWithText": 40,
+    "frameWithout": 39,
+    "roofTextCalls": 1
+   }
+  }
+ },
+ "textureMemory": {
+  "note": "one single-channel (R8) atlas per floor+language, mipmaps included (x4/3); old atlas disposed on change (GPU texture count does not grow beyond floor ink textures + 1 atlas)",
+  "perFloorLang": {
+   "GF|en": {
+    "atlasPx": "1024x433",
+    "MB": 0.564,
+    "quadsAllTiers": 222,
+    "strings": 70
+   },
+   "01|en": {
+    "atlasPx": "1024x592",
+    "MB": 0.771,
+    "quadsAllTiers": 251,
+    "strings": 92
+   },
+   "02|en": {
+    "atlasPx": "1024x222",
+    "MB": 0.289,
+    "quadsAllTiers": 101,
+    "strings": 31
+   },
+   "GF|ar": {
+    "atlasPx": "1024x552",
+    "MB": 0.719,
+    "quadsAllTiers": 225,
+    "strings": 77
+   },
+   "01|ar": {
+    "atlasPx": "1024x589",
+    "MB": 0.767,
+    "quadsAllTiers": 263,
+    "strings": 94
+   },
+   "02|ar": {
+    "atlasPx": "1024x279",
+    "MB": 0.363,
+    "quadsAllTiers": 100,
+    "strings": 34
+   }
+  }
+ },
+ "idle": {
+  "browser": {
+   "seconds": 2,
+   "rendersDuringIdle": 0
+  },
+  "vitest": {
+   "frames": 120,
+   "seconds": 2,
+   "frameloop": "demand",
+   "invalidateCalls": 0
+  }
+ },
+ "floorSwitch6xCpu": {
+  "rate": 6,
+  "runs": 3,
+  "firstMs": [
+   2995,
+   3012,
+   2902
+  ],
+  "revisitMs": [
+   1404,
+   1345,
+   1472
+  ],
+  "medianFirstMs": 2995,
+  "medianRevisitMs": 1404,
+  "sliceB": {
+   "firstMs": 2923,
+   "revisitMs": 1614
+  },
+  "deltaFirstPct": 2.5,
+  "deltaRevisitPct": -13,
+  "limitPct": 10,
+  "note": "same measure.mjs method, dev server 127.0.0.1:3922, other agent may have loaded the machine"
+ }
+}

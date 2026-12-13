@@ -1,0 +1,18 @@
+
+ RUN  v4.1.11 E:/tmp/waysvg/sandbox
+
+ ✓ tests/unit/search.test.ts > search normalization > normalizes diacritics, tatweel, alef/ya variants, digits and spacing 5ms 12 MB heap used
+ ✓ tests/unit/search.test.ts > search normalization > is idempotent and removes search punctuation without changing source values 0ms 12 MB heap used
+ ✓ tests/unit/search.test.ts > room search > returns stable inventory for an empty or punctuation-only query 2ms 12 MB heap used
+ ✓ tests/unit/search.test.ts > room search > finds codes despite separators, case and Arabic digits 2ms 12 MB heap used
+ ✓ tests/unit/search.test.ts > room search > searches English, Arabic and aliases regardless of interface language 4ms 10 MB heap used
+ ✓ tests/unit/search.test.ts > room search > handles typos and adjacent transpositions in both languages 2ms 11 MB heap used
+ ✓ tests/unit/search.test.ts > room search > requires every term and does not fuzzy-match short or numeric terms 1ms 11 MB heap used
+ ✓ tests/unit/search.test.ts > room search > ranks exact codes and exact names before prefixes and fuzzy matches 0ms 11 MB heap used
+ ✓ tests/unit/search.test.ts > room search > retains source ordering and object identity for equal relevance 1ms 11 MB heap used
+
+ Test Files  1 passed (1)
+      Tests  9 passed (9)
+   Start at  01:25:37
+   Duration  325ms (transform 39ms, setup 0ms, import 68ms, tests 19ms, environment 0ms)
+

@@ -1,0 +1,15 @@
+
+ RUN  v4.1.11 E:/tmp/waysvg/sandbox
+
+ ✓ tests/integration/route-safety.qa.test.ts > independent synthetic geometry safety review > accepts a contained corridor with no obstacle 4ms 12 MB heap used
+ ✓ tests/integration/route-safety.qa.test.ts > independent synthetic geometry safety review > rejects a confirmed corridor cutting through a supplied wall 2ms 12 MB heap used
+ ✓ tests/integration/route-safety.qa.test.ts > independent synthetic geometry safety review > rejects a path that exits its supplied navigable enclosure 0ms 12 MB heap used
+ ✓ tests/integration/route-safety.qa.test.ts > independent synthetic geometry safety review > rejects an edge falsely claiming a different floor 0ms 12 MB heap used
+ ✓ tests/integration/route-safety.qa.test.ts > independent drawing-policy safety review > allows source candidates with unknown access only when geometry is valid 1ms 12 MB heap used
+ ✓ tests/integration/route-safety.qa.test.ts > independent drawing-policy safety review > still rejects a wall crossing, a void detour, missing enclosure and closed link 1ms 13 MB heap used
+
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Start at  01:22:11
+   Duration  361ms (transform 82ms, setup 0ms, import 123ms, tests 12ms, environment 0ms)
+

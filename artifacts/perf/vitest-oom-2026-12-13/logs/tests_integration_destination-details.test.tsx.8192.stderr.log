@@ -1,0 +1,27 @@
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+stderr | tests/integration/destination-details.test.tsx
+WARNING: Multiple instances of Three.js being imported.
+
+stderr | tests/integration/destination-details.test.tsx > shared full destination card > uses truthful drawing fallbacks for missing footprints and unavailable WebGL
+Error: This browser does not support ResizeObserver out of the box. See: https://github.com/react-spring/react-use-measure/#resize-observer-polyfills
+    at Object.S [as default] (F:\projects\WaySvgOpt\node_modules\react-use-measure\dist\index.cjs:1:312)
+    at CanvasImpl (F:\projects\WaySvgOpt\node_modules\@react-three\fiber\dist\react-three-fiber.cjs.dev.js:69:71)
+    at Object.react_stack_bottom_frame (F:\projects\WaySvgOpt\node_modules\react-dom\cjs\react-dom-client.development.js:25904:20)
+    at renderWithHooks (F:\projects\WaySvgOpt\node_modules\react-dom\cjs\react-dom-client.development.js:7662:22)
+    at updateFunctionComponent (F:\projects\WaySvgOpt\node_modules\react-dom\cjs\react-dom-client.development.js:10166:19)
+    at beginWork (F:\projects\WaySvgOpt\node_modules\react-dom\cjs\react-dom-client.development.js:11778:18)
+    at runWithFiberInDEV (F:\projects\WaySvgOpt\node_modules\react-dom\cjs\react-dom-client.development.js:874:13)
+    at performUnitOfWork (F:\projects\WaySvgOpt\node_modules\react-dom\cjs\react-dom-client.development.js:17641:22)
+    at workLoopSync (F:\projects\WaySvgOpt\node_modules\react-dom\cjs\react-dom-client.development.js:17469:41)
+    at renderRootSync (F:\projects\WaySvgOpt\node_modules\react-dom\cjs\react-dom-client.development.js:17450:11) {
+  [stack]: [Getter/Setter],
+  [message]: 'This browser does not support ResizeObserver out of the box. See: https://github.com/react-spring/react-use-measure/#resize-observer-polyfills'
+}
+
+The above error occurred in the <CanvasImpl> component.
+
+React will try to recreate this component tree from scratch using the error boundary you provided, MapBoundary.
+
+

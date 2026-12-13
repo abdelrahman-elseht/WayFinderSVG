@@ -1,0 +1,10 @@
+
+> academy-wayfinding@0.1.0 typecheck
+> tsc --noEmit
+
+tests/unit/door-leaf-collision.test.ts(17,46): error TS2783: 'id' is specified more than once, so this usage will be overwritten.
+tests/unit/door-leaf-model.test.ts(86,44): error TS2352: Conversion of type '{ schemaVersion: number; building: { id: string; name: { en: string; ar: string; }; floorIds: string[]; }; floor: { id: string; buildingId: string; name: { en: string; ar: string; }; level: number; viewBox: number[]; mapAsset: string; metersPerUnit: null; calibrationStatus: string; }; rooms: ({ ...; } | ... 6 more ....' to type '{ mapFeatures?: never[] | undefined; }' may be a mistake because neither type sufficiently overlaps with the other. If this was intentional, convert the expression to 'unknown' first.
+  Type '{ schemaVersion: number; building: { id: string; name: { en: string; ar: string; }; floorIds: string[]; }; floor: { id: string; buildingId: string; name: { en: string; ar: string; }; level: number; viewBox: number[]; mapAsset: string; metersPerUnit: null; calibrationStatus: string; }; rooms: ({ ...; } | ... 2 more ....' is not comparable to type '{ mapFeatures?: never[] | undefined; }'.
+    Types of property 'mapFeatures' are incompatible.
+      Type '{ id: string; buildingId: string; floorId: string; name: { en: string; ar: string; }; kind: string; polygon: number[][]; geometryStatus: string; accessibility: string; connectedFloorIds: never[]; provenance: { ...; }[]; }[]' is not comparable to type 'never[]'.
+        Type '{ id: string; buildingId: string; floorId: string; name: { en: string; ar: string; }; kind: string; polygon: number[][]; geometryStatus: string; accessibility: string; connectedFloorIds: never[]; provenance: { ...; }[]; }' is not comparable to type 'never'.

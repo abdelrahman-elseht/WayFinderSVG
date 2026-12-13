@@ -10,6 +10,7 @@ from floor_context import ROOT, read_json, write_json
 from source_geometry import load
 from floor_01_graph import derive
 from display_contours import display_contours
+from door_openings import attach_door_openings
 from features import equipment_features
 
 CONFIG = 'scripts/semantic-map/floors/01.json'
@@ -150,6 +151,7 @@ def generate(floor_id='01'):
     display_review = [] if floor_id == '02' else display_contours(rooms, context['paths'], context['seals'], '01', read_json('scripts/semantic-map/display-config.json')['01'])
     if floor_id == '02':
         display_review = chairman_suite(rooms, context, edges)
+    door_report = attach_door_openings(rooms, connections, floor_id)
     segments = sorted({tuple(tuple(round(v, 5) for v in p) for p in (a, b)) for wall in context['walls'] for a, b in zip(wall.coords, list(wall.coords)[1:])})
     floor = dict(schemaVersion=1, building=read_json('scripts/semantic-map/buildings/B03.json'),
         floor=dict(id=floor_id, buildingId='B03', name=cfg['name'], level=int(floor_id), viewBox=context['align']['viewBox'], mapAsset=f'/maps/B03/{floor_id}/master.svg', metersPerUnit=None, calibrationStatus='unknown'),
@@ -170,6 +172,7 @@ def generate(floor_id='01'):
             reason='Candidate drawing approaches only; all room solids and supplied structural/handrail boundaries excluded. Unknown access/accessibility, disconnected components and source gaps are preserved. No inter-floor connection asserted.'),
         **(dict(liftApproach=lift, verticalGate='Shared bank landing reviewed by the operator. Runtime connects it to the existing GF and 01 Lift 5 landings as separate direct pairs. Individual car identity and step-free access remain unknown.') if lift else
           dict(verticalGate='Stair/elevator labels are floor-local evidence only. V1 has no floor-scoped constraints; cross-floor routes remain disabled.'))))
+    print(f'DOOR OPENINGS {floor_id}:', sum(r['notched'] for r in door_report), 'notched; skipped', [(r['code'], r['reason']) for r in door_report if not r['notched']])
     print(f'GENERATED B03/{floor_id}: {len(rooms)} rooms, {len(polygons)} candidate contours, {len(nodes)} nodes, {len(edges)} edges, {len(missing)} unsupported endpoints')
     print('UNSUPPORTED', [r['code'] for r in missing])
 

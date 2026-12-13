@@ -1,0 +1,15 @@
+
+ RUN  v4.1.11 E:/tmp/waysvg/sandbox
+
+ ✓ tests/unit/navigation-authoring.test.ts > real worker-authored publication contract > GF: loads serialized masks, reviewed endpoints and candidate routing without access upgrade 23ms 12 MB heap used
+ ✓ tests/unit/navigation-authoring.test.ts > real worker-authored publication contract > GF: rejects malformed admin evidence even on deliberately unsafe-geometry loading 1ms 12 MB heap used
+ ✓ tests/unit/navigation-authoring.test.ts > real worker-authored publication contract > GF: fails closed when published floor identity is mismatched 6ms 10 MB heap used
+ ✓ tests/unit/navigation-authoring.test.ts > real worker-authored publication contract > 01: loads serialized masks, reviewed endpoints and candidate routing without access upgrade 5ms 12 MB heap used
+ ✓ tests/unit/navigation-authoring.test.ts > real worker-authored publication contract > 01: rejects malformed admin evidence even on deliberately unsafe-geometry loading 1ms 12 MB heap used
+ ✓ tests/unit/navigation-authoring.test.ts > real worker-authored publication contract > 01: fails closed when published floor identity is mismatched 2ms 12 MB heap used
+
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Start at  01:24:09
+   Duration  996ms (transform 124ms, setup 0ms, import 716ms, tests 41ms, environment 0ms)
+

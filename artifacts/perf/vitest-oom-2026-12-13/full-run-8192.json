@@ -1,0 +1,10 @@
+﻿{
+    "file":  "FULL (all config includes)",
+    "heap":  "8192",
+    "exitCode":  1,
+    "wallMs":  66039,
+    "peakTreeMB":  3273,
+    "peakSingleProcMB":  625.6,
+    "peakProcessCount":  18,
+    "timedOut":  false
+}

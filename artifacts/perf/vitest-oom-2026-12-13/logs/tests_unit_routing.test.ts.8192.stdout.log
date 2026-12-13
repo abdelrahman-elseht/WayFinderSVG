@@ -1,0 +1,53 @@
+
+ RUN  v4.1.11 E:/tmp/waysvg/sandbox
+
+ ✓ tests/unit/routing.test.ts > synthetic routing — never live B03 geometry > preserves the traversed corridor geometry instead of connecting endpoints directly 4ms 11 MB heap used
+ ✓ tests/unit/routing.test.ts > synthetic routing — never live B03 geometry > reverses edge geometry and honors one-way links 1ms 11 MB heap used
+ ✓ tests/unit/routing.test.ts > synthetic routing — never live B03 geometry > computes polyline length, including empty and coincident points 0ms 12 MB heap used
+ ✓ tests/unit/routing.test.ts > synthetic routing — never live B03 geometry > normalizes mixed weights using only a confirmed scale and selects the true shortest path 2ms 12 MB heap used
+ ✓ tests/unit/routing.test.ts > synthetic routing — never live B03 geometry > never treats a candidate scale as calibrated 1ms 12 MB heap used
+ ✓ tests/unit/routing.test.ts > synthetic routing — never live B03 geometry > never treats a unknown scale as calibrated 1ms 12 MB heap used
+ ✓ tests/unit/routing.test.ts > synthetic routing — never live B03 geometry > allows a confirmed subset of an otherwise candidate graph 1ms 12 MB heap used
+ ✓ tests/unit/routing.test.ts > synthetic routing — never live B03 geometry > allows a confirmed subset of an otherwise unknown graph 0ms 12 MB heap used
+ ✓ tests/unit/routing.test.ts > synthetic routing — never live B03 geometry > blocks candidate nodes and edges 1ms 12 MB heap used
+ ✓ tests/unit/routing.test.ts > synthetic routing — never live B03 geometry > blocks unknown nodes and edges 0ms 12 MB heap used
+ ✓ tests/unit/routing.test.ts > synthetic routing — never live B03 geometry > does not treat closed physical access as open 0ms 12 MB heap used
+ ✓ tests/unit/routing.test.ts > synthetic routing — never live B03 geometry > does not treat unknown physical access as open 0ms 12 MB heap used
+ ✓ tests/unit/routing.test.ts > synthetic routing — never live B03 geometry > requires confirmed accessibility, excluding unknown 1ms 12 MB heap used
+ ✓ tests/unit/routing.test.ts > synthetic routing — never live B03 geometry > requires confirmed accessibility, excluding inaccessible 0ms 12 MB heap used
+ ✓ tests/unit/routing.test.ts > synthetic routing — never live B03 geometry > rejects stairs for accessible routes even if an edge is mislabeled accessible 0ms 12 MB heap used
+ ✓ tests/unit/routing.test.ts > synthetic routing — never live B03 geometry > finds a cheaper multi-floor route with a zero heuristic despite large drawing separation 1ms 13 MB heap used
+ ✓ tests/unit/routing.test.ts > synthetic routing — never live B03 geometry > handles same-node routes and zero-cost cycles 1ms 13 MB heap used
+ ✓ tests/unit/routing.test.ts > synthetic routing — never live B03 geometry > returns bilingual explanations for unset kiosk/start, unknown destination, and disconnection 1ms 13 MB heap used
+ ✓ tests/unit/routing.test.ts > synthetic routing — never live B03 geometry > fails safely on malformed weight -1 0ms 13 MB heap used
+ ✓ tests/unit/routing.test.ts > synthetic routing — never live B03 geometry > fails safely on malformed weight NaN 0ms 13 MB heap used
+ ✓ tests/unit/routing.test.ts > synthetic routing — never live B03 geometry > fails safely on malformed weight Infinity 0ms 13 MB heap used
+ ✓ tests/unit/routing.test.ts > synthetic routing — never live B03 geometry > rejects confirmed but invalid calibration 0 0ms 13 MB heap used
+ ✓ tests/unit/routing.test.ts > synthetic routing — never live B03 geometry > rejects confirmed but invalid calibration -1 0ms 13 MB heap used
+ ✓ tests/unit/routing.test.ts > synthetic routing — never live B03 geometry > rejects confirmed but invalid calibration NaN 0ms 13 MB heap used
+ ✓ tests/unit/routing.test.ts > synthetic routing — never live B03 geometry > rejects confirmed but invalid calibration Infinity 0ms 13 MB heap used
+ ✓ tests/unit/routing.test.ts > synthetic routing — never live B03 geometry > rejects confirmed but invalid calibration null 0ms 13 MB heap used
+ ✓ tests/unit/routing.test.ts > synthetic routing — never live B03 geometry > rejects malformed geometry, duplicate identities, and invalid floor transitions 0ms 13 MB heap used
+ ✓ tests/unit/routing.test.ts > synthetic supplied obstacle and enclosure safety > rejects any contact with a supplied wall [ [ 5, -1 ], [ 5, 1 ] ] 1ms 13 MB heap used
+ ✓ tests/unit/routing.test.ts > synthetic supplied obstacle and enclosure safety > rejects any contact with a supplied wall [ [ 5, +0 ], [ 5, 1 ] ] 0ms 13 MB heap used
+ ✓ tests/unit/routing.test.ts > synthetic supplied obstacle and enclosure safety > rejects any contact with a supplied wall [ [ 3, +0 ], [ 7, +0 ] ] 0ms 13 MB heap used
+ ✓ tests/unit/routing.test.ts > synthetic supplied obstacle and enclosure safety > rejects any contact with a supplied wall [ [ +0, -1 ], [ +0, 1 ] ] 0ms 13 MB heap used
+ ✓ tests/unit/routing.test.ts > synthetic supplied obstacle and enclosure safety > accepts a corridor through a modeled wall opening 1ms 13 MB heap used
+ ✓ tests/unit/routing.test.ts > synthetic supplied obstacle and enclosure safety > checks all polygon-union intervals even when endpoints and the midpoint are inside 0ms 14 MB heap used
+ ✓ tests/unit/routing.test.ts > synthetic supplied obstacle and enclosure safety > accepts contiguous polygon unions and boundary travel without inventing gaps 0ms 14 MB heap used
+ ✓ tests/unit/routing.test.ts > synthetic supplied obstacle and enclosure safety > rejects a segment exiting a concave enclosure between contained endpoints 0ms 14 MB heap used
+ ✓ tests/unit/routing.test.ts > synthetic supplied obstacle and enclosure safety > rejects a same-node route outside the supplied enclosure 1ms 11 MB heap used
+ ✓ tests/unit/routing.test.ts > synthetic supplied obstacle and enclosure safety > rejects a same-floor edge claiming another floor, including instruction generation 0ms 11 MB heap used
+ ✓ tests/unit/routing.test.ts > synthetic supplied obstacle and enclosure safety > fails closed on unscoped multi-floor constraints and accepts explicit empty constraints 0ms 12 MB heap used
+ ✓ tests/unit/routing.test.ts > synthetic supplied obstacle and enclosure safety > rejects malformed supplied enclosures and walls 0ms 12 MB heap used
+ ✓ tests/unit/routing.test.ts > explicit drawing-based source routing > routes candidate source geometry without changing provenance or inventing scale 1ms 12 MB heap used
+ ✓ tests/unit/routing.test.ts > explicit drawing-based source routing > invalidates cached geometry and policy when mutable data changes 1ms 12 MB heap used
+ ✓ tests/unit/routing.test.ts > explicit drawing-based source routing > keeps cached route results isolated from caller mutation and separates route options 1ms 12 MB heap used
+ ✓ tests/unit/routing.test.ts > explicit drawing-based source routing > rejects missing enclosures, nonfinite source geometry, false weights and unknown policies 0ms 13 MB heap used
+ ✓ tests/unit/routing.test.ts > explicit drawing-based source routing > excludes unknown geometry and validates the whole segment through disjoint areas 0ms 13 MB heap used
+
+ Test Files  1 passed (1)
+      Tests  44 passed (44)
+   Start at  01:25:35
+   Duration  381ms (transform 90ms, setup 0ms, import 141ms, tests 29ms, environment 0ms)
+

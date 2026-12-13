@@ -1,0 +1,25 @@
+
+ RUN  v4.1.11 E:/tmp/waysvg/sandbox
+
+ ✓ tests/unit/navigation-editor.test.ts > navigation source editor > picks in CSS pixels at zoom, pan, reflection, rotation and nonuniform/skewed transforms 3ms 11 MB heap used
+ ✓ tests/unit/navigation-editor.test.ts > navigation source editor > deterministically orders overlapping candidates and excludes ineligible handles 1ms 11 MB heap used
+ ✓ tests/unit/navigation-editor.test.ts > navigation source editor > cycles one target without losing other selected objects or collapsing an existing group 1ms 11 MB heap used
+ ✓ tests/unit/navigation-editor.test.ts > navigation source editor > sends the complete absolute overlay while distinguishing explicit intent 1ms 11 MB heap used
+ ✓ tests/unit/navigation-editor.test.ts > navigation source editor > clusters coincident handles with stable source-before-graph ordering 14ms 11 MB heap used
+ ✓ tests/unit/navigation-editor.test.ts > navigation source editor > exports floor configs without reviewedConnections and preserves defined connection values 1ms 12 MB heap used
+ ✓ tests/unit/navigation-editor.test.ts > navigation source editor > merges only compatible coincident junctions and keeps directed, parallel, and evidence-distinct routes 4ms 12 MB heap used
+ ✓ tests/unit/navigation-editor.test.ts > navigation source editor > moves an entire selection by the same snapped delta, including endpoints 1ms 12 MB heap used
+ ✓ tests/unit/navigation-editor.test.ts > navigation source editor > leaves unselected points unchanged and rejects non-finite movement 0ms 12 MB heap used
+ ✓ tests/unit/navigation-editor.test.ts > navigation source editor > distinguishes contained from crossing selection 1ms 12 MB heap used
+ ✓ tests/unit/navigation-editor.test.ts > navigation source editor > moves mixed selections with one snapped delta and preserves graph IDs 1ms 12 MB heap used
+ ✓ tests/unit/navigation-editor.test.ts > navigation source editor > supports polygon lasso and numeric group statistics 0ms 12 MB heap used
+ ✓ tests/unit/navigation-editor.test.ts > navigation source editor > still retains endpoints when deleting a full selection 0ms 12 MB heap used
+ ✓ tests/unit/navigation-editor.test.ts > navigation source editor > moves graph nodes together with connected edge endpoints for preview 0ms 13 MB heap used
+ ✓ tests/unit/navigation-editor.test.ts > navigation source editor > propagates edited source spines to linked junctions while preserving room approaches 1ms 13 MB heap used
+ ✓ tests/unit/navigation-editor.test.ts > navigation source editor > requires configured admin credentials and accepts five-character passwords such as admin 19ms 13 MB heap used
+
+ Test Files  1 passed (1)
+      Tests  16 passed (16)
+   Start at  01:19:10
+   Duration  411ms (transform 90ms, setup 0ms, import 141ms, tests 50ms, environment 0ms)
+

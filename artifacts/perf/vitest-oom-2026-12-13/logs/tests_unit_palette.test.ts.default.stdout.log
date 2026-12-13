@@ -1,0 +1,11 @@
+
+ RUN  v4.1.11 E:/tmp/waysvg/sandbox
+
+ ✓ tests/unit/palette.test.ts > brand-aligned palette > keeps every room category mapped to a distinct muted block and readable swatch 3ms 12 MB heap used
+ ✓ tests/unit/palette.test.ts > brand-aligned palette > reserves strong brand derivatives for interaction and route roles 0ms 12 MB heap used
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  01:20:17
+   Duration  251ms (transform 28ms, setup 0ms, import 54ms, tests 5ms, environment 0ms)
+

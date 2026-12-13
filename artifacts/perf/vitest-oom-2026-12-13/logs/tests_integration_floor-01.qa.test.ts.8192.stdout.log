@@ -1,0 +1,13 @@
+
+ RUN  v4.1.11 E:/tmp/waysvg/sandbox
+
+ ✓ tests/integration/floor-01.qa.test.ts > First Floor source-backed phase 2 bundle > keeps the sparse source-bounded topology and commissioned endpoint set stable 232ms 107 MB heap used
+ ✓ tests/integration/floor-01.qa.test.ts > First Floor source-backed phase 2 bundle > accounts for every schedule row without fabricated positions or translations 14ms 111 MB heap used
+ ✓ tests/integration/floor-01.qa.test.ts > First Floor source-backed phase 2 bundle > classifies all 3,481 ordered schedule pairs through the production router 7477ms 131 MB heap used
+ ✓ tests/integration/floor-01.qa.test.ts > First Floor source-backed phase 2 bundle > excludes unknown accessibility and keeps both endpoint qualifications available 198ms 127 MB heap used
+
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  01:21:17
+   Duration  12.61s (transform 1.02s, setup 0ms, import 4.47s, tests 7.92s, environment 0ms)
+

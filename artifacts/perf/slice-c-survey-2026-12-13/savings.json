@@ -1,0 +1,356 @@
+{
+  "generatedBy": "savings.ts",
+  "floors": {
+    "GF": {
+      "served": {
+        "raw": 748404,
+        "gzip": 133706,
+        "parseMs": 6.8
+      },
+      "sets": {
+        "A": {
+          "raw": 535968,
+          "gzip": 124223,
+          "parseMs": 7.06,
+          "savedRaw": 212436,
+          "savedGzip": 9483,
+          "paths": [
+            "floorData.rooms[].provenance",
+            "floorData.rooms[].displayFootprint.provenance",
+            "floorData.mapFeatures[].provenance",
+            "floorData.rooms[].geometryRef",
+            "floorData.rooms[].displayFootprint.geometryStatus",
+            "graph.nodes[].adminReview",
+            "contents[].placeholder"
+          ]
+        },
+        "A+B": {
+          "raw": 534642,
+          "gzip": 123915,
+          "parseMs": 6.81,
+          "savedRaw": 213762,
+          "savedGzip": 9791,
+          "paths": [
+            "floorData.rooms[].provenance",
+            "floorData.rooms[].displayFootprint.provenance",
+            "floorData.mapFeatures[].provenance",
+            "floorData.rooms[].geometryRef",
+            "floorData.rooms[].displayFootprint.geometryStatus",
+            "graph.nodes[].adminReview",
+            "contents[].placeholder",
+            "floorData.mapFeatures[].kind",
+            "floorData.mapFeatures[].name",
+            "floorData.mapFeatures[].accessibility",
+            "floorData.mapFeatures[].connectedFloorIds",
+            "floorData.mapFeatures[].buildingId",
+            "floorData.mapFeatures[].floorId",
+            "floorData.rooms[].availability"
+          ]
+        },
+        "A+B+C": {
+          "raw": 534482,
+          "gzip": 123828,
+          "parseMs": 7.11,
+          "savedRaw": 213922,
+          "savedGzip": 9878,
+          "paths": [
+            "floorData.rooms[].provenance",
+            "floorData.rooms[].displayFootprint.provenance",
+            "floorData.mapFeatures[].provenance",
+            "floorData.rooms[].geometryRef",
+            "floorData.rooms[].displayFootprint.geometryStatus",
+            "graph.nodes[].adminReview",
+            "contents[].placeholder",
+            "floorData.mapFeatures[].kind",
+            "floorData.mapFeatures[].name",
+            "floorData.mapFeatures[].accessibility",
+            "floorData.mapFeatures[].connectedFloorIds",
+            "floorData.mapFeatures[].buildingId",
+            "floorData.mapFeatures[].floorId",
+            "floorData.rooms[].availability",
+            "floorData.schemaVersion",
+            "floorData.floor.level",
+            "floorData.floor.metersPerUnit",
+            "floorData.floor.calibrationStatus",
+            "floorData.building.floorIds",
+            "floorData.building.name",
+            "contents[].presentation.colorGroupId"
+          ]
+        }
+      },
+      "page": {
+        "raw": 394338,
+        "gzip": 39335,
+        "parseMs": 1.53,
+        "sets": {
+          "A": {
+            "raw": 181902,
+            "gzip": 30306,
+            "parseMs": 1.34,
+            "savedRaw": 212436,
+            "savedGzip": 9029
+          },
+          "A+B": {
+            "raw": 180576,
+            "gzip": 30069,
+            "parseMs": 1.1,
+            "savedRaw": 213762,
+            "savedGzip": 9266
+          },
+          "A+B+C": {
+            "raw": 180416,
+            "gzip": 29995,
+            "parseMs": 1.08,
+            "savedRaw": 213922,
+            "savedGzip": 9340
+          }
+        }
+      },
+      "dataFile": {
+        "path": "data/buildings/B03/GF.graph.json",
+        "bytes": 1525915,
+        "gzip": 162838,
+        "parseMs": 7.97
+      },
+      "dataVariantBody": {
+        "raw": 748404,
+        "gzip": 133706,
+        "parseMs": 8.27
+      }
+    },
+    "01": {
+      "served": {
+        "raw": 1751778,
+        "gzip": 326507,
+        "parseMs": 15.9
+      },
+      "sets": {
+        "A": {
+          "raw": 1478835,
+          "gzip": 315428,
+          "parseMs": 16.57,
+          "savedRaw": 272943,
+          "savedGzip": 11079,
+          "paths": [
+            "floorData.rooms[].provenance",
+            "floorData.rooms[].displayFootprint.provenance",
+            "floorData.mapFeatures[].provenance",
+            "floorData.rooms[].geometryRef",
+            "floorData.rooms[].displayFootprint.geometryStatus",
+            "graph.nodes[].adminReview",
+            "contents[].placeholder"
+          ]
+        },
+        "A+B": {
+          "raw": 1477811,
+          "gzip": 315317,
+          "parseMs": 15.37,
+          "savedRaw": 273967,
+          "savedGzip": 11190,
+          "paths": [
+            "floorData.rooms[].provenance",
+            "floorData.rooms[].displayFootprint.provenance",
+            "floorData.mapFeatures[].provenance",
+            "floorData.rooms[].geometryRef",
+            "floorData.rooms[].displayFootprint.geometryStatus",
+            "graph.nodes[].adminReview",
+            "contents[].placeholder",
+            "floorData.mapFeatures[].kind",
+            "floorData.mapFeatures[].name",
+            "floorData.mapFeatures[].accessibility",
+            "floorData.mapFeatures[].connectedFloorIds",
+            "floorData.mapFeatures[].buildingId",
+            "floorData.mapFeatures[].floorId",
+            "floorData.rooms[].availability"
+          ]
+        },
+        "A+B+C": {
+          "raw": 1477656,
+          "gzip": 315237,
+          "parseMs": 16.05,
+          "savedRaw": 274122,
+          "savedGzip": 11270,
+          "paths": [
+            "floorData.rooms[].provenance",
+            "floorData.rooms[].displayFootprint.provenance",
+            "floorData.mapFeatures[].provenance",
+            "floorData.rooms[].geometryRef",
+            "floorData.rooms[].displayFootprint.geometryStatus",
+            "graph.nodes[].adminReview",
+            "contents[].placeholder",
+            "floorData.mapFeatures[].kind",
+            "floorData.mapFeatures[].name",
+            "floorData.mapFeatures[].accessibility",
+            "floorData.mapFeatures[].connectedFloorIds",
+            "floorData.mapFeatures[].buildingId",
+            "floorData.mapFeatures[].floorId",
+            "floorData.rooms[].availability",
+            "floorData.schemaVersion",
+            "floorData.floor.level",
+            "floorData.floor.metersPerUnit",
+            "floorData.floor.calibrationStatus",
+            "floorData.building.floorIds",
+            "floorData.building.name",
+            "contents[].presentation.colorGroupId"
+          ]
+        }
+      },
+      "page": {
+        "raw": 466058,
+        "gzip": 40733,
+        "parseMs": 1.66,
+        "sets": {
+          "A": {
+            "raw": 193115,
+            "gzip": 30365,
+            "parseMs": 1.37,
+            "savedRaw": 272943,
+            "savedGzip": 10368
+          },
+          "A+B": {
+            "raw": 192091,
+            "gzip": 30259,
+            "parseMs": 1.33,
+            "savedRaw": 273967,
+            "savedGzip": 10474
+          },
+          "A+B+C": {
+            "raw": 191936,
+            "gzip": 30188,
+            "parseMs": 1.06,
+            "savedRaw": 274122,
+            "savedGzip": 10545
+          }
+        }
+      },
+      "dataFile": {
+        "path": "data/buildings/B03/01.graph.json",
+        "bytes": 3628360,
+        "gzip": 376378,
+        "parseMs": 18.24
+      },
+      "dataVariantBody": {
+        "raw": 1750377,
+        "gzip": 326635,
+        "parseMs": 16.54
+      }
+    },
+    "02": {
+      "served": {
+        "raw": 1039156,
+        "gzip": 193803,
+        "parseMs": 10.32
+      },
+      "sets": {
+        "A": {
+          "raw": 1012221,
+          "gzip": 192025,
+          "parseMs": 11.3,
+          "savedRaw": 26935,
+          "savedGzip": 1778,
+          "paths": [
+            "floorData.rooms[].provenance",
+            "floorData.rooms[].displayFootprint.provenance",
+            "floorData.mapFeatures[].provenance",
+            "floorData.rooms[].geometryRef",
+            "floorData.rooms[].displayFootprint.geometryStatus",
+            "graph.nodes[].adminReview",
+            "contents[].placeholder"
+          ]
+        },
+        "A+B": {
+          "raw": 1011911,
+          "gzip": 191977,
+          "parseMs": 11.27,
+          "savedRaw": 27245,
+          "savedGzip": 1826,
+          "paths": [
+            "floorData.rooms[].provenance",
+            "floorData.rooms[].displayFootprint.provenance",
+            "floorData.mapFeatures[].provenance",
+            "floorData.rooms[].geometryRef",
+            "floorData.rooms[].displayFootprint.geometryStatus",
+            "graph.nodes[].adminReview",
+            "contents[].placeholder",
+            "floorData.mapFeatures[].kind",
+            "floorData.mapFeatures[].name",
+            "floorData.mapFeatures[].accessibility",
+            "floorData.mapFeatures[].connectedFloorIds",
+            "floorData.mapFeatures[].buildingId",
+            "floorData.mapFeatures[].floorId",
+            "floorData.rooms[].availability"
+          ]
+        },
+        "A+B+C": {
+          "raw": 1011751,
+          "gzip": 191893,
+          "parseMs": 10.04,
+          "savedRaw": 27405,
+          "savedGzip": 1910,
+          "paths": [
+            "floorData.rooms[].provenance",
+            "floorData.rooms[].displayFootprint.provenance",
+            "floorData.mapFeatures[].provenance",
+            "floorData.rooms[].geometryRef",
+            "floorData.rooms[].displayFootprint.geometryStatus",
+            "graph.nodes[].adminReview",
+            "contents[].placeholder",
+            "floorData.mapFeatures[].kind",
+            "floorData.mapFeatures[].name",
+            "floorData.mapFeatures[].accessibility",
+            "floorData.mapFeatures[].connectedFloorIds",
+            "floorData.mapFeatures[].buildingId",
+            "floorData.mapFeatures[].floorId",
+            "floorData.rooms[].availability",
+            "floorData.schemaVersion",
+            "floorData.floor.level",
+            "floorData.floor.metersPerUnit",
+            "floorData.floor.calibrationStatus",
+            "floorData.building.floorIds",
+            "floorData.building.name",
+            "contents[].presentation.colorGroupId"
+          ]
+        }
+      },
+      "page": {
+        "raw": 138809,
+        "gzip": 20118,
+        "parseMs": 0.71,
+        "sets": {
+          "A": {
+            "raw": 111874,
+            "gzip": 18334,
+            "parseMs": 0.64,
+            "savedRaw": 26935,
+            "savedGzip": 1784
+          },
+          "A+B": {
+            "raw": 111564,
+            "gzip": 18291,
+            "parseMs": 0.65,
+            "savedRaw": 27245,
+            "savedGzip": 1827
+          },
+          "A+B+C": {
+            "raw": 111404,
+            "gzip": 18236,
+            "parseMs": 0.63,
+            "savedRaw": 27405,
+            "savedGzip": 1882
+          }
+        }
+      },
+      "dataFile": {
+        "path": "data/buildings/B03/02.graph.json",
+        "bytes": 2150766,
+        "gzip": 209789,
+        "parseMs": 11.07
+      },
+      "dataVariantBody": {
+        "raw": 1041527,
+        "gzip": 193815,
+        "parseMs": 10.97
+      }
+    }
+  }
+}

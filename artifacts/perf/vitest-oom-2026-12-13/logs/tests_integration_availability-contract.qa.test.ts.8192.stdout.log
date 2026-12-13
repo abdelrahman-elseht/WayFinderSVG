@@ -1,0 +1,16 @@
+
+ RUN  v4.1.11 E:/tmp/waysvg/sandbox
+
+ ✓ tests/integration/availability-contract.qa.test.ts > room availability contract > keeps omitted availability backward compatible for unconfigured rooms 629ms 25 MB heap used
+ ✓ tests/integration/availability-contract.qa.test.ts > room availability contract > rejects unknown status 15ms 31 MB heap used
+ ✓ tests/integration/availability-contract.qa.test.ts > room availability contract > rejects missing English reason 15ms 22 MB heap used
+ ✓ tests/integration/availability-contract.qa.test.ts > room availability contract > rejects missing Arabic reason 13ms 27 MB heap used
+ ✓ tests/integration/availability-contract.qa.test.ts > room availability contract > rejects unknown room reference 13ms 32 MB heap used
+ ✓ tests/integration/availability-contract.qa.test.ts > room availability contract > rejects contradictory destination state 16ms 25 MB heap used
+ ✓ tests/integration/availability-contract.qa.test.ts > room availability contract > accepts a room-specific sign language video and rejects unsafe media paths 512ms 43 MB heap used
+
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+   Start at  01:20:59
+   Duration  1.57s (transform 96ms, setup 0ms, import 151ms, tests 1.22s, environment 0ms)
+

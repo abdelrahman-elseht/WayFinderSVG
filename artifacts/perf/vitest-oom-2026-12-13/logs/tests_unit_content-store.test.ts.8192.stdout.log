@@ -1,0 +1,32 @@
+
+ RUN  v4.1.11 E:/tmp/waysvg/sandbox
+
+ ✓ tests/unit/content-store.test.ts > CMS content store > rejects unsafe image references through the floor bundle validator 436ms 95 MB heap used
+ ✓ tests/unit/content-store.test.ts > CMS content store > accepts only presentation-only map overrides on RoomContent 340ms 102 MB heap used
+ ✓ tests/unit/content-store.test.ts > CMS content store > rejects malformed or oversized sticker labels: null 8ms 97 MB heap used
+ ✓ tests/unit/content-store.test.ts > CMS content store > rejects malformed or oversized sticker labels: undefined 6ms 107 MB heap used
+ ✓ tests/unit/content-store.test.ts > CMS content store > rejects malformed or oversized sticker labels: "label" 6ms 101 MB heap used
+ ✓ tests/unit/content-store.test.ts > CMS content store > rejects malformed or oversized sticker labels: {"en":123,"ar":""} 5ms 96 MB heap used
+ ✓ tests/unit/content-store.test.ts > CMS content store > rejects malformed or oversized sticker labels: {"en":"","ar":null} 5ms 106 MB heap used
+ ✓ tests/unit/content-store.test.ts > CMS content store > rejects malformed or oversized sticker labels: {"en":""} 6ms 101 MB heap used
+ ✓ tests/unit/content-store.test.ts > CMS content store > rejects malformed or oversized sticker labels: {"en":"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx","ar":""} 6ms 95 MB heap used
+ ✓ tests/unit/content-store.test.ts > CMS content store > keeps semantic names and descriptions bilingual and nonblank 17ms 102 MB heap used
+ ✓ tests/unit/content-store.test.ts > CMS content store > fails closed when persisted draft or published content is malformed 509ms 103 MB heap used
+ ✓ tests/unit/content-store.test.ts > CMS content store > serializes writers, uses unique temporary files, and rejects stale revisions 1575ms 129 MB heap used
+ ✓ tests/unit/content-store.test.ts > CMS content store > invalidates parsed snapshots after atomic writes and isolates returned state 3498ms 153 MB heap used
+ ✓ tests/unit/content-store.test.ts > CMS content store > normalizes legacy stores to empty groups and hashes the normalized snapshot 927ms 170 MB heap used
+ × tests/unit/content-store.test.ts > CMS content store > isolates GF and 01 drafts, published content, color groups and revisions 5688ms 215 MB heap used
+   → Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ × tests/unit/content-store.test.ts > CMS content store > isolates draft category colors until groups and assignments are published together 5803ms 266 MB heap used
+   → Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ✓ tests/unit/content-store.test.ts > CMS content store > rejects dangling references per snapshot and allows deletion after explicit unassignment 4032ms 302 MB heap used
+ ✓ tests/unit/content-store.test.ts > CMS content store > rejects malformed group IDs, duplicates, names, colors, arrays and references 2ms 302 MB heap used
+ ✓ tests/unit/content-store.test.ts > CMS content store > fails closed for malformed persisted groups, including published-only references 1453ms 319 MB heap used
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 17 passed (19)
+   Start at  01:23:27
+   Duration  27.00s (transform 1.00s, setup 0ms, import 2.43s, tests 24.33s, environment 0ms)
+

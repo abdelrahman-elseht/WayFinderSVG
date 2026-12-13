@@ -1,0 +1,13 @@
+1920x1080|en|GF {"name":7,"wrapped":7,"name-code":12,"code":9,"none":10} none: G-10,G-12,G-13,G-21,G-34,G-35,G-36,G-37,G-39,G-49 em 9.23 - 14.87
+1920x1080|en|01 {"name":3,"wrapped":2,"name-code":12,"code":18,"none":9} none: F-19,F-30,F-38,F-41,F-43,F-44,F-46,F-48,F-59 em 9.05 - 14.9
+1920x1080|en|02 {"name":3,"wrapped":2,"name-code":12,"code":0,"none":0} none:  em 9.5 - 14.92
+1920x1080|ar|GF {"name":11,"wrapped":5,"name-code":14,"code":6,"none":9} none: G-10,G-12,G-13,G-21,G-35,G-36,G-37,G-39,G-49 em 9.25 - 14.94
+1920x1080|ar|01 {"name":2,"wrapped":6,"name-code":16,"code":11,"none":9} none: F-19,F-30,F-38,F-41,F-43,F-44,F-46,F-48,F-59 em 9.11 - 14.83
+1920x1080|ar|02 {"name":4,"wrapped":0,"name-code":12,"code":1,"none":0} none:  em 9.01 - 14.92
+3840x2160|en|GF {"name":4,"wrapped":1,"name-code":39,"code":1,"none":0} none:  em 9.45 - 15.06
+3840x2160|en|01 {"name":5,"wrapped":2,"name-code":34,"code":2,"none":1} none: F-59 em 9.55 - 15
+3840x2160|en|02 {"name":0,"wrapped":0,"name-code":17,"code":0,"none":0} none:  em 14.4 - 14.96
+3840x2160|ar|GF {"name":3,"wrapped":5,"name-code":36,"code":1,"none":0} none:  em 9.45 - 15.06
+3840x2160|ar|01 {"name":3,"wrapped":10,"name-code":29,"code":1,"none":1} none: F-59 em 10.82 - 15
+3840x2160|ar|02 {"name":0,"wrapped":0,"name-code":17,"code":0,"none":0} none:  em 14.4 - 14.96
+outside corners 0 / 9992 min contrast 7.19

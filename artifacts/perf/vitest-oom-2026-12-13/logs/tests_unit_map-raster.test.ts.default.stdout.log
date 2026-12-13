@@ -1,0 +1,23 @@
+
+ RUN  v4.1.11 E:/tmp/waysvg/sandbox
+
+ ✓ tests/unit/map-raster.test.ts > map raster GF > cuts exactly the raised block polygons the runtime draws 71ms 43 MB heap used
+ ✓ tests/unit/map-raster.test.ts > map raster GF > closes wall gaps with a radius that stays under the narrowest corridor 738ms 45 MB heap used
+ ✓ tests/unit/map-raster.test.ts > map raster GF > ships an AVIF within the byte budget whose revision is its content hash 1ms 45 MB heap used
+ ✓ tests/unit/map-raster.test.ts > map raster GF > keeps the original SVG inside the display copy and masks it 5ms 49 MB heap used
+ ✓ tests/unit/map-raster.test.ts > map raster 01 > cuts exactly the raised block polygons the runtime draws 9ms 50 MB heap used
+ ✓ tests/unit/map-raster.test.ts > map raster 01 > closes wall gaps with a radius that stays under the narrowest corridor 662ms 48 MB heap used
+ ✓ tests/unit/map-raster.test.ts > map raster 01 > ships an AVIF within the byte budget whose revision is its content hash 1ms 48 MB heap used
+ ✓ tests/unit/map-raster.test.ts > map raster 01 > keeps the original SVG inside the display copy and masks it 4ms 50 MB heap used
+ ✓ tests/unit/map-raster.test.ts > map raster 02 > cuts exactly the raised block polygons the runtime draws 5ms 51 MB heap used
+ ✓ tests/unit/map-raster.test.ts > map raster 02 > closes wall gaps with a radius that stays under the narrowest corridor 858ms 59 MB heap used
+ ✓ tests/unit/map-raster.test.ts > map raster 02 > ships an AVIF within the byte budget whose revision is its content hash 1ms 59 MB heap used
+ ✓ tests/unit/map-raster.test.ts > map raster 02 > keeps the original SVG inside the display copy and masks it 5ms 64 MB heap used
+ ✓ tests/unit/map-raster.test.ts > mapRasterFor > maps a versioned SVG asset to its content-versioned raster 0ms 64 MB heap used
+ ✓ tests/unit/map-raster.test.ts > mapRasterFor > returns null for floors without a raster 0ms 64 MB heap used
+
+ Test Files  1 passed (1)
+      Tests  14 passed (14)
+   Start at  01:19:01
+   Duration  3.20s (transform 170ms, setup 0ms, import 624ms, tests 2.36s, environment 0ms)
+

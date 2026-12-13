@@ -2,8 +2,10 @@
 
 import { useMemo, useState } from 'react';
 import dynamic from 'next/dynamic';
-import { validateColorGroups, type ColorGroup, type Floor, type Language, type Localized, type Room, type RoomContent } from '@wayfinding/map-engine';
+import { presentationColor, validateColorGroups, type ColorGroup, type Floor, type Language, type Localized, type Room, type RoomContent } from '@wayfinding/map-engine';
 import { DestinationDetails } from '../DestinationDetails';
+import { categoryColors } from '../palette';
+import { RoofTextControls, patchRoofText } from './RoofTextControls';
 import './cms.css';
 import './cms-media.css';
 
@@ -123,6 +125,8 @@ export default function CmsEditor({ floorId, rooms, floor, contents: initial, re
   const ids = bulk ? selectedContentIds : active ? [active.id] : [];
   const edit = bulk ? selectedContents[0] || active : active;
   const mixedCategories = bulk && new Set(selectedContents.map(item => item.presentation?.colorGroupId || '')).size > 1;
+  const editRoom = roomMap.get(edit?.id ?? '');
+  const roofColor = (edit && presentationColor(edit, colorGroups)) || (editRoom ? categoryColors[editRoom.category] : '#d8e6dc');
   if (!edit) return <main className="cms-shell">No room content found.</main>;
 
   return <main className="cms-shell" dir="ltr">
@@ -163,6 +167,7 @@ export default function CmsEditor({ floorId, rooms, floor, contents: initial, re
         {edit.presentation?.colorGroupId && <p className="cms-note">The assigned color category takes precedence over this room color. Choose "No color category" to use the room color.</p>}
         <LocalizedFields label="Visible map sticker label / ملصق الخريطة الظاهر" value={edit.presentation?.stickerLabel || emptyLocalized()} onChange={(language, value) => updatePresentation(ids, item => ({ ...item.presentation, stickerLabel: { ...(item.presentation?.stickerLabel || emptyLocalized()), [language]: value } }))} />
         <button type="button" onClick={() => updatePresentation(ids, item => ({ ...item.presentation, stickerLabel: undefined }))}>Use source name / استخدام الاسم الأصلي</button>
+        <RoofTextControls value={edit.presentation?.roofText} count={ids.length} roofColor={roofColor} onChange={patch => updatePresentation(ids, item => ({ ...item.presentation, roofText: patch ? patchRoofText(item.presentation?.roofText, patch) : undefined }))} />
         <div className="cms-two"><label>Image URL/reference<input value={text(edit.image)} onChange={event => update(ids, { image: event.target.value || null })} placeholder="/media/rooms/g-01.webp or https://…" /></label><LocalizedFields label="Image alt text" value={edit.imageAlt} onChange={(language, value) => updateLocalized(ids, 'imageAlt', language, value)} /></div>
         <fieldset><legend>Sign-language video URL/reference</legend><label>Video URL<input value={text(edit.signLanguageVideo?.url)} onChange={event => updateVideo(ids, item => event.target.value ? { ...item.signLanguageVideo, url: event.target.value } : undefined)} placeholder="/api/media/video.mp4 or https://example.com/video.webm" /></label><label>Poster URL/reference<input value={text(edit.signLanguageVideo?.poster)} onChange={event => updateVideo(ids, item => item.signLanguageVideo ? { ...item.signLanguageVideo, poster: event.target.value || undefined } : undefined)} /></label><label>Caption tracks JSON<textarea className="cms-code" value={JSON.stringify(edit.signLanguageVideo?.captions || [], null, 2)} onChange={event => { try { const captions = JSON.parse(event.target.value); if (!Array.isArray(captions)) throw new Error('Caption tracks must be an array'); setCaptionError(''); updateVideo(ids, item => item.signLanguageVideo ? { ...item.signLanguageVideo, captions } : undefined); } catch (reason) { setCaptionError(reason instanceof Error ? reason.message : 'Invalid caption JSON'); } }} aria-describedby={captionError ? 'cms-caption-error' : undefined} />{captionError && <span id="cms-caption-error" className="cms-field-error" role="alert">{captionError}</span>}</label><LocalizedFields label="Transcript" value={edit.signLanguageVideo?.transcript || emptyLocalized()} onChange={(language, value) => edit.signLanguageVideo && updateVideo(ids, item => item.signLanguageVideo ? { ...item.signLanguageVideo, transcript: { ...(item.signLanguageVideo.transcript || emptyLocalized()), [language]: value } } : undefined)} /></fieldset>
         <p className="cms-note">Upload JPEG, PNG, WebP images or posters and MP4, WebM videos, up to 20 MB per file. Uploads fill the matching reference field, or paste an existing local file reference or HTTP(S) URL. Published changes are read by the public app on the next request.</p>

@@ -1,0 +1,354 @@
+// Owns: pure geometry and fit logic that decides how a room name lies on a block roof: dominant edge direction,
+// largest usable area (grid inscribed rectangle), text orientation, line wrapping, font size, name+code / code-only / none.
+// Does not own: text measuring (injected), atlas/mesh building (roofNamesModel.ts), colours (roofInk.ts) or camera/zoom tiers.
+// Units: plan (map) units, the same as room polygons; world = plan / 100. Related decisions: docs/DECISIONS.md D018.
+export type Pt = readonly [number, number];
+export type TextDir = 'ltr' | 'rtl';
+/** Ink metrics of one line in em units (font size 1): width, and ascent/descent measured from the baseline. */
+export interface LineMetrics { width: number; ascent: number; descent: number }
+export type MeasureLine = (text: string, dir: TextDir) => LineMetrics;
+export type RoofLabelMode = 'name' | 'wrapped' | 'name-code' | 'code' | 'none';
+
+/** CMS roof-name options that change layout (colour does not; see labelModel.ts). Absent = automatic fit, normal size. */
+export type RoofContentChoice = 'name' | 'code' | 'both';
+export type RoofSizeChoice = 'smaller' | 'normal' | 'larger';
+/** Multiplier on the maximum font size; the legibility minimum and the roof polygon still clamp the result. */
+export const ROOF_SIZE_FACTOR: Record<RoofSizeChoice, number> = { smaller: .8, normal: 1, larger: 1.25 };
+export interface RoofLabelInput { id: string; polygon: readonly Pt[]; name: string; code: string; dir: TextDir; hidden?: boolean; content?: RoofContentChoice; size?: RoofSizeChoice }
+/** Screen basis of the fixed orthographic camera, as plan-plane vectors (see cameraScreenBasis). */
+export interface ScreenBasis { right: Pt; up: Pt }
+export interface LayoutOptions {
+  /** Screen px per plan unit at the scale this layout must stay legible at. */
+  pxPerPlan: number;
+  /** Smallest legible em on the smaller screen axis, in px. */
+  minEmPx: number;
+  /** Largest font size in plan units (shared by every zoom tier so capped text never jumps). */
+  maxFontPlan: number;
+  basis: ScreenBasis;
+}
+export interface RoofLine {
+  text: string; dir: TextDir;
+  /** Ink quad corners in plan coordinates: top-left, top-right, bottom-right, bottom-left in the text frame. */
+  quad: [Pt, Pt, Pt, Pt];
+}
+export interface RoofLabelLayout {
+  id: string; mode: RoofLabelMode; lines: RoofLine[];
+  /** Font size in plan units; effective em px = fontPlan * pxPerPlan * screen scale of the smaller text axis. */
+  fontPlan: number; emPx: number;
+  center: Pt;
+  /** Baseline direction in plan coordinates (unit vector, never pointing left on screen). */
+  baseline: Pt;
+  /** True when the text runs across the dominant edge direction (turned 90 degrees for a tall narrow block). */
+  rotated: boolean;
+}
+
+export const PAD_X_EM = .3;
+export const PAD_Y_EM = .22;
+const LINE_PITCH_EM = 1.15;
+const CODE_SCALE = .88;
+const GRID_SHORT = 22;
+const GRID_LONG = 96;
+const MAX_LINES = 3;
+
+/** Camera basis from its offset to the target: screen right/up expressed in the plan plane (x, y of plan = world x, z). */
+export function cameraScreenBasis(offset: readonly [number, number, number]): ScreenBasis {
+  const length = Math.hypot(...offset);
+  const f = [-offset[0] / length, -offset[1] / length, -offset[2] / length];
+  const rLen = Math.hypot(offset[2], offset[0]);
+  const r = [offset[2] / rLen, 0, -offset[0] / rLen]; // same right vector the app camera framing uses
+  const up = [r[1] * f[2] - r[2] * f[1], r[2] * f[0] - r[0] * f[2], r[0] * f[1] - r[1] * f[0]];
+  return { right: [r[0], r[2]], up: [up[0], up[2]] };
+}
+
+const screenLength = (basis: ScreenBasis, v: Pt) => Math.hypot(basis.right[0] * v[0] + basis.right[1] * v[1], basis.up[0] * v[0] + basis.up[1] * v[1]);
+/** Up direction of text with baseline b, in plan coordinates (text is read from above, never mirrored). */
+const upOf = (b: Pt): Pt => [b[1], -b[0]];
+/** Screen length of one em along the smaller text axis, per plan unit of font size, at 1 px per plan unit. */
+function axisScale(basis: ScreenBasis, b: Pt) { return Math.min(screenLength(basis, b), screenLength(basis, upOf(b))); }
+/** Baseline pointing to the screen's right half so text never reads upside down. */
+function readable(basis: ScreenBasis, b: Pt): Pt {
+  const dot = basis.right[0] * b[0] + basis.right[1] * b[1];
+  return dot >= 0 ? b : [-b[0], -b[1]];
+}
+
+// ---------------------------------------------------------------- polygon helpers
+
+export function pointInPolygon(p: Pt, poly: readonly Pt[], eps = 1e-7): boolean {
+  let inside = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const [xi, yi] = poly[i]; const [xj, yj] = poly[j];
+    const cross = (p[0] - xi) * (yj - yi) - (p[1] - yi) * (xj - xi);
+    if (Math.abs(cross) <= eps * Math.hypot(xj - xi, yj - yi) && p[0] >= Math.min(xi, xj) - eps && p[0] <= Math.max(xi, xj) + eps && p[1] >= Math.min(yi, yj) - eps && p[1] <= Math.max(yi, yj) + eps) return true;
+    if ((yi > p[1]) !== (yj > p[1]) && p[0] < (xj - xi) * (p[1] - yi) / (yj - yi) + xi) inside = !inside;
+  }
+  return inside;
+}
+
+function segmentsCross(a: Pt, b: Pt, c: Pt, d: Pt): boolean {
+  const o = (p: Pt, q: Pt, r: Pt) => (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]);
+  const d1 = o(c, d, a); const d2 = o(c, d, b); const d3 = o(a, b, c); const d4 = o(a, b, d);
+  return ((d1 > 1e-9 && d2 < -1e-9) || (d1 < -1e-9 && d2 > 1e-9)) && ((d3 > 1e-9 && d4 < -1e-9) || (d3 < -1e-9 && d4 > 1e-9));
+}
+
+/** True when a convex quad lies inside the polygon: corners inside, no polygon vertex strictly inside it, no edge crossing it. */
+export function quadInsidePolygon(quad: readonly Pt[], poly: readonly Pt[]): boolean {
+  for (const corner of quad) if (!pointInPolygon(corner, poly)) return false;
+  for (let i = 0; i < quad.length; i++) {
+    const a = quad[i]; const b = quad[(i + 1) % quad.length];
+    for (let k = 0; k < poly.length; k++) if (segmentsCross(a, b, poly[k], poly[(k + 1) % poly.length])) return false;
+  }
+  const side = (a: Pt, b: Pt, p: Pt) => (b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0]);
+  const orient = Math.sign(side(quad[0], quad[1], quad[2])) || 1;
+  for (const v of poly) {
+    let strictly = true;
+    for (let i = 0; i < quad.length; i++) if (orient * side(quad[i], quad[(i + 1) % quad.length], v) <= 1e-9) { strictly = false; break; }
+    if (strictly) return false;
+  }
+  return true;
+}
+
+/** Length-weighted dominant edge direction folded to a quarter turn, in (-pi/4, pi/4]. */
+export function dominantAngle(poly: readonly Pt[]): number {
+  let c = 0; let s = 0;
+  for (let i = 0; i < poly.length; i++) {
+    const a = poly[i]; const b = poly[(i + 1) % poly.length];
+    const length = Math.hypot(b[0] - a[0], b[1] - a[1]); const angle = Math.atan2(b[1] - a[1], b[0] - a[0]);
+    c += length * Math.cos(4 * angle); s += length * Math.sin(4 * angle);
+  }
+  return Math.atan2(s, c) / 4;
+}
+
+// ---------------------------------------------------------------- free-area grid (inscribed rectangle search)
+
+interface Grid {
+  nx: number; ny: number; csx: number; csy: number; x0: number; y0: number; cos: number; sin: number;
+  filled: Uint8Array; integral: Int32Array; target: Pt;
+}
+
+function buildGrid(poly: readonly Pt[], angle: number): Grid {
+  const cos = Math.cos(angle); const sin = Math.sin(angle);
+  const rot = poly.map(([x, y]) => [x * cos + y * sin, -x * sin + y * cos] as Pt);
+  let minX = Infinity; let minY = Infinity; let maxX = -Infinity; let maxY = -Infinity;
+  for (const [x, y] of rot) { minX = Math.min(minX, x); maxX = Math.max(maxX, x); minY = Math.min(minY, y); maxY = Math.max(maxY, y); }
+  const w = Math.max(maxX - minX, 1e-6); const h = Math.max(maxY - minY, 1e-6);
+  const cs = Math.max(Math.min(w, h) / GRID_SHORT, Math.max(w, h) / GRID_LONG);
+  const nx = Math.max(1, Math.ceil(w / cs - 1e-9)); const ny = Math.max(1, Math.ceil(h / cs - 1e-9));
+  const csx = w / nx; const csy = h / ny; // cells tile the bounding box exactly, so a plain rectangle is fully and symmetrically free
+  const filled = new Uint8Array(nx * ny);
+  const levels = new Uint8Array(nx);
+  const xs: number[] = [];
+  const spansAt = (y: number, mark: (a: number, b: number) => void) => {
+    xs.length = 0;
+    for (let i = 0; i < rot.length; i++) {
+      const [ax, ay] = rot[i]; const [bx, by] = rot[(i + 1) % rot.length];
+      if ((ay <= y) !== (by <= y)) xs.push(ax + (y - ay) * (bx - ax) / (by - ay));
+    }
+    xs.sort((p, q) => p - q);
+    for (let k = 0; k + 1 < xs.length; k += 2) mark(xs[k], xs[k + 1]);
+  };
+  for (let r = 0; r < ny; r++) {
+    levels.fill(0);
+    const top = minY + r * csy; const bottom = top + csy;
+    [top + csy * .02, top + csy * .5, bottom - csy * .02].forEach((y, level) => {
+      spansAt(y, (a, b) => {
+        const first = Math.max(0, Math.ceil((a - minX) / csx - 1e-6)); const last = Math.min(nx - 1, Math.floor((b - minX) / csx + 1e-6) - 1);
+        for (let c = first; c <= last; c++) levels[c] |= 1 << level;
+      });
+    });
+    for (let c = 0; c < nx; c++) if (levels[c] === 7) filled[r * nx + c] = 1;
+  }
+  const integral = new Int32Array((nx + 1) * (ny + 1));
+  for (let r = 0; r < ny; r++) for (let c = 0; c < nx; c++) {
+    integral[(r + 1) * (nx + 1) + c + 1] = filled[r * nx + c] + integral[r * (nx + 1) + c + 1] + integral[(r + 1) * (nx + 1) + c] - integral[r * (nx + 1) + c];
+  }
+  // Distance to the nearest empty cell (chamfer), then the distance-squared weighted centre of the free area as the target.
+  const dist = new Float32Array(nx * ny);
+  const at = (c: number, r: number) => (c < 0 || r < 0 || c >= nx || r >= ny ? 0 : dist[r * nx + c]);
+  for (let r = 0; r < ny; r++) for (let c = 0; c < nx; c++) if (filled[r * nx + c]) dist[r * nx + c] = Math.min(at(c - 1, r) + 1, at(c, r - 1) + 1, at(c - 1, r - 1) + Math.SQRT2, at(c + 1, r - 1) + Math.SQRT2);
+  for (let r = ny - 1; r >= 0; r--) for (let c = nx - 1; c >= 0; c--) if (filled[r * nx + c]) dist[r * nx + c] = Math.min(dist[r * nx + c], at(c + 1, r) + 1, at(c, r + 1) + 1, at(c + 1, r + 1) + Math.SQRT2, at(c - 1, r + 1) + Math.SQRT2);
+  let wSum = 0; let tx = 0; let ty = 0;
+  for (let r = 0; r < ny; r++) for (let c = 0; c < nx; c++) { const d = dist[r * nx + c]; if (d > 0) { const weight = d * d; wSum += weight; tx += weight * (c + .5); ty += weight * (r + .5); } }
+  return { nx, ny, csx, csy, x0: minX, y0: minY, cos, sin, filled, integral, target: wSum ? [tx / wSum, ty / wSum] : [nx / 2, ny / 2] };
+}
+
+const cellsFor = (size: number, cs: number) => Math.max(1, Math.ceil(size / cs - 1e-6));
+function rectFree(g: Grid, c0: number, r0: number, wc: number, hc: number) {
+  const stride = g.nx + 1; const i = g.integral;
+  return i[(r0 + hc) * stride + c0 + wc] - i[r0 * stride + c0 + wc] - i[(r0 + hc) * stride + c0] + i[r0 * stride + c0] === wc * hc;
+}
+/** True when a w x h (grid frame, plan units) rectangle fits in free area. */
+function fitsAnywhere(g: Grid, w: number, h: number): boolean {
+  const wc = cellsFor(w, g.csx); const hc = cellsFor(h, g.csy);
+  if (wc > g.nx || hc > g.ny) return false;
+  for (let r = 0; r + hc <= g.ny; r++) for (let c = 0; c + wc <= g.nx; c++) if (rectFree(g, c, r, wc, hc)) return true;
+  return false;
+}
+/** Centre (grid frame, plan units) of the fitting placement closest to the free area's weighted centre. */
+function nearestPlacement(g: Grid, w: number, h: number): Pt | null {
+  const wc = cellsFor(w, g.csx); const hc = cellsFor(h, g.csy);
+  let best: Pt | null = null; let bestD = Infinity;
+  for (let r = 0; r + hc <= g.ny; r++) for (let c = 0; c + wc <= g.nx; c++) {
+    if (!rectFree(g, c, r, wc, hc)) continue;
+    const dx = c + wc / 2 - g.target[0]; const dy = r + hc / 2 - g.target[1]; const d = dx * dx + dy * dy;
+    if (d < bestD) { bestD = d; best = [c + wc / 2, r + hc / 2]; }
+  }
+  return best ? [g.x0 + best[0] * g.csx, g.y0 + best[1] * g.csy] : null;
+}
+
+// ---------------------------------------------------------------- text boxes
+
+interface BoxLine { text: string; dir: TextDir; scale: number; baseline: number; metrics: LineMetrics }
+interface TextBox { lines: BoxLine[]; width: number; height: number; /** y of the box centre relative to the first baseline, em */ midY: number }
+
+function boxOf(parts: { text: string; dir: TextDir; scale: number }[], measure: MeasureLine): TextBox {
+  const lines: BoxLine[] = []; let baseline = 0;
+  parts.forEach((part, index) => {
+    if (index) baseline += LINE_PITCH_EM * part.scale;
+    lines.push({ ...part, baseline, metrics: measure(part.text, part.dir) });
+  });
+  const top = lines[0].baseline - lines[0].metrics.ascent * lines[0].scale;
+  const last = lines[lines.length - 1];
+  const bottom = last.baseline + last.metrics.descent * last.scale;
+  const width = Math.max(...lines.map(line => line.metrics.width * line.scale));
+  return { lines, width, height: bottom - top, midY: (top + bottom) / 2 };
+}
+
+/** Word-boundary split into n lines minimising the widest line (logical order, so Arabic wraps correctly too). */
+export function wrapWords(words: string[], n: number, widthOf: (text: string) => number): string[] {
+  if (n <= 1 || words.length <= 1) return [words.join(' ')];
+  const count = Math.min(n, words.length);
+  const prefix = (from: number, to: number) => words.slice(from, to).join(' ');
+  const memo = new Map<string, { cost: number; cuts: number[] }>();
+  const solve = (from: number, lines: number): { cost: number; cuts: number[] } => {
+    const key = `${from}|${lines}`; const hit = memo.get(key); if (hit) return hit;
+    let result: { cost: number; cuts: number[] };
+    if (lines === 1) result = { cost: widthOf(prefix(from, words.length)), cuts: [] };
+    else {
+      result = { cost: Infinity, cuts: [] };
+      for (let cut = from + 1; cut <= words.length - (lines - 1); cut++) {
+        const rest = solve(cut, lines - 1); const cost = Math.max(widthOf(prefix(from, cut)), rest.cost);
+        if (cost < result.cost - 1e-9) result = { cost, cuts: [cut, ...rest.cuts] };
+      }
+    }
+    memo.set(key, result); return result;
+  };
+  const { cuts } = solve(0, count);
+  const bounds = [0, ...cuts, words.length];
+  return bounds.slice(1).map((end, i) => prefix(bounds[i], end));
+}
+
+interface Candidate { mode: RoofLabelMode; box: TextBox; lineCount: number }
+interface Fit { candidate: Candidate; rotated: boolean; font: number }
+
+// ---------------------------------------------------------------- layout
+
+/**
+ * Lays out one block. Candidates: name on 1..3 lines, the same plus a code line, code alone. Each gets the largest font
+ * (up to maxFontPlan) at which its padded box fits the free area in either orientation; the winner is the richest layout
+ * within 8% of the best font, and a font below the legibility minimum disqualifies a candidate.
+ */
+export function layoutRoofLabel(input: RoofLabelInput, measure: MeasureLine, options: LayoutOptions): RoofLabelLayout {
+  const { polygon, dir } = input;
+  const none = (): RoofLabelLayout => ({ id: input.id, mode: 'none', lines: [], fontPlan: 0, emPx: 0, center: polygon[0], baseline: [1, 0], rotated: false });
+  if (polygon.length < 3 || input.hidden) return none();
+  const angle = dominantAngle(polygon);
+  const grid = buildGrid(polygon, angle);
+  const baselines: [Pt, Pt] = [readable(options.basis, [Math.cos(angle), Math.sin(angle)]), readable(options.basis, [-Math.sin(angle), Math.cos(angle)])];
+  const eMin = baselines.map(b => options.minEmPx / (options.pxPerPlan * axisScale(options.basis, b)));
+  // Size choice scales the cap; a smaller cap never drops below the legibility minimum (or the unscaled cap if that is lower).
+  const eMax = Math.max(options.maxFontPlan * ROOF_SIZE_FACTOR[input.size ?? 'normal'], Math.min(options.maxFontPlan, Math.max(...eMin)));
+  const choice = input.content;
+
+  const name = choice === 'code' ? '' : input.name.trim(); const code = input.code.trim();
+  const candidates: Candidate[] = [];
+  if (name) {
+    const words = name.split(/\s+/);
+    const wordWidth = new Map<string, number>();
+    const widthOf = (text: string) => { let w = wordWidth.get(text); if (w === undefined) { w = measure(text, dir).width; wordWidth.set(text, w); } return w; };
+    const seen = new Set<string>();
+    for (let n = 1; n <= Math.min(MAX_LINES, words.length); n++) {
+      const split = wrapWords(words, n, widthOf);
+      const key = split.join('\n'); if (seen.has(key)) continue; seen.add(key);
+      const parts = split.map(text => ({ text, dir, scale: 1 }));
+      candidates.push({ mode: split.length === 1 ? 'name' : 'wrapped', box: boxOf(parts, measure), lineCount: split.length });
+      if (code && choice !== 'name') candidates.push({ mode: 'name-code', box: boxOf([...parts, { text: code, dir: 'ltr', scale: CODE_SCALE }], measure), lineCount: split.length });
+    }
+  }
+  const codeCandidate: Candidate | null = code ? { mode: 'code', box: boxOf([{ text: code, dir: 'ltr', scale: 1 }], measure), lineCount: 1 } : null;
+
+  // Largest font at which a candidate fits, per orientation (0: along the dominant edge, 1: across it).
+  const fitCandidate = (candidate: Candidate): Fit | null => {
+    const w = candidate.box.width + 2 * PAD_X_EM; const h = candidate.box.height + 2 * PAD_Y_EM;
+    let best: Fit | null = null;
+    for (const rotated of [false, true]) {
+      const lo = eMin[rotated ? 1 : 0]; const gw = rotated ? h : w; const gh = rotated ? w : h;
+      const limit = Math.min(eMax, grid.nx * grid.csx / gw, grid.ny * grid.csy / gh);
+      if (limit < lo) continue;
+      let font: number;
+      if (fitsAnywhere(grid, gw * limit, gh * limit)) font = limit;
+      else if (!fitsAnywhere(grid, gw * lo, gh * lo)) continue;
+      else { let a = lo; let b = limit; for (let i = 0; i < 8; i++) { const mid = (a + b) / 2; if (fitsAnywhere(grid, gw * mid, gh * mid)) a = mid; else b = mid; } font = a; }
+      // Prefer text that runs along the dominant edge unless turning it gives a clearly larger font.
+      if (!best || font > best.font * 1.25) best = { candidate, rotated, font };
+    }
+    return best;
+  };
+
+  const place = (fit: Fit): RoofLabelLayout | null => {
+    const { box, mode } = fit.candidate;
+    let font = fit.font;
+    const b = baselines[fit.rotated ? 1 : 0]; const u = upOf(b);
+    for (let attempt = 0; attempt < 12 && font >= eMin[fit.rotated ? 1 : 0] - 1e-12; attempt++, font *= .96) {
+      const w = (box.width + 2 * PAD_X_EM) * font; const h = (box.height + 2 * PAD_Y_EM) * font;
+      const spot = nearestPlacement(grid, fit.rotated ? h : w, fit.rotated ? w : h);
+      if (!spot) continue;
+      const toPlan = (p: Pt): Pt => [p[0] * grid.cos - p[1] * grid.sin, p[0] * grid.sin + p[1] * grid.cos];
+      // The grid snaps to cells; slide the box toward the free area's centre as far as the exact polygon allows.
+      const wanted: Pt = [grid.x0 + grid.target[0] * grid.csx, grid.y0 + grid.target[1] * grid.csy];
+      const halfW = (fit.rotated ? h : w) / 2; const halfH = (fit.rotated ? w : h) / 2;
+      const boxAt = (p: Pt) => quadInsidePolygon([[p[0] - halfW, p[1] - halfH], [p[0] + halfW, p[1] - halfH], [p[0] + halfW, p[1] + halfH], [p[0] - halfW, p[1] + halfH]].map(c => toPlan([c[0], c[1]])), polygon);
+      let moved = spot;
+      if (boxAt(spot)) {
+        let lo = 0; let hi = 1; const at = (t: number): Pt => [spot[0] + (wanted[0] - spot[0]) * t, spot[1] + (wanted[1] - spot[1]) * t];
+        if (boxAt(at(1))) lo = 1; else for (let i = 0; i < 7; i++) { const mid = (lo + hi) / 2; if (boxAt(at(mid))) lo = mid; else hi = mid; }
+        moved = at(lo);
+      }
+      const center = toPlan(moved);
+      const lines: RoofLine[] = box.lines.map(line => {
+        const half = line.metrics.width * line.scale * font / 2;
+        const top = (line.baseline - box.midY - line.metrics.ascent * line.scale) * font; const bottom = (line.baseline - box.midY + line.metrics.descent * line.scale) * font;
+        // Frame: +u along the baseline, +v down the page; the down direction is the opposite of upOf(b).
+        const corner = (x: number, v: number): Pt => [center[0] + x * b[0] - v * u[0], center[1] + x * b[1] - v * u[1]];
+        return { text: line.text, dir: line.dir, quad: [corner(-half, top), corner(half, top), corner(half, bottom), corner(-half, bottom)] };
+      });
+      if (!lines.every(line => quadInsidePolygon(line.quad, polygon))) continue;
+      const emPx = font * options.pxPerPlan * axisScale(options.basis, b);
+      return { id: input.id, mode, lines, fontPlan: font, emPx, center, baseline: b, rotated: fit.rotated };
+    }
+    return null;
+  };
+
+  const names = candidates.map(fitCandidate).filter((fit): fit is Fit => fit !== null);
+  const ranked = (list: Fit[]) => {
+    if (!list.length) return [];
+    const top = Math.max(...list.map(fit => fit.font));
+    const rank = (fit: Fit) => fit.candidate.lineCount * 2 + (fit.candidate.mode === 'name-code' ? 0 : 1);
+    const close = list.filter(fit => fit.font >= top * .92).sort((a, b) => rank(a) - rank(b));
+    return [...close, ...list.filter(fit => !close.includes(fit)).sort((a, b) => b.font - a.font)];
+  };
+  // Stages (D022): automatic = every name layout; 'name' = name layouts without code; 'both' = name+code, then name alone; each then code alone.
+  const stages = choice === 'both' ? [names.filter(fit => fit.candidate.mode === 'name-code'), names.filter(fit => fit.candidate.mode !== 'name-code')] : [names];
+  for (const stage of stages) for (const fit of ranked(stage)) { const layout = place(fit); if (layout) return layout; }
+  const codeFit = codeCandidate ? fitCandidate(codeCandidate) : null;
+  if (codeFit) { const layout = place(codeFit); if (layout) return layout; }
+  return none();
+}
+
+export function layoutRoofLabels(inputs: readonly RoofLabelInput[], measure: MeasureLine, options: LayoutOptions): RoofLabelLayout[] {
+  return inputs.map(input => layoutRoofLabel(input, measure, options));
+}
+
+/** Font size in plan units whose smaller-axis em is emPx on screen at pxPerPlan (axis-aligned text). */
+export function fontLimitPlan(basis: ScreenBasis, pxPerPlan: number, emPx: number): number {
+  return emPx / (pxPerPlan * axisScale(basis, [1, 0]));
+}

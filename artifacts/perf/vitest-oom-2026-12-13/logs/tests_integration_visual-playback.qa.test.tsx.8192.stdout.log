@@ -1,0 +1,11 @@
+
+ RUN  v4.1.11 E:/tmp/waysvg/sandbox
+
+ ✓ tests/integration/visual-playback.qa.test.tsx > passes cached visual geometry through playback (reduced motion: false) 217ms 72 MB heap used
+ ✓ tests/integration/visual-playback.qa.test.tsx > passes cached visual geometry through playback (reduced motion: true) 137ms 79 MB heap used
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  01:22:17
+   Duration  2.02s (transform 355ms, setup 0ms, import 729ms, tests 355ms, environment 732ms)
+

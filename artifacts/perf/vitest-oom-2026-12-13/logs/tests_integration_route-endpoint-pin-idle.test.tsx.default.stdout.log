@@ -1,0 +1,10 @@
+
+ RUN  v4.1.11 E:/tmp/waysvg/sandbox
+
+ ✓ tests/integration/route-endpoint-pin-idle.test.tsx > RouteEndpointPin idle redraw > makes 0 invalidate() calls over 2 s of idle (demand) frames 37ms 61 MB heap used
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  01:17:05
+   Duration  1.22s (transform 100ms, setup 0ms, import 259ms, tests 38ms, environment 728ms)
+

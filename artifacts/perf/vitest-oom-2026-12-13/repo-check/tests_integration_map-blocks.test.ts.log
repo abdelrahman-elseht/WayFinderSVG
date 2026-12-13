@@ -1,0 +1,43 @@
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.11 F:/projects/WaySvgOpt
+
+ × tests/integration/map-blocks.test.ts > GF raised blocks > raises every enclosed destination, including formerly missing rooms and stairs 504ms
+   → expected [ 2640.738829808602, …(1) ] to deeply equal [ 2641.9859920272534, …(1) ]
+ ✓ tests/integration/map-blocks.test.ts > GF raised blocks > rejects unsupported display geometry without weakening semantic label validation 6ms
+ ✓ tests/integration/map-blocks.test.ts > 01 raised blocks > raises every enclosed destination, including formerly missing rooms and stairs 2154ms
+ ✓ tests/integration/map-blocks.test.ts > 01 raised blocks > rejects unsupported display geometry without weakening semantic label validation 4ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/integration/map-blocks.test.ts > GF raised blocks > raises every enclosed destination, including formerly missing rooms and stairs
+AssertionError: expected [ 2640.738829808602, …(1) ] to deeply equal [ 2641.9859920272534, …(1) ]
+
+- Expected
++ Received
+
+  [
+-   2641.9859920272534,
+-   1618.0615324589392,
++   2640.738829808602,
++   1623.0521700722848,
+  ]
+
+ ❯ tests/integration/map-blocks.test.ts:37:72
+     35|       for (const code of ['G-19', 'G-20', 'G-21']) {
+     36|         const room = floorData.rooms.find(r => r.code === code)!;
+     37|         expect(graph.nodes.find(n => n.id === room.doorNodeId)?.point)…
+       |                                                                        ^
+     38|         expect(room.navigationNote?.en).toContain('Cafeteria entrance'…
+     39|         expect(room.navigationNote?.ar).toContain('الكافتيريا');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 passed (4)
+   Start at  01:26:23
+   Duration  4.21s (transform 961ms, setup 0ms, import 1.36s, tests 2.67s, environment 0ms)
+

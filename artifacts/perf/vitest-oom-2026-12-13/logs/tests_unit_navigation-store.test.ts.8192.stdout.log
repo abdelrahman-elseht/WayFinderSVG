@@ -1,0 +1,13 @@
+
+ RUN  v4.1.11 E:/tmp/waysvg/sandbox
+
+ ✓ tests/unit/navigation-store.test.ts > runtime navigation publication > isolates configured stores by floor 2ms 61 MB heap used
+ ✓ tests/unit/navigation-store.test.ts > runtime navigation publication > reconciles deleted room endpoints without altering source identity 435ms 81 MB heap used
+ ✓ tests/unit/navigation-store.test.ts > runtime navigation publication > loads a newly published snapshot on every call 499ms 88 MB heap used
+ ✓ tests/unit/navigation-store.test.ts > runtime navigation publication > fails closed on corrupt or cross-floor snapshots instead of silently showing canonical data 42ms 77 MB heap used
+
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  01:25:11
+   Duration  2.97s (transform 742ms, setup 0ms, import 1.79s, tests 980ms, environment 0ms)
+

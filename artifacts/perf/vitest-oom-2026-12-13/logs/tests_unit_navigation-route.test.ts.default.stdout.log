@@ -1,0 +1,14 @@
+
+ RUN  v4.1.11 E:/tmp/waysvg/sandbox
+
+ ✓ tests/unit/navigation-route.test.ts > navigation editor API request validation > returns Floor 01 publication capabilities and preserves the worker load contract 32ms 14 MB heap used
+ ✓ tests/unit/navigation-route.test.ts > navigation editor API request validation > passes node moves and deletion directly to save without a diagnostics approval action 4ms 14 MB heap used
+ ✓ tests/unit/navigation-route.test.ts > navigation editor API request validation > reports stale source revisions as conflict 3ms 14 MB heap used
+ ✓ tests/unit/navigation-route.test.ts > navigation editor API request validation > rejects inherited floor allowlist names without starting the worker 2ms 15 MB heap used
+ ✓ tests/unit/navigation-route.test.ts > navigation editor API request validation > rejects malformed UTF-8 with 400 without starting the worker 3ms 15 MB heap used
+
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+   Start at  01:20:07
+   Duration  437ms (transform 114ms, setup 0ms, import 174ms, tests 47ms, environment 0ms)
+

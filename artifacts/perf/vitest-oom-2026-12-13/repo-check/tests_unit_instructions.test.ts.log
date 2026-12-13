@@ -1,0 +1,54 @@
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.11 F:/projects/WaySvgOpt
+
+ ✓ tests/unit/instructions.test.ts > synthetic bilingual geometry instructions > classifies SVG heading change 0 degrees as continue 4ms
+ ✓ tests/unit/instructions.test.ts > synthetic bilingual geometry instructions > classifies SVG heading change 14.99 degrees as continue 1ms
+ ✓ tests/unit/instructions.test.ts > synthetic bilingual geometry instructions > classifies SVG heading change -14.99 degrees as continue 0ms
+ ✓ tests/unit/instructions.test.ts > synthetic bilingual geometry instructions > classifies SVG heading change 15 degrees as slight-right 1ms
+ ✓ tests/unit/instructions.test.ts > synthetic bilingual geometry instructions > classifies SVG heading change -15 degrees as slight-left 1ms
+ ✓ tests/unit/instructions.test.ts > synthetic bilingual geometry instructions > classifies SVG heading change 44.99 degrees as slight-right 0ms
+ ✓ tests/unit/instructions.test.ts > synthetic bilingual geometry instructions > classifies SVG heading change -44.99 degrees as slight-left 0ms
+ ✓ tests/unit/instructions.test.ts > synthetic bilingual geometry instructions > classifies SVG heading change 45 degrees as right 0ms
+ ✓ tests/unit/instructions.test.ts > synthetic bilingual geometry instructions > classifies SVG heading change -45 degrees as left 1ms
+ ✓ tests/unit/instructions.test.ts > synthetic bilingual geometry instructions > classifies SVG heading change 90 degrees as right 0ms
+ ✓ tests/unit/instructions.test.ts > synthetic bilingual geometry instructions > classifies SVG heading change -90 degrees as left 0ms
+ ✓ tests/unit/instructions.test.ts > synthetic bilingual geometry instructions > uses directed tangents in both directions, with positive y pointing down 0ms
+ × tests/unit/instructions.test.ts > synthetic bilingual geometry instructions > announces a destination on the correct side, only for a destination door 6ms
+   → expected 'وجهتك على اليمين.' to be 'وجهتك على اليسار.' // Object.is equality
+ ✓ tests/unit/instructions.test.ts > synthetic bilingual geometry instructions > announces entry to a corridor from an entrance 0ms
+ ✓ tests/unit/instructions.test.ts > synthetic bilingual geometry instructions > retains bends within edges and skips duplicate zero-length geometry segments 1ms
+ ✓ tests/unit/instructions.test.ts > synthetic bilingual geometry instructions > announces stairs and destination floor without inventing a new-floor heading 1ms
+ ✓ tests/unit/instructions.test.ts > synthetic bilingual geometry instructions > announces elevator and destination floor without inventing a new-floor heading 0ms
+ ✓ tests/unit/instructions.test.ts > synthetic bilingual geometry instructions > returns start and arrival for a confirmed same-node route 0ms
+ ✓ tests/unit/instructions.test.ts > synthetic bilingual geometry instructions > rejects broken, mismatched, reversed one-way, and unconfirmed instruction paths 1ms
+ ✓ tests/unit/instructions.test.ts > synthetic bilingual geometry instructions > accepts a fully confirmed path within a partially confirmed graph 0ms
+ ✓ tests/unit/instructions.test.ts > synthetic bilingual geometry instructions > keeps every instruction distance in the route unit without textual fake meters 1ms
+ ✓ tests/unit/instructions.test.ts > aggregates dense consecutive straight corridor steps while retaining the final corner 1ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/instructions.test.ts > synthetic bilingual geometry instructions > announces a destination on the correct side, only for a destination door
+AssertionError: expected 'وجهتك على اليمين.' to be 'وجهتك على اليسار.' // Object.is equality
+
+Expected: "وجهتك على اليسار."
+Received: "وجهتك على اليمين."
+
+ ❯ tests/unit/instructions.test.ts:33:64
+     31|     graph.nodes[2].point = [10, -10];
+     32|     graph.edges[1].geometry = [[10, 0], [10, -10]];
+     33|     expect(findRoute(graph, 'a', 'c').instructions[1].text.ar).toBe('و…
+       |                                                                ^
+     34|     graph.edges[1].pathType = 'corridor';
+     35|     expect(findRoute(graph, 'a', 'c').instructions[1].type).toBe('left…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 21 passed (22)
+   Start at  01:26:20
+   Duration  336ms (transform 80ms, setup 0ms, import 126ms, tests 23ms, environment 0ms)
+

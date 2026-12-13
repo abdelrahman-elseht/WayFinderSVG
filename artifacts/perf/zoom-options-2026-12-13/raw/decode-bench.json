@@ -1,0 +1,416 @@
+{
+  "throttle": 6,
+  "runs": 5,
+  "maxZoomCssPerUnit": 160,
+  "browser": "153.0.8010.12",
+  "sources": [
+    {
+      "floor": "GF",
+      "label": "2048 shipped",
+      "mode": "avif",
+      "width": 2048,
+      "height": 1024,
+      "bytes": 34939,
+      "textureMB": 8,
+      "medianMs": 73.2,
+      "medianParseMs": 0,
+      "medianRasterMs": 0,
+      "medianLongTaskTotalMs": 54,
+      "medianLongTaskCount": 1,
+      "samples": [
+        {
+          "ms": 69.8,
+          "parseMs": null,
+          "rasterMs": null,
+          "longTasks": 1,
+          "longTaskMs": 51
+        },
+        {
+          "ms": 73.2,
+          "parseMs": null,
+          "rasterMs": null,
+          "longTasks": 1,
+          "longTaskMs": 54
+        },
+        {
+          "ms": 80.3,
+          "parseMs": null,
+          "rasterMs": null,
+          "longTasks": 1,
+          "longTaskMs": 60
+        },
+        {
+          "ms": 74.3,
+          "parseMs": null,
+          "rasterMs": null,
+          "longTasks": 1,
+          "longTaskMs": 55
+        },
+        {
+          "ms": 65.3,
+          "parseMs": null,
+          "rasterMs": null,
+          "longTasks": 0,
+          "longTaskMs": 0
+        }
+      ]
+    },
+    {
+      "floor": "GF",
+      "label": "3072 scratch",
+      "mode": "avif",
+      "width": 3072,
+      "height": 1536,
+      "bytes": 34329,
+      "textureMB": 18,
+      "medianMs": 146.6,
+      "medianParseMs": 0,
+      "medianRasterMs": 0,
+      "medianLongTaskTotalMs": 116,
+      "medianLongTaskCount": 1,
+      "samples": [
+        {
+          "ms": 138.5,
+          "parseMs": null,
+          "rasterMs": null,
+          "longTasks": 1,
+          "longTaskMs": 110
+        },
+        {
+          "ms": 138.2,
+          "parseMs": null,
+          "rasterMs": null,
+          "longTasks": 1,
+          "longTaskMs": 110
+        },
+        {
+          "ms": 157.6,
+          "parseMs": null,
+          "rasterMs": null,
+          "longTasks": 1,
+          "longTaskMs": 125
+        },
+        {
+          "ms": 149.1,
+          "parseMs": null,
+          "rasterMs": null,
+          "longTasks": 1,
+          "longTaskMs": 121
+        },
+        {
+          "ms": 146.6,
+          "parseMs": null,
+          "rasterMs": null,
+          "longTasks": 1,
+          "longTaskMs": 116
+        }
+      ]
+    },
+    {
+      "floor": "GF",
+      "label": "4096 scratch",
+      "mode": "avif",
+      "width": 4096,
+      "height": 2048,
+      "bytes": 34605,
+      "textureMB": 32,
+      "medianMs": 240.4,
+      "medianParseMs": 0,
+      "medianRasterMs": 0,
+      "medianLongTaskTotalMs": 202,
+      "medianLongTaskCount": 1,
+      "samples": [
+        {
+          "ms": 238.4,
+          "parseMs": null,
+          "rasterMs": null,
+          "longTasks": 1,
+          "longTaskMs": 202
+        },
+        {
+          "ms": 238.8,
+          "parseMs": null,
+          "rasterMs": null,
+          "longTasks": 1,
+          "longTaskMs": 202
+        },
+        {
+          "ms": 240.7,
+          "parseMs": null,
+          "rasterMs": null,
+          "longTasks": 1,
+          "longTaskMs": 204
+        },
+        {
+          "ms": 247.8,
+          "parseMs": null,
+          "rasterMs": null,
+          "longTasks": 1,
+          "longTaskMs": 207
+        },
+        {
+          "ms": 240.4,
+          "parseMs": null,
+          "rasterMs": null,
+          "longTasks": 1,
+          "longTaskMs": 201
+        }
+      ]
+    },
+    {
+      "floor": "GF",
+      "label": "SVG canvas 4960x2480",
+      "mode": "svg",
+      "width": 4960,
+      "height": 2480,
+      "bytes": 1016506,
+      "textureMB": null,
+      "medianMs": 2001.8,
+      "medianParseMs": 589.6,
+      "medianRasterMs": 1411.2,
+      "medianLongTaskTotalMs": 1987,
+      "medianLongTaskCount": 2,
+      "samples": [
+        {
+          "ms": 2001.8,
+          "parseMs": 589.6,
+          "rasterMs": 1411.2,
+          "longTasks": 2,
+          "longTaskMs": 1987
+        },
+        {
+          "ms": 2027.9,
+          "parseMs": 612.9,
+          "rasterMs": 1414,
+          "longTasks": 2,
+          "longTaskMs": 2016
+        },
+        {
+          "ms": 2047,
+          "parseMs": 612.3,
+          "rasterMs": 1433.4,
+          "longTasks": 2,
+          "longTaskMs": 2035
+        },
+        {
+          "ms": 1914.4,
+          "parseMs": 581.7,
+          "rasterMs": 1331.7,
+          "longTasks": 2,
+          "longTaskMs": 1902
+        },
+        {
+          "ms": 1944.2,
+          "parseMs": 557.9,
+          "rasterMs": 1384.8,
+          "longTasks": 2,
+          "longTaskMs": 1934
+        }
+      ]
+    },
+    {
+      "floor": "01",
+      "label": "2048 shipped",
+      "mode": "avif",
+      "width": 2048,
+      "height": 1024,
+      "bytes": 35560,
+      "textureMB": 8,
+      "medianMs": 74.7,
+      "medianParseMs": 0,
+      "medianRasterMs": 0,
+      "medianLongTaskTotalMs": 54,
+      "medianLongTaskCount": 1,
+      "samples": [
+        {
+          "ms": 82.5,
+          "parseMs": null,
+          "rasterMs": null,
+          "longTasks": 1,
+          "longTaskMs": 61
+        },
+        {
+          "ms": 73.5,
+          "parseMs": null,
+          "rasterMs": null,
+          "longTasks": 1,
+          "longTaskMs": 53
+        },
+        {
+          "ms": 74.7,
+          "parseMs": null,
+          "rasterMs": null,
+          "longTasks": 1,
+          "longTaskMs": 54
+        },
+        {
+          "ms": 69.5,
+          "parseMs": null,
+          "rasterMs": null,
+          "longTasks": 1,
+          "longTaskMs": 51
+        },
+        {
+          "ms": 79.5,
+          "parseMs": null,
+          "rasterMs": null,
+          "longTasks": 1,
+          "longTaskMs": 59
+        }
+      ]
+    },
+    {
+      "floor": "01",
+      "label": "3072 scratch",
+      "mode": "avif",
+      "width": 3072,
+      "height": 1536,
+      "bytes": 35490,
+      "textureMB": 18,
+      "medianMs": 142.9,
+      "medianParseMs": 0,
+      "medianRasterMs": 0,
+      "medianLongTaskTotalMs": 114,
+      "medianLongTaskCount": 1,
+      "samples": [
+        {
+          "ms": 141.3,
+          "parseMs": null,
+          "rasterMs": null,
+          "longTasks": 1,
+          "longTaskMs": 111
+        },
+        {
+          "ms": 147.6,
+          "parseMs": null,
+          "rasterMs": null,
+          "longTasks": 1,
+          "longTaskMs": 117
+        },
+        {
+          "ms": 142.9,
+          "parseMs": null,
+          "rasterMs": null,
+          "longTasks": 1,
+          "longTaskMs": 114
+        },
+        {
+          "ms": 135.3,
+          "parseMs": null,
+          "rasterMs": null,
+          "longTasks": 1,
+          "longTaskMs": 108
+        },
+        {
+          "ms": 144.5,
+          "parseMs": null,
+          "rasterMs": null,
+          "longTasks": 1,
+          "longTaskMs": 115
+        }
+      ]
+    },
+    {
+      "floor": "01",
+      "label": "4096 scratch",
+      "mode": "avif",
+      "width": 4096,
+      "height": 2048,
+      "bytes": 33206,
+      "textureMB": 32,
+      "medianMs": 229.1,
+      "medianParseMs": 0,
+      "medianRasterMs": 0,
+      "medianLongTaskTotalMs": 195,
+      "medianLongTaskCount": 1,
+      "samples": [
+        {
+          "ms": 231.6,
+          "parseMs": null,
+          "rasterMs": null,
+          "longTasks": 1,
+          "longTaskMs": 195
+        },
+        {
+          "ms": 225.6,
+          "parseMs": null,
+          "rasterMs": null,
+          "longTasks": 1,
+          "longTaskMs": 190
+        },
+        {
+          "ms": 226.3,
+          "parseMs": null,
+          "rasterMs": null,
+          "longTasks": 1,
+          "longTaskMs": 191
+        },
+        {
+          "ms": 232.2,
+          "parseMs": null,
+          "rasterMs": null,
+          "longTasks": 1,
+          "longTaskMs": 198
+        },
+        {
+          "ms": 229.1,
+          "parseMs": null,
+          "rasterMs": null,
+          "longTasks": 1,
+          "longTaskMs": 195
+        }
+      ]
+    },
+    {
+      "floor": "01",
+      "label": "SVG canvas 4656x2328",
+      "mode": "svg",
+      "width": 4656,
+      "height": 2328,
+      "bytes": 669217,
+      "textureMB": null,
+      "medianMs": 1521.2,
+      "medianParseMs": 375.4,
+      "medianRasterMs": 1125.7,
+      "medianLongTaskTotalMs": 1511,
+      "medianLongTaskCount": 2,
+      "samples": [
+        {
+          "ms": 1470.4,
+          "parseMs": 375.4,
+          "rasterMs": 1093.7,
+          "longTasks": 2,
+          "longTaskMs": 1459
+        },
+        {
+          "ms": 1561,
+          "parseMs": 420.8,
+          "rasterMs": 1138.6,
+          "longTasks": 2,
+          "longTaskMs": 1544
+        },
+        {
+          "ms": 1521.2,
+          "parseMs": 394.4,
+          "rasterMs": 1125.7,
+          "longTasks": 2,
+          "longTaskMs": 1511
+        },
+        {
+          "ms": 1471.3,
+          "parseMs": 372.4,
+          "rasterMs": 1097.7,
+          "longTasks": 2,
+          "longTaskMs": 1462
+        },
+        {
+          "ms": 1584.3,
+          "parseMs": 373.6,
+          "rasterMs": 1209.2,
+          "longTasks": 2,
+          "longTaskMs": 1575
+        }
+      ]
+    }
+  ]
+}

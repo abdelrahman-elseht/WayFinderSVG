@@ -721,7 +721,28 @@
           "status": "candidate",
           "note": "Drawing-based endpoint source doorway approach. Door approach derived from source swing and leaf geometry; access and accessibility unknown."
         }
-      ]
+      ],
+      "doorOpening": {
+        "segment": [
+          [
+            2674.031,
+            952.689
+          ],
+          [
+            2667.142,
+            985.498
+          ]
+        ],
+        "geometryStatus": "candidate",
+        "provenance": [
+          {
+            "source": "data/buildings/B03/GF.review.json#graphReview/candidateConnections/B03-GF-G-05/sourceDoorSegment",
+            "page": 1,
+            "status": "candidate",
+            "note": "Source door opening on this block's own footprint edge; display notch only. Door location, access and accessibility remain unconfirmed."
+          }
+        ]
+      }
     },
     {
       "id": "B03-GF-G-06",
@@ -1138,7 +1159,28 @@
           "status": "candidate",
           "note": "Drawing-based endpoint source doorway approach. Door approach derived from source swing and leaf geometry; access and accessibility unknown."
         }
-      ]
+      ],
+      "doorOpening": {
+        "segment": [
+          [
+            2673.622,
+            1379.333
+          ],
+          [
+            2700.919,
+            1384.73
+          ]
+        ],
+        "geometryStatus": "candidate",
+        "provenance": [
+          {
+            "source": "data/buildings/B03/GF.review.json#graphReview/candidateConnections/B03-GF-G-07/sourceDoorSegment",
+            "page": 1,
+            "status": "candidate",
+            "note": "Source door opening on this block's own footprint edge; display notch only. Door location, access and accessibility remain unconfirmed."
+          }
+        ]
+      }
     },
     {
       "id": "B03-GF-G-08",
@@ -1283,7 +1325,28 @@
           "status": "candidate",
           "note": "Drawing-based endpoint source doorway approach. Door approach derived from source swing and leaf geometry; access and accessibility unknown."
         }
-      ]
+      ],
+      "doorOpening": {
+        "segment": [
+          [
+            2771.927,
+            1457.12
+          ],
+          [
+            2779.823,
+            1422.535
+          ]
+        ],
+        "geometryStatus": "candidate",
+        "provenance": [
+          {
+            "source": "data/buildings/B03/GF.review.json#graphReview/candidateConnections/B03-GF-G-08/sourceDoorSegment",
+            "page": 1,
+            "status": "candidate",
+            "note": "Source door opening on this block's own footprint edge; display notch only. Door location, access and accessibility remain unconfirmed."
+          }
+        ]
+      }
     },
     {
       "id": "B03-GF-G-09",
@@ -1848,6 +1911,27 @@
             "note": "The valve-room source label lies outside its small closed enclosure below the two lifts. Source-vector face with 0.20-unit drafting tolerance and 0.18 simplification. Display only; no new route, access, height measurement or floor connection."
           }
         ]
+      },
+      "doorOpening": {
+        "segment": [
+          [
+            2684.243,
+            1558.385
+          ],
+          [
+            2678.864,
+            1584.829
+          ]
+        ],
+        "geometryStatus": "candidate",
+        "provenance": [
+          {
+            "source": "data/buildings/B03/GF.review.json#graphReview/candidateConnections/B03-GF-G-10/sourceDoorSegment",
+            "page": 1,
+            "status": "candidate",
+            "note": "Source door opening on this block's own footprint edge; display notch only. Door location, access and accessibility remain unconfirmed."
+          }
+        ]
       }
     },
     {
@@ -1988,7 +2072,28 @@
           "status": "candidate",
           "note": "Drawing-based endpoint source doorway approach. Door approach derived from source swing and leaf geometry; access and accessibility unknown."
         }
-      ]
+      ],
+      "doorOpening": {
+        "segment": [
+          [
+            2867.006,
+            1640.757
+          ],
+          [
+            2858.182,
+            1672.197
+          ]
+        ],
+        "geometryStatus": "candidate",
+        "provenance": [
+          {
+            "source": "data/buildings/B03/GF.review.json#graphReview/candidateConnections/B03-GF-G-11/sourceDoorSegment",
+            "page": 1,
+            "status": "candidate",
+            "note": "Source door opening on this block's own footprint edge; display notch only. Door location, access and accessibility remain unconfirmed."
+          }
+        ]
+      }
     },
     {
       "id": "B03-GF-G-12",
@@ -2153,7 +2258,28 @@
           "status": "candidate",
           "note": "Drawing-based endpoint source doorway approach. Door approach derived from source swing and leaf geometry; access and accessibility unknown."
         }
-      ]
+      ],
+      "doorOpening": {
+        "segment": [
+          [
+            2870.243,
+            1629.253
+          ],
+          [
+            2879.849,
+            1595.103
+          ]
+        ],
+        "geometryStatus": "candidate",
+        "provenance": [
+          {
+            "source": "data/buildings/B03/GF.review.json#graphReview/candidateConnections/B03-GF-G-12/sourceDoorSegment",
+            "page": 1,
+            "status": "candidate",
+            "note": "Source door opening on this block's own footprint edge; display notch only. Door location, access and accessibility remain unconfirmed."
+          }
+        ]
+      }
     },
     {
       "id": "B03-GF-G-13",
@@ -2334,7 +2460,28 @@
           "status": "candidate",
           "note": "Drawing-based endpoint source doorway approach. Door approach derived from source swing and leaf geometry; access and accessibility unknown."
         }
-      ]
+      ],
+      "doorOpening": {
+        "segment": [
+          [
+            2921.487,
+            1447.017
+          ],
+          [
+            2911.885,
+            1481.168
+          ]
+        ],
+        "geometryStatus": "candidate",
+        "provenance": [
+          {
+            "source": "data/buildings/B03/GF.review.json#graphReview/candidateConnections/B03-GF-G-13/sourceDoorSegment",
+            "page": 1,
+            "status": "candidate",
+            "note": "Source door opening on this block's own footprint edge; display notch only. Door location, access and accessibility remain unconfirmed."
+          }
+        ]
+      }
     },
     {
       "id": "B03-GF-G-14",
@@ -2539,7 +2686,28 @@
           "status": "candidate",
           "note": "Drawing-based endpoint source doorway approach. Door approach derived from source swing and leaf geometry; access and accessibility unknown."
         }
-      ]
+      ],
+      "doorOpening": {
+        "segment": [
+          [
+            2938.282,
+            1392.104
+          ],
+          [
+            2969.66,
+            1401.148
+          ]
+        ],
+        "geometryStatus": "candidate",
+        "provenance": [
+          {
+            "source": "data/buildings/B03/GF.review.json#graphReview/candidateConnections/B03-GF-G-15/sourceDoorSegment",
+            "page": 1,
+            "status": "candidate",
+            "note": "Source door opening on this block's own footprint edge; display notch only. Door location, access and accessibility remain unconfirmed."
+          }
+        ]
+      }
     },
     {
       "id": "B03-GF-G-16",
@@ -2671,7 +2839,28 @@
           "status": "candidate",
           "note": "Drawing-based endpoint source doorway approach. Door approach derived from source swing and leaf geometry; access and accessibility unknown."
         }
-      ]
+      ],
+      "doorOpening": {
+        "segment": [
+          [
+            3064.142,
+            1430.678
+          ],
+          [
+            3095.089,
+            1441.099
+          ]
+        ],
+        "geometryStatus": "candidate",
+        "provenance": [
+          {
+            "source": "data/buildings/B03/GF.review.json#graphReview/candidateConnections/B03-GF-G-16/sourceDoorSegment",
+            "page": 1,
+            "status": "candidate",
+            "note": "Source door opening on this block's own footprint edge; display notch only. Door location, access and accessibility remain unconfirmed."
+          }
+        ]
+      }
     },
     {
       "id": "B03-GF-G-17",
@@ -3941,6 +4130,27 @@
             "note": "Source path 0002-path-11503, on A-STAGE & STEP, supplies the drawn return beside the service doorway. Source-vector face with 0.20-unit drafting tolerance and 0.18 simplification. Display only; no new route, access, height measurement or floor connection."
           }
         ]
+      },
+      "doorOpening": {
+        "segment": [
+          [
+            2651.317,
+            1640.639
+          ],
+          [
+            2623.936,
+            1635.687
+          ]
+        ],
+        "geometryStatus": "candidate",
+        "provenance": [
+          {
+            "source": "data/buildings/B03/GF.review.json#graphReview/candidateConnections/B03-GF-G-18/sourceDoorSegment",
+            "page": 1,
+            "status": "candidate",
+            "note": "Source door opening on this block's own footprint edge; display notch only. Door location, access and accessibility remain unconfirmed."
+          }
+        ]
       }
     },
     {
@@ -4859,7 +5069,28 @@
           "status": "candidate",
           "note": "Drawing-based endpoint source doorway approach. Door approach derived from source swing and leaf geometry; access and accessibility unknown."
         }
-      ]
+      ],
+      "doorOpening": {
+        "segment": [
+          [
+            2244.353,
+            1506.592
+          ],
+          [
+            2211.719,
+            1505.433
+          ]
+        ],
+        "geometryStatus": "candidate",
+        "provenance": [
+          {
+            "source": "data/buildings/B03/GF.review.json#graphReview/candidateConnections/B03-GF-G-22/sourceDoorSegment",
+            "page": 1,
+            "status": "candidate",
+            "note": "Source door opening on this block's own footprint edge; display notch only. Door location, access and accessibility remain unconfirmed."
+          }
+        ]
+      }
     },
     {
       "id": "B03-GF-G-23",
@@ -5234,7 +5465,28 @@
           "status": "candidate",
           "note": "Drawing-based endpoint source doorway approach. Door approach derived from source swing and leaf geometry; access and accessibility unknown."
         }
-      ]
+      ],
+      "doorOpening": {
+        "segment": [
+          [
+            2126.395,
+            1402.174
+          ],
+          [
+            2098.571,
+            1402.457
+          ]
+        ],
+        "geometryStatus": "candidate",
+        "provenance": [
+          {
+            "source": "data/buildings/B03/GF.review.json#graphReview/candidateConnections/B03-GF-G-24/sourceDoorSegment",
+            "page": 1,
+            "status": "candidate",
+            "note": "Source door opening on this block's own footprint edge; display notch only. Door location, access and accessibility remain unconfirmed."
+          }
+        ]
+      }
     },
     {
       "id": "B03-GF-G-25",
@@ -5355,7 +5607,28 @@
           "status": "candidate",
           "note": "Drawing-based endpoint source doorway approach. Door approach derived from source swing and leaf geometry; access and accessibility unknown."
         }
-      ]
+      ],
+      "doorOpening": {
+        "segment": [
+          [
+            1941.931,
+            1510.721
+          ],
+          [
+            1977.337,
+            1508.516
+          ]
+        ],
+        "geometryStatus": "candidate",
+        "provenance": [
+          {
+            "source": "data/buildings/B03/GF.review.json#graphReview/candidateConnections/B03-GF-G-25/sourceDoorSegment",
+            "page": 1,
+            "status": "candidate",
+            "note": "Source door opening on this block's own footprint edge; display notch only. Door location, access and accessibility remain unconfirmed."
+          }
+        ]
+      }
     },
     {
       "id": "B03-GF-G-26",
@@ -5591,7 +5864,28 @@
           "status": "candidate",
           "note": "Drawing-based endpoint source doorway approach. Door approach derived from source swing and leaf geometry; access and accessibility unknown."
         }
-      ]
+      ],
+      "doorOpening": {
+        "segment": [
+          [
+            1888.632,
+            1514.902
+          ],
+          [
+            1853.315,
+            1518.25
+          ]
+        ],
+        "geometryStatus": "candidate",
+        "provenance": [
+          {
+            "source": "data/buildings/B03/GF.review.json#graphReview/candidateConnections/B03-GF-G-27/sourceDoorSegment",
+            "page": 1,
+            "status": "candidate",
+            "note": "Source door opening on this block's own footprint edge; display notch only. Door location, access and accessibility remain unconfirmed."
+          }
+        ]
+      }
     },
     {
       "id": "B03-GF-G-28",
@@ -5991,7 +6285,28 @@
           "status": "candidate",
           "note": "Drawing-based endpoint source doorway approach. Door approach derived from source swing and leaf geometry; access and accessibility unknown."
         }
-      ]
+      ],
+      "doorOpening": {
+        "segment": [
+          [
+            1708.185,
+            1533.988
+          ],
+          [
+            1680.729,
+            1538.506
+          ]
+        ],
+        "geometryStatus": "candidate",
+        "provenance": [
+          {
+            "source": "data/buildings/B03/GF.review.json#graphReview/candidateConnections/B03-GF-G-29/sourceDoorSegment",
+            "page": 1,
+            "status": "candidate",
+            "note": "Source door opening on this block's own footprint edge; display notch only. Door location, access and accessibility remain unconfirmed."
+          }
+        ]
+      }
     },
     {
       "id": "B03-GF-G-30",
@@ -6135,7 +6450,28 @@
           "status": "candidate",
           "note": "Drawing-based endpoint source doorway approach. Door approach derived from source swing and leaf geometry; access and accessibility unknown."
         }
-      ]
+      ],
+      "doorOpening": {
+        "segment": [
+          [
+            1395.073,
+            1495.748
+          ],
+          [
+            1368.196,
+            1502.951
+          ]
+        ],
+        "geometryStatus": "candidate",
+        "provenance": [
+          {
+            "source": "data/buildings/B03/GF.review.json#graphReview/candidateConnections/B03-GF-G-30/sourceDoorSegment",
+            "page": 1,
+            "status": "candidate",
+            "note": "Source door opening on this block's own footprint edge; display notch only. Door location, access and accessibility remain unconfirmed."
+          }
+        ]
+      }
     },
     {
       "id": "B03-GF-G-31",
@@ -7320,6 +7656,27 @@
             "note": "Source handrails separate the stair enclosure from its adjacent elevator; the original semantic face remains rejected for navigation. Source-vector face with 0.35-unit drafting tolerance and 0.18 simplification. Display only; no new route, access, height measurement or floor connection."
           }
         ]
+      },
+      "doorOpening": {
+        "segment": [
+          [
+            1324.047,
+            1724.675
+          ],
+          [
+            1290.321,
+            1735.676
+          ]
+        ],
+        "geometryStatus": "candidate",
+        "provenance": [
+          {
+            "source": "data/buildings/B03/GF.review.json#graphReview/candidateConnections/B03-GF-G-32/sourceDoorSegment",
+            "page": 1,
+            "status": "candidate",
+            "note": "Source door opening on this block's own footprint edge; display notch only. Door location, access and accessibility remain unconfirmed."
+          }
+        ]
       }
     },
     {
@@ -7576,7 +7933,28 @@
           "status": "candidate",
           "note": "Drawing-based endpoint source doorway approach. Door approach derived from source swing and leaf geometry; access and accessibility unknown."
         }
-      ]
+      ],
+      "doorOpening": {
+        "segment": [
+          [
+            1109.334,
+            1694.073
+          ],
+          [
+            1096.221,
+            1661.11
+          ]
+        ],
+        "geometryStatus": "candidate",
+        "provenance": [
+          {
+            "source": "data/buildings/B03/GF.review.json#graphReview/candidateConnections/B03-GF-G-33/sourceDoorSegment",
+            "page": 1,
+            "status": "candidate",
+            "note": "Source door opening on this block's own footprint edge; display notch only. Door location, access and accessibility remain unconfirmed."
+          }
+        ]
+      }
     },
     {
       "id": "B03-GF-G-34",
@@ -7689,7 +8067,28 @@
           "status": "candidate",
           "note": "Drawing-based endpoint source doorway approach. Door approach derived from source swing and leaf geometry; access and accessibility unknown."
         }
-      ]
+      ],
+      "doorOpening": {
+        "segment": [
+          [
+            1126.871,
+            1642.311
+          ],
+          [
+            1154.843,
+            1631.678
+          ]
+        ],
+        "geometryStatus": "candidate",
+        "provenance": [
+          {
+            "source": "data/buildings/B03/GF.review.json#graphReview/candidateConnections/B03-GF-G-34/sourceDoorSegment",
+            "page": 1,
+            "status": "candidate",
+            "note": "Source door opening on this block's own footprint edge; display notch only. Door location, access and accessibility remain unconfirmed."
+          }
+        ]
+      }
     },
     {
       "id": "B03-GF-G-35",
@@ -7817,7 +8216,28 @@
           "status": "candidate",
           "note": "Drawing-based endpoint source doorway approach. Door approach derived from source swing and leaf geometry; access and accessibility unknown."
         }
-      ]
+      ],
+      "doorOpening": {
+        "segment": [
+          [
+            1244.521,
+            1517.221
+          ],
+          [
+            1254.58,
+            1548.288
+          ]
+        ],
+        "geometryStatus": "candidate",
+        "provenance": [
+          {
+            "source": "data/buildings/B03/GF.review.json#graphReview/candidateConnections/B03-GF-G-35/sourceDoorSegment",
+            "page": 1,
+            "status": "candidate",
+            "note": "Source door opening on this block's own footprint edge; display notch only. Door location, access and accessibility remain unconfirmed."
+          }
+        ]
+      }
     },
     {
       "id": "B03-GF-G-36",
@@ -7942,7 +8362,28 @@
           "status": "candidate",
           "note": "Drawing-based endpoint source doorway approach. Door approach derived from source swing and leaf geometry; access and accessibility unknown."
         }
-      ]
+      ],
+      "doorOpening": {
+        "segment": [
+          [
+            1240.609,
+            1505.139
+          ],
+          [
+            1230.55,
+            1474.072
+          ]
+        ],
+        "geometryStatus": "candidate",
+        "provenance": [
+          {
+            "source": "data/buildings/B03/GF.review.json#graphReview/candidateConnections/B03-GF-G-36/sourceDoorSegment",
+            "page": 1,
+            "status": "candidate",
+            "note": "Source door opening on this block's own footprint edge; display notch only. Door location, access and accessibility remain unconfirmed."
+          }
+        ]
+      }
     },
     {
       "id": "B03-GF-G-37",
@@ -8142,7 +8583,28 @@
           "status": "candidate",
           "note": "Drawing-based endpoint source doorway approach. Door approach derived from source swing and leaf geometry; access and accessibility unknown."
         }
-      ]
+      ],
+      "doorOpening": {
+        "segment": [
+          [
+            1108.244,
+            1386.217
+          ],
+          [
+            1139.061,
+            1375.417
+          ]
+        ],
+        "geometryStatus": "candidate",
+        "provenance": [
+          {
+            "source": "data/buildings/B03/GF.review.json#graphReview/candidateConnections/B03-GF-G-37/sourceDoorSegment",
+            "page": 1,
+            "status": "candidate",
+            "note": "Source door opening on this block's own footprint edge; display notch only. Door location, access and accessibility remain unconfirmed."
+          }
+        ]
+      }
     },
     {
       "id": "B03-GF-G-38",
@@ -8258,7 +8720,28 @@
           "status": "candidate",
           "note": "Drawing-based endpoint source doorway approach. Door approach derived from source swing and leaf geometry; access and accessibility unknown."
         }
-      ]
+      ],
+      "doorOpening": {
+        "segment": [
+          [
+            1096.34,
+            1390.427
+          ],
+          [
+            1068.262,
+            1400.778
+          ]
+        ],
+        "geometryStatus": "candidate",
+        "provenance": [
+          {
+            "source": "data/buildings/B03/GF.review.json#graphReview/candidateConnections/B03-GF-G-38/sourceDoorSegment",
+            "page": 1,
+            "status": "candidate",
+            "note": "Source door opening on this block's own footprint edge; display notch only. Door location, access and accessibility remain unconfirmed."
+          }
+        ]
+      }
     },
     {
       "id": "B03-GF-G-39",
@@ -8430,7 +8913,28 @@
           "status": "candidate",
           "note": "Drawing-based endpoint source doorway approach. Door approach derived from source swing and leaf geometry; access and accessibility unknown."
         }
-      ]
+      ],
+      "doorOpening": {
+        "segment": [
+          [
+            931.624,
+            1448.554
+          ],
+          [
+            917.685,
+            1415.932
+          ]
+        ],
+        "geometryStatus": "candidate",
+        "provenance": [
+          {
+            "source": "data/buildings/B03/GF.review.json#graphReview/candidateConnections/B03-GF-G-39/sourceDoorSegment",
+            "page": 1,
+            "status": "candidate",
+            "note": "Source door opening on this block's own footprint edge; display notch only. Door location, access and accessibility remain unconfirmed."
+          }
+        ]
+      }
     },
     {
       "id": "B03-GF-G-40",
@@ -8802,7 +9306,28 @@
           "status": "candidate",
           "note": "Drawing-based endpoint source doorway approach. Door approach derived from source swing and leaf geometry; access and accessibility unknown."
         }
-      ]
+      ],
+      "doorOpening": {
+        "segment": [
+          [
+            934.122,
+            1402.03
+          ],
+          [
+            966.914,
+            1388.495
+          ]
+        ],
+        "geometryStatus": "candidate",
+        "provenance": [
+          {
+            "source": "data/buildings/B03/GF.review.json#graphReview/candidateConnections/B03-GF-G-41/sourceDoorSegment",
+            "page": 1,
+            "status": "candidate",
+            "note": "Source door opening on this block's own footprint edge; display notch only. Door location, access and accessibility remain unconfirmed."
+          }
+        ]
+      }
     },
     {
       "id": "B03-GF-G-42",
@@ -9018,7 +9543,28 @@
           "status": "candidate",
           "note": "Drawing-based endpoint source doorway approach. Door approach derived from source swing and leaf geometry; access and accessibility unknown."
         }
-      ]
+      ],
+      "doorOpening": {
+        "segment": [
+          [
+            1157.568,
+            1315.295
+          ],
+          [
+            1123.955,
+            1326.64
+          ]
+        ],
+        "geometryStatus": "candidate",
+        "provenance": [
+          {
+            "source": "data/buildings/B03/GF.review.json#graphReview/candidateConnections/B03-GF-G-42/sourceDoorSegment",
+            "page": 1,
+            "status": "candidate",
+            "note": "Source door opening on this block's own footprint edge; display notch only. Door location, access and accessibility remain unconfirmed."
+          }
+        ]
+      }
     },
     {
       "id": "B03-GF-G-43",
@@ -9411,7 +9957,28 @@
           "status": "candidate",
           "note": "Drawing-based endpoint source doorway approach. Door approach derived from source swing and leaf geometry; access and accessibility unknown."
         }
-      ]
+      ],
+      "doorOpening": {
+        "segment": [
+          [
+            1187.721,
+            1018.041
+          ],
+          [
+            1161.048,
+            1025.965
+          ]
+        ],
+        "geometryStatus": "candidate",
+        "provenance": [
+          {
+            "source": "data/buildings/B03/GF.review.json#graphReview/candidateConnections/B03-GF-G-43/sourceDoorSegment",
+            "page": 1,
+            "status": "candidate",
+            "note": "Source door opening on this block's own footprint edge; display notch only. Door location, access and accessibility remain unconfirmed."
+          }
+        ]
+      }
     },
     {
       "id": "B03-GF-G-44",
@@ -9788,7 +10355,28 @@
           "status": "candidate",
           "note": "Drawing-based endpoint source doorway approach. Door approach derived from source swing and leaf geometry; access and accessibility unknown."
         }
-      ]
+      ],
+      "doorOpening": {
+        "segment": [
+          [
+            1414.002,
+            960.486
+          ],
+          [
+            1386.857,
+            966.601
+          ]
+        ],
+        "geometryStatus": "candidate",
+        "provenance": [
+          {
+            "source": "data/buildings/B03/GF.review.json#graphReview/candidateConnections/B03-GF-G-45/sourceDoorSegment",
+            "page": 1,
+            "status": "candidate",
+            "note": "Source door opening on this block's own footprint edge; display notch only. Door location, access and accessibility remain unconfirmed."
+          }
+        ]
+      }
     },
     {
       "id": "B03-GF-G-46",
@@ -10040,7 +10628,28 @@
           "status": "candidate",
           "note": "Drawing-based endpoint source doorway approach. Door approach derived from source swing and leaf geometry; access and accessibility unknown."
         }
-      ]
+      ],
+      "doorOpening": {
+        "segment": [
+          [
+            1624.127,
+            921.702
+          ],
+          [
+            1596.651,
+            926.09
+          ]
+        ],
+        "geometryStatus": "candidate",
+        "provenance": [
+          {
+            "source": "data/buildings/B03/GF.review.json#graphReview/candidateConnections/B03-GF-G-46/sourceDoorSegment",
+            "page": 1,
+            "status": "candidate",
+            "note": "Source door opening on this block's own footprint edge; display notch only. Door location, access and accessibility remain unconfirmed."
+          }
+        ]
+      }
     },
     {
       "id": "B03-GF-G-47",
@@ -10408,7 +11017,28 @@
           "status": "candidate",
           "note": "Drawing-based endpoint source doorway approach. Door approach derived from source swing and leaf geometry; access and accessibility unknown."
         }
-      ]
+      ],
+      "doorOpening": {
+        "segment": [
+          [
+            1644.682,
+            1022.264
+          ],
+          [
+            1617.16,
+            1026.357
+          ]
+        ],
+        "geometryStatus": "candidate",
+        "provenance": [
+          {
+            "source": "data/buildings/B03/GF.review.json#graphReview/candidateConnections/B03-GF-G-47/sourceDoorSegment",
+            "page": 1,
+            "status": "candidate",
+            "note": "Source door opening on this block's own footprint edge; display notch only. Door location, access and accessibility remain unconfirmed."
+          }
+        ]
+      }
     },
     {
       "id": "B03-GF-G-48",
@@ -10596,7 +11226,28 @@
           "status": "candidate",
           "note": "Drawing-based endpoint source doorway approach. Door approach derived from source swing and leaf geometry; access and accessibility unknown."
         }
-      ]
+      ],
+      "doorOpening": {
+        "segment": [
+          [
+            1667.571,
+            915.401
+          ],
+          [
+            1702.736,
+            910.715
+          ]
+        ],
+        "geometryStatus": "candidate",
+        "provenance": [
+          {
+            "source": "data/buildings/B03/GF.review.json#graphReview/candidateConnections/B03-GF-G-48/sourceDoorSegment",
+            "page": 1,
+            "status": "candidate",
+            "note": "Source door opening on this block's own footprint edge; display notch only. Door location, access and accessibility remain unconfirmed."
+          }
+        ]
+      }
     },
     {
       "id": "B03-GF-G-49",
@@ -10816,7 +11467,28 @@
           "status": "candidate",
           "note": "Drawing-based endpoint source doorway approach. Door approach derived from source swing and leaf geometry; access and accessibility unknown."
         }
-      ]
+      ],
+      "doorOpening": {
+        "segment": [
+          [
+            1781.869,
+            904.217
+          ],
+          [
+            1741.759,
+            910.542
+          ]
+        ],
+        "geometryStatus": "candidate",
+        "provenance": [
+          {
+            "source": "data/buildings/B03/GF.review.json#graphReview/candidateConnections/B03-GF-G-49/sourceDoorSegment",
+            "page": 1,
+            "status": "candidate",
+            "note": "Source door opening on this block's own footprint edge; display notch only. Door location, access and accessibility remain unconfirmed."
+          }
+        ]
+      }
     },
     {
       "id": "B03-GF-G-50",
@@ -11005,7 +11677,28 @@
           "status": "candidate",
           "note": "Drawing-based endpoint source doorway approach. Door approach derived from source swing and leaf geometry; access and accessibility unknown."
         }
-      ]
+      ],
+      "doorOpening": {
+        "segment": [
+          [
+            1712.364,
+            1015.196
+          ],
+          [
+            1684.825,
+            1019.176
+          ]
+        ],
+        "geometryStatus": "candidate",
+        "provenance": [
+          {
+            "source": "data/buildings/B03/GF.review.json#graphReview/candidateConnections/B03-GF-G-50/sourceDoorSegment",
+            "page": 1,
+            "status": "candidate",
+            "note": "Source door opening on this block's own footprint edge; display notch only. Door location, access and accessibility remain unconfirmed."
+          }
+        ]
+      }
     },
     {
       "id": "B03-GF-G-51",
@@ -11177,7 +11870,28 @@
           "status": "candidate",
           "note": "Drawing-based endpoint source doorway approach. Door approach derived from source swing and leaf geometry; access and accessibility unknown."
         }
-      ]
+      ],
+      "doorOpening": {
+        "segment": [
+          [
+            1970.372,
+            848.229
+          ],
+          [
+            1971.933,
+            880.846
+          ]
+        ],
+        "geometryStatus": "candidate",
+        "provenance": [
+          {
+            "source": "data/buildings/B03/GF.review.json#graphReview/candidateConnections/B03-GF-G-51/sourceDoorSegment",
+            "page": 1,
+            "status": "candidate",
+            "note": "Source door opening on this block's own footprint edge; display notch only. Door location, access and accessibility remain unconfirmed."
+          }
+        ]
+      }
     },
     {
       "id": "B03-GF-G-52",
@@ -11330,7 +12044,28 @@
           "status": "candidate",
           "note": "Drawing-based endpoint source doorway approach. Door approach derived from source swing and leaf geometry; access and accessibility unknown."
         }
-      ]
+      ],
+      "doorOpening": {
+        "segment": [
+          [
+            2001.802,
+            772.44
+          ],
+          [
+            1969.176,
+            773.801
+          ]
+        ],
+        "geometryStatus": "candidate",
+        "provenance": [
+          {
+            "source": "data/buildings/B03/GF.review.json#graphReview/candidateConnections/B03-GF-G-52/sourceDoorSegment",
+            "page": 1,
+            "status": "candidate",
+            "note": "Source door opening on this block's own footprint edge; display notch only. Door location, access and accessibility remain unconfirmed."
+          }
+        ]
+      }
     },
     {
       "id": "B03-GF-G-53",
@@ -11594,7 +12329,28 @@
           "status": "candidate",
           "note": "Drawing-based endpoint source doorway approach. Door approach derived from source swing and leaf geometry; access and accessibility unknown."
         }
-      ]
+      ],
+      "doorOpening": {
+        "segment": [
+          [
+            2213.455,
+            759.691
+          ],
+          [
+            2177.986,
+            759.028
+          ]
+        ],
+        "geometryStatus": "candidate",
+        "provenance": [
+          {
+            "source": "data/buildings/B03/GF.review.json#graphReview/candidateConnections/B03-GF-G-54/sourceDoorSegment",
+            "page": 1,
+            "status": "candidate",
+            "note": "Source door opening on this block's own footprint edge; display notch only. Door location, access and accessibility remain unconfirmed."
+          }
+        ]
+      }
     }
   ],
   "kiosks": [

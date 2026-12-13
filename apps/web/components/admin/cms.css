@@ -64,11 +64,8 @@
 .cms-preview-heading h2{font:700 20px Consolas,monospace;margin:5px 0 0}
 .cms-preview-heading label{font-size:11px}
 .cms-preview-heading select{padding:5px;max-width:130px}
-.cms-block-preview{height:190px;flex:0 0 190px;border:1px solid #ccd9d1;border-radius:10px;overflow:hidden;background:radial-gradient(ellipse at center,#fff,#e0eae5);position:relative}
+.cms-block-preview{height:240px;flex:0 0 240px;border:1px solid #ccd9d1;border-radius:10px;overflow:hidden;background:radial-gradient(ellipse at center,#fff,#e0eae5);position:relative}
 .cms-block-preview>div{height:100%}
-.cms-block-sticker{pointer-events:none;max-width:240px;white-space:normal;overflow-wrap:anywhere;text-align:start}
-.cms-block-sticker>span:nth-child(2){max-width:160px}
-.cms-block-sticker bdi{white-space:nowrap}
 .cms-block-fallback{padding:10px}
 .cms-block-fallback .room-preview{height:88px;margin:0}
 .cms-block-fallback p{font-size:11px;line-height:1.4;margin:7px 0}
@@ -94,3 +91,8 @@
   .cms-preview-column{align-self:center}
 }
 @media(prefers-reduced-motion:reduce){.cms-shell *{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+.cms-roof-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:end;margin-block:12px}
+.cms-note-inline{font-size:13px;margin:8px 0}
+.cms-roof-text .cms-field-error{font-size:13px}
+.cms-roof-text #cms-roof-contrast p{margin:4px 0}

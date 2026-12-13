@@ -1,0 +1,11 @@
+
+ RUN  v4.1.11 E:/tmp/waysvg/sandbox
+
+ ✓ tests/unit/upload-route.test.ts > CMS upload endpoint > requires configured admin credentials and a same-origin editor request 23ms 13 MB heap used
+ ✓ tests/unit/upload-route.test.ts > CMS upload endpoint > accepts a signature-checked same-origin upload and returns only its served URL 23ms 11 MB heap used
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  01:20:41
+   Duration  341ms (transform 44ms, setup 0ms, import 110ms, tests 47ms, environment 0ms)
+

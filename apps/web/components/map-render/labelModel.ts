@@ -1,30 +1,26 @@
-// Owns: label text/anchor rules and the registry that links the DOM label layer to the per-frame projector.
-// Does not own: which rooms get labels (../map-label-policy.ts) or rendering (MapLabelLayer.tsx, MapLabelProjector.tsx).
+// Owns: which blocks get a roof name and the text each shows (CMS sticker label first, else the room name in the active language).
+// Does not own: label eligibility rules (../map-label-policy.ts), text fitting (roofTextLayout.ts) or rendering (RoofNames.tsx).
 import type { Language, Room, RoomContent } from '@wayfinding/map-engine';
-import { roomBlock } from '../mapBlocks';
+import type { MapBlock } from '../mapBlocks';
+import { shouldDisplayMapLabel } from '../map-label-policy';
+import { categoryColors } from '../palette';
+import type { RoofLabelInput } from './roofTextLayout';
 
-export const LABEL_SCALE = 100;
-export const labelAnchorY = (room: Room) => (roomBlock(room)?.height ?? .05) + .13;
 export const stickerLabelsFor = (contents?: RoomContent[]) => new Map((contents ?? []).map(item => [item.id, item.presentation?.stickerLabel]));
+export const roofTextOptionsFor = (contents?: RoomContent[]) => new Map((contents ?? []).flatMap(item => item.presentation?.roofText ? [[item.id, item.presentation.roofText] as const] : []));
 export const roomLabelText = (room: Room, stickers: ReturnType<typeof stickerLabelsFor>, language: Language) =>
   stickers.get(room.contentRef)?.[language]?.trim() || room.name[language];
 
-export interface LabelElements { wrapper: HTMLDivElement; button: HTMLButtonElement | null }
+/** A roof-name input plus the roof colour (for ink contrast) and roof height (world units above the floor). */
+/** customInk is the CMS text colour; absent = automatic ink per roof state. */
+export interface RoofNameBlock extends RoofLabelInput { color: string; top: number; customInk?: string }
 
-/** Elements of mounted labels by room id. `version` changes whenever one mounts or unmounts. */
-export class LabelRegistry {
-  readonly entries = new Map<string, LabelElements>();
-  version = 0;
-  setWrapper(id: string, wrapper: HTMLDivElement | null) {
-    if (!wrapper) { if (this.entries.delete(id)) this.version++; return; }
-    const entry = this.entries.get(id);
-    if (entry?.wrapper === wrapper) return;
-    this.entries.set(id, { wrapper, button: entry?.button ?? null });
-    this.version++;
-  }
-  setButton(id: string, button: HTMLButtonElement | null) {
-    const entry = this.entries.get(id);
-    if (entry) entry.button = button;
-    else if (button) this.entries.set(id, { wrapper: button.closest('div') as HTMLDivElement, button });
-  }
+/** Blocks that carry a roof name: every block with a room, except the corridors excluded by map-label-policy. */
+export function roofNameBlocks(blocks: readonly MapBlock[], rooms: readonly Room[], stickers: ReturnType<typeof stickerLabelsFor>, language: Language, options: ReturnType<typeof roofTextOptionsFor> = new Map()): RoofNameBlock[] {
+  const byId = new Map(rooms.map(room => [room.id, room]));
+  return blocks.filter(block => shouldDisplayMapLabel(block.id)).flatMap(block => {
+    const room = byId.get(block.id);
+    const option = room && options.get(room.contentRef);
+    return room ? [{ ...(option?.hidden ? { hidden: true } : {}), ...(option?.content ? { content: option.content } : {}), ...(option?.size && option.size !== 'normal' ? { size: option.size } : {}), ...(option?.color ? { customInk: option.color } : {}), id: block.id, polygon: block.polygon, name: roomLabelText(room, stickers, language), code: room.code, dir: language === 'ar' ? 'rtl' as const : 'ltr' as const, color: block.color ?? categoryColors[block.category], top: block.height + .02 }] : [];
+  });
 }

@@ -1,0 +1,11 @@
+
+ RUN  v4.1.11 E:/tmp/waysvg/sandbox
+
+ ✓ tests/unit/media-upload.test.ts > CMS media storage > rejects unsupported MIME, mismatched extension, unsafe names, and oversized media 3ms 10 MB heap used
+ ✓ tests/unit/media-upload.test.ts > CMS media storage > writes only signature-matching bytes under an opaque name and serves them back 13ms 11 MB heap used
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  01:24:06
+   Duration  281ms (transform 32ms, setup 0ms, import 65ms, tests 17ms, environment 0ms)
+

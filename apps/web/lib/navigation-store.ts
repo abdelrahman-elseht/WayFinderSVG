@@ -60,6 +60,31 @@ async function readPublishedSnapshot(floorId: NavigationFloorId) {
   return snapshot;
 }
 
+type RoomLike = { id: string; polygon: unknown; displayFootprint?: { polygon: unknown }; doorOpening?: unknown };
+const footprintKey = (room: RoomLike) => JSON.stringify(room.polygon ?? room.displayFootprint?.polygon ?? null);
+const mergedOpenings = new WeakMap<object, { canonical: unknown; merged: unknown }>();
+
+/**
+ * Published snapshots predate Room.doorOpening. Copy it from the canonical floor data by room id, only where the snapshot
+ * room has none and the same footprint, so the source opening still lies on the block's own edge. Snapshots are not rewritten.
+ * Memoised on snapshot identity so the validated-bundle cache below keeps hitting.
+ */
+function withCanonicalDoorOpenings(published: unknown, canonical: unknown): unknown {
+  const cached = mergedOpenings.get(published as object);
+  if (cached && cached.canonical === canonical) return cached.merged;
+  const source = new Map((canonical as { rooms: RoomLike[] }).rooms.filter(room => room.doorOpening).map(room => [room.id, room]));
+  let changed = false;
+  const rooms = (published as { rooms: RoomLike[] }).rooms.map(room => {
+    const opening = source.get(room.id);
+    if (!opening || room.doorOpening !== undefined || footprintKey(room) !== footprintKey(opening)) return room;
+    changed = true;
+    return { ...room, doorOpening: opening.doorOpening };
+  });
+  const merged = changed ? { ...(published as object), rooms } : published;
+  mergedOpenings.set(published as object, { canonical, merged });
+  return merged;
+}
+
 /** Re-read metadata on every request so atomic publication renames invalidate the parsed snapshot cache. */
 export async function publishedNavigation(
   floorId: NavigationFloorId,
@@ -82,7 +107,7 @@ export async function publishedNavigation(
         || publishedFloor.building?.id !== 'B03') {
         throw new Error(`Invalid published floor data for B03/${floorId}`);
       }
-      resolvedFloor = snapshot.floorData;
+      resolvedFloor = withCanonicalDoorOpenings(snapshot.floorData, floorData);
     }
   }
   // A publication replaces the parsed snapshot. CMS content is returned as a fresh copy,

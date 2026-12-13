@@ -105,6 +105,12 @@ export interface Room {
     geometryStatus: 'candidate';
     provenance: Provenance[];
   };
+  /** Source door opening on this block's own footprint edge; display notch only, never a confirmed door or access claim. */
+  doorOpening?: {
+    segment: [Point, Point];
+    geometryStatus: 'candidate';
+    provenance: Provenance[];
+  };
   geometryRef: string | null;
   centroid: Point;
   doorNodeId: string | null;
@@ -135,7 +141,18 @@ export interface RoomContent {
   imageAlt: Localized;
   signLanguageVideo?: SignLanguageVideo;
   /** CMS presentation only; source-owned Room identity and geometry stay unchanged. */
-  presentation?: { blockColor?: string; colorGroupId?: string; stickerLabel?: Localized };
+  presentation?: { blockColor?: string; colorGroupId?: string; stickerLabel?: Localized; roofText?: RoofTextPresentation };
+}
+/** CMS controls for the room name drawn flat on the block roof (docs/DATA_CONTRACTS.md). All fields optional; absent = automatic. */
+export interface RoofTextPresentation {
+  /** Six-digit hex ink colour; absent = automatic navy/white/black chosen for 4.5:1 contrast. */
+  color?: string;
+  /** true hides the roof text; the room stays in the directory and selectable. */
+  hidden?: boolean;
+  /** What to show: name, code or both; absent = automatic fit (name+code, name, then code). */
+  content?: 'name' | 'code' | 'both';
+  /** Multiplier on the maximum font size (smaller 0.8, larger 1.25); absent = normal. */
+  size?: 'smaller' | 'normal' | 'larger';
 }
 /** Named presentation colors, independent of source-owned Room.category. */
 export interface ColorGroup { id: string; name: string; color: string }

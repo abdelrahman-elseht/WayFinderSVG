@@ -1,0 +1,13 @@
+
+ RUN  v4.1.11 E:/tmp/waysvg/sandbox
+
+ ✓ tests/integration/map-label-render.test.tsx > single-layer map labels > omits all ten corridor labels, even when selected, but retains other labels in en 2385ms 79 MB heap used
+ ✓ tests/integration/map-label-render.test.tsx > single-layer map labels > omits all ten corridor labels, even when selected, but retains other labels in ar 2115ms 80 MB heap used
+ ✓ tests/integration/map-label-render.test.tsx > single-layer map labels > positions labels from the frame loop and toggles compact markers without React state 20ms 83 MB heap used
+ ✓ tests/integration/map-label-render.test.tsx > single-layer map labels > excludes selected corridors before collision priority while preserving CMS labels and selection 11ms 85 MB heap used
+
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  01:21:49
+   Duration  6.12s (transform 312ms, setup 0ms, import 635ms, tests 4.53s, environment 720ms)
+

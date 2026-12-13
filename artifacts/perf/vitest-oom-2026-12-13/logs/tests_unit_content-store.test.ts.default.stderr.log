@@ -1,0 +1,32 @@
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/content-store.test.ts > CMS content store > isolates GF and 01 drafts, published content, color groups and revisions
+Error: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ tests/unit/content-store.test.ts:119:3
+    117|   });
+    118|
+    119|   it('isolates GF and 01 drafts, published content, color groups and r…
+       |   ^
+    120|     const ground = await useStore();
+    121|     const first = await readContentState('01');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/unit/content-store.test.ts > CMS content store > isolates draft category colors until groups and assignments are published together
+Error: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ tests/unit/content-store.test.ts:134:3
+    132|   });
+    133|
+    134|   it('isolates draft category colors until groups and assignments are …
+       |   ^
+    135|     const state = await useStore();
+    136|     const edited = structuredClone(state.draft);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+

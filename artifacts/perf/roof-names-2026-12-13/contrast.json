@@ -1,0 +1,82 @@
+{
+ "rule": "WCAG 2.x contrast ratio of ink over flat roof colour (unlit palette value); required >= 4.5",
+ "inks": [
+  "#0B356F",
+  "#FFFFFF",
+  "#000000"
+ ],
+ "roofColoursUsedOnFloors": {
+  "#DCEAF6": 300,
+  "#E9DDBF": 324,
+  "#E5EBEF": 144,
+  "#E8E0DC": 144,
+  "#DDE8F4": 120,
+  "#F0E4C9": 240
+ },
+ "rows": [
+  {
+   "roof": "#DCEAF6",
+   "ink": "#0B356F",
+   "ratio": 9.78,
+   "pass": true,
+   "role": "block roof (palette)"
+  },
+  {
+   "roof": "#E9DDBF",
+   "ink": "#0B356F",
+   "ratio": 8.88,
+   "pass": true,
+   "role": "block roof (palette)"
+  },
+  {
+   "roof": "#E5EBEF",
+   "ink": "#0B356F",
+   "ratio": 9.96,
+   "pass": true,
+   "role": "block roof (palette)"
+  },
+  {
+   "roof": "#E8E0DC",
+   "ink": "#0B356F",
+   "ratio": 9.2,
+   "pass": true,
+   "role": "block roof (palette)"
+  },
+  {
+   "roof": "#DDE8F4",
+   "ink": "#0B356F",
+   "ratio": 9.65,
+   "pass": true,
+   "role": "block roof (palette)"
+  },
+  {
+   "roof": "#F0E4C9",
+   "ink": "#0B356F",
+   "ratio": 9.5,
+   "pass": true,
+   "role": "block roof (palette)"
+  },
+  {
+   "roof": "#D9ECE9",
+   "ink": "#0B356F",
+   "ratio": 9.77,
+   "pass": true,
+   "role": "block roof (palette)"
+  },
+  {
+   "roof": "#0B356F",
+   "ink": "#FFFFFF",
+   "ratio": 11.98,
+   "pass": true,
+   "role": "selected roof"
+  },
+  {
+   "roof": "#AFCFCB",
+   "ink": "#0B356F",
+   "ratio": 7.19,
+   "pass": true,
+   "role": "hover roof"
+  }
+ ],
+ "minRatio": 7.19
+}

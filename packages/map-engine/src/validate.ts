@@ -183,6 +183,21 @@ export function validateFloorBundle(floorInput: unknown, graphInput: unknown, co
         number(e.page,`${path}.page`); choice(e.status,['candidate'],`${path}.status`);
       });
     }
+    if(r.doorOpening!==undefined) {
+      const opening=object(r.doorOpening,`${p}.doorOpening`);
+      const ends=array(opening.segment,`${p}.doorOpening.segment`);
+      if(ends.length!==2) fail(`${p}.doorOpening.segment`,'door opening needs exactly two endpoints');
+      ends.forEach(v=>inBounds(point(v,`${p}.doorOpening.segment`),`${p}.doorOpening.segment`));
+      if(!(r.polygon ?? (r.displayFootprint as {polygon?:unknown}|undefined)?.polygon)) fail(`${p}.doorOpening`,'door opening requires a room footprint');
+      choice(opening.geometryStatus,['candidate'],`${p}.doorOpening.geometryStatus`);
+      const evidence=array(opening.provenance,`${p}.doorOpening.provenance`);
+      if(!evidence.length) fail(`${p}.doorOpening.provenance`,'source evidence required');
+      evidence.forEach((v,j)=>{
+        const path=`${p}.doorOpening.provenance[${j}]`, e=object(v,path);
+        text(e.source,`${path}.source`); text(e.note,`${path}.note`);
+        number(e.page,`${path}.page`); choice(e.status,['candidate'],`${path}.status`);
+      });
+    }
     if(r.polygon!==null) {
       const poly=polygon(r.polygon,`${p}.polygon`); poly.forEach(v=>inBounds(v,`${p}.polygon`));
       if(!contains(center,poly)) fail(`${p}.centroid`,'source label must lie within its footprint');
@@ -203,6 +218,14 @@ export function validateFloorBundle(floorInput: unknown, graphInput: unknown, co
       const presentation = object(c.presentation, `${p}.presentation`);
       if (presentation.blockColor !== undefined && (typeof presentation.blockColor !== 'string' || !/^#[0-9a-f]{6}$/i.test(presentation.blockColor))) fail(`${p}.presentation.blockColor`, 'expected a six-digit hex color');
       if (presentation.colorGroupId !== undefined && (typeof presentation.colorGroupId !== 'string' || !/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$/.test(presentation.colorGroupId))) fail(`${p}.presentation.colorGroupId`, 'invalid color category ID');
+      if (presentation.roofText !== undefined) {
+        const roof = object(presentation.roofText, `${p}.presentation.roofText`);
+        for (const key of Object.keys(roof)) if (!['color', 'hidden', 'content', 'size'].includes(key)) fail(`${p}.presentation.roofText.${key}`, 'unknown roof text option');
+        if (roof.color !== undefined && (typeof roof.color !== 'string' || !/^#[0-9a-f]{6}$/i.test(roof.color))) fail(`${p}.presentation.roofText.color`, 'expected a six-digit hex color');
+        if (roof.hidden !== undefined && typeof roof.hidden !== 'boolean') fail(`${p}.presentation.roofText.hidden`, 'expected true or false');
+        if (roof.content !== undefined && !['name', 'code', 'both'].includes(roof.content as string)) fail(`${p}.presentation.roofText.content`, 'expected name, code or both');
+        if (roof.size !== undefined && !['smaller', 'normal', 'larger'].includes(roof.size as string)) fail(`${p}.presentation.roofText.size`, 'expected smaller, normal or larger');
+      }
       if (presentation.stickerLabel !== undefined) {
         const label = object(presentation.stickerLabel, `${p}.presentation.stickerLabel`);
         for (const language of ['en', 'ar']) {

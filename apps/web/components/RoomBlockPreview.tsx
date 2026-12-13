@@ -1,14 +1,16 @@
 'use client';
 
-import { Suspense, useEffect, useMemo, useState } from 'react';
+import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useThree } from '@react-three/fiber';
-import { Html } from '@react-three/drei';
 import * as THREE from 'three';
 import { presentationColor, type ColorGroup, type Floor, type Language, type Point, type Room, type RoomContent } from '@wayfinding/map-engine';
 import { BlockShape, CAMERA_OFFSET, MapBoundary, useForcedColors } from './FloorMap';
 import { roomBlock, type MapBlock } from './mapBlocks';
 import { categoryColors } from './palette';
 import { SourceThumbnail } from './DestinationDetails';
+import { RoofNames, type RoofHoverHandle } from './map-render/RoofNames';
+import { roofNameBlocks, roofTextOptionsFor, stickerLabelsFor } from './map-render/labelModel';
+import { KIOSK_REFERENCE_CANVAS, defaultRefPx } from './map-render/roofPlan';
 
 type Props = { floor: Floor; room: Room; content: RoomContent; colorGroups: ColorGroup[]; language: Language };
 
@@ -37,12 +39,14 @@ function PreviewScene({ floor, room, content, language, block }: Props & { block
     orthographic.zoom = Math.min(size.width / Math.max(frame.width * 1.25, .5), size.height / Math.max(frame.height * 1.45, .5));
     orthographic.updateProjectionMatrix();
   }, [camera, frame, size]);
+  // The same layout code as the kiosk map, planned at the map's default zoom on a 1080p kiosk canvas and drawn on this roof.
+  const roofBlocks = useMemo(() => roofNameBlocks([block], [room], stickerLabelsFor([content]), language, roofTextOptionsFor([content])), [block, room, content, language]);
+  const refPx = useMemo(() => defaultRefPx(floor.viewBox, KIOSK_REFERENCE_CANVAS.width, KIOSK_REFERENCE_CANVAS.height), [floor.viewBox]);
+  const hover = useRef<RoofHoverHandle>({ set: () => {} });
   return <>
     <ambientLight intensity={1.4} /><directionalLight position={[-12, 24, -8]} intensity={1.7} />
     <BlockShape block={block} center={center} forcedColors={forcedColors} />
-    <Html center position={[frame.target.x, block.height + .13, frame.target.z]}>
-      <span className="map-label selected cms-block-sticker" dir={language === 'ar' ? 'rtl' : 'ltr'}><span className="map-pin" /><span>{content.presentation?.stickerLabel?.[language]?.trim() || room.name[language]}</span><bdi>{room.code}</bdi></span>
-    </Html>
+    <RoofNames blocks={roofBlocks} floorId={floor.id} language={language} center={center} selectedId={null} forcedColors={forcedColors} refPx={refPx} hover={hover} fixedTier />
   </>;
 }
 

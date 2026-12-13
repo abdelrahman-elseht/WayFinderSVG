@@ -1,0 +1,27 @@
+
+ RUN  v4.1.11 E:/tmp/waysvg/sandbox
+
+ × tests/unit/validator-segment-cuts.test.ts > validator finite-segment boundary cuts > accepts source B03-01-e0005 with the unchanged 925-area union (reverse=false) 9ms 62 MB heap used
+   → expected [ [ 2019.5045242337037, …(1) ], …(1) ] to deeply equal [ [ 2004, 606 ], [ 2004, 630 ] ]
+ × tests/unit/validator-segment-cuts.test.ts > validator finite-segment boundary cuts > accepts source B03-01-e0005 with the unchanged 925-area union (reverse=true) 1ms 62 MB heap used
+   → expected [ [ 2019.5045242337037, …(1) ], …(1) ] to deeply equal [ [ 2004, 606 ], [ 2004, 630 ] ]
+ ✓ tests/unit/validator-segment-cuts.test.ts > validator finite-segment boundary cuts > accepts a contained synthetic route at shared endpoint between polygons 3ms 62 MB heap used
+ ✓ tests/unit/validator-segment-cuts.test.ts > validator finite-segment boundary cuts > accepts a contained synthetic route at collinear navigable boundary 1ms 62 MB heap used
+ ✓ tests/unit/validator-segment-cuts.test.ts > validator finite-segment boundary cuts > accepts a contained synthetic route at boundary-line extension beyond its endpoint 0ms 62 MB heap used
+ ✓ tests/unit/validator-segment-cuts.test.ts > validator finite-segment boundary cuts > rejects synthetic concave escape with contained endpoints 1ms 62 MB heap used
+ ✓ tests/unit/validator-segment-cuts.test.ts > validator finite-segment boundary cuts > rejects synthetic narrow genuine union gap 0ms 62 MB heap used
+ ✓ tests/unit/validator-segment-cuts.test.ts > validator finite-segment boundary cuts > rejects synthetic escape immediately after the route start 0ms 62 MB heap used
+ ✓ tests/unit/validator-segment-cuts.test.ts > validator finite-segment boundary cuts > rejects synthetic escape immediately before the route end 1ms 63 MB heap used
+ ✓ tests/unit/validator-segment-cuts.test.ts > validator finite-segment boundary cuts > rejects synthetic collinear boundary gap 0ms 63 MB heap used
+ ✓ tests/unit/validator-segment-cuts.test.ts > validator finite-segment boundary cuts > rejects synthetic exterior geometry endpoint 1ms 63 MB heap used
+ ✓ tests/unit/validator-segment-cuts.test.ts > validator finite-segment boundary cuts > rejects synthetic wall crossing 0ms 63 MB heap used
+ ✓ tests/unit/validator-segment-cuts.test.ts > validator finite-segment boundary cuts > rejects synthetic wall contact at route start 0ms 63 MB heap used
+ ✓ tests/unit/validator-segment-cuts.test.ts > validator finite-segment boundary cuts > rejects synthetic wall contact at route end 0ms 63 MB heap used
+ ✓ tests/unit/validator-segment-cuts.test.ts > validator finite-segment boundary cuts > rejects synthetic tangent wall endpoint 0ms 63 MB heap used
+ ✓ tests/unit/validator-segment-cuts.test.ts > validator finite-segment boundary cuts > rejects synthetic collinear wall overlap 0ms 63 MB heap used
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 14 passed (16)
+   Start at  01:20:42
+   Duration  1.21s (transform 722ms, setup 0ms, import 993ms, tests 20ms, environment 0ms)
+

@@ -1,0 +1,28 @@
+
+ RUN  v4.1.11 E:/tmp/waysvg/sandbox
+
+ ✓ tests/unit/visual-route.test.ts > safe visual route smoothing > rounds 45 degrees without overshoot or source mutation 43ms 14 MB heap used
+ ✓ tests/unit/visual-route.test.ts > safe visual route smoothing > rounds 90 degrees without overshoot or source mutation 34ms 14 MB heap used
+ ✓ tests/unit/visual-route.test.ts > safe visual route smoothing > rounds consecutive turns without overshoot or source mutation 24ms 18 MB heap used
+ ✓ tests/unit/visual-route.test.ts > safe visual route smoothing > rounds short segments without overshoot or source mutation 23ms 14 MB heap used
+ ✓ tests/unit/visual-route.test.ts > safe visual route smoothing > uses the grouped cubic path for isolated eligible turns and continues after a locked turn 8ms 15 MB heap used
+ ✓ tests/unit/visual-route.test.ts > safe visual route smoothing > keeps straight lines and safely removes collinear/duplicate vertices 1ms 15 MB heap used
+ ✓ tests/unit/visual-route.test.ts > safe visual route smoothing > preserves reversals and subminimum corners 0 0ms 15 MB heap used
+ ✓ tests/unit/visual-route.test.ts > safe visual route smoothing > preserves reversals and subminimum corners 1 0ms 15 MB heap used
+ ✓ tests/unit/visual-route.test.ts > safe visual route smoothing > preserves reversals and subminimum corners 2 1ms 15 MB heap used
+ ✓ tests/unit/visual-route.test.ts > safe visual route smoothing > shrinks corners in a narrow L corridor and validates every chord 1ms 16 MB heap used
+ ✓ tests/unit/visual-route.test.ts > safe visual route smoothing > reduces radius near a wall and retains an unroundable corner 4ms 12 MB heap used
+ ✓ tests/unit/visual-route.test.ts > safe visual route smoothing > rejects an unsafe near-collinear shortcut over a tiny wall 0ms 12 MB heap used
+ ✓ tests/unit/visual-route.test.ts > safe visual route smoothing > preserves critical anchors and transition geometry but rounds corridor branches 6ms 19 MB heap used
+ ✓ tests/unit/visual-route.test.ts > safe visual route smoothing > preserves accessibility and restriction transitions at ordinary junctions 1ms 19 MB heap used
+ ✓ tests/unit/visual-route.test.ts > safe visual route smoothing > uses visibly larger trims and keeps sampled joins tangent without overlapping adjacent curves 15ms 19 MB heap used
+ ✓ tests/unit/visual-route.test.ts > safe visual route smoothing > refines the largest safe trim instead of retaining a needlessly small halved candidate 1ms 12 MB heap used
+ ✓ tests/unit/visual-route.test.ts > safe visual route smoothing > removes safe small zigzags without dropping locked anchors or changing playback length 5ms 13 MB heap used
+ ✓ tests/unit/visual-route.test.ts > safe visual route smoothing > fails closed without valid enclosure evidence and owns its snapshot 3ms 17 MB heap used
+ ✓ tests/unit/visual-route.test.ts > safe visual route smoothing > reveals fixed samples continuously with original distance stations 71ms 16 MB heap used
+
+ Test Files  1 passed (1)
+      Tests  19 passed (19)
+   Start at  01:20:44
+   Duration  550ms (transform 85ms, setup 0ms, import 127ms, tests 244ms, environment 0ms)
+

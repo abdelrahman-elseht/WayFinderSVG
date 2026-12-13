@@ -1,0 +1,14 @@
+
+ RUN  v4.1.11 E:/tmp/waysvg/sandbox
+
+ ✓ tests/integration/multifloor-wayfinding.test.tsx > public cross-floor route playback > switches floors during paired escalator playback from GF to 01 373ms 62 MB heap used
+ ✓ tests/integration/multifloor-wayfinding.test.tsx > public cross-floor route playback > switches floors during paired escalator playback from 01 to GF 490ms 84 MB heap used
+ ✓ tests/integration/multifloor-wayfinding.test.tsx > public cross-floor route playback > opens the transition chooser from Go here on a First Floor room with the default start 156ms 89 MB heap used
+ ✓ tests/integration/multifloor-wayfinding.test.tsx > public cross-floor route playback > loads the destination floor graph on demand before showing cross-floor choices 64ms 87 MB heap used
+ ✓ tests/integration/multifloor-wayfinding.test.tsx > public cross-floor route playback > continues playback across a floor change without waiting for the destination map 138ms 96 MB heap used
+
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+   Start at  01:21:56
+   Duration  2.84s (transform 367ms, setup 0ms, import 645ms, tests 1.22s, environment 741ms)
+

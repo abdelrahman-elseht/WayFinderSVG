@@ -1,0 +1,45 @@
+
+ RUN  v4.1.11 E:/tmp/waysvg/sandbox
+
+ ✓ tests/unit/navigation-editor-drawing-state.test.tsx > polygon completion state on GF > closes with first vertex, clears the pending state and publishes exactly one mask 632ms 43 MB heap used
+ ✓ tests/unit/navigation-editor-drawing-state.test.tsx > polygon completion state on GF > closes with double-click, clears the pending state and publishes exactly one mask 502ms 51 MB heap used
+ ✓ tests/unit/navigation-editor-drawing-state.test.tsx > polygon completion state on GF > closes with Enter, clears the pending state and publishes exactly one mask 450ms 59 MB heap used
+ ✓ tests/unit/navigation-editor-drawing-state.test.tsx > polygon completion state on GF > closes with Finish button, clears the pending state and publishes exactly one mask 502ms 64 MB heap used
+ ✓ tests/unit/navigation-editor-drawing-state.test.tsx > polygon completion state on GF > keeps a visually unfinished polygon blocked for preview and both saves, even with a committed mask selected 609ms 81 MB heap used
+ ✓ tests/unit/navigation-editor-drawing-state.test.tsx > polygon completion state on GF > does not discard a closed attempt when required source evidence is missing 390ms 76 MB heap used
+ ✓ tests/unit/navigation-editor-drawing-state.test.tsx > polygon completion state on GF > finishes a pending polygon in the same Save and publish request without explicit Finish 361ms 86 MB heap used
+ ✓ tests/unit/navigation-editor-drawing-state.test.tsx > polygon completion state on GF > finishes a pending polygon in the same Save preview draft request without explicit Finish 461ms 89 MB heap used
+ ✓ tests/unit/navigation-editor-drawing-state.test.tsx > polygon completion state on GF > finishes a pending polygon in the same Run in admin request without explicit Finish 419ms 106 MB heap used
+ ✓ tests/unit/navigation-editor-drawing-state.test.tsx > polygon completion state on GF > retains missing provenance and focuses its supplied field on Save and publish 610ms 105 MB heap used
+ ✓ tests/unit/navigation-editor-drawing-state.test.tsx > polygon completion state on GF > retains missing provenance and focuses its supplied field on Save preview draft 529ms 118 MB heap used
+ ✓ tests/unit/navigation-editor-drawing-state.test.tsx > polygon completion state on GF > retains missing provenance and focuses its supplied field on Run in admin 546ms 117 MB heap used
+ ✓ tests/unit/navigation-editor-drawing-state.test.tsx > polygon completion state on GF > retains short and collinear polygons with specific errors on Save and publish 349ms 133 MB heap used
+ ✓ tests/unit/navigation-editor-drawing-state.test.tsx > polygon completion state on GF > retains short and collinear polygons with specific errors on Save preview draft 343ms 134 MB heap used
+ ✓ tests/unit/navigation-editor-drawing-state.test.tsx > polygon completion state on GF > retains short and collinear polygons with specific errors on Run in admin 335ms 77 MB heap used
+ ✓ tests/unit/navigation-editor-drawing-state.test.tsx > polygon completion state on GF > keeps drawing controls outside both collapsed sidebars and cancels without a request 316ms 78 MB heap used
+ ✓ tests/unit/navigation-editor-drawing-state.test.tsx > polygon completion state on GF > does not finish while Enter is used in note, coordinate or source-picker inputs 347ms 89 MB heap used
+ ✓ tests/unit/navigation-editor-drawing-state.test.tsx > polygon completion state on GF > finishes an edited selected polygon, while unfinished bend edits still block saving 658ms 87 MB heap used
+ ✓ tests/unit/navigation-editor-drawing-state.test.tsx > polygon completion state on 01 > closes with first vertex, clears the pending state and publishes exactly one mask 442ms 104 MB heap used
+ ✓ tests/unit/navigation-editor-drawing-state.test.tsx > polygon completion state on 01 > closes with double-click, clears the pending state and publishes exactly one mask 408ms 109 MB heap used
+ ✓ tests/unit/navigation-editor-drawing-state.test.tsx > polygon completion state on 01 > closes with Enter, clears the pending state and publishes exactly one mask 431ms 111 MB heap used
+ ✓ tests/unit/navigation-editor-drawing-state.test.tsx > polygon completion state on 01 > closes with Finish button, clears the pending state and publishes exactly one mask 453ms 114 MB heap used
+ ✓ tests/unit/navigation-editor-drawing-state.test.tsx > polygon completion state on 01 > keeps a visually unfinished polygon blocked for preview and both saves, even with a committed mask selected 584ms 126 MB heap used
+ ✓ tests/unit/navigation-editor-drawing-state.test.tsx > polygon completion state on 01 > does not discard a closed attempt when required source evidence is missing 380ms 131 MB heap used
+ ✓ tests/unit/navigation-editor-drawing-state.test.tsx > polygon completion state on 01 > finishes a pending polygon in the same Save and publish request without explicit Finish 364ms 92 MB heap used
+ ✓ tests/unit/navigation-editor-drawing-state.test.tsx > polygon completion state on 01 > finishes a pending polygon in the same Save preview draft request without explicit Finish 418ms 91 MB heap used
+ ✓ tests/unit/navigation-editor-drawing-state.test.tsx > polygon completion state on 01 > finishes a pending polygon in the same Run in admin request without explicit Finish 420ms 105 MB heap used
+ ✓ tests/unit/navigation-editor-drawing-state.test.tsx > polygon completion state on 01 > retains missing provenance and focuses its supplied field on Save and publish 544ms 103 MB heap used
+ ✓ tests/unit/navigation-editor-drawing-state.test.tsx > polygon completion state on 01 > retains missing provenance and focuses its supplied field on Save preview draft 550ms 113 MB heap used
+ ✓ tests/unit/navigation-editor-drawing-state.test.tsx > polygon completion state on 01 > retains missing provenance and focuses its supplied field on Run in admin 553ms 123 MB heap used
+ ✓ tests/unit/navigation-editor-drawing-state.test.tsx > polygon completion state on 01 > retains short and collinear polygons with specific errors on Save and publish 315ms 122 MB heap used
+ ✓ tests/unit/navigation-editor-drawing-state.test.tsx > polygon completion state on 01 > retains short and collinear polygons with specific errors on Save preview draft 323ms 135 MB heap used
+ ✓ tests/unit/navigation-editor-drawing-state.test.tsx > polygon completion state on 01 > retains short and collinear polygons with specific errors on Run in admin 358ms 133 MB heap used
+ ✓ tests/unit/navigation-editor-drawing-state.test.tsx > polygon completion state on 01 > keeps drawing controls outside both collapsed sidebars and cancels without a request 270ms 149 MB heap used
+ ✓ tests/unit/navigation-editor-drawing-state.test.tsx > polygon completion state on 01 > does not finish while Enter is used in note, coordinate or source-picker inputs 341ms 144 MB heap used
+ ✓ tests/unit/navigation-editor-drawing-state.test.tsx > polygon completion state on 01 > finishes an edited selected polygon, while unfinished bend edits still block saving 619ms 150 MB heap used
+
+ Test Files  1 passed (1)
+      Tests  36 passed (36)
+   Start at  01:24:27
+   Duration  17.53s (transform 219ms, setup 0ms, import 456ms, tests 16.13s, environment 734ms)
+

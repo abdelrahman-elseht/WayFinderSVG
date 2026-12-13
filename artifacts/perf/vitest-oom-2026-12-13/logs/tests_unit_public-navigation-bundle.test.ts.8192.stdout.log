@@ -1,0 +1,16 @@
+
+ RUN  v4.1.11 E:/tmp/waysvg/sandbox
+
+ × tests/unit/public-navigation-bundle.test.ts > public navigation bundle > uses content-revisioned source map URLs and excludes authoring-only graph data 9ms 86 MB heap used
+   → expected '/maps/B03/GF/master.svg?v=96108092be9…' to be '/maps/B03/GF/master.svg?v=3d86edacd21…' // Object.is equality
+ ✓ tests/unit/public-navigation-bundle.test.ts > public navigation bundle > keeps non-B03 map paths unchanged 0ms 86 MB heap used
+ ✓ tests/unit/public-navigation-bundle.test.ts > public navigation bundle > keeps only transition nodes in the initial map bundle 1ms 86 MB heap used
+ × tests/unit/public-navigation-bundle.test.ts > public navigation bundle > preserves both First Floor transition markers, including the lift landing 5ms 86 MB heap used
+   → expected { …(11) } to match object { floorId: '01', …(3) }
+(12 matching properties omitted from actual)
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 2 passed (4)
+   Start at  01:25:15
+   Duration  1.93s (transform 941ms, setup 0ms, import 1.70s, tests 17ms, environment 0ms)
+

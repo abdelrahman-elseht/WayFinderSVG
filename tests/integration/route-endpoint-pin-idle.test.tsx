@@ -8,6 +8,20 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createRoot, extend, type Catalogue, type RootState, type RootStore } from '@react-three/fiber';
 import type * as THREE from 'three';
 import { RouteEndpointPin } from '../../apps/web/components/RouteEndpointPin';
+import { RoofNames } from '../../apps/web/components/map-render/RoofNames';
+import { roofNameBlocks, stickerLabelsFor } from '../../apps/web/components/map-render/labelModel';
+import { roomBlock } from '../../apps/web/components/mapBlocks';
+import ground from '../../data/buildings/B03/GF.json';
+import type { Room } from '@wayfinding/map-engine';
+
+// Roof names need a canvas 2D context for the atlas; the GPU model is replaced by an empty one, the layout and frame hooks are real.
+vi.mock('../../apps/web/components/map-render/roofNamesModel', async () => {
+  const three = await import('three');
+  return {
+    createCanvasMeasure: () => ({ measure: (text: string) => ({ width: text.length * .55, ascent: .72, descent: .2 }), context: {} }),
+    buildRoofNamesModel: (tiers: unknown[]) => ({ geometry: new three.BufferGeometry(), material: new three.MeshBasicMaterial(), texture: new three.Texture(), tierRanges: tiers.map(() => ({ start: 0, count: 6 })), setInk: () => {}, dispose: () => {}, stats: {} }),
+  };
+});
 
 extend(createRequire(import.meta.url)('three') as Catalogue);
 let root: ReturnType<typeof createRoot>;
@@ -39,6 +53,22 @@ describe('RouteEndpointPin idle redraw', () => {
     for (let i = 0; i < 120; i++) frame(1 / 60); // 2 s at 60 fps
     const count = invalidate.mock.calls.length;
     if (process.env.PIN_IDLE_OUT) fs.writeFileSync(process.env.PIN_IDLE_OUT, JSON.stringify({ frames: 120, seconds: 2, frameloop: 'demand', invalidateCalls: count }));
+    expect(count).toBe(0);
+  });
+
+  it('RoofNames makes 0 invalidate() calls over 2 s of idle (demand) frames', async () => {
+    await act(async () => { store = root.render(null); });
+    const invalidate = vi.fn<RootState['invalidate']>();
+    await act(async () => { store.setState({ invalidate: invalidate as RootState['invalidate'], frameloop: 'demand' }); });
+    const rooms = ground.rooms as unknown as Room[];
+    const blocks = roofNameBlocks(rooms.flatMap(room => roomBlock(room) ?? []), rooms, stickerLabelsFor(), 'en');
+    const hover = { current: { set: () => {} } };
+    await act(async () => { state = root.render(<RoofNames blocks={blocks} floorId="GF" language="en" center={[2200, 1275]} selectedId={null} forcedColors={false} refPx={37.5} hover={hover} />).getState(); });
+    state = store.getState();
+    invalidate.mockClear();
+    for (let i = 0; i < 120; i++) frame(1 / 60);
+    const count = invalidate.mock.calls.length;
+    if (process.env.ROOF_IDLE_OUT) fs.writeFileSync(process.env.ROOF_IDLE_OUT, JSON.stringify({ frames: 120, seconds: 2, frameloop: 'demand', invalidateCalls: count }));
     expect(count).toBe(0);
   });
 });

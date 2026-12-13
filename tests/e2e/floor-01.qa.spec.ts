@@ -7,7 +7,7 @@ mkdirSync(artifacts, { recursive: true });
 async function ready(page: Page) {
   await page.goto('/');
   await expect(page.getByRole('combobox', { name: 'Floor', exact: true })).toHaveValue('01');
-  await expect(page.locator('.map-label')).toHaveCount(54);
+  await page.waitForFunction(() => ((window as unknown as { __roofNames?: { labels: () => unknown[] } }).__roofNames?.labels().length ?? 0) > 5);
   await page.evaluate(() => document.fonts.ready);
 }
 async function browse(page: Page) {

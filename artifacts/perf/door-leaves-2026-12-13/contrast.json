@@ -1,0 +1,37 @@
+{
+ "token": "#B4440F",
+ "tokenVs": {
+  "floorBacking": 5.25,
+  "corridorFlat": 4.63,
+  "classroom": 4.54,
+  "office": 4.48,
+  "laboratory": 4.41,
+  "service": 4.12,
+  "restroom": 4.27,
+  "other": 4.54,
+  "hoverRoof": 3.34,
+  "selectedRoof": 2.15
+ },
+ "renderedFacePixel": "#7F1803",
+ "renderedFacePixelNote": "sampled from crop-GF-lounge dpr3 screenshot (lit camera-facing leaf face); the lit colour is darker than the token",
+ "renderedVs": {
+  "floorBacking": 9.74,
+  "corridorFlat": 8.58,
+  "classroom": 8.42,
+  "office": 8.32,
+  "laboratory": 8.18,
+  "service": 7.65,
+  "restroom": 7.93,
+  "other": 8.43,
+  "hoverRoof": 6.2,
+  "selectedRoof": 1.16
+ },
+ "forcedColors": {
+  "door": "#000000",
+  "vsRoom_F2F2F2": 18.76,
+  "vsRoomSide_D6D6D6": 14.45,
+  "vsSelection_FFFFFF": 21
+ },
+ "target": ">= 3:1 as non-text graphic",
+ "note": "Token and rendered colour meet 3:1 against the floor, corridor, every category roof and the hover roof. NOT met against the selected (navy #0B356F) roof: 2.15:1 token, 1.16:1 rendered. A leaf stands beside the block wall and is seen mostly against the floor or side wall, but where a leaf overlaps a selected roof in view it is hard to tell apart."
+}

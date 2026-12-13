@@ -1,0 +1,11 @@
+
+ RUN  v4.1.11 E:/tmp/waysvg/sandbox
+
+ ✓ tests/integration/visual-route.qa.test.ts > GF real floor visual routes > keeps all reachable endpoint routes safe without changing navigation data 7996ms 99 MB heap used
+ ✓ tests/integration/visual-route.qa.test.ts > 01 real floor visual routes > keeps all reachable endpoint routes safe without changing navigation data 40958ms 122 MB heap used
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  01:17:14
+   Duration  51.10s (transform 848ms, setup 0ms, import 1.93s, tests 48.96s, environment 0ms)
+

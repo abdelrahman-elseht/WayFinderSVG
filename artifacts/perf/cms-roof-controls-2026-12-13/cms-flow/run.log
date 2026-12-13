@@ -1,0 +1,22 @@
+PASS baseline: G-05 has roof text at default zoom {"mode":"name-code","lines":["Auditorium","G-05"],"emPx":14.65}
+PASS preview shows real roof text for the room (hook on the CMS page) {"mode":"name-code","lines":["Auditorium","G-05"],"fontPlan":46.037415476481186,"rotated":false}
+PASS preview layout equals the kiosk map layout at default zoom (mode, lines, font, orientation) 
+PASS old floating sticker is gone from the preview 
+PASS low-contrast colour shows ratios and a warning Contrast: roof 1.31:1, hover roof 1.04:1, selected roof 7.46:1. Warning: below 4.5:1 on the roof, hover roof; the name may be hard to read. Saving is still allowed. التباين: السقف 1.31:1، عند التمرير 1.04:1، عند التحديد 7.46:1. تحذير: أقل من 4.5:1 على السقف، سقف التمرير؛ وقد يصعب قراءة الاسم. الحفظ مسموح.
+PASS preview updates live: name only, new text, custom ink {"mode":"name","lines":["Test Hall"],"fontPlan":46.037415476481186,"rotated":false,"customInk":"#cccccc"}
+PASS preview in Arabic uses the Arabic sticker text {"mode":"name","lines":["قاعة الاختبار"],"fontPlan":46.037415476481186,"rotated":false,"customInk":"#cccccc"}
+PASS saving a low-contrast colour is allowed (draft saved) 
+PASS kiosk en: sticker text, name-only, custom ink {"id":"B03-GF-G-05","mode":"name","lines":["Test Hall"],"fontPlan":46.037415476481186,"emPx":14.646605381203146,"rotated":false,"center":[3010.464521033083,1041.07682810025],"customInk":"#cccccc"}
+PASS kiosk ar: Arabic sticker text {"id":"B03-GF-G-05","mode":"name","lines":["قاعة الاختبار"],"fontPlan":46.037415476481186,"emPx":14.646605381203146,"rotated":false,"center":[3010.464521033083,1041.07682810025],"customInk":"#cccccc"}
+PASS preview: code only {"mode":"code","lines":["G-05"],"fontPlan":46.037415476481186,"rotated":false,"customInk":"#cccccc"}
+PASS kiosk: code only {"id":"B03-GF-G-05","mode":"code","lines":["G-05"],"fontPlan":46.037415476481186,"emPx":14.646605381203146,"rotated":false,"center":[3010.464521033083,1041.07682810025],"customInk":"#cccccc"}
+PASS preview: larger font than normal 46.04 -> 57.55
+PASS kiosk: larger text (font ratio to normal) 46.04 -> 57.55 ratio 1.250
+PASS preview: hidden shows no roof text {"mode":"none","lines":[],"fontPlan":0,"rotated":false,"customInk":"#cccccc"}
+PASS kiosk: hidden room has no roof text {"id":"B03-GF-G-05","mode":"none","lines":[],"fontPlan":0,"emPx":0,"rotated":false,"center":[3468.971,904.349],"customInk":"#cccccc"}
+PASS hidden room stays in the directory and selectable 
+PASS preview after reset equals the original {"mode":"name-code","lines":["Auditorium","G-05"],"fontPlan":46.037415476481186,"rotated":false}
+PASS kiosk en: every room, all 3 tiers identical to the pre-edit baseline 135 layouts
+PASS kiosk ar: every room, all 3 tiers identical to the pre-edit baseline 135 layouts
+PASS no page errors in the CMS page 
+ALL PASS

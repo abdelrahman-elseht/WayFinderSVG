@@ -20,7 +20,20 @@ const cases=[
   ['malformed wall',b=>b.graph.walls[0]=[[1,2]]],
   ['degenerate polygon',b=>b.floorData.rooms[0].polygon=[[1,1],[2,2],[3,3]]],
   ['dangling door',b=>b.floorData.rooms[0].doorNodeId='missing'],
+  ['roof text bad colour',b=>b.contents[0].presentation={roofText:{color:'red'}}],
+  ['roof text bad content',b=>b.contents[0].presentation={roofText:{content:'title'}}],
+  ['roof text bad size',b=>b.contents[0].presentation={roofText:{size:'huge'}}],
+  ['roof text bad hidden',b=>b.contents[0].presentation={roofText:{hidden:'yes'}}],
+  ['roof text unknown option',b=>b.contents[0].presentation={roofText:{font:'serif'}}],
+  ['roof text not an object',b=>b.contents[0].presentation={roofText:[]}],
 ];
+const opening=canonical.floorData.rooms.findIndex(r=>r.doorOpening);
+if(opening>=0) cases.push(
+  ['malformed door opening',b=>b.floorData.rooms[opening].doorOpening.segment=[[1,2]]],
+  ['door opening outside viewBox',b=>b.floorData.rooms[opening].doorOpening.segment[0]=[-1e6,0]],
+  ['confirmed door opening',b=>b.floorData.rooms[opening].doorOpening.geometryStatus='confirmed'],
+  ['door opening without evidence',b=>b.floorData.rooms[opening].doorOpening.provenance=[]],
+);
 if(canonical.graph.edges.length) cases.push(
   ['dangling endpoint',b=>b.graph.edges[0].from='missing'],
   ['geometry disconnect',b=>b.graph.edges[0].geometry[0]=[0,0]],

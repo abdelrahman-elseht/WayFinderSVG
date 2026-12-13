@@ -1,0 +1,10 @@
+
+ RUN  v4.1.11 E:/tmp/waysvg/sandbox
+
+ ✓ tests/integration/floor-01-route-quality.test.ts > preserves short corridor alternatives between hearing and intellectual difficulties 2377ms 87 MB heap used
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  01:21:31
+   Duration  4.43s (transform 789ms, setup 0ms, import 1.81s, tests 2.38s, environment 0ms)
+

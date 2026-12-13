@@ -1,0 +1,21 @@
+
+ RUN  v4.1.11 E:/tmp/waysvg/sandbox
+
+ ✓ tests/integration/cms-editor.test.tsx > CMS room editing > saves a en-only sticker and previews the other source name 288ms 96 MB heap used
+ ✓ tests/integration/cms-editor.test.tsx > CMS room editing > saves a ar-only sticker and previews the other source name 146ms 95 MB heap used
+ ✓ tests/integration/cms-editor.test.tsx > CMS room editing > applies first from an explicit mixed selection and preserves individual content 521ms 102 MB heap used
+ ✓ tests/integration/cms-editor.test.tsx > CMS room editing > applies second from an explicit mixed selection and preserves individual content 419ms 106 MB heap used
+ ✓ tests/integration/cms-editor.test.tsx > CMS room editing > applies  from an explicit mixed selection and preserves individual content 446ms 110 MB heap used
+ ✓ tests/integration/cms-editor.test.tsx > CMS room editing > aligns fields, both previews and edits with the second room while retaining multiple selection 274ms 120 MB heap used
+ ✓ tests/integration/cms-editor.test.tsx > CMS room editing > applies explicit bulk edits to both selected rooms and exits bulk mode when Edit is pressed 247ms 122 MB heap used
+ ✓ tests/integration/cms-editor.test.tsx > CMS room editing > describes supported uploads and existing file references without obsolete storage claims 28ms 129 MB heap used
+ ✓ tests/integration/cms-editor.test.tsx > CMS room editing > keeps the active room preview distinct from the bulk field template 113ms 129 MB heap used
+ ✓ tests/integration/cms-editor.test.tsx > CMS room editing > creates, renames, recolors and assigns a category to multiple rooms without publishing 452ms 127 MB heap used
+ ✓ tests/integration/cms-editor.test.tsx > CMS room editing > shows live room color and switches the full card to Arabic with inert actions 65ms 128 MB heap used
+ ✓ tests/integration/cms-editor.test.tsx > CMS room editing > sends groups and assignments with content in one save and retains errors from stale writes 141ms 131 MB heap used
+
+ Test Files  1 passed (1)
+      Tests  12 passed (12)
+   Start at  01:15:57
+   Duration  5.90s (transform 382ms, setup 0ms, import 1.76s, tests 3.14s, environment 783ms)
+

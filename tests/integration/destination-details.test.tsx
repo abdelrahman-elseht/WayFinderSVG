@@ -6,7 +6,7 @@ import * as THREE from 'three';
 import { DestinationDetails } from '../../apps/web/components/DestinationDetails';
 import RoomBlockPreview, { roomPreviewFrame } from '../../apps/web/components/RoomBlockPreview';
 import { CAMERA_OFFSET } from '../../apps/web/components/FloorMap';
-import { roomBlock } from '../../apps/web/components/mapBlocks';
+import { roomBlock, roomFootprint } from '../../apps/web/components/mapBlocks';
 import floor from '../../data/buildings/B03/GF.json';
 import { t } from '@wayfinding/i18n';
 
@@ -100,7 +100,9 @@ describe('shared full destination card', () => {
     const vipSalon = floor.rooms.find(item => item.code === 'G-07') as Room;
     const block = roomBlock(vipSalon);
     expect(block).not.toBeNull();
-    expect(block?.polygon).toHaveLength(57);
+    // 57 source vertices; the door notch adds a few more.
+    expect(roomFootprint(vipSalon)).toHaveLength(57);
+    expect(block!.polygon.length).toBeGreaterThan(57);
     expect(block?.height).toBeGreaterThan(0);
     const [x, z, width, depth] = floor.floor.viewBox;
     const frame = roomPreviewFrame(block!, [x + width / 2, z + depth / 2]);

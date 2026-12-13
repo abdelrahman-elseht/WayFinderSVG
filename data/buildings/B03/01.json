@@ -557,6 +557,27 @@
       "navigationNote": {
         "en": "Route ends at the mapped corridor approach; doorway access and accessibility are unverified.",
         "ar": "ينتهي المسار عند نقطة الاقتراب المرسومة من الممر؛ لم يتم التحقق من الدخول أو الإتاحة."
+      },
+      "doorOpening": {
+        "segment": [
+          [
+            2551.606,
+            733.266
+          ],
+          [
+            2581.875,
+            738.122
+          ]
+        ],
+        "geometryStatus": "candidate",
+        "provenance": [
+          {
+            "source": "data/buildings/B03/01.review.json#graphReview/candidateConnections/B03-01-F-07/sourceDoorSegment",
+            "page": 1,
+            "status": "candidate",
+            "note": "Source door opening on this block's own footprint edge; display notch only. Door location, access and accessibility remain unconfirmed."
+          }
+        ]
       }
     },
     {
@@ -724,6 +745,27 @@
       "navigationNote": {
         "en": "Route ends at the mapped corridor approach; doorway access and accessibility are unverified.",
         "ar": "ينتهي المسار عند نقطة الاقتراب المرسومة من الممر؛ لم يتم التحقق من الدخول أو الإتاحة."
+      },
+      "doorOpening": {
+        "segment": [
+          [
+            2850.226,
+            798.516
+          ],
+          [
+            2820.691,
+            790.303
+          ]
+        ],
+        "geometryStatus": "candidate",
+        "provenance": [
+          {
+            "source": "data/buildings/B03/01.review.json#graphReview/candidateConnections/B03-01-F-08/sourceDoorSegment",
+            "page": 1,
+            "status": "candidate",
+            "note": "Source door opening on this block's own footprint edge; display notch only. Door location, access and accessibility remain unconfirmed."
+          }
+        ]
       }
     },
     {
@@ -967,6 +1009,27 @@
       "navigationNote": {
         "en": "Route ends at the mapped corridor approach; doorway access and accessibility are unverified.",
         "ar": "ينتهي المسار عند نقطة الاقتراب المرسومة من الممر؛ لم يتم التحقق من الدخول أو الإتاحة."
+      },
+      "doorOpening": {
+        "segment": [
+          [
+            2849.686,
+            872.339
+          ],
+          [
+            2855.558,
+            850.84
+          ]
+        ],
+        "geometryStatus": "candidate",
+        "provenance": [
+          {
+            "source": "data/buildings/B03/01.review.json#graphReview/candidateConnections/B03-01-F-09/sourceDoorSegment",
+            "page": 1,
+            "status": "candidate",
+            "note": "Source door opening on this block's own footprint edge; display notch only. Door location, access and accessibility remain unconfirmed."
+          }
+        ]
       }
     },
     {
@@ -1496,6 +1559,27 @@
             "page": 1,
             "status": "candidate",
             "note": "Complete two-piece source door swings 0002-path-16239 and 0002-path-16126 partition the Bionics suite. Source-vector face with 0.20-unit drafting tolerance and 0.18 simplification. Display only; no new route, access, height measurement or floor connection."
+          }
+        ]
+      },
+      "doorOpening": {
+        "segment": [
+          [
+            2633.011,
+            911.376
+          ],
+          [
+            2637.562,
+            889.56
+          ]
+        ],
+        "geometryStatus": "candidate",
+        "provenance": [
+          {
+            "source": "data/buildings/B03/01.review.json#graphReview/candidateConnections/B03-01-F-11/sourceDoorSegment",
+            "page": 1,
+            "status": "candidate",
+            "note": "Source door opening on this block's own footprint edge; display notch only. Door location, access and accessibility remain unconfirmed."
           }
         ]
       }
@@ -3405,6 +3489,27 @@
       "navigationNote": {
         "en": "Route ends at the mapped corridor approach; doorway access and accessibility are unverified.",
         "ar": "ينتهي المسار عند نقطة الاقتراب المرسومة من الممر؛ لم يتم التحقق من الدخول أو الإتاحة."
+      },
+      "doorOpening": {
+        "segment": [
+          [
+            2571.519,
+            919.679
+          ],
+          [
+            2576.676,
+            889.46
+          ]
+        ],
+        "geometryStatus": "candidate",
+        "provenance": [
+          {
+            "source": "data/buildings/B03/01.review.json#graphReview/candidateConnections/B03-01-F-14/sourceDoorSegment",
+            "page": 1,
+            "status": "candidate",
+            "note": "Source door opening on this block's own footprint edge; display notch only. Door location, access and accessibility remain unconfirmed."
+          }
+        ]
       }
     },
     {
@@ -3516,6 +3621,27 @@
       "navigationNote": {
         "en": "Route ends at the mapped corridor approach; doorway access and accessibility are unverified.",
         "ar": "ينتهي المسار عند نقطة الاقتراب المرسومة من الممر؛ لم يتم التحقق من الدخول أو الإتاحة."
+      },
+      "doorOpening": {
+        "segment": [
+          [
+            2554.981,
+            1008.824
+          ],
+          [
+            2560.138,
+            978.604
+          ]
+        ],
+        "geometryStatus": "candidate",
+        "provenance": [
+          {
+            "source": "data/buildings/B03/01.review.json#graphReview/candidateConnections/B03-01-F-15/sourceDoorSegment",
+            "page": 1,
+            "status": "candidate",
+            "note": "Source door opening on this block's own footprint edge; display notch only. Door location, access and accessibility remain unconfirmed."
+          }
+        ]
       }
     },
     {
@@ -3627,6 +3753,27 @@
       "navigationNote": {
         "en": "Route ends at the mapped corridor approach; doorway access and accessibility are unverified.",
         "ar": "ينتهي المسار عند نقطة الاقتراب المرسومة من الممر؛ لم يتم التحقق من الدخول أو الإتاحة."
+      },
+      "doorOpening": {
+        "segment": [
+          [
+            2538.174,
+            1099.251
+          ],
+          [
+            2543.331,
+            1069.032
+          ]
+        ],
+        "geometryStatus": "candidate",
+        "provenance": [
+          {
+            "source": "data/buildings/B03/01.review.json#graphReview/candidateConnections/B03-01-F-16/sourceDoorSegment",
+            "page": 1,
+            "status": "candidate",
+            "note": "Source door opening on this block's own footprint edge; display notch only. Door location, access and accessibility remain unconfirmed."
+          }
+        ]
       }
     },
     {
@@ -3949,6 +4096,27 @@
             "note": "Source name anchors fall outside the valve room or on a toilet partition. Seed points identify existing closed source faces; they do not define corners or move directory anchors. Source-vector face with 0.20-unit drafting tolerance and 0.18 simplification. Display only; no new route, access, height measurement or floor connection."
           }
         ]
+      },
+      "doorOpening": {
+        "segment": [
+          [
+            2538.624,
+            1350.126
+          ],
+          [
+            2534.473,
+            1370.325
+          ]
+        ],
+        "geometryStatus": "candidate",
+        "provenance": [
+          {
+            "source": "data/buildings/B03/01.review.json#graphReview/candidateConnections/B03-01-F-19/sourceDoorSegment",
+            "page": 1,
+            "status": "candidate",
+            "note": "Source door opening on this block's own footprint edge; display notch only. Door location, access and accessibility remain unconfirmed."
+          }
+        ]
       }
     },
     {
@@ -4116,6 +4284,27 @@
       "navigationNote": {
         "en": "Route ends at the mapped corridor approach; doorway access and accessibility are unverified.",
         "ar": "ينتهي المسار عند نقطة الاقتراب المرسومة من الممر؛ لم يتم التحقق من الدخول أو الإتاحة."
+      },
+      "doorOpening": {
+        "segment": [
+          [
+            2418.316,
+            1457.609
+          ],
+          [
+            2448.445,
+            1463.272
+          ]
+        ],
+        "geometryStatus": "candidate",
+        "provenance": [
+          {
+            "source": "data/buildings/B03/01.review.json#graphReview/candidateConnections/B03-01-F-20/sourceDoorSegment",
+            "page": 1,
+            "status": "candidate",
+            "note": "Source door opening on this block's own footprint edge; display notch only. Door location, access and accessibility remain unconfirmed."
+          }
+        ]
       }
     },
     {
@@ -4279,6 +4468,27 @@
       "navigationNote": {
         "en": "Route ends at the mapped corridor approach; doorway access and accessibility are unverified.",
         "ar": "ينتهي المسار عند نقطة الاقتراب المرسومة من الممر؛ لم يتم التحقق من الدخول أو الإتاحة."
+      },
+      "doorOpening": {
+        "segment": [
+          [
+            2626.644,
+            1501.281
+          ],
+          [
+            2656.202,
+            1509.413
+          ]
+        ],
+        "geometryStatus": "candidate",
+        "provenance": [
+          {
+            "source": "data/buildings/B03/01.review.json#graphReview/candidateConnections/B03-01-F-21/sourceDoorSegment",
+            "page": 1,
+            "status": "candidate",
+            "note": "Source door opening on this block's own footprint edge; display notch only. Door location, access and accessibility remain unconfirmed."
+          }
+        ]
       }
     },
     {
@@ -6113,6 +6323,27 @@
             "note": "Source name anchors fall outside the valve room or on a toilet partition. Seed points identify existing closed source faces; they do not define corners or move directory anchors. Source-vector face with 0.20-unit drafting tolerance and 0.18 simplification. Display only; no new route, access, height measurement or floor connection."
           }
         ]
+      },
+      "doorOpening": {
+        "segment": [
+          [
+            2722.831,
+            1414.049
+          ],
+          [
+            2730.682,
+            1386.141
+          ]
+        ],
+        "geometryStatus": "candidate",
+        "provenance": [
+          {
+            "source": "data/buildings/B03/01.review.json#graphReview/candidateConnections/B03-01-F-23/sourceDoorSegment",
+            "page": 1,
+            "status": "candidate",
+            "note": "Source door opening on this block's own footprint edge; display notch only. Door location, access and accessibility remain unconfirmed."
+          }
+        ]
       }
     },
     {
@@ -6501,6 +6732,27 @@
       "navigationNote": {
         "en": "Route ends at the mapped corridor approach; doorway access and accessibility are unverified.",
         "ar": "ينتهي المسار عند نقطة الاقتراب المرسومة من الممر؛ لم يتم التحقق من الدخول أو الإتاحة."
+      },
+      "doorOpening": {
+        "segment": [
+          [
+            2718.894,
+            1285.911
+          ],
+          [
+            2746.864,
+            1293.539
+          ]
+        ],
+        "geometryStatus": "candidate",
+        "provenance": [
+          {
+            "source": "data/buildings/B03/01.review.json#graphReview/candidateConnections/B03-01-F-24/sourceDoorSegment",
+            "page": 1,
+            "status": "candidate",
+            "note": "Source door opening on this block's own footprint edge; display notch only. Door location, access and accessibility remain unconfirmed."
+          }
+        ]
       }
     },
     {
@@ -6676,6 +6928,27 @@
       "navigationNote": {
         "en": "Route ends at the mapped corridor approach; doorway access and accessibility are unverified.",
         "ar": "ينتهي المسار عند نقطة الاقتراب المرسومة من الممر؛ لم يتم التحقق من الدخول أو الإتاحة."
+      },
+      "doorOpening": {
+        "segment": [
+          [
+            2841.789,
+            1565.856
+          ],
+          [
+            2870.526,
+            1576.532
+          ]
+        ],
+        "geometryStatus": "candidate",
+        "provenance": [
+          {
+            "source": "data/buildings/B03/01.review.json#graphReview/candidateConnections/B03-01-F-25/sourceDoorSegment",
+            "page": 1,
+            "status": "candidate",
+            "note": "Source door opening on this block's own footprint edge; display notch only. Door location, access and accessibility remain unconfirmed."
+          }
+        ]
       }
     },
     {
@@ -6839,6 +7112,27 @@
       "navigationNote": {
         "en": "Route ends at the mapped corridor approach; doorway access and accessibility are unverified.",
         "ar": "ينتهي المسار عند نقطة الاقتراب المرسومة من الممر؛ لم يتم التحقق من الدخول أو الإتاحة."
+      },
+      "doorOpening": {
+        "segment": [
+          [
+            2922.541,
+            1497.704
+          ],
+          [
+            2913.436,
+            1522.272
+          ]
+        ],
+        "geometryStatus": "candidate",
+        "provenance": [
+          {
+            "source": "data/buildings/B03/01.review.json#graphReview/candidateConnections/B03-01-F-26/sourceDoorSegment",
+            "page": 1,
+            "status": "candidate",
+            "note": "Source door opening on this block's own footprint edge; display notch only. Door location, access and accessibility remain unconfirmed."
+          }
+        ]
       }
     },
     {
@@ -7185,6 +7479,27 @@
       "navigationNote": {
         "en": "Route ends at the mapped corridor approach; doorway access and accessibility are unverified.",
         "ar": "ينتهي المسار عند نقطة الاقتراب المرسومة من الممر؛ لم يتم التحقق من الدخول أو الإتاحة."
+      },
+      "doorOpening": {
+        "segment": [
+          [
+            1998.945,
+            1308.765
+          ],
+          [
+            1998.915,
+            1337.76
+          ]
+        ],
+        "geometryStatus": "candidate",
+        "provenance": [
+          {
+            "source": "data/buildings/B03/01.review.json#graphReview/candidateConnections/B03-01-F-30/sourceDoorSegment",
+            "page": 1,
+            "status": "candidate",
+            "note": "Source door opening on this block's own footprint edge; display notch only. Door location, access and accessibility remain unconfirmed."
+          }
+        ]
       }
     },
     {
@@ -7388,6 +7703,27 @@
       "navigationNote": {
         "en": "Route ends at the mapped corridor approach; doorway access and accessibility are unverified.",
         "ar": "ينتهي المسار عند نقطة الاقتراب المرسومة من الممر؛ لم يتم التحقق من الدخول أو الإتاحة."
+      },
+      "doorOpening": {
+        "segment": [
+          [
+            1944.375,
+            785.145
+          ],
+          [
+            1966.679,
+            784.951
+          ]
+        ],
+        "geometryStatus": "candidate",
+        "provenance": [
+          {
+            "source": "data/buildings/B03/01.review.json#graphReview/candidateConnections/B03-01-F-31/sourceDoorSegment",
+            "page": 1,
+            "status": "candidate",
+            "note": "Source door opening on this block's own footprint edge; display notch only. Door location, access and accessibility remain unconfirmed."
+          }
+        ]
       }
     },
     {
@@ -7519,6 +7855,27 @@
       "navigationNote": {
         "en": "Route ends at the mapped corridor approach; doorway access and accessibility are unverified.",
         "ar": "ينتهي المسار عند نقطة الاقتراب المرسومة من الممر؛ لم يتم التحقق من الدخول أو الإتاحة."
+      },
+      "doorOpening": {
+        "segment": [
+          [
+            1811.265,
+            1297.755
+          ],
+          [
+            1841.875,
+            1296.295
+          ]
+        ],
+        "geometryStatus": "candidate",
+        "provenance": [
+          {
+            "source": "data/buildings/B03/01.review.json#graphReview/candidateConnections/B03-01-F-32/sourceDoorSegment",
+            "page": 1,
+            "status": "candidate",
+            "note": "Source door opening on this block's own footprint edge; display notch only. Door location, access and accessibility remain unconfirmed."
+          }
+        ]
       }
     },
     {
@@ -7686,6 +8043,27 @@
       "navigationNote": {
         "en": "Route ends at the mapped corridor approach; doorway access and accessibility are unverified.",
         "ar": "ينتهي المسار عند نقطة الاقتراب المرسومة من الممر؛ لم يتم التحقق من الدخول أو الإتاحة."
+      },
+      "doorOpening": {
+        "segment": [
+          [
+            1620.165,
+            1317.255
+          ],
+          [
+            1650.604,
+            1313.711
+          ]
+        ],
+        "geometryStatus": "candidate",
+        "provenance": [
+          {
+            "source": "data/buildings/B03/01.review.json#graphReview/candidateConnections/B03-01-F-33/sourceDoorSegment",
+            "page": 1,
+            "status": "candidate",
+            "note": "Source door opening on this block's own footprint edge; display notch only. Door location, access and accessibility remain unconfirmed."
+          }
+        ]
       }
     },
     {
@@ -7850,6 +8228,27 @@
       "navigationNote": {
         "en": "Route ends at the mapped corridor approach; doorway access and accessibility are unverified.",
         "ar": "ينتهي المسار عند نقطة الاقتراب المرسومة من الممر؛ لم يتم التحقق من الدخول أو الإتاحة."
+      },
+      "doorOpening": {
+        "segment": [
+          [
+            1441.965,
+            1348.665
+          ],
+          [
+            1472.146,
+            1343.351
+          ]
+        ],
+        "geometryStatus": "candidate",
+        "provenance": [
+          {
+            "source": "data/buildings/B03/01.review.json#graphReview/candidateConnections/B03-01-F-34/sourceDoorSegment",
+            "page": 1,
+            "status": "candidate",
+            "note": "Source door opening on this block's own footprint edge; display notch only. Door location, access and accessibility remain unconfirmed."
+          }
+        ]
       }
     },
     {
@@ -8125,6 +8524,27 @@
             "note": "The VR Lab enclosure closes at 0.35 drawing units; the previous 0.20 tolerance left a sub-unit drafting gap. Source-vector face with 0.35-unit drafting tolerance and 0.18 simplification. Display only; no new route, access, height measurement or floor connection."
           }
         ]
+      },
+      "doorOpening": {
+        "segment": [
+          [
+            1264.155,
+            1391.205
+          ],
+          [
+            1293.859,
+            1383.671
+          ]
+        ],
+        "geometryStatus": "candidate",
+        "provenance": [
+          {
+            "source": "data/buildings/B03/01.review.json#graphReview/candidateConnections/B03-01-F-35/sourceDoorSegment",
+            "page": 1,
+            "status": "candidate",
+            "note": "Source door opening on this block's own footprint edge; display notch only. Door location, access and accessibility remain unconfirmed."
+          }
+        ]
       }
     },
     {
@@ -8369,6 +8789,27 @@
       "navigationNote": {
         "en": "Route ends at the mapped corridor approach; doorway access and accessibility are unverified.",
         "ar": "ينتهي المسار عند نقطة الاقتراب المرسومة من الممر؛ لم يتم التحقق من الدخول أو الإتاحة."
+      },
+      "doorOpening": {
+        "segment": [
+          [
+            1114.365,
+            907.725
+          ],
+          [
+            1135.858,
+            901.761
+          ]
+        ],
+        "geometryStatus": "candidate",
+        "provenance": [
+          {
+            "source": "data/buildings/B03/01.review.json#graphReview/candidateConnections/B03-01-F-36/sourceDoorSegment",
+            "page": 1,
+            "status": "candidate",
+            "note": "Source door opening on this block's own footprint edge; display notch only. Door location, access and accessibility remain unconfirmed."
+          }
+        ]
       }
     },
     {
@@ -8758,6 +9199,27 @@
       "navigationNote": {
         "en": "Route ends at the mapped corridor approach; doorway access and accessibility are unverified.",
         "ar": "ينتهي المسار عند نقطة الاقتراب المرسومة من الممر؛ لم يتم التحقق من الدخول أو الإتاحة."
+      },
+      "doorOpening": {
+        "segment": [
+          [
+            1197.255,
+            1506.315
+          ],
+          [
+            1169.69,
+            1515.307
+          ]
+        ],
+        "geometryStatus": "candidate",
+        "provenance": [
+          {
+            "source": "data/buildings/B03/01.review.json#graphReview/candidateConnections/B03-01-F-38/sourceDoorSegment",
+            "page": 1,
+            "status": "candidate",
+            "note": "Source door opening on this block's own footprint edge; display notch only. Door location, access and accessibility remain unconfirmed."
+          }
+        ]
       }
     },
     {
@@ -8885,6 +9347,27 @@
       "navigationNote": {
         "en": "Route ends at the mapped corridor approach; doorway access and accessibility are unverified.",
         "ar": "ينتهي المسار عند نقطة الاقتراب المرسومة من الممر؛ لم يتم التحقق من الدخول أو الإتاحة."
+      },
+      "doorOpening": {
+        "segment": [
+          [
+            992.205,
+            1476.855
+          ],
+          [
+            981.488,
+            1449.913
+          ]
+        ],
+        "geometryStatus": "candidate",
+        "provenance": [
+          {
+            "source": "data/buildings/B03/01.review.json#graphReview/candidateConnections/B03-01-F-39/sourceDoorSegment",
+            "page": 1,
+            "status": "candidate",
+            "note": "Source door opening on this block's own footprint edge; display notch only. Door location, access and accessibility remain unconfirmed."
+          }
+        ]
       }
     },
     {
@@ -9013,6 +9496,27 @@
       "navigationNote": {
         "en": "Route ends at the mapped corridor approach; doorway access and accessibility are unverified.",
         "ar": "ينتهي المسار عند نقطة الاقتراب المرسومة من الممر؛ لم يتم التحقق من الدخول أو الإتاحة."
+      },
+      "doorOpening": {
+        "segment": [
+          [
+            1011.705,
+            1431.285
+          ],
+          [
+            1033.68,
+            1422.943
+          ]
+        ],
+        "geometryStatus": "candidate",
+        "provenance": [
+          {
+            "source": "data/buildings/B03/01.review.json#graphReview/candidateConnections/B03-01-F-40/sourceDoorSegment",
+            "page": 1,
+            "status": "candidate",
+            "note": "Source door opening on this block's own footprint edge; display notch only. Door location, access and accessibility remain unconfirmed."
+          }
+        ]
       }
     },
     {
@@ -9140,6 +9644,27 @@
       "navigationNote": {
         "en": "Route ends at the mapped corridor approach; doorway access and accessibility are unverified.",
         "ar": "ينتهي المسار عند نقطة الاقتراب المرسومة من الممر؛ لم يتم التحقق من الدخول أو الإتاحة."
+      },
+      "doorOpening": {
+        "segment": [
+          [
+            1124.535,
+            1309.545
+          ],
+          [
+            1132.598,
+            1334.479
+          ]
+        ],
+        "geometryStatus": "candidate",
+        "provenance": [
+          {
+            "source": "data/buildings/B03/01.review.json#graphReview/candidateConnections/B03-01-F-41/sourceDoorSegment",
+            "page": 1,
+            "status": "candidate",
+            "note": "Source door opening on this block's own footprint edge; display notch only. Door location, access and accessibility remain unconfirmed."
+          }
+        ]
       }
     },
     {
@@ -9271,6 +9796,27 @@
       "navigationNote": {
         "en": "Route ends at the mapped corridor approach; doorway access and accessibility are unverified.",
         "ar": "ينتهي المسار عند نقطة الاقتراب المرسومة من الممر؛ لم يتم التحقق من الدخول أو الإتاحة."
+      },
+      "doorOpening": {
+        "segment": [
+          [
+            1118.865,
+            1292.055
+          ],
+          [
+            1110.781,
+            1267.128
+          ]
+        ],
+        "geometryStatus": "candidate",
+        "provenance": [
+          {
+            "source": "data/buildings/B03/01.review.json#graphReview/candidateConnections/B03-01-F-42/sourceDoorSegment",
+            "page": 1,
+            "status": "candidate",
+            "note": "Source door opening on this block's own footprint edge; display notch only. Door location, access and accessibility remain unconfirmed."
+          }
+        ]
       }
     },
     {
@@ -9478,6 +10024,27 @@
       "navigationNote": {
         "en": "Route ends at the mapped corridor approach; doorway access and accessibility are unverified.",
         "ar": "ينتهي المسار عند نقطة الاقتراب المرسومة من الممر؛ لم يتم التحقق من الدخول أو الإتاحة."
+      },
+      "doorOpening": {
+        "segment": [
+          [
+            992.445,
+            1176.945
+          ],
+          [
+            1017.179,
+            1168.287
+          ]
+        ],
+        "geometryStatus": "candidate",
+        "provenance": [
+          {
+            "source": "data/buildings/B03/01.review.json#graphReview/candidateConnections/B03-01-F-43/sourceDoorSegment",
+            "page": 1,
+            "status": "candidate",
+            "note": "Source door opening on this block's own footprint edge; display notch only. Door location, access and accessibility remain unconfirmed."
+          }
+        ]
       }
     },
     {
@@ -9929,6 +10496,27 @@
       "navigationNote": {
         "en": "Route ends at the mapped corridor approach; doorway access and accessibility are unverified.",
         "ar": "ينتهي المسار عند نقطة الاقتراب المرسومة من الممر؛ لم يتم التحقق من الدخول أو الإتاحة."
+      },
+      "doorOpening": {
+        "segment": [
+          [
+            1036.215,
+            1111.785
+          ],
+          [
+            1008.739,
+            1121.046
+          ]
+        ],
+        "geometryStatus": "candidate",
+        "provenance": [
+          {
+            "source": "data/buildings/B03/01.review.json#graphReview/candidateConnections/B03-01-F-44/sourceDoorSegment",
+            "page": 1,
+            "status": "candidate",
+            "note": "Source door opening on this block's own footprint edge; display notch only. Door location, access and accessibility remain unconfirmed."
+          }
+        ]
       }
     },
     {
@@ -10040,6 +10628,27 @@
       "navigationNote": {
         "en": "Route ends at the mapped corridor approach; doorway access and accessibility are unverified.",
         "ar": "ينتهي المسار عند نقطة الاقتراب المرسومة من الممر؛ لم يتم التحقق من الدخول أو الإتاحة."
+      },
+      "doorOpening": {
+        "segment": [
+          [
+            975.105,
+            1183.155
+          ],
+          [
+            955.738,
+            1190.248
+          ]
+        ],
+        "geometryStatus": "candidate",
+        "provenance": [
+          {
+            "source": "data/buildings/B03/01.review.json#graphReview/candidateConnections/B03-01-F-46/sourceDoorSegment",
+            "page": 1,
+            "status": "candidate",
+            "note": "Source door opening on this block's own footprint edge; display notch only. Door location, access and accessibility remain unconfirmed."
+          }
+        ]
       }
     },
     {
@@ -10187,6 +10796,27 @@
       "navigationNote": {
         "en": "Route ends at the mapped corridor approach; doorway access and accessibility are unverified.",
         "ar": "ينتهي المسار عند نقطة الاقتراب المرسومة من الممر؛ لم يتم التحقق من الدخول أو الإتاحة."
+      },
+      "doorOpening": {
+        "segment": [
+          [
+            923.655,
+            1202.325
+          ],
+          [
+            899.23,
+            1211.819
+          ]
+        ],
+        "geometryStatus": "candidate",
+        "provenance": [
+          {
+            "source": "data/buildings/B03/01.review.json#graphReview/candidateConnections/B03-01-F-47/sourceDoorSegment",
+            "page": 1,
+            "status": "candidate",
+            "note": "Source door opening on this block's own footprint edge; display notch only. Door location, access and accessibility remain unconfirmed."
+          }
+        ]
       }
     },
     {
@@ -10646,6 +11276,27 @@
       "navigationNote": {
         "en": "Route ends at the mapped corridor approach; doorway access and accessibility are unverified.",
         "ar": "ينتهي المسار عند نقطة الاقتراب المرسومة من الممر؛ لم يتم التحقق من الدخول أو الإتاحة."
+      },
+      "doorOpening": {
+        "segment": [
+          [
+            821.175,
+            1192.365
+          ],
+          [
+            847.981,
+            1181.313
+          ]
+        ],
+        "geometryStatus": "candidate",
+        "provenance": [
+          {
+            "source": "data/buildings/B03/01.review.json#graphReview/candidateConnections/B03-01-F-48/sourceDoorSegment",
+            "page": 1,
+            "status": "candidate",
+            "note": "Source door opening on this block's own footprint edge; display notch only. Door location, access and accessibility remain unconfirmed."
+          }
+        ]
       }
     },
     {
@@ -11001,6 +11652,27 @@
       "navigationNote": {
         "en": "Route ends at the mapped corridor approach; doorway access and accessibility are unverified.",
         "ar": "ينتهي المسار عند نقطة الاقتراب المرسومة من الممر؛ لم يتم التحقق من الدخول أو الإتاحة."
+      },
+      "doorOpening": {
+        "segment": [
+          [
+            1073.115,
+            816.945
+          ],
+          [
+            1051.734,
+            823.297
+          ]
+        ],
+        "geometryStatus": "candidate",
+        "provenance": [
+          {
+            "source": "data/buildings/B03/01.review.json#graphReview/candidateConnections/B03-01-F-50/sourceDoorSegment",
+            "page": 1,
+            "status": "candidate",
+            "note": "Source door opening on this block's own footprint edge; display notch only. Door location, access and accessibility remain unconfirmed."
+          }
+        ]
       }
     },
     {
@@ -11200,6 +11872,27 @@
       "navigationNote": {
         "en": "Route ends at the mapped corridor approach; doorway access and accessibility are unverified.",
         "ar": "ينتهي المسار عند نقطة الاقتراب المرسومة من الممر؛ لم يتم التحقق من الدخول أو الإتاحة."
+      },
+      "doorOpening": {
+        "segment": [
+          [
+            1288.755,
+            762.225
+          ],
+          [
+            1266.995,
+            767.127
+          ]
+        ],
+        "geometryStatus": "candidate",
+        "provenance": [
+          {
+            "source": "data/buildings/B03/01.review.json#graphReview/candidateConnections/B03-01-F-51/sourceDoorSegment",
+            "page": 1,
+            "status": "candidate",
+            "note": "Source door opening on this block's own footprint edge; display notch only. Door location, access and accessibility remain unconfirmed."
+          }
+        ]
       }
     },
     {
@@ -11403,6 +12096,27 @@
       "navigationNote": {
         "en": "Route ends at the mapped corridor approach; doorway access and accessibility are unverified.",
         "ar": "ينتهي المسار عند نقطة الاقتراب المرسومة من الممر؛ لم يتم التحقق من الدخول أو الإتاحة."
+      },
+      "doorOpening": {
+        "segment": [
+          [
+            1495.155,
+            724.005
+          ],
+          [
+            1473.129,
+            727.519
+          ]
+        ],
+        "geometryStatus": "candidate",
+        "provenance": [
+          {
+            "source": "data/buildings/B03/01.review.json#graphReview/candidateConnections/B03-01-F-52/sourceDoorSegment",
+            "page": 1,
+            "status": "candidate",
+            "note": "Source door opening on this block's own footprint edge; display notch only. Door location, access and accessibility remain unconfirmed."
+          }
+        ]
       }
     },
     {
@@ -11574,6 +12288,27 @@
       "navigationNote": {
         "en": "Route ends at the mapped corridor approach; doorway access and accessibility are unverified.",
         "ar": "ينتهي المسار عند نقطة الاقتراب المرسومة من الممر؛ لم يتم التحقق من الدخول أو الإتاحة."
+      },
+      "doorOpening": {
+        "segment": [
+          [
+            1520.505,
+            819.945
+          ],
+          [
+            1498.468,
+            823.391
+          ]
+        ],
+        "geometryStatus": "candidate",
+        "provenance": [
+          {
+            "source": "data/buildings/B03/01.review.json#graphReview/candidateConnections/B03-01-F-53/sourceDoorSegment",
+            "page": 1,
+            "status": "candidate",
+            "note": "Source door opening on this block's own footprint edge; display notch only. Door location, access and accessibility remain unconfirmed."
+          }
+        ]
       }
     },
     {
@@ -11774,6 +12509,27 @@
       "navigationNote": {
         "en": "Route ends at the mapped corridor approach; doorway access and accessibility are unverified.",
         "ar": "ينتهي المسار عند نقطة الاقتراب المرسومة من الممر؛ لم يتم التحقق من الدخول أو الإتاحة."
+      },
+      "doorOpening": {
+        "segment": [
+          [
+            1536.975,
+            817.065
+          ],
+          [
+            1559.074,
+            814.04
+          ]
+        ],
+        "geometryStatus": "candidate",
+        "provenance": [
+          {
+            "source": "data/buildings/B03/01.review.json#graphReview/candidateConnections/B03-01-F-54/sourceDoorSegment",
+            "page": 1,
+            "status": "candidate",
+            "note": "Source door opening on this block's own footprint edge; display notch only. Door location, access and accessibility remain unconfirmed."
+          }
+        ]
       }
     },
     {
@@ -11973,6 +12729,27 @@
       "navigationNote": {
         "en": "Route ends at the mapped corridor approach; doorway access and accessibility are unverified.",
         "ar": "ينتهي المسار عند نقطة الاقتراب المرسومة من الممر؛ لم يتم التحقق من الدخول أو الإتاحة."
+      },
+      "doorOpening": {
+        "segment": [
+          [
+            1712.745,
+            698.115
+          ],
+          [
+            1690.534,
+            700.165
+          ]
+        ],
+        "geometryStatus": "candidate",
+        "provenance": [
+          {
+            "source": "data/buildings/B03/01.review.json#graphReview/candidateConnections/B03-01-F-55/sourceDoorSegment",
+            "page": 1,
+            "status": "candidate",
+            "note": "Source door opening on this block's own footprint edge; display notch only. Door location, access and accessibility remain unconfirmed."
+          }
+        ]
       }
     },
     {
@@ -12124,6 +12901,27 @@
       "navigationNote": {
         "en": "Route ends at the mapped corridor approach; doorway access and accessibility are unverified.",
         "ar": "ينتهي المسار عند نقطة الاقتراب المرسومة من الممر؛ لم يتم التحقق من الدخول أو الإتاحة."
+      },
+      "doorOpening": {
+        "segment": [
+          [
+            1834.635,
+            652.065
+          ],
+          [
+            1835.901,
+            678.239
+          ]
+        ],
+        "geometryStatus": "candidate",
+        "provenance": [
+          {
+            "source": "data/buildings/B03/01.review.json#graphReview/candidateConnections/B03-01-F-56/sourceDoorSegment",
+            "page": 1,
+            "status": "candidate",
+            "note": "Source door opening on this block's own footprint edge; display notch only. Door location, access and accessibility remain unconfirmed."
+          }
+        ]
       }
     },
     {
@@ -12635,6 +13433,27 @@
       "navigationNote": {
         "en": "Route ends at the mapped corridor approach; doorway access and accessibility are unverified.",
         "ar": "ينتهي المسار عند نقطة الاقتراب المرسومة من الممر؛ لم يتم التحقق من الدخول أو الإتاحة."
+      },
+      "doorOpening": {
+        "segment": [
+          [
+            2073.279,
+            564.764
+          ],
+          [
+            2044.294,
+            564.166
+          ]
+        ],
+        "geometryStatus": "candidate",
+        "provenance": [
+          {
+            "source": "data/buildings/B03/01.review.json#graphReview/candidateConnections/B03-01-F-59/sourceDoorSegment",
+            "page": 1,
+            "status": "candidate",
+            "note": "Source door opening on this block's own footprint edge; display notch only. Door location, access and accessibility remain unconfirmed."
+          }
+        ]
       }
     }
   ],

@@ -1,0 +1,101 @@
+[
+  {
+    "cold": {
+      "map_ready_ms": 5696,
+      "master_svg_requests": 0,
+      "master_svg_urls": [],
+      "raster_requests_cold": 1,
+      "raster_urls_cold": [
+        "http://127.0.0.1:3922/maps/B03/GF/master.raster.avif?v=7b8422b760c4cfa0"
+      ]
+    },
+    "floor_switch": {
+      "gf_to_01_first": {
+        "ms": 2995,
+        "commits": 16
+      },
+      "01_to_gf": {
+        "ms": 1855,
+        "commits": 16
+      },
+      "gf_to_01_second": {
+        "ms": 1404,
+        "commits": 13
+      },
+      "01_to_gf_second": {
+        "ms": 1385,
+        "commits": 13
+      }
+    },
+    "raster_requests_after_switches": [
+      "http://127.0.0.1:3922/maps/B03/GF/master.raster.avif?v=7b8422b760c4cfa0",
+      "http://127.0.0.1:3922/maps/B03/01/master.raster.avif?v=216bc632cf2fd09f"
+    ]
+  },
+  {
+    "cold": {
+      "map_ready_ms": 5926,
+      "master_svg_requests": 0,
+      "master_svg_urls": [],
+      "raster_requests_cold": 1,
+      "raster_urls_cold": [
+        "http://127.0.0.1:3922/maps/B03/GF/master.raster.avif?v=7b8422b760c4cfa0"
+      ]
+    },
+    "floor_switch": {
+      "gf_to_01_first": {
+        "ms": 3012,
+        "commits": 17
+      },
+      "01_to_gf": {
+        "ms": 1811,
+        "commits": 15
+      },
+      "gf_to_01_second": {
+        "ms": 1345,
+        "commits": 13
+      },
+      "01_to_gf_second": {
+        "ms": 1314,
+        "commits": 13
+      }
+    },
+    "raster_requests_after_switches": [
+      "http://127.0.0.1:3922/maps/B03/GF/master.raster.avif?v=7b8422b760c4cfa0",
+      "http://127.0.0.1:3922/maps/B03/01/master.raster.avif?v=216bc632cf2fd09f"
+    ]
+  },
+  {
+    "cold": {
+      "map_ready_ms": 5931,
+      "master_svg_requests": 0,
+      "master_svg_urls": [],
+      "raster_requests_cold": 1,
+      "raster_urls_cold": [
+        "http://127.0.0.1:3922/maps/B03/GF/master.raster.avif?v=7b8422b760c4cfa0"
+      ]
+    },
+    "floor_switch": {
+      "gf_to_01_first": {
+        "ms": 2902,
+        "commits": 17
+      },
+      "01_to_gf": {
+        "ms": 1838,
+        "commits": 15
+      },
+      "gf_to_01_second": {
+        "ms": 1472,
+        "commits": 13
+      },
+      "01_to_gf_second": {
+        "ms": 1470,
+        "commits": 13
+      }
+    },
+    "raster_requests_after_switches": [
+      "http://127.0.0.1:3922/maps/B03/GF/master.raster.avif?v=7b8422b760c4cfa0",
+      "http://127.0.0.1:3922/maps/B03/01/master.raster.avif?v=216bc632cf2fd09f"
+    ]
+  }
+]

@@ -1,0 +1,61 @@
+{
+ "rate": 6,
+ "results": [
+  {
+   "name": "roof click selects the block, opens details and announces it",
+   "ok": true,
+   "detail": "Selected room: Auditorium, G-05.  "
+  },
+  {
+   "name": "playback progress rises gradually (>=5 distinct tenths, no 0 then 1 jump)",
+   "ok": true,
+   "detail": "0.00,0.00,0.06,0.15,0.18,0.19,0.23,0.26,0.35,0.38,0.39,0.42,0.48,0.50,0.53,0.57,0.58,0.61,0.64,0.66,0.70,0.73,0.82,1.00,1.00,1.00,1.00,1.00,1.00,1.00,1.00,1.00,1.00"
+  },
+  {
+   "name": "drawn route pixels grow gradually",
+   "ok": true,
+   "detail": "877,1769,2426"
+  },
+  {
+   "name": "camera follows during playback (roof position moves at >=4 distinct positions)",
+   "ok": true,
+   "detail": "36"
+  },
+  {
+   "name": "route fully drawn at end",
+   "ok": true,
+   "detail": "2420 vs 2426"
+  },
+  {
+   "name": "keyboard selects a directory room",
+   "ok": true,
+   "detail": "B03-GF-G-43"
+  },
+  {
+   "name": "floor switch to 01 shows roof names",
+   "ok": true,
+   "detail": "35"
+  },
+  {
+   "name": "cross-floor playback visits both floors",
+   "ok": true,
+   "detail": "01,GF"
+  },
+  {
+   "name": "Arabic sets dir=rtl and lang=ar",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "roof names switch to Arabic",
+   "ok": true,
+   "detail": "قاعة المحاضرات | G-05"
+  },
+  {
+   "name": "no console errors",
+   "ok": true,
+   "detail": ""
+  }
+ ],
+ "consoleErrors": []
+}

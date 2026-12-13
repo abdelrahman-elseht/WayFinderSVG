@@ -1,0 +1,13 @@
+
+ RUN  v4.1.11 E:/tmp/waysvg/sandbox
+
+ ✓ tests/unit/multifloor-navigation.test.ts > paired vertical navigation > creates no cross-floor route until a transition has two matching opposite-floor landings 9ms 11 MB heap used
+ ✓ tests/unit/multifloor-navigation.test.ts > paired vertical navigation > uses the escalator instruction and excludes escalators from step-free routes 2ms 11 MB heap used
+ ✓ tests/unit/multifloor-navigation.test.ts > paired vertical navigation > does not route across a closed paired lift 1ms 11 MB heap used
+ ✓ tests/unit/multifloor-navigation.test.ts > paired vertical navigation > keeps route checks scoped to the floor being traversed and switches playback legs at a landing 3ms 12 MB heap used
+
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  01:24:07
+   Duration  363ms (transform 93ms, setup 0ms, import 136ms, tests 16ms, environment 0ms)
+

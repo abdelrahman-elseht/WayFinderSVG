@@ -1,0 +1,6877 @@
+{
+ "generatedFrom": [
+  "artifacts/perf/door-roof-survey-2026-12-13/prototype/index.html via Playwright (Chromium HeadlessChrome 153, Windows, Segoe UI)",
+  "data/buildings/B03/GF.json footprints (room.polygon, else room.displayFootprint.polygon)"
+ ],
+ "assumptions": {
+  "readablePx": "em of 11 px on screen = current kiosk map label font (kiosk.css .map-label 11px); 13.75 px alternative = glyph height matching 11 px after vertical squash",
+  "canvas": "1496x764 CSS px at 1920x1080 (directory 380 px, map-canvas insets 22/22 and top 115 / bottom 110); DPR 1",
+  "fitTest": "footprint screen bounding box (projected polygon vertices), not the inscribed area; padding 4 px x, 2 px y; text box height = em x flat factor",
+  "camera": {
+   "offset": [
+    5,
+    30,
+    22
+   ],
+   "elevationDeg": 53.06,
+   "flatFactor": 0.7992,
+   "basePxPerWorldUnit": 39.119,
+   "basePxPerMapUnit": 0.3912,
+   "floorWorldSize": [
+    31,
+    15.5
+   ]
+  },
+  "zoomLevels": "zoom prop 1 = reset view; zoom-in button multiplies by 1.2 (App caps at 3)",
+  "metersPerUnit": "null: no physical scale"
+ },
+ "measurements": {
+  "fontCheck": true,
+  "fallbackCheck": {
+   "segoe": 142.28,
+   "monospace": 158.34
+  },
+  "weightCheck": {
+   "arabic400": 198.47,
+   "arabic700": 198.53,
+   "latin400": 133.09,
+   "latin700": 142.28
+  },
+  "names": 54,
+  "longestEnglish": [
+   {
+    "code": "G-45",
+    "en": 342.31,
+    "ar": 296.36
+   },
+   {
+    "code": "G-46",
+    "en": 342.31,
+    "ar": 304.38
+   },
+   {
+    "code": "G-50",
+    "en": 311.52,
+    "ar": 307.05
+   },
+   {
+    "code": "G-25",
+    "en": 265.31,
+    "ar": 198.55
+   },
+   {
+    "code": "G-15",
+    "en": 263.88,
+    "ar": 166.48
+   }
+  ]
+ },
+ "atlas": {
+  "atlas32px_allGfRooms54": {
+   "fontPx": 32,
+   "rowHeightPx": 46,
+   "entries": 162,
+   "options": [
+    {
+     "width": 1024,
+     "height": 1196,
+     "rows": 26,
+     "pow2": "1024x2048"
+    },
+    {
+     "width": 2048,
+     "height": 598,
+     "rows": 13,
+     "pow2": "2048x1024"
+    }
+   ]
+  },
+  "atlas32px_gfBlocks45": {
+   "fontPx": 32,
+   "rowHeightPx": 46,
+   "entries": 135,
+   "options": [
+    {
+     "width": 1024,
+     "height": 1012,
+     "rows": 22,
+     "pow2": "1024x1024"
+    },
+    {
+     "width": 2048,
+     "height": 506,
+     "rows": 11,
+     "pow2": "2048x512"
+    }
+   ]
+  },
+  "atlas48px_allGfRooms54": {
+   "fontPx": 48,
+   "rowHeightPx": 67,
+   "entries": 162,
+   "options": [
+    {
+     "width": 1024,
+     "height": 2680,
+     "rows": 40,
+     "pow2": "1024x4096"
+    },
+    {
+     "width": 2048,
+     "height": 1273,
+     "rows": 19,
+     "pow2": "2048x2048"
+    }
+   ]
+  },
+  "atlas48px_gfBlocks45": {
+   "fontPx": 48,
+   "rowHeightPx": 67,
+   "entries": 135,
+   "options": [
+    {
+     "width": 1024,
+     "height": 2412,
+     "rows": 36,
+     "pow2": "1024x4096"
+    },
+    {
+     "width": 2048,
+     "height": 1072,
+     "rows": 16,
+     "pow2": "2048x2048"
+    }
+   ]
+  }
+ },
+ "fit": {
+  "em11_zoom1.00": {
+   "emPx": 11,
+   "zoom": 1,
+   "basePxPerWorldUnit": 39.12,
+   "counts": {
+    "en": {
+     "full": 21,
+     "codeOnly": 21,
+     "none": 3
+    },
+    "ar": {
+     "full": 25,
+     "codeOnly": 17,
+     "none": 3
+    }
+   },
+   "countsRaisedBlocksOnly": {
+    "en": {
+     "full": 21,
+     "codeOnly": 21,
+     "none": 3
+    },
+    "ar": {
+     "full": 25,
+     "codeOnly": 17,
+     "none": 3
+    }
+   },
+   "blocks": [
+    {
+     "id": "B03-GF-G-05",
+     "code": "G-05",
+     "raised": true,
+     "boxPx": [
+      350.6,
+      258.9
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 59.6,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 71.9,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-06",
+     "code": "G-06",
+     "raised": true,
+     "boxPx": [
+      53.1,
+      41.1
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 39.9,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 24.8,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-07",
+     "code": "G-07",
+     "raised": true,
+     "boxPx": [
+      107.3,
+      71
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 48.9,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 68.5,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-08",
+     "code": "G-08",
+     "raised": true,
+     "boxPx": [
+      62.9,
+      66
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 37.9,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 35.2,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-10",
+     "code": "G-10",
+     "raised": true,
+     "boxPx": [
+      24.1,
+      15
+     ],
+     "codeFits": false,
+     "en": {
+      "textPx": 60.8,
+      "status": "none"
+     },
+     "ar": {
+      "textPx": 70.1,
+      "status": "none"
+     }
+    },
+    {
+     "id": "B03-GF-G-11",
+     "code": "G-11",
+     "raised": true,
+     "boxPx": [
+      56.1,
+      35
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 39.9,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 24.8,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-12",
+     "code": "G-12",
+     "raised": true,
+     "boxPx": [
+      70,
+      47.9
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 73.3,
+      "status": "codeOnly"
+     },
+     "ar": {
+      "textPx": 78.6,
+      "status": "codeOnly"
+     }
+    },
+    {
+     "id": "B03-GF-G-13",
+     "code": "G-13",
+     "raised": true,
+     "boxPx": [
+      72.9,
+      48.2
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 62.1,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 79.6,
+      "status": "codeOnly"
+     }
+    },
+    {
+     "id": "B03-GF-G-15",
+     "code": "G-15",
+     "raised": true,
+     "boxPx": [
+      65.9,
+      42.2
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 90.7,
+      "status": "codeOnly"
+     },
+     "ar": {
+      "textPx": 57.2,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-16",
+     "code": "G-16",
+     "raised": true,
+     "boxPx": [
+      50.4,
+      35.6
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 65.1,
+      "status": "codeOnly"
+     },
+     "ar": {
+      "textPx": 145,
+      "status": "codeOnly"
+     }
+    },
+    {
+     "id": "B03-GF-G-17",
+     "code": "G-17",
+     "raised": true,
+     "boxPx": [
+      78,
+      69.8
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 37.9,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 33.3,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-18",
+     "code": "G-18",
+     "raised": true,
+     "boxPx": [
+      191.3,
+      125.6
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 46.6,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 39.5,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-19",
+     "code": "G-19",
+     "raised": true,
+     "boxPx": [
+      64.2,
+      46.6
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 37.3,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 23.9,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-20",
+     "code": "G-20",
+     "raised": true,
+     "boxPx": [
+      79.6,
+      67.9
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 39,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 32.1,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-21",
+     "code": "G-21",
+     "raised": true,
+     "boxPx": [
+      36.3,
+      29.5
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 39.9,
+      "status": "codeOnly"
+     },
+     "ar": {
+      "textPx": 24.8,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-22",
+     "code": "G-22",
+     "raised": true,
+     "boxPx": [
+      62.2,
+      56.4
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 75.3,
+      "status": "codeOnly"
+     },
+     "ar": {
+      "textPx": 47.1,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-23",
+     "code": "G-23",
+     "raised": true,
+     "boxPx": [
+      48.5,
+      64.6
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 39.3,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 34.3,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-24",
+     "code": "G-24",
+     "raised": true,
+     "boxPx": [
+      122.5,
+      140.1
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 85.9,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 63.7,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-25",
+     "code": "G-25",
+     "raised": true,
+     "boxPx": [
+      52.6,
+      69.7
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 91.2,
+      "status": "codeOnly"
+     },
+     "ar": {
+      "textPx": 68.3,
+      "status": "codeOnly"
+     }
+    },
+    {
+     "id": "B03-GF-G-27",
+     "code": "G-27",
+     "raised": true,
+     "boxPx": [
+      68.8,
+      30.5
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 51.7,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 41.3,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-28",
+     "code": "G-28",
+     "raised": true,
+     "boxPx": [
+      69.2,
+      45
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 28.2,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 30.3,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-29",
+     "code": "G-29",
+     "raised": true,
+     "boxPx": [
+      143.8,
+      68.1
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 38.4,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 40.4,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-30",
+     "code": "G-30",
+     "raised": true,
+     "boxPx": [
+      81,
+      59.8
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 76.8,
+      "status": "codeOnly"
+     },
+     "ar": {
+      "textPx": 71.9,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-32",
+     "code": "G-32",
+     "raised": true,
+     "boxPx": [
+      76,
+      31.7
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 37.9,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 31.5,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-33",
+     "code": "G-33",
+     "raised": true,
+     "boxPx": [
+      93.3,
+      156.8
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 66.7,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 53.6,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-34",
+     "code": "G-34",
+     "raised": true,
+     "boxPx": [
+      39.5,
+      28.7
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 39.9,
+      "status": "codeOnly"
+     },
+     "ar": {
+      "textPx": 24.8,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-35",
+     "code": "G-35",
+     "raised": true,
+     "boxPx": [
+      35.7,
+      28.2
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 59.8,
+      "status": "codeOnly"
+     },
+     "ar": {
+      "textPx": 49.9,
+      "status": "codeOnly"
+     }
+    },
+    {
+     "id": "B03-GF-G-36",
+     "code": "G-36",
+     "raised": true,
+     "boxPx": [
+      37.3,
+      26
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 77.2,
+      "status": "codeOnly"
+     },
+     "ar": {
+      "textPx": 60.9,
+      "status": "codeOnly"
+     }
+    },
+    {
+     "id": "B03-GF-G-37",
+     "code": "G-37",
+     "raised": true,
+     "boxPx": [
+      37.4,
+      25.3
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 76.9,
+      "status": "codeOnly"
+     },
+     "ar": {
+      "textPx": 62.7,
+      "status": "codeOnly"
+     }
+    },
+    {
+     "id": "B03-GF-G-38",
+     "code": "G-38",
+     "raised": true,
+     "boxPx": [
+      44.8,
+      51.1
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 72.2,
+      "status": "codeOnly"
+     },
+     "ar": {
+      "textPx": 52.6,
+      "status": "codeOnly"
+     }
+    },
+    {
+     "id": "B03-GF-G-39",
+     "code": "G-39",
+     "raised": true,
+     "boxPx": [
+      31.3,
+      37.2
+     ],
+     "codeFits": false,
+     "en": {
+      "textPx": 42.1,
+      "status": "none"
+     },
+     "ar": {
+      "textPx": 37.7,
+      "status": "none"
+     }
+    },
+    {
+     "id": "B03-GF-G-40",
+     "code": "G-40",
+     "raised": true,
+     "boxPx": [
+      32,
+      38.9
+     ],
+     "codeFits": false,
+     "en": {
+      "textPx": 39.9,
+      "status": "none"
+     },
+     "ar": {
+      "textPx": 24.8,
+      "status": "none"
+     }
+    },
+    {
+     "id": "B03-GF-G-41",
+     "code": "G-41",
+     "raised": true,
+     "boxPx": [
+      57.3,
+      57.5
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 68.4,
+      "status": "codeOnly"
+     },
+     "ar": {
+      "textPx": 71.3,
+      "status": "codeOnly"
+     }
+    },
+    {
+     "id": "B03-GF-G-42",
+     "code": "G-42",
+     "raised": true,
+     "boxPx": [
+      54.4,
+      56
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 57.2,
+      "status": "codeOnly"
+     },
+     "ar": {
+      "textPx": 72.2,
+      "status": "codeOnly"
+     }
+    },
+    {
+     "id": "B03-GF-G-43",
+     "code": "G-43",
+     "raised": true,
+     "boxPx": [
+      184.1,
+      118.4
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 79.8,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 82.9,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-44",
+     "code": "G-44",
+     "raised": true,
+     "boxPx": [
+      33.5,
+      45.2
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 88.7,
+      "status": "codeOnly"
+     },
+     "ar": {
+      "textPx": 134,
+      "status": "codeOnly"
+     }
+    },
+    {
+     "id": "B03-GF-G-45",
+     "code": "G-45",
+     "raised": true,
+     "boxPx": [
+      95.2,
+      69.5
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 117.7,
+      "status": "codeOnly"
+     },
+     "ar": {
+      "textPx": 101.9,
+      "status": "codeOnly"
+     }
+    },
+    {
+     "id": "B03-GF-G-46",
+     "code": "G-46",
+     "raised": true,
+     "boxPx": [
+      94.5,
+      70.8
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 117.7,
+      "status": "codeOnly"
+     },
+     "ar": {
+      "textPx": 104.6,
+      "status": "codeOnly"
+     }
+    },
+    {
+     "id": "B03-GF-G-47",
+     "code": "G-47",
+     "raised": true,
+     "boxPx": [
+      169.7,
+      69.9
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 50,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 159.7,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-48",
+     "code": "G-48",
+     "raised": true,
+     "boxPx": [
+      94,
+      66.7
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 70.7,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 61.8,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-49",
+     "code": "G-49",
+     "raised": true,
+     "boxPx": [
+      64.2,
+      17.9
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 68.1,
+      "status": "codeOnly"
+     },
+     "ar": {
+      "textPx": 98.8,
+      "status": "codeOnly"
+     }
+    },
+    {
+     "id": "B03-GF-G-50",
+     "code": "G-50",
+     "raised": true,
+     "boxPx": [
+      88.1,
+      73.7
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 107.1,
+      "status": "codeOnly"
+     },
+     "ar": {
+      "textPx": 105.5,
+      "status": "codeOnly"
+     }
+    },
+    {
+     "id": "B03-GF-G-51",
+     "code": "G-51",
+     "raised": true,
+     "boxPx": [
+      39.4,
+      38.8
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 41.2,
+      "status": "codeOnly"
+     },
+     "ar": {
+      "textPx": 97,
+      "status": "codeOnly"
+     }
+    },
+    {
+     "id": "B03-GF-G-52",
+     "code": "G-52",
+     "raised": true,
+     "boxPx": [
+      59.1,
+      36.4
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 58,
+      "status": "codeOnly"
+     },
+     "ar": {
+      "textPx": 57.2,
+      "status": "codeOnly"
+     }
+    },
+    {
+     "id": "B03-GF-G-54",
+     "code": "G-54",
+     "raised": true,
+     "boxPx": [
+      85.5,
+      38.9
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 37.9,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 34.3,
+      "status": "full"
+     }
+    }
+   ]
+  },
+  "em11_zoom1.44": {
+   "emPx": 11,
+   "zoom": 1.44,
+   "basePxPerWorldUnit": 56.33,
+   "counts": {
+    "en": {
+     "full": 34,
+     "codeOnly": 11,
+     "none": 0
+    },
+    "ar": {
+     "full": 34,
+     "codeOnly": 11,
+     "none": 0
+    }
+   },
+   "countsRaisedBlocksOnly": {
+    "en": {
+     "full": 34,
+     "codeOnly": 11,
+     "none": 0
+    },
+    "ar": {
+     "full": 34,
+     "codeOnly": 11,
+     "none": 0
+    }
+   },
+   "blocks": [
+    {
+     "id": "B03-GF-G-05",
+     "code": "G-05",
+     "raised": true,
+     "boxPx": [
+      504.8,
+      372.9
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 59.6,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 71.9,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-06",
+     "code": "G-06",
+     "raised": true,
+     "boxPx": [
+      76.5,
+      59.2
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 39.9,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 24.8,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-07",
+     "code": "G-07",
+     "raised": true,
+     "boxPx": [
+      154.6,
+      102.3
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 48.9,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 68.5,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-08",
+     "code": "G-08",
+     "raised": true,
+     "boxPx": [
+      90.5,
+      95.1
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 37.9,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 35.2,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-10",
+     "code": "G-10",
+     "raised": true,
+     "boxPx": [
+      34.7,
+      21.6
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 60.8,
+      "status": "codeOnly"
+     },
+     "ar": {
+      "textPx": 70.1,
+      "status": "codeOnly"
+     }
+    },
+    {
+     "id": "B03-GF-G-11",
+     "code": "G-11",
+     "raised": true,
+     "boxPx": [
+      80.8,
+      50.5
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 39.9,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 24.8,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-12",
+     "code": "G-12",
+     "raised": true,
+     "boxPx": [
+      100.8,
+      69
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 73.3,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 78.6,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-13",
+     "code": "G-13",
+     "raised": true,
+     "boxPx": [
+      104.9,
+      69.5
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 62.1,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 79.6,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-15",
+     "code": "G-15",
+     "raised": true,
+     "boxPx": [
+      94.9,
+      60.7
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 90.7,
+      "status": "codeOnly"
+     },
+     "ar": {
+      "textPx": 57.2,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-16",
+     "code": "G-16",
+     "raised": true,
+     "boxPx": [
+      72.5,
+      51.3
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 65.1,
+      "status": "codeOnly"
+     },
+     "ar": {
+      "textPx": 145,
+      "status": "codeOnly"
+     }
+    },
+    {
+     "id": "B03-GF-G-17",
+     "code": "G-17",
+     "raised": true,
+     "boxPx": [
+      112.4,
+      100.5
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 37.9,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 33.3,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-18",
+     "code": "G-18",
+     "raised": true,
+     "boxPx": [
+      275.5,
+      180.9
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 46.6,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 39.5,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-19",
+     "code": "G-19",
+     "raised": true,
+     "boxPx": [
+      92.5,
+      67.2
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 37.3,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 23.9,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-20",
+     "code": "G-20",
+     "raised": true,
+     "boxPx": [
+      114.6,
+      97.8
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 39,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 32.1,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-21",
+     "code": "G-21",
+     "raised": true,
+     "boxPx": [
+      52.3,
+      42.5
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 39.9,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 24.8,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-22",
+     "code": "G-22",
+     "raised": true,
+     "boxPx": [
+      89.6,
+      81.2
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 75.3,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 47.1,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-23",
+     "code": "G-23",
+     "raised": true,
+     "boxPx": [
+      69.8,
+      93.1
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 39.3,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 34.3,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-24",
+     "code": "G-24",
+     "raised": true,
+     "boxPx": [
+      176.4,
+      201.8
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 85.9,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 63.7,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-25",
+     "code": "G-25",
+     "raised": true,
+     "boxPx": [
+      75.7,
+      100.4
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 91.2,
+      "status": "codeOnly"
+     },
+     "ar": {
+      "textPx": 68.3,
+      "status": "codeOnly"
+     }
+    },
+    {
+     "id": "B03-GF-G-27",
+     "code": "G-27",
+     "raised": true,
+     "boxPx": [
+      99.1,
+      43.9
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 51.7,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 41.3,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-28",
+     "code": "G-28",
+     "raised": true,
+     "boxPx": [
+      99.6,
+      64.9
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 28.2,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 30.3,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-29",
+     "code": "G-29",
+     "raised": true,
+     "boxPx": [
+      207,
+      98.1
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 38.4,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 40.4,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-30",
+     "code": "G-30",
+     "raised": true,
+     "boxPx": [
+      116.7,
+      86.1
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 76.8,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 71.9,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-32",
+     "code": "G-32",
+     "raised": true,
+     "boxPx": [
+      109.4,
+      45.7
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 37.9,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 31.5,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-33",
+     "code": "G-33",
+     "raised": true,
+     "boxPx": [
+      134.4,
+      225.7
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 66.7,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 53.6,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-34",
+     "code": "G-34",
+     "raised": true,
+     "boxPx": [
+      56.9,
+      41.3
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 39.9,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 24.8,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-35",
+     "code": "G-35",
+     "raised": true,
+     "boxPx": [
+      51.4,
+      40.6
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 59.8,
+      "status": "codeOnly"
+     },
+     "ar": {
+      "textPx": 49.9,
+      "status": "codeOnly"
+     }
+    },
+    {
+     "id": "B03-GF-G-36",
+     "code": "G-36",
+     "raised": true,
+     "boxPx": [
+      53.8,
+      37.5
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 77.2,
+      "status": "codeOnly"
+     },
+     "ar": {
+      "textPx": 60.9,
+      "status": "codeOnly"
+     }
+    },
+    {
+     "id": "B03-GF-G-37",
+     "code": "G-37",
+     "raised": true,
+     "boxPx": [
+      53.9,
+      36.4
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 76.9,
+      "status": "codeOnly"
+     },
+     "ar": {
+      "textPx": 62.7,
+      "status": "codeOnly"
+     }
+    },
+    {
+     "id": "B03-GF-G-38",
+     "code": "G-38",
+     "raised": true,
+     "boxPx": [
+      64.6,
+      73.6
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 72.2,
+      "status": "codeOnly"
+     },
+     "ar": {
+      "textPx": 52.6,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-39",
+     "code": "G-39",
+     "raised": true,
+     "boxPx": [
+      45.1,
+      53.6
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 42.1,
+      "status": "codeOnly"
+     },
+     "ar": {
+      "textPx": 37.7,
+      "status": "codeOnly"
+     }
+    },
+    {
+     "id": "B03-GF-G-40",
+     "code": "G-40",
+     "raised": true,
+     "boxPx": [
+      46.1,
+      56
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 39.9,
+      "status": "codeOnly"
+     },
+     "ar": {
+      "textPx": 24.8,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-41",
+     "code": "G-41",
+     "raised": true,
+     "boxPx": [
+      82.5,
+      82.9
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 68.4,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 71.3,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-42",
+     "code": "G-42",
+     "raised": true,
+     "boxPx": [
+      78.3,
+      80.6
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 57.2,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 72.2,
+      "status": "codeOnly"
+     }
+    },
+    {
+     "id": "B03-GF-G-43",
+     "code": "G-43",
+     "raised": true,
+     "boxPx": [
+      265.1,
+      170.5
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 79.8,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 82.9,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-44",
+     "code": "G-44",
+     "raised": true,
+     "boxPx": [
+      48.2,
+      65
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 88.7,
+      "status": "codeOnly"
+     },
+     "ar": {
+      "textPx": 134,
+      "status": "codeOnly"
+     }
+    },
+    {
+     "id": "B03-GF-G-45",
+     "code": "G-45",
+     "raised": true,
+     "boxPx": [
+      137.1,
+      100.1
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 117.7,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 101.9,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-46",
+     "code": "G-46",
+     "raised": true,
+     "boxPx": [
+      136.1,
+      102
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 117.7,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 104.6,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-47",
+     "code": "G-47",
+     "raised": true,
+     "boxPx": [
+      244.4,
+      100.7
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 50,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 159.7,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-48",
+     "code": "G-48",
+     "raised": true,
+     "boxPx": [
+      135.4,
+      96.1
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 70.7,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 61.8,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-49",
+     "code": "G-49",
+     "raised": true,
+     "boxPx": [
+      92.5,
+      25.8
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 68.1,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 98.8,
+      "status": "codeOnly"
+     }
+    },
+    {
+     "id": "B03-GF-G-50",
+     "code": "G-50",
+     "raised": true,
+     "boxPx": [
+      126.8,
+      106.1
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 107.1,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 105.5,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-51",
+     "code": "G-51",
+     "raised": true,
+     "boxPx": [
+      56.8,
+      55.8
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 41.2,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 97,
+      "status": "codeOnly"
+     }
+    },
+    {
+     "id": "B03-GF-G-52",
+     "code": "G-52",
+     "raised": true,
+     "boxPx": [
+      85.1,
+      52.4
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 58,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 57.2,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-54",
+     "code": "G-54",
+     "raised": true,
+     "boxPx": [
+      123.1,
+      56
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 37.9,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 34.3,
+      "status": "full"
+     }
+    }
+   ]
+  },
+  "em11_zoom2.07": {
+   "emPx": 11,
+   "zoom": 2.074,
+   "basePxPerWorldUnit": 81.12,
+   "counts": {
+    "en": {
+     "full": 41,
+     "codeOnly": 4,
+     "none": 0
+    },
+    "ar": {
+     "full": 41,
+     "codeOnly": 4,
+     "none": 0
+    }
+   },
+   "countsRaisedBlocksOnly": {
+    "en": {
+     "full": 41,
+     "codeOnly": 4,
+     "none": 0
+    },
+    "ar": {
+     "full": 41,
+     "codeOnly": 4,
+     "none": 0
+    }
+   },
+   "blocks": [
+    {
+     "id": "B03-GF-G-05",
+     "code": "G-05",
+     "raised": true,
+     "boxPx": [
+      726.9,
+      536.9
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 59.6,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 71.9,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-06",
+     "code": "G-06",
+     "raised": true,
+     "boxPx": [
+      110.1,
+      85.2
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 39.9,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 24.8,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-07",
+     "code": "G-07",
+     "raised": true,
+     "boxPx": [
+      222.6,
+      147.3
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 48.9,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 68.5,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-08",
+     "code": "G-08",
+     "raised": true,
+     "boxPx": [
+      130.3,
+      136.9
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 37.9,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 35.2,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-10",
+     "code": "G-10",
+     "raised": true,
+     "boxPx": [
+      49.9,
+      31.1
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 60.8,
+      "status": "codeOnly"
+     },
+     "ar": {
+      "textPx": 70.1,
+      "status": "codeOnly"
+     }
+    },
+    {
+     "id": "B03-GF-G-11",
+     "code": "G-11",
+     "raised": true,
+     "boxPx": [
+      116.3,
+      72.7
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 39.9,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 24.8,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-12",
+     "code": "G-12",
+     "raised": true,
+     "boxPx": [
+      145.1,
+      99.4
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 73.3,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 78.6,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-13",
+     "code": "G-13",
+     "raised": true,
+     "boxPx": [
+      151.1,
+      100
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 62.1,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 79.6,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-15",
+     "code": "G-15",
+     "raised": true,
+     "boxPx": [
+      136.6,
+      87.4
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 90.7,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 57.2,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-16",
+     "code": "G-16",
+     "raised": true,
+     "boxPx": [
+      104.5,
+      73.8
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 65.1,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 145,
+      "status": "codeOnly"
+     }
+    },
+    {
+     "id": "B03-GF-G-17",
+     "code": "G-17",
+     "raised": true,
+     "boxPx": [
+      161.8,
+      144.8
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 37.9,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 33.3,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-18",
+     "code": "G-18",
+     "raised": true,
+     "boxPx": [
+      396.7,
+      260.4
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 46.6,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 39.5,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-19",
+     "code": "G-19",
+     "raised": true,
+     "boxPx": [
+      133.2,
+      96.7
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 37.3,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 23.9,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-20",
+     "code": "G-20",
+     "raised": true,
+     "boxPx": [
+      165,
+      140.8
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 39,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 32.1,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-21",
+     "code": "G-21",
+     "raised": true,
+     "boxPx": [
+      75.3,
+      61.3
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 39.9,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 24.8,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-22",
+     "code": "G-22",
+     "raised": true,
+     "boxPx": [
+      129.1,
+      116.9
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 75.3,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 47.1,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-23",
+     "code": "G-23",
+     "raised": true,
+     "boxPx": [
+      100.6,
+      134
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 39.3,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 34.3,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-24",
+     "code": "G-24",
+     "raised": true,
+     "boxPx": [
+      254,
+      290.6
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 85.9,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 63.7,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-25",
+     "code": "G-25",
+     "raised": true,
+     "boxPx": [
+      109,
+      144.5
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 91.2,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 68.3,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-27",
+     "code": "G-27",
+     "raised": true,
+     "boxPx": [
+      142.7,
+      63.2
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 51.7,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 41.3,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-28",
+     "code": "G-28",
+     "raised": true,
+     "boxPx": [
+      143.5,
+      93.4
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 28.2,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 30.3,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-29",
+     "code": "G-29",
+     "raised": true,
+     "boxPx": [
+      298.1,
+      141.3
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 38.4,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 40.4,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-30",
+     "code": "G-30",
+     "raised": true,
+     "boxPx": [
+      168,
+      124
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 76.8,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 71.9,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-32",
+     "code": "G-32",
+     "raised": true,
+     "boxPx": [
+      157.6,
+      65.8
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 37.9,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 31.5,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-33",
+     "code": "G-33",
+     "raised": true,
+     "boxPx": [
+      193.5,
+      325.1
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 66.7,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 53.6,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-34",
+     "code": "G-34",
+     "raised": true,
+     "boxPx": [
+      81.9,
+      59.5
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 39.9,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 24.8,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-35",
+     "code": "G-35",
+     "raised": true,
+     "boxPx": [
+      74,
+      58.4
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 59.8,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 49.9,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-36",
+     "code": "G-36",
+     "raised": true,
+     "boxPx": [
+      77.4,
+      54
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 77.2,
+      "status": "codeOnly"
+     },
+     "ar": {
+      "textPx": 60.9,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-37",
+     "code": "G-37",
+     "raised": true,
+     "boxPx": [
+      77.6,
+      52.4
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 76.9,
+      "status": "codeOnly"
+     },
+     "ar": {
+      "textPx": 62.7,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-38",
+     "code": "G-38",
+     "raised": true,
+     "boxPx": [
+      93,
+      106
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 72.2,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 52.6,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-39",
+     "code": "G-39",
+     "raised": true,
+     "boxPx": [
+      64.9,
+      77.1
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 42.1,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 37.7,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-40",
+     "code": "G-40",
+     "raised": true,
+     "boxPx": [
+      66.4,
+      80.7
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 39.9,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 24.8,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-41",
+     "code": "G-41",
+     "raised": true,
+     "boxPx": [
+      118.8,
+      119.3
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 68.4,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 71.3,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-42",
+     "code": "G-42",
+     "raised": true,
+     "boxPx": [
+      112.8,
+      116.1
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 57.2,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 72.2,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-43",
+     "code": "G-43",
+     "raised": true,
+     "boxPx": [
+      381.7,
+      245.6
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 79.8,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 82.9,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-44",
+     "code": "G-44",
+     "raised": true,
+     "boxPx": [
+      69.4,
+      93.6
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 88.7,
+      "status": "codeOnly"
+     },
+     "ar": {
+      "textPx": 134,
+      "status": "codeOnly"
+     }
+    },
+    {
+     "id": "B03-GF-G-45",
+     "code": "G-45",
+     "raised": true,
+     "boxPx": [
+      197.5,
+      144.2
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 117.7,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 101.9,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-46",
+     "code": "G-46",
+     "raised": true,
+     "boxPx": [
+      195.9,
+      146.9
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 117.7,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 104.6,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-47",
+     "code": "G-47",
+     "raised": true,
+     "boxPx": [
+      351.9,
+      145
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 50,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 159.7,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-48",
+     "code": "G-48",
+     "raised": true,
+     "boxPx": [
+      195,
+      138.3
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 70.7,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 61.8,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-49",
+     "code": "G-49",
+     "raised": true,
+     "boxPx": [
+      133.2,
+      37.1
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 68.1,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 98.8,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-50",
+     "code": "G-50",
+     "raised": true,
+     "boxPx": [
+      182.6,
+      152.8
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 107.1,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 105.5,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-51",
+     "code": "G-51",
+     "raised": true,
+     "boxPx": [
+      81.7,
+      80.4
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 41.2,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 97,
+      "status": "codeOnly"
+     }
+    },
+    {
+     "id": "B03-GF-G-52",
+     "code": "G-52",
+     "raised": true,
+     "boxPx": [
+      122.5,
+      75.4
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 58,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 57.2,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-54",
+     "code": "G-54",
+     "raised": true,
+     "boxPx": [
+      177.3,
+      80.7
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 37.9,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 34.3,
+      "status": "full"
+     }
+    }
+   ]
+  },
+  "em11_zoom2.99": {
+   "emPx": 11,
+   "zoom": 2.986,
+   "basePxPerWorldUnit": 116.81,
+   "counts": {
+    "en": {
+     "full": 45,
+     "codeOnly": 0,
+     "none": 0
+    },
+    "ar": {
+     "full": 42,
+     "codeOnly": 3,
+     "none": 0
+    }
+   },
+   "countsRaisedBlocksOnly": {
+    "en": {
+     "full": 45,
+     "codeOnly": 0,
+     "none": 0
+    },
+    "ar": {
+     "full": 42,
+     "codeOnly": 3,
+     "none": 0
+    }
+   },
+   "blocks": [
+    {
+     "id": "B03-GF-G-05",
+     "code": "G-05",
+     "raised": true,
+     "boxPx": [
+      1046.8,
+      773.1
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 59.6,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 71.9,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-06",
+     "code": "G-06",
+     "raised": true,
+     "boxPx": [
+      158.5,
+      122.7
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 39.9,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 24.8,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-07",
+     "code": "G-07",
+     "raised": true,
+     "boxPx": [
+      320.5,
+      212.1
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 48.9,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 68.5,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-08",
+     "code": "G-08",
+     "raised": true,
+     "boxPx": [
+      187.7,
+      197.2
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 37.9,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 35.2,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-10",
+     "code": "G-10",
+     "raised": true,
+     "boxPx": [
+      71.9,
+      44.8
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 60.8,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 70.1,
+      "status": "codeOnly"
+     }
+    },
+    {
+     "id": "B03-GF-G-11",
+     "code": "G-11",
+     "raised": true,
+     "boxPx": [
+      167.5,
+      104.7
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 39.9,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 24.8,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-12",
+     "code": "G-12",
+     "raised": true,
+     "boxPx": [
+      209,
+      143.2
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 73.3,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 78.6,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-13",
+     "code": "G-13",
+     "raised": true,
+     "boxPx": [
+      217.6,
+      144
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 62.1,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 79.6,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-15",
+     "code": "G-15",
+     "raised": true,
+     "boxPx": [
+      196.8,
+      125.9
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 90.7,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 57.2,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-16",
+     "code": "G-16",
+     "raised": true,
+     "boxPx": [
+      150.4,
+      106.3
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 65.1,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 145,
+      "status": "codeOnly"
+     }
+    },
+    {
+     "id": "B03-GF-G-17",
+     "code": "G-17",
+     "raised": true,
+     "boxPx": [
+      233,
+      208.5
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 37.9,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 33.3,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-18",
+     "code": "G-18",
+     "raised": true,
+     "boxPx": [
+      571.3,
+      375
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 46.6,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 39.5,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-19",
+     "code": "G-19",
+     "raised": true,
+     "boxPx": [
+      191.8,
+      139.3
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 37.3,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 23.9,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-20",
+     "code": "G-20",
+     "raised": true,
+     "boxPx": [
+      237.7,
+      202.8
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 39,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 32.1,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-21",
+     "code": "G-21",
+     "raised": true,
+     "boxPx": [
+      108.4,
+      88.2
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 39.9,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 24.8,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-22",
+     "code": "G-22",
+     "raised": true,
+     "boxPx": [
+      185.9,
+      168.3
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 75.3,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 47.1,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-23",
+     "code": "G-23",
+     "raised": true,
+     "boxPx": [
+      144.8,
+      193
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 39.3,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 34.3,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-24",
+     "code": "G-24",
+     "raised": true,
+     "boxPx": [
+      365.8,
+      418.5
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 85.9,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 63.7,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-25",
+     "code": "G-25",
+     "raised": true,
+     "boxPx": [
+      157,
+      208.1
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 91.2,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 68.3,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-27",
+     "code": "G-27",
+     "raised": true,
+     "boxPx": [
+      205.6,
+      91.1
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 51.7,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 41.3,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-28",
+     "code": "G-28",
+     "raised": true,
+     "boxPx": [
+      206.6,
+      134.5
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 28.2,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 30.3,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-29",
+     "code": "G-29",
+     "raised": true,
+     "boxPx": [
+      429.3,
+      203.5
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 38.4,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 40.4,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-30",
+     "code": "G-30",
+     "raised": true,
+     "boxPx": [
+      242,
+      178.5
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 76.8,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 71.9,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-32",
+     "code": "G-32",
+     "raised": true,
+     "boxPx": [
+      226.9,
+      94.7
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 37.9,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 31.5,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-33",
+     "code": "G-33",
+     "raised": true,
+     "boxPx": [
+      278.6,
+      468.1
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 66.7,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 53.6,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-34",
+     "code": "G-34",
+     "raised": true,
+     "boxPx": [
+      117.9,
+      85.6
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 39.9,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 24.8,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-35",
+     "code": "G-35",
+     "raised": true,
+     "boxPx": [
+      106.6,
+      84.1
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 59.8,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 49.9,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-36",
+     "code": "G-36",
+     "raised": true,
+     "boxPx": [
+      111.5,
+      77.8
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 77.2,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 60.9,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-37",
+     "code": "G-37",
+     "raised": true,
+     "boxPx": [
+      111.8,
+      75.4
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 76.9,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 62.7,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-38",
+     "code": "G-38",
+     "raised": true,
+     "boxPx": [
+      133.9,
+      152.7
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 72.2,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 52.6,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-39",
+     "code": "G-39",
+     "raised": true,
+     "boxPx": [
+      93.5,
+      111.1
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 42.1,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 37.7,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-40",
+     "code": "G-40",
+     "raised": true,
+     "boxPx": [
+      95.6,
+      116.2
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 39.9,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 24.8,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-41",
+     "code": "G-41",
+     "raised": true,
+     "boxPx": [
+      171.1,
+      171.8
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 68.4,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 71.3,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-42",
+     "code": "G-42",
+     "raised": true,
+     "boxPx": [
+      162.4,
+      167.2
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 57.2,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 72.2,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-43",
+     "code": "G-43",
+     "raised": true,
+     "boxPx": [
+      549.6,
+      353.6
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 79.8,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 82.9,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-44",
+     "code": "G-44",
+     "raised": true,
+     "boxPx": [
+      100,
+      134.8
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 88.7,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 134,
+      "status": "codeOnly"
+     }
+    },
+    {
+     "id": "B03-GF-G-45",
+     "code": "G-45",
+     "raised": true,
+     "boxPx": [
+      284.4,
+      207.6
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 117.7,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 101.9,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-46",
+     "code": "G-46",
+     "raised": true,
+     "boxPx": [
+      282.1,
+      211.6
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 117.7,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 104.6,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-47",
+     "code": "G-47",
+     "raised": true,
+     "boxPx": [
+      506.8,
+      208.9
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 50,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 159.7,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-48",
+     "code": "G-48",
+     "raised": true,
+     "boxPx": [
+      280.8,
+      199.2
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 70.7,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 61.8,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-49",
+     "code": "G-49",
+     "raised": true,
+     "boxPx": [
+      191.7,
+      53.4
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 68.1,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 98.8,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-50",
+     "code": "G-50",
+     "raised": true,
+     "boxPx": [
+      263,
+      220.1
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 107.1,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 105.5,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-51",
+     "code": "G-51",
+     "raised": true,
+     "boxPx": [
+      117.7,
+      115.7
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 41.2,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 97,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-52",
+     "code": "G-52",
+     "raised": true,
+     "boxPx": [
+      176.4,
+      108.6
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 58,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 57.2,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-54",
+     "code": "G-54",
+     "raised": true,
+     "boxPx": [
+      255.3,
+      116.2
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 37.9,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 34.3,
+      "status": "full"
+     }
+    }
+   ]
+  },
+  "em13.75_zoom1.00": {
+   "emPx": 13.75,
+   "zoom": 1,
+   "basePxPerWorldUnit": 39.12,
+   "counts": {
+    "en": {
+     "full": 15,
+     "codeOnly": 22,
+     "none": 8
+    },
+    "ar": {
+     "full": 19,
+     "codeOnly": 18,
+     "none": 8
+    }
+   },
+   "countsRaisedBlocksOnly": {
+    "en": {
+     "full": 15,
+     "codeOnly": 22,
+     "none": 8
+    },
+    "ar": {
+     "full": 19,
+     "codeOnly": 18,
+     "none": 8
+    }
+   },
+   "blocks": [
+    {
+     "id": "B03-GF-G-05",
+     "code": "G-05",
+     "raised": true,
+     "boxPx": [
+      350.6,
+      258.9
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 74.5,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 89.9,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-06",
+     "code": "G-06",
+     "raised": true,
+     "boxPx": [
+      53.1,
+      41.1
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 49.9,
+      "status": "codeOnly"
+     },
+     "ar": {
+      "textPx": 31,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-07",
+     "code": "G-07",
+     "raised": true,
+     "boxPx": [
+      107.3,
+      71
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 61.1,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 85.7,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-08",
+     "code": "G-08",
+     "raised": true,
+     "boxPx": [
+      62.9,
+      66
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 47.3,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 44,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-10",
+     "code": "G-10",
+     "raised": true,
+     "boxPx": [
+      24.1,
+      15
+     ],
+     "codeFits": false,
+     "en": {
+      "textPx": 76,
+      "status": "none"
+     },
+     "ar": {
+      "textPx": 87.6,
+      "status": "none"
+     }
+    },
+    {
+     "id": "B03-GF-G-11",
+     "code": "G-11",
+     "raised": true,
+     "boxPx": [
+      56.1,
+      35
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 49.9,
+      "status": "codeOnly"
+     },
+     "ar": {
+      "textPx": 31,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-12",
+     "code": "G-12",
+     "raised": true,
+     "boxPx": [
+      70,
+      47.9
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 91.6,
+      "status": "codeOnly"
+     },
+     "ar": {
+      "textPx": 98.3,
+      "status": "codeOnly"
+     }
+    },
+    {
+     "id": "B03-GF-G-13",
+     "code": "G-13",
+     "raised": true,
+     "boxPx": [
+      72.9,
+      48.2
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 77.6,
+      "status": "codeOnly"
+     },
+     "ar": {
+      "textPx": 99.4,
+      "status": "codeOnly"
+     }
+    },
+    {
+     "id": "B03-GF-G-15",
+     "code": "G-15",
+     "raised": true,
+     "boxPx": [
+      65.9,
+      42.2
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 113.4,
+      "status": "codeOnly"
+     },
+     "ar": {
+      "textPx": 71.5,
+      "status": "codeOnly"
+     }
+    },
+    {
+     "id": "B03-GF-G-16",
+     "code": "G-16",
+     "raised": true,
+     "boxPx": [
+      50.4,
+      35.6
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 81.4,
+      "status": "codeOnly"
+     },
+     "ar": {
+      "textPx": 181.3,
+      "status": "codeOnly"
+     }
+    },
+    {
+     "id": "B03-GF-G-17",
+     "code": "G-17",
+     "raised": true,
+     "boxPx": [
+      78,
+      69.8
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 47.3,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 41.7,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-18",
+     "code": "G-18",
+     "raised": true,
+     "boxPx": [
+      191.3,
+      125.6
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 58.3,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 49.4,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-19",
+     "code": "G-19",
+     "raised": true,
+     "boxPx": [
+      64.2,
+      46.6
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 46.6,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 29.9,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-20",
+     "code": "G-20",
+     "raised": true,
+     "boxPx": [
+      79.6,
+      67.9
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 48.8,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 40.2,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-21",
+     "code": "G-21",
+     "raised": true,
+     "boxPx": [
+      36.3,
+      29.5
+     ],
+     "codeFits": false,
+     "en": {
+      "textPx": 49.9,
+      "status": "none"
+     },
+     "ar": {
+      "textPx": 31,
+      "status": "none"
+     }
+    },
+    {
+     "id": "B03-GF-G-22",
+     "code": "G-22",
+     "raised": true,
+     "boxPx": [
+      62.2,
+      56.4
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 94.1,
+      "status": "codeOnly"
+     },
+     "ar": {
+      "textPx": 58.9,
+      "status": "codeOnly"
+     }
+    },
+    {
+     "id": "B03-GF-G-23",
+     "code": "G-23",
+     "raised": true,
+     "boxPx": [
+      48.5,
+      64.6
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 49.1,
+      "status": "codeOnly"
+     },
+     "ar": {
+      "textPx": 42.8,
+      "status": "codeOnly"
+     }
+    },
+    {
+     "id": "B03-GF-G-24",
+     "code": "G-24",
+     "raised": true,
+     "boxPx": [
+      122.5,
+      140.1
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 107.3,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 79.6,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-25",
+     "code": "G-25",
+     "raised": true,
+     "boxPx": [
+      52.6,
+      69.7
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 114,
+      "status": "codeOnly"
+     },
+     "ar": {
+      "textPx": 85.3,
+      "status": "codeOnly"
+     }
+    },
+    {
+     "id": "B03-GF-G-27",
+     "code": "G-27",
+     "raised": true,
+     "boxPx": [
+      68.8,
+      30.5
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 64.6,
+      "status": "codeOnly"
+     },
+     "ar": {
+      "textPx": 51.7,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-28",
+     "code": "G-28",
+     "raised": true,
+     "boxPx": [
+      69.2,
+      45
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 35.2,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 37.9,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-29",
+     "code": "G-29",
+     "raised": true,
+     "boxPx": [
+      143.8,
+      68.1
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 48,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 50.5,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-30",
+     "code": "G-30",
+     "raised": true,
+     "boxPx": [
+      81,
+      59.8
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 96,
+      "status": "codeOnly"
+     },
+     "ar": {
+      "textPx": 89.9,
+      "status": "codeOnly"
+     }
+    },
+    {
+     "id": "B03-GF-G-32",
+     "code": "G-32",
+     "raised": true,
+     "boxPx": [
+      76,
+      31.7
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 47.3,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 39.4,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-33",
+     "code": "G-33",
+     "raised": true,
+     "boxPx": [
+      93.3,
+      156.8
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 83.3,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 66.9,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-34",
+     "code": "G-34",
+     "raised": true,
+     "boxPx": [
+      39.5,
+      28.7
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 49.9,
+      "status": "codeOnly"
+     },
+     "ar": {
+      "textPx": 31,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-35",
+     "code": "G-35",
+     "raised": true,
+     "boxPx": [
+      35.7,
+      28.2
+     ],
+     "codeFits": false,
+     "en": {
+      "textPx": 74.7,
+      "status": "none"
+     },
+     "ar": {
+      "textPx": 62.4,
+      "status": "none"
+     }
+    },
+    {
+     "id": "B03-GF-G-36",
+     "code": "G-36",
+     "raised": true,
+     "boxPx": [
+      37.3,
+      26
+     ],
+     "codeFits": false,
+     "en": {
+      "textPx": 96.5,
+      "status": "none"
+     },
+     "ar": {
+      "textPx": 76.1,
+      "status": "none"
+     }
+    },
+    {
+     "id": "B03-GF-G-37",
+     "code": "G-37",
+     "raised": true,
+     "boxPx": [
+      37.4,
+      25.3
+     ],
+     "codeFits": false,
+     "en": {
+      "textPx": 96.1,
+      "status": "none"
+     },
+     "ar": {
+      "textPx": 78.4,
+      "status": "none"
+     }
+    },
+    {
+     "id": "B03-GF-G-38",
+     "code": "G-38",
+     "raised": true,
+     "boxPx": [
+      44.8,
+      51.1
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 90.2,
+      "status": "codeOnly"
+     },
+     "ar": {
+      "textPx": 65.8,
+      "status": "codeOnly"
+     }
+    },
+    {
+     "id": "B03-GF-G-39",
+     "code": "G-39",
+     "raised": true,
+     "boxPx": [
+      31.3,
+      37.2
+     ],
+     "codeFits": false,
+     "en": {
+      "textPx": 52.6,
+      "status": "none"
+     },
+     "ar": {
+      "textPx": 47.1,
+      "status": "none"
+     }
+    },
+    {
+     "id": "B03-GF-G-40",
+     "code": "G-40",
+     "raised": true,
+     "boxPx": [
+      32,
+      38.9
+     ],
+     "codeFits": false,
+     "en": {
+      "textPx": 49.9,
+      "status": "none"
+     },
+     "ar": {
+      "textPx": 31,
+      "status": "none"
+     }
+    },
+    {
+     "id": "B03-GF-G-41",
+     "code": "G-41",
+     "raised": true,
+     "boxPx": [
+      57.3,
+      57.5
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 85.6,
+      "status": "codeOnly"
+     },
+     "ar": {
+      "textPx": 89.1,
+      "status": "codeOnly"
+     }
+    },
+    {
+     "id": "B03-GF-G-42",
+     "code": "G-42",
+     "raised": true,
+     "boxPx": [
+      54.4,
+      56
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 71.5,
+      "status": "codeOnly"
+     },
+     "ar": {
+      "textPx": 90.3,
+      "status": "codeOnly"
+     }
+    },
+    {
+     "id": "B03-GF-G-43",
+     "code": "G-43",
+     "raised": true,
+     "boxPx": [
+      184.1,
+      118.4
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 99.8,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 103.7,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-44",
+     "code": "G-44",
+     "raised": true,
+     "boxPx": [
+      33.5,
+      45.2
+     ],
+     "codeFits": false,
+     "en": {
+      "textPx": 110.8,
+      "status": "none"
+     },
+     "ar": {
+      "textPx": 167.5,
+      "status": "none"
+     }
+    },
+    {
+     "id": "B03-GF-G-45",
+     "code": "G-45",
+     "raised": true,
+     "boxPx": [
+      95.2,
+      69.5
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 147.1,
+      "status": "codeOnly"
+     },
+     "ar": {
+      "textPx": 127.3,
+      "status": "codeOnly"
+     }
+    },
+    {
+     "id": "B03-GF-G-46",
+     "code": "G-46",
+     "raised": true,
+     "boxPx": [
+      94.5,
+      70.8
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 147.1,
+      "status": "codeOnly"
+     },
+     "ar": {
+      "textPx": 130.8,
+      "status": "codeOnly"
+     }
+    },
+    {
+     "id": "B03-GF-G-47",
+     "code": "G-47",
+     "raised": true,
+     "boxPx": [
+      169.7,
+      69.9
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 62.5,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 199.7,
+      "status": "codeOnly"
+     }
+    },
+    {
+     "id": "B03-GF-G-48",
+     "code": "G-48",
+     "raised": true,
+     "boxPx": [
+      94,
+      66.7
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 88.4,
+      "status": "codeOnly"
+     },
+     "ar": {
+      "textPx": 77.3,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-49",
+     "code": "G-49",
+     "raised": true,
+     "boxPx": [
+      64.2,
+      17.9
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 85.1,
+      "status": "codeOnly"
+     },
+     "ar": {
+      "textPx": 123.5,
+      "status": "codeOnly"
+     }
+    },
+    {
+     "id": "B03-GF-G-50",
+     "code": "G-50",
+     "raised": true,
+     "boxPx": [
+      88.1,
+      73.7
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 133.9,
+      "status": "codeOnly"
+     },
+     "ar": {
+      "textPx": 131.9,
+      "status": "codeOnly"
+     }
+    },
+    {
+     "id": "B03-GF-G-51",
+     "code": "G-51",
+     "raised": true,
+     "boxPx": [
+      39.4,
+      38.8
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 51.5,
+      "status": "codeOnly"
+     },
+     "ar": {
+      "textPx": 121.3,
+      "status": "codeOnly"
+     }
+    },
+    {
+     "id": "B03-GF-G-52",
+     "code": "G-52",
+     "raised": true,
+     "boxPx": [
+      59.1,
+      36.4
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 72.4,
+      "status": "codeOnly"
+     },
+     "ar": {
+      "textPx": 71.5,
+      "status": "codeOnly"
+     }
+    },
+    {
+     "id": "B03-GF-G-54",
+     "code": "G-54",
+     "raised": true,
+     "boxPx": [
+      85.5,
+      38.9
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 47.3,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 42.8,
+      "status": "full"
+     }
+    }
+   ]
+  },
+  "em13.75_zoom1.44": {
+   "emPx": 13.75,
+   "zoom": 1.44,
+   "basePxPerWorldUnit": 56.33,
+   "counts": {
+    "en": {
+     "full": 24,
+     "codeOnly": 20,
+     "none": 1
+    },
+    "ar": {
+     "full": 28,
+     "codeOnly": 16,
+     "none": 1
+    }
+   },
+   "countsRaisedBlocksOnly": {
+    "en": {
+     "full": 24,
+     "codeOnly": 20,
+     "none": 1
+    },
+    "ar": {
+     "full": 28,
+     "codeOnly": 16,
+     "none": 1
+    }
+   },
+   "blocks": [
+    {
+     "id": "B03-GF-G-05",
+     "code": "G-05",
+     "raised": true,
+     "boxPx": [
+      504.8,
+      372.9
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 74.5,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 89.9,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-06",
+     "code": "G-06",
+     "raised": true,
+     "boxPx": [
+      76.5,
+      59.2
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 49.9,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 31,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-07",
+     "code": "G-07",
+     "raised": true,
+     "boxPx": [
+      154.6,
+      102.3
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 61.1,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 85.7,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-08",
+     "code": "G-08",
+     "raised": true,
+     "boxPx": [
+      90.5,
+      95.1
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 47.3,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 44,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-10",
+     "code": "G-10",
+     "raised": true,
+     "boxPx": [
+      34.7,
+      21.6
+     ],
+     "codeFits": false,
+     "en": {
+      "textPx": 76,
+      "status": "none"
+     },
+     "ar": {
+      "textPx": 87.6,
+      "status": "none"
+     }
+    },
+    {
+     "id": "B03-GF-G-11",
+     "code": "G-11",
+     "raised": true,
+     "boxPx": [
+      80.8,
+      50.5
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 49.9,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 31,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-12",
+     "code": "G-12",
+     "raised": true,
+     "boxPx": [
+      100.8,
+      69
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 91.6,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 98.3,
+      "status": "codeOnly"
+     }
+    },
+    {
+     "id": "B03-GF-G-13",
+     "code": "G-13",
+     "raised": true,
+     "boxPx": [
+      104.9,
+      69.5
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 77.6,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 99.4,
+      "status": "codeOnly"
+     }
+    },
+    {
+     "id": "B03-GF-G-15",
+     "code": "G-15",
+     "raised": true,
+     "boxPx": [
+      94.9,
+      60.7
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 113.4,
+      "status": "codeOnly"
+     },
+     "ar": {
+      "textPx": 71.5,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-16",
+     "code": "G-16",
+     "raised": true,
+     "boxPx": [
+      72.5,
+      51.3
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 81.4,
+      "status": "codeOnly"
+     },
+     "ar": {
+      "textPx": 181.3,
+      "status": "codeOnly"
+     }
+    },
+    {
+     "id": "B03-GF-G-17",
+     "code": "G-17",
+     "raised": true,
+     "boxPx": [
+      112.4,
+      100.5
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 47.3,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 41.7,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-18",
+     "code": "G-18",
+     "raised": true,
+     "boxPx": [
+      275.5,
+      180.9
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 58.3,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 49.4,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-19",
+     "code": "G-19",
+     "raised": true,
+     "boxPx": [
+      92.5,
+      67.2
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 46.6,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 29.9,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-20",
+     "code": "G-20",
+     "raised": true,
+     "boxPx": [
+      114.6,
+      97.8
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 48.8,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 40.2,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-21",
+     "code": "G-21",
+     "raised": true,
+     "boxPx": [
+      52.3,
+      42.5
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 49.9,
+      "status": "codeOnly"
+     },
+     "ar": {
+      "textPx": 31,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-22",
+     "code": "G-22",
+     "raised": true,
+     "boxPx": [
+      89.6,
+      81.2
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 94.1,
+      "status": "codeOnly"
+     },
+     "ar": {
+      "textPx": 58.9,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-23",
+     "code": "G-23",
+     "raised": true,
+     "boxPx": [
+      69.8,
+      93.1
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 49.1,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 42.8,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-24",
+     "code": "G-24",
+     "raised": true,
+     "boxPx": [
+      176.4,
+      201.8
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 107.3,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 79.6,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-25",
+     "code": "G-25",
+     "raised": true,
+     "boxPx": [
+      75.7,
+      100.4
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 114,
+      "status": "codeOnly"
+     },
+     "ar": {
+      "textPx": 85.3,
+      "status": "codeOnly"
+     }
+    },
+    {
+     "id": "B03-GF-G-27",
+     "code": "G-27",
+     "raised": true,
+     "boxPx": [
+      99.1,
+      43.9
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 64.6,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 51.7,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-28",
+     "code": "G-28",
+     "raised": true,
+     "boxPx": [
+      99.6,
+      64.9
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 35.2,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 37.9,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-29",
+     "code": "G-29",
+     "raised": true,
+     "boxPx": [
+      207,
+      98.1
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 48,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 50.5,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-30",
+     "code": "G-30",
+     "raised": true,
+     "boxPx": [
+      116.7,
+      86.1
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 96,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 89.9,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-32",
+     "code": "G-32",
+     "raised": true,
+     "boxPx": [
+      109.4,
+      45.7
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 47.3,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 39.4,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-33",
+     "code": "G-33",
+     "raised": true,
+     "boxPx": [
+      134.4,
+      225.7
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 83.3,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 66.9,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-34",
+     "code": "G-34",
+     "raised": true,
+     "boxPx": [
+      56.9,
+      41.3
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 49.9,
+      "status": "codeOnly"
+     },
+     "ar": {
+      "textPx": 31,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-35",
+     "code": "G-35",
+     "raised": true,
+     "boxPx": [
+      51.4,
+      40.6
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 74.7,
+      "status": "codeOnly"
+     },
+     "ar": {
+      "textPx": 62.4,
+      "status": "codeOnly"
+     }
+    },
+    {
+     "id": "B03-GF-G-36",
+     "code": "G-36",
+     "raised": true,
+     "boxPx": [
+      53.8,
+      37.5
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 96.5,
+      "status": "codeOnly"
+     },
+     "ar": {
+      "textPx": 76.1,
+      "status": "codeOnly"
+     }
+    },
+    {
+     "id": "B03-GF-G-37",
+     "code": "G-37",
+     "raised": true,
+     "boxPx": [
+      53.9,
+      36.4
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 96.1,
+      "status": "codeOnly"
+     },
+     "ar": {
+      "textPx": 78.4,
+      "status": "codeOnly"
+     }
+    },
+    {
+     "id": "B03-GF-G-38",
+     "code": "G-38",
+     "raised": true,
+     "boxPx": [
+      64.6,
+      73.6
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 90.2,
+      "status": "codeOnly"
+     },
+     "ar": {
+      "textPx": 65.8,
+      "status": "codeOnly"
+     }
+    },
+    {
+     "id": "B03-GF-G-39",
+     "code": "G-39",
+     "raised": true,
+     "boxPx": [
+      45.1,
+      53.6
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 52.6,
+      "status": "codeOnly"
+     },
+     "ar": {
+      "textPx": 47.1,
+      "status": "codeOnly"
+     }
+    },
+    {
+     "id": "B03-GF-G-40",
+     "code": "G-40",
+     "raised": true,
+     "boxPx": [
+      46.1,
+      56
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 49.9,
+      "status": "codeOnly"
+     },
+     "ar": {
+      "textPx": 31,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-41",
+     "code": "G-41",
+     "raised": true,
+     "boxPx": [
+      82.5,
+      82.9
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 85.6,
+      "status": "codeOnly"
+     },
+     "ar": {
+      "textPx": 89.1,
+      "status": "codeOnly"
+     }
+    },
+    {
+     "id": "B03-GF-G-42",
+     "code": "G-42",
+     "raised": true,
+     "boxPx": [
+      78.3,
+      80.6
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 71.5,
+      "status": "codeOnly"
+     },
+     "ar": {
+      "textPx": 90.3,
+      "status": "codeOnly"
+     }
+    },
+    {
+     "id": "B03-GF-G-43",
+     "code": "G-43",
+     "raised": true,
+     "boxPx": [
+      265.1,
+      170.5
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 99.8,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 103.7,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-44",
+     "code": "G-44",
+     "raised": true,
+     "boxPx": [
+      48.2,
+      65
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 110.8,
+      "status": "codeOnly"
+     },
+     "ar": {
+      "textPx": 167.5,
+      "status": "codeOnly"
+     }
+    },
+    {
+     "id": "B03-GF-G-45",
+     "code": "G-45",
+     "raised": true,
+     "boxPx": [
+      137.1,
+      100.1
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 147.1,
+      "status": "codeOnly"
+     },
+     "ar": {
+      "textPx": 127.3,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-46",
+     "code": "G-46",
+     "raised": true,
+     "boxPx": [
+      136.1,
+      102
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 147.1,
+      "status": "codeOnly"
+     },
+     "ar": {
+      "textPx": 130.8,
+      "status": "codeOnly"
+     }
+    },
+    {
+     "id": "B03-GF-G-47",
+     "code": "G-47",
+     "raised": true,
+     "boxPx": [
+      244.4,
+      100.7
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 62.5,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 199.7,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-48",
+     "code": "G-48",
+     "raised": true,
+     "boxPx": [
+      135.4,
+      96.1
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 88.4,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 77.3,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-49",
+     "code": "G-49",
+     "raised": true,
+     "boxPx": [
+      92.5,
+      25.8
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 85.1,
+      "status": "codeOnly"
+     },
+     "ar": {
+      "textPx": 123.5,
+      "status": "codeOnly"
+     }
+    },
+    {
+     "id": "B03-GF-G-50",
+     "code": "G-50",
+     "raised": true,
+     "boxPx": [
+      126.8,
+      106.1
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 133.9,
+      "status": "codeOnly"
+     },
+     "ar": {
+      "textPx": 131.9,
+      "status": "codeOnly"
+     }
+    },
+    {
+     "id": "B03-GF-G-51",
+     "code": "G-51",
+     "raised": true,
+     "boxPx": [
+      56.8,
+      55.8
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 51.5,
+      "status": "codeOnly"
+     },
+     "ar": {
+      "textPx": 121.3,
+      "status": "codeOnly"
+     }
+    },
+    {
+     "id": "B03-GF-G-52",
+     "code": "G-52",
+     "raised": true,
+     "boxPx": [
+      85.1,
+      52.4
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 72.4,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 71.5,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-54",
+     "code": "G-54",
+     "raised": true,
+     "boxPx": [
+      123.1,
+      56
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 47.3,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 42.8,
+      "status": "full"
+     }
+    }
+   ]
+  },
+  "em13.75_zoom2.07": {
+   "emPx": 13.75,
+   "zoom": 2.074,
+   "basePxPerWorldUnit": 81.12,
+   "counts": {
+    "en": {
+     "full": 38,
+     "codeOnly": 7,
+     "none": 0
+    },
+    "ar": {
+     "full": 39,
+     "codeOnly": 6,
+     "none": 0
+    }
+   },
+   "countsRaisedBlocksOnly": {
+    "en": {
+     "full": 38,
+     "codeOnly": 7,
+     "none": 0
+    },
+    "ar": {
+     "full": 39,
+     "codeOnly": 6,
+     "none": 0
+    }
+   },
+   "blocks": [
+    {
+     "id": "B03-GF-G-05",
+     "code": "G-05",
+     "raised": true,
+     "boxPx": [
+      726.9,
+      536.9
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 74.5,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 89.9,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-06",
+     "code": "G-06",
+     "raised": true,
+     "boxPx": [
+      110.1,
+      85.2
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 49.9,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 31,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-07",
+     "code": "G-07",
+     "raised": true,
+     "boxPx": [
+      222.6,
+      147.3
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 61.1,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 85.7,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-08",
+     "code": "G-08",
+     "raised": true,
+     "boxPx": [
+      130.3,
+      136.9
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 47.3,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 44,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-10",
+     "code": "G-10",
+     "raised": true,
+     "boxPx": [
+      49.9,
+      31.1
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 76,
+      "status": "codeOnly"
+     },
+     "ar": {
+      "textPx": 87.6,
+      "status": "codeOnly"
+     }
+    },
+    {
+     "id": "B03-GF-G-11",
+     "code": "G-11",
+     "raised": true,
+     "boxPx": [
+      116.3,
+      72.7
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 49.9,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 31,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-12",
+     "code": "G-12",
+     "raised": true,
+     "boxPx": [
+      145.1,
+      99.4
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 91.6,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 98.3,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-13",
+     "code": "G-13",
+     "raised": true,
+     "boxPx": [
+      151.1,
+      100
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 77.6,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 99.4,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-15",
+     "code": "G-15",
+     "raised": true,
+     "boxPx": [
+      136.6,
+      87.4
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 113.4,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 71.5,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-16",
+     "code": "G-16",
+     "raised": true,
+     "boxPx": [
+      104.5,
+      73.8
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 81.4,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 181.3,
+      "status": "codeOnly"
+     }
+    },
+    {
+     "id": "B03-GF-G-17",
+     "code": "G-17",
+     "raised": true,
+     "boxPx": [
+      161.8,
+      144.8
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 47.3,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 41.7,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-18",
+     "code": "G-18",
+     "raised": true,
+     "boxPx": [
+      396.7,
+      260.4
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 58.3,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 49.4,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-19",
+     "code": "G-19",
+     "raised": true,
+     "boxPx": [
+      133.2,
+      96.7
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 46.6,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 29.9,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-20",
+     "code": "G-20",
+     "raised": true,
+     "boxPx": [
+      165,
+      140.8
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 48.8,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 40.2,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-21",
+     "code": "G-21",
+     "raised": true,
+     "boxPx": [
+      75.3,
+      61.3
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 49.9,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 31,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-22",
+     "code": "G-22",
+     "raised": true,
+     "boxPx": [
+      129.1,
+      116.9
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 94.1,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 58.9,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-23",
+     "code": "G-23",
+     "raised": true,
+     "boxPx": [
+      100.6,
+      134
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 49.1,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 42.8,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-24",
+     "code": "G-24",
+     "raised": true,
+     "boxPx": [
+      254,
+      290.6
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 107.3,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 79.6,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-25",
+     "code": "G-25",
+     "raised": true,
+     "boxPx": [
+      109,
+      144.5
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 114,
+      "status": "codeOnly"
+     },
+     "ar": {
+      "textPx": 85.3,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-27",
+     "code": "G-27",
+     "raised": true,
+     "boxPx": [
+      142.7,
+      63.2
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 64.6,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 51.7,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-28",
+     "code": "G-28",
+     "raised": true,
+     "boxPx": [
+      143.5,
+      93.4
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 35.2,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 37.9,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-29",
+     "code": "G-29",
+     "raised": true,
+     "boxPx": [
+      298.1,
+      141.3
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 48,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 50.5,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-30",
+     "code": "G-30",
+     "raised": true,
+     "boxPx": [
+      168,
+      124
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 96,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 89.9,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-32",
+     "code": "G-32",
+     "raised": true,
+     "boxPx": [
+      157.6,
+      65.8
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 47.3,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 39.4,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-33",
+     "code": "G-33",
+     "raised": true,
+     "boxPx": [
+      193.5,
+      325.1
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 83.3,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 66.9,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-34",
+     "code": "G-34",
+     "raised": true,
+     "boxPx": [
+      81.9,
+      59.5
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 49.9,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 31,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-35",
+     "code": "G-35",
+     "raised": true,
+     "boxPx": [
+      74,
+      58.4
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 74.7,
+      "status": "codeOnly"
+     },
+     "ar": {
+      "textPx": 62.4,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-36",
+     "code": "G-36",
+     "raised": true,
+     "boxPx": [
+      77.4,
+      54
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 96.5,
+      "status": "codeOnly"
+     },
+     "ar": {
+      "textPx": 76.1,
+      "status": "codeOnly"
+     }
+    },
+    {
+     "id": "B03-GF-G-37",
+     "code": "G-37",
+     "raised": true,
+     "boxPx": [
+      77.6,
+      52.4
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 96.1,
+      "status": "codeOnly"
+     },
+     "ar": {
+      "textPx": 78.4,
+      "status": "codeOnly"
+     }
+    },
+    {
+     "id": "B03-GF-G-38",
+     "code": "G-38",
+     "raised": true,
+     "boxPx": [
+      93,
+      106
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 90.2,
+      "status": "codeOnly"
+     },
+     "ar": {
+      "textPx": 65.8,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-39",
+     "code": "G-39",
+     "raised": true,
+     "boxPx": [
+      64.9,
+      77.1
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 52.6,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 47.1,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-40",
+     "code": "G-40",
+     "raised": true,
+     "boxPx": [
+      66.4,
+      80.7
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 49.9,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 31,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-41",
+     "code": "G-41",
+     "raised": true,
+     "boxPx": [
+      118.8,
+      119.3
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 85.6,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 89.1,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-42",
+     "code": "G-42",
+     "raised": true,
+     "boxPx": [
+      112.8,
+      116.1
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 71.5,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 90.3,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-43",
+     "code": "G-43",
+     "raised": true,
+     "boxPx": [
+      381.7,
+      245.6
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 99.8,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 103.7,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-44",
+     "code": "G-44",
+     "raised": true,
+     "boxPx": [
+      69.4,
+      93.6
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 110.8,
+      "status": "codeOnly"
+     },
+     "ar": {
+      "textPx": 167.5,
+      "status": "codeOnly"
+     }
+    },
+    {
+     "id": "B03-GF-G-45",
+     "code": "G-45",
+     "raised": true,
+     "boxPx": [
+      197.5,
+      144.2
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 147.1,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 127.3,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-46",
+     "code": "G-46",
+     "raised": true,
+     "boxPx": [
+      195.9,
+      146.9
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 147.1,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 130.8,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-47",
+     "code": "G-47",
+     "raised": true,
+     "boxPx": [
+      351.9,
+      145
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 62.5,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 199.7,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-48",
+     "code": "G-48",
+     "raised": true,
+     "boxPx": [
+      195,
+      138.3
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 88.4,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 77.3,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-49",
+     "code": "G-49",
+     "raised": true,
+     "boxPx": [
+      133.2,
+      37.1
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 85.1,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 123.5,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-50",
+     "code": "G-50",
+     "raised": true,
+     "boxPx": [
+      182.6,
+      152.8
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 133.9,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 131.9,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-51",
+     "code": "G-51",
+     "raised": true,
+     "boxPx": [
+      81.7,
+      80.4
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 51.5,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 121.3,
+      "status": "codeOnly"
+     }
+    },
+    {
+     "id": "B03-GF-G-52",
+     "code": "G-52",
+     "raised": true,
+     "boxPx": [
+      122.5,
+      75.4
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 72.4,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 71.5,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-54",
+     "code": "G-54",
+     "raised": true,
+     "boxPx": [
+      177.3,
+      80.7
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 47.3,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 42.8,
+      "status": "full"
+     }
+    }
+   ]
+  },
+  "em13.75_zoom2.99": {
+   "emPx": 13.75,
+   "zoom": 2.986,
+   "basePxPerWorldUnit": 116.81,
+   "counts": {
+    "en": {
+     "full": 43,
+     "codeOnly": 2,
+     "none": 0
+    },
+    "ar": {
+     "full": 41,
+     "codeOnly": 4,
+     "none": 0
+    }
+   },
+   "countsRaisedBlocksOnly": {
+    "en": {
+     "full": 43,
+     "codeOnly": 2,
+     "none": 0
+    },
+    "ar": {
+     "full": 41,
+     "codeOnly": 4,
+     "none": 0
+    }
+   },
+   "blocks": [
+    {
+     "id": "B03-GF-G-05",
+     "code": "G-05",
+     "raised": true,
+     "boxPx": [
+      1046.8,
+      773.1
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 74.5,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 89.9,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-06",
+     "code": "G-06",
+     "raised": true,
+     "boxPx": [
+      158.5,
+      122.7
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 49.9,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 31,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-07",
+     "code": "G-07",
+     "raised": true,
+     "boxPx": [
+      320.5,
+      212.1
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 61.1,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 85.7,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-08",
+     "code": "G-08",
+     "raised": true,
+     "boxPx": [
+      187.7,
+      197.2
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 47.3,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 44,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-10",
+     "code": "G-10",
+     "raised": true,
+     "boxPx": [
+      71.9,
+      44.8
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 76,
+      "status": "codeOnly"
+     },
+     "ar": {
+      "textPx": 87.6,
+      "status": "codeOnly"
+     }
+    },
+    {
+     "id": "B03-GF-G-11",
+     "code": "G-11",
+     "raised": true,
+     "boxPx": [
+      167.5,
+      104.7
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 49.9,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 31,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-12",
+     "code": "G-12",
+     "raised": true,
+     "boxPx": [
+      209,
+      143.2
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 91.6,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 98.3,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-13",
+     "code": "G-13",
+     "raised": true,
+     "boxPx": [
+      217.6,
+      144
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 77.6,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 99.4,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-15",
+     "code": "G-15",
+     "raised": true,
+     "boxPx": [
+      196.8,
+      125.9
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 113.4,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 71.5,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-16",
+     "code": "G-16",
+     "raised": true,
+     "boxPx": [
+      150.4,
+      106.3
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 81.4,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 181.3,
+      "status": "codeOnly"
+     }
+    },
+    {
+     "id": "B03-GF-G-17",
+     "code": "G-17",
+     "raised": true,
+     "boxPx": [
+      233,
+      208.5
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 47.3,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 41.7,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-18",
+     "code": "G-18",
+     "raised": true,
+     "boxPx": [
+      571.3,
+      375
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 58.3,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 49.4,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-19",
+     "code": "G-19",
+     "raised": true,
+     "boxPx": [
+      191.8,
+      139.3
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 46.6,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 29.9,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-20",
+     "code": "G-20",
+     "raised": true,
+     "boxPx": [
+      237.7,
+      202.8
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 48.8,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 40.2,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-21",
+     "code": "G-21",
+     "raised": true,
+     "boxPx": [
+      108.4,
+      88.2
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 49.9,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 31,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-22",
+     "code": "G-22",
+     "raised": true,
+     "boxPx": [
+      185.9,
+      168.3
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 94.1,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 58.9,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-23",
+     "code": "G-23",
+     "raised": true,
+     "boxPx": [
+      144.8,
+      193
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 49.1,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 42.8,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-24",
+     "code": "G-24",
+     "raised": true,
+     "boxPx": [
+      365.8,
+      418.5
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 107.3,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 79.6,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-25",
+     "code": "G-25",
+     "raised": true,
+     "boxPx": [
+      157,
+      208.1
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 114,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 85.3,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-27",
+     "code": "G-27",
+     "raised": true,
+     "boxPx": [
+      205.6,
+      91.1
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 64.6,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 51.7,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-28",
+     "code": "G-28",
+     "raised": true,
+     "boxPx": [
+      206.6,
+      134.5
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 35.2,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 37.9,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-29",
+     "code": "G-29",
+     "raised": true,
+     "boxPx": [
+      429.3,
+      203.5
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 48,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 50.5,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-30",
+     "code": "G-30",
+     "raised": true,
+     "boxPx": [
+      242,
+      178.5
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 96,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 89.9,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-32",
+     "code": "G-32",
+     "raised": true,
+     "boxPx": [
+      226.9,
+      94.7
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 47.3,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 39.4,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-33",
+     "code": "G-33",
+     "raised": true,
+     "boxPx": [
+      278.6,
+      468.1
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 83.3,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 66.9,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-34",
+     "code": "G-34",
+     "raised": true,
+     "boxPx": [
+      117.9,
+      85.6
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 49.9,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 31,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-35",
+     "code": "G-35",
+     "raised": true,
+     "boxPx": [
+      106.6,
+      84.1
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 74.7,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 62.4,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-36",
+     "code": "G-36",
+     "raised": true,
+     "boxPx": [
+      111.5,
+      77.8
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 96.5,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 76.1,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-37",
+     "code": "G-37",
+     "raised": true,
+     "boxPx": [
+      111.8,
+      75.4
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 96.1,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 78.4,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-38",
+     "code": "G-38",
+     "raised": true,
+     "boxPx": [
+      133.9,
+      152.7
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 90.2,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 65.8,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-39",
+     "code": "G-39",
+     "raised": true,
+     "boxPx": [
+      93.5,
+      111.1
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 52.6,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 47.1,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-40",
+     "code": "G-40",
+     "raised": true,
+     "boxPx": [
+      95.6,
+      116.2
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 49.9,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 31,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-41",
+     "code": "G-41",
+     "raised": true,
+     "boxPx": [
+      171.1,
+      171.8
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 85.6,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 89.1,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-42",
+     "code": "G-42",
+     "raised": true,
+     "boxPx": [
+      162.4,
+      167.2
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 71.5,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 90.3,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-43",
+     "code": "G-43",
+     "raised": true,
+     "boxPx": [
+      549.6,
+      353.6
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 99.8,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 103.7,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-44",
+     "code": "G-44",
+     "raised": true,
+     "boxPx": [
+      100,
+      134.8
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 110.8,
+      "status": "codeOnly"
+     },
+     "ar": {
+      "textPx": 167.5,
+      "status": "codeOnly"
+     }
+    },
+    {
+     "id": "B03-GF-G-45",
+     "code": "G-45",
+     "raised": true,
+     "boxPx": [
+      284.4,
+      207.6
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 147.1,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 127.3,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-46",
+     "code": "G-46",
+     "raised": true,
+     "boxPx": [
+      282.1,
+      211.6
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 147.1,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 130.8,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-47",
+     "code": "G-47",
+     "raised": true,
+     "boxPx": [
+      506.8,
+      208.9
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 62.5,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 199.7,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-48",
+     "code": "G-48",
+     "raised": true,
+     "boxPx": [
+      280.8,
+      199.2
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 88.4,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 77.3,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-49",
+     "code": "G-49",
+     "raised": true,
+     "boxPx": [
+      191.7,
+      53.4
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 85.1,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 123.5,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-50",
+     "code": "G-50",
+     "raised": true,
+     "boxPx": [
+      263,
+      220.1
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 133.9,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 131.9,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-51",
+     "code": "G-51",
+     "raised": true,
+     "boxPx": [
+      117.7,
+      115.7
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 51.5,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 121.3,
+      "status": "codeOnly"
+     }
+    },
+    {
+     "id": "B03-GF-G-52",
+     "code": "G-52",
+     "raised": true,
+     "boxPx": [
+      176.4,
+      108.6
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 72.4,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 71.5,
+      "status": "full"
+     }
+    },
+    {
+     "id": "B03-GF-G-54",
+     "code": "G-54",
+     "raised": true,
+     "boxPx": [
+      255.3,
+      116.2
+     ],
+     "codeFits": true,
+     "en": {
+      "textPx": 47.3,
+      "status": "full"
+     },
+     "ar": {
+      "textPx": 42.8,
+      "status": "full"
+     }
+    }
+   ]
+  }
+ }
+}

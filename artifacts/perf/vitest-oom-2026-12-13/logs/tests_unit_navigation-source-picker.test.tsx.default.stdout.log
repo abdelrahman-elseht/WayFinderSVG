@@ -1,0 +1,15 @@
+
+ RUN  v4.1.11 E:/tmp/waysvg/sandbox
+
+ ✓ tests/unit/navigation-source-picker.test.tsx > bounded source evidence on GF > bounds every page, retains a selected tail identifier and searches without selecting 248ms 79 MB heap used
+ ✓ tests/unit/navigation-source-picker.test.tsx > bounded source evidence on GF > selects exact identifiers with Enter, supports native select and keyboard clear 183ms 55 MB heap used
+ ✓ tests/unit/navigation-source-picker.test.tsx > bounded source evidence on 01 > bounds every page, retains a selected tail identifier and searches without selecting 135ms 57 MB heap used
+ ✓ tests/unit/navigation-source-picker.test.tsx > bounded source evidence on 01 > selects exact identifiers with Enter, supports native select and keyboard clear 177ms 63 MB heap used
+ ✓ tests/unit/navigation-source-picker.test.tsx > keeps all identifiers reachable by paging without making implicit selections 54ms 64 MB heap used
+ ✓ tests/unit/navigation-source-picker.test.tsx > localizes the picker, keeps stable LTR identifiers within RTL, and disables changes while busy 8ms 66 MB heap used
+
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Start at  01:20:09
+   Duration  2.42s (transform 251ms, setup 0ms, import 591ms, tests 807ms, environment 807ms)
+

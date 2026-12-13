@@ -1,0 +1,23 @@
+
+ RUN  v4.1.11 E:/tmp/waysvg/sandbox
+
+ ✓ tests/integration/route-endpoint-pin.test.tsx > 3D route endpoint pins in the real R3F scene > renders an independently floating dimensional origin with color, white trim, distinct solid glyph and fixed endpoint 40ms 58 MB heap used
+ ✓ tests/integration/route-endpoint-pin.test.tsx > 3D route endpoint pins in the real R3F scene > renders an independently floating dimensional destination with color, white trim, distinct solid glyph and fixed endpoint 12ms 50 MB heap used
+ ✓ tests/integration/route-endpoint-pin.test.tsx > 3D route endpoint pins in the real R3F scene > orders both complete pins after transparent map ink, retaining depth (forced colors: false) 18ms 60 MB heap used
+ ✓ tests/integration/route-endpoint-pin.test.tsx > 3D route endpoint pins in the real R3F scene > orders both complete pins after transparent map ink, retaining depth (forced colors: true) 13ms 56 MB heap used
+ ✓ tests/integration/route-endpoint-pin.test.tsx > 3D route endpoint pins in the real R3F scene > faces both oblique and near overhead cameras without moving the exact source anchor 6ms 61 MB heap used
+ ✓ tests/integration/route-endpoint-pin.test.tsx > 3D route endpoint pins in the real R3F scene > keeps the lowered origin floating above illustrative roofs and label anchors without supports 124ms 61 MB heap used
+ ✓ tests/integration/route-endpoint-pin.test.tsx > 3D route endpoint pins in the real R3F scene > keeps the lowered destination floating above illustrative roofs and label anchors without supports 97ms 60 MB heap used
+ ✓ tests/integration/route-endpoint-pin.test.tsx > 3D route endpoint pins in the real R3F scene > updates refs, not React renders, and preserves the continuous scene frameloop 7ms 51 MB heap used
+ ✓ tests/integration/route-endpoint-pin.test.tsx > 3D route endpoint pins in the real R3F scene > rests at the hover height without redraw requests when the canvas is on demand 7ms 56 MB heap used
+ ✓ tests/integration/route-endpoint-pin.test.tsx > 3D route endpoint pins in the real R3F scene > honors initial and live reduced-motion changes and cleans listeners on unmount 7ms 61 MB heap used
+ ✓ tests/integration/route-endpoint-pin.test.tsx > 3D route endpoint pins in the real R3F scene > stops hidden-page animation and resumes without a time jump 7ms 51 MB heap used
+ ✓ tests/integration/route-endpoint-pin.test.tsx > 3D route endpoint pins in the real R3F scene > uses static high contrast treatment for origin and releases declarative geometry/materials 6ms 56 MB heap used
+ ✓ tests/integration/route-endpoint-pin.test.tsx > 3D route endpoint pins in the real R3F scene > uses static high contrast treatment for destination and releases declarative geometry/materials 5ms 61 MB heap used
+ ✓ tests/integration/route-endpoint-pin.test.tsx > 3D route endpoint pins in the real R3F scene > keeps both full-route endpoints fixed during empty, one-point and partial reveals 33ms 52 MB heap used
+
+ Test Files  1 passed (1)
+      Tests  14 passed (14)
+   Start at  01:22:07
+   Duration  2.04s (transform 215ms, setup 0ms, import 713ms, tests 384ms, environment 729ms)
+

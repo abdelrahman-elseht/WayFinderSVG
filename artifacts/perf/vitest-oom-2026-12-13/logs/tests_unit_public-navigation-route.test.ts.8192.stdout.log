@@ -1,0 +1,10 @@
+
+ RUN  v4.1.11 E:/tmp/waysvg/sandbox
+
+ ✓ tests/unit/public-navigation-route.test.ts > public navigation bundle endpoint > serves stale revisions without cache and matching revisions immutably 2464ms 121 MB heap used
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  01:25:18
+   Duration  5.71s (transform 1.32s, setup 0ms, import 3.05s, tests 2.47s, environment 0ms)
+

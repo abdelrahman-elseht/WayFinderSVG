@@ -1,0 +1,13 @@
+
+ RUN  v4.1.11 E:/tmp/waysvg/sandbox
+
+ ✓ tests/unit/block-geometry-cache.test.ts > blockGeometryCache > builds once and reuses the same geometry for equal content 6ms 26 MB heap used
+ ✓ tests/unit/block-geometry-cache.test.ts > blockGeometryCache > builds a new entry when the polygon or centre changes 4ms 27 MB heap used
+ ✓ tests/unit/block-geometry-cache.test.ts > blockGeometryCache > counts references and keeps a released entry for reuse 1ms 27 MB heap used
+ ✓ tests/unit/block-geometry-cache.test.ts > blockGeometryCache > disposes unreferenced entries over the cap but never a referenced one 80ms 38 MB heap used
+
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  01:18:08
+   Duration  694ms (transform 35ms, setup 0ms, import 410ms, tests 94ms, environment 0ms)
+

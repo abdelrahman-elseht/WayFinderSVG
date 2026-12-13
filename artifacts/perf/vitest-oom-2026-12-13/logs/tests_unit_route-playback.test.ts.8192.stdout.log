@@ -1,0 +1,12 @@
+
+ RUN  v4.1.11 E:/tmp/waysvg/sandbox
+
+ ✓ tests/unit/route-playback.test.ts > route playback geometry and timing > clips by arc length across uneven segments 2ms 11 MB heap used
+ ✓ tests/unit/route-playback.test.ts > route playback geometry and timing > handles repeated, empty, and two-point routes without NaN 1ms 11 MB heap used
+ ✓ tests/unit/route-playback.test.ts > route playback geometry and timing > uses bounded arc-length timing independent of point count 0ms 11 MB heap used
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  01:25:34
+   Duration  273ms (transform 40ms, setup 0ms, import 68ms, tests 5ms, environment 0ms)
+

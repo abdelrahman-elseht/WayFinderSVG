@@ -1,0 +1,99 @@
+{
+  "budget": 35840,
+  "colourQuality": 60,
+  "avifOptions": {
+    "speed": 6,
+    "qualityAlpha": -1,
+    "bitDepth": 8,
+    "subsample": 2,
+    "enableSharpYUV": true
+  },
+  "floors": {
+    "GF": {
+      "inkColor": "#344255",
+      "shippedQuality": 35,
+      "shippedBytes": 34939,
+      "sizes": {
+        "2048": {
+          "width": 2048,
+          "height": 1024,
+          "file": "F:\\projects\\WaySvgOpt\\artifacts\\perf\\zoom-options-2026-12-13\\avif\\GF-2048.avif",
+          "fitsBudget": true,
+          "budgetError": null,
+          "bytes": 34939,
+          "qualityAlpha": 35,
+          "searchMs": 11266,
+          "bytesAtShippedQuality": 34939,
+          "bytesAtQualityZero": 4696
+        },
+        "3072": {
+          "width": 3072,
+          "height": 1536,
+          "file": "F:\\projects\\WaySvgOpt\\artifacts\\perf\\zoom-options-2026-12-13\\avif\\GF-3072.avif",
+          "fitsBudget": true,
+          "budgetError": null,
+          "bytes": 34329,
+          "qualityAlpha": 16,
+          "searchMs": 21322,
+          "bytesAtShippedQuality": 62031,
+          "bytesAtQualityZero": 10501
+        },
+        "4096": {
+          "width": 4096,
+          "height": 2048,
+          "file": "F:\\projects\\WaySvgOpt\\artifacts\\perf\\zoom-options-2026-12-13\\avif\\GF-4096.avif",
+          "fitsBudget": true,
+          "budgetError": null,
+          "bytes": 34605,
+          "qualityAlpha": 10,
+          "searchMs": 36038,
+          "bytesAtShippedQuality": 84107,
+          "bytesAtQualityZero": 15552
+        }
+      }
+    },
+    "01": {
+      "inkColor": "#344255",
+      "shippedQuality": 37,
+      "shippedBytes": 35560,
+      "sizes": {
+        "2048": {
+          "width": 2048,
+          "height": 1024,
+          "file": "F:\\projects\\WaySvgOpt\\artifacts\\perf\\zoom-options-2026-12-13\\avif\\01-2048.avif",
+          "fitsBudget": true,
+          "budgetError": null,
+          "bytes": 35560,
+          "qualityAlpha": 37,
+          "searchMs": 8369,
+          "bytesAtShippedQuality": 35560,
+          "bytesAtQualityZero": 4856
+        },
+        "3072": {
+          "width": 3072,
+          "height": 1536,
+          "file": "F:\\projects\\WaySvgOpt\\artifacts\\perf\\zoom-options-2026-12-13\\avif\\01-3072.avif",
+          "fitsBudget": true,
+          "budgetError": null,
+          "bytes": 35490,
+          "qualityAlpha": 18,
+          "searchMs": 17830,
+          "bytesAtShippedQuality": 64024,
+          "bytesAtQualityZero": 10322
+        },
+        "4096": {
+          "width": 4096,
+          "height": 2048,
+          "file": "F:\\projects\\WaySvgOpt\\artifacts\\perf\\zoom-options-2026-12-13\\avif\\01-4096.avif",
+          "fitsBudget": true,
+          "budgetError": null,
+          "bytes": 33206,
+          "qualityAlpha": 10,
+          "searchMs": 36148,
+          "bytesAtShippedQuality": 85436,
+          "bytesAtQualityZero": 15195
+        }
+      }
+    }
+  }
+}

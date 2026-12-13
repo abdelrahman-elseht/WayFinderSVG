@@ -1,0 +1,187 @@
+{
+ "rule": "every glyph quad corner of every text line lies inside (or on) its block footprint polygon (the polygon the renderer used)",
+ "results": {
+  "1920x1080|en|GF|tier0": {
+   "cornersChecked": 240,
+   "outside": 0,
+   "blocks": []
+  },
+  "1920x1080|en|GF|tier1": {
+   "cornersChecked": 312,
+   "outside": 0,
+   "blocks": []
+  },
+  "1920x1080|en|GF|tier2": {
+   "cornersChecked": 336,
+   "outside": 0,
+   "blocks": []
+  },
+  "1920x1080|en|01|tier0": {
+   "cornersChecked": 236,
+   "outside": 0,
+   "blocks": []
+  },
+  "1920x1080|en|01|tier1": {
+   "cornersChecked": 352,
+   "outside": 0,
+   "blocks": []
+  },
+  "1920x1080|en|01|tier2": {
+   "cornersChecked": 416,
+   "outside": 0,
+   "blocks": []
+  },
+  "1920x1080|en|02|tier0": {
+   "cornersChecked": 136,
+   "outside": 0,
+   "blocks": []
+  },
+  "1920x1080|en|02|tier1": {
+   "cornersChecked": 136,
+   "outside": 0,
+   "blocks": []
+  },
+  "1920x1080|en|02|tier2": {
+   "cornersChecked": 132,
+   "outside": 0,
+   "blocks": []
+  },
+  "1920x1080|ar|GF|tier0": {
+   "cornersChecked": 256,
+   "outside": 0,
+   "blocks": []
+  },
+  "1920x1080|ar|GF|tier1": {
+   "cornersChecked": 312,
+   "outside": 0,
+   "blocks": []
+  },
+  "1920x1080|ar|GF|tier2": {
+   "cornersChecked": 332,
+   "outside": 0,
+   "blocks": []
+  },
+  "1920x1080|ar|01|tier0": {
+   "cornersChecked": 296,
+   "outside": 0,
+   "blocks": []
+  },
+  "1920x1080|ar|01|tier1": {
+   "cornersChecked": 364,
+   "outside": 0,
+   "blocks": []
+  },
+  "1920x1080|ar|01|tier2": {
+   "cornersChecked": 392,
+   "outside": 0,
+   "blocks": []
+  },
+  "1920x1080|ar|02|tier0": {
+   "cornersChecked": 128,
+   "outside": 0,
+   "blocks": []
+  },
+  "1920x1080|ar|02|tier1": {
+   "cornersChecked": 136,
+   "outside": 0,
+   "blocks": []
+  },
+  "1920x1080|ar|02|tier2": {
+   "cornersChecked": 136,
+   "outside": 0,
+   "blocks": []
+  },
+  "3840x2160|en|GF|tier0": {
+   "cornersChecked": 364,
+   "outside": 0,
+   "blocks": []
+  },
+  "3840x2160|en|GF|tier1": {
+   "cornersChecked": 368,
+   "outside": 0,
+   "blocks": []
+  },
+  "3840x2160|en|GF|tier2": {
+   "cornersChecked": 368,
+   "outside": 0,
+   "blocks": []
+  },
+  "3840x2160|en|01|tier0": {
+   "cornersChecked": 396,
+   "outside": 0,
+   "blocks": []
+  },
+  "3840x2160|en|01|tier1": {
+   "cornersChecked": 404,
+   "outside": 0,
+   "blocks": []
+  },
+  "3840x2160|en|01|tier2": {
+   "cornersChecked": 404,
+   "outside": 0,
+   "blocks": []
+  },
+  "3840x2160|en|02|tier0": {
+   "cornersChecked": 140,
+   "outside": 0,
+   "blocks": []
+  },
+  "3840x2160|en|02|tier1": {
+   "cornersChecked": 140,
+   "outside": 0,
+   "blocks": []
+  },
+  "3840x2160|en|02|tier2": {
+   "cornersChecked": 140,
+   "outside": 0,
+   "blocks": []
+  },
+  "3840x2160|ar|GF|tier0": {
+   "cornersChecked": 372,
+   "outside": 0,
+   "blocks": []
+  },
+  "3840x2160|ar|GF|tier1": {
+   "cornersChecked": 380,
+   "outside": 0,
+   "blocks": []
+  },
+  "3840x2160|ar|GF|tier2": {
+   "cornersChecked": 380,
+   "outside": 0,
+   "blocks": []
+  },
+  "3840x2160|ar|01|tier0": {
+   "cornersChecked": 348,
+   "outside": 0,
+   "blocks": []
+  },
+  "3840x2160|ar|01|tier1": {
+   "cornersChecked": 352,
+   "outside": 0,
+   "blocks": []
+  },
+  "3840x2160|ar|01|tier2": {
+   "cornersChecked": 356,
+   "outside": 0,
+   "blocks": []
+  },
+  "3840x2160|ar|02|tier0": {
+   "cornersChecked": 144,
+   "outside": 0,
+   "blocks": []
+  },
+  "3840x2160|ar|02|tier1": {
+   "cornersChecked": 144,
+   "outside": 0,
+   "blocks": []
+  },
+  "3840x2160|ar|02|tier2": {
+   "cornersChecked": 144,
+   "outside": 0,
+   "blocks": []
+  }
+ },
+ "totalQuads": 9992,
+ "totalOutside": 0
+}

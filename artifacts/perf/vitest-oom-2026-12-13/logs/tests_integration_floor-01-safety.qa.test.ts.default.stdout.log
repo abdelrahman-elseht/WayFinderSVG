@@ -1,0 +1,24 @@
+
+ RUN  v4.1.11 E:/tmp/waysvg/sandbox
+
+ ✓ tests/integration/floor-01-safety.qa.test.ts > First Floor horizontal contract adversarial fixtures > accepts a contained candidate route in both directions 5ms 12 MB heap used
+ ✓ tests/integration/floor-01-safety.qa.test.ts > First Floor horizontal contract adversarial fixtures > rejects wall crossing without instructions 2ms 12 MB heap used
+ ✓ tests/integration/floor-01-safety.qa.test.ts > First Floor horizontal contract adversarial fixtures > rejects wall contact at endpoint without instructions 1ms 12 MB heap used
+ ✓ tests/integration/floor-01-safety.qa.test.ts > First Floor horizontal contract adversarial fixtures > rejects tangent wall contact without instructions 0ms 12 MB heap used
+ ✓ tests/integration/floor-01-safety.qa.test.ts > First Floor horizontal contract adversarial fixtures > rejects collinear wall overlap without instructions 1ms 12 MB heap used
+ ✓ tests/integration/floor-01-safety.qa.test.ts > First Floor horizontal contract adversarial fixtures > rejects concave union escape without instructions 1ms 12 MB heap used
+ ✓ tests/integration/floor-01-safety.qa.test.ts > First Floor horizontal contract adversarial fixtures > rejects gap/void shortcut without instructions 1ms 12 MB heap used
+ ✓ tests/integration/floor-01-safety.qa.test.ts > First Floor horizontal contract adversarial fixtures > rejects room solid shortcut without instructions 0ms 12 MB heap used
+ ✓ tests/integration/floor-01-safety.qa.test.ts > First Floor horizontal contract adversarial fixtures > rejects envelope escape without instructions 1ms 13 MB heap used
+ ✓ tests/integration/floor-01-safety.qa.test.ts > First Floor horizontal contract adversarial fixtures > rejects mismatched endpoint without instructions 0ms 13 MB heap used
+ ✓ tests/integration/floor-01-safety.qa.test.ts > First Floor horizontal contract adversarial fixtures > rejects false distance without instructions 0ms 13 MB heap used
+ ✓ tests/integration/floor-01-safety.qa.test.ts > First Floor horizontal contract adversarial fixtures > rejects mismatched floor without instructions 0ms 13 MB heap used
+ ✓ tests/integration/floor-01-safety.qa.test.ts > First Floor horizontal contract adversarial fixtures > rejects missing constraints without instructions 0ms 13 MB heap used
+ ✓ tests/integration/floor-01-safety.qa.test.ts > First Floor horizontal contract adversarial fixtures > rejects closed link without instructions 0ms 13 MB heap used
+ ✓ tests/integration/floor-01-safety.qa.test.ts > First Floor horizontal contract adversarial fixtures > excludes unassessed accessibility and any cross-floor connection 0ms 13 MB heap used
+
+ Test Files  1 passed (1)
+      Tests  15 passed (15)
+   Start at  01:16:34
+   Duration  340ms (transform 83ms, setup 0ms, import 127ms, tests 15ms, environment 0ms)
+

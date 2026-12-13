@@ -1,0 +1,15 @@
+
+ RUN  v4.1.11 E:/tmp/waysvg/sandbox
+
+ ✓ tests/unit/audio.test.ts > browser TTS adapter > is safe during SSR and on unsupported browsers 3ms 11 MB heap used
+ ✓ tests/unit/audio.test.ts > browser TTS adapter > detects browser support lazily after server-side creation 1ms 12 MB heap used
+ ✓ tests/unit/audio.test.ts > browser TTS adapter > cancels the previous utterance for replay or a language change 1ms 12 MB heap used
+ ✓ tests/unit/audio.test.ts > browser TTS adapter > cancels on mute, suppresses muted speech, and does not replay automatically on unmute 1ms 12 MB heap used
+ ✓ tests/unit/audio.test.ts > browser TTS adapter > uses an actually available matching language voice and never invents one 1ms 12 MB heap used
+ ✓ tests/unit/audio.test.ts > browser TTS adapter > handles blank text and browser engine failures without breaking the UI 1ms 12 MB heap used
+
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Start at  01:18:06
+   Duration  267ms (transform 36ms, setup 0ms, import 64ms, tests 9ms, environment 0ms)
+

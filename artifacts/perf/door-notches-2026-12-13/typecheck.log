@@ -1,0 +1,7 @@
+
+> academy-wayfinding@0.1.0 typecheck
+> tsc --noEmit
+
+tests/integration/map-label-render.test.tsx(7,31): error TS2307: Cannot find module '../../apps/web/components/map-render/MapLabelLayer' or its corresponding type declarations.
+tests/integration/map-label-render.test.tsx(8,35): error TS2307: Cannot find module '../../apps/web/components/map-render/MapLabelProjector' or its corresponding type declarations.
+tests/integration/map-label-render.test.tsx(9,10): error TS2305: Module '"../../apps/web/components/map-render/labelModel"' has no exported member 'LabelRegistry'.

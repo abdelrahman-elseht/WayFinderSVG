@@ -1,0 +1,16 @@
+
+ RUN  v4.1.11 E:/tmp/waysvg/sandbox
+
+ ✓ tests/integration/destination-details.test.tsx > shared full destination card > restores semantic category text between the dot and code in en 75ms 88 MB heap used
+ ✓ tests/integration/destination-details.test.tsx > shared full destination card > restores semantic category text between the dot and code in ar 31ms 93 MB heap used
+ ✓ tests/integration/destination-details.test.tsx > shared full destination card > retains source detail, identity, evidence and every public action callback 113ms 101 MB heap used
+ ✓ tests/integration/destination-details.test.tsx > shared full destination card > shows live photo, media, Arabic text and explicitly inactive preview actions 12ms 104 MB heap used
+ ✓ tests/integration/destination-details.test.tsx > shared full destination card > uses truthful drawing fallbacks for missing footprints and unavailable WebGL 21ms 93 MB heap used
+ ✓ tests/integration/destination-details.test.tsx > shared full destination card > fits every supplied room extrusion within the compact projected viewport 90ms 94 MB heap used
+ ✓ tests/integration/destination-details.test.tsx > shared full destination card > frames source-backed G-07 geometry with finite positive dimensions 1ms 94 MB heap used
+
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+   Start at  01:21:08
+   Duration  2.87s (transform 306ms, setup 0ms, import 1.57s, tests 345ms, environment 758ms)
+

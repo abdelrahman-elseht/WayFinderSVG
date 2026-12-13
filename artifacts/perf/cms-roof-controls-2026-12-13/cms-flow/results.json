@@ -1,0 +1,110 @@
+{
+ "failed": 0,
+ "results": [
+  {
+   "name": "baseline: G-05 has roof text at default zoom",
+   "ok": true,
+   "detail": "{\"mode\":\"name-code\",\"lines\":[\"Auditorium\",\"G-05\"],\"emPx\":14.65}"
+  },
+  {
+   "name": "preview shows real roof text for the room (hook on the CMS page)",
+   "ok": true,
+   "detail": "{\"mode\":\"name-code\",\"lines\":[\"Auditorium\",\"G-05\"],\"fontPlan\":46.037415476481186,\"rotated\":false}"
+  },
+  {
+   "name": "preview layout equals the kiosk map layout at default zoom (mode, lines, font, orientation)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "old floating sticker is gone from the preview",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "low-contrast colour shows ratios and a warning",
+   "ok": true,
+   "detail": "Contrast: roof 1.31:1, hover roof 1.04:1, selected roof 7.46:1. Warning: below 4.5:1 on the roof, hover roof; the name may be hard to read. Saving is still allowed. التباين: السقف 1.31:1، عند التمرير 1.04:1، عند التحديد 7.46:1. تحذير: أقل من 4.5:1 على السقف، سقف التمرير؛ وقد يصعب قراءة الاسم. الحفظ مسموح."
+  },
+  {
+   "name": "preview updates live: name only, new text, custom ink",
+   "ok": true,
+   "detail": "{\"mode\":\"name\",\"lines\":[\"Test Hall\"],\"fontPlan\":46.037415476481186,\"rotated\":false,\"customInk\":\"#cccccc\"}"
+  },
+  {
+   "name": "preview in Arabic uses the Arabic sticker text",
+   "ok": true,
+   "detail": "{\"mode\":\"name\",\"lines\":[\"قاعة الاختبار\"],\"fontPlan\":46.037415476481186,\"rotated\":false,\"customInk\":\"#cccccc\"}"
+  },
+  {
+   "name": "saving a low-contrast colour is allowed (draft saved)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "kiosk en: sticker text, name-only, custom ink",
+   "ok": true,
+   "detail": "{\"id\":\"B03-GF-G-05\",\"mode\":\"name\",\"lines\":[\"Test Hall\"],\"fontPlan\":46.037415476481186,\"emPx\":14.646605381203146,\"rotated\":false,\"center\":[3010.464521033083,1041.07682810025],\"customInk\":\"#cccccc\"}"
+  },
+  {
+   "name": "kiosk ar: Arabic sticker text",
+   "ok": true,
+   "detail": "{\"id\":\"B03-GF-G-05\",\"mode\":\"name\",\"lines\":[\"قاعة الاختبار\"],\"fontPlan\":46.037415476481186,\"emPx\":14.646605381203146,\"rotated\":false,\"center\":[3010.464521033083,1041.07682810025],\"customInk\":\"#cccccc\"}"
+  },
+  {
+   "name": "preview: code only",
+   "ok": true,
+   "detail": "{\"mode\":\"code\",\"lines\":[\"G-05\"],\"fontPlan\":46.037415476481186,\"rotated\":false,\"customInk\":\"#cccccc\"}"
+  },
+  {
+   "name": "kiosk: code only",
+   "ok": true,
+   "detail": "{\"id\":\"B03-GF-G-05\",\"mode\":\"code\",\"lines\":[\"G-05\"],\"fontPlan\":46.037415476481186,\"emPx\":14.646605381203146,\"rotated\":false,\"center\":[3010.464521033083,1041.07682810025],\"customInk\":\"#cccccc\"}"
+  },
+  {
+   "name": "preview: larger font than normal",
+   "ok": true,
+   "detail": "46.04 -> 57.55"
+  },
+  {
+   "name": "kiosk: larger text (font ratio to normal)",
+   "ok": true,
+   "detail": "46.04 -> 57.55 ratio 1.250"
+  },
+  {
+   "name": "preview: hidden shows no roof text",
+   "ok": true,
+   "detail": "{\"mode\":\"none\",\"lines\":[],\"fontPlan\":0,\"rotated\":false,\"customInk\":\"#cccccc\"}"
+  },
+  {
+   "name": "kiosk: hidden room has no roof text",
+   "ok": true,
+   "detail": "{\"id\":\"B03-GF-G-05\",\"mode\":\"none\",\"lines\":[],\"fontPlan\":0,\"emPx\":0,\"rotated\":false,\"center\":[3468.971,904.349],\"customInk\":\"#cccccc\"}"
+  },
+  {
+   "name": "hidden room stays in the directory and selectable",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "preview after reset equals the original",
+   "ok": true,
+   "detail": "{\"mode\":\"name-code\",\"lines\":[\"Auditorium\",\"G-05\"],\"fontPlan\":46.037415476481186,\"rotated\":false}"
+  },
+  {
+   "name": "kiosk en: every room, all 3 tiers identical to the pre-edit baseline",
+   "ok": true,
+   "detail": "135 layouts"
+  },
+  {
+   "name": "kiosk ar: every room, all 3 tiers identical to the pre-edit baseline",
+   "ok": true,
+   "detail": "135 layouts"
+  },
+  {
+   "name": "no page errors in the CMS page",
+   "ok": true,
+   "detail": ""
+  }
+ ]
+}

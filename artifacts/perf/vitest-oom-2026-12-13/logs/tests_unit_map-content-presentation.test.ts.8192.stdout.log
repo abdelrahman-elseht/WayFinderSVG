@@ -1,0 +1,12 @@
+
+ RUN  v4.1.11 E:/tmp/waysvg/sandbox
+
+ ✓ tests/unit/map-content-presentation.test.ts > CMS map presentation overrides > applies an override color only to the matching source room block 2ms 17 MB heap used
+ ✓ tests/unit/map-content-presentation.test.ts > CMS map presentation overrides > uses the same source polygon and group color before a legacy room override 1ms 17 MB heap used
+ ✓ tests/unit/map-content-presentation.test.ts > CMS map presentation overrides > does not invent a block when the source has no footprint 0ms 17 MB heap used
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  01:23:59
+   Duration  538ms (transform 178ms, setup 0ms, import 295ms, tests 4ms, environment 0ms)
+

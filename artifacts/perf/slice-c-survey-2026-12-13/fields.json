@@ -1,0 +1,3966 @@
+{
+  "GF": {
+    "servedSource": "data/buildings/B03/GF.graph.json (no snapshot file B03-GF.json present) + content/B03/GF.json",
+    "bodyRawBytes": 748404,
+    "bodyGzipBytes": 133706,
+    "pathCount": 141,
+    "paths": [
+      {
+        "path": "graph",
+        "count": 1,
+        "rawBytes": 429652,
+        "sharePct": 57.41,
+        "marginalGzipSaved": 105566,
+        "types": "object",
+        "class": "container",
+        "readers": "classified by children"
+      },
+      {
+        "path": "floorData",
+        "count": 1,
+        "rawBytes": 266488,
+        "sharePct": 35.61,
+        "marginalGzipSaved": 27213,
+        "types": "object",
+        "class": "container",
+        "readers": "classified by children"
+      },
+      {
+        "path": "floorData.rooms",
+        "count": 1,
+        "rawBytes": 261427,
+        "sharePct": 34.93,
+        "marginalGzipSaved": 25847,
+        "types": "object[]",
+        "class": "container",
+        "readers": "classified by children"
+      },
+      {
+        "path": "graph.walls",
+        "count": 1,
+        "rawBytes": 253289,
+        "sharePct": 33.84,
+        "marginalGzipSaved": 61876,
+        "types": "array",
+        "class": "runtime-hard-gate",
+        "readers": "routing/geometry-safety.ts:68-101 (route validity); routing/index.ts:75-76; lib/multi-floor-navigation.ts:95-96 (floorConstraints)"
+      },
+      {
+        "path": "floorData.rooms[].displayFootprint",
+        "count": 4,
+        "rawBytes": 143039,
+        "sharePct": 19.11,
+        "marginalGzipSaved": 6514,
+        "types": "object",
+        "class": "runtime",
+        "readers": "components/blockFootprint.ts:10 (only when room.polygon is null)"
+      },
+      {
+        "path": "floorData.rooms[].displayFootprint.provenance",
+        "count": 4,
+        "rawBytes": 139776,
+        "sharePct": 18.68,
+        "marginalGzipSaved": 5332,
+        "types": "object[]",
+        "class": "unused-browser",
+        "readers": "validate.ts only; browser uses only displayFootprint.polygon (blockFootprint.ts:10)"
+      },
+      {
+        "path": "floorData.rooms[].displayFootprint.provenance[].note",
+        "count": 384,
+        "rawBytes": 105544,
+        "sharePct": 14.1,
+        "marginalGzipSaved": 2878,
+        "types": "string",
+        "class": "unused-browser",
+        "readers": "validate.ts only; browser uses only displayFootprint.polygon (blockFootprint.ts:10)"
+      },
+      {
+        "path": "graph.navigableAreas",
+        "count": 1,
+        "rawBytes": 100041,
+        "sharePct": 13.37,
+        "marginalGzipSaved": 30624,
+        "types": "array",
+        "class": "runtime-hard-gate",
+        "readers": "routing/geometry-safety.ts:68-101 (route validity); routing/index.ts:75-76; lib/multi-floor-navigation.ts:95-96 (floorConstraints)"
+      },
+      {
+        "path": "floorData.rooms[].provenance",
+        "count": 54,
+        "rawBytes": 66437,
+        "sharePct": 8.88,
+        "marginalGzipSaved": 4246,
+        "types": "object[]",
+        "class": "unused-browser",
+        "readers": "validate.ts / types.ts only (no browser reader); availability is not wired to any UI"
+      },
+      {
+        "path": "contents",
+        "count": 1,
+        "rawBytes": 52171,
+        "sharePct": 6.97,
+        "marginalGzipSaved": 1436,
+        "types": "object[]",
+        "class": "container",
+        "readers": "classified by children"
+      },
+      {
+        "path": "graph.edges",
+        "count": 1,
+        "rawBytes": 49955,
+        "sharePct": 6.67,
+        "marginalGzipSaved": 7069,
+        "types": "object[]",
+        "class": "runtime",
+        "readers": "routing/index.ts:82-83,141-174; routing/visual-route.ts:95,116,131; lib/multi-floor-navigation.ts:38,117-123"
+      },
+      {
+        "path": "floorData.rooms[].provenance[].note",
+        "count": 270,
+        "rawBytes": 42163,
+        "sharePct": 5.63,
+        "marginalGzipSaved": 2646,
+        "types": "string",
+        "class": "unused-browser",
+        "readers": "validate.ts / types.ts only (no browser reader); availability is not wired to any UI"
+      },
+      {
+        "path": "graph.nodes",
+        "count": 1,
+        "rawBytes": 26250,
+        "sharePct": 3.51,
+        "marginalGzipSaved": 3569,
+        "types": "object[]",
+        "class": "runtime",
+        "readers": "routing/index.ts:78-79,133,141-151; lib/multi-floor-navigation.ts:41-64; routing/visual-route.ts:94,123-125"
+      },
+      {
+        "path": "floorData.rooms[].polygon",
+        "count": 54,
+        "rawBytes": 26211,
+        "sharePct": 3.5,
+        "marginalGzipSaved": 12110,
+        "types": "null|array",
+        "class": "runtime",
+        "readers": "blockFootprint.ts:10; mapBlocks.ts:9-11; FloorMap.tsx:120,186-187; DestinationDetails.tsx:42-43; WayfindingApp.tsx:155"
+      },
+      {
+        "path": "contents[].signLanguageVideo",
+        "count": 54,
+        "rawBytes": 22783,
+        "sharePct": 3.04,
+        "marginalGzipSaved": 485,
+        "types": "object",
+        "class": "runtime",
+        "readers": "WayfindingApp.tsx:138,140,404; DestinationDetails.tsx:33,40; RoomContentPresentation.tsx:6,19-21; SignLanguageDialog.tsx:46-90"
+      },
+      {
+        "path": "floorData.rooms[].displayFootprint.provenance[].source",
+        "count": 384,
+        "rawBytes": 21120,
+        "sharePct": 2.82,
+        "marginalGzipSaved": 1324,
+        "types": "string",
+        "class": "unused-browser",
+        "readers": "validate.ts only; browser uses only displayFootprint.polygon (blockFootprint.ts:10)"
+      },
+      {
+        "path": "contents[].description",
+        "count": 54,
+        "rawBytes": 20250,
+        "sharePct": 2.71,
+        "marginalGzipSaved": 376,
+        "types": "object",
+        "class": "runtime",
+        "readers": "WayfindingApp.tsx:137,142; RoomContentPresentation.tsx:16-18; DestinationDetails.tsx:36"
+      },
+      {
+        "path": "contents[].signLanguageVideo.transcript",
+        "count": 54,
+        "rawBytes": 16087,
+        "sharePct": 2.15,
+        "marginalGzipSaved": 348,
+        "types": "object",
+        "class": "runtime",
+        "readers": "RoomContentPresentation.tsx:8 (isPlaceholderVideo); SignLanguageDialog.tsx:46,90"
+      },
+      {
+        "path": "floorData.rooms[].provenance[].source",
+        "count": 270,
+        "rawBytes": 14364,
+        "sharePct": 1.92,
+        "marginalGzipSaved": 1035,
+        "types": "string",
+        "class": "unused-browser",
+        "readers": "validate.ts / types.ts only (no browser reader); availability is not wired to any UI"
+      },
+      {
+        "path": "contents[].description.ar",
+        "count": 54,
+        "rawBytes": 12312,
+        "sharePct": 1.65,
+        "marginalGzipSaved": 267,
+        "types": "string",
+        "class": "runtime",
+        "readers": "WayfindingApp.tsx:137,142; RoomContentPresentation.tsx:16-18; DestinationDetails.tsx:36"
+      },
+      {
+        "path": "graph.edges[].geometry",
+        "count": 137,
+        "rawBytes": 10911,
+        "sharePct": 1.46,
+        "marginalGzipSaved": 2361,
+        "types": "array",
+        "class": "runtime",
+        "readers": "routing/index.ts:82-83,141-174; routing/visual-route.ts:95,116,131; lib/multi-floor-navigation.ts:38,117-123"
+      },
+      {
+        "path": "contents[].signLanguageVideo.transcript.ar",
+        "count": 54,
+        "rawBytes": 8640,
+        "sharePct": 1.15,
+        "marginalGzipSaved": 131,
+        "types": "string",
+        "class": "runtime",
+        "readers": "RoomContentPresentation.tsx:8 (isPlaceholderVideo); SignLanguageDialog.tsx:46,90"
+      },
+      {
+        "path": "floorData.rooms[].displayFootprint.provenance[].status",
+        "count": 384,
+        "rawBytes": 7680,
+        "sharePct": 1.03,
+        "marginalGzipSaved": 70,
+        "types": "string",
+        "class": "unused-browser",
+        "readers": "validate.ts only; browser uses only displayFootprint.polygon (blockFootprint.ts:10)"
+      },
+      {
+        "path": "contents[].description.en",
+        "count": 54,
+        "rawBytes": 7020,
+        "sharePct": 0.94,
+        "marginalGzipSaved": 105,
+        "types": "string",
+        "class": "runtime",
+        "readers": "WayfindingApp.tsx:137,142; RoomContentPresentation.tsx:16-18; DestinationDetails.tsx:36"
+      },
+      {
+        "path": "contents[].signLanguageVideo.transcript.en",
+        "count": 54,
+        "rawBytes": 6583,
+        "sharePct": 0.88,
+        "marginalGzipSaved": 108,
+        "types": "string",
+        "class": "runtime",
+        "readers": "RoomContentPresentation.tsx:8 (isPlaceholderVideo); SignLanguageDialog.tsx:46,90"
+      },
+      {
+        "path": "graph.nodes[].point",
+        "count": 165,
+        "rawBytes": 6430,
+        "sharePct": 0.86,
+        "marginalGzipSaved": 1818,
+        "types": "array",
+        "class": "runtime",
+        "readers": "routing/index.ts:78-79,133,141-151; lib/multi-floor-navigation.ts:41-64; routing/visual-route.ts:94,123-125"
+      },
+      {
+        "path": "contents[].imageAlt",
+        "count": 54,
+        "rawBytes": 6102,
+        "sharePct": 0.82,
+        "marginalGzipSaved": 81,
+        "types": "object",
+        "class": "runtime",
+        "readers": "WayfindingApp.tsx:137,142; RoomContentPresentation.tsx:16-18; DestinationDetails.tsx:36"
+      },
+      {
+        "path": "floorData.rooms[].navigationNote",
+        "count": 18,
+        "rawBytes": 5386,
+        "sharePct": 0.72,
+        "marginalGzipSaved": 906,
+        "types": "object",
+        "class": "runtime",
+        "readers": "blockFootprint.ts:10; mapBlocks.ts:9-11; FloorMap.tsx:120,186-187; DestinationDetails.tsx:42-43; WayfindingApp.tsx:155"
+      },
+      {
+        "path": "floorData.rooms[].provenance[].status",
+        "count": 270,
+        "rawBytes": 5374,
+        "sharePct": 0.72,
+        "marginalGzipSaved": 159,
+        "types": "string",
+        "class": "unused-browser",
+        "readers": "validate.ts / types.ts only (no browser reader); availability is not wired to any UI"
+      },
+      {
+        "path": "graph.nodes[].id",
+        "count": 165,
+        "rawBytes": 4926,
+        "sharePct": 0.66,
+        "marginalGzipSaved": 1051,
+        "types": "string",
+        "class": "runtime",
+        "readers": "routing/index.ts:78-79,133,141-151; lib/multi-floor-navigation.ts:41-64; routing/visual-route.ts:94,123-125"
+      },
+      {
+        "path": "graph.edges[].id",
+        "count": 137,
+        "rawBytes": 4569,
+        "sharePct": 0.61,
+        "marginalGzipSaved": 1690,
+        "types": "string",
+        "class": "runtime",
+        "readers": "routing/index.ts:82-83,141-174; routing/visual-route.ts:95,116,131; lib/multi-floor-navigation.ts:38,117-123"
+      },
+      {
+        "path": "floorData.mapFeatures",
+        "count": 1,
+        "rawBytes": 4453,
+        "sharePct": 0.59,
+        "marginalGzipSaved": 624,
+        "types": "object[]",
+        "class": "container",
+        "readers": "classified by children"
+      },
+      {
+        "path": "graph.edges[].from",
+        "count": 137,
+        "rawBytes": 4392,
+        "sharePct": 0.59,
+        "marginalGzipSaved": 860,
+        "types": "string",
+        "class": "runtime",
+        "readers": "routing/index.ts:82-83,141-174; routing/visual-route.ts:95,116,131; lib/multi-floor-navigation.ts:38,117-123"
+      },
+      {
+        "path": "contents[].signLanguageVideo.url",
+        "count": 54,
+        "rawBytes": 4320,
+        "sharePct": 0.58,
+        "marginalGzipSaved": 85,
+        "types": "string",
+        "class": "runtime",
+        "readers": "WayfindingApp.tsx:138,140,404; DestinationDetails.tsx:33,40; RoomContentPresentation.tsx:6,19-21; SignLanguageDialog.tsx:46-90"
+      },
+      {
+        "path": "graph.edges[].to",
+        "count": 137,
+        "rawBytes": 4167,
+        "sharePct": 0.56,
+        "marginalGzipSaved": 823,
+        "types": "string",
+        "class": "runtime",
+        "readers": "routing/index.ts:82-83,141-174; routing/visual-route.ts:95,116,131; lib/multi-floor-navigation.ts:38,117-123"
+      },
+      {
+        "path": "graph.edges[].distance",
+        "count": 137,
+        "rawBytes": 3857,
+        "sharePct": 0.52,
+        "marginalGzipSaved": 1768,
+        "types": "number",
+        "class": "runtime",
+        "readers": "routing/index.ts:82-83,141-174; routing/visual-route.ts:95,116,131; lib/multi-floor-navigation.ts:38,117-123"
+      },
+      {
+        "path": "graph.edges[].distanceUnit",
+        "count": 137,
+        "rawBytes": 3425,
+        "sharePct": 0.46,
+        "marginalGzipSaved": 189,
+        "types": "string",
+        "class": "runtime",
+        "readers": "routing/index.ts:82-83,141-174; routing/visual-route.ts:95,116,131; lib/multi-floor-navigation.ts:38,117-123"
+      },
+      {
+        "path": "graph.edges[].accessibility",
+        "count": 137,
+        "rawBytes": 3425,
+        "sharePct": 0.46,
+        "marginalGzipSaved": 178,
+        "types": "string",
+        "class": "runtime",
+        "readers": "routing/index.ts:82-83,141-174; routing/visual-route.ts:95,116,131; lib/multi-floor-navigation.ts:38,117-123"
+      },
+      {
+        "path": "graph.nodes[].status",
+        "count": 165,
+        "rawBytes": 3300,
+        "sharePct": 0.44,
+        "marginalGzipSaved": 173,
+        "types": "string",
+        "class": "runtime",
+        "readers": "routing/index.ts:78-79,133,141-151; lib/multi-floor-navigation.ts:41-64; routing/visual-route.ts:94,123-125"
+      },
+      {
+        "path": "graph.edges[].restriction",
+        "count": 137,
+        "rawBytes": 3151,
+        "sharePct": 0.42,
+        "marginalGzipSaved": 136,
+        "types": "string",
+        "class": "runtime",
+        "readers": "routing/index.ts:82-83,141-174; routing/visual-route.ts:95,116,131; lib/multi-floor-navigation.ts:38,117-123"
+      },
+      {
+        "path": "floorData.rooms[].name",
+        "count": 54,
+        "rawBytes": 3124,
+        "sharePct": 0.42,
+        "marginalGzipSaved": 1017,
+        "types": "object",
+        "class": "runtime",
+        "readers": "WayfindingApp.tsx:28,132,135,137,144,151,154; search/src/index.ts:57-63; MapLabelProjector.tsx:34-35"
+      },
+      {
+        "path": "floorData.rooms[].displayFootprint.provenance[].page",
+        "count": 384,
+        "rawBytes": 3072,
+        "sharePct": 0.41,
+        "marginalGzipSaved": 147,
+        "types": "number",
+        "class": "unused-browser",
+        "readers": "validate.ts only; browser uses only displayFootprint.polygon (blockFootprint.ts:10)"
+      },
+      {
+        "path": "floorData.rooms[].displayFootprint.polygon",
+        "count": 4,
+        "rawBytes": 3059,
+        "sharePct": 0.41,
+        "marginalGzipSaved": 1407,
+        "types": "array",
+        "class": "runtime",
+        "readers": "components/blockFootprint.ts:10 (only when room.polygon is null)"
+      },
+      {
+        "path": "floorData.rooms[].navigationNote.ar",
+        "count": 18,
+        "rawBytes": 3024,
+        "sharePct": 0.4,
+        "marginalGzipSaved": 818,
+        "types": "string",
+        "class": "runtime",
+        "readers": "blockFootprint.ts:10; mapBlocks.ts:9-11; FloorMap.tsx:120,186-187; DestinationDetails.tsx:42-43; WayfindingApp.tsx:155"
+      },
+      {
+        "path": "graph.nodes[].buildingId",
+        "count": 165,
+        "rawBytes": 2970,
+        "sharePct": 0.4,
+        "marginalGzipSaved": 146,
+        "types": "string",
+        "class": "runtime",
+        "readers": "routing/index.ts:78-79,133,141-151; lib/multi-floor-navigation.ts:41-64; routing/visual-route.ts:94,123-125"
+      },
+      {
+        "path": "contents[].imageAlt.ar",
+        "count": 54,
+        "rawBytes": 2970,
+        "sharePct": 0.4,
+        "marginalGzipSaved": 56,
+        "types": "string",
+        "class": "runtime",
+        "readers": "WayfindingApp.tsx:137,142; RoomContentPresentation.tsx:16-18; DestinationDetails.tsx:36"
+      },
+      {
+        "path": "graph.edges[].status",
+        "count": 137,
+        "rawBytes": 2740,
+        "sharePct": 0.37,
+        "marginalGzipSaved": 102,
+        "types": "string",
+        "class": "runtime",
+        "readers": "routing/index.ts:82-83,141-174; routing/visual-route.ts:95,116,131; lib/multi-floor-navigation.ts:38,117-123"
+      },
+      {
+        "path": "graph.edges[].bidirectional",
+        "count": 137,
+        "rawBytes": 2740,
+        "sharePct": 0.37,
+        "marginalGzipSaved": 111,
+        "types": "boolean",
+        "class": "runtime",
+        "readers": "routing/index.ts:82-83,141-174; routing/visual-route.ts:95,116,131; lib/multi-floor-navigation.ts:38,117-123"
+      },
+      {
+        "path": "graph.edges[].pathType",
+        "count": 137,
+        "rawBytes": 2733,
+        "sharePct": 0.37,
+        "marginalGzipSaved": 172,
+        "types": "string",
+        "class": "runtime",
+        "readers": "routing/index.ts:82-83,141-174; routing/visual-route.ts:95,116,131; lib/multi-floor-navigation.ts:38,117-123"
+      },
+      {
+        "path": "graph.nodes[].type",
+        "count": 165,
+        "rawBytes": 2630,
+        "sharePct": 0.35,
+        "marginalGzipSaved": 201,
+        "types": "string",
+        "class": "runtime",
+        "readers": "routing/index.ts:78-79,133,141-151; lib/multi-floor-navigation.ts:41-64; routing/visual-route.ts:94,123-125"
+      },
+      {
+        "path": "floorData.rooms[].aliases",
+        "count": 54,
+        "rawBytes": 2602,
+        "sharePct": 0.35,
+        "marginalGzipSaved": 773,
+        "types": "array",
+        "class": "runtime",
+        "readers": "WayfindingApp.tsx:28,132,135,137,144,151,154; search/src/index.ts:57-63; MapLabelProjector.tsx:34-35"
+      },
+      {
+        "path": "floorData.mapFeatures[].provenance",
+        "count": 7,
+        "rawBytes": 2402,
+        "sharePct": 0.32,
+        "marginalGzipSaved": 227,
+        "types": "object[]",
+        "class": "unused-browser",
+        "readers": "validate.ts / types.ts only (kind, name, accessibility, connectedFloorIds, buildingId, floorId, provenance)"
+      },
+      {
+        "path": "contents[].imageAlt.en",
+        "count": 54,
+        "rawBytes": 2376,
+        "sharePct": 0.32,
+        "marginalGzipSaved": 50,
+        "types": "string",
+        "class": "runtime",
+        "readers": "WayfindingApp.tsx:137,142; RoomContentPresentation.tsx:16-18; DestinationDetails.tsx:36"
+      },
+      {
+        "path": "graph.nodes[].floorId",
+        "count": 165,
+        "rawBytes": 2310,
+        "sharePct": 0.31,
+        "marginalGzipSaved": 106,
+        "types": "string",
+        "class": "runtime",
+        "readers": "routing/index.ts:78-79,133,141-151; lib/multi-floor-navigation.ts:41-64; routing/visual-route.ts:94,123-125"
+      },
+      {
+        "path": "floorData.rooms[].provenance[].page",
+        "count": 270,
+        "rawBytes": 2160,
+        "sharePct": 0.29,
+        "marginalGzipSaved": 201,
+        "types": "number",
+        "class": "unused-browser",
+        "readers": "validate.ts / types.ts only (no browser reader); availability is not wired to any UI"
+      },
+      {
+        "path": "floorData.rooms[].navigationNote.en",
+        "count": 18,
+        "rawBytes": 2002,
+        "sharePct": 0.27,
+        "marginalGzipSaved": 85,
+        "types": "string",
+        "class": "runtime",
+        "readers": "blockFootprint.ts:10; mapBlocks.ts:9-11; FloorMap.tsx:120,186-187; DestinationDetails.tsx:42-43; WayfindingApp.tsx:155"
+      },
+      {
+        "path": "graph.edges[].floorId",
+        "count": 137,
+        "rawBytes": 1918,
+        "sharePct": 0.26,
+        "marginalGzipSaved": 84,
+        "types": "string",
+        "class": "runtime",
+        "readers": "routing/index.ts:82-83,141-174; routing/visual-route.ts:95,116,131; lib/multi-floor-navigation.ts:38,117-123"
+      },
+      {
+        "path": "floorData.rooms[].doorNodeId",
+        "count": 54,
+        "rawBytes": 1872,
+        "sharePct": 0.25,
+        "marginalGzipSaved": 255,
+        "types": "string|null",
+        "class": "runtime",
+        "readers": "WayfindingApp.tsx:28,132,135,137,144,151,154; search/src/index.ts:57-63; MapLabelProjector.tsx:34-35"
+      },
+      {
+        "path": "floorData.rooms[].geometryRef",
+        "count": 54,
+        "rawBytes": 1710,
+        "sharePct": 0.23,
+        "marginalGzipSaved": 183,
+        "types": "null|string",
+        "class": "unused-browser",
+        "readers": "validate.ts / types.ts only (no browser reader); availability is not wired to any UI"
+      },
+      {
+        "path": "floorData.rooms[].name.ar",
+        "count": 54,
+        "rawBytes": 1622,
+        "sharePct": 0.22,
+        "marginalGzipSaved": 582,
+        "types": "string",
+        "class": "runtime",
+        "readers": "WayfindingApp.tsx:28,132,135,137,144,151,154; search/src/index.ts:57-63; MapLabelProjector.tsx:34-35"
+      },
+      {
+        "path": "floorData.rooms[].centroid",
+        "count": 54,
+        "rawBytes": 1601,
+        "sharePct": 0.21,
+        "marginalGzipSaved": 579,
+        "types": "array",
+        "class": "runtime",
+        "readers": "blockFootprint.ts:10; mapBlocks.ts:9-11; FloorMap.tsx:120,186-187; DestinationDetails.tsx:42-43; WayfindingApp.tsx:155"
+      },
+      {
+        "path": "floorData.mapFeatures[].provenance[].note",
+        "count": 9,
+        "rawBytes": 1503,
+        "sharePct": 0.2,
+        "marginalGzipSaved": 134,
+        "types": "string",
+        "class": "unused-browser",
+        "readers": "validate.ts / types.ts only (kind, name, accessibility, connectedFloorIds, buildingId, floorId, provenance)"
+      },
+      {
+        "path": "floorData.rooms[].geometryStatus",
+        "count": 54,
+        "rawBytes": 1486,
+        "sharePct": 0.2,
+        "marginalGzipSaved": 55,
+        "types": "string",
+        "class": "runtime",
+        "readers": "blockFootprint.ts:10; mapBlocks.ts:9-11; FloorMap.tsx:120,186-187; DestinationDetails.tsx:42-43; WayfindingApp.tsx:155"
+      },
+      {
+        "path": "floorData.rooms[].contentRef",
+        "count": 54,
+        "rawBytes": 1404,
+        "sharePct": 0.19,
+        "marginalGzipSaved": 213,
+        "types": "string",
+        "class": "runtime",
+        "readers": "WayfindingApp.tsx:28,132,135,137,144,151,154; search/src/index.ts:57-63; MapLabelProjector.tsx:34-35"
+      },
+      {
+        "path": "graph.nodes[].roomId",
+        "count": 53,
+        "rawBytes": 1166,
+        "sharePct": 0.16,
+        "marginalGzipSaved": 200,
+        "types": "string",
+        "class": "runtime",
+        "readers": "routing/index.ts:78-79,133,141-151; lib/multi-floor-navigation.ts:41-64; routing/visual-route.ts:94,123-125"
+      },
+      {
+        "path": "floorData.rooms[].category",
+        "count": 54,
+        "rawBytes": 1125,
+        "sharePct": 0.15,
+        "marginalGzipSaved": 170,
+        "types": "string",
+        "class": "runtime",
+        "readers": "WayfindingApp.tsx:28,132,135,137,144,151,154; search/src/index.ts:57-63; MapLabelProjector.tsx:34-35"
+      },
+      {
+        "path": "contents[].signLanguageVideo.language",
+        "count": 54,
+        "rawBytes": 1080,
+        "sharePct": 0.14,
+        "marginalGzipSaved": 3,
+        "types": "string",
+        "class": "runtime",
+        "readers": "WayfindingApp.tsx:138,140,404; DestinationDetails.tsx:33,40; RoomContentPresentation.tsx:6,19-21; SignLanguageDialog.tsx:46-90"
+      },
+      {
+        "path": "floorData.rooms[].id",
+        "count": 54,
+        "rawBytes": 972,
+        "sharePct": 0.13,
+        "marginalGzipSaved": 180,
+        "types": "string",
+        "class": "runtime",
+        "readers": "WayfindingApp.tsx:28,132,135,137,144,151,154; search/src/index.ts:57-63; MapLabelProjector.tsx:34-35"
+      },
+      {
+        "path": "floorData.rooms[].buildingId",
+        "count": 54,
+        "rawBytes": 972,
+        "sharePct": 0.13,
+        "marginalGzipSaved": 35,
+        "types": "string",
+        "class": "runtime",
+        "readers": "WayfindingApp.tsx:28,132,135,137,144,151,154; search/src/index.ts:57-63; MapLabelProjector.tsx:34-35"
+      },
+      {
+        "path": "contents[].id",
+        "count": 54,
+        "rawBytes": 972,
+        "sharePct": 0.13,
+        "marginalGzipSaved": 135,
+        "types": "string",
+        "class": "runtime",
+        "readers": "WayfindingApp.tsx:137,142; RoomContentPresentation.tsx:16-18; DestinationDetails.tsx:36"
+      },
+      {
+        "path": "contents[].placeholder",
+        "count": 54,
+        "rawBytes": 972,
+        "sharePct": 0.13,
+        "marginalGzipSaved": 8,
+        "types": "boolean",
+        "class": "unused-browser",
+        "readers": "components/admin/CmsEditor.tsx:157 (admin checkbox); validate.ts:200"
+      },
+      {
+        "path": "floorData.rooms[].name.en",
+        "count": 54,
+        "rawBytes": 962,
+        "sharePct": 0.13,
+        "marginalGzipSaved": 401,
+        "types": "string",
+        "class": "runtime",
+        "readers": "WayfindingApp.tsx:28,132,135,137,144,151,154; search/src/index.ts:57-63; MapLabelProjector.tsx:34-35"
+      },
+      {
+        "path": "graph.nodes[].adminReview",
+        "count": 2,
+        "rawBytes": 848,
+        "sharePct": 0.11,
+        "marginalGzipSaved": 445,
+        "types": "object",
+        "class": "admin-only",
+        "readers": "components/admin/NavigationEditor.tsx; admin/editor-model.ts; validate.ts (source only)"
+      },
+      {
+        "path": "floorData.rooms[].floorId",
+        "count": 54,
+        "rawBytes": 756,
+        "sharePct": 0.1,
+        "marginalGzipSaved": 23,
+        "types": "string",
+        "class": "runtime",
+        "readers": "WayfindingApp.tsx:28,132,135,137,144,151,154; search/src/index.ts:57-63; MapLabelProjector.tsx:34-35"
+      },
+      {
+        "path": "floorData.rooms[].code",
+        "count": 54,
+        "rawBytes": 702,
+        "sharePct": 0.09,
+        "marginalGzipSaved": 194,
+        "types": "string",
+        "class": "runtime",
+        "readers": "WayfindingApp.tsx:28,132,135,137,144,151,154; search/src/index.ts:57-63; MapLabelProjector.tsx:34-35"
+      },
+      {
+        "path": "floorData.rooms[].public",
+        "count": 54,
+        "rawBytes": 702,
+        "sharePct": 0.09,
+        "marginalGzipSaved": 49,
+        "types": "boolean",
+        "class": "runtime",
+        "readers": "WayfindingApp.tsx:28,132,135,137,144,151,154; search/src/index.ts:57-63; MapLabelProjector.tsx:34-35"
+      },
+      {
+        "path": "contents[].image",
+        "count": 54,
+        "rawBytes": 648,
+        "sharePct": 0.09,
+        "marginalGzipSaved": 10,
+        "types": "null",
+        "class": "runtime",
+        "readers": "WayfindingApp.tsx:137,142; RoomContentPresentation.tsx:16-18; DestinationDetails.tsx:36"
+      },
+      {
+        "path": "floorData.mapFeatures[].polygon",
+        "count": 7,
+        "rawBytes": 598,
+        "sharePct": 0.08,
+        "marginalGzipSaved": 239,
+        "types": "array",
+        "class": "runtime",
+        "readers": "components/FloorMap.tsx:165; mapBlocks.ts:15-16; blockFootprint.ts:15-21"
+      },
+      {
+        "path": "graph.nodes[].adminReview.note",
+        "count": 2,
+        "rawBytes": 532,
+        "sharePct": 0.07,
+        "marginalGzipSaved": 326,
+        "types": "string",
+        "class": "admin-only",
+        "readers": "components/admin/NavigationEditor.tsx; admin/editor-model.ts; validate.ts (source only)"
+      },
+      {
+        "path": "floorData.mapFeatures[].provenance[].source",
+        "count": 9,
+        "rawBytes": 495,
+        "sharePct": 0.07,
+        "marginalGzipSaved": 74,
+        "types": "string",
+        "class": "unused-browser",
+        "readers": "validate.ts / types.ts only (kind, name, accessibility, connectedFloorIds, buildingId, floorId, provenance)"
+      },
+      {
+        "path": "floorData.mapFeatures[].name",
+        "count": 7,
+        "rawBytes": 308,
+        "sharePct": 0.04,
+        "marginalGzipSaved": 65,
+        "types": "object",
+        "class": "unused-browser",
+        "readers": "validate.ts / types.ts only (kind, name, accessibility, connectedFloorIds, buildingId, floorId, provenance)"
+      },
+      {
+        "path": "floorData.rooms[].availability",
+        "count": 1,
+        "rawBytes": 301,
+        "sharePct": 0.04,
+        "marginalGzipSaved": 148,
+        "types": "object",
+        "class": "unused-browser",
+        "readers": "validate.ts / types.ts only (no browser reader); availability is not wired to any UI"
+      },
+      {
+        "path": "floorData.floor",
+        "count": 1,
+        "rawBytes": 245,
+        "sharePct": 0.03,
+        "marginalGzipSaved": 125,
+        "types": "object",
+        "class": "container",
+        "readers": "classified by children"
+      },
+      {
+        "path": "floorData.rooms[].availability.reason",
+        "count": 1,
+        "rawBytes": 217,
+        "sharePct": 0.03,
+        "marginalGzipSaved": 111,
+        "types": "object",
+        "class": "unused-browser",
+        "readers": "validate.ts / types.ts only (no browser reader); availability is not wired to any UI"
+      },
+      {
+        "path": "floorData.mapFeatures[].geometryStatus",
+        "count": 7,
+        "rawBytes": 196,
+        "sharePct": 0.03,
+        "marginalGzipSaved": 10,
+        "types": "string",
+        "class": "runtime",
+        "readers": "components/FloorMap.tsx:165; mapBlocks.ts:15-16; blockFootprint.ts:15-21"
+      },
+      {
+        "path": "floorData.mapFeatures[].provenance[].status",
+        "count": 9,
+        "rawBytes": 180,
+        "sharePct": 0.02,
+        "marginalGzipSaved": 12,
+        "types": "string",
+        "class": "unused-browser",
+        "readers": "validate.ts / types.ts only (kind, name, accessibility, connectedFloorIds, buildingId, floorId, provenance)"
+      },
+      {
+        "path": "floorData.mapFeatures[].id",
+        "count": 7,
+        "rawBytes": 176,
+        "sharePct": 0.02,
+        "marginalGzipSaved": 48,
+        "types": "string",
+        "class": "runtime",
+        "readers": "components/FloorMap.tsx:165; mapBlocks.ts:15-16; blockFootprint.ts:15-21"
+      },
+      {
+        "path": "floorData.mapFeatures[].accessibility",
+        "count": 7,
+        "rawBytes": 175,
+        "sharePct": 0.02,
+        "marginalGzipSaved": 14,
+        "types": "string",
+        "class": "unused-browser",
+        "readers": "validate.ts / types.ts only (kind, name, accessibility, connectedFloorIds, buildingId, floorId, provenance)"
+      },
+      {
+        "path": "floorData.kiosks",
+        "count": 1,
+        "rawBytes": 172,
+        "sharePct": 0.02,
+        "marginalGzipSaved": 73,
+        "types": "object[]",
+        "class": "runtime",
+        "readers": "WayfindingApp.tsx:41,112,146-147"
+      },
+      {
+        "path": "floorData.mapFeatures[].connectedFloorIds",
+        "count": 7,
+        "rawBytes": 154,
+        "sharePct": 0.02,
+        "marginalGzipSaved": 17,
+        "types": "array",
+        "class": "unused-browser",
+        "readers": "validate.ts / types.ts only (kind, name, accessibility, connectedFloorIds, buildingId, floorId, provenance)"
+      },
+      {
+        "path": "floorData.mapFeatures[].name.ar",
+        "count": 7,
+        "rawBytes": 137,
+        "sharePct": 0.02,
+        "marginalGzipSaved": 37,
+        "types": "string",
+        "class": "unused-browser",
+        "readers": "validate.ts / types.ts only (kind, name, accessibility, connectedFloorIds, buildingId, floorId, provenance)"
+      },
+      {
+        "path": "floorData.rooms[].availability.reason.ar",
+        "count": 1,
+        "rawBytes": 133,
+        "sharePct": 0.02,
+        "marginalGzipSaved": 75,
+        "types": "string",
+        "class": "unused-browser",
+        "readers": "validate.ts / types.ts only (no browser reader); availability is not wired to any UI"
+      },
+      {
+        "path": "graph.nodes[].adminReview.sourceReference",
+        "count": 2,
+        "rawBytes": 128,
+        "sharePct": 0.02,
+        "marginalGzipSaved": 81,
+        "types": "string",
+        "class": "admin-only",
+        "readers": "components/admin/NavigationEditor.tsx; admin/editor-model.ts; validate.ts (source only)"
+      },
+      {
+        "path": "floorData.mapFeatures[].buildingId",
+        "count": 7,
+        "rawBytes": 126,
+        "sharePct": 0.02,
+        "marginalGzipSaved": 9,
+        "types": "string",
+        "class": "unused-browser",
+        "readers": "validate.ts / types.ts only (kind, name, accessibility, connectedFloorIds, buildingId, floorId, provenance)"
+      },
+      {
+        "path": "floorData.mapFeatures[].kind",
+        "count": 7,
+        "rawBytes": 121,
+        "sharePct": 0.02,
+        "marginalGzipSaved": 16,
+        "types": "string",
+        "class": "unused-browser",
+        "readers": "validate.ts / types.ts only (kind, name, accessibility, connectedFloorIds, buildingId, floorId, provenance)"
+      },
+      {
+        "path": "floorData.rooms[].displayFootprint.geometryStatus",
+        "count": 4,
+        "rawBytes": 112,
+        "sharePct": 0.01,
+        "marginalGzipSaved": 6,
+        "types": "string",
+        "class": "unused-browser",
+        "readers": "validate.ts only; browser uses only displayFootprint.polygon (blockFootprint.ts:10)"
+      },
+      {
+        "path": "floorData.building",
+        "count": 1,
+        "rawBytes": 104,
+        "sharePct": 0.01,
+        "marginalGzipSaved": 27,
+        "types": "object",
+        "class": "unused-browser",
+        "readers": "validate.ts / registry.ts (building.name, floorIds used only for validation)"
+      },
+      {
+        "path": "floorData.mapFeatures[].name.en",
+        "count": 7,
+        "rawBytes": 101,
+        "sharePct": 0.01,
+        "marginalGzipSaved": 26,
+        "types": "string",
+        "class": "unused-browser",
+        "readers": "validate.ts / types.ts only (kind, name, accessibility, connectedFloorIds, buildingId, floorId, provenance)"
+      },
+      {
+        "path": "floorData.mapFeatures[].floorId",
+        "count": 7,
+        "rawBytes": 98,
+        "sharePct": 0.01,
+        "marginalGzipSaved": -2,
+        "types": "string",
+        "class": "unused-browser",
+        "readers": "validate.ts / types.ts only (kind, name, accessibility, connectedFloorIds, buildingId, floorId, provenance)"
+      },
+      {
+        "path": "graph.nodes[].transitionId",
+        "count": 2,
+        "rawBytes": 84,
+        "sharePct": 0.01,
+        "marginalGzipSaved": 33,
+        "types": "string",
+        "class": "runtime",
+        "readers": "routing/index.ts:78-79,133,141-151; lib/multi-floor-navigation.ts:41-64; routing/visual-route.ts:94,123-125"
+      },
+      {
+        "path": "floorData.rooms[].navigationPartial",
+        "count": 3,
+        "rawBytes": 72,
+        "sharePct": 0.01,
+        "marginalGzipSaved": 36,
+        "types": "boolean",
+        "class": "runtime",
+        "readers": "blockFootprint.ts:10; mapBlocks.ts:9-11; FloorMap.tsx:120,186-187; DestinationDetails.tsx:42-43; WayfindingApp.tsx:155"
+      },
+      {
+        "path": "floorData.rooms[].availability.reason.en",
+        "count": 1,
+        "rawBytes": 72,
+        "sharePct": 0.01,
+        "marginalGzipSaved": 30,
+        "types": "string",
+        "class": "unused-browser",
+        "readers": "validate.ts / types.ts only (no browser reader); availability is not wired to any UI"
+      },
+      {
+        "path": "floorData.kiosks[].name",
+        "count": 1,
+        "rawBytes": 72,
+        "sharePct": 0.01,
+        "marginalGzipSaved": 42,
+        "types": "object",
+        "class": "runtime",
+        "readers": "WayfindingApp.tsx:41,112,146-147"
+      },
+      {
+        "path": "floorData.mapFeatures[].provenance[].page",
+        "count": 9,
+        "rawBytes": 72,
+        "sharePct": 0.01,
+        "marginalGzipSaved": 21,
+        "types": "number",
+        "class": "unused-browser",
+        "readers": "validate.ts / types.ts only (kind, name, accessibility, connectedFloorIds, buildingId, floorId, provenance)"
+      },
+      {
+        "path": "graph.nodes[].transitionAccessibility",
+        "count": 2,
+        "rawBytes": 70,
+        "sharePct": 0.01,
+        "marginalGzipSaved": 23,
+        "types": "string",
+        "class": "runtime",
+        "readers": "routing/index.ts:78-79,133,141-151; lib/multi-floor-navigation.ts:41-64; routing/visual-route.ts:94,123-125"
+      },
+      {
+        "path": "graph.nodes[].transitionRestriction",
+        "count": 2,
+        "rawBytes": 66,
+        "sharePct": 0.01,
+        "marginalGzipSaved": 23,
+        "types": "string",
+        "class": "runtime",
+        "readers": "routing/index.ts:78-79,133,141-151; lib/multi-floor-navigation.ts:41-64; routing/visual-route.ts:94,123-125"
+      },
+      {
+        "path": "floorData.floor.name",
+        "count": 1,
+        "rawBytes": 59,
+        "sharePct": 0.01,
+        "marginalGzipSaved": 23,
+        "types": "object",
+        "class": "runtime",
+        "readers": "WayfindingApp.tsx:49,127,211,339,402; FloorMap.tsx:152-159; DestinationDetails.tsx:41"
+      },
+      {
+        "path": "graph.nodes[].transitionName",
+        "count": 2,
+        "rawBytes": 58,
+        "sharePct": 0.01,
+        "marginalGzipSaved": 38,
+        "types": "string",
+        "class": "runtime",
+        "readers": "routing/index.ts:78-79,133,141-151; lib/multi-floor-navigation.ts:41-64; routing/visual-route.ts:94,123-125"
+      },
+      {
+        "path": "graph.nodes[].adminReview.kind",
+        "count": 2,
+        "rawBytes": 58,
+        "sharePct": 0.01,
+        "marginalGzipSaved": 29,
+        "types": "string",
+        "class": "admin-only",
+        "readers": "components/admin/NavigationEditor.tsx; admin/editor-model.ts; validate.ts (source only)"
+      },
+      {
+        "path": "floorData.floor.mapAsset",
+        "count": 1,
+        "rawBytes": 55,
+        "sharePct": 0.01,
+        "marginalGzipSaved": 38,
+        "types": "string",
+        "class": "runtime",
+        "readers": "WayfindingApp.tsx:49,127,211,339,402; FloorMap.tsx:152-159; DestinationDetails.tsx:41"
+      },
+      {
+        "path": "floorData.building.name",
+        "count": 1,
+        "rawBytes": 52,
+        "sharePct": 0.01,
+        "marginalGzipSaved": 11,
+        "types": "object",
+        "class": "unused-browser",
+        "readers": "validate.ts / registry.ts (building.name, floorIds used only for validation)"
+      },
+      {
+        "path": "floorData.navigationDefaults",
+        "count": 1,
+        "rawBytes": 50,
+        "sharePct": 0.01,
+        "marginalGzipSaved": 29,
+        "types": "object",
+        "class": "runtime",
+        "readers": "WayfindingApp.tsx:42,149"
+      },
+      {
+        "path": "graph.nodes[].adminReview.accessibility",
+        "count": 2,
+        "rawBytes": 50,
+        "sharePct": 0.01,
+        "marginalGzipSaved": 21,
+        "types": "string",
+        "class": "admin-only",
+        "readers": "components/admin/NavigationEditor.tsx; admin/editor-model.ts; validate.ts (source only)"
+      },
+      {
+        "path": "floorData.rooms[].availability.configurationId",
+        "count": 1,
+        "rawBytes": 43,
+        "sharePct": 0.01,
+        "marginalGzipSaved": 20,
+        "types": "string",
+        "class": "unused-browser",
+        "readers": "validate.ts / types.ts only (no browser reader); availability is not wired to any UI"
+      },
+      {
+        "path": "graph.nodes[].adminReview.status",
+        "count": 2,
+        "rawBytes": 40,
+        "sharePct": 0.01,
+        "marginalGzipSaved": 19,
+        "types": "string",
+        "class": "admin-only",
+        "readers": "components/admin/NavigationEditor.tsx; admin/editor-model.ts; validate.ts (source only)"
+      },
+      {
+        "path": "floorData.kiosks[].name.ar",
+        "count": 1,
+        "rawBytes": 37,
+        "sharePct": 0,
+        "marginalGzipSaved": 24,
+        "types": "string",
+        "class": "runtime",
+        "readers": "WayfindingApp.tsx:41,112,146-147"
+      },
+      {
+        "path": "graph.routingPolicy",
+        "count": 1,
+        "rawBytes": 31,
+        "sharePct": 0,
+        "marginalGzipSaved": 24,
+        "types": "string",
+        "class": "runtime",
+        "readers": "routing/index.ts:15,21-22,73,117-127,244"
+      },
+      {
+        "path": "floorData.floor.name.ar",
+        "count": 1,
+        "rawBytes": 30,
+        "sharePct": 0,
+        "marginalGzipSaved": 10,
+        "types": "string",
+        "class": "runtime",
+        "readers": "WayfindingApp.tsx:49,127,211,339,402; FloorMap.tsx:152-159; DestinationDetails.tsx:41"
+      },
+      {
+        "path": "floorData.floor.viewBox",
+        "count": 1,
+        "rawBytes": 29,
+        "sharePct": 0,
+        "marginalGzipSaved": 22,
+        "types": "array",
+        "class": "runtime",
+        "readers": "WayfindingApp.tsx:49,127,211,339,402; FloorMap.tsx:152-159; DestinationDetails.tsx:41"
+      },
+      {
+        "path": "floorData.floor.calibrationStatus",
+        "count": 1,
+        "rawBytes": 29,
+        "sharePct": 0,
+        "marginalGzipSaved": 11,
+        "types": "string",
+        "class": "unused-browser",
+        "readers": "validate.ts (level, metersPerUnit, calibrationStatus)"
+      },
+      {
+        "path": "graph.calibrationStatus",
+        "count": 1,
+        "rawBytes": 29,
+        "sharePct": 0,
+        "marginalGzipSaved": 15,
+        "types": "string",
+        "class": "runtime",
+        "readers": "routing/index.ts:15,21-22,73,117-127,244"
+      },
+      {
+        "path": "floorData.building.floorIds",
+        "count": 1,
+        "rawBytes": 27,
+        "sharePct": 0,
+        "marginalGzipSaved": 10,
+        "types": "array",
+        "class": "unused-browser",
+        "readers": "validate.ts / registry.ts (building.name, floorIds used only for validation)"
+      },
+      {
+        "path": "floorData.navigationDefaults.startRoomId",
+        "count": 1,
+        "rawBytes": 27,
+        "sharePct": 0,
+        "marginalGzipSaved": 4,
+        "types": "string",
+        "class": "runtime",
+        "readers": "WayfindingApp.tsx:42,149"
+      },
+      {
+        "path": "floorData.kiosks[].name.en",
+        "count": 1,
+        "rawBytes": 25,
+        "sharePct": 0,
+        "marginalGzipSaved": 12,
+        "types": "string",
+        "class": "runtime",
+        "readers": "WayfindingApp.tsx:41,112,146-147"
+      },
+      {
+        "path": "floorData.building.name.ar",
+        "count": 1,
+        "rawBytes": 23,
+        "sharePct": 0,
+        "marginalGzipSaved": 7,
+        "types": "string",
+        "class": "unused-browser",
+        "readers": "validate.ts / registry.ts (building.name, floorIds used only for validation)"
+      },
+      {
+        "path": "floorData.rooms[].availability.status",
+        "count": 1,
+        "rawBytes": 22,
+        "sharePct": 0,
+        "marginalGzipSaved": 5,
+        "types": "string",
+        "class": "unused-browser",
+        "readers": "validate.ts / types.ts only (no browser reader); availability is not wired to any UI"
+      },
+      {
+        "path": "floorData.floor.metersPerUnit",
+        "count": 1,
+        "rawBytes": 20,
+        "sharePct": 0,
+        "marginalGzipSaved": 15,
+        "types": "null",
+        "class": "unused-browser",
+        "readers": "validate.ts (level, metersPerUnit, calibrationStatus)"
+      },
+      {
+        "path": "graph.metersPerUnit",
+        "count": 1,
+        "rawBytes": 20,
+        "sharePct": 0,
+        "marginalGzipSaved": 20,
+        "types": "null",
+        "class": "runtime",
+        "readers": "routing/index.ts:15,21-22,73,117-127,244"
+      },
+      {
+        "path": "graph.status",
+        "count": 1,
+        "rawBytes": 20,
+        "sharePct": 0,
+        "marginalGzipSaved": 0,
+        "types": "string",
+        "class": "runtime",
+        "readers": "routing/index.ts:15,21-22,73,117-127,244"
+      },
+      {
+        "path": "floorData.building.name.en",
+        "count": 1,
+        "rawBytes": 19,
+        "sharePct": 0,
+        "marginalGzipSaved": 0,
+        "types": "string",
+        "class": "unused-browser",
+        "readers": "validate.ts / registry.ts (building.name, floorIds used only for validation)"
+      },
+      {
+        "path": "floorData.floor.name.en",
+        "count": 1,
+        "rawBytes": 19,
+        "sharePct": 0,
+        "marginalGzipSaved": 8,
+        "types": "string",
+        "class": "runtime",
+        "readers": "WayfindingApp.tsx:49,127,211,339,402; FloorMap.tsx:152-159; DestinationDetails.tsx:41"
+      },
+      {
+        "path": "floorData.kiosks[].id",
+        "count": 1,
+        "rawBytes": 19,
+        "sharePct": 0,
+        "marginalGzipSaved": 2,
+        "types": "string",
+        "class": "runtime",
+        "readers": "WayfindingApp.tsx:41,112,146-147"
+      },
+      {
+        "path": "floorData.floor.buildingId",
+        "count": 1,
+        "rawBytes": 18,
+        "sharePct": 0,
+        "marginalGzipSaved": 2,
+        "types": "string",
+        "class": "runtime",
+        "readers": "WayfindingApp.tsx:49,127,211,339,402; FloorMap.tsx:152-159; DestinationDetails.tsx:41"
+      },
+      {
+        "path": "floorData.kiosks[].buildingId",
+        "count": 1,
+        "rawBytes": 18,
+        "sharePct": 0,
+        "marginalGzipSaved": 0,
+        "types": "string",
+        "class": "runtime",
+        "readers": "WayfindingApp.tsx:41,112,146-147"
+      },
+      {
+        "path": "floorData.kiosks[].status",
+        "count": 1,
+        "rawBytes": 18,
+        "sharePct": 0,
+        "marginalGzipSaved": 1,
+        "types": "string",
+        "class": "runtime",
+        "readers": "WayfindingApp.tsx:41,112,146-147"
+      },
+      {
+        "path": "floorData.schemaVersion",
+        "count": 1,
+        "rawBytes": 17,
+        "sharePct": 0,
+        "marginalGzipSaved": 6,
+        "types": "number",
+        "class": "unused-browser",
+        "readers": "validate.ts"
+      },
+      {
+        "path": "floorData.kiosks[].floorId",
+        "count": 1,
+        "rawBytes": 14,
+        "sharePct": 0,
+        "marginalGzipSaved": -3,
+        "types": "string",
+        "class": "runtime",
+        "readers": "WayfindingApp.tsx:41,112,146-147"
+      },
+      {
+        "path": "floorData.kiosks[].nodeId",
+        "count": 1,
+        "rawBytes": 13,
+        "sharePct": 0,
+        "marginalGzipSaved": 5,
+        "types": "null",
+        "class": "runtime",
+        "readers": "WayfindingApp.tsx:41,112,146-147"
+      },
+      {
+        "path": "floorData.building.id",
+        "count": 1,
+        "rawBytes": 10,
+        "sharePct": 0,
+        "marginalGzipSaved": -2,
+        "types": "string",
+        "class": "runtime",
+        "readers": "components/WayfindingApp.tsx:49,84"
+      },
+      {
+        "path": "floorData.floor.id",
+        "count": 1,
+        "rawBytes": 9,
+        "sharePct": 0,
+        "marginalGzipSaved": 2,
+        "types": "string",
+        "class": "runtime",
+        "readers": "WayfindingApp.tsx:49,127,211,339,402; FloorMap.tsx:152-159; DestinationDetails.tsx:41"
+      },
+      {
+        "path": "floorData.floor.level",
+        "count": 1,
+        "rawBytes": 9,
+        "sharePct": 0,
+        "marginalGzipSaved": 7,
+        "types": "number",
+        "class": "unused-browser",
+        "readers": "validate.ts (level, metersPerUnit, calibrationStatus)"
+      }
+    ]
+  },
+  "01": {
+    "servedSource": ".data/navigation/B03-GF.json.01 (published snapshot) + content/B03/01.json",
+    "bodyRawBytes": 1751778,
+    "bodyGzipBytes": 326507,
+    "pathCount": 133,
+    "paths": [
+      {
+        "path": "graph",
+        "count": 1,
+        "rawBytes": 1361088,
+        "sharePct": 77.7,
+        "marginalGzipSaved": 296957,
+        "types": "object",
+        "class": "container",
+        "readers": "classified by children"
+      },
+      {
+        "path": "graph.walls",
+        "count": 1,
+        "rawBytes": 1075228,
+        "sharePct": 61.38,
+        "marginalGzipSaved": 241602,
+        "types": "array",
+        "class": "runtime-hard-gate",
+        "readers": "routing/geometry-safety.ts:68-101 (route validity); routing/index.ts:75-76; lib/multi-floor-navigation.ts:95-96 (floorConstraints)"
+      },
+      {
+        "path": "floorData",
+        "count": 1,
+        "rawBytes": 338637,
+        "sharePct": 19.33,
+        "marginalGzipSaved": 28785,
+        "types": "object",
+        "class": "container",
+        "readers": "classified by children"
+      },
+      {
+        "path": "floorData.rooms",
+        "count": 1,
+        "rawBytes": 333601,
+        "sharePct": 19.04,
+        "marginalGzipSaved": 27680,
+        "types": "object[]",
+        "class": "container",
+        "readers": "classified by children"
+      },
+      {
+        "path": "floorData.rooms[].displayFootprint",
+        "count": 6,
+        "rawBytes": 207394,
+        "sharePct": 11.84,
+        "marginalGzipSaved": 9504,
+        "types": "object",
+        "class": "runtime",
+        "readers": "components/blockFootprint.ts:10 (only when room.polygon is null)"
+      },
+      {
+        "path": "floorData.rooms[].displayFootprint.provenance",
+        "count": 6,
+        "rawBytes": 202014,
+        "sharePct": 11.53,
+        "marginalGzipSaved": 7031,
+        "types": "object[]",
+        "class": "unused-browser",
+        "readers": "validate.ts only; browser uses only displayFootprint.polygon (blockFootprint.ts:10)"
+      },
+      {
+        "path": "floorData.rooms[].displayFootprint.provenance[].note",
+        "count": 518,
+        "rawBytes": 155828,
+        "sharePct": 8.9,
+        "marginalGzipSaved": 3977,
+        "types": "string",
+        "class": "unused-browser",
+        "readers": "validate.ts only; browser uses only displayFootprint.polygon (blockFootprint.ts:10)"
+      },
+      {
+        "path": "graph.edges",
+        "count": 1,
+        "rawBytes": 138078,
+        "sharePct": 7.88,
+        "marginalGzipSaved": 16699,
+        "types": "object[]",
+        "class": "runtime",
+        "readers": "routing/index.ts:82-83,141-174; routing/visual-route.ts:95,116,131; lib/multi-floor-navigation.ts:38,117-123"
+      },
+      {
+        "path": "graph.navigableAreas",
+        "count": 1,
+        "rawBytes": 100621,
+        "sharePct": 5.74,
+        "marginalGzipSaved": 30331,
+        "types": "array",
+        "class": "runtime-hard-gate",
+        "readers": "routing/geometry-safety.ts:68-101 (route validity); routing/index.ts:75-76; lib/multi-floor-navigation.ts:95-96 (floorConstraints)"
+      },
+      {
+        "path": "floorData.rooms[].provenance",
+        "count": 54,
+        "rawBytes": 64894,
+        "sharePct": 3.7,
+        "marginalGzipSaved": 4652,
+        "types": "object[]",
+        "class": "unused-browser",
+        "readers": "validate.ts / types.ts only (no browser reader); availability is not wired to any UI"
+      },
+      {
+        "path": "contents",
+        "count": 1,
+        "rawBytes": 51960,
+        "sharePct": 2.97,
+        "marginalGzipSaved": 1495,
+        "types": "object[]",
+        "class": "container",
+        "readers": "classified by children"
+      },
+      {
+        "path": "graph.nodes",
+        "count": 1,
+        "rawBytes": 47044,
+        "sharePct": 2.69,
+        "marginalGzipSaved": 6986,
+        "types": "object[]",
+        "class": "runtime",
+        "readers": "routing/index.ts:78-79,133,141-151; lib/multi-floor-navigation.ts:41-64; routing/visual-route.ts:94,123-125"
+      },
+      {
+        "path": "floorData.rooms[].provenance[].note",
+        "count": 267,
+        "rawBytes": 40470,
+        "sharePct": 2.31,
+        "marginalGzipSaved": 2709,
+        "types": "string",
+        "class": "unused-browser",
+        "readers": "validate.ts / types.ts only (no browser reader); availability is not wired to any UI"
+      },
+      {
+        "path": "graph.edges[].geometry",
+        "count": 404,
+        "rawBytes": 35135,
+        "sharePct": 2.01,
+        "marginalGzipSaved": 7306,
+        "types": "array",
+        "class": "runtime",
+        "readers": "routing/index.ts:82-83,141-174; routing/visual-route.ts:95,116,131; lib/multi-floor-navigation.ts:38,117-123"
+      },
+      {
+        "path": "floorData.rooms[].displayFootprint.provenance[].source",
+        "count": 518,
+        "rawBytes": 28490,
+        "sharePct": 1.63,
+        "marginalGzipSaved": 1550,
+        "types": "string",
+        "class": "unused-browser",
+        "readers": "validate.ts only; browser uses only displayFootprint.polygon (blockFootprint.ts:10)"
+      },
+      {
+        "path": "floorData.rooms[].polygon",
+        "count": 54,
+        "rawBytes": 24672,
+        "sharePct": 1.41,
+        "marginalGzipSaved": 11858,
+        "types": "null|array",
+        "class": "runtime",
+        "readers": "blockFootprint.ts:10; mapBlocks.ts:9-11; FloorMap.tsx:120,186-187; DestinationDetails.tsx:42-43; WayfindingApp.tsx:155"
+      },
+      {
+        "path": "contents[].signLanguageVideo",
+        "count": 54,
+        "rawBytes": 22788,
+        "sharePct": 1.3,
+        "marginalGzipSaved": 478,
+        "types": "object",
+        "class": "runtime",
+        "readers": "WayfindingApp.tsx:138,140,404; DestinationDetails.tsx:33,40; RoomContentPresentation.tsx:6,19-21; SignLanguageDialog.tsx:46-90"
+      },
+      {
+        "path": "contents[].description",
+        "count": 54,
+        "rawBytes": 20034,
+        "sharePct": 1.14,
+        "marginalGzipSaved": 375,
+        "types": "object",
+        "class": "runtime",
+        "readers": "WayfindingApp.tsx:137,142; RoomContentPresentation.tsx:16-18; DestinationDetails.tsx:36"
+      },
+      {
+        "path": "floorData.rooms[].navigationNote",
+        "count": 54,
+        "rawBytes": 16820,
+        "sharePct": 0.96,
+        "marginalGzipSaved": 1865,
+        "types": "object",
+        "class": "runtime",
+        "readers": "blockFootprint.ts:10; mapBlocks.ts:9-11; FloorMap.tsx:120,186-187; DestinationDetails.tsx:42-43; WayfindingApp.tsx:155"
+      },
+      {
+        "path": "contents[].signLanguageVideo.transcript",
+        "count": 54,
+        "rawBytes": 16092,
+        "sharePct": 0.92,
+        "marginalGzipSaved": 306,
+        "types": "object",
+        "class": "runtime",
+        "readers": "RoomContentPresentation.tsx:8 (isPlaceholderVideo); SignLanguageDialog.tsx:46,90"
+      },
+      {
+        "path": "floorData.rooms[].provenance[].source",
+        "count": 267,
+        "rawBytes": 14622,
+        "sharePct": 0.83,
+        "marginalGzipSaved": 1235,
+        "types": "string",
+        "class": "unused-browser",
+        "readers": "validate.ts / types.ts only (no browser reader); availability is not wired to any UI"
+      },
+      {
+        "path": "contents[].description.ar",
+        "count": 54,
+        "rawBytes": 12312,
+        "sharePct": 0.7,
+        "marginalGzipSaved": 264,
+        "types": "string",
+        "class": "runtime",
+        "readers": "WayfindingApp.tsx:137,142; RoomContentPresentation.tsx:16-18; DestinationDetails.tsx:36"
+      },
+      {
+        "path": "graph.nodes[].point",
+        "count": 282,
+        "rawBytes": 11944,
+        "sharePct": 0.68,
+        "marginalGzipSaved": 4755,
+        "types": "array",
+        "class": "runtime",
+        "readers": "routing/index.ts:78-79,133,141-151; lib/multi-floor-navigation.ts:41-64; routing/visual-route.ts:94,123-125"
+      },
+      {
+        "path": "graph.edges[].distance",
+        "count": 404,
+        "rawBytes": 11640,
+        "sharePct": 0.66,
+        "marginalGzipSaved": 4862,
+        "types": "number",
+        "class": "runtime",
+        "readers": "routing/index.ts:82-83,141-174; routing/visual-route.ts:95,116,131; lib/multi-floor-navigation.ts:38,117-123"
+      },
+      {
+        "path": "floorData.rooms[].displayFootprint.provenance[].status",
+        "count": 518,
+        "rawBytes": 10360,
+        "sharePct": 0.59,
+        "marginalGzipSaved": 31,
+        "types": "string",
+        "class": "unused-browser",
+        "readers": "validate.ts only; browser uses only displayFootprint.polygon (blockFootprint.ts:10)"
+      },
+      {
+        "path": "graph.edges[].distanceUnit",
+        "count": 404,
+        "rawBytes": 10100,
+        "sharePct": 0.58,
+        "marginalGzipSaved": 142,
+        "types": "string",
+        "class": "runtime",
+        "readers": "routing/index.ts:82-83,141-174; routing/visual-route.ts:95,116,131; lib/multi-floor-navigation.ts:38,117-123"
+      },
+      {
+        "path": "graph.edges[].accessibility",
+        "count": 404,
+        "rawBytes": 10100,
+        "sharePct": 0.58,
+        "marginalGzipSaved": 131,
+        "types": "string",
+        "class": "runtime",
+        "readers": "routing/index.ts:82-83,141-174; routing/visual-route.ts:95,116,131; lib/multi-floor-navigation.ts:38,117-123"
+      },
+      {
+        "path": "floorData.rooms[].navigationNote.ar",
+        "count": 54,
+        "rawBytes": 9657,
+        "sharePct": 0.55,
+        "marginalGzipSaved": 1441,
+        "types": "string",
+        "class": "runtime",
+        "readers": "blockFootprint.ts:10; mapBlocks.ts:9-11; FloorMap.tsx:120,186-187; DestinationDetails.tsx:42-43; WayfindingApp.tsx:155"
+      },
+      {
+        "path": "graph.edges[].from",
+        "count": 404,
+        "rawBytes": 9309,
+        "sharePct": 0.53,
+        "marginalGzipSaved": 1430,
+        "types": "string",
+        "class": "runtime",
+        "readers": "routing/index.ts:82-83,141-174; routing/visual-route.ts:95,116,131; lib/multi-floor-navigation.ts:38,117-123"
+      },
+      {
+        "path": "graph.edges[].restriction",
+        "count": 404,
+        "rawBytes": 9292,
+        "sharePct": 0.53,
+        "marginalGzipSaved": 109,
+        "types": "string",
+        "class": "runtime",
+        "readers": "routing/index.ts:82-83,141-174; routing/visual-route.ts:95,116,131; lib/multi-floor-navigation.ts:38,117-123"
+      },
+      {
+        "path": "contents[].signLanguageVideo.transcript.ar",
+        "count": 54,
+        "rawBytes": 8640,
+        "sharePct": 0.49,
+        "marginalGzipSaved": 123,
+        "types": "string",
+        "class": "runtime",
+        "readers": "RoomContentPresentation.tsx:8 (isPlaceholderVideo); SignLanguageDialog.tsx:46,90"
+      },
+      {
+        "path": "graph.edges[].to",
+        "count": 404,
+        "rawBytes": 8442,
+        "sharePct": 0.48,
+        "marginalGzipSaved": 1514,
+        "types": "string",
+        "class": "runtime",
+        "readers": "routing/index.ts:82-83,141-174; routing/visual-route.ts:95,116,131; lib/multi-floor-navigation.ts:38,117-123"
+      },
+      {
+        "path": "graph.edges[].pathType",
+        "count": 404,
+        "rawBytes": 8324,
+        "sharePct": 0.48,
+        "marginalGzipSaved": 171,
+        "types": "string",
+        "class": "runtime",
+        "readers": "routing/index.ts:82-83,141-174; routing/visual-route.ts:95,116,131; lib/multi-floor-navigation.ts:38,117-123"
+      },
+      {
+        "path": "graph.edges[].id",
+        "count": 404,
+        "rawBytes": 8255,
+        "sharePct": 0.47,
+        "marginalGzipSaved": 1912,
+        "types": "string",
+        "class": "runtime",
+        "readers": "routing/index.ts:82-83,141-174; routing/visual-route.ts:95,116,131; lib/multi-floor-navigation.ts:38,117-123"
+      },
+      {
+        "path": "graph.edges[].status",
+        "count": 404,
+        "rawBytes": 8080,
+        "sharePct": 0.46,
+        "marginalGzipSaved": 80,
+        "types": "string",
+        "class": "runtime",
+        "readers": "routing/index.ts:82-83,141-174; routing/visual-route.ts:95,116,131; lib/multi-floor-navigation.ts:38,117-123"
+      },
+      {
+        "path": "graph.edges[].bidirectional",
+        "count": 404,
+        "rawBytes": 8080,
+        "sharePct": 0.46,
+        "marginalGzipSaved": 95,
+        "types": "boolean",
+        "class": "runtime",
+        "readers": "routing/index.ts:82-83,141-174; routing/visual-route.ts:95,116,131; lib/multi-floor-navigation.ts:38,117-123"
+      },
+      {
+        "path": "contents[].description.en",
+        "count": 54,
+        "rawBytes": 6804,
+        "sharePct": 0.39,
+        "marginalGzipSaved": 112,
+        "types": "string",
+        "class": "runtime",
+        "readers": "WayfindingApp.tsx:137,142; RoomContentPresentation.tsx:16-18; DestinationDetails.tsx:36"
+      },
+      {
+        "path": "contents[].signLanguageVideo.transcript.en",
+        "count": 54,
+        "rawBytes": 6588,
+        "sharePct": 0.38,
+        "marginalGzipSaved": 87,
+        "types": "string",
+        "class": "runtime",
+        "readers": "RoomContentPresentation.tsx:8 (isPlaceholderVideo); SignLanguageDialog.tsx:46,90"
+      },
+      {
+        "path": "graph.nodes[].id",
+        "count": 282,
+        "rawBytes": 6109,
+        "sharePct": 0.35,
+        "marginalGzipSaved": 1346,
+        "types": "string",
+        "class": "runtime",
+        "readers": "routing/index.ts:78-79,133,141-151; lib/multi-floor-navigation.ts:41-64; routing/visual-route.ts:94,123-125"
+      },
+      {
+        "path": "contents[].imageAlt",
+        "count": 54,
+        "rawBytes": 6102,
+        "sharePct": 0.35,
+        "marginalGzipSaved": 74,
+        "types": "object",
+        "class": "runtime",
+        "readers": "WayfindingApp.tsx:137,142; RoomContentPresentation.tsx:16-18; DestinationDetails.tsx:36"
+      },
+      {
+        "path": "floorData.rooms[].navigationNote.en",
+        "count": 54,
+        "rawBytes": 6083,
+        "sharePct": 0.35,
+        "marginalGzipSaved": 366,
+        "types": "string",
+        "class": "runtime",
+        "readers": "blockFootprint.ts:10; mapBlocks.ts:9-11; FloorMap.tsx:120,186-187; DestinationDetails.tsx:42-43; WayfindingApp.tsx:155"
+      },
+      {
+        "path": "graph.edges[].floorId",
+        "count": 404,
+        "rawBytes": 5656,
+        "sharePct": 0.32,
+        "marginalGzipSaved": 144,
+        "types": "string",
+        "class": "runtime",
+        "readers": "routing/index.ts:82-83,141-174; routing/visual-route.ts:95,116,131; lib/multi-floor-navigation.ts:38,117-123"
+      },
+      {
+        "path": "graph.nodes[].status",
+        "count": 282,
+        "rawBytes": 5640,
+        "sharePct": 0.32,
+        "marginalGzipSaved": 107,
+        "types": "string",
+        "class": "runtime",
+        "readers": "routing/index.ts:78-79,133,141-151; lib/multi-floor-navigation.ts:41-64; routing/visual-route.ts:94,123-125"
+      },
+      {
+        "path": "floorData.rooms[].provenance[].status",
+        "count": 267,
+        "rawBytes": 5308,
+        "sharePct": 0.3,
+        "marginalGzipSaved": 218,
+        "types": "string",
+        "class": "unused-browser",
+        "readers": "validate.ts / types.ts only (no browser reader); availability is not wired to any UI"
+      },
+      {
+        "path": "graph.nodes[].buildingId",
+        "count": 282,
+        "rawBytes": 5076,
+        "sharePct": 0.29,
+        "marginalGzipSaved": 105,
+        "types": "string",
+        "class": "runtime",
+        "readers": "routing/index.ts:78-79,133,141-151; lib/multi-floor-navigation.ts:41-64; routing/visual-route.ts:94,123-125"
+      },
+      {
+        "path": "floorData.rooms[].displayFootprint.polygon",
+        "count": 6,
+        "rawBytes": 5074,
+        "sharePct": 0.29,
+        "marginalGzipSaved": 2400,
+        "types": "array",
+        "class": "runtime",
+        "readers": "components/blockFootprint.ts:10 (only when room.polygon is null)"
+      },
+      {
+        "path": "graph.nodes[].reason",
+        "count": 280,
+        "rawBytes": 5040,
+        "sharePct": 0.29,
+        "marginalGzipSaved": 188,
+        "types": "string",
+        "class": "runtime",
+        "readers": "routing/index.ts:78-79,133,141-151; lib/multi-floor-navigation.ts:41-64; routing/visual-route.ts:94,123-125"
+      },
+      {
+        "path": "graph.nodes[].type",
+        "count": 282,
+        "rawBytes": 4627,
+        "sharePct": 0.26,
+        "marginalGzipSaved": 170,
+        "types": "string",
+        "class": "runtime",
+        "readers": "routing/index.ts:78-79,133,141-151; lib/multi-floor-navigation.ts:41-64; routing/visual-route.ts:94,123-125"
+      },
+      {
+        "path": "floorData.mapFeatures",
+        "count": 1,
+        "rawBytes": 4490,
+        "sharePct": 0.26,
+        "marginalGzipSaved": 609,
+        "types": "object[]",
+        "class": "container",
+        "readers": "classified by children"
+      },
+      {
+        "path": "contents[].signLanguageVideo.url",
+        "count": 54,
+        "rawBytes": 4320,
+        "sharePct": 0.25,
+        "marginalGzipSaved": 93,
+        "types": "string",
+        "class": "runtime",
+        "readers": "WayfindingApp.tsx:138,140,404; DestinationDetails.tsx:33,40; RoomContentPresentation.tsx:6,19-21; SignLanguageDialog.tsx:46-90"
+      },
+      {
+        "path": "floorData.rooms[].displayFootprint.provenance[].page",
+        "count": 518,
+        "rawBytes": 4144,
+        "sharePct": 0.24,
+        "marginalGzipSaved": 16,
+        "types": "number",
+        "class": "unused-browser",
+        "readers": "validate.ts only; browser uses only displayFootprint.polygon (blockFootprint.ts:10)"
+      },
+      {
+        "path": "graph.nodes[].floorId",
+        "count": 282,
+        "rawBytes": 3948,
+        "sharePct": 0.23,
+        "marginalGzipSaved": 91,
+        "types": "string",
+        "class": "runtime",
+        "readers": "routing/index.ts:78-79,133,141-151; lib/multi-floor-navigation.ts:41-64; routing/visual-route.ts:94,123-125"
+      },
+      {
+        "path": "floorData.rooms[].name",
+        "count": 54,
+        "rawBytes": 3328,
+        "sharePct": 0.19,
+        "marginalGzipSaved": 874,
+        "types": "object",
+        "class": "runtime",
+        "readers": "WayfindingApp.tsx:28,132,135,137,144,151,154; search/src/index.ts:57-63; MapLabelProjector.tsx:34-35"
+      },
+      {
+        "path": "contents[].imageAlt.ar",
+        "count": 54,
+        "rawBytes": 2970,
+        "sharePct": 0.17,
+        "marginalGzipSaved": 28,
+        "types": "string",
+        "class": "runtime",
+        "readers": "WayfindingApp.tsx:137,142; RoomContentPresentation.tsx:16-18; DestinationDetails.tsx:36"
+      },
+      {
+        "path": "floorData.mapFeatures[].provenance",
+        "count": 7,
+        "rawBytes": 2402,
+        "sharePct": 0.14,
+        "marginalGzipSaved": 178,
+        "types": "object[]",
+        "class": "unused-browser",
+        "readers": "validate.ts / types.ts only (kind, name, accessibility, connectedFloorIds, buildingId, floorId, provenance)"
+      },
+      {
+        "path": "contents[].imageAlt.en",
+        "count": 54,
+        "rawBytes": 2376,
+        "sharePct": 0.14,
+        "marginalGzipSaved": 31,
+        "types": "string",
+        "class": "runtime",
+        "readers": "WayfindingApp.tsx:137,142; RoomContentPresentation.tsx:16-18; DestinationDetails.tsx:36"
+      },
+      {
+        "path": "floorData.rooms[].aliases",
+        "count": 54,
+        "rawBytes": 2329,
+        "sharePct": 0.13,
+        "marginalGzipSaved": 647,
+        "types": "array",
+        "class": "runtime",
+        "readers": "WayfindingApp.tsx:28,132,135,137,144,151,154; search/src/index.ts:57-63; MapLabelProjector.tsx:34-35"
+      },
+      {
+        "path": "floorData.rooms[].provenance[].page",
+        "count": 267,
+        "rawBytes": 2136,
+        "sharePct": 0.12,
+        "marginalGzipSaved": 162,
+        "types": "number",
+        "class": "unused-browser",
+        "readers": "validate.ts / types.ts only (no browser reader); availability is not wired to any UI"
+      },
+      {
+        "path": "floorData.rooms[].doorNodeId",
+        "count": 54,
+        "rawBytes": 1779,
+        "sharePct": 0.1,
+        "marginalGzipSaved": 310,
+        "types": "string|null",
+        "class": "runtime",
+        "readers": "WayfindingApp.tsx:28,132,135,137,144,151,154; search/src/index.ts:57-63; MapLabelProjector.tsx:34-35"
+      },
+      {
+        "path": "floorData.rooms[].name.ar",
+        "count": 54,
+        "rawBytes": 1697,
+        "sharePct": 0.1,
+        "marginalGzipSaved": 615,
+        "types": "string",
+        "class": "runtime",
+        "readers": "WayfindingApp.tsx:28,132,135,137,144,151,154; search/src/index.ts:57-63; MapLabelProjector.tsx:34-35"
+      },
+      {
+        "path": "floorData.rooms[].geometryRef",
+        "count": 54,
+        "rawBytes": 1656,
+        "sharePct": 0.09,
+        "marginalGzipSaved": 210,
+        "types": "null|string",
+        "class": "unused-browser",
+        "readers": "validate.ts / types.ts only (no browser reader); availability is not wired to any UI"
+      },
+      {
+        "path": "floorData.rooms[].centroid",
+        "count": 54,
+        "rawBytes": 1583,
+        "sharePct": 0.09,
+        "marginalGzipSaved": 668,
+        "types": "array",
+        "class": "runtime",
+        "readers": "blockFootprint.ts:10; mapBlocks.ts:9-11; FloorMap.tsx:120,186-187; DestinationDetails.tsx:42-43; WayfindingApp.tsx:155"
+      },
+      {
+        "path": "floorData.mapFeatures[].provenance[].note",
+        "count": 9,
+        "rawBytes": 1503,
+        "sharePct": 0.09,
+        "marginalGzipSaved": 113,
+        "types": "string",
+        "class": "unused-browser",
+        "readers": "validate.ts / types.ts only (kind, name, accessibility, connectedFloorIds, buildingId, floorId, provenance)"
+      },
+      {
+        "path": "floorData.rooms[].geometryStatus",
+        "count": 54,
+        "rawBytes": 1480,
+        "sharePct": 0.08,
+        "marginalGzipSaved": 88,
+        "types": "string",
+        "class": "runtime",
+        "readers": "blockFootprint.ts:10; mapBlocks.ts:9-11; FloorMap.tsx:120,186-187; DestinationDetails.tsx:42-43; WayfindingApp.tsx:155"
+      },
+      {
+        "path": "floorData.rooms[].contentRef",
+        "count": 54,
+        "rawBytes": 1404,
+        "sharePct": 0.08,
+        "marginalGzipSaved": 264,
+        "types": "string",
+        "class": "runtime",
+        "readers": "WayfindingApp.tsx:28,132,135,137,144,151,154; search/src/index.ts:57-63; MapLabelProjector.tsx:34-35"
+      },
+      {
+        "path": "floorData.rooms[].category",
+        "count": 54,
+        "rawBytes": 1171,
+        "sharePct": 0.07,
+        "marginalGzipSaved": 229,
+        "types": "string",
+        "class": "runtime",
+        "readers": "WayfindingApp.tsx:28,132,135,137,144,151,154; search/src/index.ts:57-63; MapLabelProjector.tsx:34-35"
+      },
+      {
+        "path": "graph.nodes[].roomId",
+        "count": 51,
+        "rawBytes": 1122,
+        "sharePct": 0.06,
+        "marginalGzipSaved": 170,
+        "types": "string",
+        "class": "runtime",
+        "readers": "routing/index.ts:78-79,133,141-151; lib/multi-floor-navigation.ts:41-64; routing/visual-route.ts:94,123-125"
+      },
+      {
+        "path": "floorData.rooms[].name.en",
+        "count": 54,
+        "rawBytes": 1091,
+        "sharePct": 0.06,
+        "marginalGzipSaved": 224,
+        "types": "string",
+        "class": "runtime",
+        "readers": "WayfindingApp.tsx:28,132,135,137,144,151,154; search/src/index.ts:57-63; MapLabelProjector.tsx:34-35"
+      },
+      {
+        "path": "contents[].signLanguageVideo.language",
+        "count": 54,
+        "rawBytes": 1080,
+        "sharePct": 0.06,
+        "marginalGzipSaved": 9,
+        "types": "string",
+        "class": "runtime",
+        "readers": "WayfindingApp.tsx:138,140,404; DestinationDetails.tsx:33,40; RoomContentPresentation.tsx:6,19-21; SignLanguageDialog.tsx:46-90"
+      },
+      {
+        "path": "floorData.rooms[].id",
+        "count": 54,
+        "rawBytes": 972,
+        "sharePct": 0.06,
+        "marginalGzipSaved": 206,
+        "types": "string",
+        "class": "runtime",
+        "readers": "WayfindingApp.tsx:28,132,135,137,144,151,154; search/src/index.ts:57-63; MapLabelProjector.tsx:34-35"
+      },
+      {
+        "path": "floorData.rooms[].buildingId",
+        "count": 54,
+        "rawBytes": 972,
+        "sharePct": 0.06,
+        "marginalGzipSaved": 73,
+        "types": "string",
+        "class": "runtime",
+        "readers": "WayfindingApp.tsx:28,132,135,137,144,151,154; search/src/index.ts:57-63; MapLabelProjector.tsx:34-35"
+      },
+      {
+        "path": "contents[].id",
+        "count": 54,
+        "rawBytes": 972,
+        "sharePct": 0.06,
+        "marginalGzipSaved": 142,
+        "types": "string",
+        "class": "runtime",
+        "readers": "WayfindingApp.tsx:137,142; RoomContentPresentation.tsx:16-18; DestinationDetails.tsx:36"
+      },
+      {
+        "path": "contents[].placeholder",
+        "count": 54,
+        "rawBytes": 972,
+        "sharePct": 0.06,
+        "marginalGzipSaved": 10,
+        "types": "boolean",
+        "class": "unused-browser",
+        "readers": "components/admin/CmsEditor.tsx:157 (admin checkbox); validate.ts:200"
+      },
+      {
+        "path": "floorData.rooms[].floorId",
+        "count": 54,
+        "rawBytes": 756,
+        "sharePct": 0.04,
+        "marginalGzipSaved": 41,
+        "types": "string",
+        "class": "runtime",
+        "readers": "WayfindingApp.tsx:28,132,135,137,144,151,154; search/src/index.ts:57-63; MapLabelProjector.tsx:34-35"
+      },
+      {
+        "path": "floorData.rooms[].code",
+        "count": 54,
+        "rawBytes": 702,
+        "sharePct": 0.04,
+        "marginalGzipSaved": 222,
+        "types": "string",
+        "class": "runtime",
+        "readers": "WayfindingApp.tsx:28,132,135,137,144,151,154; search/src/index.ts:57-63; MapLabelProjector.tsx:34-35"
+      },
+      {
+        "path": "floorData.rooms[].public",
+        "count": 54,
+        "rawBytes": 702,
+        "sharePct": 0.04,
+        "marginalGzipSaved": 82,
+        "types": "boolean",
+        "class": "runtime",
+        "readers": "WayfindingApp.tsx:28,132,135,137,144,151,154; search/src/index.ts:57-63; MapLabelProjector.tsx:34-35"
+      },
+      {
+        "path": "graph.nodes[].adminReview",
+        "count": 2,
+        "rawBytes": 654,
+        "sharePct": 0.04,
+        "marginalGzipSaved": 346,
+        "types": "object",
+        "class": "admin-only",
+        "readers": "components/admin/NavigationEditor.tsx; admin/editor-model.ts; validate.ts (source only)"
+      },
+      {
+        "path": "contents[].image",
+        "count": 54,
+        "rawBytes": 648,
+        "sharePct": 0.04,
+        "marginalGzipSaved": 2,
+        "types": "null",
+        "class": "runtime",
+        "readers": "WayfindingApp.tsx:137,142; RoomContentPresentation.tsx:16-18; DestinationDetails.tsx:36"
+      },
+      {
+        "path": "floorData.mapFeatures[].polygon",
+        "count": 7,
+        "rawBytes": 635,
+        "sharePct": 0.04,
+        "marginalGzipSaved": 270,
+        "types": "array",
+        "class": "runtime",
+        "readers": "components/FloorMap.tsx:165; mapBlocks.ts:15-16; blockFootprint.ts:15-21"
+      },
+      {
+        "path": "floorData.mapFeatures[].provenance[].source",
+        "count": 9,
+        "rawBytes": 495,
+        "sharePct": 0.03,
+        "marginalGzipSaved": 43,
+        "types": "string",
+        "class": "unused-browser",
+        "readers": "validate.ts / types.ts only (kind, name, accessibility, connectedFloorIds, buildingId, floorId, provenance)"
+      },
+      {
+        "path": "graph.nodes[].adminReview.note",
+        "count": 2,
+        "rawBytes": 360,
+        "sharePct": 0.02,
+        "marginalGzipSaved": 226,
+        "types": "string",
+        "class": "admin-only",
+        "readers": "components/admin/NavigationEditor.tsx; admin/editor-model.ts; validate.ts (source only)"
+      },
+      {
+        "path": "floorData.mapFeatures[].name",
+        "count": 7,
+        "rawBytes": 308,
+        "sharePct": 0.02,
+        "marginalGzipSaved": 65,
+        "types": "object",
+        "class": "unused-browser",
+        "readers": "validate.ts / types.ts only (kind, name, accessibility, connectedFloorIds, buildingId, floorId, provenance)"
+      },
+      {
+        "path": "floorData.floor",
+        "count": 1,
+        "rawBytes": 242,
+        "sharePct": 0.01,
+        "marginalGzipSaved": 115,
+        "types": "object",
+        "class": "container",
+        "readers": "classified by children"
+      },
+      {
+        "path": "floorData.mapFeatures[].geometryStatus",
+        "count": 7,
+        "rawBytes": 196,
+        "sharePct": 0.01,
+        "marginalGzipSaved": 2,
+        "types": "string",
+        "class": "runtime",
+        "readers": "components/FloorMap.tsx:165; mapBlocks.ts:15-16; blockFootprint.ts:15-21"
+      },
+      {
+        "path": "floorData.mapFeatures[].provenance[].status",
+        "count": 9,
+        "rawBytes": 180,
+        "sharePct": 0.01,
+        "marginalGzipSaved": 8,
+        "types": "string",
+        "class": "unused-browser",
+        "readers": "validate.ts / types.ts only (kind, name, accessibility, connectedFloorIds, buildingId, floorId, provenance)"
+      },
+      {
+        "path": "floorData.mapFeatures[].id",
+        "count": 7,
+        "rawBytes": 176,
+        "sharePct": 0.01,
+        "marginalGzipSaved": 39,
+        "types": "string",
+        "class": "runtime",
+        "readers": "components/FloorMap.tsx:165; mapBlocks.ts:15-16; blockFootprint.ts:15-21"
+      },
+      {
+        "path": "floorData.mapFeatures[].accessibility",
+        "count": 7,
+        "rawBytes": 175,
+        "sharePct": 0.01,
+        "marginalGzipSaved": 0,
+        "types": "string",
+        "class": "unused-browser",
+        "readers": "validate.ts / types.ts only (kind, name, accessibility, connectedFloorIds, buildingId, floorId, provenance)"
+      },
+      {
+        "path": "floorData.kiosks",
+        "count": 1,
+        "rawBytes": 169,
+        "sharePct": 0.01,
+        "marginalGzipSaved": 56,
+        "types": "object[]",
+        "class": "runtime",
+        "readers": "WayfindingApp.tsx:41,112,146-147"
+      },
+      {
+        "path": "floorData.rooms[].displayFootprint.geometryStatus",
+        "count": 6,
+        "rawBytes": 168,
+        "sharePct": 0.01,
+        "marginalGzipSaved": 9,
+        "types": "string",
+        "class": "unused-browser",
+        "readers": "validate.ts only; browser uses only displayFootprint.polygon (blockFootprint.ts:10)"
+      },
+      {
+        "path": "floorData.mapFeatures[].connectedFloorIds",
+        "count": 7,
+        "rawBytes": 154,
+        "sharePct": 0.01,
+        "marginalGzipSaved": 13,
+        "types": "array",
+        "class": "unused-browser",
+        "readers": "validate.ts / types.ts only (kind, name, accessibility, connectedFloorIds, buildingId, floorId, provenance)"
+      },
+      {
+        "path": "floorData.mapFeatures[].name.ar",
+        "count": 7,
+        "rawBytes": 137,
+        "sharePct": 0.01,
+        "marginalGzipSaved": 41,
+        "types": "string",
+        "class": "unused-browser",
+        "readers": "validate.ts / types.ts only (kind, name, accessibility, connectedFloorIds, buildingId, floorId, provenance)"
+      },
+      {
+        "path": "floorData.mapFeatures[].buildingId",
+        "count": 7,
+        "rawBytes": 126,
+        "sharePct": 0.01,
+        "marginalGzipSaved": 9,
+        "types": "string",
+        "class": "unused-browser",
+        "readers": "validate.ts / types.ts only (kind, name, accessibility, connectedFloorIds, buildingId, floorId, provenance)"
+      },
+      {
+        "path": "floorData.mapFeatures[].kind",
+        "count": 7,
+        "rawBytes": 121,
+        "sharePct": 0.01,
+        "marginalGzipSaved": 9,
+        "types": "string",
+        "class": "unused-browser",
+        "readers": "validate.ts / types.ts only (kind, name, accessibility, connectedFloorIds, buildingId, floorId, provenance)"
+      },
+      {
+        "path": "graph.nodes[].adminReview.sourceReference",
+        "count": 2,
+        "rawBytes": 106,
+        "sharePct": 0.01,
+        "marginalGzipSaved": 53,
+        "types": "string",
+        "class": "admin-only",
+        "readers": "components/admin/NavigationEditor.tsx; admin/editor-model.ts; validate.ts (source only)"
+      },
+      {
+        "path": "floorData.mapFeatures[].name.en",
+        "count": 7,
+        "rawBytes": 101,
+        "sharePct": 0.01,
+        "marginalGzipSaved": 26,
+        "types": "string",
+        "class": "unused-browser",
+        "readers": "validate.ts / types.ts only (kind, name, accessibility, connectedFloorIds, buildingId, floorId, provenance)"
+      },
+      {
+        "path": "floorData.building",
+        "count": 1,
+        "rawBytes": 99,
+        "sharePct": 0.01,
+        "marginalGzipSaved": 29,
+        "types": "object",
+        "class": "unused-browser",
+        "readers": "validate.ts / registry.ts (building.name, floorIds used only for validation)"
+      },
+      {
+        "path": "floorData.mapFeatures[].floorId",
+        "count": 7,
+        "rawBytes": 98,
+        "sharePct": 0.01,
+        "marginalGzipSaved": -6,
+        "types": "string",
+        "class": "unused-browser",
+        "readers": "validate.ts / types.ts only (kind, name, accessibility, connectedFloorIds, buildingId, floorId, provenance)"
+      },
+      {
+        "path": "graph.nodes[].transitionId",
+        "count": 2,
+        "rawBytes": 84,
+        "sharePct": 0,
+        "marginalGzipSaved": 20,
+        "types": "string",
+        "class": "runtime",
+        "readers": "routing/index.ts:78-79,133,141-151; lib/multi-floor-navigation.ts:41-64; routing/visual-route.ts:94,123-125"
+      },
+      {
+        "path": "floorData.mapFeatures[].provenance[].page",
+        "count": 9,
+        "rawBytes": 72,
+        "sharePct": 0,
+        "marginalGzipSaved": -3,
+        "types": "number",
+        "class": "unused-browser",
+        "readers": "validate.ts / types.ts only (kind, name, accessibility, connectedFloorIds, buildingId, floorId, provenance)"
+      },
+      {
+        "path": "graph.nodes[].transitionAccessibility",
+        "count": 2,
+        "rawBytes": 70,
+        "sharePct": 0,
+        "marginalGzipSaved": 14,
+        "types": "string",
+        "class": "runtime",
+        "readers": "routing/index.ts:78-79,133,141-151; lib/multi-floor-navigation.ts:41-64; routing/visual-route.ts:94,123-125"
+      },
+      {
+        "path": "floorData.kiosks[].name",
+        "count": 1,
+        "rawBytes": 69,
+        "sharePct": 0,
+        "marginalGzipSaved": 32,
+        "types": "object",
+        "class": "runtime",
+        "readers": "WayfindingApp.tsx:41,112,146-147"
+      },
+      {
+        "path": "graph.nodes[].transitionRestriction",
+        "count": 2,
+        "rawBytes": 66,
+        "sharePct": 0,
+        "marginalGzipSaved": 22,
+        "types": "string",
+        "class": "runtime",
+        "readers": "routing/index.ts:78-79,133,141-151; lib/multi-floor-navigation.ts:41-64; routing/visual-route.ts:94,123-125"
+      },
+      {
+        "path": "graph.nodes[].transitionName",
+        "count": 2,
+        "rawBytes": 58,
+        "sharePct": 0,
+        "marginalGzipSaved": 31,
+        "types": "string",
+        "class": "runtime",
+        "readers": "routing/index.ts:78-79,133,141-151; lib/multi-floor-navigation.ts:41-64; routing/visual-route.ts:94,123-125"
+      },
+      {
+        "path": "graph.nodes[].adminReview.kind",
+        "count": 2,
+        "rawBytes": 58,
+        "sharePct": 0,
+        "marginalGzipSaved": 41,
+        "types": "string",
+        "class": "admin-only",
+        "readers": "components/admin/NavigationEditor.tsx; admin/editor-model.ts; validate.ts (source only)"
+      },
+      {
+        "path": "floorData.floor.name",
+        "count": 1,
+        "rawBytes": 56,
+        "sharePct": 0,
+        "marginalGzipSaved": 14,
+        "types": "object",
+        "class": "runtime",
+        "readers": "WayfindingApp.tsx:49,127,211,339,402; FloorMap.tsx:152-159; DestinationDetails.tsx:41"
+      },
+      {
+        "path": "floorData.floor.mapAsset",
+        "count": 1,
+        "rawBytes": 55,
+        "sharePct": 0,
+        "marginalGzipSaved": 40,
+        "types": "string",
+        "class": "runtime",
+        "readers": "WayfindingApp.tsx:49,127,211,339,402; FloorMap.tsx:152-159; DestinationDetails.tsx:41"
+      },
+      {
+        "path": "floorData.building.name",
+        "count": 1,
+        "rawBytes": 52,
+        "sharePct": 0,
+        "marginalGzipSaved": 14,
+        "types": "object",
+        "class": "unused-browser",
+        "readers": "validate.ts / registry.ts (building.name, floorIds used only for validation)"
+      },
+      {
+        "path": "graph.nodes[].adminReview.accessibility",
+        "count": 2,
+        "rawBytes": 50,
+        "sharePct": 0,
+        "marginalGzipSaved": 7,
+        "types": "string",
+        "class": "admin-only",
+        "readers": "components/admin/NavigationEditor.tsx; admin/editor-model.ts; validate.ts (source only)"
+      },
+      {
+        "path": "graph.nodes[].adminReview.status",
+        "count": 2,
+        "rawBytes": 40,
+        "sharePct": 0,
+        "marginalGzipSaved": 6,
+        "types": "string",
+        "class": "admin-only",
+        "readers": "components/admin/NavigationEditor.tsx; admin/editor-model.ts; validate.ts (source only)"
+      },
+      {
+        "path": "floorData.kiosks[].name.ar",
+        "count": 1,
+        "rawBytes": 35,
+        "sharePct": 0,
+        "marginalGzipSaved": 21,
+        "types": "string",
+        "class": "runtime",
+        "readers": "WayfindingApp.tsx:41,112,146-147"
+      },
+      {
+        "path": "graph.routingPolicy",
+        "count": 1,
+        "rawBytes": 31,
+        "sharePct": 0,
+        "marginalGzipSaved": 38,
+        "types": "string",
+        "class": "runtime",
+        "readers": "routing/index.ts:15,21-22,73,117-127,244"
+      },
+      {
+        "path": "floorData.floor.viewBox",
+        "count": 1,
+        "rawBytes": 29,
+        "sharePct": 0,
+        "marginalGzipSaved": 23,
+        "types": "array",
+        "class": "runtime",
+        "readers": "WayfindingApp.tsx:49,127,211,339,402; FloorMap.tsx:152-159; DestinationDetails.tsx:41"
+      },
+      {
+        "path": "floorData.floor.calibrationStatus",
+        "count": 1,
+        "rawBytes": 29,
+        "sharePct": 0,
+        "marginalGzipSaved": 12,
+        "types": "string",
+        "class": "unused-browser",
+        "readers": "validate.ts (level, metersPerUnit, calibrationStatus)"
+      },
+      {
+        "path": "graph.calibrationStatus",
+        "count": 1,
+        "rawBytes": 29,
+        "sharePct": 0,
+        "marginalGzipSaved": 25,
+        "types": "string",
+        "class": "runtime",
+        "readers": "routing/index.ts:15,21-22,73,117-127,244"
+      },
+      {
+        "path": "floorData.floor.name.ar",
+        "count": 1,
+        "rawBytes": 28,
+        "sharePct": 0,
+        "marginalGzipSaved": 10,
+        "types": "string",
+        "class": "runtime",
+        "readers": "WayfindingApp.tsx:49,127,211,339,402; FloorMap.tsx:152-159; DestinationDetails.tsx:41"
+      },
+      {
+        "path": "floorData.kiosks[].name.en",
+        "count": 1,
+        "rawBytes": 24,
+        "sharePct": 0,
+        "marginalGzipSaved": 8,
+        "types": "string",
+        "class": "runtime",
+        "readers": "WayfindingApp.tsx:41,112,146-147"
+      },
+      {
+        "path": "floorData.building.name.ar",
+        "count": 1,
+        "rawBytes": 23,
+        "sharePct": 0,
+        "marginalGzipSaved": 8,
+        "types": "string",
+        "class": "unused-browser",
+        "readers": "validate.ts / registry.ts (building.name, floorIds used only for validation)"
+      },
+      {
+        "path": "floorData.building.floorIds",
+        "count": 1,
+        "rawBytes": 22,
+        "sharePct": 0,
+        "marginalGzipSaved": 11,
+        "types": "array",
+        "class": "unused-browser",
+        "readers": "validate.ts / registry.ts (building.name, floorIds used only for validation)"
+      },
+      {
+        "path": "floorData.floor.metersPerUnit",
+        "count": 1,
+        "rawBytes": 20,
+        "sharePct": 0,
+        "marginalGzipSaved": 16,
+        "types": "null",
+        "class": "unused-browser",
+        "readers": "validate.ts (level, metersPerUnit, calibrationStatus)"
+      },
+      {
+        "path": "graph.metersPerUnit",
+        "count": 1,
+        "rawBytes": 20,
+        "sharePct": 0,
+        "marginalGzipSaved": 22,
+        "types": "null",
+        "class": "runtime",
+        "readers": "routing/index.ts:15,21-22,73,117-127,244"
+      },
+      {
+        "path": "graph.status",
+        "count": 1,
+        "rawBytes": 20,
+        "sharePct": 0,
+        "marginalGzipSaved": 13,
+        "types": "string",
+        "class": "runtime",
+        "readers": "routing/index.ts:15,21-22,73,117-127,244"
+      },
+      {
+        "path": "floorData.building.name.en",
+        "count": 1,
+        "rawBytes": 19,
+        "sharePct": 0,
+        "marginalGzipSaved": 2,
+        "types": "string",
+        "class": "unused-browser",
+        "readers": "validate.ts / registry.ts (building.name, floorIds used only for validation)"
+      },
+      {
+        "path": "floorData.kiosks[].id",
+        "count": 1,
+        "rawBytes": 19,
+        "sharePct": 0,
+        "marginalGzipSaved": 2,
+        "types": "string",
+        "class": "runtime",
+        "readers": "WayfindingApp.tsx:41,112,146-147"
+      },
+      {
+        "path": "floorData.floor.buildingId",
+        "count": 1,
+        "rawBytes": 18,
+        "sharePct": 0,
+        "marginalGzipSaved": 3,
+        "types": "string",
+        "class": "runtime",
+        "readers": "WayfindingApp.tsx:49,127,211,339,402; FloorMap.tsx:152-159; DestinationDetails.tsx:41"
+      },
+      {
+        "path": "floorData.floor.name.en",
+        "count": 1,
+        "rawBytes": 18,
+        "sharePct": 0,
+        "marginalGzipSaved": 2,
+        "types": "string",
+        "class": "runtime",
+        "readers": "WayfindingApp.tsx:49,127,211,339,402; FloorMap.tsx:152-159; DestinationDetails.tsx:41"
+      },
+      {
+        "path": "floorData.kiosks[].buildingId",
+        "count": 1,
+        "rawBytes": 18,
+        "sharePct": 0,
+        "marginalGzipSaved": -1,
+        "types": "string",
+        "class": "runtime",
+        "readers": "WayfindingApp.tsx:41,112,146-147"
+      },
+      {
+        "path": "floorData.kiosks[].status",
+        "count": 1,
+        "rawBytes": 18,
+        "sharePct": 0,
+        "marginalGzipSaved": 3,
+        "types": "string",
+        "class": "runtime",
+        "readers": "WayfindingApp.tsx:41,112,146-147"
+      },
+      {
+        "path": "floorData.schemaVersion",
+        "count": 1,
+        "rawBytes": 17,
+        "sharePct": 0,
+        "marginalGzipSaved": 5,
+        "types": "number",
+        "class": "unused-browser",
+        "readers": "validate.ts"
+      },
+      {
+        "path": "floorData.kiosks[].floorId",
+        "count": 1,
+        "rawBytes": 14,
+        "sharePct": 0,
+        "marginalGzipSaved": -3,
+        "types": "string",
+        "class": "runtime",
+        "readers": "WayfindingApp.tsx:41,112,146-147"
+      },
+      {
+        "path": "floorData.kiosks[].nodeId",
+        "count": 1,
+        "rawBytes": 13,
+        "sharePct": 0,
+        "marginalGzipSaved": 3,
+        "types": "null",
+        "class": "runtime",
+        "readers": "WayfindingApp.tsx:41,112,146-147"
+      },
+      {
+        "path": "floorData.building.id",
+        "count": 1,
+        "rawBytes": 10,
+        "sharePct": 0,
+        "marginalGzipSaved": -1,
+        "types": "string",
+        "class": "runtime",
+        "readers": "components/WayfindingApp.tsx:49,84"
+      },
+      {
+        "path": "floorData.floor.id",
+        "count": 1,
+        "rawBytes": 9,
+        "sharePct": 0,
+        "marginalGzipSaved": -3,
+        "types": "string",
+        "class": "runtime",
+        "readers": "WayfindingApp.tsx:49,127,211,339,402; FloorMap.tsx:152-159; DestinationDetails.tsx:41"
+      },
+      {
+        "path": "floorData.floor.level",
+        "count": 1,
+        "rawBytes": 9,
+        "sharePct": 0,
+        "marginalGzipSaved": 7,
+        "types": "number",
+        "class": "unused-browser",
+        "readers": "validate.ts (level, metersPerUnit, calibrationStatus)"
+      }
+    ]
+  },
+  "02": {
+    "servedSource": ".data/navigation/B03-GF.json.02 (published snapshot) + content/B03/02.json",
+    "bodyRawBytes": 1039156,
+    "bodyGzipBytes": 193803,
+    "pathCount": 120,
+    "paths": [
+      {
+        "path": "graph",
+        "count": 1,
+        "rawBytes": 974776,
+        "sharePct": 93.8,
+        "marginalGzipSaved": 184237,
+        "types": "object",
+        "class": "container",
+        "readers": "classified by children"
+      },
+      {
+        "path": "graph.navigableAreas",
+        "count": 1,
+        "rawBytes": 508573,
+        "sharePct": 48.94,
+        "marginalGzipSaved": 78727,
+        "types": "array",
+        "class": "runtime-hard-gate",
+        "readers": "routing/geometry-safety.ts:68-101 (route validity); routing/index.ts:75-76; lib/multi-floor-navigation.ts:95-96 (floorConstraints)"
+      },
+      {
+        "path": "graph.walls",
+        "count": 1,
+        "rawBytes": 447691,
+        "sharePct": 43.08,
+        "marginalGzipSaved": 102744,
+        "types": "array",
+        "class": "runtime-hard-gate",
+        "readers": "routing/geometry-safety.ts:68-101 (route validity); routing/index.ts:75-76; lib/multi-floor-navigation.ts:95-96 (floorConstraints)"
+      },
+      {
+        "path": "floorData",
+        "count": 1,
+        "rawBytes": 50800,
+        "sharePct": 4.89,
+        "marginalGzipSaved": 9160,
+        "types": "object",
+        "class": "container",
+        "readers": "classified by children"
+      },
+      {
+        "path": "floorData.rooms",
+        "count": 1,
+        "rawBytes": 49063,
+        "sharePct": 4.72,
+        "marginalGzipSaved": 8428,
+        "types": "object[]",
+        "class": "container",
+        "readers": "classified by children"
+      },
+      {
+        "path": "floorData.rooms[].provenance",
+        "count": 25,
+        "rawBytes": 24656,
+        "sharePct": 2.37,
+        "marginalGzipSaved": 1396,
+        "types": "object[]",
+        "class": "unused-browser",
+        "readers": "validate.ts / types.ts only (no browser reader); availability is not wired to any UI"
+      },
+      {
+        "path": "floorData.rooms[].provenance[].note",
+        "count": 122,
+        "rawBytes": 13506,
+        "sharePct": 1.3,
+        "marginalGzipSaved": 843,
+        "types": "string",
+        "class": "unused-browser",
+        "readers": "validate.ts / types.ts only (no browser reader); availability is not wired to any UI"
+      },
+      {
+        "path": "contents",
+        "count": 1,
+        "rawBytes": 13487,
+        "sharePct": 1.3,
+        "marginalGzipSaved": 816,
+        "types": "object[]",
+        "class": "container",
+        "readers": "classified by children"
+      },
+      {
+        "path": "graph.edges",
+        "count": 1,
+        "rawBytes": 12599,
+        "sharePct": 1.21,
+        "marginalGzipSaved": 1273,
+        "types": "object[]",
+        "class": "runtime",
+        "readers": "routing/index.ts:82-83,141-174; routing/visual-route.ts:95,116,131; lib/multi-floor-navigation.ts:38,117-123"
+      },
+      {
+        "path": "floorData.rooms[].polygon",
+        "count": 25,
+        "rawBytes": 9637,
+        "sharePct": 0.93,
+        "marginalGzipSaved": 4503,
+        "types": "null|array",
+        "class": "runtime",
+        "readers": "blockFootprint.ts:10; mapBlocks.ts:9-11; FloorMap.tsx:120,186-187; DestinationDetails.tsx:42-43; WayfindingApp.tsx:155"
+      },
+      {
+        "path": "contents[].description",
+        "count": 25,
+        "rawBytes": 9275,
+        "sharePct": 0.89,
+        "marginalGzipSaved": 466,
+        "types": "object",
+        "class": "runtime",
+        "readers": "WayfindingApp.tsx:137,142; RoomContentPresentation.tsx:16-18; DestinationDetails.tsx:36"
+      },
+      {
+        "path": "floorData.rooms[].provenance[].source",
+        "count": 122,
+        "rawBytes": 6670,
+        "sharePct": 0.64,
+        "marginalGzipSaved": 389,
+        "types": "string",
+        "class": "unused-browser",
+        "readers": "validate.ts / types.ts only (no browser reader); availability is not wired to any UI"
+      },
+      {
+        "path": "graph.nodes",
+        "count": 1,
+        "rawBytes": 5796,
+        "sharePct": 0.56,
+        "marginalGzipSaved": 450,
+        "types": "object[]",
+        "class": "runtime",
+        "readers": "routing/index.ts:78-79,133,141-151; lib/multi-floor-navigation.ts:41-64; routing/visual-route.ts:94,123-125"
+      },
+      {
+        "path": "contents[].description.ar",
+        "count": 25,
+        "rawBytes": 5700,
+        "sharePct": 0.55,
+        "marginalGzipSaved": 278,
+        "types": "string",
+        "class": "runtime",
+        "readers": "WayfindingApp.tsx:137,142; RoomContentPresentation.tsx:16-18; DestinationDetails.tsx:36"
+      },
+      {
+        "path": "floorData.rooms[].navigationNote",
+        "count": 25,
+        "rawBytes": 5255,
+        "sharePct": 0.51,
+        "marginalGzipSaved": 468,
+        "types": "object",
+        "class": "runtime",
+        "readers": "blockFootprint.ts:10; mapBlocks.ts:9-11; FloorMap.tsx:120,186-187; DestinationDetails.tsx:42-43; WayfindingApp.tsx:155"
+      },
+      {
+        "path": "contents[].description.en",
+        "count": 25,
+        "rawBytes": 3150,
+        "sharePct": 0.3,
+        "marginalGzipSaved": 171,
+        "types": "string",
+        "class": "runtime",
+        "readers": "WayfindingApp.tsx:137,142; RoomContentPresentation.tsx:16-18; DestinationDetails.tsx:36"
+      },
+      {
+        "path": "floorData.rooms[].navigationNote.ar",
+        "count": 25,
+        "rawBytes": 2940,
+        "sharePct": 0.28,
+        "marginalGzipSaved": 327,
+        "types": "string",
+        "class": "runtime",
+        "readers": "blockFootprint.ts:10; mapBlocks.ts:9-11; FloorMap.tsx:120,186-187; DestinationDetails.tsx:42-43; WayfindingApp.tsx:155"
+      },
+      {
+        "path": "contents[].imageAlt",
+        "count": 25,
+        "rawBytes": 2825,
+        "sharePct": 0.27,
+        "marginalGzipSaved": 129,
+        "types": "object",
+        "class": "runtime",
+        "readers": "WayfindingApp.tsx:137,142; RoomContentPresentation.tsx:16-18; DestinationDetails.tsx:36"
+      },
+      {
+        "path": "graph.edges[].geometry",
+        "count": 37,
+        "rawBytes": 2625,
+        "sharePct": 0.25,
+        "marginalGzipSaved": 281,
+        "types": "array",
+        "class": "runtime",
+        "readers": "routing/index.ts:82-83,141-174; routing/visual-route.ts:95,116,131; lib/multi-floor-navigation.ts:38,117-123"
+      },
+      {
+        "path": "floorData.rooms[].provenance[].status",
+        "count": 122,
+        "rawBytes": 2422,
+        "sharePct": 0.23,
+        "marginalGzipSaved": 60,
+        "types": "string",
+        "class": "unused-browser",
+        "readers": "validate.ts / types.ts only (no browser reader); availability is not wired to any UI"
+      },
+      {
+        "path": "floorData.rooms[].navigationNote.en",
+        "count": 25,
+        "rawBytes": 1815,
+        "sharePct": 0.17,
+        "marginalGzipSaved": 158,
+        "types": "string",
+        "class": "runtime",
+        "readers": "blockFootprint.ts:10; mapBlocks.ts:9-11; FloorMap.tsx:120,186-187; DestinationDetails.tsx:42-43; WayfindingApp.tsx:155"
+      },
+      {
+        "path": "floorData.rooms[].name",
+        "count": 25,
+        "rawBytes": 1442,
+        "sharePct": 0.14,
+        "marginalGzipSaved": 304,
+        "types": "object",
+        "class": "runtime",
+        "readers": "WayfindingApp.tsx:28,132,135,137,144,151,154; search/src/index.ts:57-63; MapLabelProjector.tsx:34-35"
+      },
+      {
+        "path": "contents[].imageAlt.ar",
+        "count": 25,
+        "rawBytes": 1375,
+        "sharePct": 0.13,
+        "marginalGzipSaved": 82,
+        "types": "string",
+        "class": "runtime",
+        "readers": "WayfindingApp.tsx:137,142; RoomContentPresentation.tsx:16-18; DestinationDetails.tsx:36"
+      },
+      {
+        "path": "graph.nodes[].point",
+        "count": 38,
+        "rawBytes": 1295,
+        "sharePct": 0.12,
+        "marginalGzipSaved": 176,
+        "types": "array",
+        "class": "runtime",
+        "readers": "routing/index.ts:78-79,133,141-151; lib/multi-floor-navigation.ts:41-64; routing/visual-route.ts:94,123-125"
+      },
+      {
+        "path": "floorData.mapFeatures",
+        "count": 1,
+        "rawBytes": 1181,
+        "sharePct": 0.11,
+        "marginalGzipSaved": 264,
+        "types": "object[]",
+        "class": "container",
+        "readers": "classified by children"
+      },
+      {
+        "path": "contents[].imageAlt.en",
+        "count": 25,
+        "rawBytes": 1100,
+        "sharePct": 0.11,
+        "marginalGzipSaved": 83,
+        "types": "string",
+        "class": "runtime",
+        "readers": "WayfindingApp.tsx:137,142; RoomContentPresentation.tsx:16-18; DestinationDetails.tsx:36"
+      },
+      {
+        "path": "graph.edges[].id",
+        "count": 37,
+        "rawBytes": 1077,
+        "sharePct": 0.1,
+        "marginalGzipSaved": 176,
+        "types": "string",
+        "class": "runtime",
+        "readers": "routing/index.ts:82-83,141-174; routing/visual-route.ts:95,116,131; lib/multi-floor-navigation.ts:38,117-123"
+      },
+      {
+        "path": "graph.edges[].distance",
+        "count": 37,
+        "rawBytes": 1053,
+        "sharePct": 0.1,
+        "marginalGzipSaved": 401,
+        "types": "number",
+        "class": "runtime",
+        "readers": "routing/index.ts:82-83,141-174; routing/visual-route.ts:95,116,131; lib/multi-floor-navigation.ts:38,117-123"
+      },
+      {
+        "path": "floorData.rooms[].aliases",
+        "count": 25,
+        "rawBytes": 1000,
+        "sharePct": 0.1,
+        "marginalGzipSaved": 284,
+        "types": "array",
+        "class": "runtime",
+        "readers": "WayfindingApp.tsx:28,132,135,137,144,151,154; search/src/index.ts:57-63; MapLabelProjector.tsx:34-35"
+      },
+      {
+        "path": "graph.edges[].from",
+        "count": 37,
+        "rawBytes": 998,
+        "sharePct": 0.1,
+        "marginalGzipSaved": 125,
+        "types": "string",
+        "class": "runtime",
+        "readers": "routing/index.ts:82-83,141-174; routing/visual-route.ts:95,116,131; lib/multi-floor-navigation.ts:38,117-123"
+      },
+      {
+        "path": "floorData.rooms[].provenance[].page",
+        "count": 122,
+        "rawBytes": 976,
+        "sharePct": 0.09,
+        "marginalGzipSaved": 47,
+        "types": "number",
+        "class": "unused-browser",
+        "readers": "validate.ts / types.ts only (no browser reader); availability is not wired to any UI"
+      },
+      {
+        "path": "graph.nodes[].id",
+        "count": 38,
+        "rawBytes": 971,
+        "sharePct": 0.09,
+        "marginalGzipSaved": 142,
+        "types": "string",
+        "class": "runtime",
+        "readers": "routing/index.ts:78-79,133,141-151; lib/multi-floor-navigation.ts:41-64; routing/visual-route.ts:94,123-125"
+      },
+      {
+        "path": "graph.edges[].distanceUnit",
+        "count": 37,
+        "rawBytes": 925,
+        "sharePct": 0.09,
+        "marginalGzipSaved": 14,
+        "types": "string",
+        "class": "runtime",
+        "readers": "routing/index.ts:82-83,141-174; routing/visual-route.ts:95,116,131; lib/multi-floor-navigation.ts:38,117-123"
+      },
+      {
+        "path": "graph.edges[].accessibility",
+        "count": 37,
+        "rawBytes": 925,
+        "sharePct": 0.09,
+        "marginalGzipSaved": 5,
+        "types": "string",
+        "class": "runtime",
+        "readers": "routing/index.ts:82-83,141-174; routing/visual-route.ts:95,116,131; lib/multi-floor-navigation.ts:38,117-123"
+      },
+      {
+        "path": "graph.edges[].to",
+        "count": 37,
+        "rawBytes": 911,
+        "sharePct": 0.09,
+        "marginalGzipSaved": 118,
+        "types": "string",
+        "class": "runtime",
+        "readers": "routing/index.ts:82-83,141-174; routing/visual-route.ts:95,116,131; lib/multi-floor-navigation.ts:38,117-123"
+      },
+      {
+        "path": "graph.edges[].restriction",
+        "count": 37,
+        "rawBytes": 851,
+        "sharePct": 0.08,
+        "marginalGzipSaved": 7,
+        "types": "string",
+        "class": "runtime",
+        "readers": "routing/index.ts:82-83,141-174; routing/visual-route.ts:95,116,131; lib/multi-floor-navigation.ts:38,117-123"
+      },
+      {
+        "path": "floorData.rooms[].doorNodeId",
+        "count": 25,
+        "rawBytes": 806,
+        "sharePct": 0.08,
+        "marginalGzipSaved": 100,
+        "types": "string|null",
+        "class": "runtime",
+        "readers": "WayfindingApp.tsx:28,132,135,137,144,151,154; search/src/index.ts:57-63; MapLabelProjector.tsx:34-35"
+      },
+      {
+        "path": "graph.nodes[].status",
+        "count": 38,
+        "rawBytes": 760,
+        "sharePct": 0.07,
+        "marginalGzipSaved": 14,
+        "types": "string",
+        "class": "runtime",
+        "readers": "routing/index.ts:78-79,133,141-151; lib/multi-floor-navigation.ts:41-64; routing/visual-route.ts:94,123-125"
+      },
+      {
+        "path": "floorData.rooms[].name.ar",
+        "count": 25,
+        "rawBytes": 747,
+        "sharePct": 0.07,
+        "marginalGzipSaved": 200,
+        "types": "string",
+        "class": "runtime",
+        "readers": "WayfindingApp.tsx:28,132,135,137,144,151,154; search/src/index.ts:57-63; MapLabelProjector.tsx:34-35"
+      },
+      {
+        "path": "graph.edges[].status",
+        "count": 37,
+        "rawBytes": 740,
+        "sharePct": 0.07,
+        "marginalGzipSaved": 4,
+        "types": "string",
+        "class": "runtime",
+        "readers": "routing/index.ts:82-83,141-174; routing/visual-route.ts:95,116,131; lib/multi-floor-navigation.ts:38,117-123"
+      },
+      {
+        "path": "graph.edges[].bidirectional",
+        "count": 37,
+        "rawBytes": 740,
+        "sharePct": 0.07,
+        "marginalGzipSaved": 16,
+        "types": "boolean",
+        "class": "runtime",
+        "readers": "routing/index.ts:82-83,141-174; routing/visual-route.ts:95,116,131; lib/multi-floor-navigation.ts:38,117-123"
+      },
+      {
+        "path": "floorData.rooms[].geometryRef",
+        "count": 25,
+        "rawBytes": 738,
+        "sharePct": 0.07,
+        "marginalGzipSaved": 57,
+        "types": "null|string",
+        "class": "unused-browser",
+        "readers": "validate.ts / types.ts only (no browser reader); availability is not wired to any UI"
+      },
+      {
+        "path": "floorData.rooms[].centroid",
+        "count": 25,
+        "rawBytes": 724,
+        "sharePct": 0.07,
+        "marginalGzipSaved": 268,
+        "types": "array",
+        "class": "runtime",
+        "readers": "blockFootprint.ts:10; mapBlocks.ts:9-11; FloorMap.tsx:120,186-187; DestinationDetails.tsx:42-43; WayfindingApp.tsx:155"
+      },
+      {
+        "path": "graph.edges[].pathType",
+        "count": 37,
+        "rawBytes": 709,
+        "sharePct": 0.07,
+        "marginalGzipSaved": 54,
+        "types": "string",
+        "class": "runtime",
+        "readers": "routing/index.ts:82-83,141-174; routing/visual-route.ts:95,116,131; lib/multi-floor-navigation.ts:38,117-123"
+      },
+      {
+        "path": "graph.nodes[].buildingId",
+        "count": 38,
+        "rawBytes": 684,
+        "sharePct": 0.07,
+        "marginalGzipSaved": 4,
+        "types": "string",
+        "class": "runtime",
+        "readers": "routing/index.ts:78-79,133,141-151; lib/multi-floor-navigation.ts:41-64; routing/visual-route.ts:94,123-125"
+      },
+      {
+        "path": "floorData.rooms[].geometryStatus",
+        "count": 25,
+        "rawBytes": 682,
+        "sharePct": 0.07,
+        "marginalGzipSaved": 22,
+        "types": "string",
+        "class": "runtime",
+        "readers": "blockFootprint.ts:10; mapBlocks.ts:9-11; FloorMap.tsx:120,186-187; DestinationDetails.tsx:42-43; WayfindingApp.tsx:155"
+      },
+      {
+        "path": "floorData.rooms[].contentRef",
+        "count": 25,
+        "rawBytes": 650,
+        "sharePct": 0.06,
+        "marginalGzipSaved": 103,
+        "types": "string",
+        "class": "runtime",
+        "readers": "WayfindingApp.tsx:28,132,135,137,144,151,154; search/src/index.ts:57-63; MapLabelProjector.tsx:34-35"
+      },
+      {
+        "path": "floorData.rooms[].displayFootprint",
+        "count": 1,
+        "rawBytes": 603,
+        "sharePct": 0.06,
+        "marginalGzipSaved": 126,
+        "types": "object",
+        "class": "runtime",
+        "readers": "components/blockFootprint.ts:10 (only when room.polygon is null)"
+      },
+      {
+        "path": "graph.nodes[].type",
+        "count": 38,
+        "rawBytes": 578,
+        "sharePct": 0.06,
+        "marginalGzipSaved": 22,
+        "types": "string",
+        "class": "runtime",
+        "readers": "routing/index.ts:78-79,133,141-151; lib/multi-floor-navigation.ts:41-64; routing/visual-route.ts:94,123-125"
+      },
+      {
+        "path": "floorData.mapFeatures[].provenance",
+        "count": 2,
+        "rawBytes": 540,
+        "sharePct": 0.05,
+        "marginalGzipSaved": 99,
+        "types": "object[]",
+        "class": "unused-browser",
+        "readers": "validate.ts / types.ts only (kind, name, accessibility, connectedFloorIds, buildingId, floorId, provenance)"
+      },
+      {
+        "path": "graph.nodes[].floorId",
+        "count": 38,
+        "rawBytes": 532,
+        "sharePct": 0.05,
+        "marginalGzipSaved": 3,
+        "types": "string",
+        "class": "runtime",
+        "readers": "routing/index.ts:78-79,133,141-151; lib/multi-floor-navigation.ts:41-64; routing/visual-route.ts:94,123-125"
+      },
+      {
+        "path": "graph.edges[].floorId",
+        "count": 37,
+        "rawBytes": 518,
+        "sharePct": 0.05,
+        "marginalGzipSaved": 18,
+        "types": "string",
+        "class": "runtime",
+        "readers": "routing/index.ts:82-83,141-174; routing/visual-route.ts:95,116,131; lib/multi-floor-navigation.ts:38,117-123"
+      },
+      {
+        "path": "floorData.rooms[].category",
+        "count": 25,
+        "rawBytes": 510,
+        "sharePct": 0.05,
+        "marginalGzipSaved": 58,
+        "types": "string",
+        "class": "runtime",
+        "readers": "WayfindingApp.tsx:28,132,135,137,144,151,154; search/src/index.ts:57-63; MapLabelProjector.tsx:34-35"
+      },
+      {
+        "path": "graph.nodes[].roomId",
+        "count": 22,
+        "rawBytes": 484,
+        "sharePct": 0.05,
+        "marginalGzipSaved": 85,
+        "types": "string",
+        "class": "runtime",
+        "readers": "routing/index.ts:78-79,133,141-151; lib/multi-floor-navigation.ts:41-64; routing/visual-route.ts:94,123-125"
+      },
+      {
+        "path": "floorData.rooms[].id",
+        "count": 25,
+        "rawBytes": 450,
+        "sharePct": 0.04,
+        "marginalGzipSaved": 78,
+        "types": "string",
+        "class": "runtime",
+        "readers": "WayfindingApp.tsx:28,132,135,137,144,151,154; search/src/index.ts:57-63; MapLabelProjector.tsx:34-35"
+      },
+      {
+        "path": "floorData.rooms[].buildingId",
+        "count": 25,
+        "rawBytes": 450,
+        "sharePct": 0.04,
+        "marginalGzipSaved": -4,
+        "types": "string",
+        "class": "runtime",
+        "readers": "WayfindingApp.tsx:28,132,135,137,144,151,154; search/src/index.ts:57-63; MapLabelProjector.tsx:34-35"
+      },
+      {
+        "path": "contents[].id",
+        "count": 25,
+        "rawBytes": 450,
+        "sharePct": 0.04,
+        "marginalGzipSaved": 97,
+        "types": "string",
+        "class": "runtime",
+        "readers": "WayfindingApp.tsx:137,142; RoomContentPresentation.tsx:16-18; DestinationDetails.tsx:36"
+      },
+      {
+        "path": "contents[].placeholder",
+        "count": 25,
+        "rawBytes": 450,
+        "sharePct": 0.04,
+        "marginalGzipSaved": 13,
+        "types": "boolean",
+        "class": "unused-browser",
+        "readers": "components/admin/CmsEditor.tsx:157 (admin checkbox); validate.ts:200"
+      },
+      {
+        "path": "floorData.rooms[].name.en",
+        "count": 25,
+        "rawBytes": 445,
+        "sharePct": 0.04,
+        "marginalGzipSaved": 77,
+        "types": "string",
+        "class": "runtime",
+        "readers": "WayfindingApp.tsx:28,132,135,137,144,151,154; search/src/index.ts:57-63; MapLabelProjector.tsx:34-35"
+      },
+      {
+        "path": "floorData.rooms[].displayFootprint.provenance",
+        "count": 1,
+        "rawBytes": 444,
+        "sharePct": 0.04,
+        "marginalGzipSaved": 60,
+        "types": "object[]",
+        "class": "unused-browser",
+        "readers": "validate.ts only; browser uses only displayFootprint.polygon (blockFootprint.ts:10)"
+      },
+      {
+        "path": "floorData.rooms[].floorId",
+        "count": 25,
+        "rawBytes": 350,
+        "sharePct": 0.03,
+        "marginalGzipSaved": -2,
+        "types": "string",
+        "class": "runtime",
+        "readers": "WayfindingApp.tsx:28,132,135,137,144,151,154; search/src/index.ts:57-63; MapLabelProjector.tsx:34-35"
+      },
+      {
+        "path": "floorData.mapFeatures[].provenance[].note",
+        "count": 2,
+        "rawBytes": 334,
+        "sharePct": 0.03,
+        "marginalGzipSaved": 82,
+        "types": "string",
+        "class": "unused-browser",
+        "readers": "validate.ts / types.ts only (kind, name, accessibility, connectedFloorIds, buildingId, floorId, provenance)"
+      },
+      {
+        "path": "floorData.rooms[].code",
+        "count": 25,
+        "rawBytes": 325,
+        "sharePct": 0.03,
+        "marginalGzipSaved": 86,
+        "types": "string",
+        "class": "runtime",
+        "readers": "WayfindingApp.tsx:28,132,135,137,144,151,154; search/src/index.ts:57-63; MapLabelProjector.tsx:34-35"
+      },
+      {
+        "path": "floorData.rooms[].public",
+        "count": 25,
+        "rawBytes": 325,
+        "sharePct": 0.03,
+        "marginalGzipSaved": 7,
+        "types": "boolean",
+        "class": "runtime",
+        "readers": "WayfindingApp.tsx:28,132,135,137,144,151,154; search/src/index.ts:57-63; MapLabelProjector.tsx:34-35"
+      },
+      {
+        "path": "contents[].image",
+        "count": 25,
+        "rawBytes": 300,
+        "sharePct": 0.03,
+        "marginalGzipSaved": 18,
+        "types": "null",
+        "class": "runtime",
+        "readers": "WayfindingApp.tsx:137,142; RoomContentPresentation.tsx:16-18; DestinationDetails.tsx:36"
+      },
+      {
+        "path": "floorData.rooms[].displayFootprint.provenance[].note",
+        "count": 2,
+        "rawBytes": 254,
+        "sharePct": 0.02,
+        "marginalGzipSaved": 51,
+        "types": "string",
+        "class": "unused-browser",
+        "readers": "validate.ts only; browser uses only displayFootprint.polygon (blockFootprint.ts:10)"
+      },
+      {
+        "path": "floorData.floor",
+        "count": 1,
+        "rawBytes": 244,
+        "sharePct": 0.02,
+        "marginalGzipSaved": 124,
+        "types": "object",
+        "class": "container",
+        "readers": "classified by children"
+      },
+      {
+        "path": "floorData.mapFeatures[].polygon",
+        "count": 2,
+        "rawBytes": 200,
+        "sharePct": 0.02,
+        "marginalGzipSaved": 87,
+        "types": "array",
+        "class": "runtime",
+        "readers": "components/FloorMap.tsx:165; mapBlocks.ts:15-16; blockFootprint.ts:15-21"
+      },
+      {
+        "path": "floorData.kiosks",
+        "count": 1,
+        "rawBytes": 172,
+        "sharePct": 0.02,
+        "marginalGzipSaved": 49,
+        "types": "object[]",
+        "class": "runtime",
+        "readers": "WayfindingApp.tsx:41,112,146-147"
+      },
+      {
+        "path": "floorData.mapFeatures[].provenance[].source",
+        "count": 2,
+        "rawBytes": 110,
+        "sharePct": 0.01,
+        "marginalGzipSaved": 10,
+        "types": "string",
+        "class": "unused-browser",
+        "readers": "validate.ts / types.ts only (kind, name, accessibility, connectedFloorIds, buildingId, floorId, provenance)"
+      },
+      {
+        "path": "floorData.rooms[].displayFootprint.polygon",
+        "count": 1,
+        "rawBytes": 108,
+        "sharePct": 0.01,
+        "marginalGzipSaved": 45,
+        "types": "array",
+        "class": "runtime",
+        "readers": "components/blockFootprint.ts:10 (only when room.polygon is null)"
+      },
+      {
+        "path": "floorData.rooms[].displayFootprint.provenance[].source",
+        "count": 2,
+        "rawBytes": 108,
+        "sharePct": 0.01,
+        "marginalGzipSaved": 4,
+        "types": "string",
+        "class": "unused-browser",
+        "readers": "validate.ts only; browser uses only displayFootprint.polygon (blockFootprint.ts:10)"
+      },
+      {
+        "path": "floorData.mapFeatures[].name",
+        "count": 2,
+        "rawBytes": 106,
+        "sharePct": 0.01,
+        "marginalGzipSaved": 25,
+        "types": "object",
+        "class": "unused-browser",
+        "readers": "validate.ts / types.ts only (kind, name, accessibility, connectedFloorIds, buildingId, floorId, provenance)"
+      },
+      {
+        "path": "floorData.building",
+        "count": 1,
+        "rawBytes": 104,
+        "sharePct": 0.01,
+        "marginalGzipSaved": 34,
+        "types": "object",
+        "class": "unused-browser",
+        "readers": "validate.ts / registry.ts (building.name, floorIds used only for validation)"
+      },
+      {
+        "path": "floorData.kiosks[].name",
+        "count": 1,
+        "rawBytes": 72,
+        "sharePct": 0.01,
+        "marginalGzipSaved": 32,
+        "types": "object",
+        "class": "runtime",
+        "readers": "WayfindingApp.tsx:41,112,146-147"
+      },
+      {
+        "path": "floorData.floor.name",
+        "count": 1,
+        "rawBytes": 59,
+        "sharePct": 0.01,
+        "marginalGzipSaved": 20,
+        "types": "object",
+        "class": "runtime",
+        "readers": "WayfindingApp.tsx:49,127,211,339,402; FloorMap.tsx:152-159; DestinationDetails.tsx:41"
+      },
+      {
+        "path": "floorData.mapFeatures[].name.ar",
+        "count": 2,
+        "rawBytes": 56,
+        "sharePct": 0.01,
+        "marginalGzipSaved": 16,
+        "types": "string",
+        "class": "unused-browser",
+        "readers": "validate.ts / types.ts only (kind, name, accessibility, connectedFloorIds, buildingId, floorId, provenance)"
+      },
+      {
+        "path": "floorData.mapFeatures[].geometryStatus",
+        "count": 2,
+        "rawBytes": 56,
+        "sharePct": 0.01,
+        "marginalGzipSaved": 0,
+        "types": "string",
+        "class": "runtime",
+        "readers": "components/FloorMap.tsx:165; mapBlocks.ts:15-16; blockFootprint.ts:15-21"
+      },
+      {
+        "path": "floorData.floor.mapAsset",
+        "count": 1,
+        "rawBytes": 55,
+        "sharePct": 0.01,
+        "marginalGzipSaved": 40,
+        "types": "string",
+        "class": "runtime",
+        "readers": "WayfindingApp.tsx:49,127,211,339,402; FloorMap.tsx:152-159; DestinationDetails.tsx:41"
+      },
+      {
+        "path": "floorData.building.name",
+        "count": 1,
+        "rawBytes": 52,
+        "sharePct": 0.01,
+        "marginalGzipSaved": 12,
+        "types": "object",
+        "class": "unused-browser",
+        "readers": "validate.ts / registry.ts (building.name, floorIds used only for validation)"
+      },
+      {
+        "path": "floorData.mapFeatures[].accessibility",
+        "count": 2,
+        "rawBytes": 50,
+        "sharePct": 0,
+        "marginalGzipSaved": 1,
+        "types": "string",
+        "class": "unused-browser",
+        "readers": "validate.ts / types.ts only (kind, name, accessibility, connectedFloorIds, buildingId, floorId, provenance)"
+      },
+      {
+        "path": "floorData.mapFeatures[].id",
+        "count": 2,
+        "rawBytes": 48,
+        "sharePct": 0,
+        "marginalGzipSaved": 9,
+        "types": "string",
+        "class": "runtime",
+        "readers": "components/FloorMap.tsx:165; mapBlocks.ts:15-16; blockFootprint.ts:15-21"
+      },
+      {
+        "path": "floorData.mapFeatures[].connectedFloorIds",
+        "count": 2,
+        "rawBytes": 44,
+        "sharePct": 0,
+        "marginalGzipSaved": 13,
+        "types": "array",
+        "class": "unused-browser",
+        "readers": "validate.ts / types.ts only (kind, name, accessibility, connectedFloorIds, buildingId, floorId, provenance)"
+      },
+      {
+        "path": "graph.nodes[].transitionId",
+        "count": 1,
+        "rawBytes": 43,
+        "sharePct": 0,
+        "marginalGzipSaved": 12,
+        "types": "string",
+        "class": "runtime",
+        "readers": "routing/index.ts:78-79,133,141-151; lib/multi-floor-navigation.ts:41-64; routing/visual-route.ts:94,123-125"
+      },
+      {
+        "path": "graph.nodes[].transitionName",
+        "count": 1,
+        "rawBytes": 42,
+        "sharePct": 0,
+        "marginalGzipSaved": 12,
+        "types": "string",
+        "class": "runtime",
+        "readers": "routing/index.ts:78-79,133,141-151; lib/multi-floor-navigation.ts:41-64; routing/visual-route.ts:94,123-125"
+      },
+      {
+        "path": "floorData.rooms[].displayFootprint.provenance[].status",
+        "count": 2,
+        "rawBytes": 40,
+        "sharePct": 0,
+        "marginalGzipSaved": 1,
+        "types": "string",
+        "class": "unused-browser",
+        "readers": "validate.ts only; browser uses only displayFootprint.polygon (blockFootprint.ts:10)"
+      },
+      {
+        "path": "floorData.mapFeatures[].provenance[].status",
+        "count": 2,
+        "rawBytes": 40,
+        "sharePct": 0,
+        "marginalGzipSaved": 0,
+        "types": "string",
+        "class": "unused-browser",
+        "readers": "validate.ts / types.ts only (kind, name, accessibility, connectedFloorIds, buildingId, floorId, provenance)"
+      },
+      {
+        "path": "floorData.kiosks[].name.ar",
+        "count": 1,
+        "rawBytes": 37,
+        "sharePct": 0,
+        "marginalGzipSaved": 23,
+        "types": "string",
+        "class": "runtime",
+        "readers": "WayfindingApp.tsx:41,112,146-147"
+      },
+      {
+        "path": "floorData.mapFeatures[].buildingId",
+        "count": 2,
+        "rawBytes": 36,
+        "sharePct": 0,
+        "marginalGzipSaved": 2,
+        "types": "string",
+        "class": "unused-browser",
+        "readers": "validate.ts / types.ts only (kind, name, accessibility, connectedFloorIds, buildingId, floorId, provenance)"
+      },
+      {
+        "path": "graph.nodes[].transitionAccessibility",
+        "count": 1,
+        "rawBytes": 35,
+        "sharePct": 0,
+        "marginalGzipSaved": 5,
+        "types": "string",
+        "class": "runtime",
+        "readers": "routing/index.ts:78-79,133,141-151; lib/multi-floor-navigation.ts:41-64; routing/visual-route.ts:94,123-125"
+      },
+      {
+        "path": "floorData.mapFeatures[].kind",
+        "count": 2,
+        "rawBytes": 34,
+        "sharePct": 0,
+        "marginalGzipSaved": 6,
+        "types": "string",
+        "class": "unused-browser",
+        "readers": "validate.ts / types.ts only (kind, name, accessibility, connectedFloorIds, buildingId, floorId, provenance)"
+      },
+      {
+        "path": "graph.nodes[].transitionRestriction",
+        "count": 1,
+        "rawBytes": 33,
+        "sharePct": 0,
+        "marginalGzipSaved": 3,
+        "types": "string",
+        "class": "runtime",
+        "readers": "routing/index.ts:78-79,133,141-151; lib/multi-floor-navigation.ts:41-64; routing/visual-route.ts:94,123-125"
+      },
+      {
+        "path": "graph.routingPolicy",
+        "count": 1,
+        "rawBytes": 31,
+        "sharePct": 0,
+        "marginalGzipSaved": 43,
+        "types": "string",
+        "class": "runtime",
+        "readers": "routing/index.ts:15,21-22,73,117-127,244"
+      },
+      {
+        "path": "floorData.floor.name.ar",
+        "count": 1,
+        "rawBytes": 30,
+        "sharePct": 0,
+        "marginalGzipSaved": 15,
+        "types": "string",
+        "class": "runtime",
+        "readers": "WayfindingApp.tsx:49,127,211,339,402; FloorMap.tsx:152-159; DestinationDetails.tsx:41"
+      },
+      {
+        "path": "floorData.mapFeatures[].name.en",
+        "count": 2,
+        "rawBytes": 30,
+        "sharePct": 0,
+        "marginalGzipSaved": 6,
+        "types": "string",
+        "class": "unused-browser",
+        "readers": "validate.ts / types.ts only (kind, name, accessibility, connectedFloorIds, buildingId, floorId, provenance)"
+      },
+      {
+        "path": "floorData.floor.calibrationStatus",
+        "count": 1,
+        "rawBytes": 29,
+        "sharePct": 0,
+        "marginalGzipSaved": 6,
+        "types": "string",
+        "class": "unused-browser",
+        "readers": "validate.ts (level, metersPerUnit, calibrationStatus)"
+      },
+      {
+        "path": "graph.calibrationStatus",
+        "count": 1,
+        "rawBytes": 29,
+        "sharePct": 0,
+        "marginalGzipSaved": 27,
+        "types": "string",
+        "class": "runtime",
+        "readers": "routing/index.ts:15,21-22,73,117-127,244"
+      },
+      {
+        "path": "floorData.floor.viewBox",
+        "count": 1,
+        "rawBytes": 28,
+        "sharePct": 0,
+        "marginalGzipSaved": 25,
+        "types": "array",
+        "class": "runtime",
+        "readers": "WayfindingApp.tsx:49,127,211,339,402; FloorMap.tsx:152-159; DestinationDetails.tsx:41"
+      },
+      {
+        "path": "floorData.rooms[].displayFootprint.geometryStatus",
+        "count": 1,
+        "rawBytes": 28,
+        "sharePct": 0,
+        "marginalGzipSaved": -1,
+        "types": "string",
+        "class": "unused-browser",
+        "readers": "validate.ts only; browser uses only displayFootprint.polygon (blockFootprint.ts:10)"
+      },
+      {
+        "path": "floorData.mapFeatures[].floorId",
+        "count": 2,
+        "rawBytes": 28,
+        "sharePct": 0,
+        "marginalGzipSaved": -4,
+        "types": "string",
+        "class": "unused-browser",
+        "readers": "validate.ts / types.ts only (kind, name, accessibility, connectedFloorIds, buildingId, floorId, provenance)"
+      },
+      {
+        "path": "floorData.building.floorIds",
+        "count": 1,
+        "rawBytes": 27,
+        "sharePct": 0,
+        "marginalGzipSaved": 14,
+        "types": "array",
+        "class": "unused-browser",
+        "readers": "validate.ts / registry.ts (building.name, floorIds used only for validation)"
+      },
+      {
+        "path": "floorData.kiosks[].name.en",
+        "count": 1,
+        "rawBytes": 25,
+        "sharePct": 0,
+        "marginalGzipSaved": 5,
+        "types": "string",
+        "class": "runtime",
+        "readers": "WayfindingApp.tsx:41,112,146-147"
+      },
+      {
+        "path": "floorData.building.name.ar",
+        "count": 1,
+        "rawBytes": 23,
+        "sharePct": 0,
+        "marginalGzipSaved": 9,
+        "types": "string",
+        "class": "unused-browser",
+        "readers": "validate.ts / registry.ts (building.name, floorIds used only for validation)"
+      },
+      {
+        "path": "floorData.floor.metersPerUnit",
+        "count": 1,
+        "rawBytes": 20,
+        "sharePct": 0,
+        "marginalGzipSaved": 17,
+        "types": "null",
+        "class": "unused-browser",
+        "readers": "validate.ts (level, metersPerUnit, calibrationStatus)"
+      },
+      {
+        "path": "graph.metersPerUnit",
+        "count": 1,
+        "rawBytes": 20,
+        "sharePct": 0,
+        "marginalGzipSaved": 22,
+        "types": "null",
+        "class": "runtime",
+        "readers": "routing/index.ts:15,21-22,73,117-127,244"
+      },
+      {
+        "path": "graph.status",
+        "count": 1,
+        "rawBytes": 20,
+        "sharePct": 0,
+        "marginalGzipSaved": 18,
+        "types": "string",
+        "class": "runtime",
+        "readers": "routing/index.ts:15,21-22,73,117-127,244"
+      },
+      {
+        "path": "floorData.building.name.en",
+        "count": 1,
+        "rawBytes": 19,
+        "sharePct": 0,
+        "marginalGzipSaved": 1,
+        "types": "string",
+        "class": "unused-browser",
+        "readers": "validate.ts / registry.ts (building.name, floorIds used only for validation)"
+      },
+      {
+        "path": "floorData.floor.name.en",
+        "count": 1,
+        "rawBytes": 19,
+        "sharePct": 0,
+        "marginalGzipSaved": 2,
+        "types": "string",
+        "class": "runtime",
+        "readers": "WayfindingApp.tsx:49,127,211,339,402; FloorMap.tsx:152-159; DestinationDetails.tsx:41"
+      },
+      {
+        "path": "floorData.kiosks[].id",
+        "count": 1,
+        "rawBytes": 19,
+        "sharePct": 0,
+        "marginalGzipSaved": 2,
+        "types": "string",
+        "class": "runtime",
+        "readers": "WayfindingApp.tsx:41,112,146-147"
+      },
+      {
+        "path": "floorData.floor.buildingId",
+        "count": 1,
+        "rawBytes": 18,
+        "sharePct": 0,
+        "marginalGzipSaved": 5,
+        "types": "string",
+        "class": "runtime",
+        "readers": "WayfindingApp.tsx:49,127,211,339,402; FloorMap.tsx:152-159; DestinationDetails.tsx:41"
+      },
+      {
+        "path": "floorData.kiosks[].buildingId",
+        "count": 1,
+        "rawBytes": 18,
+        "sharePct": 0,
+        "marginalGzipSaved": 0,
+        "types": "string",
+        "class": "runtime",
+        "readers": "WayfindingApp.tsx:41,112,146-147"
+      },
+      {
+        "path": "floorData.kiosks[].status",
+        "count": 1,
+        "rawBytes": 18,
+        "sharePct": 0,
+        "marginalGzipSaved": 2,
+        "types": "string",
+        "class": "runtime",
+        "readers": "WayfindingApp.tsx:41,112,146-147"
+      },
+      {
+        "path": "floorData.schemaVersion",
+        "count": 1,
+        "rawBytes": 17,
+        "sharePct": 0,
+        "marginalGzipSaved": 4,
+        "types": "number",
+        "class": "unused-browser",
+        "readers": "validate.ts"
+      },
+      {
+        "path": "floorData.rooms[].displayFootprint.provenance[].page",
+        "count": 2,
+        "rawBytes": 16,
+        "sharePct": 0,
+        "marginalGzipSaved": 1,
+        "types": "number",
+        "class": "unused-browser",
+        "readers": "validate.ts only; browser uses only displayFootprint.polygon (blockFootprint.ts:10)"
+      },
+      {
+        "path": "floorData.mapFeatures[].provenance[].page",
+        "count": 2,
+        "rawBytes": 16,
+        "sharePct": 0,
+        "marginalGzipSaved": 2,
+        "types": "number",
+        "class": "unused-browser",
+        "readers": "validate.ts / types.ts only (kind, name, accessibility, connectedFloorIds, buildingId, floorId, provenance)"
+      },
+      {
+        "path": "floorData.kiosks[].floorId",
+        "count": 1,
+        "rawBytes": 14,
+        "sharePct": 0,
+        "marginalGzipSaved": -2,
+        "types": "string",
+        "class": "runtime",
+        "readers": "WayfindingApp.tsx:41,112,146-147"
+      },
+      {
+        "path": "floorData.kiosks[].nodeId",
+        "count": 1,
+        "rawBytes": 13,
+        "sharePct": 0,
+        "marginalGzipSaved": 3,
+        "types": "null",
+        "class": "runtime",
+        "readers": "WayfindingApp.tsx:41,112,146-147"
+      },
+      {
+        "path": "floorData.building.id",
+        "count": 1,
+        "rawBytes": 10,
+        "sharePct": 0,
+        "marginalGzipSaved": -2,
+        "types": "string",
+        "class": "runtime",
+        "readers": "components/WayfindingApp.tsx:49,84"
+      },
+      {
+        "path": "floorData.floor.id",
+        "count": 1,
+        "rawBytes": 9,
+        "sharePct": 0,
+        "marginalGzipSaved": 3,
+        "types": "string",
+        "class": "runtime",
+        "readers": "WayfindingApp.tsx:49,127,211,339,402; FloorMap.tsx:152-159; DestinationDetails.tsx:41"
+      },
+      {
+        "path": "floorData.floor.level",
+        "count": 1,
+        "rawBytes": 9,
+        "sharePct": 0,
+        "marginalGzipSaved": 8,
+        "types": "number",
+        "class": "unused-browser",
+        "readers": "validate.ts (level, metersPerUnit, calibrationStatus)"
+      }
+    ]
+  }
+}

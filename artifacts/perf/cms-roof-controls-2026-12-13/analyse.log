@@ -1,0 +1,85 @@
+1920x1080|en|GF {"name":7,"wrapped":7,"name-code":12,"code":9,"none":10} none: G-10,G-12,G-13,G-21,G-34,G-35,G-36,G-37,G-39,G-49 em 9.23 - 14.87
+1920x1080|en|GF|larger {"name":8,"wrapped":9,"name-code":9,"code":9,"none":10} none: G-10,G-12,G-13,G-21,G-34,G-35,G-36,G-37,G-39,G-49 em 9.23 - 18.31
+1920x1080|en|GF|smaller {"name":4,"wrapped":4,"name-code":18,"code":9,"none":10} none: G-10,G-12,G-13,G-21,G-34,G-35,G-36,G-37,G-39,G-49 em 9.23 - 11.95
+1920x1080|en|GF|larger+both {"name":2,"wrapped":3,"name-code":21,"code":9,"none":10} none: G-10,G-12,G-13,G-21,G-34,G-35,G-36,G-37,G-39,G-49 em 9.06 - 18.31
+1920x1080|en|GF|name {"name":16,"wrapped":10,"name-code":0,"code":9,"none":10} none: G-10,G-12,G-13,G-21,G-34,G-35,G-36,G-37,G-39,G-49 em 9.23 - 14.87
+1920x1080|en|GF|code {"name":0,"wrapped":0,"name-code":0,"code":35,"none":10} none: G-10,G-12,G-13,G-21,G-34,G-35,G-36,G-37,G-39,G-49 em 9.57 - 14.65
+1920x1080|en|GF|both {"name":2,"wrapped":3,"name-code":21,"code":9,"none":10} none: G-10,G-12,G-13,G-21,G-34,G-35,G-36,G-37,G-39,G-49 em 9.06 - 14.87
+1920x1080|en|01 {"name":3,"wrapped":2,"name-code":12,"code":18,"none":9} none: F-19,F-30,F-38,F-41,F-43,F-44,F-46,F-48,F-59 em 9.05 - 14.9
+1920x1080|en|01|larger {"name":3,"wrapped":5,"name-code":9,"code":18,"none":9} none: F-19,F-30,F-38,F-41,F-43,F-44,F-46,F-48,F-59 em 9.05 - 18.65
+1920x1080|en|01|smaller {"name":2,"wrapped":1,"name-code":14,"code":18,"none":9} none: F-19,F-30,F-38,F-41,F-43,F-44,F-46,F-48,F-59 em 9.05 - 12
+1920x1080|en|01|larger+both {"name":0,"wrapped":1,"name-code":16,"code":18,"none":9} none: F-19,F-30,F-38,F-41,F-43,F-44,F-46,F-48,F-59 em 9.05 - 18.65
+1920x1080|en|01|name {"name":8,"wrapped":9,"name-code":0,"code":18,"none":9} none: F-19,F-30,F-38,F-41,F-43,F-44,F-46,F-48,F-59 em 9.27 - 14.9
+1920x1080|en|01|code {"name":0,"wrapped":0,"name-code":0,"code":35,"none":9} none: F-19,F-30,F-38,F-41,F-43,F-44,F-46,F-48,F-59 em 9.27 - 14.9
+1920x1080|en|01|both {"name":0,"wrapped":1,"name-code":16,"code":18,"none":9} none: F-19,F-30,F-38,F-41,F-43,F-44,F-46,F-48,F-59 em 9.05 - 14.9
+1920x1080|en|02 {"name":3,"wrapped":2,"name-code":12,"code":0,"none":0} none:  em 9.5 - 14.92
+1920x1080|en|02|larger {"name":4,"wrapped":3,"name-code":10,"code":0,"none":0} none:  em 9.5 - 18.63
+1920x1080|en|02|smaller {"name":3,"wrapped":1,"name-code":13,"code":0,"none":0} none:  em 9.5 - 11.94
+1920x1080|en|02|larger+both {"name":3,"wrapped":0,"name-code":14,"code":0,"none":0} none:  em 9.02 - 18.63
+1920x1080|en|02|name {"name":12,"wrapped":5,"name-code":0,"code":0,"none":0} none:  em 9.5 - 14.92
+1920x1080|en|02|code {"name":0,"wrapped":0,"name-code":0,"code":17,"none":0} none:  em 13.78 - 14.96
+1920x1080|en|02|both {"name":3,"wrapped":0,"name-code":14,"code":0,"none":0} none:  em 9.02 - 14.92
+1920x1080|ar|GF {"name":11,"wrapped":5,"name-code":14,"code":6,"none":9} none: G-10,G-12,G-13,G-21,G-35,G-36,G-37,G-39,G-49 em 9.25 - 14.94
+1920x1080|ar|GF|larger {"name":10,"wrapped":8,"name-code":12,"code":6,"none":9} none: G-10,G-12,G-13,G-21,G-35,G-36,G-37,G-39,G-49 em 9.25 - 18.31
+1920x1080|ar|GF|smaller {"name":6,"wrapped":5,"name-code":19,"code":6,"none":9} none: G-10,G-12,G-13,G-21,G-35,G-36,G-37,G-39,G-49 em 9.25 - 11.95
+1920x1080|ar|GF|larger+both {"name":3,"wrapped":3,"name-code":24,"code":6,"none":9} none: G-10,G-12,G-13,G-21,G-35,G-36,G-37,G-39,G-49 em 9.08 - 18.31
+1920x1080|ar|GF|name {"name":19,"wrapped":11,"name-code":0,"code":6,"none":9} none: G-10,G-12,G-13,G-21,G-35,G-36,G-37,G-39,G-49 em 9.25 - 14.94
+1920x1080|ar|GF|code {"name":0,"wrapped":0,"name-code":0,"code":35,"none":10} none: G-10,G-12,G-13,G-21,G-34,G-35,G-36,G-37,G-39,G-49 em 9.57 - 14.65
+1920x1080|ar|GF|both {"name":3,"wrapped":3,"name-code":24,"code":6,"none":9} none: G-10,G-12,G-13,G-21,G-35,G-36,G-37,G-39,G-49 em 9.08 - 14.94
+1920x1080|ar|01 {"name":2,"wrapped":6,"name-code":16,"code":11,"none":9} none: F-19,F-30,F-38,F-41,F-43,F-44,F-46,F-48,F-59 em 9.11 - 14.83
+1920x1080|ar|01|larger {"name":2,"wrapped":12,"name-code":10,"code":11,"none":9} none: F-19,F-30,F-38,F-41,F-43,F-44,F-46,F-48,F-59 em 9.11 - 18.54
+1920x1080|ar|01|smaller {"name":2,"wrapped":4,"name-code":18,"code":11,"none":9} none: F-19,F-30,F-38,F-41,F-43,F-44,F-46,F-48,F-59 em 9.11 - 12
+1920x1080|ar|01|larger+both {"name":0,"wrapped":3,"name-code":21,"code":11,"none":9} none: F-19,F-30,F-38,F-41,F-43,F-44,F-46,F-48,F-59 em 9.11 - 18.54
+1920x1080|ar|01|name {"name":7,"wrapped":17,"name-code":0,"code":11,"none":9} none: F-19,F-30,F-38,F-41,F-43,F-44,F-46,F-48,F-59 em 9.11 - 14.83
+1920x1080|ar|01|code {"name":0,"wrapped":0,"name-code":0,"code":35,"none":9} none: F-19,F-30,F-38,F-41,F-43,F-44,F-46,F-48,F-59 em 9.27 - 14.9
+1920x1080|ar|01|both {"name":0,"wrapped":3,"name-code":21,"code":11,"none":9} none: F-19,F-30,F-38,F-41,F-43,F-44,F-46,F-48,F-59 em 9.11 - 14.83
+1920x1080|ar|02 {"name":4,"wrapped":0,"name-code":12,"code":1,"none":0} none:  em 9.01 - 14.92
+1920x1080|ar|02|larger {"name":5,"wrapped":1,"name-code":10,"code":1,"none":0} none:  em 9.01 - 18.65
+1920x1080|ar|02|smaller {"name":4,"wrapped":0,"name-code":12,"code":1,"none":0} none:  em 9.01 - 11.97
+1920x1080|ar|02|larger+both {"name":3,"wrapped":0,"name-code":13,"code":1,"none":0} none:  em 9.01 - 18.63
+1920x1080|ar|02|name {"name":13,"wrapped":3,"name-code":0,"code":1,"none":0} none:  em 9.01 - 14.92
+1920x1080|ar|02|code {"name":0,"wrapped":0,"name-code":0,"code":17,"none":0} none:  em 13.78 - 14.96
+1920x1080|ar|02|both {"name":3,"wrapped":0,"name-code":13,"code":1,"none":0} none:  em 9.01 - 14.92
+3840x2160|en|GF {"name":4,"wrapped":1,"name-code":39,"code":1,"none":0} none:  em 9.45 - 15.06
+3840x2160|en|GF|larger {"name":5,"wrapped":5,"name-code":34,"code":1,"none":0} none:  em 9.44 - 18.67
+3840x2160|en|GF|smaller {"name":1,"wrapped":1,"name-code":42,"code":1,"none":0} none:  em 9.46 - 12.05
+3840x2160|en|GF|larger+both {"name":0,"wrapped":1,"name-code":43,"code":1,"none":0} none:  em 9.44 - 18.67
+3840x2160|en|GF|name {"name":37,"wrapped":7,"name-code":0,"code":1,"none":0} none:  em 9.45 - 15.06
+3840x2160|en|GF|code {"name":0,"wrapped":0,"name-code":0,"code":45,"none":0} none:  em 9.45 - 15.06
+3840x2160|en|GF|both {"name":0,"wrapped":1,"name-code":43,"code":1,"none":0} none:  em 9.45 - 15.06
+3840x2160|en|01 {"name":5,"wrapped":2,"name-code":34,"code":2,"none":1} none: F-59 em 9.55 - 15
+3840x2160|en|01|larger {"name":7,"wrapped":2,"name-code":33,"code":2,"none":0} none:  em 9.55 - 18.67
+3840x2160|en|01|smaller {"name":6,"wrapped":0,"name-code":35,"code":2,"none":1} none: F-59 em 9.55 - 12
+3840x2160|en|01|larger+both {"name":2,"wrapped":0,"name-code":40,"code":2,"none":0} none:  em 9.18 - 18.54
+3840x2160|en|01|name {"name":23,"wrapped":18,"name-code":0,"code":2,"none":1} none: F-59 em 9.55 - 15
+3840x2160|en|01|code {"name":0,"wrapped":0,"name-code":0,"code":43,"none":1} none: F-59 em 12.32 - 15
+3840x2160|en|01|both {"name":1,"wrapped":0,"name-code":40,"code":2,"none":1} none: F-59 em 9.18 - 15
+3840x2160|en|02 {"name":0,"wrapped":0,"name-code":17,"code":0,"none":0} none:  em 14.4 - 14.96
+3840x2160|en|02|larger {"name":2,"wrapped":0,"name-code":15,"code":0,"none":0} none:  em 18 - 18.7
+3840x2160|en|02|smaller {"name":0,"wrapped":0,"name-code":17,"code":0,"none":0} none:  em 11.52 - 11.97
+3840x2160|en|02|larger+both {"name":0,"wrapped":0,"name-code":17,"code":0,"none":0} none:  em 16.92 - 18.7
+3840x2160|en|02|name {"name":16,"wrapped":1,"name-code":0,"code":0,"none":0} none:  em 14.4 - 14.96
+3840x2160|en|02|code {"name":0,"wrapped":0,"name-code":0,"code":17,"none":0} none:  em 14.4 - 14.96
+3840x2160|en|02|both {"name":0,"wrapped":0,"name-code":17,"code":0,"none":0} none:  em 14.4 - 14.96
+3840x2160|ar|GF {"name":3,"wrapped":5,"name-code":36,"code":1,"none":0} none:  em 9.45 - 15.06
+3840x2160|ar|GF|larger {"name":7,"wrapped":4,"name-code":33,"code":1,"none":0} none:  em 9.44 - 18.82
+3840x2160|ar|GF|smaller {"name":1,"wrapped":1,"name-code":42,"code":1,"none":0} none:  em 9.46 - 12.05
+3840x2160|ar|GF|larger+both {"name":1,"wrapped":1,"name-code":42,"code":1,"none":0} none:  em 9.44 - 18.82
+3840x2160|ar|GF|name {"name":35,"wrapped":9,"name-code":0,"code":1,"none":0} none:  em 9.45 - 15.06
+3840x2160|ar|GF|code {"name":0,"wrapped":0,"name-code":0,"code":45,"none":0} none:  em 9.45 - 15.06
+3840x2160|ar|GF|both {"name":1,"wrapped":1,"name-code":42,"code":1,"none":0} none:  em 9.45 - 15.06
+3840x2160|ar|01 {"name":3,"wrapped":10,"name-code":29,"code":1,"none":1} none: F-59 em 10.82 - 15
+3840x2160|ar|01|larger {"name":4,"wrapped":11,"name-code":27,"code":1,"none":1} none: F-59 em 10.82 - 18.75
+3840x2160|ar|01|smaller {"name":7,"wrapped":2,"name-code":33,"code":1,"none":1} none: F-59 em 9.32 - 12
+3840x2160|ar|01|larger+both {"name":0,"wrapped":1,"name-code":41,"code":1,"none":1} none: F-59 em 9.01 - 18.75
+3840x2160|ar|01|name {"name":28,"wrapped":14,"name-code":0,"code":1,"none":1} none: F-59 em 10.82 - 15
+3840x2160|ar|01|code {"name":0,"wrapped":0,"name-code":0,"code":43,"none":1} none: F-59 em 12.32 - 15
+3840x2160|ar|01|both {"name":0,"wrapped":1,"name-code":41,"code":1,"none":1} none: F-59 em 9.01 - 15
+3840x2160|ar|02 {"name":0,"wrapped":0,"name-code":17,"code":0,"none":0} none:  em 14.4 - 14.96
+3840x2160|ar|02|larger {"name":2,"wrapped":0,"name-code":15,"code":0,"none":0} none:  em 18 - 18.7
+3840x2160|ar|02|smaller {"name":0,"wrapped":0,"name-code":17,"code":0,"none":0} none:  em 11.52 - 11.97
+3840x2160|ar|02|larger+both {"name":0,"wrapped":0,"name-code":17,"code":0,"none":0} none:  em 16.7 - 18.7
+3840x2160|ar|02|name {"name":15,"wrapped":2,"name-code":0,"code":0,"none":0} none:  em 14.4 - 14.96
+3840x2160|ar|02|code {"name":0,"wrapped":0,"name-code":0,"code":17,"none":0} none:  em 14.4 - 14.96
+3840x2160|ar|02|both {"name":0,"wrapped":0,"name-code":17,"code":0,"none":0} none:  em 14.4 - 14.96
+outside corners 0 / 64084 min contrast 7.19

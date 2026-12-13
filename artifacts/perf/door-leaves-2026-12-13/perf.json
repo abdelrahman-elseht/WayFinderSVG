@@ -1,0 +1,85 @@
+{
+ "setup": "next dev, 1920x1080, 6x CPU throttle, swiftshader, slice-b measure.mjs --runs 1 each, port 3924, NEXT_DIST_DIR=.next-doors",
+ "roofNamesBaseline": {
+  "first": 2995,
+  "revisit": 1404,
+  "source": "artifacts/perf/roof-names-2026-12-13/measure-switch.json run 1"
+ },
+ "runs": [
+  {
+   "file": "measure-full.json",
+   "first": 5423,
+   "revisit": 1488,
+   "all": {
+    "gf_to_01_first": 5423,
+    "01_to_gf": 2331,
+    "gf_to_01_second": 1488,
+    "01_to_gf_second": 1612
+   }
+  },
+  {
+   "file": "measure-full2.json",
+   "first": 3115,
+   "revisit": 1521,
+   "all": {
+    "gf_to_01_first": 3115,
+    "01_to_gf": 1960,
+    "gf_to_01_second": 1521,
+    "01_to_gf_second": 1503
+   }
+  },
+  {
+   "file": "measure-full3.json",
+   "first": 2965,
+   "revisit": 1505,
+   "all": {
+    "gf_to_01_first": 2965,
+    "01_to_gf": 1908,
+    "gf_to_01_second": 1505,
+    "01_to_gf_second": 1493
+   }
+  }
+ ],
+ "note": "Run 1 was the first load of a fresh dist dir: first switch 5423 ms includes a dev compile, so the first-switch median uses runs 2 and 3. Revisit median uses all three.",
+ "firstMedianRuns2and3": 3040.0,
+ "revisitMedianAll": 1505,
+ "firstDeltaPct": 1.5,
+ "revisitDeltaPct": 7.2,
+ "limitPct": 10,
+ "drawCallsAndIdle": {
+  "GF": {
+   "withDoors": 107,
+   "without": 106,
+   "doorCalls": 1,
+   "leaves": 36,
+   "idleRenderedFramesOver2s": 0
+  },
+  "click": {
+   "at": [
+    831,
+    578
+   ],
+   "detailsShowMeetingRoom": true,
+   "snippet": [
+    "Meeting Room \u2014 G-30 \u00b7 Ground Floor",
+    "Meeting Room \u2014 G-30 \u00b7 Ground Floor",
+    "Meeting Room"
+   ],
+   "unconfirmedNote": true
+  },
+  "01": {
+   "withDoors": 105,
+   "without": 104,
+   "doorCalls": 1,
+   "leaves": 39,
+   "idleRenderedFramesOver2s": 0
+  },
+  "02": {
+   "withDoors": 41,
+   "without": 40,
+   "doorCalls": 1,
+   "leaves": 17,
+   "idleRenderedFramesOver2s": 0
+  }
+ }
+}

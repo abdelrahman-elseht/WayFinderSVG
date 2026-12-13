@@ -1,0 +1,39 @@
+{
+  "GF": {
+    "raisedBlocks": 45,
+    "doorOpeningFields": 36,
+    "notchedBlocks": 36,
+    "notchRejectedAtRuntime": [],
+    "raisedWithoutNotch": [
+      "G-06",
+      "G-17",
+      "G-19",
+      "G-20",
+      "G-21",
+      "G-23",
+      "G-28",
+      "G-40",
+      "G-44"
+    ]
+  },
+  "01": {
+    "raisedBlocks": 44,
+    "doorOpeningFields": 39,
+    "notchedBlocks": 39,
+    "notchRejectedAtRuntime": [],
+    "raisedWithoutNotch": [
+      "F-12",
+      "F-13",
+      "F-17",
+      "F-27",
+      "F-57"
+    ]
+  },
+  "02": {
+    "raisedBlocks": 17,
+    "doorOpeningFields": 17,
+    "notchedBlocks": 17,
+    "notchRejectedAtRuntime": [],
+    "raisedWithoutNotch": []
+  }
+}

@@ -1,0 +1,17 @@
+
+ RUN  v4.1.11 E:/tmp/waysvg/sandbox
+
+ × tests/integration/visual-corners.qa.test.ts > diagnoses safe corridor rounding: GF G-01 to G-50 623ms 26 MB heap used
+   → expected false to be true // Object.is equality
+ × tests/integration/visual-corners.qa.test.ts > diagnoses safe corridor rounding: GF G-01 to G-05 255ms 45 MB heap used
+   → expected false to be true // Object.is equality
+ × tests/integration/visual-corners.qa.test.ts > diagnoses safe corridor rounding: 01 F-01 to F-50 930ms 34 MB heap used
+   → expected false to be true // Object.is equality
+ × tests/integration/visual-corners.qa.test.ts > diagnoses safe corridor rounding: 01 F-01 to F-34 646ms 56 MB heap used
+   → expected false to be true // Object.is equality
+
+ Test Files  1 failed (1)
+      Tests  4 failed (4)
+   Start at  01:22:13
+   Duration  2.83s (transform 94ms, setup 0ms, import 141ms, tests 2.46s, environment 0ms)
+

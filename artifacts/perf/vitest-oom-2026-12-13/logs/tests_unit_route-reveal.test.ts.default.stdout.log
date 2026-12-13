@@ -1,0 +1,15 @@
+
+ RUN  v4.1.11 E:/tmp/waysvg/sandbox
+
+ ✓ tests/unit/route-reveal.test.ts > revealRoute > shows nothing at 0 and the whole route at 1 3ms 11 MB heap used
+ ✓ tests/unit/route-reveal.test.ts > revealRoute > interpolates the tip inside a segment 0ms 12 MB heap used
+ ✓ tests/unit/route-reveal.test.ts > revealRoute > ends exactly on a vertex without an interpolated tip 1ms 12 MB heap used
+ ✓ tests/unit/route-reveal.test.ts > revealRoute > matches clipVisualRouteAtProgress at many progress values 5ms 10 MB heap used
+ ✓ tests/unit/route-reveal.test.ts > revealRoute > clamps bad progress and handles empty and single-point routes 0ms 10 MB heap used
+ ✓ tests/unit/route-reveal.test.ts > revealRoute > writes into the caller object and returns it 0ms 10 MB heap used
+
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Start at  01:20:37
+   Duration  327ms (transform 53ms, setup 0ms, import 90ms, tests 12ms, environment 0ms)
+

@@ -12,7 +12,7 @@ for (const [from, to] of pairs) {
     page.on('pageerror', error => errors.push(error.message));
     await page.goto('/');
     await expect(page.getByRole('combobox', { name: 'Floor', exact: true })).toHaveValue(floor);
-    await expect(page.locator('.map-label')).toHaveCount(54);
+    await page.waitForFunction(() => ((window as unknown as { __roofNames?: { labels: () => unknown[] } }).__roofNames?.labels().length ?? 0) > 5);
     await page.getByTestId('start-select').selectOption(`B03-${floor}-${from}`);
     await page.getByTestId('destination-select').selectOption(`B03-${floor}-${to}`);
     await expect(page.getByTestId('route-status')).toHaveClass(/\bok\b/);

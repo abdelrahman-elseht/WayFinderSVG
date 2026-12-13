@@ -1,0 +1,29 @@
+
+ RUN  v4.1.11 E:/tmp/waysvg/sandbox
+
+ ✓ tests/unit/navigation-editor-selection.test.tsx > navigation editor point selection on GF > authors candidate room nodes and walkable polygons into the publish payload 733ms 61 MB heap used
+ ✓ tests/unit/navigation-editor-selection.test.tsx > navigation editor point selection on GF > cycles nearby source/graph clicks without applying pointer jitter as a move 311ms 49 MB heap used
+ ✓ tests/unit/navigation-editor-selection.test.tsx > navigation editor point selection on GF > selects an obscured individual handle by keyboard and retains additive selection 268ms 52 MB heap used
+ ✓ tests/unit/navigation-editor-selection.test.tsx > navigation editor point selection on GF > drags the selected group instead of cycling on a repeated pointer down 324ms 58 MB heap used
+ ✓ tests/unit/navigation-editor-selection.test.tsx > navigation editor point selection on GF > excludes locked and filtered handles from pointer and keyboard selection 310ms 66 MB heap used
+ ✓ tests/unit/navigation-editor-selection.test.tsx > navigation editor point selection on GF > keeps unrelated selected points while cycling and does not delete hidden nodes 376ms 78 MB heap used
+ ✓ tests/unit/navigation-editor-selection.test.tsx > navigation editor point selection on GF > leaves draw and lasso gestures in charge rather than picking nearby handles 325ms 76 MB heap used
+ ✓ tests/unit/navigation-editor-selection.test.tsx > navigation editor point selection on GF > retains box, pan, additive toggle and cancellation behavior 494ms 87 MB heap used
+ ✓ tests/unit/navigation-editor-selection.test.tsx > navigation editor point selection on GF > connects exactly two selected graph nodes and sends the candidate edge to publish 347ms 89 MB heap used
+ ✓ tests/unit/navigation-editor-selection.test.tsx > navigation editor point selection on GF > merges overlapping junctions with pending branches, undo/redo, restore, preview and post-save export 1784ms 109 MB heap used
+ ✓ tests/unit/navigation-editor-selection.test.tsx > navigation editor point selection on 01 > authors candidate room nodes and walkable polygons into the publish payload 591ms 112 MB heap used
+ ✓ tests/unit/navigation-editor-selection.test.tsx > navigation editor point selection on 01 > cycles nearby source/graph clicks without applying pointer jitter as a move 269ms 118 MB heap used
+ ✓ tests/unit/navigation-editor-selection.test.tsx > navigation editor point selection on 01 > selects an obscured individual handle by keyboard and retains additive selection 230ms 120 MB heap used
+ ✓ tests/unit/navigation-editor-selection.test.tsx > navigation editor point selection on 01 > drags the selected group instead of cycling on a repeated pointer down 319ms 123 MB heap used
+ ✓ tests/unit/navigation-editor-selection.test.tsx > navigation editor point selection on 01 > excludes locked and filtered handles from pointer and keyboard selection 319ms 130 MB heap used
+ ✓ tests/unit/navigation-editor-selection.test.tsx > navigation editor point selection on 01 > keeps unrelated selected points while cycling and does not delete hidden nodes 345ms 140 MB heap used
+ ✓ tests/unit/navigation-editor-selection.test.tsx > navigation editor point selection on 01 > leaves draw and lasso gestures in charge rather than picking nearby handles 330ms 137 MB heap used
+ ✓ tests/unit/navigation-editor-selection.test.tsx > navigation editor point selection on 01 > retains box, pan, additive toggle and cancellation behavior 503ms 143 MB heap used
+ ✓ tests/unit/navigation-editor-selection.test.tsx > navigation editor point selection on 01 > connects exactly two selected graph nodes and sends the candidate edge to publish 329ms 159 MB heap used
+ ✓ tests/unit/navigation-editor-selection.test.tsx > navigation editor point selection on 01 > merges overlapping junctions with pending branches, undo/redo, restore, preview and post-save export 1664ms 167 MB heap used
+
+ Test Files  1 passed (1)
+      Tests  20 passed (20)
+   Start at  01:19:52
+   Duration  11.61s (transform 226ms, setup 0ms, import 477ms, tests 10.17s, environment 747ms)
+

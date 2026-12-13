@@ -1,0 +1,38 @@
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/integration/navigation-v2-routing.qa.test.ts > Navigation V2 diagnostic route comparison > satisfies the existing runtime floor and graph data contract without runtime promotion
+AssertionError: expected [Function] to not throw an error but 'DataContractError: graph.edges[33]: e…' was thrown
+
+- Expected:
+undefined
+
++ Received:
+"DataContractError: graph.edges[33]: edge crosses outside navigable areas"
+
+ ❯ tests/integration/navigation-v2-routing.qa.test.ts:44:70
+     42| describe('Navigation V2 diagnostic route comparison', () => {
+     43|   it('satisfies the existing runtime floor and graph data contract wit…
+     44|     expect(() => validateFloorBundle(floor, candidate, content)).not.t…
+       |                                                                      ^
+     45|   });
+     46|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/integration/navigation-v2-routing.qa.test.ts > Navigation V2 diagnostic route comparison > benchmarks identical source endpoints through legacy and V2 with strict route validation
+AssertionError: expected 'invalid' not to be 'invalid' // Object.is equality
+ ❯ tests/integration/navigation-v2-routing.qa.test.ts:60:33
+     58|     expect(oldRoute.status).toBe('ok');
+     59|     if (newRoute.status === 'ok') expect(validate(newRoute.points)).to…
+     60|     expect(newRoute.status).not.toBe('invalid');
+       |                                 ^
+     61|     const summarize = (route: typeof oldRoute, graph: NavigationGraph)…
+     62|       status: route.status, nodeIds: route.nodeIds, edgeIds: route.edg…
+ ❯ tests/integration/navigation-v2-routing.qa.test.ts:48:27
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+

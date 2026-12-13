@@ -1,0 +1,67 @@
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.11 F:/projects/WaySvgOpt
+
+ × tests/unit/public-navigation-bundle.test.ts > public navigation bundle > uses content-revisioned source map URLs and excludes authoring-only graph data 10ms
+   → expected '/maps/B03/GF/master.svg?v=96108092be9…' to be '/maps/B03/GF/master.svg?v=3d86edacd21…' // Object.is equality
+ ✓ tests/unit/public-navigation-bundle.test.ts > public navigation bundle > keeps non-B03 map paths unchanged 0ms
+ ✓ tests/unit/public-navigation-bundle.test.ts > public navigation bundle > keeps only transition nodes in the initial map bundle 1ms
+ × tests/unit/public-navigation-bundle.test.ts > public navigation bundle > preserves both First Floor transition markers, including the lift landing 5ms
+   → expected { …(11) } to match object { floorId: '01', …(3) }
+(12 matching properties omitted from actual)
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/public-navigation-bundle.test.ts > public navigation bundle > uses content-revisioned source map URLs and excludes authoring-only graph data
+AssertionError: expected '/maps/B03/GF/master.svg?v=96108092be9…' to be '/maps/B03/GF/master.svg?v=3d86edacd21…' // Object.is equality
+
+Expected: "/maps/B03/GF/master.svg?v=3d86edacd2126b8c"
+Received: "/maps/B03/GF/master.svg?v=96108092be9fe309"
+
+ ❯ tests/unit/public-navigation-bundle.test.ts:21:48
+     19|     const sourceRevision = createHash('sha256').update(svg).digest('he…
+     20|
+     21|     expect(published.floorData.floor.mapAsset).toBe(`/maps/B03/GF/mast…
+       |                                                ^
+     22|     expect(published.graph.adminAuthoring).toBeUndefined();
+     23|     expect(publicNavigationRevision(published)).toMatch(/^[a-f0-9]{64}…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/unit/public-navigation-bundle.test.ts > public navigation bundle > preserves both First Floor transition markers, including the lift landing
+AssertionError: expected { …(11) } to match object { floorId: '01', …(3) }
+(12 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+    "floorId": "01",
+    "point": [
+-     2487.0308540860856,
+-     1310.4467264612229,
++     2511.0925630214733,
++     1311.2589702960172,
+    ],
+    "transitionId": "B03-transition-lift-5",
+    "type": "elevator",
+  }
+
+ ❯ tests/unit/public-navigation-bundle.test.ts:50:104
+     48|       'B03-01-admin-node-lift-transition',
+     49|     ]);
+     50|     expect(firstFloorBundle.graph.nodes.find(node => node.id === 'B03-…
+       |                                                                                                        ^
+     51|       floorId: '01',
+     52|       type: 'elevator',
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 2 passed (4)
+   Start at  01:26:28
+   Duration  1.93s (transform 953ms, setup 0ms, import 1.70s, tests 17ms, environment 0ms)
+

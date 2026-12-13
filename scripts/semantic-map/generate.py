@@ -24,6 +24,7 @@ from explore import ROOT, read, labels, polys, walls, seals, align, paths
 from drawing_graph import derive
 from features import equipment_features
 from display_contours import display_contours
+from door_openings import attach_door_openings
 OUT=ROOT/'data/buildings/B03'; OUT.mkdir(parents=True,exist_ok=True)
 CONTENT=ROOT/'content/B03'; CONTENT.mkdir(parents=True,exist_ok=True)
 AVAILABILITY_CONFIG = ROOT/'scripts/semantic-map/availability.json'
@@ -102,6 +103,7 @@ for line in walls:
 segments=sorted({json.dumps(s):s for s in segments}.values())
 display_review=display_contours(rooms, paths, seals, 'GF', read('scripts/semantic-map/display-config.json')['GF'])
 nodes,edges,graph_evidence,nav_areas,missing_routes,topology_review=derive(rooms,walls,seals)
+door_report=attach_door_openings(rooms,graph_evidence,'GF')
 floor['mapFeatures']=equipment_features(paths, 'GF')
 write(OUT/'GF.display-footprints.review.json', display_review)
 floor['building']=read_json('scripts/semantic-map/buildings/B03.json')
@@ -110,5 +112,6 @@ floor["navigationDefaults"]={"startRoomId":"B03-GF-G-01"}
 graph=dict(nodes=nodes,edges=edges,metersPerUnit=None,calibrationStatus='unknown',navigableAreas=nav_areas,walls=segments,status='candidate' if edges else 'unknown',routingPolicy='drawing-based')
 write(OUT/'GF.json',floor);write(OUT/'GF.graph.json',graph);write(CONTENT/'GF.json',contents)
 write(OUT/'GF.review.json',dict(schemaVersion=1,method='Source-vector free-space polygonization with source swing-and-leaf gap evidence',bufferTolerance=.20,simplificationTolerance=.18,inventoryCount=len(rooms),candidatePolygonCount=sum(bool(r['polygon']) for r in rooms),confirmedPolygonCount=0,rooms=review,doorGapCandidates=[dict(arcPathId=s['id'],leafPathId=s['leaf'],segment=[[round(v,3) for v in p] for p in s['line'].coords],status='candidate') for s in seals],graphReview=dict(status=graph['status'],candidateConnections=graph_evidence,missingRouteRooms=missing_routes,reason='Drawing-based source doorway approaches within source-wall-constrained circulation regions. Candidate access and accessibility remain unknown. Shared-suite and exterior-only destinations carry explicit approach limitations. No physical kiosk is asserted.')))
+print('DOOR OPENINGS GF:',sum(r['notched'] for r in door_report),'notched; skipped',[(r['code'],r['reason']) for r in door_report if not r['notched']])
 print('GENERATED',len(rooms),'rooms,',len(nodes),'drawing-based nodes,',len(edges),'edges; missing',missing_routes)
 

@@ -1,0 +1,12 @@
+
+ RUN  v4.1.11 E:/tmp/waysvg/sandbox
+
+ ✓ tests/unit/availability.test.ts > destination availability > defaults omitted availability to available 2ms 11 MB heap used
+ ✓ tests/unit/availability.test.ts > destination availability > resolves the localized operational reason 0ms 11 MB heap used
+ ✓ tests/unit/availability.test.ts > destination availability > allows route actions only for available destinations 0ms 11 MB heap used
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  01:23:08
+   Duration  240ms (transform 21ms, setup 0ms, import 41ms, tests 4ms, environment 0ms)
+

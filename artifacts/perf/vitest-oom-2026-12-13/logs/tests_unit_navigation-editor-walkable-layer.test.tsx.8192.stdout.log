@@ -1,0 +1,11 @@
+
+ RUN  v4.1.11 E:/tmp/waysvg/sandbox
+
+ ✓ tests/unit/navigation-editor-walkable-layer.test.tsx > walkable layer on GF > hides polygon partition strokes in both canvases without hiding or changing graph edges 408ms 57 MB heap used
+ ✓ tests/unit/navigation-editor-walkable-layer.test.tsx > walkable layer on 01 > hides polygon partition strokes in both canvases without hiding or changing graph edges 234ms 55 MB heap used
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  01:25:02
+   Duration  2.12s (transform 242ms, setup 0ms, import 478ms, tests 644ms, environment 800ms)
+

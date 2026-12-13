@@ -1,0 +1,348 @@
+{
+ "method": "For each source door opening (sourceDoorSegment): wall linework segments from graph.walls that are parallel (<5 deg) to the opening, whose midpoint lies along the opening span (+/-3 units) and within 8 units perpendicular. Reports the perpendicular offsets of those wall faces. Candidate wall thickness = spread of offsets on the room side. Units uncalibrated.",
+ "floors": {
+  "GF": {
+   "sampled": 37,
+   "withAtLeastTwoFaces": 12,
+   "sample": [
+    {
+     "roomCode": "G-05",
+     "openingLength": 33.52,
+     "faceOffsets": [
+      -2.66,
+      2.99
+     ],
+     "wallSegmentsFound": 2
+    },
+    {
+     "roomCode": "G-07",
+     "openingLength": 27.83,
+     "faceOffsets": [
+      -2.8
+     ],
+     "wallSegmentsFound": 1
+    },
+    {
+     "roomCode": "G-08",
+     "openingLength": 35.47,
+     "faceOffsets": [
+      -2.83,
+      2.85
+     ],
+     "wallSegmentsFound": 2
+    },
+    {
+     "roomCode": "G-10",
+     "openingLength": 26.99,
+     "faceOffsets": [
+      -2.94,
+      -2.87,
+      2.75,
+      2.81
+     ],
+     "wallSegmentsFound": 4
+    },
+    {
+     "roomCode": "G-11",
+     "openingLength": 32.65,
+     "faceOffsets": [
+      -2.85,
+      2.81
+     ],
+     "wallSegmentsFound": 2
+    },
+    {
+     "roomCode": "G-12",
+     "openingLength": 35.48,
+     "faceOffsets": [
+      -2.83
+     ],
+     "wallSegmentsFound": 1
+    },
+    {
+     "roomCode": "G-13",
+     "openingLength": 35.48,
+     "faceOffsets": [
+      2.81
+     ],
+     "wallSegmentsFound": 1
+    },
+    {
+     "roomCode": "G-15",
+     "openingLength": 32.66,
+     "faceOffsets": [],
+     "wallSegmentsFound": 0
+    },
+    {
+     "roomCode": "G-16",
+     "openingLength": 32.65,
+     "faceOffsets": [
+      -2.82
+     ],
+     "wallSegmentsFound": 1
+    },
+    {
+     "roomCode": "G-18",
+     "openingLength": 27.83,
+     "faceOffsets": [
+      -2.87,
+      2.8
+     ],
+     "wallSegmentsFound": 2
+    }
+   ],
+   "spreadSamples": [
+    [
+     "G-05",
+     5.65
+    ],
+    [
+     "G-08",
+     5.68
+    ],
+    [
+     "G-10",
+     5.75
+    ],
+    [
+     "G-11",
+     5.66
+    ],
+    [
+     "G-18",
+     5.67
+    ],
+    [
+     "G-22",
+     5.66
+    ],
+    [
+     "G-29",
+     0.39
+    ],
+    [
+     "G-39",
+     5.68
+    ],
+    [
+     "G-45",
+     1.6
+    ],
+    [
+     "G-47",
+     4.21
+    ],
+    [
+     "G-48",
+     5.67
+    ],
+    [
+     "G-49",
+     5.66
+    ]
+   ]
+  },
+  "01": {
+   "sampled": 39,
+   "withAtLeastTwoFaces": 10,
+   "sample": [
+    {
+     "roomCode": "F-07",
+     "openingLength": 30.66,
+     "faceOffsets": [],
+     "wallSegmentsFound": 0
+    },
+    {
+     "roomCode": "F-08",
+     "openingLength": 30.66,
+     "faceOffsets": [],
+     "wallSegmentsFound": 0
+    },
+    {
+     "roomCode": "F-09",
+     "openingLength": 22.29,
+     "faceOffsets": [],
+     "wallSegmentsFound": 0
+    },
+    {
+     "roomCode": "F-11",
+     "openingLength": 22.29,
+     "faceOffsets": [],
+     "wallSegmentsFound": 0
+    },
+    {
+     "roomCode": "F-14",
+     "openingLength": 30.66,
+     "faceOffsets": [],
+     "wallSegmentsFound": 0
+    },
+    {
+     "roomCode": "F-15",
+     "openingLength": 30.66,
+     "faceOffsets": [],
+     "wallSegmentsFound": 0
+    },
+    {
+     "roomCode": "F-16",
+     "openingLength": 30.66,
+     "faceOffsets": [],
+     "wallSegmentsFound": 0
+    },
+    {
+     "roomCode": "F-19",
+     "openingLength": 20.62,
+     "faceOffsets": [
+      -2.81,
+      2.76
+     ],
+     "wallSegmentsFound": 3
+    },
+    {
+     "roomCode": "F-20",
+     "openingLength": 30.66,
+     "faceOffsets": [],
+     "wallSegmentsFound": 0
+    },
+    {
+     "roomCode": "F-21",
+     "openingLength": 30.66,
+     "faceOffsets": [],
+     "wallSegmentsFound": 0
+    }
+   ],
+   "spreadSamples": [
+    [
+     "F-19",
+     5.57
+    ],
+    [
+     "F-32",
+     1.91
+    ],
+    [
+     "F-33",
+     1.4
+    ],
+    [
+     "F-34",
+     3.39
+    ],
+    [
+     "F-35",
+     1.41
+    ],
+    [
+     "F-41",
+     1.4
+    ],
+    [
+     "F-42",
+     1.41
+    ],
+    [
+     "F-50",
+     5.58
+    ],
+    [
+     "F-51",
+     5.56
+    ],
+    [
+     "F-52",
+     1.41
+    ]
+   ]
+  },
+  "02": {
+   "sampled": 17,
+   "withAtLeastTwoFaces": 3,
+   "sample": [
+    {
+     "roomCode": "S-05",
+     "openingLength": 39.32,
+     "faceOffsets": [],
+     "wallSegmentsFound": 0
+    },
+    {
+     "roomCode": "S-06",
+     "openingLength": 39.32,
+     "faceOffsets": [],
+     "wallSegmentsFound": 0
+    },
+    {
+     "roomCode": "S-07",
+     "openingLength": 39.31,
+     "faceOffsets": [],
+     "wallSegmentsFound": 0
+    },
+    {
+     "roomCode": "S-09",
+     "openingLength": 35.54,
+     "faceOffsets": [],
+     "wallSegmentsFound": 0
+    },
+    {
+     "roomCode": "S-10",
+     "openingLength": 39.32,
+     "faceOffsets": [
+      5.67,
+      5.69,
+      7.56,
+      7.58
+     ],
+     "wallSegmentsFound": 4
+    },
+    {
+     "roomCode": "S-11",
+     "openingLength": 60.48,
+     "faceOffsets": [
+      -6.9,
+      -5.01
+     ],
+     "wallSegmentsFound": 4
+    },
+    {
+     "roomCode": "S-12",
+     "openingLength": 30.23,
+     "faceOffsets": [
+      -6.85,
+      -4.96
+     ],
+     "wallSegmentsFound": 2
+    },
+    {
+     "roomCode": "S-13",
+     "openingLength": 30.23,
+     "faceOffsets": [],
+     "wallSegmentsFound": 0
+    },
+    {
+     "roomCode": "S-14",
+     "openingLength": 41.56,
+     "faceOffsets": [],
+     "wallSegmentsFound": 0
+    },
+    {
+     "roomCode": "S-15",
+     "openingLength": 41.57,
+     "faceOffsets": [],
+     "wallSegmentsFound": 0
+    }
+   ],
+   "spreadSamples": [
+    [
+     "S-10",
+     1.91
+    ],
+    [
+     "S-11",
+     1.89
+    ],
+    [
+     "S-12",
+     1.89
+    ]
+   ]
+  }
+ }
+}

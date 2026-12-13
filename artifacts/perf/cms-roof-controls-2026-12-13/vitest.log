@@ -1,0 +1,62 @@
+=== integration/map-label-render
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+=== integration/route-endpoint-pin-idle
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+=== unit/roof-text-layout
+ Test Files  1 passed (1)
+      Tests  21 passed (21)
+=== unit/roof-ink
+ Test Files  1 passed (1)
+      Tests  15 passed (15)
+=== unit/map-content-presentation
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+=== unit/content-store
+     × isolates GF and 01 drafts, published content, color groups and revisions 7293ms
+     × isolates draft category colors until groups and assignments are published together 5102ms
+     × rejects dangling references per snapshot and allows deletion after explicit unassignment 7747ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/unit/content-store.test.ts > CMS content store > isolates GF and 01 drafts, published content, color groups and revisions
+Error: Test timed out in 5000ms.
+ FAIL  tests/unit/content-store.test.ts > CMS content store > isolates GF and 01 drafts, published content, color groups and revisions
+Error: ENOTEMPTY: directory not empty, rmdir 'E:\tmp\waysvg\wayfinding-cms-8xWuvM'
+ FAIL  tests/unit/content-store.test.ts > CMS content store > isolates draft category colors until groups and assignments are published together
+Error: Test timed out in 5000ms.
+ FAIL  tests/unit/content-store.test.ts > CMS content store > isolates draft category colors until groups and assignments are published together
+Error: EBUSY: resource busy or locked, rmdir 'E:\tmp\waysvg\wayfinding-cms-Z3y8w6'
+ FAIL  tests/unit/content-store.test.ts > CMS content store > rejects dangling references per snapshot and allows deletion after explicit unassignment
+Error: Test timed out in 5000ms.
+ Test Files  1 failed (1)
+      Tests  3 failed | 17 passed (20)
+=== integration/cms-editor
+     × aligns fields, both previews and edits with the second room while retaining multiple selection 250ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/integration/cms-editor.test.tsx > CMS room editing > aligns fields, both previews and edits with the second room while retaining multiple selection
+AssertionError: expected [ …(3) ] to have a length of 2 but got 3
+ Test Files  1 failed (1)
+      Tests  1 failed | 11 passed (12)
+=== unit/content-route
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+=== integration/destination-details
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+=== integration/app-state.qa
+ Test Files  1 passed (1)
+      Tests  8 passed (8)
+=== integration/route-endpoint-pin
+ Test Files  1 passed (1)
+      Tests  14 passed (14)
+=== rerun integration/cms-editor
+ Test Files  1 passed (1)
+      Tests  13 passed (13)
+=== rerun unit/content-store
+     × isolates GF and 01 drafts, published content, color groups and revisions 5854ms
+     × isolates draft category colors until groups and assignments are published together 5831ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+Error: Test timed out in 5000ms.
+Error: Test timed out in 5000ms.
+ Test Files  1 failed (1)
+      Tests  2 failed | 18 passed (20)

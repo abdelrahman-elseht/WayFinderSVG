@@ -1,0 +1,10 @@
+﻿{
+    "file":  "FULL (all config includes) --maxWorkers=4",
+    "heap":  "8192",
+    "exitCode":  1,
+    "wallMs":  71705,
+    "peakTreeMB":  1351,
+    "peakSingleProcMB":  580.9,
+    "peakProcessCount":  8,
+    "timedOut":  false
+}

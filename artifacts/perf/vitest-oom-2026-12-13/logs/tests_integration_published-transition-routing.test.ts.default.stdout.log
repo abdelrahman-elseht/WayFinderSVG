@@ -1,0 +1,19 @@
+
+ RUN  v4.1.11 E:/tmp/waysvg/sandbox
+
+ ✓ tests/integration/published-transition-routing.test.ts > published cross-floor transition choices > uses one direct lift ride between GF and 02 in both directions 712ms 138 MB heap used
+ ✓ tests/integration/published-transition-routing.test.ts > published cross-floor transition choices > uses one direct lift ride between 01 and 02 in both directions 555ms 159 MB heap used
+ ✓ tests/integration/published-transition-routing.test.ts > published cross-floor transition choices > routes Main Entrance to F-01 by escalator through the selected landing pair 25ms 161 MB heap used
+ ✓ tests/integration/published-transition-routing.test.ts > published cross-floor transition choices > routes Main Entrance to F-19 by Lift 5 through the selected landing pair 27ms 164 MB heap used
+ ✓ tests/integration/published-transition-routing.test.ts > published cross-floor transition choices > routes Main Entrance to F-11 by Lift 5 through the selected landing pair 8ms 156 MB heap used
+ ✓ tests/integration/published-transition-routing.test.ts > published cross-floor transition choices > routes Main Entrance to F-11 by escalator through the selected landing pair 8ms 165 MB heap used
+ ✓ tests/integration/published-transition-routing.test.ts > published cross-floor transition choices > routes Main Entrance to F-31 by Lift 5 through the selected landing pair 7ms 157 MB heap used
+ ✓ tests/integration/published-transition-routing.test.ts > published cross-floor transition choices > routes Main Entrance to F-31 by escalator through the selected landing pair 7ms 165 MB heap used
+ ✓ tests/integration/published-transition-routing.test.ts > published cross-floor transition choices > routes F-01 to G-22 by escalator through the selected landing pair 6ms 157 MB heap used
+ ✓ tests/integration/published-transition-routing.test.ts > published cross-floor transition choices > routes F-19 to G-10 by Lift 5 through the selected landing pair 7ms 164 MB heap used
+
+ Test Files  1 passed (1)
+      Tests  10 passed (10)
+   Start at  01:16:56
+   Duration  4.58s (transform 1.27s, setup 0ms, import 3.01s, tests 1.37s, environment 0ms)
+
