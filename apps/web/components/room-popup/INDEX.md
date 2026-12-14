@@ -10,3 +10,4 @@ The room pop-up (D034, look from D035 / mockup v5): a card that floats on the ma
 
 Boundaries: the per-frame projection and style writes live in `../map-render/RoomPopupDriver.tsx` (transform and opacity only). Card content stays in `../DestinationDetails.tsx` (shared with the CMS preview). Selection and playback state stay in `../WayfindingApp.tsx`.
 - Low reach (D036): the floating `RoomPopup` is not mounted; `RoomPopupCard` is reused unchanged inside `components/low-reach/DockedRoomCard.tsx`.
+- Minimized card (D039): while a route is in progress `RoomPopup` gets `minimized`; the label pill becomes the `room-popup-chip` button (opens the card via `onExpand`) and the loop holds growth 0 unless Follow view drives it.

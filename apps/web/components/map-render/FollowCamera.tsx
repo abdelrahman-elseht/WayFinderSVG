@@ -39,7 +39,7 @@ export function FollowCamera({ active, visual, liveReveal, tip, center, blocks, 
 }) {
   const overview = useThree(state => state.camera) as THREE.OrthographicCamera;
   const state = useRef({
-    k: 0, heading: 0, headingReady: false, chaseReady: false, floorId, visual: undefined as VisualRoute | undefined,
+    k: 0, intro: true, heading: 0, headingReady: false, chaseReady: false, floorId, visual: undefined as VisualRoute | undefined,
     overviewPose: createPose(), chaseDesired: createPose(), chaseSmooth: createPose(), shown: createPose(),
     remaining: Infinity, ground: new THREE.Vector3(), dir: new THREE.Vector3(), settled: false, savedQuaternion: new THREE.Quaternion(), borrowed: false,
   }).current;
@@ -98,6 +98,8 @@ export function FollowCamera({ active, visual, liveReveal, tip, center, blocks, 
       chasePose(tip.x, tip.z, state.heading, state.chaseDesired);
       if (!state.chaseReady) { Object.assign(state.chaseSmooth, state.chaseDesired); state.chaseReady = true; } else blendPose(state.chaseSmooth, state.chaseDesired, dampFactor(FOLLOW_PARAMS.positionRate, dt), state.chaseSmooth);
     }
+    // D039: Follow view is the default view, so the first chase frame of a mounted camera is the chase pose, not a pass through the whole-route overview.
+    if (chasing && state.intro) { state.k = 1; state.intro = false; }
     const kTarget = chasing ? 1 : 0;
     state.k += (kTarget - state.k) * dampFactor(FOLLOW_PARAMS.blendRate, dt);
     if (!chasing && state.k < .02) state.k = 0;

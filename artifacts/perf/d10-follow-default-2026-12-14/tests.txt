@@ -1,0 +1,49 @@
+npx tsc --noEmit -p apps/web: exit 0
+== tests/integration/room-popup.test.tsx
+ Test Files  1 passed (1)
+      Tests  13 passed (13)
+== tests/integration/multifloor-wayfinding.test.tsx
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+== tests/integration/a11y-keyboard-nav.test.tsx
+ Test Files  1 passed (1)
+      Tests  9 passed (9)
+== tests/integration/low-reach.test.tsx
+ Test Files  1 passed (1)
+      Tests  15 passed (15)
+== tests/integration/app-state.qa.test.tsx
+ Test Files  1 passed (1)
+      Tests  8 passed (8)
+== tests/integration/destination-details.test.tsx
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+== tests/unit/room-popup-model.test.ts
+ Test Files  1 passed (1)
+      Tests  19 passed (19)
+== tests/unit/a11y-css-tokens.test.ts
+ Test Files  1 passed (1)
+      Tests  8 passed (8)
+== tests/integration/visual-playback.qa.test.tsx
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+== tests/integration/route-scrubber.test.tsx
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+== tests/integration/follow-default.test.tsx
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+== tests/unit/follow-camera-model.test.ts
+ Test Files  1 passed (1)
+      Tests  10 passed (10)
+== tests/unit/follow-fade.test.ts
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+== tests/integration/low-reach-pad.test.tsx
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+== tests/integration/route-captions.test.tsx
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+== tests/integration/a11y-quick-actions.test.tsx
+ Test Files  1 passed (1)
+      Tests  18 passed (18)

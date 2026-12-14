@@ -1,8 +1,10 @@
 # First-time setup for a Windows PC that only has Git.
-# Downloads a private copy of Node.js into .tools\node (no admin rights, nothing
-# installed system-wide), checks its SHA-256 against nodejs.org, installs npm
-# packages and prepares the map assets. Started by setup.cmd in the repo root.
-# Does not touch source data, Python, or anything outside this repository.
+# Downloads private copies of Node.js (.tools\node, SHA-256 checked against
+# nodejs.org) and Python (.tools\python, SHA-512 checked against nuget.org), makes
+# the .venv the admin editor and source pipeline use, installs npm packages and
+# prepares the map assets. No admin rights; nothing installed system-wide.
+# Started by setup.cmd in the repo root. Does not touch source data or anything
+# outside this repository.
 # Related: run.cmd and kiosk.cmd (launchers), README.md "Set up on a new computer".
 
 $ErrorActionPreference = 'Stop'
@@ -10,6 +12,7 @@ $ProgressPreference = 'SilentlyContinue'   # Invoke-WebRequest is very slow with
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 
 $NodeVersion = '22.23.2'                   # version the app is tested on
+$PythonVersion = '3.12.10'                 # version the geometry scripts are tested on
 $Root = Resolve-Path (Join-Path $PSScriptRoot '..\..')
 $Tools = Join-Path $Root '.tools'
 $NodeDir = Join-Path $Tools 'node'
@@ -58,14 +61,51 @@ if ($LASTEXITCODE -ne 0) {
   if ($LASTEXITCODE -ne 0) { throw 'npm ci failed. Check the internet connection and run setup.cmd again.' }
 }
 
-# 3. Admin login file for the CMS
+# 3. Python for the admin navigation editor and the source pipeline
+$VenvPython = Join-Path $Root '.venv\Scripts\python.exe'
+$PyDir = Join-Path $Tools 'python'
+$PyExe = Join-Path $PyDir 'tools\python.exe'
+$havePy = (Test-Path $PyExe) -and ((& $PyExe --version) -eq "Python $PythonVersion")
+if ($havePy) {
+  Write-Step "Python $PythonVersion already in .tools\python"
+} else {
+  $pkg = if ($env:PROCESSOR_ARCHITECTURE -eq 'ARM64') { 'pythonarm64' } else { 'python' }
+  Write-Step "Downloading Python $PythonVersion from nuget.org (python.org's official package)"
+  $entry = Invoke-RestMethod ((Invoke-RestMethod "https://api.nuget.org/v3/registration5-semver1/$pkg/$PythonVersion.json" -UseBasicParsing).catalogEntry) -UseBasicParsing
+  $zip = Join-Path $Tools "$pkg.$PythonVersion.zip"
+  Invoke-WebRequest "https://api.nuget.org/v3-flatcontainer/$pkg/$PythonVersion/$pkg.$PythonVersion.nupkg" -OutFile $zip -UseBasicParsing
+  $sha = [Security.Cryptography.SHA512]::Create()
+  $stream = [IO.File]::OpenRead($zip)
+  try { $actual = [Convert]::ToBase64String($sha.ComputeHash($stream)) } finally { $stream.Dispose() }
+  if ($entry.packageHashAlgorithm -ne 'SHA512' -or $actual -ne $entry.packageHash) {
+    Remove-Item $zip -Force
+    throw "Python download failed its checksum. Nothing was installed; run setup.cmd again."
+  }
+  Write-Step 'Unpacking Python into .tools\python'
+  if (Test-Path $PyDir) { Remove-Item $PyDir -Recurse -Force }
+  Expand-Archive $zip -DestinationPath $PyDir -Force
+  Remove-Item $zip -Force
+  if (Test-Path $VenvPython) { Remove-Item (Join-Path $Root '.venv') -Recurse -Force }
+}
+if (-not (Test-Path $VenvPython)) {
+  Write-Step 'Creating .venv'
+  & $PyExe -m venv (Join-Path $Root '.venv')
+  if ($LASTEXITCODE -ne 0) { throw 'Could not create .venv.' }
+}
+Write-Step 'Installing Python packages (shapely, numpy, Pillow, PyMuPDF, CairoSVG)'
+& $VenvPython -m pip install --disable-pip-version-check -q -r scripts\semantic-map\requirements.txt -r scripts\map-ingest\requirements.txt
+if ($LASTEXITCODE -ne 0) { throw 'pip install failed. Check the internet connection and run setup.cmd again.' }
+& $VenvPython -c "import shapely, numpy, PIL, pymupdf, cairo; print('Python packages OK')"
+if ($LASTEXITCODE -ne 0) { throw 'Python packages did not import.' }
+
+# 4. Admin login file for the CMS
 $envLocal = Join-Path $Root 'apps\web\.env.local'
 if (-not (Test-Path $envLocal)) {
   Copy-Item (Join-Path $Root 'apps\web\.env.example') $envLocal
   Write-Step 'Created apps\web\.env.local (set a CMS password there before using /cms)'
 }
 
-# 4. Map assets
+# 5. Map assets
 Write-Step 'Preparing map assets'
 & npm.cmd run prepare:maps
 if ($LASTEXITCODE -ne 0) { throw 'prepare:maps failed; see the messages above.' }

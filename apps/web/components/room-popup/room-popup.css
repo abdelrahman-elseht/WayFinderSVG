@@ -65,6 +65,9 @@
 .room-popup-pill strong{font-size:var(--rp-fs-pill);font-weight:700;overflow:hidden;text-overflow:ellipsis}
 .room-popup-pill bdi{flex:none;font-size:var(--rp-fs-code);font-weight:700;opacity:.85}
 .room-popup-pill::after{content:"";position:absolute;left:50%;bottom:-5px;width:var(--rp-pill-tail);height:var(--rp-pill-tail);margin-left:calc(var(--rp-pill-tail) / -2);background:var(--rp-pill-bg);transform:rotate(45deg);border-radius:0 0 2px 0}
+/* D039 chip: the label as a button while a route is in progress.. */
+.room-popup-label .room-popup-pill:is(button){pointer-events:auto;border:0;cursor:pointer;font-family:var(--font-ui);min-height:44px}
+.room-popup-pill:is(button):focus-visible{outline:3px solid var(--brand-navy);outline-offset:3px}
 /* Normal view: the whole card opens at once, a quick fade and a slight scale from .97 (opacity only under reduced motion). The loop sets data-pop when it shows the card. */
 @keyframes rp-open{from{opacity:0;transform:translateY(8px) scale(.97)}}
 @keyframes rp-fade{from{opacity:0}}

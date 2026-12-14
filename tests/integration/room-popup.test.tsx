@@ -92,6 +92,28 @@ describe('room pop-up', () => {
     expect(document.querySelector('.room-popup-label')).toBeNull();
   });
 
+  it('renders the minimized chip as a labelled button that opens the card, and publishes minimized to the loop (D039)', () => {
+    const bridge = createPopupBridge();
+    const onExpand = vi.fn();
+    render(<RoomPopup bridge={bridge} room={room} content={content} floor={floor.floor as Floor} language="en" takeFocus={false} destinationLabel minimized onExpand={onExpand} reducedMotion={false} onClose={() => {}} />);
+    const chip = screen.getByTestId('room-popup-chip');
+    expect(chip.tagName).toBe('BUTTON');
+    expect(chip.closest('.room-popup-label')?.getAttribute('aria-hidden')).toBeNull();
+    expect(chip.getAttribute('aria-label')).toContain(room.name.en); expect(chip.getAttribute('aria-label')).toContain('Show room details');
+    expect(bridge.minimized).toBe(true);
+    fireEvent.click(chip);
+    expect(onExpand).toHaveBeenCalledTimes(1);
+  });
+
+  it('has no chip when the card is not minimized, and clears nothing else on unmount', () => {
+    const bridge = createPopupBridge();
+    const { unmount } = render(<RoomPopup bridge={bridge} room={room} content={content} floor={floor.floor as Floor} language="ar" takeFocus={false} destinationLabel={false} reducedMotion={false} onClose={() => {}} />);
+    expect(screen.queryByTestId('room-popup-chip')).toBeNull();
+    expect(bridge.minimized).toBe(false);
+    unmount();
+    expect(bridge.shell).toBeNull();
+  });
+
   it('lays the card out as in mockup v5: photo hero with name and code, description, Start here and Go here', () => {
     const actions = { onClose: vi.fn(), onDestination: vi.fn(), onStart: vi.fn(), onSpeak: vi.fn(), onStop: vi.fn(), onSignLanguage: vi.fn() };
     render(<RoomPopupCard room={room} content={signed} floor={floor.floor as Floor} language="en" {...actions} />);

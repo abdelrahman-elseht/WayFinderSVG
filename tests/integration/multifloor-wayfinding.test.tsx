@@ -195,6 +195,34 @@ describe('public cross-floor route playback', () => {
     expect(await screen.findByRole('dialog')).toBeTruthy();
   });
 
+  it('starts a cross-floor route in Follow view after the route choice and keeps it on the next floor (D039)', async () => {
+    const ground = floorBundle('GF');
+    const first = floorBundle('01');
+    const floorBundles = [ground, first];
+    const routeGraph = multiFloorNavigation(floorBundles);
+    let now = 0;
+    let tick: FrameRequestCallback = () => {};
+    vi.spyOn(performance, 'now').mockImplementation(() => now);
+    vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => { tick = callback; return 1; });
+    vi.stubGlobal('cancelAnimationFrame', () => {});
+    vi.stubGlobal('matchMedia', () => ({ matches: false }));
+    render(<WayfindingApp {...ground} floorBundles={floorBundles} routeGraph={routeGraph}
+      floorOptions={floorBundles.map(bundle => bundle.floorData.floor)} audioService={{
+        speak: vi.fn(), stop: vi.fn(), setMuted: vi.fn(), isSupported: () => true,
+      }} />);
+    fireEvent.change(screen.getByTestId('destination-select'), { target: { value: 'destination' } });
+    fireEvent.click(await screen.findByRole('button', { name: /Escalator route/ }));
+    await waitFor(() => expect(screen.getByTestId('route-status').className).toContain('ok'));
+    expect((browser.map as { followView?: boolean }).followView).toBe(true);
+    expect(screen.getByTestId('follow-view-toggle').getAttribute('aria-pressed')).toBe('true');
+    now = 1000;
+    act(() => tick(now));
+    await waitFor(() => expect(browser.map.floor.id).toBe('01'));
+    expect((browser.map as { followView?: boolean }).followView).toBe(true);
+    expect(screen.getByTestId('follow-view-toggle').getAttribute('aria-pressed')).toBe('true');
+    expect(screen.queryByTestId('room-popup-chip')).not.toBeNull(); // the destination card is the chip while the route plays
+  });
+
   it('continues playback across a floor change without waiting for the destination map', async () => {
     const ground = floorBundle('GF');
     const first = floorBundle('01');

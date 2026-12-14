@@ -3481,29 +3481,6 @@
       ]
     },
     {
-      "id": "B03-01-admin-458e17948d95452dbe49cd785987fbf7",
-      "from": "B03-01-F-19-approach",
-      "to": "B03-01-admin-node-lift-transition",
-      "floorId": "01",
-      "pathType": "corridor",
-      "distance": 24.452520729873058,
-      "distanceUnit": "map-unit",
-      "accessibility": "unknown",
-      "restriction": "unknown",
-      "status": "candidate",
-      "bidirectional": true,
-      "geometry": [
-        [
-          2486.651309966478,
-          1310.5167310175125
-        ],
-        [
-          2511.0925630214733,
-          1311.2589702960172
-        ]
-      ]
-    },
-    {
       "id": "B03-01-admin-5118e32f851740c888101d5ef0bc3d76",
       "from": "B03-01-j39012",
       "to": "B03-01-j47595",
@@ -3569,29 +3546,6 @@
         [
           1035.6804800271677,
           863.8156327068338
-        ]
-      ]
-    },
-    {
-      "id": "B03-01-admin-9ecf46ead22b4024b3087bb5c94aa372",
-      "from": "B03-01-admin-node-lift-transition",
-      "to": "B03-01-j143585",
-      "floorId": "01",
-      "pathType": "corridor",
-      "distance": 67.57811863579637,
-      "distanceUnit": "map-unit",
-      "accessibility": "unknown",
-      "restriction": "unknown",
-      "status": "candidate",
-      "bidirectional": true,
-      "geometry": [
-        [
-          2511.0925630214733,
-          1311.2589702960172
-        ],
-        [
-          2521.1107715365583,
-          1244.427558396357
         ]
       ]
     },
@@ -6218,6 +6172,29 @@
       ]
     },
     {
+      "id": "B03-01-e0130",
+      "from": "B03-01-j67814",
+      "to": "B03-01-j80691",
+      "floorId": "01",
+      "pathType": "corridor",
+      "distance": 82.9307141006141,
+      "distanceUnit": "map-unit",
+      "accessibility": "unknown",
+      "restriction": "unknown",
+      "status": "candidate",
+      "bidirectional": true,
+      "geometry": [
+        [
+          2633.899880037446,
+          793.4181485125288
+        ],
+        [
+          2612.9344487403164,
+          873.6550105633538
+        ]
+      ]
+    },
+    {
       "id": "B03-01-e0132",
       "from": "B03-01-j68012",
       "to": "B03-01-j83048",
@@ -6379,6 +6356,29 @@
       ]
     },
     {
+      "id": "B03-01-e0140",
+      "from": "B03-01-j69956",
+      "to": "B03-01-j80681",
+      "floorId": "01",
+      "pathType": "corridor",
+      "distance": 83.07357673824056,
+      "distanceUnit": "map-unit",
+      "accessibility": "unknown",
+      "restriction": "unknown",
+      "status": "candidate",
+      "bidirectional": true,
+      "geometry": [
+        [
+          2633.8201526372695,
+          793.4086745750548
+        ],
+        [
+          2612.3318798474147,
+          873.6550033670508
+        ]
+      ]
+    },
+    {
       "id": "B03-01-e0141",
       "from": "B03-01-j69956",
       "to": "B03-01-j70672",
@@ -6494,6 +6494,29 @@
       ]
     },
     {
+      "id": "B03-01-e0147",
+      "from": "B03-01-j75677",
+      "to": "B03-01-j81396",
+      "floorId": "01",
+      "pathType": "corridor",
+      "distance": 119.34624194712345,
+      "distanceUnit": "map-unit",
+      "accessibility": "unknown",
+      "restriction": "unknown",
+      "status": "candidate",
+      "bidirectional": true,
+      "geometry": [
+        [
+          2634.0057999674596,
+          793.5608377457223
+        ],
+        [
+          2605.1004442930616,
+          909.3537817459414
+        ]
+      ]
+    },
+    {
       "id": "B03-01-e0148",
       "from": "B03-01-j75677",
       "to": "B03-01-j76393",
@@ -6536,6 +6559,52 @@
         [
           2634.0189023603875,
           793.416726100745
+        ]
+      ]
+    },
+    {
+      "id": "B03-01-e0150",
+      "from": "B03-01-j75678",
+      "to": "B03-01-j80690",
+      "floorId": "01",
+      "pathType": "corridor",
+      "distance": 82.52221678523674,
+      "distanceUnit": "map-unit",
+      "accessibility": "unknown",
+      "restriction": "unknown",
+      "status": "candidate",
+      "bidirectional": true,
+      "geometry": [
+        [
+          2633.704495873487,
+          793.5608413438739
+        ],
+        [
+          2612.6069398604877,
+          873.34059688015
+        ]
+      ]
+    },
+    {
+      "id": "B03-01-e0151",
+      "from": "B03-01-j76393",
+      "to": "B03-01-j82116",
+      "floorId": "01",
+      "pathType": "corridor",
+      "distance": 82.96432199691019,
+      "distanceUnit": "map-unit",
+      "accessibility": "unknown",
+      "restriction": "unknown",
+      "status": "candidate",
+      "bidirectional": true,
+      "geometry": [
+        [
+          2634.0189023603875,
+          793.416726100745
+        ],
+        [
+          2613.026190393249,
+          873.6811937603001
         ]
       ]
     },
@@ -8035,6 +8104,29 @@
         [
           955.2169527046373,
           1168.9053554130815
+        ]
+      ]
+    },
+    {
+      "id": "B03-01-e0223",
+      "from": "B03-01-j143585",
+      "to": "B03-01-j192910",
+      "floorId": "01",
+      "pathType": "corridor",
+      "distance": 81.76416552240913,
+      "distanceUnit": "map-unit",
+      "accessibility": "unknown",
+      "restriction": "unknown",
+      "status": "candidate",
+      "bidirectional": true,
+      "geometry": [
+        [
+          2521.1107715365583,
+          1244.427558396357
+        ],
+        [
+          2459.031948969306,
+          1297.640325212597
         ]
       ]
     },
@@ -12722,6 +12814,52 @@
         ]
       ],
       "distance": 58.333784981314565
+    },
+    {
+      "id": "B03-01-admin-458e17948d95452dbe49cd785987fbf7",
+      "from": "B03-01-F-19-approach",
+      "to": "B03-01-admin-node-lift-transition",
+      "floorId": "01",
+      "pathType": "corridor",
+      "distance": 24.452520729873058,
+      "distanceUnit": "map-unit",
+      "accessibility": "unknown",
+      "restriction": "unknown",
+      "status": "candidate",
+      "bidirectional": true,
+      "geometry": [
+        [
+          2486.651309966478,
+          1310.5167310175125
+        ],
+        [
+          2511.0925630214733,
+          1311.2589702960172
+        ]
+      ]
+    },
+    {
+      "id": "B03-01-admin-9ecf46ead22b4024b3087bb5c94aa372",
+      "from": "B03-01-admin-node-lift-transition",
+      "to": "B03-01-j143585",
+      "floorId": "01",
+      "pathType": "corridor",
+      "distance": 67.57811863579637,
+      "distanceUnit": "map-unit",
+      "accessibility": "unknown",
+      "restriction": "unknown",
+      "status": "candidate",
+      "bidirectional": true,
+      "geometry": [
+        [
+          2511.0925630214733,
+          1311.2589702960172
+        ],
+        [
+          2521.1107715365583,
+          1244.427558396357
+        ]
+      ]
     }
   ],
   "navigableAreas": [

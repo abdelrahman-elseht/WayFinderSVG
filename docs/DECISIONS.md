@@ -110,3 +110,16 @@ Status: accepted, partly met. Evidence: artifacts/perf/opt-d6-select-freezes-202
 - Route style (own change, same slice): the route is one colour on every floor (the floor 02 blue `secondFloorRoute` is removed from the palette and colour modes) and the line is thicker: core 8 px, underlay 14 px at 1080p instead of 5/10, scaled by `--qa-scale` so it grows at 4K. Before/after shots: `artifacts/perf/opt-d7-cross-floor-2026-12-13/route-style/`.
 - Measured (3x CPU, 1080p, real GPU, production builds, median of 5, S8 cold): longest task after selecting a cross-floor room 57 to 0 ms (goal 50); Go here to dialog 110 to 91 ms (goal 100); no long task while the dialog is open; choice to route 203 to 191 ms (goal 100, NOT met). Pixel diff of idle, selected, dialog and route shots against the base build: 0 px. Evidence and the unmet lines: `artifacts/perf/opt-d7-cross-floor-2026-12-13/` (`compare.md`, `notes.md`).
 - Unresolved: floor-switch-to-first-frame mid playback (S2) measures about 85-110 ms on rebuilt trees against 65 ms on the base build, and still about 85 ms with every D7 behaviour change reverted; see `notes.md`.
+
+## D039 - Follow view is the default; the card is minimized during a route (2026-12-14)
+
+- Follow view (the chase camera) is the view of every route. The first chase frame snaps to the chase pose (`FollowCamera` `intro`), so there is no whole-route overview before it.
+- One switch, `view-switch` in the route scrubber bar (`data-testid="follow-view-toggle"`, `aria-pressed`, en/ar via `viewFollow`), turns it off for normal view. The choice holds for later routes and returns to Follow at the kiosk reset (`resetKiosk`, idle reset). The old side-panel toggle and `?follow=1` are gone. Reduced motion and Low reach keep the normal view (Low reach: the pad moves the camera).
+- While a route plays, is paused or is scrubbed, the destination card is the compact pill (in normal view a button, `room-popup-chip`) instead of the full card. A tap on the room or on the chip, or arrival (`complete`), opens the full card. The card state follows the phase: a phase change collapses it again.
+- Evidence: `artifacts/perf/d10-follow-default-2026-12-14/`.
+
+## D040 - No route edge is dropped to pass the data check (2026-12-14)
+
+- Commit d037f11 deleted 5 ground-floor and 6 floor 01 corridor edges from `data/buildings/B03/GF.graph.json` and `01.graph.json` so that `npm run validate:data` (and the build's prebuild) passed. That cut 7 ground-floor rooms, including toilets G-41 and G-42, off from the default start. All 11 edges are restored in their original order; GF routing from the default start again matches the version before 2026-12-13 (46 of 54 rooms).
+- User decision: keep every route. `scripts/integration/pipeline.mjs` validates GF and 01 with `allowUnsafeGeometry`, the same rule the app already applies at runtime (`apps/web/lib/navigation-store.ts`, every floor except 02). Floor 02 stays strict. The geometry of these edges (parts outside the walkable area, one GF edge touching walls) is a known issue to fix in the admin editor, not by deleting edges.
+- Record: `known-issues/removed-route-edges.md`.

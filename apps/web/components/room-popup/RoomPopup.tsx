@@ -6,6 +6,7 @@
 // Does not own: the card content (RoomPopupCard.tsx), placement maths (popupModel.ts), selection state (../WayfindingApp.tsx).
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import type { DestinationDetailsProps } from '../DestinationDetails';
+import { t } from '@wayfinding/i18n';
 import { RoomPopupCard } from './RoomPopupCard';
 import { POPUP, floorBadge } from './popupModel';
 import type { PopupBridge } from './popupBridge';
@@ -18,6 +19,9 @@ type Props = Omit<DestinationDetailsProps, 'collapsed' | 'preview'> & {
   takeFocus: boolean;
   /** Follow view: this room is the route destination, so the compact label and the approach growth apply. */
   destinationLabel: boolean;
+  /** D039: a route is in progress and the card is not opened. The compact label then stays as a chip the visitor can press to open the card. */
+  minimized?: boolean;
+  onExpand?: () => void;
   reducedMotion: boolean;
   /** False when voice is off in the CMS (settings.voiceEnabled): the card then has no mute toggle. */
   voiceAllowed?: boolean;
@@ -25,7 +29,7 @@ type Props = Omit<DestinationDetailsProps, 'collapsed' | 'preview'> & {
   layoutKey?: string;
 };
 
-export function RoomPopup({ bridge, takeFocus, destinationLabel, reducedMotion, layoutKey = '', ...details }: Props) {
+export function RoomPopup({ bridge, takeFocus, destinationLabel, minimized = false, onExpand, reducedMotion, layoutKey = '', ...details }: Props) {
   const { room, floor, language, onClose } = details;
   const shell = useRef<HTMLDivElement>(null);
   const card = useRef<HTMLDivElement>(null);
@@ -39,7 +43,7 @@ export function RoomPopup({ bridge, takeFocus, destinationLabel, reducedMotion, 
   // Publish elements and target. Cleared on unmount so the loop hides the pop-up at once.
   useLayoutEffect(() => {
     bridge.shell = shell.current; bridge.card = card.current; bridge.plate = plate.current; bridge.content = content.current; bridge.tail = tail.current; bridge.labelShell = label.current;
-    bridge.targetId = room.id; bridge.growthId = destinationLabel ? room.id : null; bridge.rtl = rtl; bridge.reducedMotion = reducedMotion;
+    bridge.targetId = room.id; bridge.growthId = destinationLabel ? room.id : null; bridge.minimized = minimized; bridge.rtl = rtl; bridge.reducedMotion = reducedMotion;
     bridge.state.seeded = false; bridge.state.side = null; bridge.state.fullSide = null;
     bridge.invalidate?.();
     return () => {
@@ -47,7 +51,7 @@ export function RoomPopup({ bridge, takeFocus, destinationLabel, reducedMotion, 
       Object.assign(bridge.state, { cardVisible: false, labelVisible: false, live: false, seeded: false, side: null, fullSide: null, targetId: null });
       bridge.invalidate?.();
     };
-  }, [bridge, room.id, destinationLabel, rtl, reducedMotion]);
+  }, [bridge, room.id, destinationLabel, minimized, rtl, reducedMotion]);
 
   // Without the WebGL map (fallback drawing, or the canvas has not started) nothing positions the card. After a moment it docks to the
   // inline-end side of the workspace like the old side panel, so it is never lost; the render loop undocks it as soon as it places it.
@@ -129,8 +133,10 @@ export function RoomPopup({ bridge, takeFocus, destinationLabel, reducedMotion, 
       </div>
       <span ref={tail} className="room-popup-tail" aria-hidden="true" style={{ opacity: 0 }} />
     </div>
-    {destinationLabel && <div ref={label} className="room-popup-label" dir={rtl ? 'rtl' : 'ltr'} aria-hidden="true" style={{ visibility: 'hidden', opacity: 0 }}>
-      <div className="room-popup-pill"><span className="rp-badge">{floorBadge(floor.level)}</span><strong>{room.name[language]}</strong><bdi>{room.code}</bdi></div>
+    {(destinationLabel || minimized) && <div ref={label} className="room-popup-label" dir={rtl ? 'rtl' : 'ltr'} aria-hidden={minimized ? undefined : 'true'} style={{ visibility: 'hidden', opacity: 0 }}>
+      {minimized
+        ? <button type="button" className="room-popup-pill" data-testid="room-popup-chip" aria-label={`${room.name[language]}, ${room.code}. ${t(language, 'popupExpand')}`} onClick={onExpand}><span className="rp-badge">{floorBadge(floor.level)}</span><strong>{room.name[language]}</strong><bdi>{room.code}</bdi></button>
+        : <div className="room-popup-pill"><span className="rp-badge">{floorBadge(floor.level)}</span><strong>{room.name[language]}</strong><bdi>{room.code}</bdi></div>}
     </div>}
   </>;
 }

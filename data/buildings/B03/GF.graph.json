@@ -96488,6 +96488,52 @@
       ]
     },
     {
+      "id": "B03-GF-v2-e-5cf783aaf80e",
+      "from": "B03-GF-v2-j-758861f4ec4b",
+      "to": "B03-GF-v2-j-2e0cd9379a67",
+      "floorId": "GF",
+      "pathType": "corridor",
+      "distance": 87.1349928756311,
+      "distanceUnit": "map-unit",
+      "accessibility": "unknown",
+      "restriction": "unknown",
+      "status": "candidate",
+      "bidirectional": true,
+      "geometry": [
+        [
+          1153.9965547832667,
+          1069.2762350087123
+        ],
+        [
+          1239.3181851539798,
+          1051.592163805517
+        ]
+      ]
+    },
+    {
+      "id": "B03-GF-v2-e-5d1937f7d3db",
+      "from": "B03-GF-v2-j-de925df8482a",
+      "to": "B03-GF-v2-j-d04e06ebc51e",
+      "floorId": "GF",
+      "pathType": "corridor",
+      "distance": 104.54271279096957,
+      "distanceUnit": "map-unit",
+      "accessibility": "unknown",
+      "restriction": "unknown",
+      "status": "candidate",
+      "bidirectional": true,
+      "geometry": [
+        [
+          2675.6091491756747,
+          1457.0551289895502
+        ],
+        [
+          2775.4487219983885,
+          1426.0512825141016
+        ]
+      ]
+    },
+    {
       "id": "B03-GF-v2-e-5e3e48d7ca27",
       "from": "B03-GF-G-41-approach",
       "to": "B03-GF-v2-j-846dbcf2a950",
@@ -97336,6 +97382,29 @@
       ]
     },
     {
+      "id": "B03-GF-v2-e-994dd8c00017",
+      "from": "B03-GF-v2-j-011914cbcea7",
+      "to": "B03-GF-v2-j-9e740d515839",
+      "floorId": "GF",
+      "pathType": "corridor",
+      "distance": 2.201508909934603,
+      "distanceUnit": "map-unit",
+      "accessibility": "unknown",
+      "restriction": "unknown",
+      "status": "candidate",
+      "bidirectional": true,
+      "geometry": [
+        [
+          1071.6006280059667,
+          1059.3561268663111
+        ],
+        [
+          1069.4947525034868,
+          1059.9979444794822
+        ]
+      ]
+    },
+    {
       "id": "B03-GF-v2-e-9b739b9b771c",
       "from": "B03-GF-v2-j-897f84167693",
       "to": "B03-GF-v2-j-2a6edad78b3c",
@@ -97355,6 +97424,29 @@
         [
           1310,
           1637.7513293256677
+        ]
+      ]
+    },
+    {
+      "id": "B03-GF-v2-e-9d44af61d9ee",
+      "from": "B03-GF-v2-j-48c899126091",
+      "to": "B03-GF-v2-j-3eb048920b86",
+      "floorId": "GF",
+      "pathType": "corridor",
+      "distance": 44.595861811801825,
+      "distanceUnit": "map-unit",
+      "accessibility": "unknown",
+      "restriction": "unknown",
+      "status": "candidate",
+      "bidirectional": true,
+      "geometry": [
+        [
+          1295.158300196365,
+          1515.807626371423
+        ],
+        [
+          1310.31861877418,
+          1557.7475313707967
         ]
       ]
     },
@@ -97977,6 +98069,29 @@
         [
           2152.22,
           825.522
+        ]
+      ]
+    },
+    {
+      "id": "B03-GF-v2-e-d3b96842a549",
+      "from": "B03-GF-v2-j-758861f4ec4b",
+      "to": "B03-GF-v2-j-b5e84bea75a0",
+      "floorId": "GF",
+      "pathType": "corridor",
+      "distance": 86.76084981183611,
+      "distanceUnit": "map-unit",
+      "accessibility": "unknown",
+      "restriction": "unknown",
+      "status": "candidate",
+      "bidirectional": true,
+      "geometry": [
+        [
+          1153.9965547832667,
+          1069.2762350087123
+        ],
+        [
+          1238.998085131853,
+          1051.892768770061
         ]
       ]
     },

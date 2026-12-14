@@ -88,6 +88,7 @@ export function driveRoomPopup(bridge: PopupBridge, camera: THREE.Camera, size: 
   // Growth: 1 (full card) unless Follow view is heading for this room; the chase blend fades the effect in with the camera.
   let growth = 1;
   if (follow && id === bridge.growthId) growth = lerp(1, approachGrowth(follow.remaining, follow.routeLength), smoothstep(0, 1, follow.k));
+  else if (bridge.minimized) growth = 0; // normal view (or Follow view parked) during a route: the chip, not the card (D039)
   const look = popupLook(growth, bridge.reducedMotion);
 
   // Where the card goes, always decided at full size, so the side never changes just because the card is still small. While it grows

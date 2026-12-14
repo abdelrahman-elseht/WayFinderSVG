@@ -30,6 +30,12 @@ export async function loadValidator() {
   return import(`data:text/javascript;base64,${Buffer.from(output).toString('base64')}`);
 }
 
+// Floors whose graphs keep edges that leave the walkable area or touch walls. The app
+// already accepts them at runtime (apps/web/lib/navigation-store.ts, allowUnsafeGeometry
+// for every floor except 02); the build check matches so no route is dropped to pass it.
+// User decision 2026-12-14 (D040). Fixing that geometry is tracked in docs/KNOWN_ISSUES.md.
+const GEOMETRY_TOLERANT_FLOORS = new Set(['B03/GF', 'B03/01']);
+
 export async function validateData({ quiet = false } = {}) {
   const { validateFloorBundle } = await loadValidator();
   const bundles = [];
@@ -38,7 +44,7 @@ export async function validateData({ quiet = false } = {}) {
     const directory = path.join(dataRoot, building.name);
     for (const filename of readdirSync(directory).filter(v => v.endsWith('.json') && !v.endsWith('.graph.json') && !v.endsWith('.review.json')).sort()) {
       const floorId = filename.slice(0, -5), relative = `data/buildings/${building.name}/${floorId}`;
-      const bundle = validateFloorBundle(readJson(`${relative}.json`), readJson(`${relative}.graph.json`), readJson(`content/${building.name}/${floorId}.json`));
+      const bundle = validateFloorBundle(readJson(`${relative}.json`), readJson(`${relative}.graph.json`), readJson(`content/${building.name}/${floorId}.json`), { allowUnsafeGeometry: GEOMETRY_TOLERANT_FLOORS.has(`${building.name}/${floorId}`) });
       if(bundle.floorData.building.id !== building.name || bundle.floorData.floor.id !== floorId) throw new Error(`${relative}: file path and data IDs disagree`);
       const asset = path.join(root, bundle.floorData.floor.mapAsset.slice(1));
       if(!existsSync(asset)) throw new Error(`Missing canonical map ${asset}; run npm run ingest`);

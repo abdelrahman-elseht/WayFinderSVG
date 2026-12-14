@@ -10,7 +10,7 @@ The First Floor [phase 1â€“2 bundle](specs/002-b03-first-floor-wayfinding/s
 
 ## Set up on a new computer
 
-You need only **Git** and an internet connection, on Windows 10 or 11. You do not need Node.js, Python, admin rights, or anything else: the setup script downloads its own copy of Node.js into the project folder.
+You need only **Git** and an internet connection, on Windows 10 or 11. You do not need Node.js, Python, admin rights, or anything else: the setup script downloads its own copies of Node.js and Python into the project folder.
 
 ### 1. Get the code
 
@@ -40,10 +40,11 @@ Or double-click `setup.cmd` in File Explorer. It takes a few minutes the first t
 
 - downloads Node.js 22.23.2 from nodejs.org into `.tools\node`, after checking its SHA-256 checksum;
 - installs the npm packages;
+- downloads Python 3.12.10 (python.org's package on nuget.org) into `.tools\python`, after checking its SHA-512 checksum, and creates `.venv` with the geometry packages the admin navigation editor and the source pipeline need;
 - creates `apps\web\.env.local` for the CMS login;
 - prepares the map files.
 
-It installs nothing system-wide and changes no Windows settings. Run it again any time; it skips the Node.js download when the right version is already there.
+It installs nothing system-wide and changes no Windows settings. Run it again any time; it skips downloads that are already there.
 
 ### 3. Set the CMS password (only if you use the CMS)
 
