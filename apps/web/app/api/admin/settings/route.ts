@@ -1,4 +1,4 @@
-// Owns: the admin API for the building-level kiosk settings (caption and voice switches): read, save draft, publish.
+// Owns: the admin API for the building-level kiosk settings (caption and voice switches, low reach strip height): read, save draft, publish.
 // Same-origin, admin-authorised and revision-checked like api/admin/content. Store rules: lib/kiosk-settings-store.ts.
 import { adminAuthorized, adminDenied } from '../../../../lib/admin-auth';
 import { readSettingsState, settingsRevision, StaleSettingsRevisionError, validateKioskSettings, writeSettingsState } from '../../../../lib/kiosk-settings-store';
@@ -36,7 +36,7 @@ export async function POST(request: Request) {
   if (!request.headers.get('content-type')?.startsWith('application/json')) return json({ error: 'JSON required' }, 415);
   try {
     const text = await request.text();
-    if (text.length > 2_000) return json({ error: 'Settings body too large' }, 413);
+    if (text.length > 30_000) return json({ error: 'Settings body too large' }, 413);
     const body = JSON.parse(text) as { action?: string; settings?: unknown; revision?: string };
     if (typeof body.revision !== 'string' || !/^[a-f0-9]{64}$/.test(body.revision)) return json({ error: 'A valid settings revision is required' }, 400);
     const settings = validateKioskSettings(body.settings);

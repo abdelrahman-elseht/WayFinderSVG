@@ -1,0 +1,648 @@
+{
+ "meta": {
+  "url": "http://127.0.0.1:3951/",
+  "build_id": "UFtvu5hzTuTOGxOlDI_yD",
+  "browser": "158.0.8127.108",
+  "cpu_rate": 3,
+  "runs": 5,
+  "date": "2026-12-14T04:54:14.616Z",
+  "node": "v22.23.2",
+  "playwright": "1.63.0",
+  "conditions": {
+   "1080": {
+    "viewport": [
+     1920,
+     1080
+    ],
+    "window": [
+     1920,
+     1200
+    ],
+    "position": [
+     1080,
+     309
+    ],
+    "scenarios": [
+     "S2",
+     "S34"
+    ]
+   }
+  },
+  "notes": []
+ },
+ "runs": [
+  {
+   "run": 1,
+   "condition": "1080",
+   "scenario": "S2",
+   "gpu": {
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1660 Ti (0x00002182) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "vendor": "Google Inc. (NVIDIA)",
+    "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+   },
+   "cold": {
+    "cold_ttfb_ms": 4015,
+    "cold_fcp_ms": 4520,
+    "cold_map_ready_ms": 5394,
+    "cold_longtask_count": 6,
+    "cold_longtask_sum_ms": 904
+   },
+   "S2": {
+    "longtasks_rel": [
+     [
+      1,
+      181
+     ],
+     [
+      222,
+      54
+     ]
+    ],
+    "switch_rel_ms": 3634,
+    "route_visible_rel_ms": 361,
+    "transition_options": [
+     "transition-choice-escalator",
+     "transition-choice-elevator"
+    ],
+    "transition_chosen": "transition-choice-elevator",
+    "choice_to_route_visible_ms": 361,
+    "choice_to_floor_switch_ms": 3634,
+    "floor_switch_to_first_frame_ms": 79,
+    "playback_completed": true,
+    "playback_duration_ms": 6025,
+    "frames": 343,
+    "window_ms": 6376,
+    "fps_avg": 53.6,
+    "interval_p50_ms": 16.7,
+    "interval_p95_ms": 17.6,
+    "pct_frames_over_33ms": 2.6,
+    "frames_over_50ms": 5,
+    "longtask_count": 2,
+    "longtask_sum_ms": 235,
+    "longtask_max_ms": 181,
+    "task_ms_per_frame": 6.09,
+    "task_ms_per_frame_bin_median": 4.6,
+    "task_ms_per_frame_bin_p95": 15.31,
+    "script_ms_per_frame": 3.28,
+    "script_ms_per_frame_bin_p95": 9.62,
+    "cpu_bins": 23,
+    "profile": null
+   }
+  },
+  {
+   "run": 1,
+   "condition": "1080",
+   "scenario": "S34",
+   "gpu": {
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1660 Ti (0x00002182) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "vendor": "Google Inc. (NVIDIA)",
+    "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+   },
+   "cold": {
+    "cold_ttfb_ms": 42,
+    "cold_fcp_ms": 524,
+    "cold_map_ready_ms": 1532,
+    "cold_longtask_count": 5,
+    "cold_longtask_sum_ms": 784
+   },
+   "S34": {
+    "first": {
+     "floor_change_to_first_frame_ms": 341,
+     "longtasks_rel": [
+      [
+       -1455,
+       87
+      ],
+      [
+       -1334,
+       96
+      ],
+      [
+       -1017,
+       160
+      ],
+      [
+       -779,
+       217
+      ],
+      [
+       -557,
+       224
+      ],
+      [
+       -64,
+       52
+      ],
+      [
+       138,
+       99
+      ],
+      [
+       466,
+       72
+      ],
+      [
+       539,
+       81
+      ]
+     ],
+     "longtask_count_pm1s": 6,
+     "longtask_sum_pm1s_ms": 745
+    },
+    "revisit": {
+     "floor_change_to_first_frame_ms": 67,
+     "longtask_count_pm1s": 0,
+     "longtask_sum_pm1s_ms": 0
+    }
+   }
+  },
+  {
+   "run": 2,
+   "condition": "1080",
+   "scenario": "S2",
+   "gpu": {
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1660 Ti (0x00002182) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "vendor": "Google Inc. (NVIDIA)",
+    "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+   },
+   "cold": {
+    "cold_ttfb_ms": 42,
+    "cold_fcp_ms": 552,
+    "cold_map_ready_ms": 1395,
+    "cold_longtask_count": 6,
+    "cold_longtask_sum_ms": 702
+   },
+   "S2": {
+    "longtasks_rel": [
+     [
+      62,
+      302
+     ],
+     [
+      681,
+      71
+     ]
+    ],
+    "switch_rel_ms": 3716,
+    "route_visible_rel_ms": 452,
+    "transition_options": [
+     "transition-choice-escalator",
+     "transition-choice-elevator"
+    ],
+    "transition_chosen": "transition-choice-elevator",
+    "choice_to_route_visible_ms": 452,
+    "choice_to_floor_switch_ms": 3716,
+    "floor_switch_to_first_frame_ms": 84,
+    "playback_completed": true,
+    "playback_duration_ms": 6034,
+    "frames": 335,
+    "window_ms": 6470,
+    "fps_avg": 51.7,
+    "interval_p50_ms": 16.7,
+    "interval_p95_ms": 19,
+    "pct_frames_over_33ms": 3.3,
+    "frames_over_50ms": 8,
+    "longtask_count": 2,
+    "longtask_sum_ms": 373,
+    "longtask_max_ms": 302,
+    "task_ms_per_frame": 6.69,
+    "task_ms_per_frame_bin_median": 4.95,
+    "task_ms_per_frame_bin_p95": 15.5,
+    "script_ms_per_frame": 3.65,
+    "script_ms_per_frame_bin_p95": 10.69,
+    "cpu_bins": 22,
+    "profile": null
+   }
+  },
+  {
+   "run": 2,
+   "condition": "1080",
+   "scenario": "S34",
+   "gpu": {
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1660 Ti (0x00002182) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "vendor": "Google Inc. (NVIDIA)",
+    "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+   },
+   "cold": {
+    "cold_ttfb_ms": 32,
+    "cold_fcp_ms": 664,
+    "cold_map_ready_ms": 1523,
+    "cold_longtask_count": 4,
+    "cold_longtask_sum_ms": 699
+   },
+   "S34": {
+    "first": {
+     "floor_change_to_first_frame_ms": 406,
+     "longtasks_rel": [
+      [
+       -1032,
+       161
+      ],
+      [
+       -804,
+       216
+      ],
+      [
+       -582,
+       218
+      ],
+      [
+       -75,
+       50
+      ],
+      [
+       85,
+       85
+      ],
+      [
+       217,
+       74
+      ],
+      [
+       519,
+       75
+      ]
+     ],
+     "longtask_count_pm1s": 6,
+     "longtask_sum_pm1s_ms": 718
+    },
+    "revisit": {
+     "floor_change_to_first_frame_ms": 68,
+     "longtask_count_pm1s": 0,
+     "longtask_sum_pm1s_ms": 0
+    }
+   }
+  },
+  {
+   "run": 3,
+   "condition": "1080",
+   "scenario": "S2",
+   "gpu": {
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1660 Ti (0x00002182) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "vendor": "Google Inc. (NVIDIA)",
+    "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+   },
+   "cold": {
+    "cold_ttfb_ms": 45,
+    "cold_fcp_ms": 564,
+    "cold_map_ready_ms": 1488,
+    "cold_longtask_count": 5,
+    "cold_longtask_sum_ms": 737
+   },
+   "S2": {
+    "longtasks_rel": [
+     [
+      67,
+      258
+     ]
+    ],
+    "switch_rel_ms": 3686,
+    "route_visible_rel_ms": 403,
+    "transition_options": [
+     "transition-choice-escalator",
+     "transition-choice-elevator"
+    ],
+    "transition_chosen": "transition-choice-elevator",
+    "choice_to_route_visible_ms": 403,
+    "choice_to_floor_switch_ms": 3686,
+    "floor_switch_to_first_frame_ms": 78,
+    "playback_completed": true,
+    "playback_duration_ms": 6032,
+    "frames": 341,
+    "window_ms": 6426,
+    "fps_avg": 53,
+    "interval_p50_ms": 16.7,
+    "interval_p95_ms": 17.5,
+    "pct_frames_over_33ms": 2.9,
+    "frames_over_50ms": 7,
+    "longtask_count": 1,
+    "longtask_sum_ms": 258,
+    "longtask_max_ms": 258,
+    "task_ms_per_frame": 6.11,
+    "task_ms_per_frame_bin_median": 4.66,
+    "task_ms_per_frame_bin_p95": 14.76,
+    "script_ms_per_frame": 3.2,
+    "script_ms_per_frame_bin_p95": 8.82,
+    "cpu_bins": 22,
+    "profile": null
+   }
+  },
+  {
+   "run": 3,
+   "condition": "1080",
+   "scenario": "S34",
+   "gpu": {
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1660 Ti (0x00002182) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "vendor": "Google Inc. (NVIDIA)",
+    "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+   },
+   "cold": {
+    "cold_ttfb_ms": 44,
+    "cold_fcp_ms": 732,
+    "cold_map_ready_ms": 1554,
+    "cold_longtask_count": 5,
+    "cold_longtask_sum_ms": 722
+   },
+   "S34": {
+    "first": {
+     "floor_change_to_first_frame_ms": 472,
+     "longtasks_rel": [
+      [
+       -1148,
+       55
+      ],
+      [
+       -989,
+       158
+      ],
+      [
+       -768,
+       201
+      ],
+      [
+       -562,
+       210
+      ],
+      [
+       -74,
+       51
+      ],
+      [
+       45,
+       88
+      ],
+      [
+       137,
+       85
+      ],
+      [
+       271,
+       91
+      ]
+     ],
+     "longtask_count_pm1s": 7,
+     "longtask_sum_pm1s_ms": 884
+    },
+    "revisit": {
+     "floor_change_to_first_frame_ms": 66,
+     "longtask_count_pm1s": 0,
+     "longtask_sum_pm1s_ms": 0
+    }
+   }
+  },
+  {
+   "run": 4,
+   "condition": "1080",
+   "scenario": "S2",
+   "gpu": {
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1660 Ti (0x00002182) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "vendor": "Google Inc. (NVIDIA)",
+    "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+   },
+   "cold": {
+    "cold_ttfb_ms": 40,
+    "cold_fcp_ms": 752,
+    "cold_map_ready_ms": 1528,
+    "cold_longtask_count": 4,
+    "cold_longtask_sum_ms": 675
+   },
+   "S2": {
+    "longtasks_rel": [
+     [
+      81,
+      255
+     ],
+     [
+      3641,
+      50
+     ]
+    ],
+    "switch_rel_ms": 3693,
+    "route_visible_rel_ms": 415,
+    "transition_options": [
+     "transition-choice-escalator",
+     "transition-choice-elevator"
+    ],
+    "transition_chosen": "transition-choice-elevator",
+    "choice_to_route_visible_ms": 415,
+    "choice_to_floor_switch_ms": 3693,
+    "floor_switch_to_first_frame_ms": 87,
+    "playback_completed": true,
+    "playback_duration_ms": 6029,
+    "frames": 341,
+    "window_ms": 6434,
+    "fps_avg": 52.8,
+    "interval_p50_ms": 16.7,
+    "interval_p95_ms": 19,
+    "pct_frames_over_33ms": 2.6,
+    "frames_over_50ms": 6,
+    "longtask_count": 2,
+    "longtask_sum_ms": 305,
+    "longtask_max_ms": 255,
+    "task_ms_per_frame": 5.92,
+    "task_ms_per_frame_bin_median": 4.62,
+    "task_ms_per_frame_bin_p95": 16.03,
+    "script_ms_per_frame": 2.98,
+    "script_ms_per_frame_bin_p95": 9.99,
+    "cpu_bins": 22,
+    "profile": null
+   }
+  },
+  {
+   "run": 4,
+   "condition": "1080",
+   "scenario": "S34",
+   "gpu": {
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1660 Ti (0x00002182) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "vendor": "Google Inc. (NVIDIA)",
+    "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+   },
+   "cold": {
+    "cold_ttfb_ms": 42,
+    "cold_fcp_ms": 568,
+    "cold_map_ready_ms": 1488,
+    "cold_longtask_count": 4,
+    "cold_longtask_sum_ms": 647
+   },
+   "S34": {
+    "first": {
+     "floor_change_to_first_frame_ms": 440,
+     "longtasks_rel": [
+      [
+       -1409,
+       84
+      ],
+      [
+       -989,
+       149
+      ],
+      [
+       -780,
+       188
+      ],
+      [
+       -587,
+       226
+      ],
+      [
+       -201,
+       53
+      ],
+      [
+       3,
+       97
+      ],
+      [
+       193,
+       89
+      ],
+      [
+       307,
+       74
+      ]
+     ],
+     "longtask_count_pm1s": 7,
+     "longtask_sum_pm1s_ms": 876
+    },
+    "revisit": {
+     "floor_change_to_first_frame_ms": 51,
+     "longtask_count_pm1s": 0,
+     "longtask_sum_pm1s_ms": 0
+    }
+   }
+  },
+  {
+   "run": 5,
+   "condition": "1080",
+   "scenario": "S2",
+   "gpu": {
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1660 Ti (0x00002182) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "vendor": "Google Inc. (NVIDIA)",
+    "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+   },
+   "cold": {
+    "cold_ttfb_ms": 44,
+    "cold_fcp_ms": 564,
+    "cold_map_ready_ms": 1481,
+    "cold_longtask_count": 4,
+    "cold_longtask_sum_ms": 599
+   },
+   "S2": {
+    "longtasks_rel": [
+     [
+      96,
+      263
+     ],
+     [
+      3672,
+      57
+     ]
+    ],
+    "switch_rel_ms": 3731,
+    "route_visible_rel_ms": 447,
+    "transition_options": [
+     "transition-choice-escalator",
+     "transition-choice-elevator"
+    ],
+    "transition_chosen": "transition-choice-elevator",
+    "choice_to_route_visible_ms": 447,
+    "choice_to_floor_switch_ms": 3731,
+    "floor_switch_to_first_frame_ms": 88,
+    "playback_completed": true,
+    "playback_duration_ms": 6027,
+    "frames": 340,
+    "window_ms": 6459,
+    "fps_avg": 52.8,
+    "interval_p50_ms": 16.7,
+    "interval_p95_ms": 19.7,
+    "pct_frames_over_33ms": 2.9,
+    "frames_over_50ms": 6,
+    "longtask_count": 2,
+    "longtask_sum_ms": 320,
+    "longtask_max_ms": 263,
+    "task_ms_per_frame": 6.65,
+    "task_ms_per_frame_bin_median": 4.92,
+    "task_ms_per_frame_bin_p95": 12.23,
+    "script_ms_per_frame": 3.47,
+    "script_ms_per_frame_bin_p95": 8.84,
+    "cpu_bins": 23,
+    "profile": null
+   }
+  },
+  {
+   "run": 5,
+   "condition": "1080",
+   "scenario": "S34",
+   "gpu": {
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1660 Ti (0x00002182) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "vendor": "Google Inc. (NVIDIA)",
+    "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+   },
+   "cold": {
+    "cold_ttfb_ms": 38,
+    "cold_fcp_ms": 584,
+    "cold_map_ready_ms": 1533,
+    "cold_longtask_count": 6,
+    "cold_longtask_sum_ms": 803
+   },
+   "S34": {
+    "first": {
+     "floor_change_to_first_frame_ms": 490,
+     "longtasks_rel": [
+      [
+       -1468,
+       85
+      ],
+      [
+       -1349,
+       69
+      ],
+      [
+       -1199,
+       53
+      ],
+      [
+       -1058,
+       158
+      ],
+      [
+       -828,
+       205
+      ],
+      [
+       -617,
+       233
+      ],
+      [
+       -210,
+       59
+      ],
+      [
+       -58,
+       52
+      ],
+      [
+       48,
+       103
+      ],
+      [
+       221,
+       106
+      ],
+      [
+       358,
+       72
+      ]
+     ],
+     "longtask_count_pm1s": 7,
+     "longtask_sum_pm1s_ms": 830
+    },
+    "revisit": {
+     "floor_change_to_first_frame_ms": 67,
+     "longtask_count_pm1s": 0,
+     "longtask_sum_pm1s_ms": 0
+    }
+   }
+  }
+ ]
+}

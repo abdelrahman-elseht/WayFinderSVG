@@ -1,0 +1,4 @@
+after load (3 graphs + 3 smoothers) {"usedMB":13.6,"totalMB":14.5}
+after one same-floor job {"usedMB":13.7,"totalMB":14.5}
+after one cross-floor job {"usedMB":14.1,"totalMB":15.3}
+{"graphsLoaded":3,"jobsDone":1,"jobsFailed":0,"mismatches":0}

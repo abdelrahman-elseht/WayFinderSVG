@@ -1,0 +1,112 @@
+{
+ "dark-f01-idle.png": {
+  "differing_pixels": 0,
+  "pct": 0,
+  "bbox": null
+ },
+ "dark-gf-idle.png": {
+  "differing_pixels": 0,
+  "pct": 0,
+  "bbox": null
+ },
+ "dark-gf-selected.png": {
+  "differing_pixels": 5,
+  "pct": 0.0002,
+  "bbox": [
+   1665,
+   358,
+   1680,
+   364
+  ]
+ },
+ "deuteranopia-f01-idle.png": {
+  "differing_pixels": 0,
+  "pct": 0,
+  "bbox": null
+ },
+ "deuteranopia-gf-idle.png": {
+  "differing_pixels": 0,
+  "pct": 0,
+  "bbox": null
+ },
+ "deuteranopia-gf-selected.png": {
+  "differing_pixels": 0,
+  "pct": 0,
+  "bbox": null
+ },
+ "f01-hover.png": {
+  "differing_pixels": 0,
+  "pct": 0,
+  "bbox": null
+ },
+ "f01-idle.png": {
+  "differing_pixels": 0,
+  "pct": 0,
+  "bbox": null
+ },
+ "f01-selected.png": {
+  "differing_pixels": 7,
+  "pct": 0.0003,
+  "bbox": [
+   1524,
+   355,
+   1618,
+   917
+  ]
+ },
+ "f02-idle.png": {
+  "differing_pixels": 0,
+  "pct": 0,
+  "bbox": null
+ },
+ "follow-scrub-35.png": {
+  "differing_pixels": 582,
+  "pct": 0.0281,
+  "bbox": [
+   390,
+   225,
+   1667,
+   922
+  ]
+ },
+ "gf-hover.png": {
+  "differing_pixels": 0,
+  "pct": 0,
+  "bbox": null
+ },
+ "gf-idle.png": {
+  "differing_pixels": 0,
+  "pct": 0,
+  "bbox": null
+ },
+ "gf-selected.png": {
+  "differing_pixels": 11,
+  "pct": 0.0005,
+  "bbox": [
+   1540,
+   359,
+   1666,
+   917
+  ]
+ },
+ "high-contrast-f01-idle.png": {
+  "differing_pixels": 0,
+  "pct": 0,
+  "bbox": null
+ },
+ "high-contrast-gf-idle.png": {
+  "differing_pixels": 0,
+  "pct": 0,
+  "bbox": null
+ },
+ "high-contrast-gf-selected.png": {
+  "differing_pixels": 12,
+  "pct": 0.0006,
+  "bbox": [
+   738,
+   357,
+   1677,
+   490
+  ]
+ }
+}

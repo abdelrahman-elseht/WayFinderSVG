@@ -1,0 +1,20 @@
+{
+ "growth window": {
+  "seconds": 3.081,
+  "captured_frames": 161,
+  "distinct_strict": 161,
+  "distinct_default_mpdecimate": 158,
+  "captured_fps": 52.3,
+  "distinct_fps_strict": 52.3,
+  "distinct_fps_default": 51.3
+ },
+ "whole clip": {
+  "seconds": 4.681,
+  "captured_frames": 236,
+  "distinct_strict": 233,
+  "distinct_default_mpdecimate": 219,
+  "captured_fps": 50.4,
+  "distinct_fps_strict": 49.8,
+  "distinct_fps_default": 46.8
+ }
+}

@@ -55,6 +55,7 @@ export const SECTIONS: PanelSection[] = [
   { id: 'movement', title: 'movement', icon: Hand, render: ({ settings, set }, x) => <>
     <Switch label={x.reducedMotion} hint={x.reducedMotionHint} checked={settings.reducedMotion} onChange={reducedMotion => set({ reducedMotion })} />
     <Switch label={x.largeTargets} hint={x.largeTargetsHint} checked={settings.largeTargets} onChange={largeTargets => set({ largeTargets })} />
+    <Switch label={x.lowReach} hint={x.lowReachHint} checked={settings.lowReach} onChange={lowReach => set({ lowReach })} />
     <Switch label={x.reachMode} hint={x.reachModeHint} checked={settings.reachMode} onChange={reachMode => set({ reachMode })} />
     <Switch label={x.extendedTimeouts} hint={x.extendedTimeoutsHint} checked={settings.extendedTimeouts} onChange={extendedTimeouts => set({ extendedTimeouts })} />
   </> },

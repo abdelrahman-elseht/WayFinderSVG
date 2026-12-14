@@ -1,0 +1,26 @@
+// Smoke: open the kiosk, select a room, report route worker stats and console errors. node worker-smoke.mjs <url>
+import { chromium } from 'playwright';
+const url = process.argv[2] ?? 'http://127.0.0.1:3945/';
+const browser = await chromium.launch({ channel: 'chrome', headless: false, ignoreDefaultArgs: ['--enable-unsafe-swiftshader'], args: ['--use-angle=d3d11', '--enable-gpu-rasterization', '--ignore-gpu-blocklist'] });
+const page = await (await browser.newContext({ viewport: { width: 1920, height: 1080 } })).newPage();
+const errors = [];
+page.on('console', m => { if (m.type() === 'error' || m.type() === 'warning') errors.push(`${m.type()}: ${m.text().slice(0, 200)}`); });
+page.on('pageerror', e => errors.push('pageerror: ' + String(e).slice(0, 200)));
+page.on('response', r => { if (r.status() >= 400) errors.push('HTTP ' + r.status() + ' ' + r.url()); });
+page.on('worker', w => console.log('worker started', w.url()));
+await page.goto(url, { waitUntil: 'load' });
+await page.waitForSelector('[data-testid="floor-map"][data-drawing-ready="true"] canvas', { timeout: 120000 });
+await page.waitForTimeout(4000);
+console.log('after load', JSON.stringify(await page.evaluate(() => window.__routeWorkerStats)));
+await page.getByRole('button', { name: 'Browse' }).first().click();
+const search = page.locator('#room-search'); await search.click(); await search.pressSequentially('Audit', { delay: 60 });
+await page.locator('[data-room-id]').first().click();
+await page.getByRole('button', { name: 'Go here' }).waitFor();
+await page.waitForTimeout(2500);
+console.log('after select', JSON.stringify(await page.evaluate(() => window.__routeWorkerStats)));
+const t0 = await page.evaluate(() => performance.now());
+await page.getByRole('button', { name: 'Go here' }).click();
+await page.locator('.route-result.ok').waitFor();
+console.log('go->route ms', Math.round(await page.evaluate(() => performance.now()) - t0));
+console.log('errors', errors);
+await browser.close();

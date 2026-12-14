@@ -1,0 +1,17 @@
+1920x1080-en idle: 30/30 inside the strip (45% of height), exceptions 0
+1920x1080-en room selected: 13/13 inside the strip (45% of height), exceptions 0
+1920x1080-en route playing: 16/16 inside the strip (45% of height), exceptions 0
+1920x1080-en route section: 16/16 inside the strip (45% of height), exceptions 0
+1920x1080-en a11y panel open: 16/16 inside the strip (45% of height), exceptions 0
+1920x1080-ar idle: 30/30 inside the strip (45% of height), exceptions 0
+1920x1080-ar room selected: 13/13 inside the strip (45% of height), exceptions 0
+1920x1080-ar route playing: 16/16 inside the strip (45% of height), exceptions 0
+1920x1080-ar route section: 16/16 inside the strip (45% of height), exceptions 0
+1920x1080-ar a11y panel open: 16/16 inside the strip (45% of height), exceptions 0
+1080x1920-en idle: 24/24 inside the strip (45% of height), exceptions 0
+1080x1920-en room selected: 13/13 inside the strip (45% of height), exceptions 0
+1080x1920-en route playing: 16/16 inside the strip (45% of height), exceptions 0
+1080x1920-en route section: 16/16 inside the strip (45% of height), exceptions 0
+1080x1920-en a11y panel open: 25/25 inside the strip (45% of height), exceptions 0
+1920x1080-en route choice dialog open: 6/6 inside the strip (45% of height), exceptions 0
+TOTAL 282/282 (100%)

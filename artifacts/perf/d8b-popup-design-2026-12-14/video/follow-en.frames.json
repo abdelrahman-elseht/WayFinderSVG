@@ -1,0 +1,20 @@
+{
+ "morph window (label to full card)": {
+  "seconds": 0.817,
+  "captured_frames": 41,
+  "distinct_strict": 41,
+  "distinct_default_mpdecimate": 41,
+  "captured_fps": 50.2,
+  "distinct_fps_strict": 50.2,
+  "distinct_fps_default": 50.2
+ },
+ "whole clip": {
+  "seconds": 4.317,
+  "captured_frames": 218,
+  "distinct_strict": 218,
+  "distinct_default_mpdecimate": 182,
+  "captured_fps": 50.5,
+  "distinct_fps_strict": 50.5,
+  "distinct_fps_default": 42.2
+ }
+}

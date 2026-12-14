@@ -1,0 +1,110 @@
+[
+ {
+  "lang": "en",
+  "name": "far",
+  "p": 0.28,
+  "scale": 0.36,
+  "plate": 0,
+  "content": 0,
+  "label": 1,
+  "side": "right",
+  "rect": [
+   923,
+   142,
+   1062,
+   182
+  ],
+  "tf": "translate3d(703.18px, 169.46px, 0px) scale(0.36)",
+  "pct": "28"
+ },
+ {
+  "lang": "en",
+  "name": "mid",
+  "p": 0.8200000000000004,
+  "scale": 0.842,
+  "plate": 1,
+  "content": 0.304,
+  "label": 0,
+  "side": "right",
+  "rect": [
+   1288,
+   258,
+   1557,
+   655
+  ],
+  "tf": "translate3d(896.82px, 365.7px, 0px) scale(0.842)",
+  "pct": "82"
+ },
+ {
+  "lang": "en",
+  "name": "near",
+  "p": 0.8800000000000004,
+  "scale": 1,
+  "plate": 1,
+  "content": 0.972,
+  "label": 0,
+  "side": "right",
+  "rect": [
+   1427,
+   249,
+   1747,
+   721
+  ],
+  "tf": "translate3d(1034.04px, 394.28px, 0px) scale(1)",
+  "pct": "88"
+ },
+ {
+  "lang": "ar",
+  "name": "far",
+  "p": 0.28,
+  "scale": 0.36,
+  "plate": 0,
+  "content": 0,
+  "label": 1,
+  "side": "right",
+  "rect": [
+   541,
+   142,
+   683,
+   182
+  ],
+  "tf": "translate3d(703.09px, 169.47px, 0px) scale(0.36)",
+  "pct": "28"
+ },
+ {
+  "lang": "ar",
+  "name": "mid",
+  "p": 0.8200000000000004,
+  "scale": 0.842,
+  "plate": 1,
+  "content": 0.304,
+  "label": 0,
+  "side": "right",
+  "rect": [
+   908,
+   259,
+   1177,
+   655
+  ],
+  "tf": "translate3d(896.82px, 365.7px, 0px) scale(0.842)",
+  "pct": "82"
+ },
+ {
+  "lang": "ar",
+  "name": "near",
+  "p": 0.8800000000000004,
+  "scale": 1,
+  "plate": 1,
+  "content": 0.972,
+  "label": 0,
+  "side": "right",
+  "rect": [
+   1047,
+   250,
+   1367,
+   720
+  ],
+  "tf": "translate3d(1034.04px, 394.28px, 0px) scale(1)",
+  "pct": "88"
+ }
+]

@@ -62,12 +62,12 @@ const darkRoof = (hex: string) => { const [h, s, l] = hslOf(parse(hex)); return 
 
 export const DARK_PALETTE: MapPalette = {
   backing: '#0E141A', ink: '#E6EDF3', hover: '#3F5A70', selection: '#2F6FD6', selectionSide: '#1D4A94', candidate: '#E3B341',
-  candidateSelected: '#E6EDF3', route: '#4FD1C5', secondFloorRoute: '#7CB7FF', routeDestination: '#FFD166', routeUnderlay: '#0B0F14',
+  candidateSelected: '#E6EDF3', route: '#4FD1C5', routeDestination: '#FFD166', routeUnderlay: '#0B0F14',
   endpointUnderlay: '#0B0F14', door: '#9FA8FF', doorSelected: '#C5CAE9',
 };
 export const YELLOW_PALETTE: MapPalette = {
   backing: '#000000', ink: '#FFE600', hover: '#4D4400', selection: '#6B5E00', selectionSide: '#3F3700', candidate: '#FFE600',
-  candidateSelected: '#FFFFFF', route: '#FFE600', secondFloorRoute: '#FFFFFF', routeDestination: '#FFFFFF', routeUnderlay: '#000000',
+  candidateSelected: '#FFFFFF', route: '#FFE600', routeDestination: '#FFFFFF', routeUnderlay: '#000000',
   endpointUnderlay: '#000000', door: '#FFD400', doorSelected: '#FFF3A0',
 };
 const YELLOW_ROOF = '#1F1F1F';

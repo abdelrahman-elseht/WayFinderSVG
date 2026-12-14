@@ -1,0 +1,128 @@
+[
+ {
+  "name": "normal-en-small",
+  "side": "above",
+  "pinned": false,
+  "w": 318,
+  "h": 389,
+  "hint": false,
+  "more": true,
+  "errors": []
+ },
+ {
+  "name": "normal-en-large",
+  "side": "right",
+  "pinned": false,
+  "w": 318,
+  "h": 389,
+  "hint": false,
+  "more": true,
+  "errors": []
+ },
+ {
+  "name": "normal-en-left-edge",
+  "side": "above",
+  "pinned": false,
+  "w": 318,
+  "h": 389,
+  "hint": false,
+  "more": true,
+  "errors": []
+ },
+ {
+  "name": "normal-en-top-edge",
+  "side": "below",
+  "pinned": false,
+  "w": 318,
+  "h": 389,
+  "hint": false,
+  "more": true,
+  "errors": []
+ },
+ {
+  "name": "normal-ar-small",
+  "side": "above",
+  "pinned": false,
+  "w": 318,
+  "h": 389,
+  "hint": false,
+  "more": true,
+  "errors": []
+ },
+ {
+  "name": "normal-ar-large",
+  "side": "left",
+  "pinned": false,
+  "w": 318,
+  "h": 389,
+  "hint": false,
+  "more": true,
+  "errors": []
+ },
+ {
+  "name": "normal-ar-left-edge",
+  "side": "above",
+  "pinned": false,
+  "w": 318,
+  "h": 389,
+  "hint": false,
+  "more": true,
+  "errors": []
+ },
+ {
+  "name": "normal-ar-right-edge",
+  "side": "above",
+  "pinned": false,
+  "w": 318,
+  "h": 389,
+  "hint": false,
+  "more": true,
+  "errors": []
+ },
+ {
+  "name": "normal-en-small-high-contrast",
+  "side": "above",
+  "pinned": false,
+  "w": 316,
+  "h": 391,
+  "hint": false,
+  "more": true,
+  "errors": []
+ },
+ {
+  "name": "normal-en-small-text-size-2",
+  "side": "right",
+  "pinned": false,
+  "w": 414,
+  "h": 506,
+  "hint": false,
+  "more": true,
+  "errors": []
+ },
+ {
+  "name": "normal-en-small-dark",
+  "side": "above",
+  "pinned": false,
+  "w": 318,
+  "h": 389,
+  "hint": false,
+  "more": true,
+  "errors": []
+ },
+ {
+  "name": "normal-en-route-note-G-06",
+  "side": "above",
+  "pinned": false,
+  "w": 318,
+  "h": 411,
+  "hint": true,
+  "more": true,
+  "errors": []
+ },
+ {
+  "name": "follow-en-near",
+  "side": "right",
+  "h": 389,
+  "errors": []
+ }
+]

@@ -1,0 +1,46 @@
+// Owns: the small mutable object shared by the pop-up's DOM (RoomPopup.tsx), the render loop (../map-render/RoomPopupDriver.tsx) and the
+// Follow view camera (../map-render/FollowCamera.tsx). It is a plain object, not React state: the loop reads it every frame and React
+// writes it only when a room opens, closes or the layout is measured, so no render happens per frame (D034).
+// Does not own: the maths (popupModel.ts), the DOM markup (RoomPopup.tsx) or projection (RoomPopupDriver.tsx).
+import type { Bounds, Damper, Side } from './popupModel';
+
+/** A block's footprint in scene units: x,z pairs, and the two heights the pop-up measures (roof and ground). */
+export interface PopupTarget { id: string; ring: Float32Array; roofY: number; baseY: number }
+
+export interface PopupBridge {
+  // DOM, set by RoomPopup while mounted.
+  shell: HTMLElement | null; card: HTMLElement | null; plate: HTMLElement | null; content: HTMLElement | null; tail: HTMLElement | null; labelShell: HTMLElement | null;
+  /** Room whose block the pop-up hangs on; null when closed. */
+  targetId: string | null;
+  /** Room whose approach drives the Follow growth (the route destination); growth applies only when it is the target. */
+  growthId: string | null;
+  rtl: boolean; reducedMotion: boolean;
+  // Layout, measured by RoomPopup on resize (never per frame).
+  bounds: Bounds; canvasLeft: number; canvasTop: number; cardW: number; cardH: number;
+  /** The card's CSS zoom (4K scale times text size): measured card width over the 320 px design width. The tail gap follows it. */
+  unit: number;
+  /** True from the moment RoomPopup defers its measurement to the next frame until it has run (D038): the loop waits instead of placing the card with stale bounds. */
+  measurePending?: boolean;
+  /** Footprint lookup for a room id, set by the Scene's driver. */
+  resolve: ((id: string) => PopupTarget | null) | null;
+  /** Asks the canvas for one more frame (set by the Scene's driver). */
+  invalidate: (() => void) | null;
+  /** True while FollowCamera is mounted: it then drives the pop-up with the camera that is drawn. */
+  followMounted: boolean;
+  // Loop state.
+  state: {
+    side: Side | null; fullSide: Side | null; fits: boolean; targetId: string | null; live: boolean; labelVisible: boolean; cardVisible: boolean;
+    /** Smoothed outputs: shell anchor, card offset, label anchor. */
+    ax: Damper; ay: Damper; ox: Damper; oy: Damper; lx: Damper; ly: Damper; seeded: boolean;
+  };
+}
+
+const damper = (): Damper => ({ value: 0, velocity: 0 });
+export function createPopupBridge(): PopupBridge {
+  return {
+    shell: null, card: null, plate: null, content: null, tail: null, labelShell: null, targetId: null, growthId: null, rtl: false, reducedMotion: false,
+    bounds: { left: 0, top: 0, right: 0, bottom: 0 }, canvasLeft: 0, canvasTop: 0, cardW: 320, cardH: 410, unit: 1,
+    resolve: null, invalidate: null, followMounted: false,
+    state: { side: null, fullSide: null, fits: true, targetId: null, live: false, labelVisible: false, cardVisible: false, ax: damper(), ay: damper(), ox: damper(), oy: damper(), lx: damper(), ly: damper(), seeded: false },
+  };
+}

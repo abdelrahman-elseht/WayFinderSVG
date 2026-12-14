@@ -1,0 +1,7 @@
+run 1 1080 S8 ok
+run 1 1080 S7 ok
+run 2 1080 S8 ok
+run 2 1080 S7 ok
+run 3 1080 S8 ok
+run 3 1080 S7 ok
+wrote baseline.json and baseline.md

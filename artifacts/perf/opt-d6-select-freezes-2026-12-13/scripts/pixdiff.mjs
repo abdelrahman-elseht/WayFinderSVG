@@ -1,0 +1,3 @@
+import fs from 'node:fs'; import { PNG } from 'pngjs'; import pixelmatch from 'pixelmatch';
+const out = process.argv[2];
+for (const n of ['idle', 'selected', 'route']) { const a = PNG.sync.read(fs.readFileSync(`${out}/${n}-d5.png`)); const b = PNG.sync.read(fs.readFileSync(`${out}/${n}-d6.png`)); const d = new PNG({ width: a.width, height: a.height }); const c = pixelmatch(a.data, b.data, d.data, a.width, a.height, { threshold: 0.1 }); const raw = pixelmatch(a.data, b.data, null, a.width, a.height, { threshold: 0 }); console.log(`${n}: ${c} px (${(100 * c / (a.width * a.height)).toFixed(4)} %) at threshold 0.1; ${raw} px exact-diff (${(100 * raw / (a.width * a.height)).toFixed(4)} %)`); fs.writeFileSync(`${out}/diff-${n}.png`, PNG.sync.write(d)); }

@@ -12,6 +12,8 @@ import { useMapTheme } from '../a11y/a11y-store';
 import { createReveal, revealRoute } from './routeReveal';
 
 const SCALE = 100;
+/** Route line widths in CSS px at 1080p (D038); they grow with the app's 4K factor --qa-scale like the rest of the screen furniture. */
+const CORE_PX = 8; const UNDERLAY_PX = 14;
 const LINE_Y = .095;
 const arrowShape = (() => { const shape = new THREE.Shape(); shape.moveTo(.16, 0); shape.lineTo(-.12, -.12); shape.lineTo(-.12, .12); shape.closePath(); return shape; })();
 
@@ -30,8 +32,8 @@ export function RouteLine({ visual, center, forcedColors, color, reveal, liveRev
     points.forEach(([x, y], index) => { positions[index * 3] = (x - center[0]) / SCALE; positions[index * 3 + 1] = LINE_Y; positions[index * 3 + 2] = (y - center[1]) / SCALE; });
     const geometry = new LineGeometry();
     geometry.setPositions(positions);
-    const underlay = new LineMaterial({ linewidth: 10, worldUnits: false, depthTest: true, depthWrite: false });
-    const core = new LineMaterial({ linewidth: 5, worldUnits: false, depthTest: true, depthWrite: false });
+    const underlay = new LineMaterial({ linewidth: UNDERLAY_PX, worldUnits: false, depthTest: true, depthWrite: false });
+    const core = new LineMaterial({ linewidth: CORE_PX, worldUnits: false, depthTest: true, depthWrite: false });
     const makeLine = (material: LineMaterial, order: number) => {
       const line = new Line2(geometry, material);
       line.name = 'route-line'; line.renderOrder = order; line.frustumCulled = false;
@@ -44,7 +46,13 @@ export function RouteLine({ visual, center, forcedColors, color, reveal, liveRev
   const forced = forcedColors ? highContrastMapPalette : theme.palette;
 
   useEffect(() => () => { rig.geometry.dispose(); rig.underlay.dispose(); rig.core.dispose(); }, [rig]);
-  useEffect(() => { rig.underlay.resolution.set(size.width, size.height); rig.core.resolution.set(size.width, size.height); }, [rig, size.width, size.height]);
+  useEffect(() => {
+    rig.underlay.resolution.set(size.width, size.height); rig.core.resolution.set(size.width, size.height);
+    // --qa-scale changes with the viewport width (a media query), so it is read again when the canvas size changes.
+    const unit = Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--qa-scale')) || 1;
+    rig.underlay.linewidth = UNDERLAY_PX * unit; rig.core.linewidth = CORE_PX * unit;
+    invalidate();
+  }, [rig, size.width, size.height, invalidate]);
   useEffect(() => { rig.underlay.color.set(forced.routeUnderlay); rig.core.color.set(forcedColors ? highContrastMapPalette.route : color); }, [rig, forced, forcedColors, color]);
   useEffect(() => () => { if (tip) tip.valid = false; }, [tip]);
   // Demand frameloop: a changed static reveal or route needs one frame to apply.

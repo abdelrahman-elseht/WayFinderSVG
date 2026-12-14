@@ -8,18 +8,22 @@ import * as THREE from 'three';
 import type { Language, Point } from '@wayfinding/map-engine';
 import { roofInkForState } from './roofInk';
 import { useMapTheme } from '../a11y/a11y-store';
-import { buildRoofNamesModel, createCanvasMeasure } from './roofNamesModel';
-import { HIDE_BELOW, ROOF_TIER_ZOOMS, hasPlannedTiers, planKey, planRoofLayouts } from './roofPlan';
+import { buildRoofNamesModel } from './roofNamesModel';
+import { sharedCanvasMeasure } from './roofMeasure';
+import { HIDE_BELOW, ROOF_TIER_ZOOMS, hasPlannedTiers, planKey, planRoofLayouts, roofPlanStepper } from './roofPlan';
+import { roofModelKey, takeWarmRoofModel } from './roofModelCache';
+import { cancelIdle, enqueueIdle } from '../../lib/idle-queue';
 import type { RoofNameBlock } from './labelModel';
 import { registerFadeTarget } from './followFade';
 
 /** BlockShape reports pointer hover here; RoofNames installs the handler. */
 export interface RoofHoverHandle { set: (id: string | null) => void }
 const noRaycast = () => {};
-let measurer: ReturnType<typeof createCanvasMeasure> | null = null;
 
-export function RoofNames({ blocks, floorId, language, center, selectedId, forcedColors, refPx, hover, fixedTier = false }: {
+export function RoofNames({ blocks, floorId, language, center, selectedId, forcedColors, refPx, hover, fixedTier = false, active = true }: {
   blocks: RoofNameBlock[]; floorId: string; language: Language; center: Point; selectedId: string | null; forcedColors: boolean; refPx: number; hover: MutableRefObject<RoofHoverHandle>;
+  /** False while the floor is hidden: no per-frame work and no dev hooks. */
+  active?: boolean;
   /** CMS preview: tier 0 layout only, no zoom-based tier switch or hiding (the preview camera is far closer than the map's). */
   fixedTier?: boolean;
 }) {
@@ -29,28 +33,32 @@ export function RoofNames({ blocks, floorId, language, center, selectedId, force
   const key = useMemo(() => planKey(floorId, language, refPx, blocks), [floorId, language, refPx, blocks]);
   const [grown, setGrown] = useState<string | null>(null);
   const tierCount = fixedTier ? 1 : grown === key || hasPlannedTiers(key, ROOF_TIER_ZOOMS.length) ? ROOF_TIER_ZOOMS.length : 1;
-  // Higher zoom tiers are planned shortly after the first paint so a floor switch only pays for tier 0.
+  // Higher zoom tiers are planned in idle slices after the first paint (or were planned ahead by floorWarmup.ts), so a floor switch only pays for tier 0.
   useEffect(() => {
     if (forcedColors || fixedTier || tierCount === ROOF_TIER_ZOOMS.length) return;
-    const timer = setTimeout(() => setGrown(key), 400);
-    return () => clearTimeout(timer);
-  }, [key, tierCount, forcedColors, fixedTier]);
+    let remaining = () => 0;
+    const planner = roofPlanStepper(key, blocks, sharedCanvasMeasure().measure, refPx, ROOF_TIER_ZOOMS.length, () => remaining() > 2);
+    enqueueIdle({ key: `roof-grow:${key}`, step: time => { remaining = time; if (!planner.step()) return false; setGrown(key); return true; } });
+    return () => cancelIdle('roof-grow:');
+  }, [key, tierCount, forcedColors, fixedTier, blocks, refPx]);
   const model = useMemo(() => {
     if (forcedColors || !blocks.length) return null;
-    measurer ??= createCanvasMeasure();
+    const measurer = sharedCanvasMeasure();
     const tiers = planRoofLayouts(key, blocks, measurer.measure, refPx, tierCount);
     const byId = new Map(blocks.map(block => [block.id, block]));
-    return { built: buildRoofNamesModel(tiers, id => { const b = byId.get(id); return b && { top: b.top, ink: roofInkForState('normal', theme.color(b.color), b.customInk, theme.palette.hover) }; }, center, measurer), tiers, byId };
+    return { built: takeWarmRoofModel(roofModelKey(key, tierCount, center), theme) ?? buildRoofNamesModel(tiers, id => { const b = byId.get(id); return b && { top: b.top, ink: roofInkForState('normal', theme.color(b.color), b.customInk, theme.palette.hover) }; }, center, measurer), tiers, byId };
   }, [forcedColors, blocks, key, refPx, tierCount, center, theme]);
   useEffect(() => () => model?.built.dispose(), [model]);
   useEffect(() => { if (!model) return; const unregister = registerFadeTarget((id, opacity) => { model.built.setFade(id, opacity); invalidate(); }); return unregister; }, [model, invalidate]);
 
-  const tier = useRef(0); const shown = useRef(true);
+  const tier = useRef(0); const shown = useRef(true); const lastZoom = useRef(Number.NaN);
   const selectedRef = useRef(selectedId); selectedRef.current = selectedId;
   const hovered = useRef<string | null>(null);
   const applyTier = () => {
     if (!model || fixedTier) return;
     const ranges = model.built.tierRanges; const zoom = (camera as THREE.OrthographicCamera).zoom;
+    if (zoom === lastZoom.current) return; // the tier depends on the zoom alone
+    lastZoom.current = zoom;
     let t = Math.min(tier.current, ranges.length - 1);
     while (t + 1 < ranges.length && zoom >= refPx * ROOF_TIER_ZOOMS[t + 1]) t++;
     while (t > 0 && zoom < refPx * ROOF_TIER_ZOOMS[t] * .9) t--;
@@ -60,8 +68,8 @@ export function RoofNames({ blocks, floorId, language, center, selectedId, force
       model.built.geometry.setDrawRange(ranges[t].start, visible ? ranges[t].count : 0);
     }
   };
-  useFrame(applyTier);
-  useEffect(() => { tier.current = 0; applyTier(); invalidate(); }, [model, refPx]); // eslint-disable-line react-hooks/exhaustive-deps
+  useFrame(() => { if (active) applyTier(); });
+  useEffect(() => { tier.current = 0; lastZoom.current = Number.NaN; applyTier(); invalidate(); }, [model, refPx, active]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Ink follows the roof state: selected is always white, a custom CMS colour applies to the normal and hover roofs, otherwise automatic contrast ink.
   const inkFor = (id: string) => {
@@ -90,12 +98,12 @@ export function RoofNames({ blocks, floorId, language, center, selectedId, force
 
   // Dev/test only: exposes the laid-out labels and renderer stats to browser checks. Ships nothing in production.
   useEffect(() => {
-    if (!model || typeof window === 'undefined' || process.env.NODE_ENV === 'production') return;
+    if (!active || !model || typeof window === 'undefined' || process.env.NODE_ENV === 'production') return;
     const labels = (tierIndex = 0) => model.tiers[tierIndex]?.map(layout => ({ ...layout, polygon: model.byId.get(layout.id)?.polygon, name: model.byId.get(layout.id)?.name, code: model.byId.get(layout.id)?.code, color: model.byId.get(layout.id)?.color, customInk: model.byId.get(layout.id)?.customInk })) ?? [];
     /** Re-plans every tier with the given options forced on all blocks (e.g. { size: 'larger' }); for overflow checks only, nothing is rendered. */
     const layoutWith = (patch: Partial<Pick<RoofNameBlock, 'hidden' | 'content' | 'size'>>) => {
       const variant = blocks.map(block => ({ ...block, ...patch }));
-      const tiers = planRoofLayouts(planKey(floorId, language, refPx, variant), variant, measurer!.measure, refPx, ROOF_TIER_ZOOMS.length);
+      const tiers = planRoofLayouts(planKey(floorId, language, refPx, variant), variant, sharedCanvasMeasure().measure, refPx, ROOF_TIER_ZOOMS.length);
       return tiers.map(layouts => layouts.map(layout => ({ ...layout, polygon: model.byId.get(layout.id)?.polygon, code: model.byId.get(layout.id)?.code, color: model.byId.get(layout.id)?.color })));
     };
     (window as unknown as { __roofNames?: unknown }).__roofNames = {
@@ -114,7 +122,7 @@ export function RoofNames({ blocks, floorId, language, center, selectedId, force
       },
       renderFrames: () => gl.info.render.frame, zoom: () => (camera as THREE.OrthographicCamera).zoom, size,
     };
-  }, [model, floorId, language, camera, gl, scene, invalidate, center, size]);
+  }, [active, model, floorId, language, camera, gl, scene, invalidate, center, size]);
 
   if (!model) return null;
   return <mesh ref={meshRef} geometry={model.built.geometry} material={model.built.material} renderOrder={6} frustumCulled={false} raycast={noRaycast} />;

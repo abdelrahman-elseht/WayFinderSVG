@@ -1,0 +1,26 @@
+{
+  "GF": {
+    "roomsInDirectory": 54,
+    "expectedSteppedByDefaults": 15,
+    "directoryTotal": 15,
+    "reachedBySteps": 15,
+    "distinctReadouts": 15,
+    "wrapsToFirst": true
+  },
+  "01": {
+    "roomsInDirectory": 54,
+    "expectedSteppedByDefaults": 23,
+    "directoryTotal": 23,
+    "reachedBySteps": 23,
+    "distinctReadouts": 23,
+    "wrapsToFirst": true
+  },
+  "02": {
+    "roomsInDirectory": 25,
+    "expectedSteppedByDefaults": 4,
+    "directoryTotal": 4,
+    "reachedBySteps": 4,
+    "distinctReadouts": 4,
+    "wrapsToFirst": true
+  }
+}

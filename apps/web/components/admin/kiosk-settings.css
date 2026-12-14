@@ -11,3 +11,17 @@
 .kiosk-settings-actions button:disabled{opacity:.5;cursor:not-allowed}
 .kiosk-settings input:focus-visible,.kiosk-settings-actions button:focus-visible{outline:3px solid #e4a63e;outline-offset:2px}
 .kiosk-settings p{margin:10px 0 0;font-size:14px}.kiosk-settings-error{color:#a12525;font-weight:700}
+.kiosk-settings-number{display:flex;align-items:center;gap:12px}
+.kiosk-settings-number label{flex:1}
+.kiosk-settings-number input{width:96px;min-height:44px;padding:6px 10px;font-size:1rem}
+.kiosk-settings-number input[aria-invalid=true]{outline:2px solid #b00020}
+.lrr{margin-top:20px;padding-top:16px;border-top:1px solid #c9d2e0}.lrr h3{margin:0 0 6px;font-size:1.05rem}.lrr-help{margin:0 0 10px;font-size:14px}
+.lrr-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}.lrr-tabs button{min-height:40px;padding:6px 14px;border:2px solid #0f2e63;border-radius:8px;background:#fff;color:#0f2e63;font-weight:700}
+.lrr-tabs button[aria-pressed=true]{background:#0f2e63;color:#fff}
+.lrr-categories{display:flex;gap:6px 18px;flex-wrap:wrap;border:1px solid #c9d2e0;border-radius:8px;padding:8px 12px;margin:0 0 10px}.lrr-categories label{display:flex;gap:6px;align-items:center;min-height:36px}
+.lrr-categories b{display:inline-block;min-width:1.6em;padding:0 6px;border-radius:10px;background:#e7edf7;text-align:center}
+.lrr-summary{font-size:15px}.lrr-search{display:flex;gap:10px;align-items:center;margin:8px 0}.lrr-search input{min-height:40px;padding:4px 10px;min-width:240px}
+.lrr-rooms{list-style:none;margin:0;padding:0;max-height:380px;overflow:auto;border:1px solid #c9d2e0;border-radius:8px}
+.lrr-rooms li{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:6px 10px;border-bottom:1px solid #e3e8f1}.lrr-rooms li[data-stepped=false] .lrr-room-name{opacity:.65}
+.lrr-room-name small{display:block;color:#4b5b74}.lrr-choices{display:flex;gap:10px;flex-wrap:wrap}.lrr-choices label{display:flex;gap:4px;align-items:center}
+.lrr-summary strong{display:inline}

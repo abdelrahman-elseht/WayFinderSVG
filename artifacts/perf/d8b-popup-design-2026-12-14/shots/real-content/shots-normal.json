@@ -1,0 +1,266 @@
+[
+ {
+  "name": "normal-en-small",
+  "side": "below",
+  "pinned": false,
+  "card": [
+   992,
+   601,
+   1312,
+   1036
+  ],
+  "workspace": [
+   380,
+   91,
+   1920,
+   1049
+  ],
+  "canvas": [
+   402,
+   206,
+   1496,
+   733
+  ],
+  "errors": []
+ },
+ {
+  "name": "normal-en-large",
+  "side": "right",
+  "pinned": false,
+  "card": [
+   1353,
+   343,
+   1673,
+   778
+  ],
+  "workspace": [
+   380,
+   91,
+   1920,
+   1049
+  ],
+  "canvas": [
+   402,
+   206,
+   1496,
+   733
+  ],
+  "errors": []
+ },
+ {
+  "name": "normal-en-left-edge",
+  "side": "below",
+  "pinned": false,
+  "card": [
+   416,
+   601,
+   736,
+   1036
+  ],
+  "workspace": [
+   380,
+   91,
+   1920,
+   1049
+  ],
+  "canvas": [
+   402,
+   206,
+   1496,
+   733
+  ],
+  "errors": []
+ },
+ {
+  "name": "normal-en-top-edge",
+  "side": "right",
+  "pinned": false,
+  "card": [
+   1200,
+   103,
+   1520,
+   538
+  ],
+  "workspace": [
+   380,
+   91,
+   1920,
+   1049
+  ],
+  "canvas": [
+   402,
+   206,
+   1496,
+   733
+  ],
+  "errors": []
+ },
+ {
+  "name": "normal-ar-small",
+  "side": "below",
+  "pinned": false,
+  "card": [
+   612,
+   601,
+   932,
+   1036
+  ],
+  "workspace": [
+   0,
+   91,
+   1540,
+   1049
+  ],
+  "canvas": [
+   22,
+   206,
+   1496,
+   733
+  ],
+  "errors": []
+ },
+ {
+  "name": "normal-ar-large",
+  "side": "left",
+  "pinned": false,
+  "card": [
+   291,
+   343,
+   611,
+   778
+  ],
+  "workspace": [
+   0,
+   91,
+   1540,
+   1049
+  ],
+  "canvas": [
+   22,
+   206,
+   1496,
+   733
+  ],
+  "errors": []
+ },
+ {
+  "name": "normal-ar-left-edge",
+  "side": "below",
+  "pinned": false,
+  "card": [
+   612,
+   601,
+   932,
+   1036
+  ],
+  "workspace": [
+   0,
+   91,
+   1540,
+   1049
+  ],
+  "canvas": [
+   22,
+   206,
+   1496,
+   733
+  ],
+  "errors": []
+ },
+ {
+  "name": "normal-ar-right-edge",
+  "side": "below",
+  "pinned": false,
+  "card": [
+   612,
+   601,
+   932,
+   1036
+  ],
+  "workspace": [
+   0,
+   91,
+   1540,
+   1049
+  ],
+  "canvas": [
+   22,
+   206,
+   1496,
+   733
+  ],
+  "errors": []
+ },
+ {
+  "name": "normal-en-small-high-contrast",
+  "side": "right",
+  "pinned": false,
+  "card": [
+   1187,
+   354,
+   1503,
+   786
+  ],
+  "workspace": [
+   380,
+   91,
+   1920,
+   1049
+  ],
+  "canvas": [
+   404,
+   208,
+   1492,
+   729
+  ],
+  "errors": []
+ },
+ {
+  "name": "normal-en-small-text-size-2",
+  "side": "right",
+  "pinned": false,
+  "card": [
+   1242,
+   312,
+   1658,
+   877
+  ],
+  "workspace": [
+   494,
+   118,
+   1920,
+   1040
+  ],
+  "canvas": [
+   516,
+   268,
+   1382,
+   662
+  ],
+  "errors": []
+ },
+ {
+  "name": "normal-en-small-dark",
+  "side": "below",
+  "pinned": false,
+  "card": [
+   992,
+   601,
+   1312,
+   1036
+  ],
+  "workspace": [
+   380,
+   91,
+   1920,
+   1049
+  ],
+  "canvas": [
+   402,
+   206,
+   1496,
+   733
+  ],
+  "errors": []
+ }
+]

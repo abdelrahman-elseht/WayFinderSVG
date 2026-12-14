@@ -9,6 +9,7 @@ import { CAMERA_OFFSET } from '../../apps/web/components/FloorMap';
 import { roomBlock, roomFootprint } from '../../apps/web/components/mapBlocks';
 import floor from '../../data/buildings/B03/GF.json';
 import { t } from '@wayfinding/i18n';
+import { mapRasterFor } from '../../apps/web/lib/map-raster';
 
 afterEach(() => { cleanup(); vi.restoreAllMocks(); });
 const room = floor.rooms.find(item => item.polygon || item.displayFootprint) as Room;
@@ -43,7 +44,7 @@ describe('shared full destination card', () => {
     expect(within(card).getByText('Live room description')).toBeTruthy();
     expect(within(card).getByText('Mapped approach only')).toBeTruthy();
     expect(card.querySelector('.geometry-note')?.textContent).toBeTruthy();
-    expect(card.querySelector('svg image')?.getAttribute('href')).toBe(floor.floor.mapAsset);
+    expect(card.querySelector('svg image')?.getAttribute('href')).toBe(mapRasterFor(floor.floor.mapAsset)?.url ?? floor.floor.mapAsset);
     expect(card.querySelector('svg polygon')?.getAttribute('points')).toBe((room.polygon ?? room.displayFootprint!.polygon).map(point => point.join(',')).join(' '));
     fireEvent.click(within(card).getByRole('button', { name: 'Go here' }));
     fireEvent.click(within(card).getByRole('button', { name: 'Start here' }));
@@ -73,7 +74,7 @@ describe('shared full destination card', () => {
     expect(screen.getByRole('region').querySelector('canvas')).toBeNull();
     rerender(<RoomBlockPreview room={room} content={content} colorGroups={[]} floor={floor.floor as Floor} language="en" />);
     expect(screen.getByText(/3D preview unavailable without WebGL/)).toBeTruthy();
-    expect(screen.getByRole('region').querySelector('svg image')?.getAttribute('href')).toBe(floor.floor.mapAsset);
+    expect(screen.getByRole('region').querySelector('svg image')?.getAttribute('href')).toBe(mapRasterFor(floor.floor.mapAsset)?.url ?? floor.floor.mapAsset);
   });
 
   it('fits every supplied room extrusion within the compact projected viewport', () => {

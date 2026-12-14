@@ -1,0 +1,377 @@
+{
+ "meta": {
+  "url": "http://127.0.0.1:3944/",
+  "build_id": "JJE74hln41GnRi6f69RWw",
+  "browser": "158.0.8127.108",
+  "cpu_rate": 3,
+  "runs": 5,
+  "date": "2026-12-13T15:17:51.111Z",
+  "node": "v22.23.2",
+  "playwright": "1.63.0",
+  "conditions": {
+   "1080": {
+    "viewport": [
+     1920,
+     1080
+    ],
+    "window": [
+     1920,
+     1200
+    ],
+    "position": [
+     1080,
+     309
+    ],
+    "scenarios": [
+     "S34"
+    ]
+   }
+  },
+  "notes": []
+ },
+ "runs": [
+  {
+   "run": 1,
+   "condition": "1080",
+   "scenario": "S34",
+   "gpu": {
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1660 Ti (0x00002182) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "vendor": "Google Inc. (NVIDIA)",
+    "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+   },
+   "cold": {
+    "cold_ttfb_ms": 28,
+    "cold_fcp_ms": 612,
+    "cold_map_ready_ms": 1509,
+    "cold_longtask_count": 4,
+    "cold_longtask_sum_ms": 683
+   },
+   "S34": {
+    "first": {
+     "floor_change_to_first_frame_ms": 429,
+     "longtasks_rel": [
+      [
+       -1365,
+       104
+      ],
+      [
+       -986,
+       157
+      ],
+      [
+       -763,
+       213
+      ],
+      [
+       -544,
+       209
+      ],
+      [
+       -83,
+       52
+      ],
+      [
+       209,
+       108
+      ],
+      [
+       492,
+       74
+      ],
+      [
+       568,
+       79
+      ]
+     ],
+     "longtask_count_pm1s": 7,
+     "longtask_sum_pm1s_ms": 892
+    },
+    "revisit": {
+     "floor_change_to_first_frame_ms": 68,
+     "longtask_count_pm1s": 0,
+     "longtask_sum_pm1s_ms": 0
+    }
+   }
+  },
+  {
+   "run": 2,
+   "condition": "1080",
+   "scenario": "S34",
+   "gpu": {
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1660 Ti (0x00002182) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "vendor": "Google Inc. (NVIDIA)",
+    "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+   },
+   "cold": {
+    "cold_ttfb_ms": 27,
+    "cold_fcp_ms": 512,
+    "cold_map_ready_ms": 1505,
+    "cold_longtask_count": 5,
+    "cold_longtask_sum_ms": 785
+   },
+   "S34": {
+    "first": {
+     "floor_change_to_first_frame_ms": 364,
+     "longtasks_rel": [
+      [
+       -1433,
+       118
+      ],
+      [
+       -1315,
+       88
+      ],
+      [
+       -1003,
+       156
+      ],
+      [
+       -789,
+       198
+      ],
+      [
+       -585,
+       225
+      ],
+      [
+       -101,
+       56
+      ],
+      [
+       136,
+       97
+      ],
+      [
+       430,
+       70
+      ],
+      [
+       502,
+       67
+      ]
+     ],
+     "longtask_count_pm1s": 6,
+     "longtask_sum_pm1s_ms": 713
+    },
+    "revisit": {
+     "floor_change_to_first_frame_ms": 52,
+     "longtask_count_pm1s": 0,
+     "longtask_sum_pm1s_ms": 0
+    }
+   }
+  },
+  {
+   "run": 3,
+   "condition": "1080",
+   "scenario": "S34",
+   "gpu": {
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1660 Ti (0x00002182) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "vendor": "Google Inc. (NVIDIA)",
+    "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+   },
+   "cold": {
+    "cold_ttfb_ms": 41,
+    "cold_fcp_ms": 552,
+    "cold_map_ready_ms": 1478,
+    "cold_longtask_count": 7,
+    "cold_longtask_sum_ms": 788
+   },
+   "S34": {
+    "first": {
+     "floor_change_to_first_frame_ms": 438,
+     "longtasks_rel": [
+      [
+       -1396,
+       89
+      ],
+      [
+       -1268,
+       86
+      ],
+      [
+       -1014,
+       52
+      ],
+      [
+       -936,
+       155
+      ],
+      [
+       -758,
+       52
+      ],
+      [
+       -702,
+       212
+      ],
+      [
+       -486,
+       142
+      ],
+      [
+       -86,
+       57
+      ],
+      [
+       145,
+       112
+      ],
+      [
+       296,
+       80
+      ],
+      [
+       571,
+       72
+      ]
+     ],
+     "longtask_count_pm1s": 8,
+     "longtask_sum_pm1s_ms": 882
+    },
+    "revisit": {
+     "floor_change_to_first_frame_ms": 68,
+     "longtask_count_pm1s": 0,
+     "longtask_sum_pm1s_ms": 0
+    }
+   }
+  },
+  {
+   "run": 4,
+   "condition": "1080",
+   "scenario": "S34",
+   "gpu": {
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1660 Ti (0x00002182) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "vendor": "Google Inc. (NVIDIA)",
+    "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+   },
+   "cold": {
+    "cold_ttfb_ms": 32,
+    "cold_fcp_ms": 540,
+    "cold_map_ready_ms": 1534,
+    "cold_longtask_count": 5,
+    "cold_longtask_sum_ms": 755
+   },
+   "S34": {
+    "first": {
+     "floor_change_to_first_frame_ms": 364,
+     "longtasks_rel": [
+      [
+       -1456,
+       85
+      ],
+      [
+       -1332,
+       87
+      ],
+      [
+       -1023,
+       160
+      ],
+      [
+       -801,
+       209
+      ],
+      [
+       -586,
+       214
+      ],
+      [
+       -96,
+       62
+      ],
+      [
+       145,
+       113
+      ],
+      [
+       462,
+       82
+      ],
+      [
+       546,
+       83
+      ]
+     ],
+     "longtask_count_pm1s": 6,
+     "longtask_sum_pm1s_ms": 763
+    },
+    "revisit": {
+     "floor_change_to_first_frame_ms": 51,
+     "longtask_count_pm1s": 0,
+     "longtask_sum_pm1s_ms": 0
+    }
+   }
+  },
+  {
+   "run": 5,
+   "condition": "1080",
+   "scenario": "S34",
+   "gpu": {
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1660 Ti (0x00002182) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "vendor": "Google Inc. (NVIDIA)",
+    "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+   },
+   "cold": {
+    "cold_ttfb_ms": 30,
+    "cold_fcp_ms": 540,
+    "cold_map_ready_ms": 1501,
+    "cold_longtask_count": 6,
+    "cold_longtask_sum_ms": 781
+   },
+   "S34": {
+    "first": {
+     "floor_change_to_first_frame_ms": 403,
+     "longtasks_rel": [
+      [
+       -1472,
+       88
+      ],
+      [
+       -1346,
+       91
+      ],
+      [
+       -1169,
+       54
+      ],
+      [
+       -1007,
+       148
+      ],
+      [
+       -802,
+       194
+      ],
+      [
+       -603,
+       206
+      ],
+      [
+       -128,
+       62
+      ],
+      [
+       3,
+       87
+      ],
+      [
+       180,
+       89
+      ],
+      [
+       463,
+       69
+      ]
+     ],
+     "longtask_count_pm1s": 6,
+     "longtask_sum_pm1s_ms": 707
+    },
+    "revisit": {
+     "floor_change_to_first_frame_ms": 49,
+     "longtask_count_pm1s": 0,
+     "longtask_sum_pm1s_ms": 0
+    }
+   }
+  }
+ ]
+}

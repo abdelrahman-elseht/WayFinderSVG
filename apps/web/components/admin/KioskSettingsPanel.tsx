@@ -1,26 +1,31 @@
 'use client';
-// Owns: the CMS panel with the two building-level kiosk switches (direction captions, direction voice): local draft state,
+// Owns: the CMS panel with the building-level kiosk settings (direction captions and voice switches, low reach strip height, low reach stepping rooms via LowReachRoomsEditor): local draft state,
 // save draft / publish through /api/admin/settings, bilingual (English / Arabic) labels, keyboard-operable switches.
 // Does not own: the settings store (lib/kiosk-settings-store.ts) or how the kiosk uses the values (WayfindingApp.tsx).
 import { useState } from 'react';
+import { LOW_REACH_STRIP_MAX, LOW_REACH_STRIP_MIN } from '../../lib/kiosk-settings-limits';
 import type { KioskSettings, SettingsStoreState } from '../../lib/kiosk-settings-store';
+import type { CurationFloor, SteppingCuration } from '../../lib/low-reach-curation';
+import type { CurationRoomInfo } from '../../lib/low-reach-room-ids';
+import LowReachRoomsEditor from './LowReachRoomsEditor';
 import './kiosk-settings.css';
 
-const switches: { key: keyof KioskSettings; id: string; en: string; ar: string; helpEn: string; helpAr: string }[] = [
+const switches: { key: 'captionsEnabled' | 'voiceEnabled'; id: string; en: string; ar: string; helpEn: string; helpAr: string }[] = [
   { key: 'captionsEnabled', id: 'setting-captions', en: 'Direction captions', ar: 'ترجمة الاتجاهات النصية',
     helpEn: 'Shows the current and next step above the route bar, synced with the arrow.', helpAr: 'تعرض الخطوة الحالية والتالية فوق شريط المسار بالتزامن مع السهم.' },
   { key: 'voiceEnabled', id: 'setting-voice', en: 'Direction voice', ar: 'إرشاد الاتجاهات الصوتي',
     helpEn: 'Speaks each step as the arrow nears it, and shows the mute button to visitors.', helpAr: 'ينطق كل خطوة عند اقتراب السهم منها، ويعرض زر الكتم للزوار.' },
 ];
 
-export default function KioskSettingsPanel({ initial, revision: initialRevision }: { initial: SettingsStoreState; revision: string }) {
+export default function KioskSettingsPanel({ initial, revision: initialRevision, curationRooms }: { initial: SettingsStoreState; revision: string; curationRooms: Record<CurationFloor, CurationRoomInfo[]> }) {
   const [draft, setDraft] = useState<KioskSettings>(initial.draft);
   const [published, setPublished] = useState<KioskSettings>(initial.published);
   const [revision, setRevision] = useState(initialRevision);
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState('Loaded. Visitors see the published values.');
   const [error, setError] = useState('');
-  const dirty = switches.some(item => draft[item.key] !== published[item.key]);
+  const dirty = switches.some(item => draft[item.key] !== published[item.key]) || draft.lowReachStripHeight !== published.lowReachStripHeight || JSON.stringify(draft.lowReachStepping) !== JSON.stringify(published.lowReachStepping);
+  const heightValid = Number.isInteger(draft.lowReachStripHeight) && draft.lowReachStripHeight >= LOW_REACH_STRIP_MIN && draft.lowReachStripHeight <= LOW_REACH_STRIP_MAX;
 
   async function submit(action: 'save' | 'publish') {
     setBusy(true); setError('');
@@ -51,10 +56,20 @@ export default function KioskSettingsPanel({ initial, revision: initialRevision 
           <small>{item.helpEn}</small><small lang="ar" dir="rtl">{item.helpAr}</small>
           <small>Published: {published[item.key] ? 'on / مفعل' : 'off / متوقف'}</small></span>
       </label>
-    </li>)}</ul>
+    </li>)}
+      <li className="kiosk-settings-number">
+        <label htmlFor="setting-low-reach-height"><span><strong>Low reach strip height <span lang="ar" dir="rtl">ارتفاع شريط الوصول المنخفض</span></strong>
+          <small>Share of the screen height used by the bottom control strip in Low reach mode ({LOW_REACH_STRIP_MIN} to {LOW_REACH_STRIP_MAX} percent).</small>
+          <small lang="ar" dir="rtl">نسبة ارتفاع الشاشة التي يشغلها شريط التحكم السفلي في وضع الوصول المنخفض (من {LOW_REACH_STRIP_MIN} إلى {LOW_REACH_STRIP_MAX} بالمئة).</small>
+          <small>Published: {published.lowReachStripHeight}%</small></span></label>
+        <input id="setting-low-reach-height" type="number" inputMode="numeric" min={LOW_REACH_STRIP_MIN} max={LOW_REACH_STRIP_MAX} step={1} value={Number.isNaN(draft.lowReachStripHeight) ? '' : draft.lowReachStripHeight} aria-invalid={!heightValid} data-testid="setting-low-reach-height"
+          onChange={event => setDraft(current => ({ ...current, lowReachStripHeight: event.target.value === '' ? Number.NaN : Number(event.target.value) }))} />
+        <span aria-hidden="true">%</span>
+      </li></ul>
+    <LowReachRoomsEditor value={draft.lowReachStepping} rooms={curationRooms} onChange={(next: SteppingCuration) => setDraft(current => ({ ...current, lowReachStepping: next }))} />
     <div className="kiosk-settings-actions">
-      <button type="button" disabled={busy || !dirty} onClick={() => submit('save')} data-testid="settings-save">Save draft <span lang="ar">حفظ المسودة</span></button>
-      <button type="button" disabled={busy} onClick={() => submit('publish')} data-testid="settings-publish">Publish <span lang="ar">نشر</span></button>
+      <button type="button" disabled={busy || !dirty || !heightValid} onClick={() => submit('save')} data-testid="settings-save">Save draft <span lang="ar">حفظ المسودة</span></button>
+      <button type="button" disabled={busy || !heightValid} onClick={() => submit('publish')} data-testid="settings-publish">Publish <span lang="ar">نشر</span></button>
     </div>
     <p role="status" aria-live="polite" data-testid="settings-status">{status}</p>
     {error && <p role="alert" className="kiosk-settings-error">{error}</p>}

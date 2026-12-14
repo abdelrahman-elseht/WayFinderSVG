@@ -1,0 +1,14 @@
+import { chromium } from 'playwright';
+const browser = await chromium.launch({ channel: 'chrome', headless: false, ignoreDefaultArgs: ['--enable-unsafe-swiftshader'], args: ['--use-angle=d3d11', '--ignore-gpu-blocklist'] });
+const page = await (await browser.newContext({ viewport: { width: 1920, height: 1080 } })).newPage();
+await page.goto(process.argv[2], { waitUntil: 'load' });
+await page.waitForSelector('[data-testid="floor-map"][data-drawing-ready="true"] canvas',{timeout:180000});
+await page.waitForTimeout(Number(process.argv[3]??5000));
+const dump = () => page.evaluate(() => { const gl = window.__gl; return gl.info.programs.map(p => p.name + ' :: ' + p.cacheKey.slice(0, 900)); });
+const a = await dump(); console.log('BEFORE', a.length); a.forEach(x => console.log(x));
+await page.getByRole('button', { name: 'Browse' }).first().click();
+const s = page.locator('#room-search'); await s.click(); await s.pressSequentially('Audit', { delay: 60 });
+await page.locator('[data-room-id]').first().click(); await page.waitForTimeout(2500);
+await page.getByRole('button', { name: 'Go here' }).click(); await page.locator('.route-result.ok').waitFor(); await page.waitForTimeout(1500);
+const b = await dump(); console.log('AFTER', b.length); b.filter(x => !a.includes(x)).forEach(x => console.log('NEW', x));
+await browser.close();

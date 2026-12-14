@@ -1,0 +1,280 @@
+{
+  "total": 282,
+  "insideStrip": 282,
+  "percent": 100,
+  "exceptionsCount": 0,
+  "states": [
+    {
+      "state": "1920x1080-en idle",
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "strip": {
+        "top": 594,
+        "bottom": 1080,
+        "left": 0,
+        "right": 1920,
+        "heightPercent": 45
+      },
+      "visibleEnabledInteractive": 30,
+      "insideStrip": 30,
+      "exceptions": []
+    },
+    {
+      "state": "1920x1080-en room selected",
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "strip": {
+        "top": 594,
+        "bottom": 1080,
+        "left": 0,
+        "right": 1920,
+        "heightPercent": 45
+      },
+      "visibleEnabledInteractive": 13,
+      "insideStrip": 13,
+      "exceptions": []
+    },
+    {
+      "state": "1920x1080-en route playing",
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "strip": {
+        "top": 594,
+        "bottom": 1080,
+        "left": 0,
+        "right": 1920,
+        "heightPercent": 45
+      },
+      "visibleEnabledInteractive": 16,
+      "insideStrip": 16,
+      "exceptions": []
+    },
+    {
+      "state": "1920x1080-en route section",
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "strip": {
+        "top": 594,
+        "bottom": 1080,
+        "left": 0,
+        "right": 1920,
+        "heightPercent": 45
+      },
+      "visibleEnabledInteractive": 16,
+      "insideStrip": 16,
+      "exceptions": []
+    },
+    {
+      "state": "1920x1080-en a11y panel open",
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "strip": {
+        "top": 594,
+        "bottom": 1080,
+        "left": 0,
+        "right": 1920,
+        "heightPercent": 45
+      },
+      "visibleEnabledInteractive": 16,
+      "insideStrip": 16,
+      "exceptions": []
+    },
+    {
+      "state": "1920x1080-ar idle",
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "strip": {
+        "top": 594,
+        "bottom": 1080,
+        "left": 0,
+        "right": 1920,
+        "heightPercent": 45
+      },
+      "visibleEnabledInteractive": 30,
+      "insideStrip": 30,
+      "exceptions": []
+    },
+    {
+      "state": "1920x1080-ar room selected",
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "strip": {
+        "top": 594,
+        "bottom": 1080,
+        "left": 0,
+        "right": 1920,
+        "heightPercent": 45
+      },
+      "visibleEnabledInteractive": 13,
+      "insideStrip": 13,
+      "exceptions": []
+    },
+    {
+      "state": "1920x1080-ar route playing",
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "strip": {
+        "top": 594,
+        "bottom": 1080,
+        "left": 0,
+        "right": 1920,
+        "heightPercent": 45
+      },
+      "visibleEnabledInteractive": 16,
+      "insideStrip": 16,
+      "exceptions": []
+    },
+    {
+      "state": "1920x1080-ar route section",
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "strip": {
+        "top": 594,
+        "bottom": 1080,
+        "left": 0,
+        "right": 1920,
+        "heightPercent": 45
+      },
+      "visibleEnabledInteractive": 16,
+      "insideStrip": 16,
+      "exceptions": []
+    },
+    {
+      "state": "1920x1080-ar a11y panel open",
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "strip": {
+        "top": 594,
+        "bottom": 1080,
+        "left": 0,
+        "right": 1920,
+        "heightPercent": 45
+      },
+      "visibleEnabledInteractive": 16,
+      "insideStrip": 16,
+      "exceptions": []
+    },
+    {
+      "state": "1080x1920-en idle",
+      "viewport": {
+        "width": 1080,
+        "height": 1920
+      },
+      "strip": {
+        "top": 1056,
+        "bottom": 1920,
+        "left": 0,
+        "right": 1080,
+        "heightPercent": 45
+      },
+      "visibleEnabledInteractive": 24,
+      "insideStrip": 24,
+      "exceptions": []
+    },
+    {
+      "state": "1080x1920-en room selected",
+      "viewport": {
+        "width": 1080,
+        "height": 1920
+      },
+      "strip": {
+        "top": 1056,
+        "bottom": 1920,
+        "left": 0,
+        "right": 1080,
+        "heightPercent": 45
+      },
+      "visibleEnabledInteractive": 13,
+      "insideStrip": 13,
+      "exceptions": []
+    },
+    {
+      "state": "1080x1920-en route playing",
+      "viewport": {
+        "width": 1080,
+        "height": 1920
+      },
+      "strip": {
+        "top": 1056,
+        "bottom": 1920,
+        "left": 0,
+        "right": 1080,
+        "heightPercent": 45
+      },
+      "visibleEnabledInteractive": 16,
+      "insideStrip": 16,
+      "exceptions": []
+    },
+    {
+      "state": "1080x1920-en route section",
+      "viewport": {
+        "width": 1080,
+        "height": 1920
+      },
+      "strip": {
+        "top": 1056,
+        "bottom": 1920,
+        "left": 0,
+        "right": 1080,
+        "heightPercent": 45
+      },
+      "visibleEnabledInteractive": 16,
+      "insideStrip": 16,
+      "exceptions": []
+    },
+    {
+      "state": "1080x1920-en a11y panel open",
+      "viewport": {
+        "width": 1080,
+        "height": 1920
+      },
+      "strip": {
+        "top": 1056,
+        "bottom": 1920,
+        "left": 0,
+        "right": 1080,
+        "heightPercent": 45
+      },
+      "visibleEnabledInteractive": 25,
+      "insideStrip": 25,
+      "exceptions": []
+    },
+    {
+      "state": "1920x1080-en route choice dialog open",
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "strip": {
+        "top": 594,
+        "bottom": 1080,
+        "left": 0,
+        "right": 1920,
+        "heightPercent": 45
+      },
+      "visibleEnabledInteractive": 6,
+      "insideStrip": 6,
+      "exceptions": []
+    }
+  ]
+}

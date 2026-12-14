@@ -1,0 +1,1 @@
+{"GF":{"draw_calls_per_frame":5,"before_D2":107},"01":{"draw_calls_per_frame":5,"before_D2":105},"note":"dev build, idle, roof text 1 call. During route playback about 16 calls per frame (route line, arrow, pins) vs about 46 before (raf-cost.log)."}

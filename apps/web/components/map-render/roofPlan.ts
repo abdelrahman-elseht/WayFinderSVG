@@ -1,6 +1,6 @@
 // Owns: zoom tiers, legibility limits, and the per-floor+language layout cache that feeds RoofNames.tsx.
 // Does not own: the fit algorithm (roofTextLayout.ts), GPU model building (roofNamesModel.ts) or React wiring.
-import { cameraScreenBasis, fontLimitPlan, layoutRoofLabels, type MeasureLine, type RoofLabelInput, type RoofLabelLayout } from './roofTextLayout';
+import { cameraScreenBasis, fontLimitPlan, layoutRoofLabel, layoutRoofLabels, type MeasureLine, type RoofLabelInput, type RoofLabelLayout } from './roofTextLayout';
 
 /** Camera zoom (px per world unit) multipliers of the default fit at which a richer layout is used (see D021). */
 export const ROOF_TIER_ZOOMS = [1, 1.7, 3] as const;
@@ -21,21 +21,43 @@ export function planKey(floorId: string, language: string, refPx: number, inputs
   return `${floorId}|${language}|${Math.round(refPx * 10)}|${inputs.map(i => `${i.id}:${i.name}:${i.code}:${i.polygon.length}:${i.hidden ? 'h' : ''}${i.content ?? ''}${i.size ?? ''}`).join(',')}`;
 }
 
+const layoutOptionsFor = (refPx: number, tier: number) => ({ pxPerPlan: refPx * ROOF_TIER_ZOOMS[tier] / SCALE, minEmPx: MIN_EM_PX, maxFontPlan: fontLimitPlan(basis, refPx / SCALE, MAX_EM_PX), basis });
+const remember = (tierKey: string, layouts: RoofLabelLayout[]) => {
+  cache.set(tierKey, layouts);
+  if (cache.size > MAX_CACHE) cache.delete(cache.keys().next().value!);
+};
+
 /** Layouts of tiers 0..count-1. refPx = screen px per world unit at the default zoom of the current canvas. */
 export function planRoofLayouts(key: string, inputs: readonly RoofLabelInput[], measure: MeasureLine, refPx: number, count: number): RoofLabelLayout[][] {
-  const maxFontPlan = fontLimitPlan(basis, refPx / SCALE, MAX_EM_PX);
   const tiers: RoofLabelLayout[][] = [];
   for (let tier = 0; tier < count; tier++) {
     const tierKey = `${key}#${tier}`;
     let layouts = cache.get(tierKey);
-    if (!layouts) {
-      layouts = layoutRoofLabels(inputs, measure, { pxPerPlan: refPx * ROOF_TIER_ZOOMS[tier] / SCALE, minEmPx: MIN_EM_PX, maxFontPlan, basis });
-      cache.set(tierKey, layouts);
-      if (cache.size > MAX_CACHE) cache.delete(cache.keys().next().value!);
-    }
+    if (!layouts) { layouts = layoutRoofLabels(inputs, measure, layoutOptionsFor(refPx, tier)); remember(tierKey, layouts); }
     tiers.push(layouts);
   }
   return tiers;
+}
+
+/** Same layouts as planRoofLayouts, produced a few labels at a time (idle slices). `step` returns true when every tier is cached. */
+export function roofPlanStepper(key: string, inputs: readonly RoofLabelInput[], measure: MeasureLine, refPx: number, count: number, hasTime: () => boolean = () => true) {
+  let tier = 0; let next = 0; let partial: RoofLabelLayout[] = [];
+  return {
+    step(): boolean {
+      while (tier < count) {
+        const tierKey = `${key}#${tier}`;
+        if (cache.has(tierKey)) { tier++; next = 0; partial = []; continue; }
+        const options = layoutOptionsFor(refPx, tier);
+        while (next < inputs.length) {
+          partial.push(layoutRoofLabel(inputs[next++], measure, options));
+          if (!hasTime()) return false;
+        }
+        remember(tierKey, partial); tier++; next = 0; partial = [];
+        if (!hasTime()) return tier >= count;
+      }
+      return true;
+    },
+  };
 }
 export const hasPlannedTiers = (key: string, count: number) => Array.from({ length: count }, (_, t) => cache.has(`${key}#${t}`)).every(Boolean);
 

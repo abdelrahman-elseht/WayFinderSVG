@@ -1,0 +1,9 @@
+
+ RUN  v4.1.11 F:/projects/WaySvgOpt
+
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  05:29:28
+   Duration  243ms (transform 30ms, setup 0ms, import 56ms, tests 6ms, environment 0ms)
+

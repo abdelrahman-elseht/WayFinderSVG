@@ -122,7 +122,7 @@ describe('public cross-floor route playback', () => {
     expect(browser.map.route).toHaveLength(1);
     expect(browser.map.frameRoute.length).toBeGreaterThan(1);
     expect(screen.queryByTestId(/^transition-marker-/)).toBeNull();
-    expect(window.location.search).toContain(`floor=${destinationFloor}`);
+    await waitFor(() => expect(window.location.search).toContain(`floor=${destinationFloor}`)); // updated in an idle slice (D038)
     expect(browser.router.replace).not.toHaveBeenCalled();
 
     const landingRoute = visibleOf(browser.map as MapProps);

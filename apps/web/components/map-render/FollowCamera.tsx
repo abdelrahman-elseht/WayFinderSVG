@@ -11,6 +11,9 @@ import type { VisualRoute } from '../../../../packages/routing/src/visual-route'
 import type { MapBlock } from '../mapBlocks';
 import { clampProgress } from '../routePlayback';
 import type { RouteTip } from './RouteLine';
+import type { BlockBatchMesh } from './BlockBatch';
+import type { PopupBridge } from '../room-popup/popupBridge';
+import { driveRoomPopup } from './RoomPopupDriver';
 import { clearBlockFades, fadeTargetCount, setBlockFade, setTransparentBlocks } from './followFade';
 import {
   FOLLOW_PARAMS, blendPose, blocksSight, chasePose, createOccluder, createPose, dampAngle, dampFactor, overviewPose, routeHeading, smoothstep,
@@ -18,25 +21,27 @@ import {
 } from './followCameraModel';
 
 const SCALE = 100;
-type FadeEntry = { id: string; occluder: Occluder; materials: THREE.Material[]; opacity: number };
+type FadeEntry = { id: string; occluder: Occluder; opacity: number };
 /** Roof text and door leaves register in followFade.ts so they fade together with their block. */
 
+// Block fading is an attribute write inside the block batch (BlockBatch.tsx registers on followFade.ts); nothing here touches a material.
 function setOpacity(entry: FadeEntry, opacity: number) {
   entry.opacity = opacity;
-  for (const material of entry.materials) { material.opacity = opacity; material.depthWrite = opacity >= .999; }
   setBlockFade(entry.id, opacity);
 }
 
-export function FollowCamera({ active, visual, liveReveal, tip, center, blocks, floorId, onSettled }: {
+export function FollowCamera({ active, visual, liveReveal, tip, center, blocks, floorId, popup, onSettled }: {
   /** Chase while true; ease back to the overview camera while false. */
   active: boolean; visual: VisualRoute | undefined; liveReveal: MutableRefObject<number>; tip: RouteTip;
   center: [number, number]; blocks: MapBlock[]; floorId: string; onSettled: () => void;
+  /** Room pop-up: while this camera draws, it drives the pop-up with its own camera and the remaining route length (D034). */
+  popup?: PopupBridge;
 }) {
   const overview = useThree(state => state.camera) as THREE.OrthographicCamera;
   const state = useRef({
     k: 0, heading: 0, headingReady: false, chaseReady: false, floorId, visual: undefined as VisualRoute | undefined,
     overviewPose: createPose(), chaseDesired: createPose(), chaseSmooth: createPose(), shown: createPose(),
-    ground: new THREE.Vector3(), dir: new THREE.Vector3(), settled: false, savedQuaternion: new THREE.Quaternion(), borrowed: false,
+    remaining: Infinity, ground: new THREE.Vector3(), dir: new THREE.Vector3(), settled: false, savedQuaternion: new THREE.Quaternion(), borrowed: false,
   }).current;
   const camera = useMemo(() => new THREE.PerspectiveCamera(FOLLOW_PARAMS.fovDeg, 1, .05, 400), []);
   const forced = useRef(new Set<string>()); // dev/test only: blocks held faded by browser checks
@@ -45,13 +50,10 @@ export function FollowCamera({ active, visual, liveReveal, tip, center, blocks, 
   const onSettledRef = useRef(onSettled); onSettledRef.current = onSettled;
   const occluders = useMemo(() => blocks.filter(block => block.height > .3).map(block => ({ id: block.id, occluder: createOccluder(block.polygon, block.height, center, SCALE) })), [blocks, center]);
 
-  const restore = () => {
-    for (const entry of fades.current) {
-      for (const material of entry.materials) { material.opacity = 1; material.depthWrite = true; material.transparent = false; material.needsUpdate = true; }
-    }
-    fades.current = []; clearBlockFades();
-  };
-  // New floor or new block set: the old meshes are gone, find the new ones on the next frame.
+  const restore = () => { fades.current = []; clearBlockFades(); };
+  // While mounted this camera is the one drawn, so it (not the scene's driver) projects the room pop-up.
+  useEffect(() => { if (!popup) return; popup.followMounted = true; return () => { popup.followMounted = false; popup.invalidate?.(); }; }, [popup]);
+  // New floor or new block set: rebuild the entries on the next frame.
   useEffect(() => { fadesStale.current = true; }, [occluders]);
   const invalidate = useThree(state => state.invalidate);
   useEffect(() => { setTransparentBlocks(true); return () => setTransparentBlocks(false); }, []);
@@ -69,7 +71,7 @@ export function FollowCamera({ active, visual, liveReveal, tip, center, blocks, 
   // Dev/test only: chase state for browser checks. Ships nothing in production.
   useEffect(() => {
     if (process.env.NODE_ENV === 'production') return;
-    (window as unknown as { __follow?: unknown }).__follow = { blend: () => state.k, camera: () => camera, faded: () => fades.current.filter(entry => entry.opacity < .999).map(entry => entry.id), fadeTargets: () => fadeTargetCount(), entries: () => fades.current.length, scene: () => getState().scene, forceFade: (ids: string[]) => { forced.current = new Set(ids); invalidate(); }, sight: () => { const scene = getState().scene; const meshes: THREE.Object3D[] = []; scene.traverse(o => { if (o.userData?.mapBlock) meshes.push(o); }); const from = camera.position.clone(); const to = new THREE.Vector3(tip.x, .1, tip.z); const dir = to.clone().sub(from); const len = dir.length(); const ray = new THREE.Raycaster(from, dir.normalize(), 0, len); return ray.intersectObjects(meshes, false).map(hit => hit.object.name); }, occluders: () => occluders.length };
+    (window as unknown as { __follow?: unknown }).__follow = { blend: () => state.k, camera: () => camera, faded: () => fades.current.filter(entry => entry.opacity < .999).map(entry => entry.id), fadeTargets: () => fadeTargetCount(), entries: () => fades.current.length, scene: () => getState().scene, forceFade: (ids: string[]) => { forced.current = new Set(ids); invalidate(); }, sight: () => { const scene = getState().scene; const batches: BlockBatchMesh[] = []; scene.traverse(o => { const batch = o.userData?.blockBatch as BlockBatchMesh | undefined; if (batch?.picking) batches.push(batch); }); const from = camera.position.clone(); const to = new THREE.Vector3(tip.x, .1, tip.z); const dir = to.clone().sub(from); const len = dir.length(); const ray = new THREE.Raycaster(from, dir.normalize(), 0, len); return batches.flatMap(batch => batch.idsHitBy(ray)); }, occluders: () => occluders.length };
     return () => { delete (window as unknown as { __follow?: unknown }).__follow; };
   }, [camera, state, getState, tip, invalidate]);
   // Endpoint pins face the default camera's quaternion; during Follow view that slot holds the chase camera's, and is given back here.
@@ -90,6 +92,7 @@ export function FollowCamera({ active, visual, liveReveal, tip, center, blocks, 
     const chasing = active && tip.valid && !!visual && visual.points.length >= 2;
     if (chasing && visual) {
       const arc = clampProgress(liveReveal.current) * visual.sourceLength;
+      state.remaining = Math.max(0, visual.sourceLength - arc);
       const target = routeHeading(visual, arc, FOLLOW_PARAMS.lookAheadPlan, state.heading);
       if (!state.headingReady) { state.heading = target; state.headingReady = true; } else state.heading = dampAngle(state.heading, target, FOLLOW_PARAMS.headingRate, dt);
       chasePose(tip.x, tip.z, state.heading, state.chaseDesired);
@@ -106,20 +109,12 @@ export function FollowCamera({ active, visual, liveReveal, tip, center, blocks, 
     if (camera.aspect !== aspect || camera.fov !== shown.fov) { camera.aspect = aspect; camera.fov = shown.fov; camera.updateProjectionMatrix(); }
     camera.position.set(shown.px, shown.py, shown.pz); camera.lookAt(shown.tx, shown.ty, shown.tz);
     camera.updateMatrixWorld();
+    if (popup) driveRoomPopup(popup, camera, size, { k: state.k, remaining: state.remaining, routeLength: visual?.sourceLength ?? 0, dt });
 
-    // Fade blocks that sit between the camera and the arrow. Materials are made transparent once (one shader variant), then only opacity moves.
+    // Fade blocks that sit between the camera and the arrow; only the per-block opacity moves (the batch's ghost mesh is already compiled).
     if (fadesStale.current) {
       restore();
-      const byName = new Map<string, THREE.Mesh>();
-      scene.traverse(object => {
-        if (object.userData?.mapBlock && (object as THREE.Mesh).isMesh) byName.set(object.name, object as THREE.Mesh);
-      });
-      for (const { id, occluder } of occluders) {
-        const mesh = byName.get(id); if (!mesh) continue;
-        const materials = (Array.isArray(mesh.material) ? mesh.material : [mesh.material]).filter(Boolean);
-        for (const material of materials) { if (!material.transparent) { material.transparent = true; material.needsUpdate = true; } }
-        fades.current.push({ id, occluder, materials, opacity: 1 });
-      }
+      for (const { id, occluder } of occluders) fades.current.push({ id, occluder, opacity: 1 });
       fadesStale.current = false;
     }
     const seeing = chasing && state.k > .4;

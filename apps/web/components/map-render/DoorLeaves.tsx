@@ -2,7 +2,7 @@
 // Owns: the double-door leaves (2 per door) of one floor as a single InstancedMesh (one draw call): instance matrices cached per floor content,
 // click-to-select, forced-colors colour, the lighter per-instance shade on the selected room's leaves and GPU cleanup. No per-frame work and no invalidate calls.
 // Does not own: leaf placement and swing (doorLeafModel.ts), the notch (../blockFootprint.ts), the colour token (../palette.ts).
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import type { MapFeature, Point, Room } from '@wayfinding/map-engine';
@@ -26,8 +26,9 @@ function matricesFor(leaves: DoorLeaf[], center: Point): Float32Array {
   return built;
 }
 
-export function DoorLeaves({ rooms, features, center, forcedColors, selectedId = null, onSelect }: { rooms: Room[]; features?: MapFeature[]; center: Point; forcedColors: boolean; selectedId?: string | null; onSelect: (id: string) => void }) {
+export function DoorLeaves({ rooms, features, center, forcedColors, selectedId = null, onSelect, active = true }: { rooms: readonly Room[]; features?: readonly MapFeature[]; center: Point; forcedColors: boolean; selectedId?: string | null; onSelect: (id: string) => void; /** False while the floor is hidden: the leaves are not pickable and publish no dev hooks. */ active?: boolean }) {
   const { invalidate, gl, scene, camera } = useThree();
+  const activeRef = useRef(active); activeRef.current = active;
   const theme = useMapTheme();
   const leaves = useMemo(() => buildDoorLeaves(rooms, features), [rooms, features]);
   const mesh = useMemo(() => {
@@ -48,6 +49,8 @@ export function DoorLeaves({ rooms, features, center, forcedColors, selectedId =
     const ids = new Map<string, number[]>();
     leaves.forEach((leaf, i) => ids.set(leaf.id, [...(ids.get(leaf.id) ?? []), i]));
     instanced.userData.setFade = (roomId: string, value: number) => { for (const i of ids.get(roomId) ?? []) fade[i] = value; fadeAttribute.needsUpdate = true; };
+    const pick = instanced.raycast.bind(instanced);
+    instanced.raycast = (raycaster, intersects) => { if (activeRef.current) pick(raycaster, intersects); }; // a hidden floor's doors never steal a click
     instanced.name = 'door-leaves';
     instanced.renderOrder = 4; // after the blocks, before the route (20); no depth write so the route line always draws over a leaf
     instanced.frustumCulled = false;
@@ -64,14 +67,14 @@ export function DoorLeaves({ rooms, features, center, forcedColors, selectedId =
   useEffect(() => () => { if (mesh) { (mesh.material as THREE.Material).dispose(); mesh.geometry.dispose(); mesh.dispose(); } }, [mesh]);
   // Dev/test only: lets browser checks read leaves and draw calls. Ships nothing in production.
   useEffect(() => {
-    if (!mesh || typeof window === 'undefined' || process.env.NODE_ENV === 'production') return;
+    if (!active || !mesh || typeof window === 'undefined' || process.env.NODE_ENV === 'production') return;
     const drawCalls = () => {
       const render = () => { gl.render(scene, camera); return gl.info.render.calls; };
       mesh.visible = true; const withDoors = render(); mesh.visible = false; const without = render(); mesh.visible = true; invalidate();
       return { withDoors, without, doorCalls: withDoors - without };
     };
     (window as unknown as { __doorLeaves?: unknown }).__doorLeaves = { leaves, count: leaves.length, drawCalls, renderFrames: () => gl.info.render.frame };
-  }, [mesh, leaves, gl, scene, camera, invalidate]);
+  }, [active, mesh, leaves, gl, scene, camera, invalidate]);
   if (!mesh) return null;
   return <primitive object={mesh} onClick={(event: { stopPropagation: () => void; instanceId?: number }) => {
     const leaf = event.instanceId === undefined ? undefined : leaves[event.instanceId];

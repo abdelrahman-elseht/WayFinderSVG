@@ -1,0 +1,22 @@
+import { chromium } from 'playwright';
+const browser = await chromium.launch({ channel: 'chrome', headless: false, ignoreDefaultArgs: ['--enable-unsafe-swiftshader'], args: ['--use-angle=d3d11', '--ignore-gpu-blocklist'] });
+const page = await (await browser.newContext({ viewport: { width: 1920, height: 1080 } })).newPage();
+await page.goto(process.argv[2]); await page.waitForSelector('[data-drawing-ready="true"] canvas');
+await page.selectOption('[data-testid="floor-select"]', '01');
+await page.waitForFunction(() => document.querySelector('[data-testid="floor-select"]')?.value === '01' && document.querySelector('[data-testid="floor-map"]')?.getAttribute('data-drawing-ready') === 'true');
+await page.waitForTimeout(1500);
+await page.getByRole('button', { name: 'Browse' }).first().click();
+const t = page.locator('[data-room-id^="B03-01-"]').nth(5);
+await t.waitFor();
+console.log('scrollY before', await page.evaluate(() => scrollY), JSON.stringify(await t.boundingBox()), await page.evaluate(() => [document.documentElement.scrollHeight, innerHeight]));
+console.log(await page.evaluate(() => { const n=[...document.querySelectorAll('[data-room-id]')]; return n.slice(0,12).map(e=>Math.round(e.getBoundingClientRect().top)+':'+Math.round(e.getBoundingClientRect().height)).join(' '); }));
+const cont = await page.evaluate(() => { let e=document.querySelector('[data-room-id]'); const out=[]; while(e){ const cs=getComputedStyle(e); if(e.scrollHeight>e.clientHeight+2) out.push(e.tagName+'.'+e.className+' '+e.scrollHeight+'/'+e.clientHeight+' '+cs.overflowY); e=e.parentElement;} return out; });
+console.log(cont);
+
+const dir = page.locator('.room-directory');
+console.log('dir rect', JSON.stringify(await dir.boundingBox()), 'dirScroll', await dir.evaluate(e=>e.scrollTop));
+await t.click();
+console.log('after click scrollY', await page.evaluate(() => scrollY), 'dirScroll', await dir.evaluate(e=>e.scrollTop), await page.evaluate(()=>[document.scrollingElement.scrollTop, document.body.scrollTop, document.querySelector('main')?.scrollTop]));
+await page.waitForTimeout(500);
+console.log(await page.evaluate(()=>{const o=[];for(const e of document.querySelectorAll('*')) if(e.scrollTop>0) o.push(e.tagName+'.'+e.className+' '+e.scrollTop);return o;}));
+await browser.close();

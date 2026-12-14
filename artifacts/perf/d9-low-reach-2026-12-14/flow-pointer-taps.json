@@ -1,0 +1,78 @@
+{
+  "tapsAllInsideStrip": true,
+  "count": 18,
+  "taps": [
+    {
+      "name": "lr-tab-rooms",
+      "ok": true
+    },
+    {
+      "name": "lr-search",
+      "ok": true
+    },
+    {
+      "name": "lr-tab-map",
+      "ok": true
+    },
+    {
+      "name": "step-next",
+      "ok": true
+    },
+    {
+      "name": "step-select",
+      "ok": true
+    },
+    {
+      "name": "Go here",
+      "ok": true
+    },
+    {
+      "name": "lr-stop",
+      "ok": true
+    },
+    {
+      "name": "lr-tab-map",
+      "ok": true
+    },
+    {
+      "name": "lr-floor-01",
+      "ok": true
+    },
+    {
+      "name": "lr-tab-rooms",
+      "ok": true
+    },
+    {
+      "name": "lr-tab-map",
+      "ok": true
+    },
+    {
+      "name": "step-next",
+      "ok": true
+    },
+    {
+      "name": "step-select",
+      "ok": true
+    },
+    {
+      "name": "Go here",
+      "ok": true
+    },
+    {
+      "name": "transition-choice-elevator",
+      "ok": true
+    },
+    {
+      "name": "lr-tab-route",
+      "ok": true
+    },
+    {
+      "name": "scrub drag",
+      "ok": true
+    },
+    {
+      "name": "low-reach-toggle",
+      "ok": true
+    }
+  ]
+}

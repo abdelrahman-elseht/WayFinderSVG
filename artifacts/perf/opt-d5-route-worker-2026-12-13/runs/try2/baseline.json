@@ -1,0 +1,265 @@
+{
+ "meta": {
+  "url": "http://127.0.0.1:3945/",
+  "build_id": "YIFlr40ng7b7Hl_diX29n",
+  "browser": "158.0.8127.108",
+  "cpu_rate": 3,
+  "runs": 5,
+  "date": "2026-12-13T14:58:41.131Z",
+  "node": "v22.23.2",
+  "playwright": "1.63.0",
+  "conditions": {
+   "1080": {
+    "viewport": [
+     1920,
+     1080
+    ],
+    "window": [
+     1920,
+     1200
+    ],
+    "position": [
+     1080,
+     309
+    ],
+    "scenarios": [
+     "S7",
+     "S8"
+    ]
+   }
+  },
+  "notes": []
+ },
+ "runs": [
+  {
+   "run": 1,
+   "condition": "1080",
+   "scenario": "S7",
+   "gpu": {
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1660 Ti (0x00002182) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "vendor": "Google Inc. (NVIDIA)",
+    "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+   },
+   "cold": {
+    "cold_ttfb_ms": 53,
+    "cold_fcp_ms": 696,
+    "cold_map_ready_ms": 1486,
+    "cold_longtask_count": 4,
+    "cold_longtask_sum_ms": 584
+   },
+   "S7": {
+    "select_longtask_max_ms": 147,
+    "select_longtask_count": 3,
+    "tap_to_route_visible_ms": 226
+   }
+  },
+  {
+   "run": 1,
+   "condition": "1080",
+   "scenario": "S8",
+   "gpu": {
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1660 Ti (0x00002182) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "vendor": "Google Inc. (NVIDIA)",
+    "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+   },
+   "cold": {
+    "cold_ttfb_ms": 53,
+    "cold_fcp_ms": 532,
+    "cold_map_ready_ms": 1573,
+    "cold_longtask_count": 5,
+    "cold_longtask_sum_ms": 804
+   },
+   "S8": {
+    "select_longtask_max_ms": 75,
+    "select_longtask_count": 2,
+    "go_to_dialog_ms": 157,
+    "choice_to_route_visible_ms": 308,
+    "tap_to_route_visible_ms": 465
+   }
+  },
+  {
+   "run": 2,
+   "condition": "1080",
+   "scenario": "S7",
+   "gpu": {
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1660 Ti (0x00002182) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "vendor": "Google Inc. (NVIDIA)",
+    "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+   },
+   "cold": {
+    "cold_ttfb_ms": 48,
+    "cold_fcp_ms": 700,
+    "cold_map_ready_ms": 1495,
+    "cold_longtask_count": 4,
+    "cold_longtask_sum_ms": 662
+   },
+   "S7": {
+    "select_longtask_max_ms": 145,
+    "select_longtask_count": 3,
+    "tap_to_route_visible_ms": 231
+   }
+  },
+  {
+   "run": 2,
+   "condition": "1080",
+   "scenario": "S8",
+   "gpu": {
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1660 Ti (0x00002182) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "vendor": "Google Inc. (NVIDIA)",
+    "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+   },
+   "cold": {
+    "cold_ttfb_ms": 33,
+    "cold_fcp_ms": 500,
+    "cold_map_ready_ms": 1488,
+    "cold_longtask_count": 5,
+    "cold_longtask_sum_ms": 733
+   },
+   "S8": {
+    "select_longtask_max_ms": 114,
+    "select_longtask_count": 2,
+    "go_to_dialog_ms": 124,
+    "choice_to_route_visible_ms": 273,
+    "tap_to_route_visible_ms": 396
+   }
+  },
+  {
+   "run": 3,
+   "condition": "1080",
+   "scenario": "S7",
+   "gpu": {
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1660 Ti (0x00002182) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "vendor": "Google Inc. (NVIDIA)",
+    "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+   },
+   "cold": {
+    "cold_ttfb_ms": 41,
+    "cold_fcp_ms": 584,
+    "cold_map_ready_ms": 1433,
+    "cold_longtask_count": 5,
+    "cold_longtask_sum_ms": 677
+   },
+   "S7": {
+    "select_longtask_max_ms": 152,
+    "select_longtask_count": 3,
+    "tap_to_route_visible_ms": 221
+   }
+  },
+  {
+   "run": 3,
+   "condition": "1080",
+   "scenario": "S8",
+   "gpu": {
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1660 Ti (0x00002182) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "vendor": "Google Inc. (NVIDIA)",
+    "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+   },
+   "cold": {
+    "cold_ttfb_ms": 39,
+    "cold_fcp_ms": 544,
+    "cold_map_ready_ms": 1517,
+    "cold_longtask_count": 5,
+    "cold_longtask_sum_ms": 756
+   },
+   "S8": {
+    "select_longtask_max_ms": 80,
+    "select_longtask_count": 2,
+    "go_to_dialog_ms": 157,
+    "choice_to_route_visible_ms": 324,
+    "tap_to_route_visible_ms": 481
+   }
+  },
+  {
+   "run": 4,
+   "condition": "1080",
+   "scenario": "S7",
+   "gpu": {
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1660 Ti (0x00002182) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "vendor": "Google Inc. (NVIDIA)",
+    "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+   },
+   "cold": {
+    "cold_ttfb_ms": 43,
+    "cold_fcp_ms": 552,
+    "cold_map_ready_ms": 1387,
+    "cold_longtask_count": 5,
+    "cold_longtask_sum_ms": 654
+   },
+   "S7": {
+    "select_longtask_max_ms": 156,
+    "select_longtask_count": 3,
+    "tap_to_route_visible_ms": 186
+   }
+  },
+  {
+   "run": 4,
+   "condition": "1080",
+   "scenario": "S8",
+   "gpu": {
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1660 Ti (0x00002182) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "vendor": "Google Inc. (NVIDIA)",
+    "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+   },
+   "cold": {
+    "cold_ttfb_ms": 39,
+    "cold_fcp_ms": 516,
+    "cold_map_ready_ms": 1453,
+    "cold_longtask_count": 5,
+    "cold_longtask_sum_ms": 728
+   },
+   "S8": {
+    "select_longtask_max_ms": 113,
+    "select_longtask_count": 1,
+    "go_to_dialog_ms": 122,
+    "choice_to_route_visible_ms": 297,
+    "tap_to_route_visible_ms": 419
+   }
+  },
+  {
+   "run": 5,
+   "condition": "1080",
+   "scenario": "S7",
+   "gpu": {
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1660 Ti (0x00002182) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "vendor": "Google Inc. (NVIDIA)",
+    "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+   },
+   "cold": {
+    "cold_ttfb_ms": 42,
+    "cold_fcp_ms": 568,
+    "cold_map_ready_ms": 1466,
+    "cold_longtask_count": 5,
+    "cold_longtask_sum_ms": 727
+   },
+   "S7": {
+    "select_longtask_max_ms": 151,
+    "select_longtask_count": 3,
+    "tap_to_route_visible_ms": 230
+   }
+  },
+  {
+   "run": 5,
+   "condition": "1080",
+   "scenario": "S8",
+   "gpu": {
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1660 Ti (0x00002182) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "vendor": "Google Inc. (NVIDIA)",
+    "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+   },
+   "cold": {
+    "cold_ttfb_ms": 31,
+    "cold_fcp_ms": 508,
+    "cold_map_ready_ms": 1582,
+    "cold_longtask_count": 5,
+    "cold_longtask_sum_ms": 777
+   },
+   "S8": {
+    "select_longtask_max_ms": 155,
+    "select_longtask_count": 2,
+    "go_to_dialog_ms": 155,
+    "choice_to_route_visible_ms": 309,
+    "tap_to_route_visible_ms": 464
+   }
+  }
+ ]
+}

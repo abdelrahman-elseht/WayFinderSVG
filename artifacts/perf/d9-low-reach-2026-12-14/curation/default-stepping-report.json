@@ -1,0 +1,35 @@
+{
+  "GF": {
+    "roomsOnFloor": 54,
+    "steppedWithDefaults": 15,
+    "expected": 15,
+    "circulationIncluded": 0,
+    "categories": {
+      "laboratory": 5,
+      "restroom": 4,
+      "office": 6
+    }
+  },
+  "01": {
+    "roomsOnFloor": 54,
+    "steppedWithDefaults": 23,
+    "expected": 23,
+    "circulationIncluded": 0,
+    "categories": {
+      "laboratory": 14,
+      "restroom": 6,
+      "office": 3
+    }
+  },
+  "02": {
+    "roomsOnFloor": 25,
+    "steppedWithDefaults": 4,
+    "expected": 4,
+    "circulationIncluded": 0,
+    "categories": {
+      "laboratory": 1,
+      "restroom": 2,
+      "office": 1
+    }
+  }
+}

@@ -18,8 +18,14 @@ export function setBlockFade(blockId: string, opacity: number) {
 export const clearBlockFades = () => { for (const id of [...current.keys()]) setBlockFade(id, 1); };
 export const fadeTargetCount = () => targets.size;
 
-// While the chase camera is mounted, new block meshes (a floor change) are created already transparent, so they need no
-// shader-variant switch on their first frames. FollowCamera sets this on mount and clears it on unmount.
+// While the chase camera is mounted the block batch keeps its translucent ghost mesh shown, so that shader program is already
+// compiled when the first block fades. FollowCamera sets this on mount and clears it on unmount.
 let transparentBlocks = false;
-export const setTransparentBlocks = (value: boolean) => { transparentBlocks = value; };
+const transparentListeners = new Set<(value: boolean) => void>();
+export const setTransparentBlocks = (value: boolean) => { transparentBlocks = value; for (const listener of transparentListeners) listener(value); };
+/** A listener added late is told the current value at once. */
+export function onTransparentBlocksChange(listener: (value: boolean) => void): () => void {
+  transparentListeners.add(listener); listener(transparentBlocks);
+  return () => { transparentListeners.delete(listener); };
+}
 export const blocksAreTransparent = () => transparentBlocks;

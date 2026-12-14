@@ -35,6 +35,9 @@ type ContentCacheEntry = {
 const contentCache = new Map<string, ContentCacheEntry>();
 const canonicalCache = new Map<CmsFloorId, RoomContent[]>();
 const validatedCanonicalCache = new Map<CmsFloorId, RoomContent[]>();
+// No store file yet: the canonical content is both draft and published. Normalising it validates the whole floor bundle twice,
+// so the result is kept per floor (keyed on the canonical array, which is itself cached) and callers get a clone.
+const absentStateCache = new Map<CmsFloorId, { base: RoomContent[]; state: Required<ContentStoreState> }>();
 
 export function isCmsFloorId(value: unknown): value is CmsFloorId {
   return value === 'GF' || value === '01';
@@ -110,7 +113,12 @@ export async function readContentState(floorId: CmsFloorId = 'GF'): Promise<Requ
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
       contentCache.delete(target);
-      return structuredClone(normalizeState({ floorId, draft: base, published: base }, floorId));
+      let absent = absentStateCache.get(floorId);
+      if (absent?.base !== base) {
+        absent = { base, state: normalizeState({ floorId, draft: base, published: base }, floorId) };
+        absentStateCache.set(floorId, absent);
+      }
+      return structuredClone(absent.state);
     }
     throw error;
   }

@@ -1,0 +1,673 @@
+{
+ "GF": {
+  "total": 45,
+  "selected": 45,
+  "noPoint": [],
+  "wrong": [],
+  "rows": [
+   {
+    "id": "B03-GF-G-05",
+    "code": "G-05",
+    "status": "selected",
+    "announced": "Selected room: Auditorium, G-05."
+   },
+   {
+    "id": "B03-GF-G-06",
+    "code": "G-06",
+    "status": "selected",
+    "announced": "Selected room: Storage, G-06."
+   },
+   {
+    "id": "B03-GF-G-07",
+    "code": "G-07",
+    "status": "selected",
+    "announced": "Selected room: Vip Salon, G-07."
+   },
+   {
+    "id": "B03-GF-G-08",
+    "code": "G-08",
+    "status": "selected",
+    "announced": "Selected room: Stairs 3, G-08."
+   },
+   {
+    "id": "B03-GF-G-10",
+    "code": "G-10",
+    "status": "selected",
+    "announced": "Selected room: Valve Room, G-10."
+   },
+   {
+    "id": "B03-GF-G-11",
+    "code": "G-11",
+    "status": "selected",
+    "announced": "Selected room: Storage, G-11."
+   },
+   {
+    "id": "B03-GF-G-12",
+    "code": "G-12",
+    "status": "selected",
+    "announced": "Selected room: Female Toilets, G-12."
+   },
+   {
+    "id": "B03-GF-G-13",
+    "code": "G-13",
+    "status": "selected",
+    "announced": "Selected room: Male Toilets, G-13."
+   },
+   {
+    "id": "B03-GF-G-15",
+    "code": "G-15",
+    "status": "selected",
+    "announced": "Selected room: Translation Room, G-15."
+   },
+   {
+    "id": "B03-GF-G-16",
+    "code": "G-16",
+    "status": "selected",
+    "announced": "Selected room: Audio Visual, G-16."
+   },
+   {
+    "id": "B03-GF-G-17",
+    "code": "G-17",
+    "status": "selected",
+    "announced": "Selected room: Stairs 4, G-17."
+   },
+   {
+    "id": "B03-GF-G-18",
+    "code": "G-18",
+    "status": "selected",
+    "announced": "Selected room: Cafeteria, G-18."
+   },
+   {
+    "id": "B03-GF-G-19",
+    "code": "G-19",
+    "status": "selected",
+    "announced": "Selected room: Service, G-19."
+   },
+   {
+    "id": "B03-GF-G-20",
+    "code": "G-20",
+    "status": "selected",
+    "announced": "Selected room: Kitchen, G-20."
+   },
+   {
+    "id": "B03-GF-G-21",
+    "code": "G-21",
+    "status": "selected",
+    "announced": "Selected room: Storage, G-21."
+   },
+   {
+    "id": "B03-GF-G-22",
+    "code": "G-22",
+    "status": "selected",
+    "announced": "Selected room: Security Room, G-22."
+   },
+   {
+    "id": "B03-GF-G-23",
+    "code": "G-23",
+    "status": "selected",
+    "announced": "Selected room: Stair 02, G-23."
+   },
+   {
+    "id": "B03-GF-G-24",
+    "code": "G-24",
+    "status": "selected",
+    "announced": "Selected room: Exhibition Room, G-24."
+   },
+   {
+    "id": "B03-GF-G-25",
+    "code": "G-25",
+    "status": "selected",
+    "announced": "Selected room: Operations Office, G-25."
+   },
+   {
+    "id": "B03-GF-G-27",
+    "code": "G-27",
+    "status": "selected",
+    "announced": "Selected room: Reception, G-27."
+   },
+   {
+    "id": "B03-GF-G-28",
+    "code": "G-28",
+    "status": "selected",
+    "announced": "Selected room: Clinic, G-28."
+   },
+   {
+    "id": "B03-GF-G-29",
+    "code": "G-29",
+    "status": "selected",
+    "announced": "Selected room: Lounge, G-29."
+   },
+   {
+    "id": "B03-GF-G-30",
+    "code": "G-30",
+    "status": "selected",
+    "announced": "Selected room: Meeting Room, G-30."
+   },
+   {
+    "id": "B03-GF-G-32",
+    "code": "G-32",
+    "status": "selected",
+    "announced": "Selected room: Stairs 1, G-32."
+   },
+   {
+    "id": "B03-GF-G-33",
+    "code": "G-33",
+    "status": "selected",
+    "announced": "Selected room: Prayer Room, G-33."
+   },
+   {
+    "id": "B03-GF-G-34",
+    "code": "G-34",
+    "status": "selected",
+    "announced": "Selected room: Storage, G-34."
+   },
+   {
+    "id": "B03-GF-G-35",
+    "code": "G-35",
+    "status": "selected",
+    "announced": "Selected room: Copy Room, G-35."
+   },
+   {
+    "id": "B03-GF-G-36",
+    "code": "G-36",
+    "status": "selected",
+    "announced": "Selected room: Archives Room, G-36."
+   },
+   {
+    "id": "B03-GF-G-37",
+    "code": "G-37",
+    "status": "selected",
+    "announced": "Selected room: Garbage Chute, G-37."
+   },
+   {
+    "id": "B03-GF-G-38",
+    "code": "G-38",
+    "status": "selected",
+    "announced": "Selected room: Control Room, G-38."
+   },
+   {
+    "id": "B03-GF-G-39",
+    "code": "G-39",
+    "status": "selected",
+    "announced": "Selected room: Services, G-39."
+   },
+   {
+    "id": "B03-GF-G-40",
+    "code": "G-40",
+    "status": "selected",
+    "announced": "Selected room: Storage, G-40."
+   },
+   {
+    "id": "B03-GF-G-41",
+    "code": "G-41",
+    "status": "selected",
+    "announced": "Selected room: Female Toilet, G-41."
+   },
+   {
+    "id": "B03-GF-G-42",
+    "code": "G-42",
+    "status": "selected",
+    "announced": "Selected room: Male Toilet, G-42."
+   },
+   {
+    "id": "B03-GF-G-43",
+    "code": "G-43",
+    "status": "selected",
+    "announced": "Selected room: Mechanical Lab, G-43."
+   },
+   {
+    "id": "B03-GF-G-44",
+    "code": "G-44",
+    "status": "selected",
+    "announced": "Selected room: Av Control Room, G-44."
+   },
+   {
+    "id": "B03-GF-G-45",
+    "code": "G-45",
+    "status": "selected",
+    "announced": "Selected room: Physical Training Lab 1, G-45."
+   },
+   {
+    "id": "B03-GF-G-46",
+    "code": "G-46",
+    "status": "selected",
+    "announced": "Selected room: Physical Training Lab 2, G-46."
+   },
+   {
+    "id": "B03-GF-G-47",
+    "code": "G-47",
+    "status": "selected",
+    "announced": "Selected room: Av Studio, G-47."
+   },
+   {
+    "id": "B03-GF-G-48",
+    "code": "G-48",
+    "status": "selected",
+    "announced": "Selected room: Service Room, G-48."
+   },
+   {
+    "id": "B03-GF-G-49",
+    "code": "G-49",
+    "status": "selected",
+    "announced": "Selected room: Hvac Cabinet, G-49."
+   },
+   {
+    "id": "B03-GF-G-50",
+    "code": "G-50",
+    "status": "selected",
+    "announced": "Selected room: Visual Training Lab 1, G-50."
+   },
+   {
+    "id": "B03-GF-G-51",
+    "code": "G-51",
+    "status": "selected",
+    "announced": "Selected room: It Room, G-51."
+   },
+   {
+    "id": "B03-GF-G-52",
+    "code": "G-52",
+    "status": "selected",
+    "announced": "Selected room: Elect Room, G-52."
+   },
+   {
+    "id": "B03-GF-G-54",
+    "code": "G-54",
+    "status": "selected",
+    "announced": "Selected room: Stairs 5, G-54."
+   }
+  ]
+ },
+ "01": {
+  "total": 44,
+  "selected": 44,
+  "noPoint": [],
+  "wrong": [],
+  "rows": [
+   {
+    "id": "B03-01-F-07",
+    "code": "F-07",
+    "status": "selected",
+    "announced": "Selected room: BUSINESS DEVELOPMENT, F-07."
+   },
+   {
+    "id": "B03-01-F-08",
+    "code": "F-08",
+    "status": "selected",
+    "announced": "Selected room: INCUBATOR 1, F-08."
+   },
+   {
+    "id": "B03-01-F-09",
+    "code": "F-09",
+    "status": "selected",
+    "announced": "Selected room: INCUBATOR 2, F-09."
+   },
+   {
+    "id": "B03-01-F-11",
+    "code": "F-11",
+    "status": "selected",
+    "announced": "Selected room: BIONICS AND REHABILITATION LAB, F-11."
+   },
+   {
+    "id": "B03-01-F-12",
+    "code": "F-12",
+    "status": "selected",
+    "announced": "Selected room: FEMALE CHANGING ROOM, F-12."
+   },
+   {
+    "id": "B03-01-F-13",
+    "code": "F-13",
+    "status": "selected",
+    "announced": "Selected room: MALE CHANGING ROOM, F-13."
+   },
+   {
+    "id": "B03-01-F-14",
+    "code": "F-14",
+    "status": "selected",
+    "announced": "Selected room: RECORDING ROOM 1, F-14."
+   },
+   {
+    "id": "B03-01-F-15",
+    "code": "F-15",
+    "status": "selected",
+    "announced": "Selected room: RECORDING ROOM 2, F-15."
+   },
+   {
+    "id": "B03-01-F-16",
+    "code": "F-16",
+    "status": "selected",
+    "announced": "Selected room: RECORDING ROOM 3, F-16."
+   },
+   {
+    "id": "B03-01-F-17",
+    "code": "F-17",
+    "status": "selected",
+    "announced": "Selected room: STAIR 03, F-17."
+   },
+   {
+    "id": "B03-01-F-19",
+    "code": "F-19",
+    "status": "selected",
+    "announced": "Selected room: VALVE ROOM, F-19."
+   },
+   {
+    "id": "B03-01-F-20",
+    "code": "F-20",
+    "status": "selected",
+    "announced": "Selected room: HEARING DIFFICULTIES TRAINING 1, F-20."
+   },
+   {
+    "id": "B03-01-F-21",
+    "code": "F-21",
+    "status": "selected",
+    "announced": "Selected room: HEARING DIFFICULTIES TRAINING 2, F-21."
+   },
+   {
+    "id": "B03-01-F-23",
+    "code": "F-23",
+    "status": "selected",
+    "announced": "Selected room: FEMALE TOILET, F-23."
+   },
+   {
+    "id": "B03-01-F-24",
+    "code": "F-24",
+    "status": "selected",
+    "announced": "Selected room: MALE TOILET, F-24."
+   },
+   {
+    "id": "B03-01-F-25",
+    "code": "F-25",
+    "status": "selected",
+    "announced": "Selected room: MULTI-PURPOSE TRAINING, F-25."
+   },
+   {
+    "id": "B03-01-F-26",
+    "code": "F-26",
+    "status": "selected",
+    "announced": "Selected room: STORAGE, F-26."
+   },
+   {
+    "id": "B03-01-F-27",
+    "code": "F-27",
+    "status": "selected",
+    "announced": "Selected room: STAIR 04, F-27."
+   },
+   {
+    "id": "B03-01-F-30",
+    "code": "F-30",
+    "status": "selected",
+    "announced": "Selected room: STAIR 02, F-30."
+   },
+   {
+    "id": "B03-01-F-31",
+    "code": "F-31",
+    "status": "selected",
+    "announced": "Selected room: LIBRARY, F-31."
+   },
+   {
+    "id": "B03-01-F-32",
+    "code": "F-32",
+    "status": "selected",
+    "announced": "Selected room: LABS OPERATIONS, F-32."
+   },
+   {
+    "id": "B03-01-F-33",
+    "code": "F-33",
+    "status": "selected",
+    "announced": "Selected room: STUNTING TRAINING, F-33."
+   },
+   {
+    "id": "B03-01-F-34",
+    "code": "F-34",
+    "status": "selected",
+    "announced": "Selected room: INTELLECTUAL DIFFICULTIES LAB 1, F-34."
+   },
+   {
+    "id": "B03-01-F-35",
+    "code": "F-35",
+    "status": "selected",
+    "announced": "Selected room: VR LAB 2, F-35."
+   },
+   {
+    "id": "B03-01-F-36",
+    "code": "F-36",
+    "status": "selected",
+    "announced": "Selected room: ELECTRONICS AND ROBOTICS LAB, F-36."
+   },
+   {
+    "id": "B03-01-F-38",
+    "code": "F-38",
+    "status": "selected",
+    "announced": "Selected room: STAIR 01, F-38."
+   },
+   {
+    "id": "B03-01-F-39",
+    "code": "F-39",
+    "status": "selected",
+    "announced": "Selected room: PRAYER ROOM, F-39."
+   },
+   {
+    "id": "B03-01-F-40",
+    "code": "F-40",
+    "status": "selected",
+    "announced": "Selected room: PANTRY, F-40."
+   },
+   {
+    "id": "B03-01-F-41",
+    "code": "F-41",
+    "status": "selected",
+    "announced": "Selected room: COPY ROOM, F-41."
+   },
+   {
+    "id": "B03-01-F-42",
+    "code": "F-42",
+    "status": "selected",
+    "announced": "Selected room: STAFF, F-42."
+   },
+   {
+    "id": "B03-01-F-43",
+    "code": "F-43",
+    "status": "selected",
+    "announced": "Selected room: GARBAGE CHUTE, F-43."
+   },
+   {
+    "id": "B03-01-F-44",
+    "code": "F-44",
+    "status": "selected",
+    "announced": "Selected room: MALE TOILET, F-44."
+   },
+   {
+    "id": "B03-01-F-46",
+    "code": "F-46",
+    "status": "selected",
+    "announced": "Selected room: SERVICES, F-46."
+   },
+   {
+    "id": "B03-01-F-47",
+    "code": "F-47",
+    "status": "selected",
+    "announced": "Selected room: STORAGE, F-47."
+   },
+   {
+    "id": "B03-01-F-48",
+    "code": "F-48",
+    "status": "selected",
+    "announced": "Selected room: FEMALE TOILET, F-48."
+   },
+   {
+    "id": "B03-01-F-50",
+    "code": "F-50",
+    "status": "selected",
+    "announced": "Selected room: WET LAB, F-50."
+   },
+   {
+    "id": "B03-01-F-51",
+    "code": "F-51",
+    "status": "selected",
+    "announced": "Selected room: LOT LAB, F-51."
+   },
+   {
+    "id": "B03-01-F-52",
+    "code": "F-52",
+    "status": "selected",
+    "announced": "Selected room: ADVANCED ENGINEERING LAB, F-52."
+   },
+   {
+    "id": "B03-01-F-53",
+    "code": "F-53",
+    "status": "selected",
+    "announced": "Selected room: MEETING ROOM, F-53."
+   },
+   {
+    "id": "B03-01-F-54",
+    "code": "F-54",
+    "status": "selected",
+    "announced": "Selected room: VISUAL TRAINING LAB, F-54."
+   },
+   {
+    "id": "B03-01-F-55",
+    "code": "F-55",
+    "status": "selected",
+    "announced": "Selected room: AL LAB, F-55."
+   },
+   {
+    "id": "B03-01-F-56",
+    "code": "F-56",
+    "status": "selected",
+    "announced": "Selected room: IT ROOM, F-56."
+   },
+   {
+    "id": "B03-01-F-57",
+    "code": "F-57",
+    "status": "selected",
+    "announced": "Selected room: ELECT ROOM, F-57."
+   },
+   {
+    "id": "B03-01-F-59",
+    "code": "F-59",
+    "status": "selected",
+    "announced": "Selected room: STAIR 05, F-59."
+   }
+  ]
+ },
+ "02": {
+  "total": 19,
+  "selected": 16,
+  "noPoint": [
+   "B03-02-S-06",
+   "B03-02-elevator-1",
+   "B03-02-elevator-2"
+  ],
+  "wrong": [],
+  "rows": [
+   {
+    "id": "B03-02-S-05",
+    "code": "S-05",
+    "status": "selected",
+    "announced": "Selected room: STAIR 03, S-05."
+   },
+   {
+    "id": "B03-02-S-06",
+    "status": "no-unoccluded-point"
+   },
+   {
+    "id": "B03-02-S-07",
+    "code": "S-07",
+    "status": "selected",
+    "announced": "Selected room: MALE TOILET, S-07."
+   },
+   {
+    "id": "B03-02-S-09",
+    "code": "S-09",
+    "status": "selected",
+    "announced": "Selected room: COPY ROOM, S-09."
+   },
+   {
+    "id": "B03-02-S-10",
+    "code": "S-10",
+    "status": "selected",
+    "announced": "Selected room: STAIR 04, S-10."
+   },
+   {
+    "id": "B03-02-S-11",
+    "code": "S-11",
+    "status": "selected",
+    "announced": "Selected room: CALIBRATION LAB, S-11."
+   },
+   {
+    "id": "B03-02-S-12",
+    "code": "S-12",
+    "status": "selected",
+    "announced": "Selected room: OFFICE AREA 4, S-12."
+   },
+   {
+    "id": "B03-02-S-13",
+    "code": "S-13",
+    "status": "selected",
+    "announced": "Selected room: MEETING ROOM, S-13."
+   },
+   {
+    "id": "B03-02-S-14",
+    "code": "S-14",
+    "status": "selected",
+    "announced": "Selected room: OFFICE AREA 1, S-14."
+   },
+   {
+    "id": "B03-02-S-15",
+    "code": "S-15",
+    "status": "selected",
+    "announced": "Selected room: OFFICE AREA 2, S-15."
+   },
+   {
+    "id": "B03-02-S-16",
+    "code": "S-16",
+    "status": "selected",
+    "announced": "Selected room: OFFICE AREA 3, S-16."
+   },
+   {
+    "id": "B03-02-S-17",
+    "code": "S-17",
+    "status": "selected",
+    "announced": "Selected room: IT ROOM, S-17."
+   },
+   {
+    "id": "B03-02-S-18",
+    "code": "S-18",
+    "status": "selected",
+    "announced": "Selected room: SECRETARY, S-18."
+   },
+   {
+    "id": "B03-02-S-20",
+    "code": "S-20",
+    "status": "selected",
+    "announced": "Selected room: CHAIRMAN, S-20."
+   },
+   {
+    "id": "B03-02-S-22",
+    "code": "S-22",
+    "status": "selected",
+    "announced": "Selected room: EXECUTIVE BOARD 1, S-22."
+   },
+   {
+    "id": "B03-02-S-23",
+    "code": "S-23",
+    "status": "selected",
+    "announced": "Selected room: EXECUTIVE BOARD 2, S-23."
+   },
+   {
+    "id": "B03-02-S-24",
+    "code": "S-24",
+    "status": "selected",
+    "announced": "Selected room: OFFICE, S-24."
+   },
+   {
+    "id": "B03-02-elevator-1",
+    "status": "no-unoccluded-point"
+   },
+   {
+    "id": "B03-02-elevator-2",
+    "status": "no-unoccluded-point"
+   }
+  ]
+ },
+ "errors": []
+}

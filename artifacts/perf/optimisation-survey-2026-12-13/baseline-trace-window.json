@@ -1,0 +1,432 @@
+{
+ "trace": "F:/projects/WaySvgOpt/artifacts/perf/baseline-2026-12-12/trace-route.json",
+ "mainThread": "36896:42200",
+ "sampleCount": 17124,
+ "sampledMsAll": 9843.2,
+ "window": {
+  "fromMs": 7750,
+  "toMs": 9667,
+  "lengthMs": 1917,
+  "selection": "auto: max rAF+frames, score 127",
+  "sampledMs": 1916.5
+ },
+ "topSelfWindow": [
+  {
+   "name": "(program) @ (native)",
+   "selfMs": 733.3,
+   "pct": 38.3
+  },
+  {
+   "name": "(anonymous) @ 0eoo_l3my_nwp.js:688",
+   "selfMs": 60.2,
+   "pct": 3.1
+  },
+  {
+   "name": "(anonymous) @ 0eoo_l3my_nwp.js:446",
+   "selfMs": 46.6,
+   "pct": 2.4
+  },
+  {
+   "name": "(anonymous) @ 0eoo_l3my_nwp.js:1",
+   "selfMs": 44.2,
+   "pct": 2.3
+  },
+  {
+   "name": "(idle) @ (native)",
+   "selfMs": 38.5,
+   "pct": 2
+  },
+  {
+   "name": "commitUpdate @ 0eoo_l3my_nwp.js:688",
+   "selfMs": 31.7,
+   "pct": 1.7
+  },
+  {
+   "name": "nX @ 0eoo_l3my_nwp.js:684",
+   "selfMs": 30.3,
+   "pct": 1.6
+  },
+  {
+   "name": "requestAnimationFrame @ (native)",
+   "selfMs": 28.1,
+   "pct": 1.5
+  },
+  {
+   "name": "tA @ 0eoo_l3my_nwp.js:684",
+   "selfMs": 24.6,
+   "pct": 1.3
+  },
+  {
+   "name": "(garbage collector) @ (native)",
+   "selfMs": 24.2,
+   "pct": 1.3
+  },
+  {
+   "name": "equ @ 0eoo_l3my_nwp.js:677",
+   "selfMs": 23.9,
+   "pct": 1.2
+  },
+  {
+   "name": "(anonymous) @ 0eoo_l3my_nwp.js:684",
+   "selfMs": 23.6,
+   "pct": 1.2
+  },
+  {
+   "name": "(anonymous) @ 0eoo_l3my_nwp.js:677",
+   "selfMs": 23.6,
+   "pct": 1.2
+  },
+  {
+   "name": "eQ @ 0eoo_l3my_nwp.js:684",
+   "selfMs": 22.1,
+   "pct": 1.2
+  },
+  {
+   "name": "e7 @ 0eoo_l3my_nwp.js:684",
+   "selfMs": 21.6,
+   "pct": 1.1
+  },
+  {
+   "name": "ek @ 0eoo_l3my_nwp.js:677",
+   "selfMs": 20.5,
+   "pct": 1.1
+  },
+  {
+   "name": "(anonymous) @ turbopack-1z8tvvcl_vy6l.js:1",
+   "selfMs": 18.3,
+   "pct": 1
+  },
+  {
+   "name": "setAttribute @ (native)",
+   "selfMs": 18.2,
+   "pct": 0.9
+  },
+  {
+   "name": "(anonymous) @ 20_nbvuywxr06.js:1",
+   "selfMs": 17.5,
+   "pct": 0.9
+  },
+  {
+   "name": "postMessage @ (native)",
+   "selfMs": 17.2,
+   "pct": 0.9
+  },
+  {
+   "name": "renderBufferDirect @ 0eoo_l3my_nwp.js:677",
+   "selfMs": 17.1,
+   "pct": 0.9
+  },
+  {
+   "name": "i$ @ 0eoo_l3my_nwp.js:684",
+   "selfMs": 17.1,
+   "pct": 0.9
+  },
+  {
+   "name": "tK @ 0eoo_l3my_nwp.js:446",
+   "selfMs": 15.5,
+   "pct": 0.8
+  },
+  {
+   "name": "lt @ 34wvn5zw0a69w.js:1",
+   "selfMs": 15.3,
+   "pct": 0.8
+  },
+  {
+   "name": "(anonymous) @ 34wvn5zw0a69w.js:1",
+   "selfMs": 15,
+   "pct": 0.8
+  }
+ ],
+ "topSelfWholeRun": [
+  {
+   "name": "(program) @ (native)",
+   "selfMs": 4519.3,
+   "pct": 45.9
+  },
+  {
+   "name": "(garbage collector) @ (native)",
+   "selfMs": 788.5,
+   "pct": 8
+  },
+  {
+   "name": "(anonymous) @ 20_nbvuywxr06.js:1",
+   "selfMs": 570.9,
+   "pct": 5.8
+  },
+  {
+   "name": "(idle) @ (native)",
+   "selfMs": 209.2,
+   "pct": 2.1
+  },
+  {
+   "name": "(anonymous) @ 0eoo_l3my_nwp.js:446",
+   "selfMs": 135.5,
+   "pct": 1.4
+  },
+  {
+   "name": "(anonymous) @ 0eoo_l3my_nwp.js:688",
+   "selfMs": 126.7,
+   "pct": 1.3
+  },
+  {
+   "name": "requestAnimationFrame @ (native)",
+   "selfMs": 121.8,
+   "pct": 1.2
+  },
+  {
+   "name": "(anonymous) @ 0vr5g0e6seqs3.js:1",
+   "selfMs": 112.6,
+   "pct": 1.1
+  },
+  {
+   "name": "d @ 20_nbvuywxr06.js:1",
+   "selfMs": 95.3,
+   "pct": 1
+  },
+  {
+   "name": "(anonymous) @ (native)",
+   "selfMs": 90.3,
+   "pct": 0.9
+  },
+  {
+   "name": "commitUpdate @ 0eoo_l3my_nwp.js:688",
+   "selfMs": 84,
+   "pct": 0.9
+  },
+  {
+   "name": "(anonymous) @ 34wvn5zw0a69w.js:1",
+   "selfMs": 81.4,
+   "pct": 0.8
+  },
+  {
+   "name": "query @ (native)",
+   "selfMs": 74.1,
+   "pct": 0.8
+  },
+  {
+   "name": "(anonymous) @ 0eoo_l3my_nwp.js:1",
+   "selfMs": 72.8,
+   "pct": 0.7
+  },
+  {
+   "name": "(anonymous) @ 0eoo_l3my_nwp.js:684",
+   "selfMs": 62,
+   "pct": 0.6
+  },
+  {
+   "name": "equ @ 0eoo_l3my_nwp.js:677",
+   "selfMs": 58.6,
+   "pct": 0.6
+  },
+  {
+   "name": "(anonymous) @ 0eoo_l3my_nwp.js:677",
+   "selfMs": 52,
+   "pct": 0.5
+  },
+  {
+   "name": "nX @ 0eoo_l3my_nwp.js:684",
+   "selfMs": 45.4,
+   "pct": 0.5
+  },
+  {
+   "name": "e7 @ 0eoo_l3my_nwp.js:684",
+   "selfMs": 43,
+   "pct": 0.4
+  },
+  {
+   "name": "a @ 20_nbvuywxr06.js:1",
+   "selfMs": 41.8,
+   "pct": 0.4
+  },
+  {
+   "name": "setAttribute @ (native)",
+   "selfMs": 41.5,
+   "pct": 0.4
+  },
+  {
+   "name": "tA @ 0eoo_l3my_nwp.js:684",
+   "selfMs": 41,
+   "pct": 0.4
+  },
+  {
+   "name": "renderBufferDirect @ 0eoo_l3my_nwp.js:677",
+   "selfMs": 40,
+   "pct": 0.4
+  },
+  {
+   "name": "eQ @ 0eoo_l3my_nwp.js:684",
+   "selfMs": 39.5,
+   "pct": 0.4
+  },
+  {
+   "name": "s @ 20_nbvuywxr06.js:1",
+   "selfMs": 39.4,
+   "pct": 0.4
+  }
+ ],
+ "selfByFileWindow": [
+  {
+   "name": "(native)",
+   "selfMs": 935.5,
+   "pct": 48.8
+  },
+  {
+   "name": "0eoo_l3my_nwp.js",
+   "selfMs": 790.9,
+   "pct": 41.3
+  },
+  {
+   "name": "34wvn5zw0a69w.js",
+   "selfMs": 124.6,
+   "pct": 6.5
+  },
+  {
+   "name": "2e1jr7t2c6ivu.js",
+   "selfMs": 22.9,
+   "pct": 1.2
+  },
+  {
+   "name": "turbopack-1z8tvvcl_vy6l.js",
+   "selfMs": 18.3,
+   "pct": 1
+  },
+  {
+   "name": "20_nbvuywxr06.js",
+   "selfMs": 17.5,
+   "pct": 0.9
+  },
+  {
+   "name": "0vr5g0e6seqs3.js",
+   "selfMs": 6.7,
+   "pct": 0.4
+  }
+ ],
+ "activity250ms": [
+  {
+   "fromMs": 6750,
+   "frames": 0,
+   "rafCallbacks": 0,
+   "scriptMs": 0,
+   "styleLayoutMs": 0,
+   "paintMs": 0,
+   "gcMs": 8.469000000000001
+  },
+  {
+   "fromMs": 7000,
+   "frames": 0,
+   "rafCallbacks": 0,
+   "scriptMs": 25.17,
+   "styleLayoutMs": 0,
+   "paintMs": 0,
+   "gcMs": 6.467999999999998
+  },
+  {
+   "fromMs": 7250,
+   "frames": 0,
+   "rafCallbacks": 2,
+   "scriptMs": 210.52499999999998,
+   "styleLayoutMs": 41.17000000000001,
+   "paintMs": 81.55400000000003,
+   "gcMs": 0
+  },
+  {
+   "fromMs": 7500,
+   "frames": 0,
+   "rafCallbacks": 8,
+   "scriptMs": 180.71299999999997,
+   "styleLayoutMs": 1.6799999999999993,
+   "paintMs": 3.205,
+   "gcMs": 0
+  },
+  {
+   "fromMs": 7750,
+   "frames": 0,
+   "rafCallbacks": 25,
+   "scriptMs": 163.99899999999968,
+   "styleLayoutMs": 20.805000000000003,
+   "paintMs": 23.280000000000005,
+   "gcMs": 16.334
+  },
+  {
+   "fromMs": 8000,
+   "frames": 0,
+   "rafCallbacks": 33,
+   "scriptMs": 152.21600000000038,
+   "styleLayoutMs": 5.329999999999997,
+   "paintMs": 48.022,
+   "gcMs": 0
+  },
+  {
+   "fromMs": 8250,
+   "frames": 0,
+   "rafCallbacks": 12,
+   "scriptMs": 180.8609999999997,
+   "styleLayoutMs": 5.775999999999999,
+   "paintMs": 26.183,
+   "gcMs": 0
+  },
+  {
+   "fromMs": 8500,
+   "frames": 0,
+   "rafCallbacks": 15,
+   "scriptMs": 201.7710000000001,
+   "styleLayoutMs": 1.951999999999999,
+   "paintMs": 33.438,
+   "gcMs": 0
+  },
+  {
+   "fromMs": 8750,
+   "frames": 0,
+   "rafCallbacks": 6,
+   "scriptMs": 181.39400000000003,
+   "styleLayoutMs": 14.334,
+   "paintMs": 21.313999999999997,
+   "gcMs": 0
+  },
+  {
+   "fromMs": 9000,
+   "frames": 0,
+   "rafCallbacks": 12,
+   "scriptMs": 204.112,
+   "styleLayoutMs": 8.876,
+   "paintMs": 14.066,
+   "gcMs": 0
+  },
+  {
+   "fromMs": 9250,
+   "frames": 0,
+   "rafCallbacks": 14,
+   "scriptMs": 165.45100000000002,
+   "styleLayoutMs": 17.222,
+   "paintMs": 36.124,
+   "gcMs": 0
+  },
+  {
+   "fromMs": 9500,
+   "frames": 0,
+   "rafCallbacks": 10,
+   "scriptMs": 167.02400000000006,
+   "styleLayoutMs": 4.409999999999999,
+   "paintMs": 34.376,
+   "gcMs": 0
+  },
+  {
+   "fromMs": 9750,
+   "frames": 0,
+   "rafCallbacks": 14,
+   "scriptMs": 145.0009999999995,
+   "styleLayoutMs": 22.124000000000002,
+   "paintMs": 9.184,
+   "gcMs": 172.17899999999997
+  },
+  {
+   "fromMs": 10000,
+   "frames": 0,
+   "rafCallbacks": 2,
+   "scriptMs": 12.818999999999999,
+   "styleLayoutMs": 8.577,
+   "paintMs": 20.388,
+   "gcMs": 732.847
+  }
+ ]
+}

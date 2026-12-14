@@ -1,0 +1,6 @@
+
+> academy-wayfinding@0.1.0 test:data
+> node scripts/integration/validate-selftest.mjs
+
+Data contract rejection checks passed: 31; canonical source bundle accepted.
+exit 0

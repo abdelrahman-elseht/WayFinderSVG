@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Room pop-up, option A, polished</title>
+<style>
+  :root{--ink:#111;--ink-2:#5e5e5e;--line:#e8e8e8;--soft:#f3f3f3;--accent:#2f5fd0}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Segoe UI",system-ui,sans-serif;background:#e9ece9;color:var(--ink)}
+  h1{font-size:20px;font-weight:700;margin:16px 20px 4px}
+  .intro{margin:0 20px 16px;color:#555;font-size:14px}
+  .stage{display:flex;flex-wrap:wrap;gap:20px;padding:0 20px 28px}
+  .scene{flex:1 1 420px;position:relative;height:640px;border-radius:16px;overflow:hidden;background:#f2f3f1}
+  .scene .cap{position:absolute;left:14px;top:12px;font-size:12px;font-weight:700;color:#555;background:#fff;border-radius:999px;padding:4px 10px}
+  .grid{position:absolute;inset:0;background:
+     linear-gradient(#e3e6e2 1px,transparent 1px) 0 0/48px 48px,
+     linear-gradient(90deg,#e3e6e2 1px,transparent 1px) 0 0/48px 48px}
+  .bldg{position:absolute;border-radius:8px;background:#dcdfdb}
+  .block{position:absolute;left:50%;bottom:34px;transform:translateX(-50%);width:132px;height:60px;border-radius:10px;background:var(--accent);box-shadow:0 0 0 4px #fff,0 0 0 6px var(--accent)}
+  .pin{position:absolute;left:50%;bottom:112px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center}
+  .card{width:320px;background:#fff;border-radius:22px;padding:16px;box-shadow:0 6px 18px rgba(0,0,0,.12)}
+  .tail{width:18px;height:18px;background:#fff;transform:rotate(45deg);margin-top:-10px;border-radius:0 0 4px 0;box-shadow:4px 4px 8px rgba(0,0,0,.06)}
+  .top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+  .title{margin:0;font-size:22px;font-weight:700;letter-spacing:-.2px;line-height:1.15}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .chip{display:inline-flex;align-items:center;gap:5px;height:26px;padding:0 10px;border-radius:999px;background:var(--soft);font-size:12px;font-weight:700;color:#333}
+  .chip.ok{background:#e7f6ec;color:#17693a}
+  .close{flex:none;width:36px;height:36px;border-radius:50%;border:0;background:var(--soft);font-size:18px;line-height:36px;color:#222}
+  .photo{margin-top:14px;height:136px;border-radius:14px;background:linear-gradient(135deg,#cfd6dc,#b9c3cb);position:relative;overflow:hidden}
+  .photo span{position:absolute;left:10px;bottom:10px;font-size:11px;font-weight:700;color:#fff;background:rgba(0,0,0,.45);border-radius:999px;padding:3px 9px}
+  .info{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:12px;margin-top:14px;align-items:start}
+  .desc{margin:0;font-size:14px;line-height:1.45;color:var(--ink-2)}
+  .sign{height:92px;border-radius:14px;background:#1d1d1d;position:relative;overflow:hidden}
+  .sign .play{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);width:34px;height:34px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-size:13px}
+  .sign small{position:absolute;left:0;right:0;bottom:6px;text-align:center;font-size:10px;font-weight:700;color:#fff}
+  .sep{height:1px;background:var(--line);margin:14px -16px 14px}
+  .btns{display:grid;grid-template-columns:1fr 1.4fr;gap:10px}
+  .btn{height:52px;border-radius:14px;border:0;font-size:16px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px}
+  .btn.ghost{background:var(--soft);color:var(--ink)}
+  .btn.go{background:var(--ink);color:#fff}
+  .label{position:absolute;left:50%;top:150px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center}
+  .label .pill{display:flex;align-items:center;gap:8px;background:var(--ink);color:#fff;border-radius:999px;padding:8px 14px 8px 8px;box-shadow:0 4px 12px rgba(0,0,0,.18)}
+  .label .dot{width:24px;height:24px;border-radius:50%;background:#fff;color:var(--ink);font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center}
+  .label b{font-size:14px}
+  .label small{font-size:12px;color:#bdbdbd;font-weight:700}
+  .label i{width:12px;height:12px;background:var(--ink);transform:rotate(45deg);margin-top:-7px}
+  .route{position:absolute;left:50%;top:210px;bottom:0;width:10px;transform:translateX(-50%);background:var(--accent);border-radius:6px;opacity:.85}
+</style>
+</head>
+<body>
+<h1>Option A, polished</h1>
+<p class="intro">Left: normal view, the card above the selected block. Right: follow view far from the destination, where only the dark label shows. It grows into the same card as the camera gets close.</p>
+<div class="stage">
+
+  <div class="scene">
+    <div class="grid"></div>
+    <div class="bldg" style="left:6%;top:12%;width:120px;height:80px"></div>
+    <div class="bldg" style="right:8%;top:20%;width:150px;height:90px"></div>
+    <div class="bldg" style="left:10%;bottom:18%;width:90px;height:110px"></div>
+    <div class="bldg" style="right:12%;bottom:12%;width:110px;height:70px"></div>
+    <span class="cap">Normal view</span>
+    <div class="pin">
+      <div class="card" role="dialog" aria-label="Auditorium">
+        <div class="top">
+          <div>
+            <p class="title">Auditorium</p>
+            <div class="chips"><span class="chip">G-29</span><span class="chip">Ground floor</span><span class="chip ok">♿ Step-free</span></div>
+          </div>
+          <button class="close" aria-label="Close">×</button>
+        </div>
+        <div class="photo"><span>Photo</span></div>
+        <div class="info">
+          <p class="desc">Main hall for lectures and events. Enter from the west corridor.</p>
+          <div class="sign"><div class="play">▶</div><small>Sign language</small></div>
+        </div>
+        <div class="sep"></div>
+        <div class="btns"><button class="btn ghost">Start here</button><button class="btn go">Go here →</button></div>
+      </div>
+      <div class="tail"></div>
+    </div>
+    <div class="block"></div>
+  </div>
+
+  <div class="scene">
+    <div class="grid"></div>
+    <div class="bldg" style="left:8%;top:30%;width:110px;height:70px"></div>
+    <div class="bldg" style="right:10%;top:40%;width:130px;height:90px"></div>
+    <div class="bldg" style="left:50%;top:84px;transform:translateX(-50%);width:110px;height:56px;background:var(--accent);opacity:.9"></div>
+    <span class="cap">Follow view, far</span>
+    <div class="route"></div>
+    <div class="label" style="top:20px"><div class="pill"><span class="dot">G</span><b>Auditorium</b><small>G-29</small></div><i></i></div>
+  </div>
+
+</div>
+</body>
+</html>

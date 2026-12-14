@@ -35,6 +35,8 @@ export interface A11ySettings {
   reducedMotion: boolean;
   largeTargets: boolean;
   reachMode: boolean;
+  /** Low reach (D036): every control in a strip along the bottom edge, for visitors who cannot reach the top of the screen. */
+  lowReach: boolean;
   extendedTimeouts: boolean;
   /** Show Unicode Braille cells under captions and steps (braille.ts, lazy). */
   braille: boolean;
@@ -46,7 +48,7 @@ export const DEFAULT_A11Y: Readonly<A11ySettings> = Object.freeze({
   textSize: 0, contrast: 'default', colour: 'default',
   focusMask: false, maskHeight: 1, guideLine: false, dyslexia: false, dyslexiaFont: false, simplified: false, highlightStep: false,
   captions: true, captionSize: 0, voiceMuted: false, speechRate: 'normal',
-  reducedMotion: false, largeTargets: false, reachMode: false, extendedTimeouts: false,
+  reducedMotion: false, largeTargets: false, reachMode: false, lowReach: false, extendedTimeouts: false,
   braille: false, signs: false,
 });
 
@@ -66,7 +68,7 @@ export function sanitizeA11y(raw: unknown): A11ySettings {
     guideLine: bool('guideLine'), dyslexia: bool('dyslexia'), dyslexiaFont: bool('dyslexiaFont'), simplified: bool('simplified'), highlightStep: bool('highlightStep'),
     captions: bool('captions'), captionSize: index(source.captionSize, CAPTION_SCALES.length - 1, DEFAULT_A11Y.captionSize),
     voiceMuted: bool('voiceMuted'), speechRate: inList(Object.keys(SPEECH_RATES) as SpeechRate[], source.speechRate, 'normal'),
-    reducedMotion: bool('reducedMotion'), largeTargets: bool('largeTargets'), reachMode: bool('reachMode'), extendedTimeouts: bool('extendedTimeouts'),
+    reducedMotion: bool('reducedMotion'), largeTargets: bool('largeTargets'), reachMode: bool('reachMode'), lowReach: bool('lowReach'), extendedTimeouts: bool('extendedTimeouts'),
     braille: bool('braille'), signs: bool('signs'),
   };
 }
@@ -91,9 +93,10 @@ export function rootAttributes(settings: A11ySettings): Record<string, string> {
   if (settings.reducedMotion) out['data-a11y-motion'] = 'reduced';
   if (settings.largeTargets) out['data-a11y-targets'] = 'large';
   if (settings.reachMode) out['data-a11y-reach'] = 'on';
+  if (settings.lowReach) out['data-a11y-low-reach'] = 'on';
   return out;
 }
-export const ROOT_ATTRIBUTE_NAMES = ['data-a11y', 'data-a11y-text', 'data-a11y-contrast', 'data-a11y-colour', 'data-a11y-dyslexia', 'data-a11y-simplified', 'data-a11y-highlight', 'data-a11y-caption', 'data-a11y-motion', 'data-a11y-targets', 'data-a11y-reach'] as const;
+export const ROOT_ATTRIBUTE_NAMES = ['data-a11y', 'data-a11y-text', 'data-a11y-contrast', 'data-a11y-colour', 'data-a11y-dyslexia', 'data-a11y-simplified', 'data-a11y-highlight', 'data-a11y-caption', 'data-a11y-motion', 'data-a11y-targets', 'data-a11y-reach', 'data-a11y-low-reach'] as const;
 
 /** Whether the colour options need the lazy colour module (a palette swap and a DOM filter). */
 export const needsColourModule = (settings: A11ySettings) => settings.contrast !== 'default' || settings.colour !== 'default';

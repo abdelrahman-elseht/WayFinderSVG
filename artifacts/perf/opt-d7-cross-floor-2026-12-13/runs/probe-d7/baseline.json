@@ -1,0 +1,179 @@
+{
+ "meta": {
+  "url": "http://127.0.0.1:3950/",
+  "build_id": "y0HsYfkAUnO_zpsrbcCiF",
+  "browser": "158.0.8127.108",
+  "cpu_rate": 3,
+  "runs": 3,
+  "date": "2026-12-14T03:59:22.713Z",
+  "node": "v22.23.2",
+  "playwright": "1.63.0",
+  "conditions": {
+   "1080": {
+    "viewport": [
+     1920,
+     1080
+    ],
+    "window": [
+     1920,
+     1200
+    ],
+    "position": [
+     1080,
+     309
+    ],
+    "scenarios": [
+     "S8",
+     "S7"
+    ]
+   }
+  },
+  "notes": []
+ },
+ "runs": [
+  {
+   "run": 1,
+   "condition": "1080",
+   "scenario": "S8",
+   "gpu": {
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1660 Ti (0x00002182) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "vendor": "Google Inc. (NVIDIA)",
+    "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+   },
+   "cold": {
+    "cold_ttfb_ms": 3731,
+    "cold_fcp_ms": 4252,
+    "cold_map_ready_ms": 5118,
+    "cold_longtask_count": 6,
+    "cold_longtask_sum_ms": 873
+   },
+   "S8": {
+    "dialog_longtask_max_ms": 0,
+    "dialog_longtask_count": 0,
+    "select_longtask_max_ms": 0,
+    "select_longtask_count": 0,
+    "go_to_dialog_ms": 98,
+    "choice_to_route_visible_ms": 198,
+    "tap_to_route_visible_ms": 296
+   }
+  },
+  {
+   "run": 1,
+   "condition": "1080",
+   "scenario": "S7",
+   "gpu": {
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1660 Ti (0x00002182) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "vendor": "Google Inc. (NVIDIA)",
+    "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+   },
+   "cold": {
+    "cold_ttfb_ms": 43,
+    "cold_fcp_ms": 584,
+    "cold_map_ready_ms": 1566,
+    "cold_longtask_count": 6,
+    "cold_longtask_sum_ms": 813
+   },
+   "S7": {
+    "select_longtask_max_ms": 0,
+    "select_longtask_count": 0,
+    "tap_to_route_visible_ms": 180
+   }
+  },
+  {
+   "run": 2,
+   "condition": "1080",
+   "scenario": "S8",
+   "gpu": {
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1660 Ti (0x00002182) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "vendor": "Google Inc. (NVIDIA)",
+    "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+   },
+   "cold": {
+    "cold_ttfb_ms": 36,
+    "cold_fcp_ms": 716,
+    "cold_map_ready_ms": 1548,
+    "cold_longtask_count": 5,
+    "cold_longtask_sum_ms": 719
+   },
+   "S8": {
+    "dialog_longtask_max_ms": 0,
+    "dialog_longtask_count": 0,
+    "select_longtask_max_ms": 0,
+    "select_longtask_count": 0,
+    "go_to_dialog_ms": 100,
+    "choice_to_route_visible_ms": 200,
+    "tap_to_route_visible_ms": 300
+   }
+  },
+  {
+   "run": 2,
+   "condition": "1080",
+   "scenario": "S7",
+   "gpu": {
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1660 Ti (0x00002182) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "vendor": "Google Inc. (NVIDIA)",
+    "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+   },
+   "cold": {
+    "cold_ttfb_ms": 47,
+    "cold_fcp_ms": 728,
+    "cold_map_ready_ms": 1484,
+    "cold_longtask_count": 4,
+    "cold_longtask_sum_ms": 686
+   },
+   "S7": {
+    "select_longtask_max_ms": 0,
+    "select_longtask_count": 0,
+    "tap_to_route_visible_ms": 175
+   }
+  },
+  {
+   "run": 3,
+   "condition": "1080",
+   "scenario": "S8",
+   "gpu": {
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1660 Ti (0x00002182) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "vendor": "Google Inc. (NVIDIA)",
+    "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+   },
+   "cold": {
+    "cold_ttfb_ms": 44,
+    "cold_fcp_ms": 596,
+    "cold_map_ready_ms": 1570,
+    "cold_longtask_count": 6,
+    "cold_longtask_sum_ms": 846
+   },
+   "S8": {
+    "dialog_longtask_max_ms": 0,
+    "dialog_longtask_count": 0,
+    "select_longtask_max_ms": 0,
+    "select_longtask_count": 0,
+    "go_to_dialog_ms": 92,
+    "choice_to_route_visible_ms": 200,
+    "tap_to_route_visible_ms": 293
+   }
+  },
+  {
+   "run": 3,
+   "condition": "1080",
+   "scenario": "S7",
+   "gpu": {
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1660 Ti (0x00002182) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "vendor": "Google Inc. (NVIDIA)",
+    "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+   },
+   "cold": {
+    "cold_ttfb_ms": 31,
+    "cold_fcp_ms": 552,
+    "cold_map_ready_ms": 1533,
+    "cold_longtask_count": 5,
+    "cold_longtask_sum_ms": 741
+   },
+   "S7": {
+    "select_longtask_max_ms": 0,
+    "select_longtask_count": 0,
+    "tap_to_route_visible_ms": 205
+   }
+  }
+ ]
+}

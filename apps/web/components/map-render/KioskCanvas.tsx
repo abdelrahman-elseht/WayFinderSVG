@@ -47,21 +47,29 @@ export function KioskCanvas({ children, gl, camera, orthographic, frameloop, dpr
     return () => observer.disconnect();
   }, []);
 
+  // Configure (renderer size, frameloop) only when the size or frameloop changes: configure() resizes the drawing buffer,
+  // which costs tens of ms and used to run on every parent render (each floor switch, each route state change).
+  const configured = useRef<Promise<unknown> | null>(null);
   useLayoutEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas || !size || size.width <= 0 || size.height <= 0) return;
     if (!rootRef.current) rootRef.current = createRoot(canvas);
-    const root = rootRef.current;
+    configured.current = rootRef.current.configure({
+      gl, camera, orthographic, frameloop, dpr, events,
+      size: { ...size, width: size.width, height: size.height },
+      onCreated: (state: RootState) => { state.events.connect?.(divRef.current as HTMLElement); onCreated?.(state); },
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [size?.width, size?.height, size?.top, size?.left, frameloop]);
+  // The scene itself is re-rendered on every commit, after configure has settled.
+  useLayoutEffect(() => {
+    const root = rootRef.current; const ready = configured.current;
+    if (!root || !ready) return;
     let cancelled = false;
-    void (async () => {
-      await root.configure({
-        gl, camera, orthographic, frameloop, dpr, events,
-        size: { ...size, width: size.width, height: size.height },
-        onCreated: (state: RootState) => { state.events.connect?.(divRef.current as HTMLElement); onCreated?.(state); },
-      });
+    void ready.then(() => {
       if (cancelled) return;
       root.render(<RootErrorBoundary onError={setError}><Suspense fallback={null}>{children}</Suspense></RootErrorBoundary>);
-    })();
+    });
     return () => { cancelled = true; };
   });
 

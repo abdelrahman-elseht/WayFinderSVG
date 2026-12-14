@@ -1,0 +1,26 @@
+{
+ "after visiting GF": {
+  "draw_calls_per_frame": 5,
+  "roof_text_draw_calls": 1,
+  "textures": 6,
+  "geometries": 4
+ },
+ "after visiting 01": {
+  "draw_calls_per_frame": 5,
+  "roof_text_draw_calls": 1,
+  "textures": 6,
+  "geometries": 8
+ },
+ "after visiting 02": {
+  "draw_calls_per_frame": 5,
+  "roof_text_draw_calls": 1,
+  "textures": 6,
+  "geometries": 12
+ },
+ "after visiting GF (second visit)": {
+  "draw_calls_per_frame": 5,
+  "roof_text_draw_calls": 1,
+  "textures": 6,
+  "geometries": 12
+ }
+}

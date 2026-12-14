@@ -32,6 +32,34 @@ describe('a11y CSS tokens', () => {
     expect(families.length).toBe(2);
     families.forEach(family => expect(family).toContain('var(--font-ui)'));
   });
+  it('room-popup.css keeps hex colours, font stacks and px font sizes in its :root token block', () => {
+    const css = stripRoot(fs.readFileSync(path.resolve('apps/web/components/room-popup/room-popup.css'), 'utf8'));
+    expect(css.match(/#[0-9a-fA-F]{3,8}\b/g) ?? []).toEqual([]);
+    expect(css.match(/font-family\s*:(?!\s*var\()[^;}]+/g) ?? []).toEqual([]);
+    expect(css.match(/font-size\s*:\s*[\d.]+px/g) ?? []).toEqual([]);
+    const root = fs.readFileSync(path.resolve('apps/web/app/globals.css'), 'utf8');
+    for (const token of ['--brand:#1A4D9C', '--brand-light:#6F8FCB', '--brand-navy:#0F2E63', '--brand-soft:#E7EDF7']) expect(root).toContain(token);
+  });
+  it('low-reach.css (D036) keeps hex colours, font stacks, px font sizes and the target size in its :root token block', () => {
+    const raw = fs.readFileSync(path.resolve('apps/web/components/low-reach/low-reach.css'), 'utf8');
+    const css = stripRoot(raw);
+    expect(css.match(/#[0-9a-fA-F]{3,8}\b/g) ?? []).toEqual([]);
+    expect(css.match(/font-family\s*:(?!\s*var\()[^;}]+/g) ?? []).toEqual([]);
+    expect(css.match(/font-size\s*:\s*[\d.]+px/g) ?? []).toEqual([]);
+    // Targets are 72px with 12px gaps at 1080p, scaled by the 4K factor and the text-size setting; sizes are not repeated as literals below the :root block.
+    for (const token of ['--lr-target-base:72px', '--lr-gap-base:12px', '--lr-t:calc(var(--lr-target-base) * var(--qa-scale,1))']) expect(raw).toContain(token);
+    expect(css.match(/(?:min-height|min-width|height|width)\s*:\s*\d+px/g) ?? []).toEqual([]);
+    // The brand tokens are the active and primary states.
+    expect(css).toContain('background:var(--brand)');
+  });
+  it('the low reach components carry no hex colour or inline px font size', () => {
+    const folder = path.resolve('apps/web/components/low-reach');
+    for (const file of fs.readdirSync(folder).filter(name => name.endsWith('.tsx') || name.endsWith('.ts'))) {
+      const source = fs.readFileSync(path.join(folder, file), 'utf8');
+      expect(source.match(/#[0-9a-fA-F]{6}\b/g) ?? [], file).toEqual([]);
+      expect(source.match(/fontSize\s*:\s*\d/g) ?? [], file).toEqual([]);
+    }
+  });
   it('the token block defines the sizes the panel uses', () => {
     const modes = read('a11y-modes.css');
     for (const token of ['--qa-button:64px', '--qa-target:56px', '--qa-fs-body', '--qa-scale']) expect(modes).toContain(token);

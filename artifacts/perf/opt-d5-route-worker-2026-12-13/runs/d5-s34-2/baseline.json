@@ -1,0 +1,345 @@
+{
+ "meta": {
+  "url": "http://127.0.0.1:3945/",
+  "build_id": "xSPU1i7zxwW70CtJsLj89",
+  "browser": "158.0.8127.108",
+  "cpu_rate": 3,
+  "runs": 5,
+  "date": "2026-12-13T15:17:15.392Z",
+  "node": "v22.23.2",
+  "playwright": "1.63.0",
+  "conditions": {
+   "1080": {
+    "viewport": [
+     1920,
+     1080
+    ],
+    "window": [
+     1920,
+     1200
+    ],
+    "position": [
+     1080,
+     309
+    ],
+    "scenarios": [
+     "S34"
+    ]
+   }
+  },
+  "notes": []
+ },
+ "runs": [
+  {
+   "run": 1,
+   "condition": "1080",
+   "scenario": "S34",
+   "gpu": {
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1660 Ti (0x00002182) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "vendor": "Google Inc. (NVIDIA)",
+    "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+   },
+   "cold": {
+    "cold_ttfb_ms": 38,
+    "cold_fcp_ms": 716,
+    "cold_map_ready_ms": 1449,
+    "cold_longtask_count": 4,
+    "cold_longtask_sum_ms": 617
+   },
+   "S34": {
+    "first": {
+     "floor_change_to_first_frame_ms": 453,
+     "longtasks_rel": [
+      [
+       -1451,
+       123
+      ],
+      [
+       -925,
+       152
+      ],
+      [
+       -706,
+       197
+      ],
+      [
+       -504,
+       145
+      ],
+      [
+       248,
+       97
+      ],
+      [
+       495,
+       60
+      ],
+      [
+       556,
+       66
+      ]
+     ],
+     "longtask_count_pm1s": 6,
+     "longtask_sum_pm1s_ms": 717
+    },
+    "revisit": {
+     "floor_change_to_first_frame_ms": 65,
+     "longtask_count_pm1s": 0,
+     "longtask_sum_pm1s_ms": 0
+    }
+   }
+  },
+  {
+   "run": 2,
+   "condition": "1080",
+   "scenario": "S34",
+   "gpu": {
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1660 Ti (0x00002182) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "vendor": "Google Inc. (NVIDIA)",
+    "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+   },
+   "cold": {
+    "cold_ttfb_ms": 40,
+    "cold_fcp_ms": 540,
+    "cold_map_ready_ms": 1549,
+    "cold_longtask_count": 4,
+    "cold_longtask_sum_ms": 672
+   },
+   "S34": {
+    "first": {
+     "floor_change_to_first_frame_ms": 479,
+     "longtasks_rel": [
+      [
+       -1461,
+       99
+      ],
+      [
+       -1004,
+       155
+      ],
+      [
+       -786,
+       208
+      ],
+      [
+       -572,
+       210
+      ],
+      [
+       -87,
+       70
+      ],
+      [
+       179,
+       106
+      ],
+      [
+       351,
+       67
+      ],
+      [
+       481,
+       68
+      ]
+     ],
+     "longtask_count_pm1s": 6,
+     "longtask_sum_pm1s_ms": 729
+    },
+    "revisit": {
+     "floor_change_to_first_frame_ms": 53,
+     "longtask_count_pm1s": 0,
+     "longtask_sum_pm1s_ms": 0
+    }
+   }
+  },
+  {
+   "run": 3,
+   "condition": "1080",
+   "scenario": "S34",
+   "gpu": {
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1660 Ti (0x00002182) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "vendor": "Google Inc. (NVIDIA)",
+    "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+   },
+   "cold": {
+    "cold_ttfb_ms": 36,
+    "cold_fcp_ms": 672,
+    "cold_map_ready_ms": 1517,
+    "cold_longtask_count": 4,
+    "cold_longtask_sum_ms": 664
+   },
+   "S34": {
+    "first": {
+     "floor_change_to_first_frame_ms": 564,
+     "longtasks_rel": [
+      [
+       -1046,
+       150
+      ],
+      [
+       -838,
+       194
+      ],
+      [
+       -639,
+       227
+      ],
+      [
+       -118,
+       74
+      ],
+      [
+       4,
+       102
+      ],
+      [
+       200,
+       79
+      ],
+      [
+       349,
+       85
+      ]
+     ],
+     "longtask_count_pm1s": 6,
+     "longtask_sum_pm1s_ms": 761
+    },
+    "revisit": {
+     "floor_change_to_first_frame_ms": 53,
+     "longtask_count_pm1s": 0,
+     "longtask_sum_pm1s_ms": 0
+    }
+   }
+  },
+  {
+   "run": 4,
+   "condition": "1080",
+   "scenario": "S34",
+   "gpu": {
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1660 Ti (0x00002182) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "vendor": "Google Inc. (NVIDIA)",
+    "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+   },
+   "cold": {
+    "cold_ttfb_ms": 30,
+    "cold_fcp_ms": 560,
+    "cold_map_ready_ms": 1571,
+    "cold_longtask_count": 6,
+    "cold_longtask_sum_ms": 831
+   },
+   "S34": {
+    "first": {
+     "floor_change_to_first_frame_ms": 447,
+     "longtasks_rel": [
+      [
+       -1461,
+       92
+      ],
+      [
+       -1325,
+       88
+      ],
+      [
+       -1078,
+       54
+      ],
+      [
+       -995,
+       170
+      ],
+      [
+       -764,
+       202
+      ],
+      [
+       -556,
+       225
+      ],
+      [
+       276,
+       112
+      ],
+      [
+       561,
+       77
+      ],
+      [
+       645,
+       66
+      ]
+     ],
+     "longtask_count_pm1s": 6,
+     "longtask_sum_pm1s_ms": 852
+    },
+    "revisit": {
+     "floor_change_to_first_frame_ms": 56,
+     "longtask_count_pm1s": 0,
+     "longtask_sum_pm1s_ms": 0
+    }
+   }
+  },
+  {
+   "run": 5,
+   "condition": "1080",
+   "scenario": "S34",
+   "gpu": {
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1660 Ti (0x00002182) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "vendor": "Google Inc. (NVIDIA)",
+    "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+   },
+   "cold": {
+    "cold_ttfb_ms": 35,
+    "cold_fcp_ms": 528,
+    "cold_map_ready_ms": 1551,
+    "cold_longtask_count": 4,
+    "cold_longtask_sum_ms": 671
+   },
+   "S34": {
+    "first": {
+     "floor_change_to_first_frame_ms": 488,
+     "longtasks_rel": [
+      [
+       -1436,
+       105
+      ],
+      [
+       -984,
+       153
+      ],
+      [
+       -770,
+       199
+      ],
+      [
+       -565,
+       214
+      ],
+      [
+       -93,
+       56
+      ],
+      [
+       78,
+       107
+      ],
+      [
+       303,
+       83
+      ],
+      [
+       623,
+       78
+      ]
+     ],
+     "longtask_count_pm1s": 7,
+     "longtask_sum_pm1s_ms": 890
+    },
+    "revisit": {
+     "floor_change_to_first_frame_ms": 66,
+     "longtask_count_pm1s": 0,
+     "longtask_sum_pm1s_ms": 0
+    }
+   }
+  }
+ ]
+}

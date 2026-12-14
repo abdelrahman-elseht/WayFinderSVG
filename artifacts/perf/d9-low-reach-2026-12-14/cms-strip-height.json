@@ -1,0 +1,89 @@
+{
+  "store": "throwaway settings store",
+  "before": 45,
+  "draftEntered": 36,
+  "kioskPercentAfterDraft": 45,
+  "kioskPercentAfterPublish": 36,
+  "stored": {
+    "draft": {
+      "captionsEnabled": true,
+      "voiceEnabled": true,
+      "lowReachStripHeight": 36,
+      "lowReachStepping": {
+        "GF": {
+          "categories": {
+            "laboratory": true,
+            "restroom": true,
+            "office": true,
+            "circulation": false,
+            "service": false,
+            "other": false
+          },
+          "overrides": {}
+        },
+        "01": {
+          "categories": {
+            "laboratory": true,
+            "restroom": true,
+            "office": true,
+            "circulation": false,
+            "service": false,
+            "other": false
+          },
+          "overrides": {}
+        },
+        "02": {
+          "categories": {
+            "laboratory": true,
+            "restroom": true,
+            "office": true,
+            "circulation": false,
+            "service": false,
+            "other": false
+          },
+          "overrides": {}
+        }
+      }
+    },
+    "published": {
+      "captionsEnabled": true,
+      "voiceEnabled": true,
+      "lowReachStripHeight": 36,
+      "lowReachStepping": {
+        "GF": {
+          "categories": {
+            "laboratory": true,
+            "restroom": true,
+            "office": true,
+            "circulation": false,
+            "service": false,
+            "other": false
+          },
+          "overrides": {}
+        },
+        "01": {
+          "categories": {
+            "laboratory": true,
+            "restroom": true,
+            "office": true,
+            "circulation": false,
+            "service": false,
+            "other": false
+          },
+          "overrides": {}
+        },
+        "02": {
+          "categories": {
+            "laboratory": true,
+            "restroom": true,
+            "office": true,
+            "circulation": false,
+            "service": false,
+            "other": false
+          },
+          "overrides": {}
+        }
+      }
+    }
+  }
+}

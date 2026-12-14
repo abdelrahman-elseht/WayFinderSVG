@@ -1,0 +1,85 @@
+{
+  "allFocusRings": true,
+  "steps": [
+    {
+      "target": "toggle",
+      "tabs": 6,
+      "focusRing": true
+    },
+    {
+      "target": "search",
+      "tabs": 7,
+      "focusRing": true
+    },
+    {
+      "target": "map section",
+      "tabs": 16,
+      "focusRing": true
+    },
+    {
+      "target": "next room",
+      "tabs": 12,
+      "focusRing": true
+    },
+    {
+      "target": "select room",
+      "tabs": 1,
+      "focusRing": true
+    },
+    {
+      "target": "go here",
+      "tabs": 5,
+      "focusRing": true
+    },
+    {
+      "target": "map section again",
+      "tabs": 26,
+      "focusRing": true
+    },
+    {
+      "target": "zoom in",
+      "tabs": 11,
+      "focusRing": true
+    },
+    {
+      "target": "floor 01",
+      "tabs": 4,
+      "focusRing": true
+    },
+    {
+      "target": "rooms section",
+      "tabs": 12,
+      "focusRing": true
+    },
+    {
+      "target": "map section 3",
+      "tabs": 68,
+      "focusRing": true
+    },
+    {
+      "target": "next room 01",
+      "tabs": 12,
+      "focusRing": true
+    },
+    {
+      "target": "select 01",
+      "tabs": 1,
+      "focusRing": true
+    },
+    {
+      "target": "go here 01",
+      "tabs": 5,
+      "focusRing": true
+    },
+    {
+      "target": "route section",
+      "tabs": 18,
+      "focusRing": true
+    },
+    {
+      "target": "scrubber",
+      "tabs": 8,
+      "focusRing": true
+    }
+  ]
+}

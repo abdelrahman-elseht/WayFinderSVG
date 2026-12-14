@@ -5,21 +5,24 @@ import type { Floor, Language, Room, RoomContent } from '@wayfinding/map-engine'
 import { t } from '@wayfinding/i18n';
 import { categorySwatchColors } from './palette';
 import { roomFootprint } from './mapBlocks';
+import { mapRasterFor } from '../lib/map-raster';
 import { RoomContentPresentation, isPlaceholderVideo } from './RoomContentPresentation';
 import { SignLanguageAction } from './SignLanguageDialog';
 import './destination-details.css';
 
-export function SourceThumbnail({ room, floor, language }: { room: Room; floor: Floor; language: Language }) {
+/** `hero`: the pop-up's photo slot (room-popup/RoomPopupCard.tsx): the crop is widened to the slot's aspect ratio and fills it (slice), with no caption. */
+export function SourceThumbnail({ room, floor, language, hero }: { room: Room; floor: Floor; language: Language; hero?: number }) {
   const footprint = roomFootprint(room);
   const coordinates = footprint ?? [room.centroid];
   const minX = Math.min(...coordinates.map(p => p[0])); const maxX = Math.max(...coordinates.map(p => p[0]));
   const minY = Math.min(...coordinates.map(p => p[1])); const maxY = Math.max(...coordinates.map(p => p[1]));
-  const width = Math.max(maxX - minX + 70, 220); const height = Math.max(maxY - minY + 70, 150);
+  let width = Math.max(maxX - minX + 70, 220); let height = Math.max(maxY - minY + 70, 150);
+  if (hero) { if (width / height < hero) width = height * hero; else height = width / hero; }
   const accent = categorySwatchColors[room.category];
-  return <div className="room-preview"><svg viewBox={`${(minX + maxX) / 2 - width / 2} ${(minY + maxY) / 2 - height / 2} ${width} ${height}`} role="img" aria-label={`${t(language, 'sourceDrawing')}: ${room.name[language]} · ${room.code}`}><image href={floor.mapAsset} x={floor.viewBox[0]} y={floor.viewBox[1]} width={floor.viewBox[2]} height={floor.viewBox[3]} />{footprint ? <polygon points={footprint.map(point => point.join(',')).join(' ')} fill={accent.background} fillOpacity=".48" stroke={accent.foreground} strokeWidth="2" strokeDasharray={room.geometryStatus === 'confirmed' ? undefined : '5 3'} /> : <circle cx={room.centroid[0]} cy={room.centroid[1]} r="7" fill={accent.background} stroke={accent.foreground} strokeWidth="3" />}</svg><span>{language === 'ar' ? 'تفصيل من الرسم' : 'Drawing detail'}</span></div>;
+  return <div className={hero ? 'rp-drawing' : 'room-preview'}><svg preserveAspectRatio={hero ? 'xMidYMid slice' : undefined} viewBox={`${(minX + maxX) / 2 - width / 2} ${(minY + maxY) / 2 - height / 2} ${width} ${height}`} role="img" aria-label={`${t(language, 'sourceDrawing')}: ${room.name[language]} · ${room.code}`}><image href={mapRasterFor(floor.mapAsset)?.url ?? floor.mapAsset} x={floor.viewBox[0]} y={floor.viewBox[1]} width={floor.viewBox[2]} height={floor.viewBox[3]} />{footprint ? <polygon points={footprint.map(point => point.join(',')).join(' ')} fill={accent.background} fillOpacity=".48" stroke={accent.foreground} strokeWidth="2" strokeDasharray={room.geometryStatus === 'confirmed' ? undefined : '5 3'} /> : <circle cx={room.centroid[0]} cy={room.centroid[1]} r="7" fill={accent.background} stroke={accent.foreground} strokeWidth="3" />}</svg>{!hero && <span>{language === 'ar' ? 'تفصيل من الرسم' : 'Drawing detail'}</span>}</div>;
 }
 
-type Props = {
+export type DestinationDetailsProps = {
   room: Room; content?: RoomContent | null; floor: Floor; language: Language;
   collapsed?: boolean; preview?: boolean; audioSupported?: boolean;
   onClose?: () => void; onDestination?: () => void; onStart?: () => void;
@@ -29,7 +32,7 @@ type Props = {
 const categoryKeys = { classroom: 'categoryClassroom', office: 'categoryOffice', laboratory: 'categoryLaboratory', service: 'categoryService', restroom: 'categoryRestroom', circulation: 'categoryCirculation', other: 'categoryOther' };
 
 /** The public destination card also renders unsaved CMS content, with inert actions. */
-export function DestinationDetails({ room, content: raw, floor, language, collapsed = false, preview = false, audioSupported = true, onClose, onDestination, onStart, onSpeak, onStop, onSignLanguage }: Props) {
+export function DestinationDetails({ room, content: raw, floor, language, collapsed = false, preview = false, audioSupported = true, onClose, onDestination, onStart, onSpeak, onStop, onSignLanguage }: DestinationDetailsProps) {
   const content = raw && !preview && isPlaceholderVideo(raw) ? { ...raw, signLanguageVideo: undefined } : raw;
   return <aside id={preview ? undefined : 'room-details'} dir={language === 'ar' ? 'rtl' : 'ltr'} className={`detail-card ${collapsed ? 'is-collapsed' : ''}`} aria-hidden={collapsed} aria-label={t(language, 'roomDetails')} data-testid={preview ? 'cms-detail-preview' : 'room-details'}>
     <div className="detail-top"><p className="eyebrow">{language === 'ar' ? 'تفاصيل الوجهة' : 'DESTINATION DETAILS'}</p><button className="icon-button" disabled={preview} aria-label={t(language, 'close')} onClick={onClose}><X size={18} /></button></div>

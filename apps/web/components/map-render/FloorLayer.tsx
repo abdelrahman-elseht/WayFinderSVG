@@ -1,0 +1,75 @@
+'use client';
+// Owns: everything of ONE floor that lives in the scene: the ink drawing plane, the merged block batch (+ forced-colors outlines), the
+// door leaves and the roof names. The Scene keeps a layer mounted for every floor it has shown or that was warmed, and only the active one
+// is visible, pickable and animated, so a floor switch is a visibility flip instead of a rebuild.
+// Does not own: camera, controls, route line, pins, Follow view (../FloorMap.tsx Scene) or the data and idle warm-up (floorWarmup.ts).
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useThree } from '@react-three/fiber';
+import type { Language } from '@wayfinding/map-engine';
+import { useMapTheme } from '../a11y/a11y-store';
+import { inkInvertShader } from '../a11y/ink-invert';
+import { BlockBatch } from './BlockBatch';
+import { BlockOutlines } from './BlockOutlines';
+import { DoorLeaves } from './DoorLeaves';
+import { RoofNames, type RoofHoverHandle } from './RoofNames';
+import { useFloorTexture } from './floorTextures';
+import type { FloorLayerInput } from './floorLayers';
+import { defaultRefPx } from './roofPlan';
+import { equipmentBlocksFor, floorCenter, roofBlocksFor, roomBlocksFor } from './sceneModel';
+
+const SCALE = 100;
+
+export const FloorLayer = memo(function FloorLayer({ input, active, selectedId, highlightId = null, forcedColors, onSelect, onDrawingReady }: {
+  input: FloorLayerInput; active: boolean; selectedId: string | null; /** Low reach room stepping: drawn with the hover colour (D036). */ highlightId?: string | null; forcedColors: boolean;
+  /** Stable. Receives the room id a click selected. */
+  onSelect: (id: string) => void; onDrawingReady?: (asset: string) => void;
+}) {
+  const { floor, rooms, contents, mapFeatures, language } = input;
+  const { size, invalidate } = useThree();
+  const theme = useMapTheme();
+  const center = useMemo(() => floorCenter(floor.viewBox), [floor.viewBox]);
+  const width = floor.viewBox[2] / SCALE; const depth = floor.viewBox[3] / SCALE;
+  const { inkTexture } = useFloorTexture(floor.mapAsset);
+  const blocks = useMemo(() => roomBlocksFor(rooms, contents), [rooms, contents]);
+  const equipment = useMemo(() => equipmentBlocksFor(mapFeatures), [mapFeatures]);
+  const batchBlocks = useMemo(() => [...blocks, ...equipment], [blocks, equipment]);
+  const equipmentIds = useMemo(() => new Set(equipment.map(block => block.id)), [equipment]);
+  // Equipment is selectable only as the second floor's lift lobby (selecting it selects that room).
+  const liftLobbyId = floor.id === '02' ? rooms.find(room => room.code === 'S-04')?.id : undefined;
+  const pickTarget = useCallback((blockId: string) => equipmentIds.has(blockId) ? liftLobbyId ?? null : blockId, [equipmentIds, liftLobbyId]);
+  const shownId = active ? selectedId : null;
+  const selectedKey = shownId && liftLobbyId && shownId === liftLobbyId ? `${shownId}|lift` : shownId ?? '';
+  const selectedIds = useMemo(() => {
+    if (!selectedKey) return [];
+    return selectedKey.endsWith('|lift') ? [selectedKey.slice(0, -5), ...equipmentIds] : [selectedKey];
+  }, [selectedKey, equipmentIds]);
+  const roofHover = useRef<RoofHoverHandle>({ set: () => {} });
+  const shownHighlight = active && highlightId && !equipmentIds.has(highlightId) ? highlightId : null;
+  useEffect(() => { roofHover.current.set(shownHighlight); }, [shownHighlight]);
+  const onHover = useCallback((id: string | null) => roofHover.current.set(id && !equipmentIds.has(id) ? id : null), [equipmentIds]);
+  // Room names lie flat on the roof of every block that has a footprint (corridors excluded by map-label-policy).
+  const roofBlocks = useMemo(() => roofBlocksFor(blocks, rooms, contents, language as Language), [blocks, rooms, contents, language]);
+  const livePx = defaultRefPx(floor.viewBox, size.width, size.height);
+  // A hidden floor re-plans its roof text only after the canvas size has settled (a floor change resizes the canvas several times); the shown floor always uses the live size.
+  const [settledPx, setSettledPx] = useState(livePx);
+  useEffect(() => { if (active) return; const timer = setTimeout(() => setSettledPx(livePx), 600); return () => clearTimeout(timer); }, [active, livePx]);
+  const refPx = active ? livePx : settledPx;
+
+  // The drawing is "ready" once the shown floor's ink texture is in a frame (the frame is requested first, so it renders before this runs).
+  useEffect(() => {
+    if (!active || !inkTexture || !onDrawingReady) return;
+    invalidate();
+    const frame = requestAnimationFrame(() => onDrawingReady(floor.mapAsset));
+    return () => cancelAnimationFrame(frame);
+  }, [active, inkTexture, floor.mapAsset, onDrawingReady, invalidate]);
+  useEffect(() => { invalidate(); }, [active, invalidate]);
+
+  return <group name={`floor-layer-${floor.id}`} visible={active}>
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -.02, 0]}><planeGeometry args={[width, depth]} /><meshBasicMaterial key={`${inkTexture?.uuid ?? 'loading'}${theme.inkInvert ? '-light' : ''}`} map={inkTexture} transparent opacity={inkTexture ? 1 : 0} depthWrite={false} toneMapped={false} {...inkInvertShader(theme.inkInvert)} /></mesh>
+    <BlockBatch blocks={batchBlocks} center={center} selectedIds={selectedIds} highlightId={shownHighlight} pickTarget={pickTarget} forcedColors={forcedColors} active={active} onSelect={onSelect} onHover={onHover} />
+    {/* Roofs are one plain colour. Outlines exist only in forced-colors mode, where colour alone cannot separate blocks. */}
+    {forcedColors && <BlockOutlines blocks={batchBlocks} center={center} selectedIds={selectedIds} />}
+    <DoorLeaves rooms={rooms as never} features={mapFeatures as never} center={center} forcedColors={forcedColors} selectedId={shownId} onSelect={onSelect} active={active} />
+    <RoofNames blocks={roofBlocks} floorId={floor.id} language={language} center={center} selectedId={shownId} forcedColors={forcedColors} refPx={refPx} hover={roofHover} active={active} />
+  </group>;
+});

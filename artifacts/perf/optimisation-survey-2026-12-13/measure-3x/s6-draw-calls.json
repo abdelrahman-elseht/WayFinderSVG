@@ -1,0 +1,17 @@
+{
+ "url": "http://127.0.0.1:3941/",
+ "note": "dev build (__roofNames is disabled when NODE_ENV is production); draw calls are scene-graph counts, not timing",
+ "GF": {
+  "draw_calls_per_frame": 107,
+  "roof_text_draw_calls": 1,
+  "textures": 2,
+  "geometries": 55
+ },
+ "GF_floor_id": "GF",
+ "01": {
+  "draw_calls_per_frame": 105,
+  "roof_text_draw_calls": 1,
+  "textures": 3,
+  "geometries": 106
+ }
+}

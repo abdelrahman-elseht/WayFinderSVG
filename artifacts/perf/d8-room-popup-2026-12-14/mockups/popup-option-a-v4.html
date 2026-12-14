@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Room pop-up, direction 2, blue</title>
+<style>
+  :root{--font-ui:"Segoe UI",system-ui,Tahoma,sans-serif;--brand:#3949AB;--brand-2:#7986CB;--navy:#0B356F;--ink:#1c2541;--muted:#5d6785;--soft:#e8eaf6;--line:#dfe2ee;--canvas:#f4f5f9;--white:#fff;--cycle:4.5s}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:var(--font-ui);background:var(--canvas);color:var(--ink)}
+  header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px 8px;flex-wrap:wrap}
+  h1{font-size:20px;margin:0}
+  .intro{margin:0 20px 14px;color:var(--muted);font-size:14px}
+  .controls{display:flex;gap:8px}
+  .controls button{height:40px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--white);color:var(--ink);font:700 14px var(--font-ui);cursor:pointer}
+  .controls button[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:var(--white)}
+  .stage{display:flex;flex-wrap:wrap;gap:18px;padding:0 20px 28px}
+  .scene{flex:1 1 420px;position:relative;height:640px;border-radius:20px;overflow:hidden;background:#eceef5;border:1px solid var(--line)}
+  .scene h2{position:absolute;left:14px;top:12px;margin:0;font-size:13px;background:var(--white);border-radius:999px;padding:5px 12px;z-index:3}
+  .grid{position:absolute;inset:0;background:linear-gradient(#dfe2ec 1px,transparent 1px) 0 0/44px 44px,linear-gradient(90deg,#dfe2ec 1px,transparent 1px) 0 0/44px 44px}
+  .bldg{position:absolute;border-radius:8px;background:#d9dce8}
+  .route{position:absolute;left:50%;bottom:96px;width:8px;height:130px;transform:translateX(-50%);background:var(--brand-2);border-radius:6px}
+  .block{position:absolute;left:50%;bottom:30px;transform:translateX(-50%);width:128px;height:58px;border-radius:10px;background:var(--brand);box-shadow:0 0 0 4px var(--white),0 0 0 6px var(--brand)}
+  .anchor{position:absolute;left:50%;bottom:104px;width:0;height:0}
+
+  .pill,.card{position:absolute;left:0;bottom:0;transform-origin:50% 100%}
+  .pill{transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;white-space:nowrap}
+  .pill .p{display:flex;align-items:center;gap:8px;background:var(--brand);color:var(--white);border-radius:999px;padding:7px 14px 7px 7px;box-shadow:0 4px 12px rgba(57,73,171,.3)}
+  .pill .dot{width:26px;height:26px;border-radius:50%;background:var(--white);color:var(--brand);font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center}
+  .pill b{font-size:14px}.pill small{font-size:12px;opacity:.85;font-weight:700}
+  .pill i{width:12px;height:12px;background:var(--brand);transform:rotate(45deg);margin-top:-7px}
+
+  .card{width:320px;margin-left:-160px;background:var(--white);border-radius:24px;box-shadow:0 8px 24px rgba(28,37,65,.18)}
+  .card::after{content:"";position:absolute;left:50%;bottom:-8px;width:18px;height:18px;margin-left:-9px;background:var(--white);transform:rotate(45deg);border-radius:0 0 4px 0}
+  .hero{position:relative;height:196px;border-radius:24px 24px 0 0;overflow:hidden;background:linear-gradient(140deg,#9aa6d6 0%,#5f6fb8 45%,#2a3577 100%)}
+  .hero .ph{position:absolute;inset:0;background:radial-gradient(circle at 75% 30%,rgba(255,255,255,.35),transparent 40%),repeating-linear-gradient(100deg,rgba(255,255,255,.07) 0 14px,transparent 14px 28px)}
+  .hero::after{content:"";position:absolute;inset:auto 0 0 0;height:100px;background:linear-gradient(transparent,rgba(11,23,60,.82))}
+  .over{position:absolute;left:16px;right:16px;bottom:12px;z-index:1;color:var(--white)}
+  .title{margin:0;font-size:22px;font-weight:700;line-height:1.15}
+  .meta{margin:4px 0 0;font-size:13px;font-weight:700;color:rgba(255,255,255,.88)}
+  .close{position:absolute;top:12px;right:12px;width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.92);color:var(--ink);font:700 18px var(--font-ui);line-height:36px;z-index:2}
+  .body{padding:14px 16px 16px}
+  .info{display:grid;grid-template-columns:minmax(0,1fr) 96px;gap:12px;align-items:start}
+  .desc{margin:0;font-size:14px;line-height:1.45;color:var(--muted)}
+  .sign{height:96px;border-radius:16px;background:var(--navy);position:relative;overflow:hidden}
+  .play{position:absolute;left:50%;top:42%;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;background:var(--white)}
+  .play::before{content:"";position:absolute;left:13px;top:10px;border-left:11px solid var(--navy);border-top:7px solid transparent;border-bottom:7px solid transparent}
+  .sign small{position:absolute;left:0;right:0;bottom:7px;text-align:center;font-size:10px;font-weight:700;color:var(--white)}
+  .btns{display:grid;grid-template-columns:1fr 1.35fr;gap:10px;margin-top:14px}
+  .btn{height:52px;border-radius:14px;border:0;font:700 16px var(--font-ui)}
+  .btn.sec{background:var(--soft);color:var(--brand)}
+  .btn.go{background:var(--brand);color:var(--white)}
+
+  .animate .pill{animation:pill var(--cycle) cubic-bezier(.4,0,.2,1) infinite}
+  .animate .card{animation:card var(--cycle) cubic-bezier(.4,0,.2,1) infinite}
+  .animate .card .fade{animation:fade var(--cycle) cubic-bezier(.4,0,.2,1) infinite}
+  @keyframes pill{0%,22%{opacity:1;transform:translateX(-50%) scale(1)}38%,82%{opacity:0;transform:translateX(-50%) scale(1.35)}96%,100%{opacity:1;transform:translateX(-50%) scale(1)}}
+  @keyframes card{0%,22%{opacity:0;transform:scale(.36)}34%{opacity:1}52%,84%{opacity:1;transform:scale(1)}96%,100%{opacity:0;transform:scale(.36)}}
+  @keyframes fade{0%,38%{opacity:0;transform:translateY(6px)}56%,82%{opacity:1;transform:none}90%,100%{opacity:0;transform:translateY(6px)}}
+  .still .pill{opacity:0}
+  @media (prefers-reduced-motion:reduce){
+    .animate .pill{animation:pillrm var(--cycle) linear infinite}
+    .animate .card{animation:cardrm var(--cycle) linear infinite}
+    .animate .card .fade{animation:none}
+    @keyframes pillrm{0%,30%{opacity:1}42%,86%{opacity:0}96%,100%{opacity:1}}
+    @keyframes cardrm{0%,30%{opacity:0;transform:none}42%,86%{opacity:1;transform:none}96%,100%{opacity:0;transform:none}}
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Direction 2, blue</h1>
+  <div class="controls" role="group" aria-label="Preview">
+    <button id="b-anim" aria-pressed="true">Play morph</button>
+    <button id="b-card" aria-pressed="false">Show card</button>
+  </div>
+</header>
+<p class="intro">Title on the photo. Blue from the app's doors: royal blue #3949AB, light #7986CB, navy #0B356F. Morph cycle 4.5 s (was 6 s, 25% faster).</p>
+<div class="stage animate" id="stage">
+  <section class="scene">
+    <h2>Normal view and follow view morph</h2>
+    <div class="grid"></div><div class="bldg" style="left:9%;top:18%;width:110px;height:90px"></div><div class="bldg" style="right:10%;top:12%;width:120px;height:70px"></div>
+    <div class="route"></div><div class="block"></div>
+    <div class="anchor">
+      <div class="pill" aria-hidden="true"><div class="p"><span class="dot">G</span><b>Auditorium</b><small>G-29</small></div><i></i></div>
+      <article class="card" aria-label="Auditorium">
+        <div class="hero"><div class="ph"></div><button class="close" aria-label="Close">×</button>
+          <div class="over"><p class="title">Auditorium</p><p class="meta">G-29 · Ground floor</p></div>
+        </div>
+        <div class="body fade">
+          <div class="info"><p class="desc">Main hall for lectures and events. Enter from the west corridor.</p><div class="sign"><span class="play"></span><small>Sign language</small></div></div>
+          <div class="btns"><button class="btn sec">Start here</button><button class="btn go">Go here</button></div>
+        </div>
+      </article>
+    </div>
+  </section>
+</div>
+<script>
+  const stage = document.getElementById('stage');
+  const anim = document.getElementById('b-anim');
+  const card = document.getElementById('b-card');
+  function set(mode){
+    stage.classList.toggle('animate', mode === 'anim');
+    stage.classList.toggle('still', mode === 'card');
+    anim.setAttribute('aria-pressed', String(mode === 'anim'));
+    card.setAttribute('aria-pressed', String(mode === 'card'));
+  }
+  anim.addEventListener('click', () => { set('card'); void stage.offsetWidth; set('anim'); });
+  card.addEventListener('click', () => set('card'));
+</script>
+</body>
+</html>

@@ -24,12 +24,16 @@ describe('independent React UI state with real data and isolated map rendering',
   fireEvent.click(screen.getByText('Browse'));
   fireEvent.click(screen.getByTestId('room-directory').querySelector('[data-room-id="B03-GF-G-28"]')!);
   expect(audio.speak).toHaveBeenLastCalledWith(expect.stringContaining('Clinic'), 'en');
-  fireEvent.click(screen.getByLabelText('Replay description'));
-  expect(audio.speak).toHaveBeenCalledTimes(2);
-  fireEvent.click(screen.getByLabelText('Stop audio'));
-  expect(audio.stop).toHaveBeenCalled();
+  // The card's mute toggle and the header button share one state (a11yStore.voiceMuted) and both drive the speech service.
+  fireEvent.click(screen.getByLabelText('Mute voice'));
+  expect(audio.setMuted).toHaveBeenLastCalledWith(true);
+  expect(screen.getByLabelText('Unmute audio')).toBeTruthy();
+  fireEvent.click(screen.getByLabelText('Unmute audio'));
+  expect(audio.setMuted).toHaveBeenLastCalledWith(false);
+  expect(screen.getByLabelText('Mute voice').getAttribute('aria-pressed')).toBe('false');
   fireEvent.click(screen.getByLabelText('Mute audio'));
   expect(audio.setMuted).toHaveBeenLastCalledWith(true);
+  expect(screen.getByLabelText('Unmute voice').getAttribute('aria-pressed')).toBe('true');
   fireEvent.click(screen.getByTestId('language-toggle'));
   expect(document.documentElement.dir).toBe('rtl');
   expect(audio.speak).toHaveBeenLastCalledWith(expect.stringContaining('العيادة'),'ar');
@@ -92,7 +96,8 @@ describe('independent React UI state with real data and isolated map rendering',
   fireEvent.click(screen.getByText('Browse'));
   const roomButton=screen.getByTestId('room-directory').querySelector('[data-room-id="B03-GF-G-28"]')!;
   fireEvent.click(roomButton);
-  expect(screen.getByTestId('sign-language-action').textContent).toContain('Sign language description');
+  expect(screen.getByTestId('sign-language-action').textContent).toBe('Sign language');
+  expect(screen.getByTestId('sign-language-action').getAttribute('aria-label')).toBe('Sign language description');
   const actionButton=screen.getByTestId('sign-language-action');
   fireEvent.click(actionButton);
   expect(screen.getByRole('dialog').textContent).toContain('Clinic');
@@ -114,7 +119,8 @@ describe('independent React UI state with real data and isolated map rendering',
   fireEvent.error(video);
   expect(screen.getByRole('alert').textContent).toContain('This sign language video could not be loaded');
   fireEvent.click(screen.getByTestId('language-toggle'));
-  expect(screen.getByTestId('sign-language-action').textContent).toContain('شرح بلغة الإشارة');
+  expect(screen.getByTestId('sign-language-action').textContent).toBe('لغة الإشارة');
+  expect(screen.getByTestId('sign-language-action').getAttribute('aria-label')).toBe('شرح بلغة الإشارة');
   expect(screen.getByRole('dialog').textContent).toContain('تعذر تحميل فيديو بلغة الإشارة');
  });
  it('keeps the action hidden when a destination has no recording',()=>{

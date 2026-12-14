@@ -23,6 +23,13 @@ describe('a11y settings model', () => {
     const attrs = rootAttributes({ ...DEFAULT_A11Y, textSize: 4, contrast: 'yellow', colour: 'monochrome', dyslexia: true, dyslexiaFont: true, simplified: true, highlightStep: true, captionSize: 2, reducedMotion: true, largeTargets: true, reachMode: true });
     expect(attrs).toEqual({ 'data-a11y': 'on', 'data-a11y-text': '4', 'data-a11y-contrast': 'yellow', 'data-a11y-colour': 'monochrome', 'data-a11y-dyslexia': 'font', 'data-a11y-simplified': 'on', 'data-a11y-highlight': 'on', 'data-a11y-caption': '2', 'data-a11y-motion': 'reduced', 'data-a11y-targets': 'large', 'data-a11y-reach': 'on' });
   });
+  it('low reach is a plain stored option: default off, sanitised, counted, one root attribute', () => {
+    expect(DEFAULT_A11Y.lowReach).toBe(false);
+    expect(sanitizeA11y({ lowReach: 'yes' }).lowReach).toBe(false);
+    expect(sanitizeA11y({ lowReach: true }).lowReach).toBe(true);
+    expect(activeOptions({ ...DEFAULT_A11Y, lowReach: true })).toEqual(['lowReach']);
+    expect(rootAttributes({ ...DEFAULT_A11Y, lowReach: true })).toEqual({ 'data-a11y': 'on', 'data-a11y-low-reach': 'on' });
+  });
   it('extended timeouts multiply the idle time and lengthen the warning', () => {
     expect(idleTimings(false)).toEqual({ idleMs: IDLE_MS, warnMs: IDLE_WARN_MS });
     expect(idleTimings(true).idleMs).toBe(IDLE_MS * EXTENDED_FACTOR);

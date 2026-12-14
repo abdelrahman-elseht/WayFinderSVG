@@ -50,7 +50,8 @@ export function TransitionChoiceDialog({ language, options, startLabel, destinat
 
   useEffect(() => {
     openerRef.current = document.activeElement;
-    closeRef.current?.focus();
+    // Focus moves in the next frame: focus() forces a full style and layout pass, which cost about 30 ms inside the Go here tap (D038).
+    const focusFrame = window.requestAnimationFrame(() => closeRef.current?.focus({ preventScroll: true }));
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') onClose();
       if (event.key !== 'Tab') return;
@@ -69,8 +70,11 @@ export function TransitionChoiceDialog({ language, options, startLabel, destinat
     document.body.style.overflow = 'hidden';
     return () => {
       document.removeEventListener('keydown', onKeyDown);
+      window.cancelAnimationFrame(focusFrame);
       document.body.style.overflow = previousOverflow;
-      if (openerRef.current instanceof HTMLElement) openerRef.current.focus();
+      // Given back in the next frame for the same reason (a forced layout inside the choice tap).
+      const opener = openerRef.current;
+      if (opener instanceof HTMLElement) window.requestAnimationFrame(() => { if (opener.isConnected) opener.focus({ preventScroll: true }); });
     };
   }, [onClose]);
 

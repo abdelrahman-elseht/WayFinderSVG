@@ -1,5 +1,5 @@
 'use client';
-import { Component, lazy, memo, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type MutableRefObject } from 'react';
+import { Component, lazy, memo, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type MutableRefObject } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { KioskCanvas } from './map-render/KioskCanvas';
 import { OrbitControls } from '@react-three/drei';
@@ -8,99 +8,37 @@ import type { OrbitControls as OrbitControlsType } from 'three-stdlib';
 import type { Floor, Language, MapFeature, Point, Room, RoomContent } from '@wayfinding/map-engine';
 import { t } from '@wayfinding/i18n';
 import type { PlaybackPhase } from './routePlayback';
-import { featureBlock, roomBlock, type MapBlock } from './mapBlocks';
+import type { MapBlock } from './mapBlocks';
+import { floorCenter, roomBlocksFor } from './map-render/sceneModel';
+import { FloorLayer } from './map-render/FloorLayer';
+import { MAX_FLOOR_LAYERS, floorLayersSnapshot, subscribeFloorLayers, type FloorLayerInput } from './map-render/floorLayers';
+import { loadFloorTextures } from './map-render/floorTextures';
+export { preloadFloorTexture, useFloorTexture } from './map-render/floorTextures';
+import { setSceneEnv, warmFloor, warmRoutePrograms } from './map-render/floorWarmup';
 import type { VisualRoute } from '../../../packages/routing/src/visual-route';
 import { BorderLine } from './map-render/BorderLine';
 import { blocksAreTransparent } from './map-render/followFade';
 import { blockGeometryFor, retainBlockGeometry } from './map-render/blockGeometryCache';
-import { DoorLeaves } from './map-render/DoorLeaves';
-import { RoofNames, type RoofHoverHandle } from './map-render/RoofNames';
-import { roofNameBlocks, roofTextOptionsFor, stickerLabelsFor } from './map-render/labelModel';
 import { RouteLine, type RouteTip } from './map-render/RouteLine';
+import { RoomPopupDriver } from './map-render/RoomPopupDriver';
+import type { PopupBridge } from './room-popup/popupBridge';
+import { PadCamera } from './map-render/PadCamera';
+import type { PadBridge } from './map-render/padBridge';
+import { MAP_MAX_ZOOM, MAP_MIN_ZOOM } from './map-render/padModel';
 // Loaded only when Follow view first plays; off, nothing of it ships or runs.
 const FollowCamera = lazy(() => import('./map-render/FollowCamera').then(module => ({ default: module.FollowCamera })));
 import { RouteEndpointPin } from './RouteEndpointPin';
-import { mapRasterFor } from '../lib/map-raster';
 import { useA11y, useMapTheme } from './a11y/a11y-store';
-import { inkInvertShader } from './a11y/ink-invert';
 
 import { categoryColors, highContrastMapPalette, mapPalette } from './palette';
 export { categoryColors } from './palette';
-type Props = { floor: Floor; rooms: Room[]; contents?: RoomContent[]; mapFeatures?: MapFeature[]; language: Language; selectedId: string | null; onSelect: (id: string) => void; onDrawingReady?: (asset: string) => void; route: Point[]; frameRoute?: Point[]; /** Full smoothed route of the active floor part; the map reveals it itself. */ visualRoute?: VisualRoute; /** Reveal 0..1 while not playing. */ reveal?: number; /** Live reveal 0..1 read every frame while playing, so React does not render per frame. */ liveReveal?: MutableRefObject<number>; playbackPhase?: PlaybackPhase; followCamera?: boolean; /** Follow view: chase camera behind the route tip while playing (prototype). */ followView?: boolean; /** The scrubber is being dragged: the map renders every frame and follows the dragged position. */ scrubbing?: boolean; zoom: number; reset: number };
+type Props = { floor: Floor; rooms: Room[]; contents?: RoomContent[]; mapFeatures?: MapFeature[]; language: Language; selectedId: string | null; onSelect: (id: string) => void; onDrawingReady?: (asset: string) => void; route: Point[]; frameRoute?: Point[]; /** Full smoothed route of the active floor part; the map reveals it itself. */ visualRoute?: VisualRoute; /** Reveal 0..1 while not playing. */ reveal?: number; /** Live reveal 0..1 read every frame while playing, so React does not render per frame. */ liveReveal?: MutableRefObject<number>; playbackPhase?: PlaybackPhase; followCamera?: boolean; /** Follow view: chase camera behind the route tip while playing (prototype). */ followView?: boolean; /** The scrubber is being dragged: the map renders every frame and follows the dragged position. */ scrubbing?: boolean; zoom: number; reset: number; /** Room pop-up bridge (D034): the Scene projects the selected block and writes the pop-up's style from the render loop. */ popupBridge?: PopupBridge; /** Low reach (D036): the pad moves the existing camera through this bridge. Absent: no pad code runs. */ padBridge?: PadBridge; /** Low reach room stepping: this room is drawn with the hover colour without being selected. */ highlightId?: string | null };
 const SCALE = 100;
-const MAP_TEXTURE_WIDTH = 2048;
-const MAP_TEXTURE_HEIGHT = 1024;
-// The map drawing is a transparent ink layer under the room blocks; block roofs are plain colour and sample no texture.
-type FloorTextures = { inkTexture: THREE.Texture };
-const floorTextureCache = new Map<string, Promise<FloorTextures>>();
-
-function inkTextureFrom(source: THREE.Texture['image'], flipY: boolean): THREE.Texture {
-  const texture = new THREE.Texture(source);
-  texture.flipY = flipY;
-  texture.colorSpace = THREE.SRGBColorSpace;
-  texture.anisotropy = 4;
-  texture.needsUpdate = true;
-  return texture;
+/** Builds a floor's block geometry, roof names and textures in idle time and mounts it hidden (see map-render/floorWarmup.ts). `front` = the visitor is heading there. */
+export function warmFloorScene(floor: Floor, rooms: Room[], contents: RoomContent[] | undefined, mapFeatures: MapFeature[] | undefined, language: Language, front = false) {
+  warmFloor({ floor, rooms, contents, mapFeatures, language, loadTexture: () => loadFloorTextures(floor.mapAsset) }, front);
 }
 
-// Pre-rendered raster (scripts/integration/map-raster.mjs): fetched and decoded off the main thread.
-async function loadRasterTexture(url: string): Promise<FloorTextures> {
-  const response = await fetch(url);
-  if (!response.ok) throw new Error('Map raster unavailable');
-  // ImageBitmap uploads ignore UNPACK_FLIP_Y, so flip while decoding and keep texture.flipY off.
-  const bitmap = await createImageBitmap(await response.blob(), { imageOrientation: 'flipY', premultiplyAlpha: 'none', colorSpaceConversion: 'none' });
-  return { inkTexture: inkTextureFrom(bitmap, false) };
-}
-
-// Fallback: rasterize the source SVG on the main thread (slow on weak CPUs; only used when the raster is missing or undecodable).
-function loadSvgTexture(asset: string): Promise<FloorTextures> {
-  return new Promise<FloorTextures>((resolve, reject) => {
-    const image = new Image();
-    image.onload = () => {
-      const canvas = document.createElement('canvas');
-      canvas.width = MAP_TEXTURE_WIDTH;
-      canvas.height = MAP_TEXTURE_HEIGHT;
-      const ink = canvas.getContext('2d');
-      if (!ink) {
-        reject(new Error('Map canvas unavailable'));
-        return;
-      }
-      // Stretch the intrinsic viewBox to texture dimensions; the map plane restores its plan ratio.
-      ink.drawImage(image, 0, 0, canvas.width, canvas.height);
-      resolve({ inkTexture: inkTextureFrom(canvas, true) });
-    };
-    image.onerror = () => reject(new Error('Map image unavailable'));
-    image.src = asset;
-  });
-}
-
-function loadFloorTextures(asset: string): Promise<FloorTextures> {
-  const cached = floorTextureCache.get(asset);
-  if (cached) return cached;
-  const raster = mapRasterFor(asset);
-  const promise = raster ? loadRasterTexture(raster.url).catch(() => loadSvgTexture(asset)) : loadSvgTexture(asset);
-  floorTextureCache.set(asset, promise);
-  void promise.catch(() => {
-    if (floorTextureCache.get(asset) === promise) floorTextureCache.delete(asset);
-  });
-  return promise;
-}
-
-export function preloadFloorTexture(asset: string): Promise<void> {
-  return loadFloorTextures(asset).then(() => undefined);
-}
-
-export function useFloorTexture(asset: string) {
-  const [loaded, setLoaded] = useState<{ asset: string; textures: FloorTextures }>();
-  useEffect(() => {
-    let disposed = false;
-    loadFloorTextures(asset).then(textures => {
-      if (!disposed) setLoaded({ asset, textures });
-    }).catch(() => {});
-    return () => { disposed = true; };
-  }, [asset]);
-  return loaded?.asset === asset ? loaded.textures : { inkTexture: null };
-}
 export function useForcedColors() {
   const [forcedColors, setForcedColors] = useState(false);
   // The visitor's high-contrast mode uses the same palette path as the operating system's forced colours.
@@ -154,9 +92,9 @@ export function RouteOverlay({ route, fullRoute = route, center, forcedColors, c
 function Scene(props: Props) {
   const { floor, rooms, language, selectedId, onSelect, route, playbackPhase = 'idle', followCamera = false, followView = false, scrubbing = false, zoom, reset } = props;
   const live = playbackPhase === 'playing' || scrubbing;
-  const { size, camera, invalidate } = useThree();
+  const { size, camera, invalidate, gl } = useThree();
   const theme = useMapTheme();
-  // Colour theme swaps mutate materials in child effects; one more frame shows them (the loop is on demand).
+  // Colour theme swaps write colours in child effects; one more frame shows them (the loop is on demand).
   useEffect(() => { invalidate(); }, [theme, invalidate]);
   const controls = useRef<OrbitControlsType>(null);
   const followTarget = useRef(new THREE.Vector3());
@@ -165,30 +103,24 @@ function Scene(props: Props) {
   // Dev/test only: the live route tip (scene units) for browser checks. Ships nothing in production.
   useEffect(() => { if (process.env.NODE_ENV !== 'production') (window as unknown as { __routeTip?: unknown }).__routeTip = { tip: routeTip, camera: () => camera, floorId: floor.id }; }, [routeTip, camera, floor.id]);
   const forcedColors = useForcedColors();
-  const center = useMemo<Point>(() => [floor.viewBox[0] + floor.viewBox[2] / 2, floor.viewBox[1] + floor.viewBox[3] / 2], [floor.viewBox]);
+  const center = useMemo<Point>(() => floorCenter(floor.viewBox), [floor.viewBox]);
   const width = floor.viewBox[2] / SCALE; const depth = floor.viewBox[3] / SCALE;
-  const { inkTexture } = useFloorTexture(floor.mapAsset);
-  const notifiedDrawing = useRef<string | null>(null);
-  useFrame(() => {
-    if (inkTexture && props.onDrawingReady && notifiedDrawing.current !== floor.mapAsset) {
-      notifiedDrawing.current = floor.mapAsset;
-      props.onDrawingReady(floor.mapAsset);
-    }
-  });
+  // Idle warm-up needs the renderer and the canvas size the Scene lays out for.
+  useEffect(() => { setSceneEnv({ width: size.width, height: size.height, gl }); return () => setSceneEnv(null); }, [gl, size.width, size.height]);
+  useEffect(() => { warmRoutePrograms({ width: size.width, height: size.height, gl }); }, [gl, size.width, size.height]);
+  // Floor layers: the shown floor, every floor shown before and every floor the idle warm-up prepared stay mounted; only the shown one is visible.
+  const warmed = useSyncExternalStore(subscribeFloorLayers, floorLayersSnapshot, floorLayersSnapshot);
+  const layerInput = useMemo<FloorLayerInput>(() => ({ floor, rooms, contents: props.contents, mapFeatures: props.mapFeatures, language }), [floor, rooms, props.contents, props.mapFeatures, language]);
+  const known = useRef(new Map<string, FloorLayerInput>());
+  const layers = useMemo(() => {
+    const map = known.current;
+    map.delete(layerInput.floor.id); map.set(layerInput.floor.id, layerInput); // latest input of the shown floor, most recent last
+    for (const item of warmed) if (!map.has(item.floor.id)) map.set(item.floor.id, item);
+    for (const id of [...map.keys()]) { if (map.size <= MAX_FLOOR_LAYERS) break; if (id !== layerInput.floor.id) map.delete(id); }
+    return [...map.values()].sort((a, b) => a.floor.id < b.floor.id ? -1 : 1); // stable order keeps React from moving layers
+  }, [layerInput, warmed]);
   const selected = rooms.find(room => room.id === selectedId);
-  const contentById = useMemo(() => new Map((props.contents ?? []).map(item => [item.id, item])), [props.contents]);
-  const blocks = useMemo(() => rooms.map(room => roomBlock(room, contentById.get(room.contentRef))).filter((block): block is MapBlock => block !== null), [rooms, contentById]);
-  const stickers = useMemo(() => stickerLabelsFor(props.contents), [props.contents]);
-  const roofHover = useRef<RoofHoverHandle>({ set: () => {} });
-  const onRoofHover = useCallback((id: string | null) => roofHover.current.set(id), []);
-  // Room names lie flat on the roof of every block that has a footprint (corridors excluded by map-label-policy).
-  const roofOptions = useMemo(() => roofTextOptionsFor(props.contents), [props.contents]);
-  const roofBlocks = useMemo(() => roofNameBlocks(blocks, rooms, stickers, language, roofOptions), [blocks, rooms, stickers, language, roofOptions]);
-  const refPx = Math.min(size.width / (width * 1.13), size.height / (depth * 1.26));
-  const equipment = useMemo(() => (props.mapFeatures ?? []).map(featureBlock), [props.mapFeatures]);
-  const liftLobby = floor.id === '02' ? rooms.find(room => room.code === 'S-04') : undefined;
-  const liftLobbyId = liftLobby?.id;
-  const selectLift = useCallback(() => { if (liftLobbyId) onSelect(liftLobbyId); }, [liftLobbyId, onSelect]);
+  const blocks = useMemo(() => roomBlocksFor(rooms, props.contents), [rooms, props.contents]);
   const framePoints = props.frameRoute ?? route;
   const routeFrame = useMemo(() => {
     if (!framePoints.length) return null;
@@ -214,6 +146,8 @@ function Scene(props: Props) {
   useFrame(() => {
     // The tip is the end of the revealed route, written by RouteLine every frame while playing.
     if (!live || !followCamera || followView || !routeTip.valid) return;
+    // The visitor just used the Low reach pad: the auto-follow waits a moment instead of pulling the camera straight back.
+    if (props.padBridge && performance.now() - props.padBridge.lastUsed < 1500) return;
     followTarget.current.set(routeTip.x, 0, routeTip.z);
     controls.current?.target.lerp(followTarget.current, .18);
     cameraTargetPosition.current.copy(CAMERA_OFFSET).add(followTarget.current);
@@ -230,17 +164,12 @@ function Scene(props: Props) {
   const settleFollow = useCallback(() => { if (!followActiveRef.current) setFollowMounted(false); }, []);
   return <>
     <ambientLight intensity={1.4} /><directionalLight position={[-12, 24, -8]} intensity={1.7} />
-    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -.02, 0]}><planeGeometry args={[width, depth]} /><meshBasicMaterial key={`${inkTexture?.uuid ?? 'loading'}${theme.inkInvert ? '-light' : ''}`} map={inkTexture} transparent opacity={inkTexture ? 1 : 0} depthWrite={false} toneMapped={false} {...inkInvertShader(theme.inkInvert)} /></mesh>
-    {blocks.map(block => <BlockShape key={block.id} block={block} center={center} selected={block.id === selectedId} onSelectBlock={onSelect} onHover={onRoofHover} forcedColors={forcedColors} />)}
-    {equipment.map(block => <BlockShape key={block.id} block={block} center={center}
-      selected={!!liftLobby && liftLobby.id === selectedId}
-      onSelect={liftLobby ? selectLift : undefined}
-      forcedColors={forcedColors} />)}
-    <DoorLeaves rooms={rooms} features={props.mapFeatures} center={center} forcedColors={forcedColors} selectedId={selectedId} onSelect={onSelect} />
-    <RouteOverlay route={props.visualRoute?.points ?? route} fullRoute={route} visual={props.visualRoute} reveal={props.reveal ?? 1} liveReveal={props.liveReveal} playing={live} tip={routeTip} center={center} forcedColors={forcedColors} color={floor.id === '02' ? theme.palette.secondFloorRoute : undefined} />
-    <RoofNames blocks={roofBlocks} floorId={floor.id} language={language} center={center} selectedId={selectedId} forcedColors={forcedColors} refPx={refPx} hover={roofHover} />
-    {followMounted && props.liveReveal && <Suspense fallback={null}><FollowCamera active={followActive} visual={props.visualRoute} liveReveal={props.liveReveal} tip={routeTip} center={center} blocks={blocks} floorId={floor.id} onSettled={settleFollow} /></Suspense>}
-    <OrbitControls ref={controls} enabled={!followMounted} enableRotate={false} enableDamping={false} minZoom={8} maxZoom={160} mouseButtons={{ LEFT: THREE.MOUSE.PAN, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.PAN }} touches={{ ONE: THREE.TOUCH.PAN, TWO: THREE.TOUCH.DOLLY_PAN }} />
+    {layers.map(item => <FloorLayer key={item.floor.id} input={item} active={item.floor.id === floor.id} selectedId={selectedId} highlightId={props.highlightId ?? null} forcedColors={forcedColors} onSelect={onSelect} onDrawingReady={props.onDrawingReady} />)}
+    <RouteOverlay route={props.visualRoute?.points ?? route} fullRoute={route} visual={props.visualRoute} reveal={props.reveal ?? 1} liveReveal={props.liveReveal} playing={live} tip={routeTip} center={center} forcedColors={forcedColors} />
+    {props.popupBridge && <RoomPopupDriver bridge={props.popupBridge} rooms={rooms} blocks={blocks} center={center} />}
+    {followMounted && props.liveReveal && <Suspense fallback={null}><FollowCamera active={followActive} visual={props.visualRoute} liveReveal={props.liveReveal} tip={routeTip} center={center} blocks={blocks} floorId={floor.id} popup={props.popupBridge} onSettled={settleFollow} /></Suspense>}
+    {props.padBridge && <PadCamera bridge={props.padBridge} controls={controls} center={center} width={width} depth={depth} cameraOffset={CAMERA_OFFSET} disabled={followMounted} />}
+    <OrbitControls ref={controls} enabled={!followMounted} enableRotate={false} enableDamping={false} minZoom={MAP_MIN_ZOOM} maxZoom={MAP_MAX_ZOOM} mouseButtons={{ LEFT: THREE.MOUSE.PAN, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.PAN }} touches={{ ONE: THREE.TOUCH.PAN, TWO: THREE.TOUCH.DOLLY_PAN }} />
   </>;
 }
 export class MapBoundary extends Component<{ children: React.ReactNode; fallback: React.ReactNode; onFallback?: () => void }, { error: boolean }> {
