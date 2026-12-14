@@ -71,5 +71,5 @@ Write-Step 'Preparing map assets'
 if ($LASTEXITCODE -ne 0) { throw 'prepare:maps failed; see the messages above.' }
 
 Write-Step 'Setup finished'
-Write-Host 'Start the app:            run.cmd     (then open http://localhost:3000)'
-Write-Host 'Start it as the kiosk:    kiosk.cmd   (production build, faster)'
+Write-Host 'Start the app:            .\run.cmd     (then open http://localhost:3000)'
+Write-Host 'Start it as the kiosk:    .\kiosk.cmd   (production build, faster)'

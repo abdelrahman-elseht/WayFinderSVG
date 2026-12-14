@@ -29,6 +29,8 @@ export const BLOCK_FOOTPRINT_SOURCE = 'apps/web/components/blockFootprint.ts';
 export const MANIFEST_PATH = 'apps/web/lib/map-raster-manifest.json';
 
 const sha256 = data => createHash('sha256').update(data).digest('hex');
+// Cache keys hash text with LF line endings so a Windows (CRLF) checkout and a fresh clone agree.
+const textSha256 = text => sha256(String(text).replace(/\r\n/g, '\n'));
 
 export const rasterFileFor = mapAsset => mapAsset.replace(/\/master\.svg$/, '/master.raster.avif');
 export const displaySvgFileFor = mapAsset => mapAsset.replace(/\/master\.svg$/, '/master.display.svg');
@@ -155,7 +157,7 @@ export async function prepareMapRasters(root, bundles, { force = false } = {}) {
       const svg = readFileSync(path.join(root, 'apps/web/public', floorData.floor.mapAsset.slice(1)), 'utf8');
       const blockPolygons = footprints.raisedBlockPolygons(floorData.rooms, floorData.mapFeatures ?? []);
       const navigable = graph?.navigableAreas ?? [];
-      const inputSha256 = sha256([sha256(svg), sha256(JSON.stringify([blockPolygons, navigable])), sha256(readFileSync(path.join(root, CUT_MASK_SCRIPT))), RASTER_BYTE_BUDGET].join(':'));
+      const inputSha256 = sha256([textSha256(svg), sha256(JSON.stringify([blockPolygons, navigable])), textSha256(readFileSync(path.join(root, CUT_MASK_SCRIPT), 'utf8')), RASTER_BYTE_BUDGET].join(':'));
       const rasterAsset = rasterFileFor(floorData.floor.mapAsset);
       const displayAsset = displaySvgFileFor(floorData.floor.mapAsset);
       const rasterPath = path.join(root, 'apps/web/public', rasterAsset.slice(1));
