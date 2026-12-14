@@ -1,0 +1,13 @@
+{
+  "id": "B03-GF-kiosk",
+  "floorId": "GF",
+  "centre": [
+    2318.5,
+    1220
+  ],
+  "rotation": -90,
+  "width": 40,
+  "depth": 24,
+  "source": "user-placed-2026-12-14",
+  "note": "Decoration only. Kiosk model facing the sofas on the escalator side, 2x footprint, set back toward the escalator (user decision 2026-12-14). It is not a route start and has no graph node."
+}

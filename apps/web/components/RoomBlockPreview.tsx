@@ -10,7 +10,7 @@ import { categoryColors } from './palette';
 import { SourceThumbnail } from './DestinationDetails';
 import { RoofNames, type RoofHoverHandle } from './map-render/RoofNames';
 import { roofNameBlocks, roofTextOptionsFor, stickerLabelsFor } from './map-render/labelModel';
-import { KIOSK_REFERENCE_CANVAS, defaultRefPx } from './map-render/roofPlan';
+import { KIOSK_REFERENCE_CANVAS, defaultRefPx, viewBoxExtent } from './map-render/roofPlan';
 
 type Props = { floor: Floor; room: Room; content: RoomContent; colorGroups: ColorGroup[]; language: Language };
 
@@ -41,7 +41,7 @@ function PreviewScene({ floor, room, content, language, block }: Props & { block
   }, [camera, frame, size]);
   // The same layout code as the kiosk map, planned at the map's default zoom on a 1080p kiosk canvas and drawn on this roof.
   const roofBlocks = useMemo(() => roofNameBlocks([block], [room], stickerLabelsFor([content]), language, roofTextOptionsFor([content])), [block, room, content, language]);
-  const refPx = useMemo(() => defaultRefPx(floor.viewBox, KIOSK_REFERENCE_CANVAS.width, KIOSK_REFERENCE_CANVAS.height), [floor.viewBox]);
+  const refPx = useMemo(() => defaultRefPx(viewBoxExtent(floor.viewBox), KIOSK_REFERENCE_CANVAS.width, KIOSK_REFERENCE_CANVAS.height), [floor.viewBox]);
   const hover = useRef<RoofHoverHandle>({ set: () => {} });
   return <>
     <ambientLight intensity={1.4} /><directionalLight position={[-12, 24, -8]} intensity={1.7} />

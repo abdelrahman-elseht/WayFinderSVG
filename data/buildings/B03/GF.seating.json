@@ -1,0 +1,573 @@
+{
+  "schemaVersion": 1,
+  "floorId": "GF",
+  "source": {
+    "master": "apps/web/public/maps/B03/GF/master.svg",
+    "sha256": "96108092be9fe309a5ee2a049fbcbb9709f9b040398d6d00a3cc88e0ecec34ae"
+  },
+  "items": [],
+  "rejected": [
+    {
+      "reason": "lift-cabin",
+      "sourcePathIds": [
+        "0001-path-09671",
+        "0001-path-09672",
+        "0001-path-09673",
+        "0001-path-09674",
+        "0001-path-09675",
+        "0001-path-09676",
+        "0001-path-09677",
+        "0001-path-09678",
+        "0001-path-09679",
+        "0001-path-09680",
+        "0001-path-09681",
+        "0001-path-09682",
+        "0001-path-09683",
+        "0001-path-09684",
+        "0001-path-09685",
+        "0001-path-09686",
+        "0001-path-09687",
+        "0001-path-09688",
+        "0001-path-09689",
+        "0001-path-09690",
+        "0001-path-09691",
+        "0001-path-09692",
+        "0001-path-09693",
+        "0001-path-09694",
+        "0001-path-09695",
+        "0001-path-09696",
+        "0001-path-09697",
+        "0001-path-09698",
+        "0001-path-09699",
+        "0001-path-09700",
+        "0001-path-09701",
+        "0001-path-09702",
+        "0001-path-09703",
+        "0001-path-09704"
+      ]
+    },
+    {
+      "reason": "lift-cabin",
+      "sourcePathIds": [
+        "0001-path-09705",
+        "0001-path-09706",
+        "0001-path-09707",
+        "0001-path-09708",
+        "0001-path-09709",
+        "0001-path-09710",
+        "0001-path-09711",
+        "0001-path-09712",
+        "0001-path-09713",
+        "0001-path-09714",
+        "0001-path-09715",
+        "0001-path-09716",
+        "0001-path-09717",
+        "0001-path-09718",
+        "0001-path-09719",
+        "0001-path-09720",
+        "0001-path-09721",
+        "0001-path-09722",
+        "0001-path-09723",
+        "0001-path-09724",
+        "0001-path-09725",
+        "0001-path-09726",
+        "0001-path-09727",
+        "0001-path-09728",
+        "0001-path-09729",
+        "0001-path-09730",
+        "0001-path-09731",
+        "0001-path-09732",
+        "0001-path-09733",
+        "0001-path-09734",
+        "0001-path-09735",
+        "0001-path-09736",
+        "0001-path-09737",
+        "0001-path-09738"
+      ]
+    },
+    {
+      "reason": "lift-cabin",
+      "sourcePathIds": [
+        "0001-path-09739",
+        "0001-path-09740",
+        "0001-path-09741",
+        "0001-path-09742",
+        "0001-path-09743",
+        "0001-path-09744",
+        "0001-path-09745",
+        "0001-path-09746",
+        "0001-path-09747",
+        "0001-path-09748",
+        "0001-path-09749",
+        "0001-path-09750",
+        "0001-path-09751",
+        "0001-path-09752",
+        "0001-path-09753",
+        "0001-path-09754",
+        "0001-path-09755",
+        "0001-path-09756",
+        "0001-path-09757",
+        "0001-path-09758",
+        "0001-path-09759",
+        "0001-path-09760",
+        "0001-path-09761",
+        "0001-path-09762",
+        "0001-path-09763",
+        "0001-path-09764",
+        "0001-path-09765",
+        "0001-path-09766",
+        "0001-path-09767",
+        "0001-path-09768",
+        "0001-path-09769",
+        "0001-path-09770",
+        "0001-path-09771",
+        "0001-path-09772"
+      ]
+    },
+    {
+      "reason": "lift-cabin",
+      "sourcePathIds": [
+        "0002-path-10431",
+        "0002-path-10432",
+        "0002-path-10433",
+        "0002-path-10434",
+        "0002-path-10435",
+        "0002-path-10436",
+        "0002-path-10437",
+        "0002-path-10438",
+        "0002-path-10439",
+        "0002-path-10440",
+        "0002-path-10441",
+        "0002-path-10442",
+        "0002-path-10443",
+        "0002-path-10444",
+        "0002-path-10445",
+        "0002-path-10446",
+        "0002-path-10447",
+        "0002-path-10448",
+        "0002-path-10449",
+        "0002-path-10450",
+        "0002-path-10451",
+        "0002-path-10452",
+        "0002-path-10453",
+        "0002-path-10454",
+        "0002-path-10455",
+        "0002-path-10456",
+        "0002-path-10457",
+        "0002-path-10458",
+        "0002-path-10459",
+        "0002-path-10460",
+        "0002-path-10461",
+        "0002-path-10462"
+      ]
+    },
+    {
+      "reason": "lift-cabin",
+      "sourcePathIds": [
+        "0002-path-10463",
+        "0002-path-10464",
+        "0002-path-10465",
+        "0002-path-10466",
+        "0002-path-10467",
+        "0002-path-10468",
+        "0002-path-10469",
+        "0002-path-10470",
+        "0002-path-10471",
+        "0002-path-10472",
+        "0002-path-10473",
+        "0002-path-10474",
+        "0002-path-10475",
+        "0002-path-10476",
+        "0002-path-10477",
+        "0002-path-10478",
+        "0002-path-10479",
+        "0002-path-10480",
+        "0002-path-10481",
+        "0002-path-10482",
+        "0002-path-10483",
+        "0002-path-10484",
+        "0002-path-10485",
+        "0002-path-10486",
+        "0002-path-10487",
+        "0002-path-10488",
+        "0002-path-10489",
+        "0002-path-10490",
+        "0002-path-10491",
+        "0002-path-10492",
+        "0002-path-10493",
+        "0002-path-10494"
+      ]
+    },
+    {
+      "reason": "toilet-area-fixture-or-marking",
+      "sourcePathIds": [
+        "0001-path-11223",
+        "0001-path-11224",
+        "0001-path-11225",
+        "0001-path-11226",
+        "0001-path-11227",
+        "0001-path-11228",
+        "0001-path-11229",
+        "0001-path-11230",
+        "0001-path-11231",
+        "0001-path-11232",
+        "0001-path-11233",
+        "0001-path-11234",
+        "0001-path-11235",
+        "0001-path-11236",
+        "0001-path-11237",
+        "0001-path-11238",
+        "0001-path-11239",
+        "0001-path-11240",
+        "0001-path-11241",
+        "0001-path-11242",
+        "0001-path-11243",
+        "0001-path-11244",
+        "0001-path-11245",
+        "0001-path-11246",
+        "0001-path-11247",
+        "0001-path-11248",
+        "0001-path-11249",
+        "0001-path-11250",
+        "0001-path-11251",
+        "0001-path-11252",
+        "0001-path-11253",
+        "0001-path-11254",
+        "0001-path-11255",
+        "0001-path-11256",
+        "0001-path-11257",
+        "0001-path-11258",
+        "0001-path-11259",
+        "0001-path-11260",
+        "0001-path-11261",
+        "0001-path-11262",
+        "0001-path-11263",
+        "0001-path-11264",
+        "0001-path-11265",
+        "0001-path-11266",
+        "0001-path-11267",
+        "0001-path-11268",
+        "0001-path-11269",
+        "0001-path-11270",
+        "0001-path-11271",
+        "0001-path-11272",
+        "0001-path-11273",
+        "0001-path-11274",
+        "0001-path-11275",
+        "0001-path-11276",
+        "0001-path-11277",
+        "0001-path-11278",
+        "0001-path-11279"
+      ]
+    },
+    {
+      "reason": "toilet-area-fixture-or-marking",
+      "sourcePathIds": [
+        "0001-path-11280",
+        "0001-path-11281",
+        "0001-path-11282",
+        "0001-path-11283",
+        "0001-path-11284",
+        "0001-path-11285",
+        "0001-path-11286",
+        "0001-path-11287",
+        "0001-path-11288",
+        "0001-path-11289",
+        "0001-path-11290",
+        "0001-path-11291",
+        "0001-path-11292",
+        "0001-path-11293",
+        "0001-path-11294",
+        "0001-path-11295",
+        "0001-path-11296",
+        "0001-path-11297",
+        "0001-path-11298",
+        "0001-path-11299",
+        "0001-path-11300",
+        "0001-path-11301",
+        "0001-path-11302",
+        "0001-path-11303",
+        "0001-path-11304",
+        "0001-path-11305",
+        "0001-path-11306",
+        "0001-path-11307",
+        "0001-path-11308",
+        "0001-path-11309",
+        "0001-path-11310",
+        "0001-path-11311",
+        "0001-path-11312",
+        "0001-path-11313",
+        "0001-path-11314",
+        "0001-path-11315",
+        "0001-path-11316",
+        "0001-path-11317",
+        "0001-path-11318",
+        "0001-path-11319",
+        "0001-path-11320",
+        "0001-path-11321",
+        "0001-path-11322",
+        "0001-path-11323",
+        "0001-path-11324",
+        "0001-path-11325",
+        "0001-path-11326",
+        "0001-path-11327",
+        "0001-path-11328",
+        "0001-path-11329",
+        "0001-path-11330",
+        "0001-path-11331",
+        "0001-path-11332",
+        "0001-path-11333",
+        "0001-path-11334",
+        "0001-path-11335",
+        "0001-path-11336"
+      ]
+    },
+    {
+      "reason": "toilet-area-fixture-or-marking",
+      "sourcePathIds": [
+        "0001-path-11337"
+      ]
+    },
+    {
+      "reason": "toilet-area-fixture-or-marking",
+      "sourcePathIds": [
+        "0001-path-11338"
+      ]
+    },
+    {
+      "reason": "toilet-area-fixture-or-marking",
+      "sourcePathIds": [
+        "0001-path-11339",
+        "0001-path-11340"
+      ]
+    },
+    {
+      "reason": "toilet-area-fixture-or-marking",
+      "sourcePathIds": [
+        "0001-path-11341",
+        "0001-path-11342"
+      ]
+    },
+    {
+      "reason": "exterior-structure-edge",
+      "sourcePathIds": [
+        "0001-path-11343"
+      ]
+    },
+    {
+      "reason": "exterior-structure-edge",
+      "sourcePathIds": [
+        "0001-path-11344"
+      ]
+    },
+    {
+      "reason": "wall-or-opening-detail",
+      "sourcePathIds": [
+        "0001-path-10830",
+        "0001-path-10831",
+        "0001-path-10832"
+      ]
+    },
+    {
+      "reason": "wall-or-opening-detail",
+      "sourcePathIds": [
+        "0001-path-11027"
+      ]
+    },
+    {
+      "reason": "wall-or-opening-detail",
+      "sourcePathIds": [
+        "0001-path-11474",
+        "0001-path-11476"
+      ]
+    },
+    {
+      "reason": "wall-or-opening-detail",
+      "sourcePathIds": [
+        "0001-path-11475",
+        "0001-path-11477"
+      ]
+    },
+    {
+      "reason": "wall-or-opening-detail",
+      "sourcePathIds": [
+        "0001-path-12014"
+      ]
+    },
+    {
+      "reason": "wall-or-opening-detail",
+      "sourcePathIds": [
+        "0001-path-12024"
+      ]
+    },
+    {
+      "reason": "wall-or-opening-detail",
+      "sourcePathIds": [
+        "0001-path-12025",
+        "0001-path-12026"
+      ]
+    },
+    {
+      "reason": "wall-or-opening-detail",
+      "sourcePathIds": [
+        "0001-path-12028"
+      ]
+    },
+    {
+      "reason": "wall-or-opening-detail",
+      "sourcePathIds": [
+        "0001-path-12067"
+      ]
+    },
+    {
+      "reason": "wall-or-opening-detail",
+      "sourcePathIds": [
+        "0001-path-12068"
+      ]
+    },
+    {
+      "reason": "wall-or-opening-detail",
+      "sourcePathIds": [
+        "0002-path-11949"
+      ]
+    },
+    {
+      "reason": "door-swing",
+      "sourcePathIds": [
+        "0002-path-07831",
+        "0002-path-07832"
+      ]
+    },
+    {
+      "reason": "door-swing",
+      "sourcePathIds": [
+        "0002-path-07766",
+        "0002-path-07767"
+      ]
+    },
+    {
+      "reason": "door-swing",
+      "sourcePathIds": [
+        "0002-path-07814",
+        "0002-path-07815"
+      ]
+    },
+    {
+      "reason": "door-swing",
+      "sourcePathIds": [
+        "0002-path-07887",
+        "0002-path-07888"
+      ]
+    },
+    {
+      "reason": "door-swing",
+      "sourcePathIds": [
+        "0002-path-07870",
+        "0002-path-07871"
+      ]
+    },
+    {
+      "reason": "door-swing",
+      "sourcePathIds": [
+        "0002-path-08120",
+        "0002-path-08124"
+      ]
+    },
+    {
+      "reason": "door-swing",
+      "sourcePathIds": [
+        "0002-path-08103",
+        "0002-path-08107"
+      ]
+    },
+    {
+      "reason": "door-swing",
+      "sourcePathIds": [
+        "0002-path-07914",
+        "0002-path-07915"
+      ]
+    }
+  ],
+  "placements": [
+    {
+      "id": "gf-hall-sofa-top-7-crossbar",
+      "centre": [
+        2516.45,
+        1066.16
+      ],
+      "rotation": 7.0686,
+      "source": "user-placed-2026-12-14",
+      "note": "layout from user sketch sofa-layout-sketch.jpg: backs on the sketch strokes, outer corner at the column"
+    },
+    {
+      "id": "gf-hall-sofa-top-7-leg",
+      "centre": [
+        2523.78,
+        1096.49
+      ],
+      "rotation": 97.0686,
+      "source": "user-placed-2026-12-14",
+      "note": "layout from user sketch sofa-layout-sketch.jpg: backs on the sketch strokes, outer corner at the column"
+    },
+    {
+      "id": "gf-hall-sofa-middle-v-crossbar",
+      "centre": [
+        2492.01,
+        1198.89
+      ],
+      "rotation": -172.9314,
+      "source": "user-placed-2026-12-14",
+      "note": "layout from user sketch sofa-layout-sketch.jpg: backs on the sketch strokes, outer corner at the column"
+    },
+    {
+      "id": "gf-hall-sofa-middle-v-leg",
+      "centre": [
+        2506.52,
+        1171.27
+      ],
+      "rotation": -262.9314,
+      "source": "user-placed-2026-12-14",
+      "note": "layout from user sketch sofa-layout-sketch.jpg: backs on the sketch strokes, outer corner at the column"
+    },
+    {
+      "id": "gf-hall-sofa-middle-7-crossbar",
+      "centre": [
+        2492.8,
+        1245.5
+      ],
+      "rotation": 7.0686,
+      "source": "user-placed-2026-12-14",
+      "note": "layout from user sketch sofa-layout-sketch.jpg: backs on the sketch strokes, outer corner at the column"
+    },
+    {
+      "id": "gf-hall-sofa-middle-7-leg",
+      "centre": [
+        2500.12,
+        1275.83
+      ],
+      "rotation": 97.0686,
+      "source": "user-placed-2026-12-14",
+      "note": "layout from user sketch sofa-layout-sketch.jpg: backs on the sketch strokes, outer corner at the column"
+    },
+    {
+      "id": "gf-hall-sofa-bottom-v-crossbar",
+      "centre": [
+        2493.97,
+        1390.47
+      ],
+      "rotation": -172.9314,
+      "source": "user-placed-2026-12-14",
+      "note": "layout from user sketch sofa-layout-sketch.jpg: backs on the sketch strokes, outer corner at the column"
+    },
+    {
+      "id": "gf-hall-sofa-bottom-v-leg",
+      "centre": [
+        2508.48,
+        1362.84
+      ],
+      "rotation": -262.9314,
+      "source": "user-placed-2026-12-14",
+      "note": "layout from user sketch sofa-layout-sketch.jpg: backs on the sketch strokes, outer corner at the column"
+    }
+  ]
+}

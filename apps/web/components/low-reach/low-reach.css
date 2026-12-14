@@ -26,14 +26,12 @@
 /* Mode on: the app leaves room for the strip (the canvas resizes once, here) and the normal chrome that sits up high goes away. */
 .wayfinding-app[data-low-reach]{padding-block-end:var(--lr-strip-h);--lr-strip-active:1}
 .wayfinding-app[data-low-reach] .map-workspace{min-height:0}
-.wayfinding-app[data-low-reach] :is(.app-header,.directory-shell,.map-control-stack,.floor-select,.map-bottom,.map-welcome,.skip-link[href="#directory"]){display:none}
-.wayfinding-app[data-low-reach] .map-canvas{inset:calc(92px * var(--qa-scale,1)) 22px 20px}
-.wayfinding-app[data-low-reach] .map-evidence{top:22px;inset-inline-start:auto;inset-inline-end:22px}
+.wayfinding-app[data-low-reach] :is(.app-header,.directory-shell,.map-control-stack,.skip-link[href="#directory"]){display:none}
+.wayfinding-app[data-low-reach] .map-canvas{inset:8px 22px 20px}
 /* Mode off: the fixed toggle sits over the bottom-start corner, so the directory and footer text leave room for it. */
 .wayfinding-app:not([data-low-reach]) .directory-panel{padding-block-end:calc(var(--lr-t) + var(--lr-g) * 2)}
-.wayfinding-app:not([data-low-reach]) .app-footer{padding-inline-start:calc(var(--lr-rail-w) + var(--lr-g))}
-.wayfinding-app[data-low-reach] .route-captions{bottom:var(--lr-g);inset-inline:var(--lr-g)}
-.wayfinding-app[data-low-reach] .map-topline{inset-inline-start:22px}
+.wayfinding-app[data-low-reach] .route-dock{display:contents}
+.wayfinding-app[data-low-reach] .route-captions{position:absolute;width:auto;z-index:37;pointer-events:none;bottom:var(--lr-g);inset-inline:var(--lr-g);max-width:none}
 
 /* The strip. */
 .lr-strip{position:fixed;inset-inline:0;bottom:0;height:var(--lr-strip-h);z-index:var(--lr-z-strip);display:grid;grid-template-columns:var(--lr-rail-w) minmax(0,1fr);background:var(--white);color:var(--ink);border-top:var(--lr-bw) solid var(--brand-navy);font-family:var(--font-ui);font-size:var(--lr-body);box-shadow:0 -6px 24px color-mix(in srgb,var(--ink) 18%,transparent)}
@@ -88,7 +86,7 @@
 .lr-route{display:grid;gap:var(--lr-g)}
 .lr-route-buttons{display:flex;flex-wrap:wrap;gap:var(--lr-g)}
 .lr-summary{font-size:var(--lr-body);font-weight:700;color:var(--brand-navy)}
-.lr-scrub .route-scrubber{position:static;inset:auto;width:100%;min-height:var(--lr-t);padding-block:0}
+.lr-scrub .route-scrubber{--u:calc(var(--qa-scale,1) * 1.6px);position:static;inset:auto;width:100%;min-height:var(--lr-t);padding-block:0}
 
 /* The room card, docked: the floating card's markup in a strip-sized layout. */
 .lr-dock{height:100%;min-height:0;--rp-zoom:1;--rp-tile:calc(var(--lr-t) * 1.35);--rp-close:var(--lr-t);--rp-btn-h:var(--lr-t);--rp-fs-title:var(--lr-head);--rp-fs-meta:var(--lr-small);--rp-fs-body:var(--lr-body);--rp-fs-btn:var(--lr-body);--rp-fs-cap:var(--lr-small);--rp-pad:var(--lr-g);--rp-gap:var(--lr-g);--rp-gap-s:var(--lr-g);--rp-gap-m:var(--lr-g);color:var(--rp-ink)}

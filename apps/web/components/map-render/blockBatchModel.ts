@@ -44,7 +44,8 @@ export const hasBlockBatchLayout = (blocks: readonly MapBlock[], center: Point) 
 
 function build(key: string, blocks: readonly MapBlock[], center: Point): BlockBatchLayout {
   const parts = blocks.map(block => {
-    const geometry = blockGeometryFor(block, center).extrude;
+    // Equipment keeps its source outline and ID, but its volume belongs to Landmarks.
+    const geometry = blockGeometryFor(/-(elevator|escalator)-/.test(block.id) ? { ...block, height: .01 } : block, center).extrude;
     const caps = geometry.groups.find(group => group.materialIndex === 0);
     const sides = geometry.groups.find(group => group.materialIndex === 1);
     return { position: geometry.attributes.position.array as ArrayLike<number>, normal: geometry.attributes.normal.array as ArrayLike<number>, capStart: caps?.start ?? 0, capCount: caps?.count ?? 0, sideStart: sides?.start ?? 0, sideCount: sides?.count ?? 0 };

@@ -130,5 +130,3 @@ describe('independent React UI state with real data and isolated map rendering',
   expect(screen.queryByTestId('sign-language-action')).toBeNull();
  });
 });
-
-

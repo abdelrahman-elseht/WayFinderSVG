@@ -41,7 +41,7 @@ export function FollowCamera({ active, visual, liveReveal, tip, center, blocks, 
   const state = useRef({
     k: 0, intro: true, heading: 0, headingReady: false, chaseReady: false, floorId, visual: undefined as VisualRoute | undefined,
     overviewPose: createPose(), chaseDesired: createPose(), chaseSmooth: createPose(), shown: createPose(),
-    remaining: Infinity, ground: new THREE.Vector3(), dir: new THREE.Vector3(), settled: false, savedQuaternion: new THREE.Quaternion(), borrowed: false,
+    remaining: Infinity, ground: new THREE.Vector3(), dir: new THREE.Vector3(), settled: false, savedQuaternion: new THREE.Quaternion(), borrowed: false, lastReveal: -1,
   }).current;
   const camera = useMemo(() => new THREE.PerspectiveCamera(FOLLOW_PARAMS.fovDeg, 1, .05, 400), []);
   const forced = useRef(new Set<string>()); // dev/test only: blocks held faded by browser checks
@@ -134,7 +134,15 @@ export function FollowCamera({ active, visual, liveReveal, tip, center, blocks, 
     const fading = fades.current.some(entry => entry.opacity !== 1);
     if (!chasing && state.k === 0 && !fading) {
       if (!state.settled) { state.settled = true; onSettledRef.current(); }
-    } else { state.settled = false; invalidate(); }
+    } else {
+      state.settled = false;
+      // D041: a paused or released camera stays where it is. Once the chase pose has converged, the reveal has not moved and nothing is fading, no further frame is requested (the loop is on demand then).
+      const near = (a: number, b: number) => Math.abs(a - b) < 1e-3;
+      const at = state.chaseSmooth; const goal = state.chaseDesired;
+      const idle = chasing && state.k > .999 && state.lastReveal === liveReveal.current && !fading && near(at.px, goal.px) && near(at.py, goal.py) && near(at.pz, goal.pz) && near(at.tx, goal.tx) && near(at.tz, goal.tz);
+      if (!idle) invalidate();
+    }
+    state.lastReveal = liveReveal.current;
   }, 1);
   return null;
 }

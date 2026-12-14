@@ -8,15 +8,17 @@ export type TextDir = 'ltr' | 'rtl';
 export interface LineMetrics { width: number; ascent: number; descent: number }
 export type MeasureLine = (text: string, dir: TextDir) => LineMetrics;
 export type RoofLabelMode = 'name' | 'wrapped' | 'name-code' | 'code' | 'none';
+/** Another block's roof: its text must not cover it (D041). `top` is the roof height in world units, like RoofLabelInput.top. */
+export interface Obstacle { id: string; polygon: readonly Pt[]; top: number }
 
 /** CMS roof-name options that change layout (colour does not; see labelModel.ts). Absent = automatic fit, normal size. */
 export type RoofContentChoice = 'name' | 'code' | 'both';
 export type RoofSizeChoice = 'smaller' | 'normal' | 'larger';
 /** Multiplier on the maximum font size; the legibility minimum and the roof polygon still clamp the result. */
 export const ROOF_SIZE_FACTOR: Record<RoofSizeChoice, number> = { smaller: .8, normal: 1, larger: 1.25 };
-export interface RoofLabelInput { id: string; polygon: readonly Pt[]; name: string; code: string; dir: TextDir; hidden?: boolean; content?: RoofContentChoice; size?: RoofSizeChoice }
+export interface RoofLabelInput { id: string; polygon: readonly Pt[]; name: string; code: string; dir: TextDir; hidden?: boolean; content?: RoofContentChoice; size?: RoofSizeChoice; /** Roof height in world units (RoofNameBlock.top): lifts the text on screen, so label collisions use it (roofLabelGrow.ts). */ top?: number }
 /** Screen basis of the fixed orthographic camera, as plan-plane vectors (see cameraScreenBasis). */
-export interface ScreenBasis { right: Pt; up: Pt }
+export interface ScreenBasis { right: Pt; up: Pt; /** Screen-up share of one world unit of height. */ upY?: number }
 export interface LayoutOptions {
   /** Screen px per plan unit at the scale this layout must stay legible at. */
   pxPerPlan: number;
@@ -24,7 +26,11 @@ export interface LayoutOptions {
   minEmPx: number;
   /** Largest font size in plan units (shared by every zoom tier so capped text never jumps). */
   maxFontPlan: number;
+  /** First growth round target (roofLabelGrow.ts), plan units: every label reaches this before any grows further. */
+  firstFontPlan?: number;
   basis: ScreenBasis;
+  /** Every block's roof on the floor (the block's own entry is skipped): glyph quads never cover another roof on screen. */
+  obstacles?: readonly Obstacle[];
 }
 export interface RoofLine {
   text: string; dir: TextDir;
@@ -45,10 +51,15 @@ export interface RoofLabelLayout {
 export const PAD_X_EM = .3;
 export const PAD_Y_EM = .22;
 const LINE_PITCH_EM = 1.15;
-const CODE_SCALE = .88;
+export const CODE_SCALE = .88;
 const GRID_SHORT = 22;
 const GRID_LONG = 96;
-const MAX_LINES = 3;
+export const MAX_LINES = 5;
+/** D041 (final): names are always drawn on their own roof, as large as fits (no size floor; the layout is recomputed per zoom tier so they grow). */
+export const NAME_MIN_SCALES = [1] as const;
+/** Text whose baseline climbs steeper than this on screen counts as vertical and is only used when it is clearly larger (D041). */
+const STEEP_TAN = Math.tan(50 * Math.PI / 180);
+const STEEP_GAIN = 1.3;
 
 /** Camera basis from its offset to the target: screen right/up expressed in the plan plane (x, y of plan = world x, z). */
 export function cameraScreenBasis(offset: readonly [number, number, number]): ScreenBasis {
@@ -57,16 +68,16 @@ export function cameraScreenBasis(offset: readonly [number, number, number]): Sc
   const rLen = Math.hypot(offset[2], offset[0]);
   const r = [offset[2] / rLen, 0, -offset[0] / rLen]; // same right vector the app camera framing uses
   const up = [r[1] * f[2] - r[2] * f[1], r[2] * f[0] - r[0] * f[2], r[0] * f[1] - r[1] * f[0]];
-  return { right: [r[0], r[2]], up: [up[0], up[2]] };
+  return { right: [r[0], r[2]], up: [up[0], up[2]], upY: up[1] };
 }
 
 const screenLength = (basis: ScreenBasis, v: Pt) => Math.hypot(basis.right[0] * v[0] + basis.right[1] * v[1], basis.up[0] * v[0] + basis.up[1] * v[1]);
 /** Up direction of text with baseline b, in plan coordinates (text is read from above, never mirrored). */
-const upOf = (b: Pt): Pt => [b[1], -b[0]];
+export const upOf = (b: Pt): Pt => [b[1], -b[0]];
 /** Screen length of one em along the smaller text axis, per plan unit of font size, at 1 px per plan unit. */
-function axisScale(basis: ScreenBasis, b: Pt) { return Math.min(screenLength(basis, b), screenLength(basis, upOf(b))); }
+export function axisScale(basis: ScreenBasis, b: Pt) { return Math.min(screenLength(basis, b), screenLength(basis, upOf(b))); }
 /** Baseline pointing to the screen's right half so text never reads upside down. */
-function readable(basis: ScreenBasis, b: Pt): Pt {
+export function readable(basis: ScreenBasis, b: Pt): Pt {
   const dot = basis.right[0] * b[0] + basis.right[1] * b[1];
   return dot >= 0 ? b : [-b[0], -b[1]];
 }
@@ -120,12 +131,46 @@ export function dominantAngle(poly: readonly Pt[]): number {
 
 // ---------------------------------------------------------------- free-area grid (inscribed rectangle search)
 
+/** Plain ray-cast containment (no edge tolerance), for the many cell and corner tests of the obstacle checks. */
+export function within(p: Pt, poly: readonly Pt[]): boolean {
+  let inside = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const a = poly[i]; const b = poly[j]; if ((a[1] > p[1]) !== (b[1] > p[1]) && p[0] < (b[0] - a[0]) * (p[1] - a[1]) / (b[1] - a[1]) + a[0]) inside = !inside; }
+  return inside;
+}
+/** True when a convex quad and a polygon share area (corner in, vertex in, or edges crossing). */
+export function quadOverlapsPolygon(quad: readonly Pt[], poly: readonly Pt[]): boolean {
+  for (const corner of quad) if (within(corner, poly)) return true;
+  for (const v of poly) if (within(v, quad)) return true;
+  for (let i = 0; i < quad.length; i++) { const a = quad[i]; const b = quad[(i + 1) % quad.length]; for (let k = 0; k < poly.length; k++) if (segmentsCross(a, b, poly[k], poly[(k + 1) % poly.length])) return true; }
+  return false;
+}
+/**
+ * The other roofs as seen from this block's roof plane: a roof at another height is shifted on screen, which is the same as shifting
+ * its polygon in plan by a vector along the screen's up direction. Only roofs whose box meets this block's box (grown by `reach`) are kept.
+ */
+export function blockersFor(id: string, polygon: readonly Pt[], top: number | undefined, options: LayoutOptions, reach = 0): Pt[][] {
+  const list = options.obstacles; if (!list?.length) return [];
+  const upY = options.basis.upY ?? 0; const [ux, uy] = options.basis.up; const uu = ux * ux + uy * uy || 1;
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (const [x, y] of polygon) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+  const out: Pt[][] = [];
+  for (const other of list) {
+    if (other.id === id) continue;
+    const k = ((top ?? 0) - other.top) * 100 * upY / uu; const dx = k * ux; const dy = k * uy;
+    let a0 = Infinity, b0 = Infinity, a1 = -Infinity, b1 = -Infinity;
+    for (const [x, y] of other.polygon) { a0 = Math.min(a0, x - dx); a1 = Math.max(a1, x - dx); b0 = Math.min(b0, y - dy); b1 = Math.max(b1, y - dy); }
+    if (a0 > x1 + reach || a1 < x0 - reach || b0 > y1 + reach || b1 < y0 - reach) continue;
+    out.push(other.polygon.map(([x, y]) => [x - dx, y - dy] as Pt));
+  }
+  return out;
+}
+
 interface Grid {
   nx: number; ny: number; csx: number; csy: number; x0: number; y0: number; cos: number; sin: number;
   filled: Uint8Array; integral: Int32Array; target: Pt;
 }
 
-function buildGrid(poly: readonly Pt[], angle: number): Grid {
+function buildGrid(poly: readonly Pt[], angle: number, blockers: readonly (readonly Pt[])[] = []): Grid {
   const cos = Math.cos(angle); const sin = Math.sin(angle);
   const rot = poly.map(([x, y]) => [x * cos + y * sin, -x * sin + y * cos] as Pt);
   let minX = Infinity; let minY = Infinity; let maxX = -Infinity; let maxY = -Infinity;
@@ -156,6 +201,18 @@ function buildGrid(poly: readonly Pt[], angle: number): Grid {
       });
     });
     for (let c = 0; c < nx; c++) if (levels[c] === 7) filled[r * nx + c] = 1;
+  }
+  // Cells under another roof are not free (centre and four corners tested, in the grid's own frame, only for cells inside each roof's box).
+  for (const blocker of blockers) {
+    const rotated = blocker.map(([x, y]) => [x * cos + y * sin, -x * sin + y * cos] as Pt);
+    let bx0 = Infinity, by0 = Infinity, bx1 = -Infinity, by1 = -Infinity; for (const [x, y] of rotated) { bx0 = Math.min(bx0, x); bx1 = Math.max(bx1, x); by0 = Math.min(by0, y); by1 = Math.max(by1, y); }
+    const c0 = Math.max(0, Math.floor((bx0 - minX) / csx)); const c1 = Math.min(nx - 1, Math.floor((bx1 - minX) / csx));
+    const r0 = Math.max(0, Math.floor((by0 - minY) / csy)); const r1 = Math.min(ny - 1, Math.floor((by1 - minY) / csy));
+    for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) {
+      if (!filled[r * nx + c]) continue;
+      const xa = minX + c * csx; const ya = minY + r * csy;
+      if (within([xa + csx / 2, ya + csy / 2], rotated) || within([xa, ya], rotated) || within([xa + csx, ya], rotated) || within([xa, ya + csy], rotated) || within([xa + csx, ya + csy], rotated)) filled[r * nx + c] = 0;
+    }
   }
   const integral = new Int32Array((nx + 1) * (ny + 1));
   for (let r = 0; r < ny; r++) for (let c = 0; c < nx; c++) {
@@ -197,10 +254,10 @@ function nearestPlacement(g: Grid, w: number, h: number): Pt | null {
 
 // ---------------------------------------------------------------- text boxes
 
-interface BoxLine { text: string; dir: TextDir; scale: number; baseline: number; metrics: LineMetrics }
-interface TextBox { lines: BoxLine[]; width: number; height: number; /** y of the box centre relative to the first baseline, em */ midY: number }
+export interface BoxLine { text: string; dir: TextDir; scale: number; baseline: number; metrics: LineMetrics }
+export interface TextBox { lines: BoxLine[]; width: number; height: number; /** y of the box centre relative to the first baseline, em */ midY: number }
 
-function boxOf(parts: { text: string; dir: TextDir; scale: number }[], measure: MeasureLine): TextBox {
+export function boxOf(parts: { text: string; dir: TextDir; scale: number }[], measure: MeasureLine): TextBox {
   const lines: BoxLine[] = []; let baseline = 0;
   parts.forEach((part, index) => {
     if (index) baseline += LINE_PITCH_EM * part.scale;
@@ -211,6 +268,18 @@ function boxOf(parts: { text: string; dir: TextDir; scale: number }[], measure: 
   const bottom = last.baseline + last.metrics.descent * last.scale;
   const width = Math.max(...lines.map(line => line.metrics.width * line.scale));
   return { lines, width, height: bottom - top, midY: (top + bottom) / 2 };
+}
+
+/** Ink quads of a text box of font size `font` centred at `center` with baseline direction b (plan units). */
+export function roofLinesFor(box: TextBox, font: number, center: Pt, b: Pt): RoofLine[] {
+  const u = upOf(b);
+  return box.lines.map(line => {
+    const half = line.metrics.width * line.scale * font / 2;
+    const top = (line.baseline - box.midY - line.metrics.ascent * line.scale) * font; const bottom = (line.baseline - box.midY + line.metrics.descent * line.scale) * font;
+    // Frame: +u along the baseline, +v down the page; the down direction is the opposite of upOf(b).
+    const corner = (x: number, v: number): Pt => [center[0] + x * b[0] - v * u[0], center[1] + x * b[1] - v * u[1]];
+    return { text: line.text, dir: line.dir, quad: [corner(-half, top), corner(half, top), corner(half, bottom), corner(-half, bottom)] };
+  });
 }
 
 /** Word-boundary split into n lines minimising the widest line (logical order, so Arabic wraps correctly too). */
@@ -238,7 +307,7 @@ export function wrapWords(words: string[], n: number, widthOf: (text: string) =>
 }
 
 interface Candidate { mode: RoofLabelMode; box: TextBox; lineCount: number }
-interface Fit { candidate: Candidate; rotated: boolean; font: number }
+interface Fit { candidate: Candidate; rotated: boolean; font: number; orient: number }
 
 // ---------------------------------------------------------------- layout
 
@@ -252,9 +321,18 @@ export function layoutRoofLabel(input: RoofLabelInput, measure: MeasureLine, opt
   const none = (): RoofLabelLayout => ({ id: input.id, mode: 'none', lines: [], fontPlan: 0, emPx: 0, center: polygon[0], baseline: [1, 0], rotated: false });
   if (polygon.length < 3 || input.hidden) return none();
   const angle = dominantAngle(polygon);
-  const grid = buildGrid(polygon, angle);
-  const baselines: [Pt, Pt] = [readable(options.basis, [Math.cos(angle), Math.sin(angle)]), readable(options.basis, [-Math.sin(angle), Math.cos(angle)])];
-  const eMin = baselines.map(b => options.minEmPx / (options.pxPerPlan * axisScale(options.basis, b)));
+  const blockers = blockersFor(input.id, polygon, input.top, options);
+  const grid = buildGrid(polygon, angle, blockers);
+  const baselines: Pt[] = [readable(options.basis, [Math.cos(angle), Math.sin(angle)]), readable(options.basis, [-Math.sin(angle), Math.cos(angle)])];
+  const steepOf = (b: Pt) => Math.abs(options.basis.up[0] * b[0] + options.basis.up[1] * b[1]) > Math.abs(options.basis.right[0] * b[0] + options.basis.right[1] * b[1]) * STEEP_TAN;
+  // Both edge directions read as vertical on screen: also try text along the screen's horizontal, on its own grid.
+  const orients: { grid: Grid; b: Pt; rotated: boolean; steep: boolean }[] = [{ grid, b: baselines[0], rotated: false, steep: steepOf(baselines[0]) }, { grid, b: baselines[1], rotated: true, steep: steepOf(baselines[1]) }];
+  if (orients[0].steep && orients[1].steep) {
+    const flat = readable(options.basis, [options.basis.right[0], options.basis.right[1]]);
+    orients.push({ grid: buildGrid(polygon, Math.atan2(flat[1], flat[0]), blockers), b: flat, rotated: false, steep: false });
+  }
+  const eMinAt = (scale: number) => orients.map(o => options.minEmPx * scale / (options.pxPerPlan * axisScale(options.basis, o.b)));
+  let eMin = eMinAt(1);
   // Size choice scales the cap; a smaller cap never drops below the legibility minimum (or the unscaled cap if that is lower).
   const eMax = Math.max(options.maxFontPlan * ROOF_SIZE_FACTOR[input.size ?? 'normal'], Math.min(options.maxFontPlan, Math.max(...eMin)));
   const choice = input.content;
@@ -276,37 +354,39 @@ export function layoutRoofLabel(input: RoofLabelInput, measure: MeasureLine, opt
   }
   const codeCandidate: Candidate | null = code ? { mode: 'code', box: boxOf([{ text: code, dir: 'ltr', scale: 1 }], measure), lineCount: 1 } : null;
 
-  // Largest font at which a candidate fits, per orientation (0: along the dominant edge, 1: across it).
+  // Largest font at which a candidate fits, per orientation. Text that reads horizontally wins; a steep (vertical-looking) orientation
+  // is used only when it is at least STEEP_GAIN times larger. Among flat ones the dominant edge wins unless another is clearly larger.
   const fitCandidate = (candidate: Candidate): Fit | null => {
     const w = candidate.box.width + 2 * PAD_X_EM; const h = candidate.box.height + 2 * PAD_Y_EM;
-    let best: Fit | null = null;
-    for (const rotated of [false, true]) {
-      const lo = eMin[rotated ? 1 : 0]; const gw = rotated ? h : w; const gh = rotated ? w : h;
-      const limit = Math.min(eMax, grid.nx * grid.csx / gw, grid.ny * grid.csy / gh);
-      if (limit < lo) continue;
+    let flat: Fit | null = null; let steep: Fit | null = null;
+    orients.forEach((o, index) => {
+      const g = o.grid; const lo = eMin[index]; const gw = o.rotated ? h : w; const gh = o.rotated ? w : h;
+      const limit = Math.min(eMax, g.nx * g.csx / gw, g.ny * g.csy / gh);
+      if (limit < lo) return;
       let font: number;
-      if (fitsAnywhere(grid, gw * limit, gh * limit)) font = limit;
-      else if (!fitsAnywhere(grid, gw * lo, gh * lo)) continue;
-      else { let a = lo; let b = limit; for (let i = 0; i < 8; i++) { const mid = (a + b) / 2; if (fitsAnywhere(grid, gw * mid, gh * mid)) a = mid; else b = mid; } font = a; }
-      // Prefer text that runs along the dominant edge unless turning it gives a clearly larger font.
-      if (!best || font > best.font * 1.25) best = { candidate, rotated, font };
-    }
-    return best;
+      if (fitsAnywhere(g, gw * limit, gh * limit)) font = limit;
+      else if (!fitsAnywhere(g, gw * lo, gh * lo)) return;
+      else { let a = lo; let b = limit; for (let i = 0; i < 8; i++) { const mid = (a + b) / 2; if (fitsAnywhere(g, gw * mid, gh * mid)) a = mid; else b = mid; } font = a; }
+      const fit: Fit = { candidate, rotated: o.rotated, font, orient: index };
+      if (o.steep) { if (!steep || font > steep.font) steep = fit; } else if (!flat || font > flat.font * 1.25) flat = fit;
+    });
+    if (steep && (!flat || (steep as Fit).font >= (flat as Fit).font * STEEP_GAIN)) return steep;
+    return flat;
   };
 
   const place = (fit: Fit): RoofLabelLayout | null => {
     const { box, mode } = fit.candidate;
     let font = fit.font;
-    const b = baselines[fit.rotated ? 1 : 0]; const u = upOf(b);
-    for (let attempt = 0; attempt < 12 && font >= eMin[fit.rotated ? 1 : 0] - 1e-12; attempt++, font *= .96) {
+    const o = orients[fit.orient]; const g = o.grid; const b = o.b;
+    for (let attempt = 0; attempt < 12 && font >= eMin[fit.orient] - 1e-12; attempt++, font *= .96) {
       const w = (box.width + 2 * PAD_X_EM) * font; const h = (box.height + 2 * PAD_Y_EM) * font;
-      const spot = nearestPlacement(grid, fit.rotated ? h : w, fit.rotated ? w : h);
+      const spot = nearestPlacement(g, fit.rotated ? h : w, fit.rotated ? w : h);
       if (!spot) continue;
-      const toPlan = (p: Pt): Pt => [p[0] * grid.cos - p[1] * grid.sin, p[0] * grid.sin + p[1] * grid.cos];
-      // The grid snaps to cells; slide the box toward the free area's centre as far as the exact polygon allows.
-      const wanted: Pt = [grid.x0 + grid.target[0] * grid.csx, grid.y0 + grid.target[1] * grid.csy];
+      const toPlan = (p: Pt): Pt => [p[0] * g.cos - p[1] * g.sin, p[0] * g.sin + p[1] * g.cos];
+      // The grid snaps to cells; slide the box toward the free area's centre as far as the exact polygon allows (and no other roof is touched).
+      const wanted: Pt = [g.x0 + g.target[0] * g.csx, g.y0 + g.target[1] * g.csy];
       const halfW = (fit.rotated ? h : w) / 2; const halfH = (fit.rotated ? w : h) / 2;
-      const boxAt = (p: Pt) => quadInsidePolygon([[p[0] - halfW, p[1] - halfH], [p[0] + halfW, p[1] - halfH], [p[0] + halfW, p[1] + halfH], [p[0] - halfW, p[1] + halfH]].map(c => toPlan([c[0], c[1]])), polygon);
+      const boxAt = (p: Pt) => { const quad = [[p[0] - halfW, p[1] - halfH], [p[0] + halfW, p[1] - halfH], [p[0] + halfW, p[1] + halfH], [p[0] - halfW, p[1] + halfH]].map(c => toPlan([c[0], c[1]])); return quadInsidePolygon(quad, polygon) && !blockers.some(poly => quadOverlapsPolygon(quad, poly)); };
       let moved = spot;
       if (boxAt(spot)) {
         let lo = 0; let hi = 1; const at = (t: number): Pt => [spot[0] + (wanted[0] - spot[0]) * t, spot[1] + (wanted[1] - spot[1]) * t];
@@ -314,21 +394,14 @@ export function layoutRoofLabel(input: RoofLabelInput, measure: MeasureLine, opt
         moved = at(lo);
       }
       const center = toPlan(moved);
-      const lines: RoofLine[] = box.lines.map(line => {
-        const half = line.metrics.width * line.scale * font / 2;
-        const top = (line.baseline - box.midY - line.metrics.ascent * line.scale) * font; const bottom = (line.baseline - box.midY + line.metrics.descent * line.scale) * font;
-        // Frame: +u along the baseline, +v down the page; the down direction is the opposite of upOf(b).
-        const corner = (x: number, v: number): Pt => [center[0] + x * b[0] - v * u[0], center[1] + x * b[1] - v * u[1]];
-        return { text: line.text, dir: line.dir, quad: [corner(-half, top), corner(half, top), corner(half, bottom), corner(-half, bottom)] };
-      });
-      if (!lines.every(line => quadInsidePolygon(line.quad, polygon))) continue;
+      const lines = roofLinesFor(box, font, center, b);
+      if (!lines.every(line => quadInsidePolygon(line.quad, polygon) && !blockers.some(poly => quadOverlapsPolygon(line.quad, poly)))) continue;
       const emPx = font * options.pxPerPlan * axisScale(options.basis, b);
       return { id: input.id, mode, lines, fontPlan: font, emPx, center, baseline: b, rotated: fit.rotated };
     }
     return null;
   };
 
-  const names = candidates.map(fitCandidate).filter((fit): fit is Fit => fit !== null);
   const ranked = (list: Fit[]) => {
     if (!list.length) return [];
     const top = Math.max(...list.map(fit => fit.font));
@@ -337,10 +410,20 @@ export function layoutRoofLabel(input: RoofLabelInput, measure: MeasureLine, opt
     return [...close, ...list.filter(fit => !close.includes(fit)).sort((a, b) => b.font - a.font)];
   };
   // Stages (D022): automatic = every name layout; 'name' = name layouts without code; 'both' = name+code, then name alone; each then code alone.
-  const stages = choice === 'both' ? [names.filter(fit => fit.candidate.mode === 'name-code'), names.filter(fit => fit.candidate.mode !== 'name-code')] : [names];
-  for (const stage of stages) for (const fit of ranked(stage)) { const layout = place(fit); if (layout) return layout; }
-  const codeFit = codeCandidate ? fitCandidate(codeCandidate) : null;
-  if (codeFit) { const layout = place(codeFit); if (layout) return layout; }
+  // D041: the room name always wins over the code; only a block whose name cannot fit even at the smallest relaxed size (or that has no name) shows the code.
+  for (const scale of NAME_MIN_SCALES) {
+    eMin = eMinAt(scale);
+    const names = candidates.map(fitCandidate).filter((fit): fit is Fit => fit !== null);
+    const stages = choice === 'both' ? [names.filter(fit => fit.candidate.mode === 'name-code'), names.filter(fit => fit.candidate.mode !== 'name-code')] : [names];
+    for (const stage of stages) for (const fit of ranked(stage)) { const layout = place(fit); if (layout) return layout; }
+    if (!candidates.length) break;
+  }
+  // D041: a block that has a name never shows its code instead of it.
+  for (const scale of codeCandidate && !candidates.length ? NAME_MIN_SCALES : []) {
+    eMin = eMinAt(scale);
+    const codeFit = fitCandidate(codeCandidate!);
+    if (codeFit) { const layout = place(codeFit); if (layout) return layout; }
+  }
   return none();
 }
 

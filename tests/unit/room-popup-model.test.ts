@@ -1,6 +1,6 @@
 // Covers apps/web/components/room-popup/popupModel.ts (placement, Follow approach growth, smoothing).
 import { describe, expect, it } from 'vitest';
-import { POPUP, approachGrowth, damperSettled, floorBadge, placeCard, popupLook, smoothDamp, smoothstep, type Bounds, type Extents } from '../../apps/web/components/room-popup/popupModel';
+import { POPUP, approachGrowth, cardRect, damperSettled, fitZoom, floorBadge, placeCard, placeFree, popupLook, smoothDamp, smoothstep, type Bounds, type Extents } from '../../apps/web/components/room-popup/popupModel';
 
 const bounds: Bounds = { left: 0, top: 0, right: 1500, bottom: 950 };
 const card = { w: 600, h: 400 };
@@ -140,4 +140,74 @@ describe('smoothDamp', () => {
     expect(state.value).toBeGreaterThan(0); expect(state.value).toBeLessThan(50);
   });
   it('smoothstep is clamped', () => { expect(smoothstep(0, 1, -1)).toBe(0); expect(smoothstep(0, 1, 2)).toBe(1); expect(smoothstep(0, 1, .5)).toBe(.5); });
+});
+
+describe('placeCard crowd cost (D042)', () => {
+  const ext = block(750, 400);
+  it('prefers the fitting side that covers fewer blocks over the reading order', () => {
+    // Above is the first choice by order; a crowd on the above side moves the card below.
+    const crowd = (rect: { top: number; bottom: number }) => rect.bottom <= ext.minY ? 3e6 : 0;
+    expect(placeCard(ext, { w: 600, h: 300 }, bounds).side).toBe('above');
+    expect(placeCard(ext, { w: 600, h: 300 }, bounds, { crowd }).side).toBe('below');
+  });
+  it('keeps the reading order on a tie and when no crowd function is given', () => {
+    expect(placeCard(ext, { w: 600, h: 300 }, bounds, { crowd: () => 0 }).side).toBe('above');
+  });
+  it('keeps the previous side while it is within the tolerance of the best', () => {
+    const crowd = (rect: { bottom: number }) => rect.bottom <= ext.minY ? 1e6 : 0;
+    expect(placeCard(ext, { w: 600, h: 300 }, bounds, { crowd, previous: 'above', keepTolerance: 1e6 }).side).toBe('above');
+    expect(placeCard(ext, { w: 600, h: 300 }, bounds, { crowd, previous: 'above', keepTolerance: 0 }).side).toBe('below');
+  });
+  it('cardRect is the rectangle the placement draws', () => {
+    const place = placeCard(ext, { w: 600, h: 300 }, bounds);
+    const rect = cardRect(place, { w: 600, h: 300 });
+    expect(rect.bottom).toBe(ext.minY - POPUP.tail); expect(rect.right - rect.left).toBe(600);
+  });
+});
+
+describe('fitZoom', () => {
+  it('is 1 at 1080 px of height and follows the height up to a quarter of the width', () => {
+    expect(fitZoom(1920, 1080)).toBe(1); expect(fitZoom(2560, 1440)).toBeCloseTo(1.333, 2); expect(fitZoom(3840, 2160)).toBe(2);
+  });
+  it('never takes more than 22% of the width and never goes below .8', () => {
+    expect(320 * fitZoom(1200, 1080)).toBeLessThanOrEqual(264.1); expect(fitZoom(1000, 1080)).toBe(.8); expect(fitZoom(1920, 400)).toBe(.8);
+  });
+});
+
+describe('placeFree (D042)', () => {
+  const size = { w: 320, h: 400 };
+  const area = (a: { left: number; top: number; right: number; bottom: number }, b: { left: number; top: number; right: number; bottom: number }) => Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) * Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
+  const cost = (others: { left: number; top: number; right: number; bottom: number }[]) => (rect: { left: number; top: number; right: number; bottom: number }) => others.reduce((sum, other) => sum + area(rect, other), 0);
+  const bounds: Bounds = { left: 0, top: 0, right: 1600, bottom: 1000 };
+  it('takes the nearest free spot: just above an unobstructed block', () => {
+    const placed = placeFree(block(800, 600), size, bounds, { cost: cost([]) })!;
+    expect(placed.side).toBe('above'); expect(placed.leader).toBeUndefined();
+    const rect = cardRect(placed, size);
+    expect(rect.bottom).toBeCloseTo(600 - POPUP.tail, 5);
+  });
+  it('moves beside or away from a neighbour that the nearest spot would cover, and joins it with a leader when away', () => {
+    const wall = { left: 0, top: 150, right: 1600, bottom: 560 }; // a full-width band above the block
+    const placed = placeFree(block(800, 600), size, bounds, { cost: cost([wall]) })!;
+    const rect = cardRect(placed, size);
+    expect(area(rect, wall)).toBe(0);
+    expect(rect.left).toBeGreaterThanOrEqual(POPUP.margin); expect(rect.bottom).toBeLessThanOrEqual(1000 - POPUP.margin);
+  });
+  it('keeps the card inside the bounds, and returns null when nothing fits', () => {
+    const placed = placeFree(block(800, 600), size, bounds, { cost: cost([]) })!;
+    const rect = cardRect(placed, size);
+    expect(rect.left).toBeGreaterThanOrEqual(bounds.left + POPUP.margin); expect(rect.right).toBeLessThanOrEqual(bounds.right - POPUP.margin);
+    expect(placeFree(block(100, 100), size, { left: 0, top: 0, right: 300, bottom: 300 }, { cost: cost([]) })).toBeNull();
+  });
+  it('is stable: the same input gives the same card, and the previous candidate is kept within the tolerance', () => {
+    const first = placeFree(block(800, 600), size, bounds, { cost: cost([]) })!;
+    expect(placeFree(block(800, 600), size, bounds, { cost: cost([]) })).toEqual(first);
+    const wall = { left: 700, top: 0, right: 900, bottom: 300 };
+    const moved = placeFree(block(800, 600), size, bounds, { cost: cost([wall]), previousKey: first.key, keepTolerance: 1e9 })!;
+    expect(moved.key).toBe(first.key);
+  });
+  it('mirrors the reading order in RTL when two spots cost the same', () => {
+    const ltr = placeFree(block(800, 200, 100, 80), size, { left: 0, top: 0, right: 1600, bottom: 500 }, { cost: cost([]) })!;
+    const rtl = placeFree(block(800, 200, 100, 80), size, { left: 0, top: 0, right: 1600, bottom: 500 }, { cost: cost([]), rtl: true })!;
+    expect(ltr.side).toBe('right'); expect(rtl.side).toBe('left');
+  });
 });

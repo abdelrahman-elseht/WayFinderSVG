@@ -12,7 +12,7 @@ Always loaded (small):
 - `a11y-modes.css`: tokens (`--qa-*`) and the effect of every option, keyed on `data-a11y-*` attributes (no attribute, no rule).
 
 Lazy (fetched on first use):
-- `QuickActionsPanel.tsx` + `sections.tsx` + `controls.tsx` + `strings.ts` + `a11y-panel.css`: panel shell and content. Add a section by appending an object to `SECTIONS` in `sections.tsx` and its strings to `strings.ts`; the shell is not touched.
+- `QuickActionsPanel.tsx` + `sections.tsx` + `controls.tsx` + `strings.ts` + `a11y-panel.css`: panel shell and content. D042: wide multi-column panel with compact rows, above the Low reach button (`--qa-z-panel`). Add a section by appending an object to `SECTIONS` in `sections.tsx` and its strings to `strings.ts`; the shell is not touched.
 - `ReadingMask.tsx`: focus mask and guide line (transform-only updates from one passive pointermove listener).
 - `IdleDialog.tsx`: the idle warning with countdown.
 - `colour-modes.ts`: colour-vision and monochrome matrices, dark and yellow-on-black map palettes, DOM filter markup. Loaded only when a contrast or colour mode is on.

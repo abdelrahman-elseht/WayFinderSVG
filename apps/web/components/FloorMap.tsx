@@ -9,7 +9,8 @@ import type { Floor, Language, MapFeature, Point, Room, RoomContent } from '@way
 import { t } from '@wayfinding/i18n';
 import type { PlaybackPhase } from './routePlayback';
 import type { MapBlock } from './mapBlocks';
-import { floorCenter, roomBlocksFor } from './map-render/sceneModel';
+import { buildingFit, floorCenter, roomBlocksFor } from './map-render/sceneModel';
+import { defaultRefPx, viewBoxExtent } from './map-render/roofPlan';
 import { FloorLayer } from './map-render/FloorLayer';
 import { MAX_FLOOR_LAYERS, floorLayersSnapshot, subscribeFloorLayers, type FloorLayerInput } from './map-render/floorLayers';
 import { loadFloorTextures } from './map-render/floorTextures';
@@ -47,6 +48,12 @@ export function useForcedColors() {
   return forcedColors || highContrast;
 }
 export const CAMERA_OFFSET = new THREE.Vector3(5, 30, 22);
+/** The map cannot be zoomed out past this share of the whole-building view (D041). */
+const MIN_ZOOM_OF_FIT = .9;
+/** Stable: a new camera object per render makes fiber re-apply zoom and position (a hidden reset) on every configure. */
+const CAMERA_PROPS = { position: [5, 30, 22] as [number, number, number], zoom: 25, near: .1, far: 150 };
+/** Two touches closer than this (CSS px) are one finger plus a ghost contact, not a pinch. */
+const PINCH_MIN_GAP = 64;
 export const BlockShape = memo(function BlockShape({ block, center, selected = false, onSelect, onSelectBlock, onHover, forcedColors }: { block: MapBlock; center: Point; selected?: boolean; onSelect?: () => void; /** Stable alternative to onSelect: receives the block id, so parents need no per-block closure. */ onSelectBlock?: (id: string) => void; /** Reports roof hover so roof names can switch ink; stable across renders. */ onHover?: (id: string | null) => void; forcedColors: boolean }) {
   const [hovered, setHovered] = useState(false);
   const theme = useMapTheme();
@@ -89,6 +96,19 @@ export function RouteOverlay({ route, fullRoute = route, center, forcedColors, c
     <RouteEndpointPin role="destination" position={endpointPoints[endpointPoints.length - 1]} forcedColors={forcedColors} />
   </group>;
 }
+/** One finger pans. A second contact only becomes a pinch when it lands far enough from the first; kiosk touch frames report ghost contacts that used to zoom the map out mid-pan. */
+function PinchGuard({ controls }: { controls: MutableRefObject<OrbitControlsType | null> }) {
+  const element = useThree(state => state.gl.domElement);
+  useEffect(() => {
+    const host = element.parentElement ?? element; const points = new Map<number, [number, number]>();
+    const apply = () => { const c = controls.current; if (!c) return; const list = [...points.values()]; const far = list.length < 2 || Math.hypot(list[0][0] - list[1][0], list[0][1] - list[1][1]) >= PINCH_MIN_GAP; c.touches.TWO = far ? THREE.TOUCH.DOLLY_PAN : (-1 as THREE.TOUCH); };
+    const down = (event: PointerEvent) => { if (event.pointerType !== 'touch') return; points.set(event.pointerId, [event.clientX, event.clientY]); apply(); };
+    const up = (event: PointerEvent) => { points.delete(event.pointerId); apply(); };
+    host.addEventListener('pointerdown', down, true); window.addEventListener('pointerup', up, true); window.addEventListener('pointercancel', up, true);
+    return () => { host.removeEventListener('pointerdown', down, true); window.removeEventListener('pointerup', up, true); window.removeEventListener('pointercancel', up, true); };
+  }, [element, controls]);
+  return null;
+}
 function Scene(props: Props) {
   const { floor, rooms, language, selectedId, onSelect, route, playbackPhase = 'idle', followCamera = false, followView = false, scrubbing = false, zoom, reset } = props;
   const live = playbackPhase === 'playing' || scrubbing;
@@ -121,6 +141,16 @@ function Scene(props: Props) {
   }, [layerInput, warmed]);
   const selected = rooms.find(room => room.id === selectedId);
   const blocks = useMemo(() => roomBlocksFor(rooms, props.contents), [rooms, props.contents]);
+  // Dev/test only: camera state and the on-screen box of the building's roofs, for browser checks. Ships nothing in production.
+  useEffect(() => {
+    if (process.env.NODE_ENV === 'production') return;
+    (window as unknown as { __mapView?: unknown }).__mapView = {
+      floorId: floor.id, zoom: () => (camera as THREE.OrthographicCamera).zoom, target: () => { const t = controls.current?.target; return t ? [t.x, t.y, t.z] : null; }, pixelRatio: () => gl.getPixelRatio(), size: () => ({ width: size.width, height: size.height }),
+      buildingBox: () => { camera.updateMatrixWorld(); let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity; const v = new THREE.Vector3();
+        for (const block of blocks) for (const [px, py] of block.polygon) for (const y of [0, block.height]) { v.set((px - center[0]) / SCALE, y, (py - center[1]) / SCALE).project(camera); const sx = (v.x + 1) / 2 * size.width; const sy = (1 - v.y) / 2 * size.height; x0 = Math.min(x0, sx); x1 = Math.max(x1, sx); y0 = Math.min(y0, sy); y1 = Math.max(y1, sy); }
+        return { x0, y0, x1, y1, width: x1 - x0, height: y1 - y0, canvasWidth: size.width, canvasHeight: size.height, fillX: (x1 - x0) / size.width, fillY: (y1 - y0) / size.height }; },
+    };
+  }, [camera, gl, size, blocks, center, floor.id]);
   const framePoints = props.frameRoute ?? route;
   const routeFrame = useMemo(() => {
     if (!framePoints.length) return null;
@@ -132,17 +162,26 @@ function Scene(props: Props) {
     const horizontal = projected.map(point => point.dot(right)); const vertical = projected.map(point => point.dot(up));
     return { x, z, width: Math.max(...horizontal.map(Math.abs)) * 2 + 4, height: Math.max(...vertical.map(Math.abs)) * 2 + 4 };
   }, [framePoints, center]);
+  // D041: the default view frames the building tightly (buildingFit); zoom never drops below the whole building (minimum zoom).
+  const fit = useMemo(() => buildingFit(blocks, center) ?? { ...viewBoxExtent(floor.viewBox), x: 0, z: 0 }, [blocks, center, floor.viewBox]);
+  const fitZoom = defaultRefPx(fit, size.width, size.height);
+  const minZoom = Math.max(MAP_MIN_ZOOM, fitZoom * MIN_ZOOM_OF_FIT);
+  const baseZoom = routeFrame ? Math.min(size.width / routeFrame.width, size.height / routeFrame.height) : fitZoom;
+  const appliedZoom = useRef<{ base: number; zoom: number; frame: unknown } | null>(null);
   useLayoutEffect(() => {
     const orthographic = camera as THREE.OrthographicCamera;
-    orthographic.zoom = Math.min(size.width / (routeFrame?.width ?? width * 1.13), size.height / (routeFrame?.height ?? depth * 1.26)) * zoom;
+    const last = appliedZoom.current;
+    // Only a new route frame or the zoom buttons set the zoom. A canvas resize alone keeps what the visitor has zoomed to (scaled with the canvas), so a layout change never snaps the map back out.
+    orthographic.zoom = last && last.zoom === zoom && last.frame === routeFrame ? orthographic.zoom * baseZoom / last.base : baseZoom * zoom;
+    appliedZoom.current = { base: baseZoom, zoom, frame: routeFrame };
     orthographic.updateProjectionMatrix();
-  }, [camera, size.width, size.height, width, depth, zoom, routeFrame]);
+  }, [camera, baseZoom, zoom, routeFrame]);
   useLayoutEffect(() => {
-    const x = routeFrame ? routeFrame.x : selected ? (selected.centroid[0] - center[0]) / SCALE : 0;
-    const z = routeFrame ? routeFrame.z : selected ? (selected.centroid[1] - center[1]) / SCALE : 0;
+    const x = routeFrame ? routeFrame.x : selected ? (selected.centroid[0] - center[0]) / SCALE : fit.x;
+    const z = routeFrame ? routeFrame.z : selected ? (selected.centroid[1] - center[1]) / SCALE : fit.z;
     controls.current?.target.set(x, 0, z); camera.position.copy(CAMERA_OFFSET).add(new THREE.Vector3(x, 0, z)); camera.lookAt(x, 0, z); controls.current?.update();
-  }, [selectedId, camera, center, routeFrame]);
-  useEffect(() => { controls.current?.target.set(0, 0, 0); camera.position.copy(CAMERA_OFFSET); camera.lookAt(0, 0, 0); controls.current?.update(); }, [reset, camera]);
+  }, [selectedId, camera, center, routeFrame, fit]);
+  useEffect(() => { controls.current?.target.set(fit.x, 0, fit.z); camera.position.copy(CAMERA_OFFSET).add(new THREE.Vector3(fit.x, 0, fit.z)); camera.lookAt(fit.x, 0, fit.z); controls.current?.update(); }, [reset, camera]); // eslint-disable-line react-hooks/exhaustive-deps
   useFrame(() => {
     // The tip is the end of the revealed route, written by RouteLine every frame while playing.
     if (!live || !followCamera || followView || !routeTip.valid) return;
@@ -155,7 +194,8 @@ function Scene(props: Props) {
     camera.lookAt(controls.current?.target ?? followTarget.current);
   });
   // Follow view camera exists only while playing with it on, and until it has eased back to the overview.
-  const followActive = followView && live && !!props.liveReveal;
+  // D041: a paused (or just released scrubber) route keeps the chase camera where it is; only stop, finish or leaving the route ease back to the overview.
+  const followActive = followView && (live || playbackPhase === 'paused') && !!props.liveReveal;
   const followActiveRef = useRef(false); followActiveRef.current = followActive;
   // Fetch the chase camera chunk when the toggle is turned on (not before), so the first playback does not wait for it.
   useEffect(() => { if (followView) void import('./map-render/FollowCamera'); }, [followView]);
@@ -169,7 +209,8 @@ function Scene(props: Props) {
     {props.popupBridge && <RoomPopupDriver bridge={props.popupBridge} rooms={rooms} blocks={blocks} center={center} />}
     {followMounted && props.liveReveal && <Suspense fallback={null}><FollowCamera active={followActive} visual={props.visualRoute} liveReveal={props.liveReveal} tip={routeTip} center={center} blocks={blocks} floorId={floor.id} popup={props.popupBridge} onSettled={settleFollow} /></Suspense>}
     {props.padBridge && <PadCamera bridge={props.padBridge} controls={controls} center={center} width={width} depth={depth} cameraOffset={CAMERA_OFFSET} disabled={followMounted} />}
-    <OrbitControls ref={controls} enabled={!followMounted} enableRotate={false} enableDamping={false} minZoom={MAP_MIN_ZOOM} maxZoom={MAP_MAX_ZOOM} mouseButtons={{ LEFT: THREE.MOUSE.PAN, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.PAN }} touches={{ ONE: THREE.TOUCH.PAN, TWO: THREE.TOUCH.DOLLY_PAN }} />
+    <OrbitControls ref={controls} enabled={!followMounted} enableRotate={false} enableDamping={false} minZoom={minZoom} maxZoom={MAP_MAX_ZOOM} mouseButtons={{ LEFT: THREE.MOUSE.PAN, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.PAN }} touches={{ ONE: THREE.TOUCH.PAN, TWO: THREE.TOUCH.DOLLY_PAN }} />
+    <PinchGuard controls={controls} />
   </>;
 }
 export class MapBoundary extends Component<{ children: React.ReactNode; fallback: React.ReactNode; onFallback?: () => void }, { error: boolean }> {
@@ -191,5 +232,5 @@ export default function FloorMap(props: Props) {
   if (supported === false) return fallback;
   if (supported === null) return null;
   const frameloop = props.playbackPhase === 'playing' || props.scrubbing ? 'always' : 'demand';
-  return <MapBoundary fallback={fallback} onFallback={showFallback}><KioskCanvas frameloop={frameloop} orthographic camera={{ position: [5, 30, 22], zoom: 25, near: .1, far: 150 }} gl={{ antialias: true, alpha: true }} dpr={[1, 1.25]} aria-label={t(props.language, 'map')}><Suspense fallback={null}><Scene {...props} onSelect={select} /></Suspense></KioskCanvas></MapBoundary>;
+  return <MapBoundary fallback={fallback} onFallback={showFallback}><KioskCanvas frameloop={frameloop} orthographic camera={CAMERA_PROPS} gl={{ antialias: true, alpha: true }} dpr={[1, 2]} aria-label={t(props.language, 'map')}><Suspense fallback={null}><Scene {...props} onSelect={select} /></Suspense></KioskCanvas></MapBoundary>;
 }

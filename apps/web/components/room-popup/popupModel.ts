@@ -39,6 +39,9 @@ export const POPUP = {
   snapDistance: 360,
 };
 
+/** Card zoom for a screen (D042): 1 at 1080 px of height (a 320 px card), growing with the screen, never over a quarter of the width, never below .8. */
+export const fitZoom = (width: number, height: number) => Math.round(clamp(Math.min(height / 1080, width * .22 / POPUP.cardW), .8, 2.4) * 1000) / 1000;
+
 export type Side = 'above' | 'below' | 'left' | 'right';
 export type Extents = { minX: number; maxX: number; minY: number; maxY: number };
 export type Bounds = { left: number; top: number; right: number; bottom: number };
@@ -49,6 +52,10 @@ export type Placement = {
   /** Card top-left relative to the tail tip, px, before the shell scale. */
   ox: number; oy: number;
   fits: boolean;
+  /** Free placement only: the candidate (side, distance step, lateral step), so the next frame can keep it. */
+  key?: string;
+  /** Free placement only: the card sits away from the block, so a leader line from the tail tip to this point (unscaled card px, relative to the tip) replaces the tail. */
+  leader?: { x: number; y: number };
 };
 
 export const clamp = (value: number, low: number, high: number) => high < low ? (low + high) / 2 : Math.min(high, Math.max(low, value));
@@ -59,15 +66,79 @@ export function smoothstep(edge0: number, edge1: number, x: number) {
   return t * t * (3 - 2 * t);
 }
 
+export type Rect = { left: number; top: number; right: number; bottom: number };
+/** The card's screen rectangle for a placement (the same maths the loop uses to write the transform). */
+export const cardRect = (placement: Placement, size: { w: number; h: number }, scale = 1): Rect => {
+  const x = placement.ax + placement.ox * scale; const y = placement.ay + placement.oy * scale;
+  return { left: x, top: y, right: x + size.w * scale, bottom: y + size.h * scale };
+};
+/** The cost of a card rect: how many other blocks it covers, then how much of them (D042). Lower is better; compared as a number (count * 1e6 + area). */
+export type Crowd = (rect: Rect) => number;
+
+/** Distance steps (times the card's size along the side's axis) and lateral steps (times the card's size across it) the free search samples (D042). */
+export const FREE_GAPS = [0, .4, .8, 1.2, 1.6] as const;
+export const FREE_LATS = [0, .35, -.35, .7, -.7, 1.05, -1.05, 1.5, -1.5] as const;
+/** Cost of leaving the block's edge: a candidate away from the block must beat a nearby one by more than this much overlap (px squared per px of distance). */
+const DISTANCE_COST = 2;
+const FAR_COST = 60;
+
 /**
- * Where the card goes. Order of preference: above the block top, below the block bottom, then beside it (the reading side first:
- * right in LTR, left in RTL). The first side where the whole card fits wins; the previous side is kept while it still fits, so the
- * card does not flip back and forth at a boundary. When nothing fits the side with the least overflow is used and the card is
- * clamped on screen. `scale` is the shell scale (Follow growth): the card's on-screen size is size * scale. `unit` is the CSS zoom of the card
- * (4K and text size) which the tail gap and tail inset follow.
+ * Where the card goes, searched generally (D042). The card is tried on every side of the block at several distances and sideways shifts
+ * (4 x 5 x 9 candidates, so also beside the corners); each must lie wholly inside the bounds. `cost` scores a candidate rectangle (overlap with
+ * the other blocks and with controls, lower is better); a small distance cost makes closer candidates win ties, reading order breaks the rest.
+ * A card touching the block edge keeps the tail; a card away from it, or shifted so the tail would leave its edge, gets a leader (`leader`).
+ * The previous candidate (`previousKey`) is kept while it costs at most `keepTolerance` more than the best. Null when no candidate fits.
  */
-export function placeCard(ext: Extents, size: { w: number; h: number }, bounds: Bounds, options: { rtl?: boolean; scale?: number; unit?: number; previous?: Side | null } = {}): Placement {
-  const { rtl = false, scale = 1, unit = 1, previous = null } = options;
+export function placeFree(ext: Extents, size: { w: number; h: number }, bounds: Bounds, options: { rtl?: boolean; scale?: number; unit?: number; cost: (rect: Rect) => number; previousKey?: string | null; keepTolerance?: number }): Placement | null {
+  const { rtl = false, scale = 1, unit = 1, cost, previousKey = null, keepTolerance = 0 } = options;
+  const { tail, margin, tailInset } = POPUP;
+  const w = size.w * scale; const h = size.h * scale; const T = tail * unit * scale; const inset = tailInset * unit * scale;
+  const left = bounds.left + margin; const right = bounds.right - margin; const top = bounds.top + margin; const bottom = bounds.bottom - margin;
+  const midX = (ext.minX + ext.maxX) / 2; const midY = (ext.minY + ext.maxY) / 2;
+  const order: Side[] = rtl ? ['above', 'below', 'left', 'right'] : ['above', 'below', 'right', 'left'];
+  let best: { placement: Placement; score: number } | null = null; let kept: { placement: Placement; score: number } | null = null;
+  for (const side of order) {
+    const vertical = side === 'above' || side === 'below';
+    for (let gi = 0; gi < FREE_GAPS.length; gi++) for (let li = 0; li < FREE_LATS.length; li++) {
+      const extra = FREE_GAPS[gi] * (vertical ? h : w);
+      const shift = FREE_LATS[li] * (vertical ? w : h);
+      const x = vertical ? midX - w / 2 + shift : side === 'right' ? ext.maxX + T + extra : ext.minX - T - extra - w;
+      const y = vertical ? (side === 'above' ? ext.minY - T - extra - h : ext.maxY + T + extra) : midY - h / 2 + shift;
+      if (x < left || y < top || x + w > right || y + h > bottom) continue;
+      let ax: number; let ay: number; let far = extra > 0;
+      if (vertical) {
+        ay = side === 'above' ? ext.minY : ext.maxY;
+        const lo = Math.max(ext.minX, x + inset); const hi = Math.min(ext.maxX, x + w - inset);
+        if (lo > hi) { far = true; ax = clamp(x + w / 2, ext.minX, ext.maxX); } else ax = clamp(midX, lo, hi);
+      } else {
+        ax = side === 'right' ? ext.maxX : ext.minX;
+        const lo = Math.max(ext.minY, y + inset); const hi = Math.min(ext.maxY, y + h - inset);
+        if (lo > hi) { far = true; ay = clamp(y + h / 2, ext.minY, ext.maxY); } else ay = clamp(midY, lo, hi);
+      }
+      const rect = { left: x, top: y, right: x + w, bottom: y + h };
+      const score = cost(rect) + DISTANCE_COST * (extra + Math.abs(shift) / 2) + (far ? FAR_COST : 0);
+      const placement: Placement = {
+        side, ax, ay, ox: (x - ax) / scale, oy: (y - ay) / scale, fits: true, key: `${side}:${gi}:${li}`,
+        ...(far ? { leader: { x: (clamp(ax, x, x + w) - ax) / scale, y: (clamp(ay, y, y + h) - ay) / scale } } : {}),
+      };
+      if (!best || score < best.score) best = { placement, score };
+      if (placement.key === previousKey) kept = { placement, score };
+    }
+  }
+  if (best && kept && kept.score <= best.score + keepTolerance) return kept.placement;
+  return best?.placement ?? null;
+}
+
+/**
+ * Where the card goes. A side qualifies when the whole card fits on screen there. Among the qualifying sides the one that covers the fewest other
+ * blocks wins (`crowd`, D042); a tie, or no `crowd`, falls back to the reading order: above the block top, below the block bottom, then beside it
+ * (the reading side first: right in LTR, left in RTL). The previous side is kept while it still fits and covers no more than the best side plus
+ * `keepTolerance`, so the card does not flip back and forth at a boundary. When nothing fits the side with the least overflow is used and the card is
+ * clamped on screen. `scale` is the shell scale (Follow growth): the card's on-screen size is size * scale. `unit` is the CSS zoom of the card
+ * (screen fit and text size) which the tail gap and tail inset follow.
+ */
+export function placeCard(ext: Extents, size: { w: number; h: number }, bounds: Bounds, options: { rtl?: boolean; scale?: number; unit?: number; previous?: Side | null; crowd?: Crowd; keepTolerance?: number } = {}): Placement {
+  const { rtl = false, scale = 1, unit = 1, previous = null, crowd, keepTolerance = 0 } = options;
   const { tail, margin, tailInset } = POPUP;
   const w = size.w * scale; const h = size.h * scale; const T = tail * unit * scale; const inset = tailInset * unit * scale;
   const left = bounds.left + margin; const right = bounds.right - margin; const top = bounds.top + margin; const bottom = bounds.bottom - margin;
@@ -80,31 +151,40 @@ export function placeCard(ext: Extents, size: { w: number; h: number }, bounds: 
     left: Math.max(0, left - (ext.minX - T - w)),
   } satisfies Record<Side, number>;
   const order: Side[] = rtl ? ['above', 'below', 'left', 'right'] : ['above', 'below', 'right', 'left'];
-  let side = order.find(candidate => overflow[candidate] === 0) ?? null;
-  // Keep the previous side while it overflows by no more than the margin (the card then touches the bound, never crosses it).
-  if (previous && overflow[previous] <= margin) side = previous;
-  const fits = side !== null;
-  if (!side) side = order.reduce((best, candidate) => overflow[candidate] < overflow[best] ? candidate : best, order[0]);
   // When nothing fits the card still stays on screen (it may then overlap the block; the tail is dropped by the caller).
   const keepOn = (start: number, length: number, low: number, high: number) => clamp(start, low, high - length) - start;
-
   // Offsets are in unscaled card px, because the shell scale multiplies them.
-  if (side === 'above' || side === 'below') {
-    const ay = side === 'above' ? ext.minY : ext.maxY;
-    const dx = clamp(0, left - (cx - w / 2), right - (cx + w / 2)); // shift that keeps the card inside
-    const tailShift = clamp(dx, -(w / 2 - inset), w / 2 - inset);   // the tail stays inside the card, away from the corners
-    const ox = (-w / 2 + tailShift) / scale;
-    let oy = side === 'above' ? -(T + h) / scale : T / scale;
-    if (!fits) oy += keepOn(ay + oy * scale, h, top, bottom) / scale;
-    return { side, ax: cx, ay, ox, oy, fits };
-  }
-  const ax = side === 'right' ? ext.maxX : ext.minX;
-  const dy = clamp(0, top - (cy - h / 2), bottom - (cy + h / 2));
-  const tailShift = clamp(dy, -(h / 2 - inset), h / 2 - inset);
-  const oy = (-h / 2 + tailShift) / scale;
-  let ox = side === 'right' ? T / scale : -(T + w) / scale;
-  if (!fits) ox += keepOn(ax + ox * scale, w, left, right) / scale;
-  return { side, ax, ay: cy, ox, oy, fits };
+  const build = (side: Side, fits: boolean): Placement => {
+    if (side === 'above' || side === 'below') {
+      const ay = side === 'above' ? ext.minY : ext.maxY;
+      const dx = clamp(0, left - (cx - w / 2), right - (cx + w / 2)); // shift that keeps the card inside
+      const tailShift = clamp(dx, -(w / 2 - inset), w / 2 - inset);   // the tail stays inside the card, away from the corners
+      const ox = (-w / 2 + tailShift) / scale;
+      let oy = side === 'above' ? -(T + h) / scale : T / scale;
+      if (!fits) oy += keepOn(ay + oy * scale, h, top, bottom) / scale;
+      return { side, ax: cx, ay, ox, oy, fits };
+    }
+    const ax = side === 'right' ? ext.maxX : ext.minX;
+    const dy = clamp(0, top - (cy - h / 2), bottom - (cy + h / 2));
+    const tailShift = clamp(dy, -(h / 2 - inset), h / 2 - inset);
+    const oy = (-h / 2 + tailShift) / scale;
+    let ox = side === 'right' ? T / scale : -(T + w) / scale;
+    if (!fits) ox += keepOn(ax + ox * scale, w, left, right) / scale;
+    return { side, ax, ay: cy, ox, oy, fits };
+  };
+  const rectOf = (placement: Placement) => cardRect(placement, size, scale);
+  const fitting = order.filter(candidate => overflow[candidate] === 0);
+  let side: Side | null = null;
+  if (fitting.length && crowd) {
+    const cost = new Map(fitting.map(candidate => [candidate, crowd(rectOf(build(candidate, true)))] as const));
+    side = fitting.reduce((best, candidate) => cost.get(candidate)! < cost.get(best)! ? candidate : best, fitting[0]);
+    if (previous && cost.has(previous) && cost.get(previous)! <= cost.get(side)! + keepTolerance) side = previous;
+  } else side = fitting[0] ?? null;
+  // Keep the previous side while it overflows by no more than the margin (the card then touches the bound, never crosses it).
+  if (previous && overflow[previous] <= margin && (!crowd || !fitting.length)) side = previous;
+  const fits = side !== null;
+  if (!side) side = order.reduce((best, candidate) => overflow[candidate] < overflow[best] ? candidate : best, order[0]);
+  return build(side, fits);
 }
 
 /** Follow view growth 0 (compact label) .. 1 (full card) from the route length still to travel, in plan units. */

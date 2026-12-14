@@ -71,6 +71,8 @@ Browser speech depends on installed voices and browser playback policy. The adap
 The initial wall-crossing, enclosure-escape and floor-consistency findings are fixed. R2 independently checked all 148 graph edges against the wall evidence and full enclosure union, preserved source hashes/coordinate checks, and passed 1,296 assertions. Positive room-to-room browser journeys and full route-matrix tests replace the previous unavailable-only acceptance tests. Final run details are maintained in `QA_REPORT.md`.
 
 Visual volume height is an illustrative wayfinding convention, not a measured ceiling/wall height. Physical access restrictions and wheelchair suitability remain unknown even when a source drawing route can be calculated.
+
+Open test failure (found 2026-12-14, present since at least commit 00e70af): `tests/integration/map-blocks.test.ts` expects the G-19, G-20 and G-21 door nodes to share the Cafeteria (G-18) entrance point, but the stored points differ by about 5 map units (G-18 [2641.99, 1618.06], G-19 [2640.74, 1623.05], G-20 [2640.06, 1627.06]). Either the test or the door nodes need a decision; the route data was not changed. `tests/integration/route-worker.test.ts` intermittently exits with "Worker exited unexpectedly" on a loaded machine (passed 5/5 when run alone).
 # Navigation Graph Editor (2026-11-02)
 
 `/admin` now has an authenticated, source-backed GF corridor editor. Configure

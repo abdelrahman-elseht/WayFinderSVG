@@ -10,12 +10,19 @@ import * as THREE from 'three';
 import type { Point, Room } from '@wayfinding/map-engine';
 import type { MapBlock } from '../mapBlocks';
 import type { PopupBridge, PopupTarget } from '../room-popup/popupBridge';
-import { POPUP, approachGrowth, damperSettled, lerp, placeCard, popupLook, smoothDamp, smoothstep, type Extents } from '../room-popup/popupModel';
+import { POPUP, approachGrowth, cardRect, damperSettled, lerp, placeCard, placeFree, popupLook, smoothDamp, smoothstep, type Extents, type Rect } from '../room-popup/popupModel';
 import { BLOCK_BASE_Y } from './blockBatchModel';
 
 const SCALE = 100;
 const point = new THREE.Vector3();
 const extents: Extents = { minX: 0, maxX: 0, minY: 0, maxY: 0 };
+const otherExtents: Extents = { minX: 0, maxX: 0, minY: 0, maxY: 0 };
+/** A card covering at least this share of another block's outline counts as covering that block. */
+const COVER_SHARE = .1;
+/** Overlap with an edge control or the open drawer is never worth it: this many px squared per px squared. */
+const AVOID_WEIGHT = 1e3;
+/** Follow view keeps the previous candidate while it costs at most this many px squared more than the best (smoothing sees no jumps). */
+const KEEP_TOLERANCE = 3000;
 
 /** Footprints by room id from the floor's blocks; a room without a block (marker only) falls back to its centroid. */
 export function popupResolver(blocks: readonly MapBlock[], rooms: readonly Room[], center: Point) {
@@ -58,6 +65,34 @@ function project(target: PopupTarget, camera: THREE.Camera, width: number, heigh
   return true;
 }
 
+/** Screen rectangles of every block but the target, for the card's crowd cost. Projected with the camera that is drawn. */
+function otherRects(bridge: PopupBridge, id: string, camera: THREE.Camera, size: { width: number; height: number }): Rect[] {
+  const rects: Rect[] = [];
+  for (const other of bridge.all?.() ?? []) {
+    if (other.id === id || !project(other, camera, size.width, size.height, bridge.canvasLeft, bridge.canvasTop, otherExtents)) continue;
+    rects.push({ left: otherExtents.minX, top: otherExtents.minY, right: otherExtents.maxX, bottom: otherExtents.maxY });
+  }
+  return rects;
+}
+const overlap = (a: Rect, b: Rect) => Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) * Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
+/** Sum of a rectangle's overlap with the given rectangles, px squared. */
+const overlapArea = (rect: Rect, list: readonly Rect[]) => { let sum = 0; for (const other of list) sum += overlap(rect, other); return sum; };
+/** Blocks a card rectangle covers by at least COVER_SHARE of their outline (count), as the probe reports it. */
+function coverCount(rect: Rect, others: readonly Rect[]) {
+  let count = 0;
+  for (const other of others) if (overlap(rect, other) >= COVER_SHARE * (other.right - other.left) * (other.bottom - other.top)) count++;
+  return count;
+}
+/** Share of a rectangle's area that lies over any of the others (a 32 x 32 grid, so overlapping outlines count once). */
+function coveredShare(rect: Rect, others: readonly Rect[]) {
+  const n = 32; let hit = 0;
+  for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+    const x = rect.left + (i + .5) / n * (rect.right - rect.left); const y = rect.top + (j + .5) / n * (rect.bottom - rect.top);
+    for (const other of others) if (x >= other.left && x <= other.right && y >= other.top && y <= other.bottom) { hit++; break; }
+  }
+  return hit / (n * n);
+}
+
 const px = (value: number) => Math.round(value * 100) / 100;
 function hide(bridge: PopupBridge) {
   const { state } = bridge;
@@ -93,8 +128,19 @@ export function driveRoomPopup(bridge: PopupBridge, camera: THREE.Camera, size: 
 
   // Where the card goes, always decided at full size, so the side never changes just because the card is still small. While it grows
   // it scales about its tail tip on the block, so it grows out of the block edge; the compact label sits above the block and dissolves.
-  const full = placeCard(extents, box, bridge.bounds, { rtl: bridge.rtl, unit: bridge.unit, previous: state.fullSide });
-  const { ax, ay, ox, oy, side } = full;
+  // D042: the card is searched over many positions around the block (placeFree); the cost is the overlap with the other blocks plus a heavy
+  // charge for the edge controls, and closer wins ties. When nothing fits the old side order places it clamped on screen.
+  const others = otherRects(bridge, id!, camera, size);
+  const cost = (rect: Rect) => overlapArea(rect, others) + AVOID_WEIGHT * overlapArea(rect, bridge.avoid);
+  const unit = bridge.unit;
+  const free = placeFree(extents, box, bridge.bounds, { rtl: bridge.rtl, unit, cost, previousKey: state.fullKey, keepTolerance: follow ? KEEP_TOLERANCE * unit * unit : 0 });
+  const full = bridge.probe?.useLegacy ? placeCard(extents, box, bridge.bounds, { rtl: bridge.rtl, unit }) : free ?? placeCard(extents, box, bridge.bounds, { rtl: bridge.rtl, unit, previous: state.fullSide });
+  if (bridge.probe) {
+    const legacy = placeCard(extents, box, bridge.bounds, { rtl: bridge.rtl, unit });
+    const rect = cardRect(full, box); const legacyRect = cardRect(legacy, box);
+    Object.assign(bridge.probe, { side: full.side, key: full.key ?? null, far: !!full.leader, covered: coverCount(rect, others), legacySide: legacy.side, legacyCovered: coverCount(legacyRect, others), coveredShare: coveredShare(rect, others), legacyShare: coveredShare(legacyRect, others), others: others.length, rect, block: { left: extents.minX, top: extents.minY, right: extents.maxX, bottom: extents.maxY } });
+  }
+  const { ax, ay, ox, oy, side, leader } = full;
   const lx = Math.min(Math.max((extents.minX + extents.maxX) / 2, bridge.bounds.left + 90), bridge.bounds.right - 90);
   const ly = Math.max(extents.minY, bridge.bounds.top + 56);
 
@@ -111,8 +157,16 @@ export function driveRoomPopup(bridge: PopupBridge, camera: THREE.Camera, size: 
 
   if (shell.hasAttribute('data-docked')) shell.removeAttribute('data-docked');
   if (side !== state.side) { shell.dataset.side = side; state.side = side; }
-  state.fullSide = full.side;
+  state.fullSide = full.side; state.fullKey = full.key ?? null;
   if (full.fits === shell.hasAttribute('data-pinned')) shell.toggleAttribute('data-pinned', !full.fits);
+  if (!!leader !== shell.hasAttribute('data-far')) shell.toggleAttribute('data-far', !!leader);
+  if (leader && bridge.leader) {
+    // The leader runs from the tail tip to the card's nearest edge point; the card offset smooths in Follow view, so the end follows it.
+    const ex = leader.x + (state.ox.value - ox); const ey = leader.y + (state.oy.value - oy);
+    bridge.leader.style.width = `${px(Math.hypot(ex, ey))}px`; // a width, not a scale: a scaled 1 px layer is rasterised wrong at some pixel ratios
+    bridge.leader.style.transform = `rotate(${round3(Math.atan2(ey, ex) * 180 / Math.PI)}deg)`;
+    bridge.leader.style.opacity = round3(look.plateOpacity);
+  }
   shell.style.transform = `translate3d(${px(state.ax.value)}px,${px(state.ay.value)}px,0) scale(${round3(look.scale)})`;
   bridge.card.style.transform = `translate(${px(state.ox.value)}px,${px(state.oy.value)}px)`;
   const cardShown = look.plateOpacity > .002;
@@ -143,11 +197,12 @@ export function driveRoomPopup(bridge: PopupBridge, camera: THREE.Camera, size: 
 export function RoomPopupDriver({ bridge, rooms, blocks, center }: { bridge: PopupBridge; rooms: readonly Room[]; blocks: readonly MapBlock[]; center: Point }) {
   const invalidate = useThree(state => state.invalidate);
   const resolver = useMemo(() => popupResolver(blocks, rooms, center), [blocks, rooms, center]);
+  const targets = useMemo(() => blocks.map(block => resolver(block.id)).filter((target): target is PopupTarget => !!target), [blocks, resolver]);
   useEffect(() => {
-    bridge.resolve = resolver; bridge.invalidate = invalidate;
+    bridge.resolve = resolver; bridge.invalidate = invalidate; bridge.all = () => targets;
     bridge.state.seeded = false; invalidate();
-    return () => { bridge.resolve = null; bridge.invalidate = null; };
-  }, [bridge, resolver, invalidate]);
+    return () => { bridge.resolve = null; bridge.all = null; bridge.invalidate = null; };
+  }, [bridge, resolver, invalidate, targets]);
   useFrame(({ camera, size }) => { if (!bridge.followMounted) driveRoomPopup(bridge, camera, size); });
   return null;
 }

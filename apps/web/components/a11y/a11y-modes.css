@@ -4,35 +4,32 @@
    globals.css tokens (--font-ui, --ink, --green, --line, --mint, --white, --radius) and the hard-coded kiosk palette of kiosk.css that these modes override.
    Checked by tests/unit/a11y-css-tokens.test.ts: no hex colour or font stack outside this :root block. */
 :root{--font-braille:"Segoe UI Symbol","Apple Braille","DejaVu Sans",var(--font-ui);
-  --qa-scale:1;--qa-button:64px;--qa-target:56px;--qa-panel-w:460px;--qa-gap:12px;--qa-pad:20px;--qa-gutter:calc(var(--qa-button) * var(--qa-scale) + 32px);
+  --qa-scale:1;--qa-panel-scale:1;--qa-button:64px;--qa-target:56px;--qa-panel-w:460px;--qa-gap:12px;--qa-pad:20px;--qa-gutter:calc(var(--lr-rail-w,136px) + var(--qa-button) * var(--qa-scale) + 28px);
+  --qa-p-row:44px;--qa-p-pad:14px;--qa-p-gap:8px;--qa-p-fs:16px;--qa-p-fs-small:13px;--qa-p-fs-head:17px;--qa-p-fs-title:21px;
   --qa-fs-body:18px;--qa-fs-small:15px;--qa-fs-head:20px;--qa-fs-title:26px;
-  --qa-z-mask:80;--qa-z-ui:95;--qa-z-idle:120;
+  --qa-z-mask:80;--qa-z-ui:95;--qa-z-panel:99;--qa-z-idle:120;
   --qa-focus:#0B356F;--qa-on-ink:#fff;--qa-hl:#FFE066;--qa-hl-ink:#000;
   --qa-hc-bg:#fff;--qa-hc-fg:#000;--qa-hc-accent:#0B356F;--qa-dark-bg:#0E141A;--qa-yellow-bg:#000;
 }
-@media(min-width:2560px){:root{--qa-scale:1.75}}
+@media(min-width:2560px){:root{--qa-scale:1.75;--qa-panel-scale:1.4}}
 
-/* Button: lower start corner of the map area. The legend, scrubber, captions and welcome card start after it. */
-.qa-button{position:absolute;bottom:18px;inset-inline-start:16px;z-index:var(--qa-z-ui);width:var(--qa-button);height:var(--qa-button);display:grid;place-items:center;border-radius:50%;background:var(--green);color:var(--qa-on-ink);border:3px solid var(--white);box-shadow:0 4px 18px color-mix(in srgb,var(--ink) 35%,transparent);transform:scale(var(--qa-scale));transform-origin:left bottom}
+/* Button: lower start corner of the map area, beside the Low reach toggle (D042). The scrubber and captions start after both. */
+.qa-button{position:absolute;bottom:var(--lr-g,12px);inset-inline-start:calc(var(--lr-rail-w,136px) + 4px);z-index:var(--qa-z-ui);width:var(--qa-button);height:var(--qa-button);display:grid;place-items:center;border-radius:50%;background:var(--green);color:var(--qa-on-ink);border:3px solid var(--white);box-shadow:0 4px 18px color-mix(in srgb,var(--ink) 35%,transparent);transform:scale(var(--qa-scale));transform-origin:left bottom}
 [dir=rtl] .qa-button,.wayfinding-app[dir=rtl] .qa-button{transform-origin:right bottom}
 .qa-button:focus-visible{outline:4px solid var(--qa-focus);outline-offset:3px}
 .qa-button[aria-expanded=true]{background:var(--ink)}
 .qa-badge{position:absolute;top:-6px;inset-inline-end:-6px;min-width:28px;height:28px;padding:0 6px;display:grid;place-items:center;border-radius:14px;background:var(--qa-hl);color:var(--qa-hl-ink);border:2px solid var(--ink);font-size:var(--qa-fs-small);font-weight:700;line-height:1}
 .qa-filter-defs{position:absolute;width:0;height:0;overflow:hidden}
-.map-bottom,.route-scrubber,.route-captions{inset-inline-start:var(--qa-gutter)}
-.map-welcome,.map-evidence{inset-inline-start:var(--qa-gutter)}
 
 /* Text size: the text-bearing regions are scaled with zoom, and their widths/insets follow. Captions scale through their font size. */
 [data-a11y-text="1"]{--a11y-text:1.15}[data-a11y-text="2"]{--a11y-text:1.3}[data-a11y-text="3"]{--a11y-text:1.5}[data-a11y-text="4"]{--a11y-text:1.75}
 [data-a11y-caption="1"]{--a11y-capx:1.25}[data-a11y-caption="2"]{--a11y-capx:1.5}
-[data-a11y-text] :is(.app-header,.directory-panel,.detail-card,.map-topline,.map-bottom,.map-welcome,.map-evidence,.app-footer){zoom:var(--a11y-text)}
+[data-a11y-text] :is(.directory-panel,.detail-card){zoom:var(--a11y-text)}
+[data-a11y-text] .app-header{zoom:calc(var(--a11y-text) * var(--k,1))}
 [data-a11y-text] .directory-shell:not(.is-collapsed){flex-basis:calc(var(--directory-expanded-width) * var(--a11y-text))}
-[data-a11y-text] .map-canvas{inset-block-start:calc(115px * var(--a11y-text))}
-[data-a11y-text] .route-scrubber{bottom:calc(70px * var(--a11y-text))}
-[data-a11y-text] .route-captions{bottom:calc(152px * var(--a11y-text))}
+[data-a11y-text] :is(.route-captions,.route-scrubber){--u:calc(var(--k,1) * var(--a11y-text) * 1px)}
 
 
-[data-a11y-text] :is(.route-captions,.route-scrubber){inset-inline-end:calc(88px * var(--a11y-text) + 60px)}
 [data-a11y-text] .map-workspace{--details-card-width:calc(306px * var(--a11y-text))}
 :is([data-a11y-text],[data-a11y-caption]) .caption-current{font-size:calc(28px * var(--a11y-text,1) * var(--a11y-capx,1))}
 :is([data-a11y-text],[data-a11y-caption]) .caption-next{font-size:calc(18px * var(--a11y-text,1) * var(--a11y-capx,1))}
@@ -42,7 +39,7 @@
 /* Contrast and colour: one SVG filter on the DOM regions that sit beside the canvas, never on the 3D canvas (its colours are swapped in JS). */
 :is([data-a11y-contrast=dark],[data-a11y-contrast=yellow],[data-a11y-colour]) :is(.app-header,.directory-shell,.app-footer,.map-topline,.map-bottom,.map-control-stack,.map-welcome,.map-evidence,.detail-card,.room-popup-plate,.room-popup-tail,.room-popup-pill,.route-captions,.qa-panel,.lr-strip,.lr-toggle){filter:url(#a11y-dom)}
 /* .route-scrubber sits inside .lr-strip in Low reach mode, so it is filtered only where it is a top-level region of the map workspace. */
-:is([data-a11y-contrast=dark],[data-a11y-contrast=yellow],[data-a11y-colour]) .map-workspace>.route-scrubber{filter:url(#a11y-dom)}
+:is([data-a11y-contrast=dark],[data-a11y-contrast=yellow],[data-a11y-colour]) .route-dock>.route-scrubber{filter:url(#a11y-dom)}
 [data-a11y-contrast=dark] .map-workspace{background-color:var(--qa-dark-bg);background-image:none}
 [data-a11y-contrast=yellow] .map-workspace{background-color:var(--qa-yellow-bg);background-image:none}
 [data-a11y-contrast=high]{--muted:var(--qa-hc-fg);--line:var(--qa-hc-fg);--ink:var(--qa-hc-fg);--green:var(--qa-hc-fg);--mint:var(--qa-hc-bg);--canvas:var(--qa-hc-bg);--brand-gold:var(--qa-hc-fg)}

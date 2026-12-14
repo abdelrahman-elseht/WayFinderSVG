@@ -14,10 +14,10 @@ import { blockBatchLayoutFor } from './blockBatchModel';
 import { publishFloorLayer } from './floorLayers';
 import { buildRoofNamesModel } from './roofNamesModel';
 import { sharedCanvasMeasure } from './roofMeasure';
-import { ROOF_TIER_ZOOMS, defaultRefPx, planKey, planRoofLayouts, roofPlanStepper } from './roofPlan';
+import { ROOF_TIER_ZOOMS, defaultRefPx, viewBoxExtent, planKey, planRoofLayouts, roofPlanStepper } from './roofPlan';
 import { hasWarmRoofModel, putWarmRoofModel, roofModelKey } from './roofModelCache';
 import { roofInkForState } from './roofInk';
-import { equipmentBlocksFor, floorCenter, roofBlocksFor, roomBlocksFor } from './sceneModel';
+import { buildingFit, equipmentBlocksFor, obstaclesFor, floorCenter, roofBlocksFor, roomBlocksFor } from './sceneModel';
 
 /** What the live Scene reports once it has a renderer and a size; warm-up needs both to match its cache keys. */
 export interface SceneEnv { width: number; height: number; gl: THREE.WebGLRenderer }
@@ -42,6 +42,7 @@ export function warmFloor(input: FloorWarmInput, front = false) {
   const blocks = roomBlocksFor(rooms, input.contents);
   const all = [...blocks, ...equipmentBlocksFor(input.mapFeatures)];
   const roofBlocks = roofBlocksFor(blocks, rooms, input.contents, language);
+  const obstacles = obstaclesFor(all);
   let phase = 0; let at = 0;
   let planner: ReturnType<typeof roofPlanStepper> | null = null;
   let textureRequested = false; let texture: THREE.Texture | null = null; let textureUploaded = false;
@@ -56,19 +57,19 @@ export function warmFloor(input: FloorWarmInput, front = false) {
       }
       if (phase === 1) { // roof layouts, every tier
         if (!env) return false;
-        const refPx = defaultRefPx(floor.viewBox, env.width, env.height);
-        planner ??= roofPlanStepper(planKey(floor.id, language, refPx, roofBlocks), roofBlocks, sharedCanvasMeasure().measure, refPx, TIERS, hasTime);
+        const refPx = defaultRefPx(buildingFit(blocks, center) ?? viewBoxExtent(floor.viewBox), env.width, env.height);
+        planner ??= roofPlanStepper(planKey(floor.id, language, refPx, roofBlocks), roofBlocks, sharedCanvasMeasure().measure, refPx, TIERS, hasTime, obstacles);
         if (!planner.step()) return false;
         phase = 2;
       }
       if (phase === 2) { // roof model with its atlas texture on the GPU
         if (!env) return false;
         const theme = a11yStore.getTheme();
-        const refPx = defaultRefPx(floor.viewBox, env.width, env.height);
+        const refPx = defaultRefPx(buildingFit(blocks, center) ?? viewBoxExtent(floor.viewBox), env.width, env.height);
         const key = planKey(floor.id, language, refPx, roofBlocks);
         const modelKey = roofModelKey(key, TIERS, center);
         if (roofBlocks.length && !hasWarmRoofModel(modelKey, theme)) {
-          const tiers = planRoofLayouts(key, roofBlocks, sharedCanvasMeasure().measure, refPx, TIERS); // cached by phase 1
+          const tiers = planRoofLayouts(key, roofBlocks, sharedCanvasMeasure().measure, refPx, TIERS, obstacles); // cached by phase 1
           {
             const byId = new Map(roofBlocks.map(block => [block.id, block]));
             const built = buildRoofNamesModel(tiers, blockId => { const b = byId.get(blockId); return b && { top: b.top, ink: roofInkForState('normal', theme.color(b.color), b.customInk, theme.palette.hover) }; }, center, sharedCanvasMeasure());

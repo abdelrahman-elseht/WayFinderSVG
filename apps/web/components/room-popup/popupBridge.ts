@@ -7,9 +7,21 @@ import type { Bounds, Damper, Side } from './popupModel';
 /** A block's footprint in scene units: x,z pairs, and the two heights the pop-up measures (roof and ground). */
 export interface PopupTarget { id: string; ring: Float32Array; roofY: number; baseY: number }
 
+export interface PopupProbe {
+  side?: Side | null; covered?: number; legacySide?: Side | null; legacyCovered?: number; others?: number;
+  /** Share (0..1) of the card's area that lies over other blocks' outlines, for the card as placed and for the old fixed side order. */
+  /** Input: place the card with the old fixed side order, to measure what it replaced. */
+  useLegacy?: boolean;
+  coveredShare?: number; legacyShare?: number; key?: string | null; far?: boolean;
+  /** Card rectangle as placed, workspace pixels. */
+  rect?: { left: number; top: number; right: number; bottom: number };
+  /** The selected block's projected outline, workspace pixels. */
+  block?: { left: number; top: number; right: number; bottom: number };
+}
+
 export interface PopupBridge {
   // DOM, set by RoomPopup while mounted.
-  shell: HTMLElement | null; card: HTMLElement | null; plate: HTMLElement | null; content: HTMLElement | null; tail: HTMLElement | null; labelShell: HTMLElement | null;
+  shell: HTMLElement | null; card: HTMLElement | null; plate: HTMLElement | null; content: HTMLElement | null; tail: HTMLElement | null; leader: HTMLElement | null; labelShell: HTMLElement | null;
   /** Room whose block the pop-up hangs on; null when closed. */
   targetId: string | null;
   /** Room whose approach drives the Follow growth (the route destination); growth applies only when it is the target. */
@@ -18,11 +30,17 @@ export interface PopupBridge {
   minimized: boolean;
   rtl: boolean; reducedMotion: boolean;
   // Layout, measured by RoomPopup on resize (never per frame).
+  /** Rectangles (workspace pixels) the card keeps off: edge controls and the directory drawer, measured with the layout. */
+  avoid: { left: number; top: number; right: number; bottom: number }[];
   bounds: Bounds; canvasLeft: number; canvasTop: number; cardW: number; cardH: number;
   /** The card's CSS zoom (4K scale times text size): measured card width over the 320 px design width. The tail gap follows it. */
   unit: number;
   /** True from the moment RoomPopup defers its measurement to the next frame until it has run (D038): the loop waits instead of placing the card with stale bounds. */
   measurePending?: boolean;
+  /** Every block footprint of the floor, set by the Scene's driver: the card keeps off the blocks it is not about (D042). */
+  all: (() => readonly PopupTarget[]) | null;
+  /** Dev and tests only: when an object, the loop writes the chosen side, the blocks it covers and what the old fixed order would have covered. */
+  probe?: PopupProbe;
   /** Footprint lookup for a room id, set by the Scene's driver. */
   resolve: ((id: string) => PopupTarget | null) | null;
   /** Asks the canvas for one more frame (set by the Scene's driver). */
@@ -31,7 +49,7 @@ export interface PopupBridge {
   followMounted: boolean;
   // Loop state.
   state: {
-    side: Side | null; fullSide: Side | null; fits: boolean; targetId: string | null; live: boolean; labelVisible: boolean; cardVisible: boolean;
+    side: Side | null; fullSide: Side | null; fullKey: string | null; fits: boolean; targetId: string | null; live: boolean; labelVisible: boolean; cardVisible: boolean;
     /** Smoothed outputs: shell anchor, card offset, label anchor. */
     ax: Damper; ay: Damper; ox: Damper; oy: Damper; lx: Damper; ly: Damper; seeded: boolean;
   };
@@ -40,9 +58,9 @@ export interface PopupBridge {
 const damper = (): Damper => ({ value: 0, velocity: 0 });
 export function createPopupBridge(): PopupBridge {
   return {
-    shell: null, card: null, plate: null, content: null, tail: null, labelShell: null, targetId: null, growthId: null, minimized: false, rtl: false, reducedMotion: false,
-    bounds: { left: 0, top: 0, right: 0, bottom: 0 }, canvasLeft: 0, canvasTop: 0, cardW: 320, cardH: 410, unit: 1,
-    resolve: null, invalidate: null, followMounted: false,
-    state: { side: null, fullSide: null, fits: true, targetId: null, live: false, labelVisible: false, cardVisible: false, ax: damper(), ay: damper(), ox: damper(), oy: damper(), lx: damper(), ly: damper(), seeded: false },
+    shell: null, card: null, plate: null, content: null, tail: null, leader: null, labelShell: null, targetId: null, growthId: null, minimized: false, rtl: false, reducedMotion: false,
+    avoid: [], bounds: { left: 0, top: 0, right: 0, bottom: 0 }, canvasLeft: 0, canvasTop: 0, cardW: 320, cardH: 410, unit: 1,
+    resolve: null, all: null, invalidate: null, followMounted: false,
+    state: { side: null, fullSide: null, fullKey: null, fits: true, targetId: null, live: false, labelVisible: false, cardVisible: false, ax: damper(), ay: damper(), ox: damper(), oy: damper(), lx: damper(), ly: damper(), seeded: false },
   };
 }

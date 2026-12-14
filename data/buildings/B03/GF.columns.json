@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 1,
+  "floorId": "GF",
+  "source": {
+    "master": "apps/web/public/maps/B03/GF/master.svg",
+    "sha256": "96108092be9fe309a5ee2a049fbcbb9709f9b040398d6d00a3cc88e0ecec34ae"
+  },
+  "columns": [
+    {
+      "floorId": "GF",
+      "centre": [
+        1449.4,
+        1100.765
+      ],
+      "size": [
+        22.6837,
+        14.181
+      ],
+      "rotation": 77.7835,
+      "sourcePathId": "0001-path-01776",
+      "sourcePathIndex": 38
+    },
+    {
+      "floorId": "GF",
+      "centre": [
+        2503.48,
+        1219.55
+      ],
+      "size": [
+        22.6723,
+        14.1772
+      ],
+      "rotation": 7.0686,
+      "sourcePathId": "0002-path-03404",
+      "sourcePathIndex": 3146
+    },
+    {
+      "floorId": "GF",
+      "centre": [
+        2524.7275,
+        1047.9425
+      ],
+      "size": [
+        22.6854,
+        14.1642
+      ],
+      "rotation": 7.0593,
+      "sourcePathId": "0002-path-03405",
+      "sourcePathIndex": 3147
+    },
+    {
+      "floorId": "GF",
+      "centre": [
+        2483.8,
+        1412.7425
+      ],
+      "size": [
+        22.6799,
+        14.1717
+      ],
+      "rotation": -83.0911,
+      "sourcePathId": "0002-path-03406",
+      "sourcePathIndex": 3148
+    }
+  ]
+}

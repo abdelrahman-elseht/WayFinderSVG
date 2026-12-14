@@ -1,5 +1,11 @@
 # B03 Ground Floor source audit
 
+## GF seating inventory
+
+`data/buildings/B03/GF.seating.json` records the GF corridor and lobby review against the master and both source sheets. The 304 fixed-furniture paths visible after seam clipping were reviewed in 24 groups. Five groups match the existing lift cabins, and the other groups are toilet-area fixtures or marks, exterior edges, and wall or opening details. Eight additional pairs of curved paths at the entrances and the auditorium wall are door swings, with source door layers and matching jambs. Neither sheet provides a supported seating footprint in the reviewed circulation areas.
+
+Run `node scripts/integration/extract-gf-seating.mjs` to regenerate the inventory, or add `--check` to verify it. The extractor binds the exclusions to the reviewed master with a SHA-256 digest computed after line-ending normalization. A changed master requires another source review.
+
 ## First Floor phase 1 source adapter
 
 `scripts/map-ingest/floors/01.json` selects the immutable `B03_First_Floor` pack. Its two originals retain SHA-256 `cbcc2829f84f9bb336fb17db0f22d605aeaf710e52a813178e47a66a3f8bda94` and `882ed490480ecc66adf01d34affb5b56242a7cc47db30761591098f464f561c2`. The master has viewBox `[580,315,2910,1585]`, seam x=2055, identity Part 01 and `[.75,0,0,.75,1444.55,182.41]` Part 02 transforms. Six anchors have maximum residual .01271; 442 overlap matches and 3,966 retained vector paths remain unchanged. Calibration is unknown.
@@ -46,6 +52,8 @@ Source layer names are not uniformly trustworthy. Two reviewed exceptions are ex
 2. A detached outlined `3900` dimension and its witness line at the lower right use mixed layer `A-DOOR-STEP`. Only primitives contained in sheet 0002 display rectangle `[2100,1950,2200,2080]` on that layer are excluded. This region is outside the building envelope and was visually checked.
 
 The current master contains 6,322 original vector paths before seam clipping. It adds no room polygons, door openings, corridor centerlines or invented architecture. Drawn doors are physical drawing evidence only; they do not establish accessibility, current opening state or public access. Sanitary furniture and auditorium riser lines remain because they are source architectural context.
+
+The display raster (`master.display.svg`) omits door symbols, drawing within the wall-face margin of raised blocks and of lift or escalator footprints, and clips partial overlaps (D045). `master.svg` keeps every original path; the removed and clipped ids are in `data/buildings/B03/<floor>.display-removed.review.json`.
 
 ## Room inventory and conflicts
 

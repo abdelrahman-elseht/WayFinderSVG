@@ -10,18 +10,19 @@ import { roofInkForState } from './roofInk';
 import { useMapTheme } from '../a11y/a11y-store';
 import { buildRoofNamesModel } from './roofNamesModel';
 import { sharedCanvasMeasure } from './roofMeasure';
-import { HIDE_BELOW, ROOF_TIER_ZOOMS, hasPlannedTiers, planKey, planRoofLayouts, roofPlanStepper } from './roofPlan';
+import { ROOF_TIER_ZOOMS, hasPlannedTiers, planKey, planRoofLayouts, roofPlanStepper } from './roofPlan';
 import { roofModelKey, takeWarmRoofModel } from './roofModelCache';
 import { cancelIdle, enqueueIdle } from '../../lib/idle-queue';
 import type { RoofNameBlock } from './labelModel';
+import type { Obstacle } from './roofTextLayout';
 import { registerFadeTarget } from './followFade';
 
 /** BlockShape reports pointer hover here; RoofNames installs the handler. */
 export interface RoofHoverHandle { set: (id: string | null) => void }
 const noRaycast = () => {};
 
-export function RoofNames({ blocks, floorId, language, center, selectedId, forcedColors, refPx, hover, fixedTier = false, active = true }: {
-  blocks: RoofNameBlock[]; floorId: string; language: Language; center: Point; selectedId: string | null; forcedColors: boolean; refPx: number; hover: MutableRefObject<RoofHoverHandle>;
+export function RoofNames({ blocks, obstacles, floorId, language, center, selectedId, forcedColors, refPx, hover, fixedTier = false, active = true }: {
+  blocks: RoofNameBlock[]; /** Every block's roof on the floor: roof text never covers another roof (D041). Absent: only the label blocks. */ obstacles?: readonly Obstacle[]; floorId: string; language: Language; center: Point; selectedId: string | null; forcedColors: boolean; refPx: number; hover: MutableRefObject<RoofHoverHandle>;
   /** False while the floor is hidden: no per-frame work and no dev hooks. */
   active?: boolean;
   /** CMS preview: tier 0 layout only, no zoom-based tier switch or hiding (the preview camera is far closer than the map's). */
@@ -37,21 +38,21 @@ export function RoofNames({ blocks, floorId, language, center, selectedId, force
   useEffect(() => {
     if (forcedColors || fixedTier || tierCount === ROOF_TIER_ZOOMS.length) return;
     let remaining = () => 0;
-    const planner = roofPlanStepper(key, blocks, sharedCanvasMeasure().measure, refPx, ROOF_TIER_ZOOMS.length, () => remaining() > 2);
+    const planner = roofPlanStepper(key, blocks, sharedCanvasMeasure().measure, refPx, ROOF_TIER_ZOOMS.length, () => remaining() > 2, obstacles);
     enqueueIdle({ key: `roof-grow:${key}`, step: time => { remaining = time; if (!planner.step()) return false; setGrown(key); return true; } });
     return () => cancelIdle('roof-grow:');
-  }, [key, tierCount, forcedColors, fixedTier, blocks, refPx]);
+  }, [key, tierCount, forcedColors, fixedTier, blocks, refPx, obstacles]);
   const model = useMemo(() => {
     if (forcedColors || !blocks.length) return null;
     const measurer = sharedCanvasMeasure();
-    const tiers = planRoofLayouts(key, blocks, measurer.measure, refPx, tierCount);
+    const tiers = planRoofLayouts(key, blocks, measurer.measure, refPx, tierCount, obstacles);
     const byId = new Map(blocks.map(block => [block.id, block]));
     return { built: takeWarmRoofModel(roofModelKey(key, tierCount, center), theme) ?? buildRoofNamesModel(tiers, id => { const b = byId.get(id); return b && { top: b.top, ink: roofInkForState('normal', theme.color(b.color), b.customInk, theme.palette.hover) }; }, center, measurer), tiers, byId };
-  }, [forcedColors, blocks, key, refPx, tierCount, center, theme]);
+  }, [forcedColors, blocks, obstacles, key, refPx, tierCount, center, theme]);
   useEffect(() => () => model?.built.dispose(), [model]);
   useEffect(() => { if (!model) return; const unregister = registerFadeTarget((id, opacity) => { model.built.setFade(id, opacity); invalidate(); }); return unregister; }, [model, invalidate]);
 
-  const tier = useRef(0); const shown = useRef(true); const lastZoom = useRef(Number.NaN);
+  const tier = useRef(0); const lastZoom = useRef(Number.NaN);
   const selectedRef = useRef(selectedId); selectedRef.current = selectedId;
   const hovered = useRef<string | null>(null);
   const applyTier = () => {
@@ -62,10 +63,10 @@ export function RoofNames({ blocks, floorId, language, center, selectedId, force
     let t = Math.min(tier.current, ranges.length - 1);
     while (t + 1 < ranges.length && zoom >= refPx * ROOF_TIER_ZOOMS[t + 1]) t++;
     while (t > 0 && zoom < refPx * ROOF_TIER_ZOOMS[t] * .9) t--;
-    const visible = zoom >= refPx * HIDE_BELOW * (shown.current ? .94 : 1);
-    if (t !== tier.current || visible !== shown.current || model.built.geometry.drawRange.count !== ranges[t].count) {
-      tier.current = t; shown.current = visible;
-      model.built.geometry.setDrawRange(ranges[t].start, visible ? ranges[t].count : 0);
+    // D041: roof text is never hidden by zoom.
+    if (t !== tier.current || model.built.geometry.drawRange.count !== ranges[t].count) {
+      tier.current = t;
+      model.built.geometry.setDrawRange(ranges[t].start, ranges[t].count);
     }
   };
   useFrame(() => { if (active) applyTier(); });
@@ -100,14 +101,19 @@ export function RoofNames({ blocks, floorId, language, center, selectedId, force
   useEffect(() => {
     if (!active || !model || typeof window === 'undefined' || process.env.NODE_ENV === 'production') return;
     const labels = (tierIndex = 0) => model.tiers[tierIndex]?.map(layout => ({ ...layout, polygon: model.byId.get(layout.id)?.polygon, name: model.byId.get(layout.id)?.name, code: model.byId.get(layout.id)?.code, color: model.byId.get(layout.id)?.color, customInk: model.byId.get(layout.id)?.customInk })) ?? [];
+    /** Each label's text quads in canvas CSS px as drawn by the live camera (independent of the layout's own maths), for overlap and size checks. */
+    const screen = (tierIndex = 0) => { camera.updateMatrixWorld(); const rect = gl.domElement.getBoundingClientRect(); const v = new THREE.Vector3();
+      return model.tiers[tierIndex]?.map(layout => { const top = (model.byId.get(layout.id)?.top ?? 0) + .03; return { id: layout.id, mode: layout.mode, emPx: layout.emPx, quads: layout.lines.map(line => line.quad.map(([x, y]) => { v.set((x - center[0]) / 100, top, (y - center[1]) / 100).project(camera); return [(v.x + 1) / 2 * rect.width, (1 - v.y) / 2 * rect.height]; })) }; }) ?? []; };
+    /** Every block's roof polygon in canvas CSS px as drawn by the live camera, for text-over-roof checks. */
+    const roofs = () => { camera.updateMatrixWorld(); const rect = gl.domElement.getBoundingClientRect(); const v = new THREE.Vector3(); return (obstacles ?? []).map(o => ({ id: o.id, poly: o.polygon.map(([x, y]) => { v.set((x - center[0]) / 100, o.top, (y - center[1]) / 100).project(camera); return [(v.x + 1) / 2 * rect.width, (1 - v.y) / 2 * rect.height]; }) })); };
     /** Re-plans every tier with the given options forced on all blocks (e.g. { size: 'larger' }); for overflow checks only, nothing is rendered. */
-    const layoutWith = (patch: Partial<Pick<RoofNameBlock, 'hidden' | 'content' | 'size'>>) => {
+    const layoutWith = (patch: Partial<Pick<RoofNameBlock, 'hidden' | 'content' | 'size'>>, count: number = ROOF_TIER_ZOOMS.length) => {
       const variant = blocks.map(block => ({ ...block, ...patch }));
-      const tiers = planRoofLayouts(planKey(floorId, language, refPx, variant), variant, sharedCanvasMeasure().measure, refPx, ROOF_TIER_ZOOMS.length);
+      const tiers = planRoofLayouts(planKey(floorId, language, refPx, variant), variant, sharedCanvasMeasure().measure, refPx, count, obstacles);
       return tiers.map(layouts => layouts.map(layout => ({ ...layout, polygon: model.byId.get(layout.id)?.polygon, code: model.byId.get(layout.id)?.code, color: model.byId.get(layout.id)?.color })));
     };
     (window as unknown as { __roofNames?: unknown }).__roofNames = {
-      floorId, language, center, labels, layoutWith, stats: model.built.stats, tiers: model.tiers.length,
+      floorId, language, center, labels, screen, roofs, layoutWith, stats: model.built.stats, tiers: model.tiers.length,
       project: (id: string) => {
         const layout = model.tiers[0].find(item => item.id === id); const block = model.byId.get(id); if (!layout || !block) return null;
         const rect = gl.domElement.getBoundingClientRect(); const v = new THREE.Vector3((layout.center[0] - center[0]) / 100, block.top, (layout.center[1] - center[1]) / 100).project(camera);
@@ -120,9 +126,9 @@ export function RoofNames({ blocks, floorId, language, center, selectedId, force
         mesh.visible = true; const withText = render(); mesh.visible = false; const without = render(); mesh.visible = true; invalidate();
         return { withText, without, textCalls: withText - without, textures: gl.info.memory.textures, geometries: gl.info.memory.geometries };
       },
-      renderFrames: () => gl.info.render.frame, zoom: () => (camera as THREE.OrthographicCamera).zoom, size,
+      drawRange: () => model.built.geometry.drawRange.count, tier: () => tier.current, refPx, renderFrames: () => gl.info.render.frame, zoom: () => (camera as THREE.OrthographicCamera).zoom, size,
     };
-  }, [active, model, floorId, language, camera, gl, scene, invalidate, center, size]);
+  }, [active, model, floorId, language, camera, gl, scene, invalidate, center, size, obstacles]);
 
   if (!model) return null;
   return <mesh ref={meshRef} geometry={model.built.geometry} material={model.built.material} renderOrder={6} frustumCulled={false} raycast={noRaycast} />;

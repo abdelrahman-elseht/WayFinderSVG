@@ -1,5 +1,8 @@
 // Owns: build-time display derivatives of each floor's master.svg, written next to it under apps/web/public/maps/<building>/<floor>/:
-//   master.display.svg    original SVG masked so the raised room-block footprints and the wall-thickness gaps between them are transparent
+//   master.display.svg    original SVG with door symbols removed and drawing under or around raised blocks and lift/escalator footprints
+//                         removed or clipped (map_display_filter.py; the ids, reasons and counts go to
+//                         data/buildings/<building>/<floor>.display-removed.review.json), then masked so the
+//                         raised room-block footprints and the wall-thickness gaps between them are transparent
 //                         (footprint union closed with a data-derived radius, map_cut_mask.py; display-only, reproducible)
 //   master.raster.avif    that display SVG rendered at 2048x1024 (ink colour + alpha coverage) and encoded to at most RASTER_BYTE_BUDGET bytes
 // plus the manifest apps/web/lib/map-raster-manifest.json. Called from pipeline.mjs `prepare`/`all`.
@@ -22,7 +25,7 @@ export const RASTER_HEIGHT = 1024;
 export const RASTER_BYTE_BUDGET = 35840; // user choice 2026-12-12: 35 KB looks the same as 46 KB
 export const CANDIDATE_BYTE_BUDGET = 35840;
 // Bump when rendering or encoder settings change so cached rasters regenerate.
-export const RASTER_SETTINGS_VERSION = 3;
+export const RASTER_SETTINGS_VERSION = 6;
 // Compression app settings (src/automatic-compression-worker.js) except speed: 10 there is for interactive use, 6 is smaller and fine offline.
 export const AVIF_OPTIONS = { speed: 6, qualityAlpha: -1, bitDepth: 8, subsample: 2, enableSharpYUV: true };
 export const BLOCK_FOOTPRINT_SOURCE = 'apps/web/components/blockFootprint.ts';
@@ -43,22 +46,97 @@ export async function loadBlockFootprints(root) {
 }
 
 export const CUT_MASK_SCRIPT = 'scripts/integration/map_cut_mask.py';
+export const DISPLAY_FILTER_SCRIPT = 'scripts/integration/map_display_filter.py';
 
 function pythonCandidates(root) {
   const local = path.join(root, '.venv', process.platform === 'win32' ? 'Scripts/python.exe' : 'bin/python');
   return process.env.PYTHON_EXECUTABLE ? [[process.env.PYTHON_EXECUTABLE]] : [[local], ['python3'], ['python'], ...(process.platform === 'win32' ? [['py', '-3']] : [])];
 }
 
-// Block footprints closed with a radius derived from measured wall gaps and corridor widths (see map_cut_mask.py), computed in polygon space.
-export function computeCutMask(root, polygons, navigable) {
-  const input = JSON.stringify({ polygons, navigable });
+// Runs a shapely helper script: JSON on stdin, JSON on stdout. Tries each Python candidate until one has the dependencies.
+function runPythonJson(root, script, payload, missingMessage) {
+  const input = JSON.stringify(payload);
   for (const [command, ...args] of pythonCandidates(root)) {
-    const result = spawnSync(command, [...args, '-X', 'utf8', path.join(root, CUT_MASK_SCRIPT)], { input, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 });
+    const result = spawnSync(command, [...args, '-X', 'utf8', path.join(root, script)], { input, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 });
     if (result.error || (result.status !== 0 && /No module named|not recognized|not found/i.test(`${result.stderr}`))) continue;
-    if (result.status !== 0) throw new Error(`${CUT_MASK_SCRIPT} failed: ${result.stderr.trim()}`);
+    if (result.status !== 0) throw new Error(`${script} failed: ${result.stderr.trim()}`);
     return JSON.parse(result.stdout);
   }
-  throw new Error('Python with shapely was not found (see the pipeline Python setup); needed to compute the display cut mask');
+  throw new Error(missingMessage);
+}
+
+// Block footprints closed with a radius derived from measured wall gaps and corridor widths (see map_cut_mask.py), computed in polygon space.
+export function computeCutMask(root, polygons, navigable) {
+  return runPythonJson(root, CUT_MASK_SCRIPT, { polygons, navigable }, 'Python with shapely was not found (see the pipeline Python setup); needed to compute the display cut mask');
+}
+
+// Door symbols removed; drawing under or around raised blocks and lift/escalator footprints removed or clipped (see map_display_filter.py).
+export function computeDisplayRemovals(root, svg, { blocks, lifts, columns, sofas }, { arcIds, leafIds }) {
+  return runPythonJson(root, DISPLAY_FILTER_SCRIPT, { svg, blocks, lifts, columns, sofas, arcIds, leafIds }, 'Python with shapely was not found (see the pipeline Python setup); needed to find door symbols and block edges');
+}
+
+// Door swing arcs and leaves listed as door-gap candidates in the floor review data (ids of the original master.svg paths).
+// Sofa footprint in drawing units (the 40 x 18 clear patch from data/buildings/B03/<floor>.seating.json placements).
+const SOFA_SIZE = [40, 18];
+
+// Closed rectangle about centre, rotated by rotation degrees with the SVG rotate() matrix (size[0] along the local x-axis).
+export function rectPolygon(centre, size, rotation) {
+  const [cx, cy] = centre;
+  const [w, h] = size;
+  const t = rotation * Math.PI / 180;
+  const c = Math.cos(t), s = Math.sin(t);
+  return [[-w / 2, -h / 2], [w / 2, -h / 2], [w / 2, h / 2], [-w / 2, h / 2]].map(([x, y]) => [cx + x * c - y * s, cy + x * s + y * c]);
+}
+
+// 3D columns (<floor>.columns.json) and sofa patches (<floor>.seating.json placements) as footprint polygons; a floor without a file has none.
+export function readColumnsAndSofas(root, building, floor) {
+  const columnsPath = path.join(root, 'data/buildings', building, `${floor}.columns.json`);
+  const seatingPath = path.join(root, 'data/buildings', building, `${floor}.seating.json`);
+  const columns = existsSync(columnsPath) ? JSON.parse(readFileSync(columnsPath, 'utf8')).columns.map(c => rectPolygon(c.centre, c.size, c.rotation)) : [];
+  const sofas = existsSync(seatingPath) ? JSON.parse(readFileSync(seatingPath, 'utf8')).placements.map(p => rectPolygon(p.centre, SOFA_SIZE, p.rotation)) : [];
+  return { columns, sofas };
+}
+
+export function readReviewDoorIds(root, building, floor) {
+  const review = JSON.parse(readFileSync(path.join(root, 'data/buildings', building, `${floor}.review.json`), 'utf8'));
+  const gaps = review.doorGapCandidates ?? [];
+  return {
+    arcIds: [...new Set(gaps.map(gap => gap.arcPathId).filter(Boolean))].sort(),
+    leafIds: [...new Set(gaps.map(gap => gap.leafPathId).filter(Boolean))].sort(),
+  };
+}
+
+// Applies the filter result to the SVG text: whole path elements dropped by id, clipped paths given their kept parts as d.
+export function editDisplayPaths(svg, { removed, clipped }) {
+  const drop = new Set(removed.map(entry => entry.id));
+  const clip = new Map(clipped.map(entry => [entry.id, entry.d]));
+  return svg.replace(/<path\b[^>]*\/>/g, tag => {
+    const id = tag.match(/\sid="([^"]*)"/)?.[1];
+    if (drop.has(id)) return '';
+    if (clip.has(id)) return tag.replace(/\sd="[^"]*"/, ` d="${clip.get(id)}"`);
+    return tag;
+  });
+}
+
+const DOOR_CATEGORY = new Set(['review-door-arc', 'review-door-leaf', 'door-symbol', 'door-arc-at-block']);
+const CATEGORY_OF = { 'block-edge': 'blockEdges', 'block-clip': 'underAroundBlocksClipped', 'lift-escalator': 'liftsEscalators', 'lift-escalator-clip': 'liftsEscalatorsClipped', column: 'columns', 'column-clip': 'columnsClipped', 'sofa-patch': 'sofaPatch', 'sofa-patch-clip': 'sofaPatchClipped' };
+
+// Audit trail of the display edits: one review file per floor, next to the floor data. Returns the counts for the manifest.
+export function writeDisplayReview(root, floorData, removal) {
+  const counts = { doors: 0, blockEdges: 0, underAroundBlocksClipped: 0, liftsEscalators: 0, liftsEscalatorsClipped: 0, columns: 0, columnsClipped: 0, sofaPatch: 0, sofaPatchClipped: 0 };
+  for (const { reason } of removal.removed) counts[DOOR_CATEGORY.has(reason) ? 'doors' : CATEGORY_OF[reason]] += 1;
+  for (const { reason } of removal.clipped) counts[CATEGORY_OF[reason]] += 1;
+  const review = {
+    schemaVersion: 2,
+    floor: `${floorData.building.id}/${floorData.floor.id}`,
+    method: 'Display-only edits to master.svg before the cut mask: door swing arcs and leaves from the review data, door symbols and curved door swings removed; drawing within the wall-face margin of raised blocks and of lift/escalator footprints removed (whole paths) or clipped (partial paths). Rules: scripts/integration/map_display_filter.py. master.svg is not changed.',
+    tolerances: removal.tolerances,
+    counts: { removedPaths: removal.removed.length, clippedPaths: removal.clipped.length, categories: counts },
+    removed: removal.removed.map(({ id, layer, reason, extent, maxDistance, removedLength }) => ({ id, layer, reason, extent, maxDistance, removedLength })),
+    clipped: removal.clipped.map(({ id, layer, reason, removedLength, keptLength }) => ({ id, layer, reason, removedLength, keptLength })),
+  };
+  writeFileSync(path.join(root, 'data/buildings', floorData.building.id, `${floorData.floor.id}.display-removed.review.json`), `${JSON.stringify(review, null, 2)}\n`);
+  return { removedPaths: removal.removed.length, clippedPaths: removal.clipped.length, categories: counts };
 }
 
 // Original SVG wrapped in a mask: white everywhere, black over the cut polygons (rings per polygon, even-odd so holes stay open).
@@ -157,7 +235,11 @@ export async function prepareMapRasters(root, bundles, { force = false } = {}) {
       const svg = readFileSync(path.join(root, 'apps/web/public', floorData.floor.mapAsset.slice(1)), 'utf8');
       const blockPolygons = footprints.raisedBlockPolygons(floorData.rooms, floorData.mapFeatures ?? []);
       const navigable = graph?.navigableAreas ?? [];
-      const inputSha256 = sha256([textSha256(svg), sha256(JSON.stringify([blockPolygons, navigable])), textSha256(readFileSync(path.join(root, CUT_MASK_SCRIPT), 'utf8')), RASTER_BYTE_BUDGET].join(':'));
+      const reviewIds = readReviewDoorIds(root, floorData.building.id, floorData.floor.id);
+      const roomBlocks = footprints.raisedBlockPolygons(floorData.rooms, []);
+      const liftFootprints = (floorData.mapFeatures ?? []).filter(feature => feature.kind === 'elevator' || feature.kind === 'escalator').map(feature => feature.polygon);
+      const { columns, sofas } = readColumnsAndSofas(root, floorData.building.id, floorData.floor.id);
+      const inputSha256 = sha256([textSha256(svg), sha256(JSON.stringify([blockPolygons, navigable, reviewIds, roomBlocks, liftFootprints, columns, sofas])), textSha256(readFileSync(path.join(root, CUT_MASK_SCRIPT), 'utf8')), textSha256(readFileSync(path.join(root, DISPLAY_FILTER_SCRIPT), 'utf8')), RASTER_BYTE_BUDGET].join(':'));
       const rasterAsset = rasterFileFor(floorData.floor.mapAsset);
       const displayAsset = displaySvgFileFor(floorData.floor.mapAsset);
       const rasterPath = path.join(root, 'apps/web/public', rasterAsset.slice(1));
@@ -175,8 +257,10 @@ export async function prepareMapRasters(root, bundles, { force = false } = {}) {
         encode = await loadAvifEncoder(root);
         sharp = await loadSharp(root);
       }
+      const removal = computeDisplayRemovals(root, svg, { blocks: roomBlocks, lifts: liftFootprints, columns, sofas }, reviewIds);
+      const display = writeDisplayReview(root, floorData, removal);
       const cut = computeCutMask(root, blockPolygons, navigable);
-      const displaySvg = buildDisplaySvg(svg, cut.polygons);
+      const displaySvg = buildDisplaySvg(editDisplayPaths(svg, removal), cut.polygons);
       writeFileSync(displayPath, displaySvg);
       const inkColor = svgInkColor(svg);
       const pixels = await renderFloorPixels(page, displaySvg, sharp);
@@ -185,9 +269,9 @@ export async function prepareMapRasters(root, bundles, { force = false } = {}) {
       writeFileSync(rasterPath, bytes);
       next[key] = {
         url: rasterAsset, revision: sha256(bytes).slice(0, 16), bytes: bytes.length, width: pixels.width, height: pixels.height,
-        format: 'avif', quality, budget: RASTER_BYTE_BUDGET, inkColor, cut: { blocks: blockPolygons.length, radius: cut.radius, widestClosedGap: cut.widestClosedGap, openVoidPairs: cut.openVoidPairs, narrowestCorridor: cut.narrowestCorridor, wallGapPairs: cut.wallGapPairs, corridorPairs: cut.corridorPairs, rawArea: cut.rawArea, closedArea: cut.closedArea }, inputSha256, settingsVersion: RASTER_SETTINGS_VERSION,
+        format: 'avif', quality, budget: RASTER_BYTE_BUDGET, inkColor, cut: { blocks: blockPolygons.length, radius: cut.radius, widestClosedGap: cut.widestClosedGap, openVoidPairs: cut.openVoidPairs, narrowestCorridor: cut.narrowestCorridor, wallGapPairs: cut.wallGapPairs, corridorPairs: cut.corridorPairs, rawArea: cut.rawArea, closedArea: cut.closedArea }, display, inputSha256, settingsVersion: RASTER_SETTINGS_VERSION,
       };
-      console.log(`Rendered /${rasterAsset.slice(1)}: ${bytes.length} bytes, AVIF alpha quality ${quality}, ${blockPolygons.length} blocks, closing r=${cut.radius} (closes wall gaps <= ${cut.widestClosedGap}, narrowest corridor ${cut.narrowestCorridor}, ${cut.openVoidPairs} wide voids left open), ink ${inkColor ?? 'mixed'}`);
+      console.log(`Rendered /${rasterAsset.slice(1)}: ${bytes.length} bytes, AVIF alpha quality ${quality}, ${blockPolygons.length} blocks, closing r=${cut.radius} (closes wall gaps <= ${cut.widestClosedGap}, narrowest corridor ${cut.narrowestCorridor}, ${cut.openVoidPairs} wide voids left open), ink ${inkColor ?? 'mixed'}, display edits ${JSON.stringify(display)}`);
     }
   } finally {
     await browser?.close();

@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import type { LineMetrics, MeasureLine, RoofLabelLayout, TextDir } from './roofTextLayout';
 
-export const ATLAS_FONT_PX = 40;
+export const ATLAS_FONT_PX = 64;
 const ATLAS_PAD = 4;
 const ATLAS_MAX_WIDTH = 2048;
 const FALLBACK_FONT = '"Segoe UI", system-ui, Tahoma, sans-serif';

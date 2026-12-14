@@ -11,11 +11,15 @@ import { inkInvertShader } from '../a11y/ink-invert';
 import { BlockBatch } from './BlockBatch';
 import { BlockOutlines } from './BlockOutlines';
 import { DoorLeaves } from './DoorLeaves';
+import { Seating } from './Seating';
+import { WayfindingKiosk } from './WayfindingKiosk';
+import { Columns } from './Columns';
+import { Landmarks } from './Landmarks';
 import { RoofNames, type RoofHoverHandle } from './RoofNames';
 import { useFloorTexture } from './floorTextures';
 import type { FloorLayerInput } from './floorLayers';
-import { defaultRefPx } from './roofPlan';
-import { equipmentBlocksFor, floorCenter, roofBlocksFor, roomBlocksFor } from './sceneModel';
+import { defaultRefPx, viewBoxExtent } from './roofPlan';
+import { buildingFit, equipmentBlocksFor, floorCenter, obstaclesFor, roofBlocksFor, roomBlocksFor } from './sceneModel';
 
 const SCALE = 100;
 
@@ -48,8 +52,9 @@ export const FloorLayer = memo(function FloorLayer({ input, active, selectedId, 
   useEffect(() => { roofHover.current.set(shownHighlight); }, [shownHighlight]);
   const onHover = useCallback((id: string | null) => roofHover.current.set(id && !equipmentIds.has(id) ? id : null), [equipmentIds]);
   // Room names lie flat on the roof of every block that has a footprint (corridors excluded by map-label-policy).
+  const obstacles = useMemo(() => obstaclesFor(batchBlocks), [batchBlocks]);
   const roofBlocks = useMemo(() => roofBlocksFor(blocks, rooms, contents, language as Language), [blocks, rooms, contents, language]);
-  const livePx = defaultRefPx(floor.viewBox, size.width, size.height);
+  const livePx = defaultRefPx(buildingFit(blocks, center) ?? viewBoxExtent(floor.viewBox), size.width, size.height);
   // A hidden floor re-plans its roof text only after the canvas size has settled (a floor change resizes the canvas several times); the shown floor always uses the live size.
   const [settledPx, setSettledPx] = useState(livePx);
   useEffect(() => { if (active) return; const timer = setTimeout(() => setSettledPx(livePx), 600); return () => clearTimeout(timer); }, [active, livePx]);
@@ -70,6 +75,10 @@ export const FloorLayer = memo(function FloorLayer({ input, active, selectedId, 
     {/* Roofs are one plain colour. Outlines exist only in forced-colors mode, where colour alone cannot separate blocks. */}
     {forcedColors && <BlockOutlines blocks={batchBlocks} center={center} selectedIds={selectedIds} />}
     <DoorLeaves rooms={rooms as never} features={mapFeatures as never} center={center} forcedColors={forcedColors} selectedId={shownId} onSelect={onSelect} active={active} />
-    <RoofNames blocks={roofBlocks} floorId={floor.id} language={language} center={center} selectedId={shownId} forcedColors={forcedColors} refPx={refPx} hover={roofHover} active={active} />
+    {floor.id === 'GF' && <Seating centre={center} ready={active && Boolean(inkTexture)} forcedColors={forcedColors} />}
+    {floor.id === 'GF' && <WayfindingKiosk centre={center} ready={active && Boolean(inkTexture)} forcedColors={forcedColors} />}
+    <Columns floorId={floor.id} centre={center} ready={active && Boolean(inkTexture)} forcedColors={forcedColors} />
+    <Landmarks input={input} center={center} blocks={blocks} roofBlocks={roofBlocks} refPx={refPx} forcedColors={forcedColors} liftLobbyId={liftLobbyId} onSelect={onSelect} />
+    <RoofNames blocks={roofBlocks} obstacles={obstacles} floorId={floor.id} language={language} center={center} selectedId={shownId} forcedColors={forcedColors} refPx={refPx} hover={roofHover} active={active} />
   </group>;
 });

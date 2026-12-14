@@ -13,7 +13,8 @@ describe.each([
   ['01', first, firstGraph, firstContent],
 ] as const)('%s raised blocks', (floorId, raw, graph, content) => {
   it('raises every enclosed destination, including formerly missing rooms and stairs', () => {
-    const { floorData } = validateFloorBundle(raw, graph, content);
+    // GF and 01 keep the restored route edges that leave the walkable area (D040), as the runtime and pipeline do.
+    const { floorData } = validateFloorBundle(raw, graph, content, { allowUnsafeGeometry: true });
     for (const room of floorData.rooms) {
       // Open circulation and the skylight void are not enclosed room blocks.
       if (room.category === 'circulation' && !/^stairs?\b/i.test(room.name.en) || room.code === 'G-26') continue;

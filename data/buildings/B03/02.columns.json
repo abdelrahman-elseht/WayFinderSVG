@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "floorId": "02",
+  "source": {
+    "master": "apps/web/public/maps/B03/02/master.svg",
+    "sha256": "98457a99676e68fe1a7bfb90c522f89593f648db0102ba08c5c2802f39c59f60"
+  },
+  "columns": []
+}

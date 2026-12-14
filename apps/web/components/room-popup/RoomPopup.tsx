@@ -8,7 +8,7 @@ import { useEffect, useLayoutEffect, useRef } from 'react';
 import type { DestinationDetailsProps } from '../DestinationDetails';
 import { t } from '@wayfinding/i18n';
 import { RoomPopupCard } from './RoomPopupCard';
-import { POPUP, floorBadge } from './popupModel';
+import { POPUP, fitZoom, floorBadge } from './popupModel';
 import type { PopupBridge } from './popupBridge';
 import './room-popup.css';
 
@@ -36,19 +36,20 @@ export function RoomPopup({ bridge, takeFocus, destinationLabel, minimized = fal
   const plate = useRef<HTMLDivElement>(null);
   const content = useRef<HTMLDivElement>(null);
   const tail = useRef<HTMLSpanElement>(null);
+  const leader = useRef<HTMLSpanElement>(null);
   const label = useRef<HTMLDivElement>(null);
   const rtl = language === 'ar';
   const closeRef = useRef(onClose); closeRef.current = onClose;
 
   // Publish elements and target. Cleared on unmount so the loop hides the pop-up at once.
   useLayoutEffect(() => {
-    bridge.shell = shell.current; bridge.card = card.current; bridge.plate = plate.current; bridge.content = content.current; bridge.tail = tail.current; bridge.labelShell = label.current;
+    bridge.shell = shell.current; bridge.card = card.current; bridge.plate = plate.current; bridge.content = content.current; bridge.tail = tail.current; bridge.leader = leader.current; bridge.labelShell = label.current;
     bridge.targetId = room.id; bridge.growthId = destinationLabel ? room.id : null; bridge.minimized = minimized; bridge.rtl = rtl; bridge.reducedMotion = reducedMotion;
-    bridge.state.seeded = false; bridge.state.side = null; bridge.state.fullSide = null;
+    bridge.state.seeded = false; bridge.state.side = null; bridge.state.fullSide = null; bridge.state.fullKey = null;
     bridge.invalidate?.();
     return () => {
-      bridge.shell = null; bridge.card = null; bridge.plate = null; bridge.content = null; bridge.tail = null; bridge.labelShell = null; bridge.targetId = null; bridge.growthId = null;
-      Object.assign(bridge.state, { cardVisible: false, labelVisible: false, live: false, seeded: false, side: null, fullSide: null, targetId: null });
+      bridge.shell = null; bridge.card = null; bridge.plate = null; bridge.content = null; bridge.tail = null; bridge.leader = null; bridge.labelShell = null; bridge.targetId = null; bridge.growthId = null;
+      Object.assign(bridge.state, { cardVisible: false, labelVisible: false, live: false, seeded: false, side: null, fullSide: null, fullKey: null, targetId: null });
       bridge.invalidate?.();
     };
   }, [bridge, room.id, destinationLabel, minimized, rtl, reducedMotion]);
@@ -66,11 +67,16 @@ export function RoomPopup({ bridge, takeFocus, destinationLabel, minimized = fal
     if (!workspace || !cardEl) return;
     const measure = () => {
       const space = workspace.getBoundingClientRect();
+      // D042: the card is sized to the screen (not to the 4K step), so its default content shows whole and it takes at most a quarter of the width.
+      workspace.style.setProperty('--rp-fit', String(fitZoom(window.innerWidth, window.innerHeight)));
       const canvas = workspace.querySelector('[data-testid="floor-map"]')?.getBoundingClientRect();
-      // The directory's collapse button overlaps the workspace edge on the inline-start side, so that side keeps 24 px clear.
+      // The directory's tab sits on the workspace edge on the inline-start side, so that side keeps 48 px clear.
       // While a route plays, the caption and scrubber strips stay uncovered: the card's room ends above them.
       const strips = [...workspace.querySelectorAll('.route-captions,.route-scrubber')].map(strip => strip.getBoundingClientRect().top - space.top);
-      bridge.bounds = { left: rtl ? 0 : 24, top: 0, right: rtl ? space.width - 24 : space.width, bottom: Math.min(space.height, ...strips) };
+      bridge.bounds = { left: rtl ? 0 : 48, top: 0, right: rtl ? space.width - 48 : space.width, bottom: Math.min(space.height, ...strips) };
+      // Edge controls and the open directory drawer: the card is placed off them.
+      bridge.avoid = [...workspace.querySelectorAll('.map-control-stack,.directory-shell,.directory-toggle,.qa-button,.lr-toggle')].map(item => item.getBoundingClientRect())
+        .filter(r => r.width > 1 && r.height > 1).map(r => ({ left: r.left - space.left, top: r.top - space.top, right: r.right - space.left, bottom: r.bottom - space.top }));
       bridge.canvasLeft = canvas ? canvas.left - space.left : 0; bridge.canvasTop = canvas ? canvas.top - space.top : 0;
       const maxHeight = Math.max(240, bridge.bounds.bottom - 2 * POPUP.margin);
       shell.current?.style.setProperty('--popup-max-h', `${maxHeight}px`);
@@ -132,6 +138,7 @@ export function RoomPopup({ bridge, takeFocus, destinationLabel, minimized = fal
         <div ref={plate} className="room-popup-plate" style={{ opacity: 0 }}><RoomPopupCard {...details} bodyRef={content} /></div>
       </div>
       <span ref={tail} className="room-popup-tail" aria-hidden="true" style={{ opacity: 0 }} />
+      <span ref={leader} className="room-popup-leader" aria-hidden="true" style={{ opacity: 0 }} />
     </div>
     {(destinationLabel || minimized) && <div ref={label} className="room-popup-label" dir={rtl ? 'rtl' : 'ltr'} aria-hidden={minimized ? undefined : 'true'} style={{ visibility: 'hidden', opacity: 0 }}>
       {minimized

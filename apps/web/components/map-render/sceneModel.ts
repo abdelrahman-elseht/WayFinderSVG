@@ -5,9 +5,49 @@
 // Does not own: rendering, caching of GPU objects or scheduling.
 import type { Language, MapFeature, Point, Room, RoomContent } from '@wayfinding/map-engine';
 import { featureBlock, roomBlock, type MapBlock } from '../mapBlocks';
+import { CAMERA_OFFSET_XYZ, type FitExtent } from './roofPlan';
+import type { Obstacle } from './roofTextLayout';
 import { roofNameBlocks, roofTextOptionsFor, stickerLabelsFor, type RoofNameBlock } from './labelModel';
 
 export const floorCenter = (viewBox: readonly number[]): Point => [viewBox[0] + viewBox[2] / 2, viewBox[1] + viewBox[3] / 2];
+
+/** Share of the canvas the building fills at the default view (D041); the rest is margin for the pop-up, scrubber and legend. */
+export const FIT_FILL = .92;
+const fitMemo = new WeakMap<readonly MapBlock[], { key: string; fit: BuildingFit }>();
+export interface BuildingFit extends FitExtent {
+  /** Camera target on the ground (world units from the floor centre) that centres the building on screen. */
+  x: number; z: number;
+}
+/**
+ * The default view: the screen-space box of every block's roof and base under the fixed camera, with FIT_FILL margin, and the ground point
+ * that centres it. Pure; the Scene, the idle warm-up and the roof layout planner all ask for the same numbers.
+ */
+export function buildingFit(blocks: readonly MapBlock[], center: Point, scale = 100): BuildingFit | null {
+  const key = `${center[0]},${center[1]}`;
+  const hit = fitMemo.get(blocks); if (hit && hit.key === key) return hit.fit;
+  const [ox, oy, oz] = CAMERA_OFFSET_XYZ; const length = Math.hypot(ox, oy, oz);
+  const rl = Math.hypot(oz, ox); const r = [oz / rl, 0, -ox / rl]; const f = [-ox / length, -oy / length, -oz / length];
+  const up = [r[1] * f[2] - r[2] * f[1], r[2] * f[0] - r[0] * f[2], r[0] * f[1] - r[1] * f[0]];
+  let minX = Infinity; let maxX = -Infinity; let minV = Infinity; let maxV = -Infinity;
+  for (const block of blocks) for (const [px, py] of block.polygon) {
+    const x = (px - center[0]) / scale; const z = (py - center[1]) / scale;
+    const sx = x * r[0] + z * r[2];
+    for (const y of [0, block.height]) { const sv = x * up[0] + y * up[1] + z * up[2]; minX = Math.min(minX, sx); maxX = Math.max(maxX, sx); minV = Math.min(minV, sv); maxV = Math.max(maxV, sv); }
+  }
+  if (!Number.isFinite(minX)) return null;
+  const cx = (minX + maxX) / 2; const cv = (minV + maxV) / 2; const uu = up[0] * up[0] + up[2] * up[2];
+  const fit: BuildingFit = { x: cx * r[0] + cv * up[0] / uu, z: cx * r[2] + cv * up[2] / uu, width: (maxX - minX) / FIT_FILL, height: (maxV - minV) / FIT_FILL };
+  fitMemo.set(blocks, { key, fit });
+  return fit;
+}
+
+/** Every block's roof as an obstacle for roof text (D041): text never covers another block's roof. Memoised on the array identity. */
+const obstacleMemo = new WeakMap<readonly MapBlock[], Obstacle[]>();
+export const obstaclesFor = (blocks: readonly MapBlock[]): Obstacle[] => {
+  let list = obstacleMemo.get(blocks);
+  if (!list) { list = blocks.filter(block => block.polygon.length >= 3).map(block => ({ id: block.id, polygon: block.polygon as Obstacle['polygon'], top: block.height + .02 })); obstacleMemo.set(blocks, list); }
+  return list;
+};
 
 const roomBlockMemo = new WeakMap<readonly Room[], { contents: readonly RoomContent[] | undefined; blocks: MapBlock[] }>();
 export const roomBlocksFor = (rooms: readonly Room[], contents: readonly RoomContent[] | undefined): MapBlock[] => {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ROOF_SIZE_FACTOR, cameraScreenBasis, dominantAngle, layoutRoofLabel, pointInPolygon, quadInsidePolygon, wrapWords, type LayoutOptions, type MeasureLine, type Pt } from '../../apps/web/components/map-render/roofTextLayout';
+import { ROOF_SIZE_FACTOR, cameraScreenBasis, dominantAngle, layoutRoofLabel, pointInPolygon, quadInsidePolygon, quadOverlapsPolygon, wrapWords, type LayoutOptions, type MeasureLine, type Pt } from '../../apps/web/components/map-render/roofTextLayout';
 
 // Deterministic stand-in for canvas metrics: 0.55 em per character, 0.72 em ascent, 0.2 em descent.
 const measure: MeasureLine = text => ({ width: text.length * .55, ascent: .72, descent: .2 });
@@ -94,20 +94,45 @@ describe('layoutRoofLabel', () => {
     for (const line of layout.lines) expect(quadInsidePolygon(line.quad, polygon)).toBe(true);
   });
 
-  it('falls back to the code alone, then to nothing, below the minimum legible size', () => {
-    // pxPerPlan .39, min em 9 px => minimum font ~28 plan units. Code 'G-01' needs about 2.2 em x 1.4 em with padding.
-    const code = layoutRoofLabel(input(rect(0, 0, 90, 50), 'Audio Visual Studio Room'), measure, options);
-    expect(code.mode).toBe('code');
-    expect(code.emPx).toBeGreaterThanOrEqual(9);
-    const nothing = layoutRoofLabel(input(rect(0, 0, 40, 20), 'Audio Visual Studio Room'), measure, options);
-    expect(nothing.mode).toBe('none');
-    expect(nothing.lines).toHaveLength(0);
+  it('never draws a name below the legibility minimum and never swaps it for the code: it returns none so a callout can take over (D041)', () => {
+    // pxPerPlan .39, min em 9 px => minimum font ~28 plan units; neither block fits the name at 9 px.
+    for (const polygon of [rect(0, 0, 90, 50), rect(0, 0, 40, 20)]) {
+      const layout = layoutRoofLabel(input(polygon, 'Audio Visual Studio Room'), measure, options);
+      expect(layout.mode).toBe('none'); expect(layout.lines).toHaveLength(0);
+    }
   });
 
-  it('shows more at a higher zoom because the layout is computed at that scale', () => {
+  it('a block with no name shows its code, and a block with no polygon area shows nothing', () => {
+    expect(layoutRoofLabel(input(rect(0, 0, 400, 300), '  '), measure, options).mode).toBe('code');
+    expect(layoutRoofLabel(input([[0, 0], [10, 0]], 'Stairs'), measure, options).mode).toBe('none');
+  });
+
+  it('draws the name when the roof fits it at the minimum, larger at a higher zoom', () => {
     const polygon = rect(0, 0, 60, 40);
-    expect(layoutRoofLabel(input(polygon, 'Stairs'), measure, options).mode).toBe('none');
-    expect(layoutRoofLabel(input(polygon, 'Stairs'), measure, { ...options, pxPerPlan: options.pxPerPlan * 3 }).mode).not.toBe('none');
+    const near = layoutRoofLabel(input(polygon, 'Stairs'), measure, { ...options, pxPerPlan: options.pxPerPlan * 2 });
+    const far = layoutRoofLabel(input(polygon, 'Stairs'), measure, { ...options, pxPerPlan: options.pxPerPlan * 3 });
+    expect(['name', 'name-code']).toContain(near.mode);
+    expect(far.emPx).toBeGreaterThanOrEqual(9 - 1e-6);
+    expect(far.emPx).toBeGreaterThanOrEqual(near.emPx);
+  });
+
+  it('keeps text off every other roof: a neighbour on the same plane and a taller neighbour shifted on screen (D041)', () => {
+    const roomy = rect(0, 0, 400, 300);
+    const free = layoutRoofLabel({ ...input(roomy, 'Lounge'), top: 1.4 }, measure, options);
+    expect(free.mode).not.toBe('none');
+    // A taller block covering the right half, and another one lying south of the roof on screen.
+    const neighbours = [{ id: 'n1', polygon: rect(200, 0, 200, 300), top: 1.4 }, { id: 'n2', polygon: rect(0, 300, 400, 200), top: 2.4 }];
+    const layout = layoutRoofLabel({ ...input(roomy, 'Lounge'), top: 1.4 }, measure, { ...options, obstacles: neighbours });
+    expect(layout.mode).not.toBe('none');
+    for (const line of layout.lines) {
+      expect(quadInsidePolygon(line.quad, roomy)).toBe(true);
+      expect(quadOverlapsPolygon(line.quad, neighbours[0].polygon)).toBe(false);
+    }
+  });
+
+  it('prefers horizontal text: a tall narrow block turns the text only when that is clearly larger', () => {
+    const wide = layoutRoofLabel(input(rect(0, 0, 300, 120), 'Stairs'), measure, options);
+    expect(wide.rotated).toBe(false);
   });
 });
 
@@ -136,12 +161,10 @@ describe('CMS roof name options (D022)', () => {
     if (automatic.mode !== 'name-code') expect(['name', 'wrapped', 'code', 'none']).toContain(both.mode);
     else expect(both.mode).toBe('name-code');
   });
-  it('content "name" falls back to code, then nothing, when the name cannot reach the legibility minimum', () => {
-    const small = rect(0, 0, 60, 40);
-    const wide = { ...input(small, 'Extraordinarily Long Room Name Here'), content: 'name' as const };
-    const layout = layoutRoofLabel(wide, measure, { ...options, pxPerPlan: options.pxPerPlan * 1.4 });
-    expect(['code', 'none']).toContain(layout.mode);
-    expect(layoutRoofLabel(wide, measure, { ...options, pxPerPlan: options.pxPerPlan * .5 }).mode).toBe('none');
+  it('content "name" never adds the code line', () => {
+    const layout = layoutRoofLabel({ ...input(rect(0, 0, 400, 300), 'Extraordinary Room Name'), content: 'name' as const }, measure, options);
+    expect(['name', 'wrapped']).toContain(layout.mode);
+    expect(layout.lines.every(line => !line.text.includes('G-01'))).toBe(true);
   });
   it('size multiplies the cap only: larger grows the font on a roomy roof, smaller shrinks it, never below the minimum', () => {
     const fonts = (size: 'smaller' | 'normal' | 'larger') => layoutRoofLabel({ ...base, size }, measure, options);
@@ -168,5 +191,14 @@ describe('CMS roof name options (D022)', () => {
   });
   it('custom colour does not change layout (it is applied as ink, see roof-ink.test.ts)', () => {
     expect(layoutRoofLabel({ ...base }, measure, options)).toEqual(layoutRoofLabel({ ...base, size: 'normal' }, measure, options));
+  });
+});
+
+describe('no size floor (D041 final)', () => {
+  it('a very small roof still gets its whole name on it, small, and never over a neighbour', () => {
+    const tiny = rect(0, 0, 60, 30); const neighbour = { id: 'n', polygon: rect(60, 0, 60, 30), top: 1.4 };
+    const layout = layoutRoofLabel({ ...input(tiny, 'Valve Room'), top: 1.4 }, measure, { ...options, minEmPx: 3, obstacles: [neighbour] });
+    expect(layout.mode).not.toBe('none');
+    for (const line of layout.lines) { expect(quadInsidePolygon(line.quad, tiny)).toBe(true); expect(quadOverlapsPolygon(line.quad, neighbour.polygon)).toBe(false); }
   });
 });

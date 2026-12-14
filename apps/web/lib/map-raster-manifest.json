@@ -1,12 +1,12 @@
 {
   "B03/01": {
     "url": "/maps/B03/01/master.raster.avif",
-    "revision": "216bc632cf2fd09f",
-    "bytes": 35560,
+    "revision": "d737eb73596504e9",
+    "bytes": 35304,
     "width": 2048,
     "height": 1024,
     "format": "avif",
-    "quality": 37,
+    "quality": 56,
     "budget": 35840,
     "inkColor": "#344255",
     "cut": {
@@ -20,17 +20,32 @@
       "rawArea": 1420610,
       "closedArea": 1505431
     },
-    "inputSha256": "aa5109a084ec5d99a65c289bc7ce63dc44ce5b204b212186d83395f2d7957737",
-    "settingsVersion": 3
+    "display": {
+      "removedPaths": 2971,
+      "clippedPaths": 226,
+      "categories": {
+        "doors": 1064,
+        "blockEdges": 1611,
+        "underAroundBlocksClipped": 192,
+        "liftsEscalators": 296,
+        "liftsEscalatorsClipped": 34,
+        "columns": 0,
+        "columnsClipped": 0,
+        "sofaPatch": 0,
+        "sofaPatchClipped": 0
+      }
+    },
+    "inputSha256": "66ee3dac9a86102dc1debd464ed9a75f0915a5d0a13415f83055b2539ae2d2da",
+    "settingsVersion": 6
   },
   "B03/02": {
     "url": "/maps/B03/02/master.raster.avif",
-    "revision": "0086094f79913939",
-    "bytes": 35740,
+    "revision": "b4532f0dd3d72dd8",
+    "bytes": 35617,
     "width": 2048,
     "height": 1024,
     "format": "avif",
-    "quality": 46,
+    "quality": 75,
     "budget": 35840,
     "inkColor": "#394657",
     "cut": {
@@ -44,17 +59,32 @@
       "rawArea": 1027597,
       "closedArea": 1089821
     },
-    "inputSha256": "57fe3640d2e3aa955a88229119db3c44fec6241eacb865a8f3ce4442308701ce",
-    "settingsVersion": 3
+    "display": {
+      "removedPaths": 2896,
+      "clippedPaths": 331,
+      "categories": {
+        "doors": 2400,
+        "blockEdges": 432,
+        "underAroundBlocksClipped": 328,
+        "liftsEscalators": 64,
+        "liftsEscalatorsClipped": 3,
+        "columns": 0,
+        "columnsClipped": 0,
+        "sofaPatch": 0,
+        "sofaPatchClipped": 0
+      }
+    },
+    "inputSha256": "58cb1079ff79d5517c5b17af93113936ce6e1060b97abb44455777cdd958ea09",
+    "settingsVersion": 6
   },
   "B03/GF": {
     "url": "/maps/B03/GF/master.raster.avif",
-    "revision": "7b8422b760c4cfa0",
-    "bytes": 34939,
+    "revision": "b2dde61e116619bd",
+    "bytes": 35576,
     "width": 2048,
     "height": 1024,
     "format": "avif",
-    "quality": 35,
+    "quality": 61,
     "budget": 35840,
     "inkColor": "#344255",
     "cut": {
@@ -68,7 +98,22 @@
       "rawArea": 1582034,
       "closedArea": 1648658
     },
-    "inputSha256": "d4fe5679f356fa85dd3f2e6ab30aa58ee0b5a23c229b6ca1bc3add057f7d99c4",
-    "settingsVersion": 3
+    "display": {
+      "removedPaths": 5375,
+      "clippedPaths": 378,
+      "categories": {
+        "doors": 3878,
+        "blockEdges": 1012,
+        "underAroundBlocksClipped": 347,
+        "liftsEscalators": 482,
+        "liftsEscalatorsClipped": 29,
+        "columns": 3,
+        "columnsClipped": 2,
+        "sofaPatch": 0,
+        "sofaPatchClipped": 0
+      }
+    },
+    "inputSha256": "bc89061bfdab4c7615b0e32a4fc8820dedf8c2acadbc2d15015b4c859ae18ef4",
+    "settingsVersion": 6
   }
 }
