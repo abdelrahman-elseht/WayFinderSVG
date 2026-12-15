@@ -7,3 +7,10 @@
 .alt-gap{flex:none;width:.6em}
 .alt-char{display:grid;place-items:center;min-width:calc(var(--alt-size) / 2);height:var(--alt-size);font-weight:700;color:var(--ink)}
 .route-destination-alt{margin:0 0 .5em}
+/* D053: in the route captions over the map, Braille and signs stay a strip: the current step's pictures are capped near the text height,
+   its Braille is a little smaller, and the next step shows its text only (its pictures and cells come when it becomes the current step). */
+.route-captions .alt-signs{--alt-size:calc(30 * var(--u));gap:calc(2 * var(--u))}
+.route-captions .alt-braille{font-size:.8em;line-height:1.3;margin-top:0}
+.route-captions .caption-current .alt-source{font-size:.8em}
+.route-captions .caption-next :is(.alt-signs,.alt-braille){display:none}
+.route-captions .caption-next .alt-source{display:inline;font-size:1em;margin:0}
