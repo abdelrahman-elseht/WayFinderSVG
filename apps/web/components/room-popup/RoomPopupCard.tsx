@@ -10,6 +10,7 @@ import { t } from '@wayfinding/i18n';
 import { SourceThumbnail, type DestinationDetailsProps } from '../DestinationDetails';
 import { isPlaceholderVideo } from '../RoomContentPresentation';
 import { a11yStore, useA11y } from '../a11y/a11y-store';
+import { SignLabel } from '../a11y/AltText';
 import { POPUP } from './popupModel';
 
 export type RoomPopupCardProps = Omit<DestinationDetailsProps, 'collapsed' | 'preview'> & {
@@ -63,7 +64,7 @@ export function RoomPopupCard({ room, content: raw, floor, language, audioSuppor
       <button type="button" className="rp-round rp-close" aria-label={t(language, 'close')} onClick={onClose}><X size={20} strokeWidth={2.5} aria-hidden="true" /></button>
       {voiceAllowed && <button type="button" className="rp-round rp-mute" aria-label={t(language, muted ? 'unmuteVoice' : 'muteVoice')} aria-pressed={muted} disabled={!audioSupported} onClick={() => a11yStore.set({ voiceMuted: !muted })}>{muted ? <VolumeX size={20} strokeWidth={2.5} aria-hidden="true" /> : <Volume2 size={20} strokeWidth={2.5} aria-hidden="true" />}</button>}
       <div className="rp-over">
-        <h2 className="rp-title">{room.name[language]}</h2>
+        <h2 className="rp-title"><SignLabel text={room.name[language]} language={language} /></h2>
         <p className="rp-meta"><bdi>{room.code}</bdi><span aria-hidden="true"> · </span>{floor.name[language]}</p>
       </div>
     </div>
@@ -76,8 +77,8 @@ export function RoomPopupCard({ room, content: raw, floor, language, audioSuppor
         </button>}
       </div>
       <div className="rp-actions">
-        <button type="button" className="rp-btn rp-start" onClick={onStart}>{t(language, 'setStart')}</button>
-        <button type="button" className="rp-btn rp-go" onClick={onDestination}>{t(language, 'setDestination')}</button>
+        <button type="button" className="rp-btn rp-start" onClick={onStart}><SignLabel text={t(language, 'setStart')} language={language} /></button>
+        <button type="button" className="rp-btn rp-go" onClick={onDestination}><SignLabel text={t(language, 'setDestination')} language={language} /></button>
       </div>
     </div>
   </aside>;

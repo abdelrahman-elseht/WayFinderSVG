@@ -1,5 +1,14 @@
 # Decisions
 
+## D054 - Sign language under every screen label (2026-12-15)
+
+User request 2026-12-15: with Sign language on, titles, room names, modes and buttons stayed text only. The user chose signs on all the text.
+
+- `SignLabel` (AltText.tsx) shows a label's fingerspelling under its text when Sign language is on, and the plain text otherwise. It loads the same lazy renderer as the route text, so nothing extra loads while Sign language is off. Braille stays on the route text only (D053).
+- Covered: header (brand, building, reset), directory heading, welcome, tabs, room names and categories, start and destination labels, route buttons, playback and Follow view buttons, the floor switch, Low reach, the room card title and its two buttons, and every title, option and switch name in the accessibility panel.
+- Left as text: hint sentences under the panel options, room descriptions and notes, dropdown options (native selects cannot hold pictures), the vertical directory tab (the pictures break its rotated layout) and counts (digits would repeat).
+- The pictures are capped at about 1.35 em (18 to 34 px) and wrap inside their own label (`.alt-ui`, alt-text.css). The screen is busy with signs on everywhere; that is the trade the user chose.
+
 ## D053 - Farther touch zoom-out, zoom in Follow view, text size that shows (2026-12-15)
 
 User request 2026-12-15: touch zoom-out stopped before the - button did; after using the route bar the map could not be zoomed out; the text size buttons and the other accessibility options seemed to do little; check Braille and sign language.

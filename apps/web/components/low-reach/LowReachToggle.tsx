@@ -6,12 +6,13 @@ import { ArrowDownToLine } from 'lucide-react';
 import type { Language } from '@wayfinding/map-engine';
 import { t } from '@wayfinding/i18n';
 import { a11yStore, useA11y } from '../a11y/a11y-store';
+import { SignLabel } from '../a11y/AltText';
 import './low-reach.css';
 
 export function LowReachToggle({ language }: { language: Language }) {
   const on = useA11y(settings => settings.lowReach);
   return <button type="button" className="lr-toggle" aria-pressed={on} data-on={on} data-testid="low-reach-toggle" title={t(language, 'lrToggleHint')} onClick={() => a11yStore.set({ lowReach: !on })}>
     <ArrowDownToLine className="lr-icon" aria-hidden="true" focusable="false" />
-    <span>{t(language, 'lrToggle')}</span>
+    <span><SignLabel text={t(language, 'lrToggle')} language={language} /></span>
   </button>;
 }

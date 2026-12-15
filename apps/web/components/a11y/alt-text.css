@@ -14,3 +14,14 @@
 .route-captions .caption-current .alt-source{font-size:.8em}
 .route-captions .caption-next :is(.alt-signs,.alt-braille){display:none}
 .route-captions .caption-next .alt-source{display:inline;font-size:1em;margin:0}
+/* D054: screen labels (SignLabel: titles, headings, buttons, modes, room names) keep their text at its own size with a row of small sign
+   pictures under it, about one and a half letters high, so a button or heading grows a little instead of filling its panel. */
+.alt-ui{display:inline-flex;flex-direction:column;align-items:flex-start;gap:.12em;max-width:100%;vertical-align:top;text-align:start}
+.alt-ui .alt-source{font-size:1em;font-weight:inherit;line-height:inherit;margin:0}
+.alt-ui{min-width:0}
+.alt-ui .alt-signs{--alt-size:clamp(18px, 1.35em, 34px);gap:.06em;white-space:normal;max-width:100%}
+.alt-ui .alt-signs img{border-radius:4px}
+.alt-ui .alt-char{font-size:.8em}
+:is(.qa-segmented,.mode-tabs,.playback-controls,.qa-footer,.rp-btn) .alt-ui{align-items:center;text-align:center}
+:is(.qa-segmented,.mode-tabs,.playback-controls,.qa-footer,.rp-btn) .alt-signs{justify-content:center}
+.mode-tabs button{min-width:0}
