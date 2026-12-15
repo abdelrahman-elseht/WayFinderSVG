@@ -25,7 +25,7 @@ export const RASTER_HEIGHT = 1024;
 export const RASTER_BYTE_BUDGET = 35840; // user choice 2026-12-12: 35 KB looks the same as 46 KB
 export const CANDIDATE_BYTE_BUDGET = 35840;
 // Bump when rendering or encoder settings change so cached rasters regenerate.
-export const RASTER_SETTINGS_VERSION = 6;
+export const RASTER_SETTINGS_VERSION = 10;
 // Compression app settings (src/automatic-compression-worker.js) except speed: 10 there is for interactive use, 6 is smaller and fine offline.
 export const AVIF_OPTIONS = { speed: 6, qualityAlpha: -1, bitDepth: 8, subsample: 2, enableSharpYUV: true };
 export const BLOCK_FOOTPRINT_SOURCE = 'apps/web/components/blockFootprint.ts';
@@ -71,8 +71,8 @@ export function computeCutMask(root, polygons, navigable) {
 }
 
 // Door symbols removed; drawing under or around raised blocks and lift/escalator footprints removed or clipped (see map_display_filter.py).
-export function computeDisplayRemovals(root, svg, { blocks, lifts, columns, sofas }, { arcIds, leafIds }) {
-  return runPythonJson(root, DISPLAY_FILTER_SCRIPT, { svg, blocks, lifts, columns, sofas, arcIds, leafIds }, 'Python with shapely was not found (see the pipeline Python setup); needed to find door symbols and block edges');
+export function computeDisplayRemovals(root, svg, { blocks, lifts, columns, sofas, outline = /** @type {number[][][]} */ ([]), voids = /** @type {number[][][]} */ ([]), voidIds = /** @type {string[]} */ ([]) }, { arcIds, leafIds }) {
+  return runPythonJson(root, DISPLAY_FILTER_SCRIPT, { svg, blocks, lifts, columns, sofas, outline, voids, voidIds, arcIds, leafIds }, 'Python with shapely was not found (see the pipeline Python setup); needed to find door symbols and block edges');
 }
 
 // Door swing arcs and leaves listed as door-gap candidates in the floor review data (ids of the original master.svg paths).
@@ -95,6 +95,14 @@ export function readColumnsAndSofas(root, building, floor) {
   const columns = existsSync(columnsPath) ? JSON.parse(readFileSync(columnsPath, 'utf8')).columns.map(c => rectPolygon(c.centre, c.size, c.rotation)) : [];
   const sofas = existsSync(seatingPath) ? JSON.parse(readFileSync(seatingPath, 'utf8')).placements.map(p => rectPolygon(p.centre, SOFA_SIZE, p.rotation)) : [];
   return { columns, sofas };
+}
+
+// Void (atrium) outlines from <floor>.void.json: the polygons and their source path ids. The frame lines of a void are exempt from the display removal (see map_display_filter.py); a floor without a file has none.
+export function readVoids(root, building, floor) {
+  const voidPath = path.join(root, 'data/buildings', building, `${floor}.void.json`);
+  if (!existsSync(voidPath)) return { voids: [], voidIds: [] };
+  const voidFile = JSON.parse(readFileSync(voidPath, 'utf8'));
+  return { voids: voidFile.voids.map(v => v.polygon), voidIds: voidFile.voids.flatMap(v => v.sourcePathIds) };
 }
 
 export function readReviewDoorIds(root, building, floor) {
@@ -129,14 +137,15 @@ export function writeDisplayReview(root, floorData, removal) {
   const review = {
     schemaVersion: 2,
     floor: `${floorData.building.id}/${floorData.floor.id}`,
-    method: 'Display-only edits to master.svg before the cut mask: door swing arcs and leaves from the review data, door symbols and curved door swings removed; drawing within the wall-face margin of raised blocks and of lift/escalator footprints removed (whole paths) or clipped (partial paths). Rules: scripts/integration/map_display_filter.py. master.svg is not changed.',
+    method: 'Display-only edits to master.svg before the cut mask: door swing arcs and leaves from the review data, door symbols and curved door swings removed; drawing inside the building outline (the filled closed union of the navigable areas, rooms, blocks, lifts, columns and sofas) removed or clipped, except the outer envelope band (linework with at least 80 % of its length within 12 units of the outline boundary, which keeps the 6.5-unit wall-face margin); drawing outside the outline within 16 units of raised blocks, 3D columns, sofa patches and lift/escalator footprints removed (whole paths) or clipped (partial paths); the void frame lines of <floor>.void.json (listed source paths within 60 units of the void outline) are exempt from these rules and listed under restored. Rules: scripts/integration/map_display_filter.py. master.svg is not changed.',
     tolerances: removal.tolerances,
-    counts: { removedPaths: removal.removed.length, clippedPaths: removal.clipped.length, categories: counts },
+    counts: { removedPaths: removal.removed.length, clippedPaths: removal.clipped.length, restoredPaths: removal.restored.length, categories: counts },
     removed: removal.removed.map(({ id, layer, reason, extent, maxDistance, removedLength }) => ({ id, layer, reason, extent, maxDistance, removedLength })),
     clipped: removal.clipped.map(({ id, layer, reason, removedLength, keptLength }) => ({ id, layer, reason, removedLength, keptLength })),
+    restored: removal.restored.map(({ id, layer, reason, restoredLength }) => ({ id, layer, reason, restoredLength })),
   };
   writeFileSync(path.join(root, 'data/buildings', floorData.building.id, `${floorData.floor.id}.display-removed.review.json`), `${JSON.stringify(review, null, 2)}\n`);
-  return { removedPaths: removal.removed.length, clippedPaths: removal.clipped.length, categories: counts };
+  return { removedPaths: removal.removed.length, clippedPaths: removal.clipped.length, restoredPaths: removal.restored.length, categories: counts };
 }
 
 // Original SVG wrapped in a mask: white everywhere, black over the cut polygons (rings per polygon, even-odd so holes stay open).
@@ -239,7 +248,8 @@ export async function prepareMapRasters(root, bundles, { force = false } = {}) {
       const roomBlocks = footprints.raisedBlockPolygons(floorData.rooms, []);
       const liftFootprints = (floorData.mapFeatures ?? []).filter(feature => feature.kind === 'elevator' || feature.kind === 'escalator').map(feature => feature.polygon);
       const { columns, sofas } = readColumnsAndSofas(root, floorData.building.id, floorData.floor.id);
-      const inputSha256 = sha256([textSha256(svg), sha256(JSON.stringify([blockPolygons, navigable, reviewIds, roomBlocks, liftFootprints, columns, sofas])), textSha256(readFileSync(path.join(root, CUT_MASK_SCRIPT), 'utf8')), textSha256(readFileSync(path.join(root, DISPLAY_FILTER_SCRIPT), 'utf8')), RASTER_BYTE_BUDGET].join(':'));
+      const { voids, voidIds } = readVoids(root, floorData.building.id, floorData.floor.id);
+      const inputSha256 = sha256([textSha256(svg), sha256(JSON.stringify([blockPolygons, navigable, reviewIds, roomBlocks, liftFootprints, columns, sofas, voids, voidIds])), textSha256(readFileSync(path.join(root, CUT_MASK_SCRIPT), 'utf8')), textSha256(readFileSync(path.join(root, DISPLAY_FILTER_SCRIPT), 'utf8')), RASTER_BYTE_BUDGET].join(':'));
       const rasterAsset = rasterFileFor(floorData.floor.mapAsset);
       const displayAsset = displaySvgFileFor(floorData.floor.mapAsset);
       const rasterPath = path.join(root, 'apps/web/public', rasterAsset.slice(1));
@@ -257,7 +267,8 @@ export async function prepareMapRasters(root, bundles, { force = false } = {}) {
         encode = await loadAvifEncoder(root);
         sharp = await loadSharp(root);
       }
-      const removal = computeDisplayRemovals(root, svg, { blocks: roomBlocks, lifts: liftFootprints, columns, sofas }, reviewIds);
+      const outline = [...navigable, ...floorData.rooms.map(room => room.polygon)];
+      const removal = computeDisplayRemovals(root, svg, { blocks: roomBlocks, lifts: liftFootprints, columns, sofas, outline, voids, voidIds }, reviewIds);
       const display = writeDisplayReview(root, floorData, removal);
       const cut = computeCutMask(root, blockPolygons, navigable);
       const displaySvg = buildDisplaySvg(editDisplayPaths(svg, removal), cut.polygons);

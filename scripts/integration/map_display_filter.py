@@ -1,6 +1,6 @@
 """Owns: the display-only edits to master.svg for the map raster: door symbols removed, drawing under and around raised blocks and lifts/escalators removed or clipped (called by scripts/integration/map-raster.mjs).
 
-Reads JSON on stdin: {"svg": "<master.svg text>", "blocks": [[[x, y], ...], ...], "lifts": [[[x, y], ...], ...], "columns": [[[x, y], ...], ...], "sofas": [[[x, y], ...], ...], "arcIds": [...], "leafIds": [...]}. columns and sofas are closed footprint polygons (rectangles rotated by map-raster.mjs readColumnsAndSofas).
+Reads JSON on stdin: {"svg": "<master.svg text>", "blocks": [[[x, y], ...], ...], "lifts": [[[x, y], ...], ...], "columns": [[[x, y], ...], ...], "sofas": [[[x, y], ...], ...], "outline": [[[x, y], ...], ...], "arcIds": [...], "leafIds": [...]}. columns and sofas are closed footprint polygons (rectangles rotated by map-raster.mjs readColumnsAndSofas). outline is the navigable areas and room polygons of the floor; the building outline is their closed union (outline_fill).
 Writes JSON on stdout: {"removed": [...], "clipped": [...], "tolerances": {...}}. A removed entry drops the whole path element; a clipped entry
 replaces the path's d with the parts that lie outside the margin (drawing units, in the path's own frame). Ids and reasons only; master.svg is never written.
 
@@ -8,13 +8,14 @@ Door reasons (whole paths, first match wins):
 - review-door-arc / review-door-leaf: the swing arc or leaf of a door-gap candidate in the floor review file (arcIds, leafIds).
 - door-symbol: a door-layer path (A-DOOR, A-DOOR-INT, A-DOOR-STEP, A-GLAZING-DOOR-*) no larger than DOOR_MAX_EXTENT. These are swing arcs, leaf panels and door-leaf rectangles; longer door-layer runs are wall lines.
 - door-arc-at-block: a curved path no larger than DOOR_MAX_EXTENT, not facade or stair, whose sampled points all lie within DOOR_TOLERANCE of a raised block edge (door swings the review data does not list).
-Drawing reasons (all other paths, including facade, stair and lift linework), computed on the part of each path that lies within MARGIN of a raised block or of a lift/escalator footprint:
+Drawing reasons (all other paths, including glazing, stair, handrail, structure and lift linework), computed on the part of each path that lies within DISPLAY_MARGIN of a raised block, 3D column, sofa patch or lift/escalator footprint:
 - block-edge: the whole path lies under or around raised blocks, so the whole path is removed.
 - block-clip: only part of the path lies under or around raised blocks; that part is clipped away.
 - lift-escalator / lift-escalator-clip: the same for elevator and escalator footprints (the path's larger share is lift, not block).
-3D columns (footprint, COLUMN_MARGIN) and sofa patches (exact 40 x 18 rectangle, no margin) use the same clip logic; reasons column, column-clip, sofa-patch, sofa-patch-clip.
-Lift and escalator footprint: the minimum rotated rectangle of the feature polygon, which is the box the 3D model stands on (apps/web/components/map-render/landmarkPlacement.ts). Its margin is LIFT_MARGIN, which also covers the landing outlines.
-MARGIN is the measured wall-face offset (wall faces sit at 0, about 3.0 and about 5.8 drawing units off a block edge on GF, 01 and 02); the map_cut_mask closing radius is not used because it is half a corridor (13 to 33 units) and would cut corridor walls.
+- column / column-clip and sofa-patch / sofa-patch-clip: the same for 3D columns and sofa patches (40 x 18 rectangles).
+Building interior: every piece inside the filled building outline (outline_fill of the navigable areas, rooms, blocks, lifts, columns and sofas) is removed or clipped, whatever its layer (partitions, frames, glazing, brackets, ticks, dashes, dots), except outer envelope pieces. Outer envelope pieces are linework whose length lies at least OUTER_SHARE within OUTER_ENVELOPE_DISTANCE of the outline boundary, judged piece by piece. They keep the earlier wall-face margins (OUTER_MARGIN 6.5, OUTER_LIFT_MARGIN 8.5, no sofa margin) and are removed only where they hug a block or lift, or lie beyond the band inside the outline. Outside the outline, linework gets DISPLAY_MARGIN. The outline is an approximation from the navigable areas and rooms; it is the only envelope source and is not verified.
+Lift and escalator footprint: the minimum rotated rectangle of the feature polygon, which is the box the 3D model stands on (apps/web/components/map-render/landmarkPlacement.ts).
+DISPLAY_MARGIN is 16 drawing units: the 15-unit clearance requested for the display copy, plus one unit so a clipped remainder never starts on the 15-unit boundary. The map_cut_mask closing radius is not used because it is half a corridor (13 to 33 units) and would cut corridor walls.
 Distances are in master drawing units, after each path's group transform. Block footprints are the runtime selection (apps/web/components/blockFootprint.ts) passed in by the caller. Does not own: the cut mask (map_cut_mask.py), the rendering (map-raster.mjs), or the review-data ids (data/buildings/<building>/<floor>.review.json).
 """
 import json
@@ -28,9 +29,16 @@ from shapely.geometry import LineString, MultiLineString, Polygon
 from shapely.ops import unary_union
 
 NS = '{http://www.w3.org/2000/svg}'
-MARGIN = 6.5           # wall-face offset from a block footprint edge (see module docstring)
-COLUMN_MARGIN = 6.5    # 3D columns: the same wall-face margin as a block edge
-LIFT_MARGIN = 8.5      # lift and escalator landing outlines sit 7.6 to 8.2 units from the footprint on floor 02 (measured)
+DISPLAY_MARGIN = 16.0  # drawing clearance from raised blocks, lifts, escalators, 3D columns and sofa patches (see module docstring)
+MARGIN = DISPLAY_MARGIN
+LIFT_MARGIN = DISPLAY_MARGIN
+COLUMN_MARGIN = DISPLAY_MARGIN
+SOFA_MARGIN = DISPLAY_MARGIN
+OUTER_MARGIN = 6.5     # outer walls: wall-face offset from a block edge (wall faces sit at 0, about 3.0 and about 5.8 on GF, 01 and 02)
+OUTER_LIFT_MARGIN = 8.5  # outer walls next to a lift or escalator: landing outlines sit 7.6 to 8.2 units out on floor 02 (measured)
+OUTLINE_CLOSING = 12.0  # closing radius that joins the room and corridor fragments into one building outline (wall gaps up to 24 units)
+OUTER_ENVELOPE_DISTANCE = 12.0  # linework within this distance of the building outline is outer wall: the closed room outline sits 0 to 10 units inside the outer wall and cladding faces (measured on GF, the west cladding at 8 to 10)
+OUTER_SHARE = 0.8  # a piece is outer wall when at least this share of its length lies within OUTER_ENVELOPE_DISTANCE (short brackets touching the outline are not)
 DOOR_TOLERANCE = 8.0   # door swings sit in and beside the notch, up to about 7 units off the edge (GF glass doors)
 DOOR_MAX_EXTENT = 60.0  # the largest door swing or leaf on the three floors is about 45 units across; longer door-layer runs are walls
 SAMPLES_PER_CURVE = 8
@@ -38,6 +46,8 @@ DOOR_LAYER = re.compile(r'DOOR|GLAZING-DOOR', re.I)
 FACADE_LAYER = re.compile(r'SKIN|CLADDING|SLABEDGE|LOUVER|A-GLAZING-6700', re.I)
 KEEP_LAYER = re.compile(r'STAIR|FLOR-STRS|HANDRAIL|ELEV', re.I)
 DOOR_REASONS = ('review-door-arc', 'review-door-leaf', 'door-symbol', 'door-arc-at-block')
+VOID_EDGE_DISTANCE = 60.0  # void frame lines and post marks sit up to 56 units from the void outline (measured on floor 01); only pieces of the listed void source paths within this distance are exempt
+VOID_EXEMPTION_REASON = 'void edge, user 2026-12-15'
 
 
 def parse_matrix(value):
@@ -149,13 +159,35 @@ def lift_footprint(polygon):
 
 
 # (category, region, whole-path reason, clipped reason). Order is the tie-break: a lift wins a tie with a block, as before.
-def build_regions(data):
+def build_regions(data, block_margin, lift_margin, column_margin, sofa_margin):
     return [
-        ('lift', unary_union([lift_footprint(p).buffer(LIFT_MARGIN) for p in data['lifts']]) if data['lifts'] else Polygon(), 'lift-escalator', 'lift-escalator-clip'),
-        ('block', margin_region(data['blocks'], MARGIN), 'block-edge', 'block-clip'),
-        ('column', margin_region(data['columns'], COLUMN_MARGIN), 'column', 'column-clip'),
-        ('sofa', margin_region(data['sofas'], 0.0), 'sofa-patch', 'sofa-patch-clip'),
+        ('lift', unary_union([lift_footprint(p).buffer(lift_margin) for p in data['lifts']]) if data['lifts'] else Polygon(), 'lift-escalator', 'lift-escalator-clip'),
+        ('block', margin_region(data['blocks'], block_margin), 'block-edge', 'block-clip'),
+        ('column', margin_region(data['columns'], column_margin), 'column', 'column-clip'),
+        ('sofa', margin_region(data['sofas'], sofa_margin), 'sofa-patch', 'sofa-patch-clip'),
     ]
+
+
+def outline_fill(outline):
+    """Filled building outline: the navigable areas and rooms closed with OUTLINE_CLOSING (bridges the wall gaps between fragments,
+    keeps the outer wall faces; holes are filled, so a light well counts as inside). Every closed part counts, so the detached
+    south-east service rooms are included. None when no outline is given."""
+    if not outline:
+        return None
+    union = unary_union([Polygon(p).buffer(0) for p in outline])
+    closed = union.buffer(OUTLINE_CLOSING).buffer(-OUTLINE_CLOSING)
+    parts = list(closed.geoms) if hasattr(closed, 'geoms') else [closed]
+    return unary_union([Polygon(part.exterior) for part in parts if not part.is_empty])
+
+
+def region_set(regions):
+    return regions, unary_union([r for _, r, _, _ in regions])
+
+
+def exempt_void_edges(rs, void_zone):
+    """Region set without the void edge zone: pieces of void frame paths there are not removed by any drawing rule."""
+    regions, region = rs
+    return [(name, area.difference(void_zone), whole, clip) for name, area, whole, clip in regions], region.difference(void_zone)
 
 
 def main():
@@ -163,8 +195,23 @@ def main():
     arc_ids, leaf_ids = set(data['arcIds']), set(data['leafIds'])
     blocks = [Polygon(p).buffer(0) for p in data['blocks']]
     block_boundary = unary_union([block.boundary for block in blocks])
-    regions = build_regions(data)
-    region = unary_union([r for _, r, _, _ in regions])
+    # Blocks, lifts, columns and sofas are inside the building too: they close the stair and lift cores that the rooms leave out.
+    # The envelope band is measured from the navigable areas and rooms only; the block, lift, column and sofa footprints
+    # (also inside the building) only add to the interior.
+    room_fill = outline_fill(data.get('outline'))
+    zone = room_fill.boundary.buffer(OUTER_ENVELOPE_DISTANCE) if room_fill is not None else None
+    fill = outline_fill(list(data.get('outline') or []) + list(data['blocks']) + list(data['lifts']) + list(data['columns']) + list(data['sofas']))
+    building = fill if fill is not None else Polygon()
+    # Interior: everything inside the building outline is removed, except the outer envelope band (outer pieces, next line).
+    # Outer envelope pieces keep the wall-face margins and are removed only beyond the band (interior far from the outline).
+    inner = region_set(build_regions(data, MARGIN, LIFT_MARGIN, COLUMN_MARGIN, SOFA_MARGIN) + [('interior', building, 'interior', 'interior-clip')])
+    outer = region_set(build_regions(data, OUTER_MARGIN, OUTER_LIFT_MARGIN, OUTER_MARGIN, 0.0) + [('interior', building.buffer(-OUTER_ENVELOPE_DISTANCE), 'interior', 'interior-clip')])
+    void_polygons = [Polygon(v).buffer(0) for v in data.get('voids') or []]
+    void_ids = set(data.get('voidIds') or [])
+    void_zone = unary_union([v.exterior for v in void_polygons]).buffer(VOID_EDGE_DISTANCE) if void_polygons else None
+    inner_void = exempt_void_edges(inner, void_zone) if void_zone is not None else None
+    outer_void = exempt_void_edges(outer, void_zone) if void_zone is not None else None
+    restored = []
     paths = []
     walk(ET.fromstring(data['svg'].encode('utf8')), (1.0, 0.0, 0.0, 1.0, 0.0, 0.0), paths)
     removed, clipped = [], []
@@ -192,14 +239,20 @@ def main():
         if reason:
             removed.append({'id': path_id, 'layer': layer, 'reason': reason, 'extent': round(extent, 2), 'maxDistance': round(reach, 3), 'd': d})
             continue
-        if region.is_empty:
-            continue
-        kept_lines, removed_length, kept_length = [], 0.0, 0.0
-        shares = {name: 0.0 for name, _, _, _ in regions}
+        is_void = void_zone is not None and path_id in void_ids
+        kept_lines, removed_length, kept_length, restored_length = [], 0.0, 0.0, 0.0
+        shares = {name: 0.0 for name, _, _, _ in inner[0]}
         for piece in master:
             if len(piece) < 2:
                 continue
             line = LineString(piece)
+            # Each piece is judged on its own: a piece near the outline keeps the wall-face margins, the rest of the path does not.
+            near_outline = zone is not None and line.length > 0 and line.intersection(zone).length >= OUTER_SHARE * line.length
+            regions, region = outer if near_outline else inner
+            if is_void:
+                regions, region = outer_void if near_outline else inner_void
+                base_region = outer[1] if near_outline else inner[1]
+                restored_length += line.difference(region).length - line.difference(base_region).length
             if line.length == 0 or not line.intersects(region):
                 kept_lines.append(piece)
                 kept_length += line.length
@@ -210,9 +263,11 @@ def main():
             removed_length += line.length - outside.length
             kept_length += outside.length
             kept_lines.extend(line_parts(outside))
+        if restored_length > 1e-9:
+            restored.append({'id': path_id, 'layer': layer, 'reason': VOID_EXEMPTION_REASON, 'restoredLength': round(restored_length, 3)})
         if removed_length == 0:
             continue
-        name, _, whole_reason, clip_reason = max(regions, key=lambda entry: shares[entry[0]])
+        name, _, whole_reason, clip_reason = max(inner[0], key=lambda entry: shares[entry[0]])
         if kept_length <= 1e-9 or not kept_lines:
             removed.append({'id': path_id, 'layer': layer, 'reason': whole_reason, 'extent': round(extent, 2), 'removedLength': round(removed_length, 3), 'keptLength': 0.0, 'd': d})
         else:
@@ -220,7 +275,8 @@ def main():
     json.dump({
         'removed': removed,
         'clipped': clipped,
-        'tolerances': {'blockMargin': MARGIN, 'liftMargin': LIFT_MARGIN, 'columnMargin': COLUMN_MARGIN, 'sofaMargin': 0.0, 'doorTolerance': DOOR_TOLERANCE, 'doorMaxExtent': DOOR_MAX_EXTENT},
+        'restored': restored,
+        'tolerances': {'blockMargin': MARGIN, 'liftMargin': LIFT_MARGIN, 'columnMargin': COLUMN_MARGIN, 'sofaMargin': SOFA_MARGIN, 'outerBlockMargin': OUTER_MARGIN, 'outerLiftMargin': OUTER_LIFT_MARGIN, 'outerEnvelopeDistance': OUTER_ENVELOPE_DISTANCE, 'interiorRule': 'all drawing inside the building outline removed except outer envelope pieces', 'outerShare': OUTER_SHARE, 'doorTolerance': DOOR_TOLERANCE, 'doorMaxExtent': DOOR_MAX_EXTENT, 'voidEdgeDistance': VOID_EDGE_DISTANCE, 'voidExemption': VOID_EXEMPTION_REASON},
     }, sys.stdout)
 
 

@@ -1,31 +1,47 @@
 {
   "schemaVersion": 2,
   "floor": "B03/01",
-  "method": "Display-only edits to master.svg before the cut mask: door swing arcs and leaves from the review data, door symbols and curved door swings removed; drawing within the wall-face margin of raised blocks and of lift/escalator footprints removed (whole paths) or clipped (partial paths). Rules: scripts/integration/map_display_filter.py. master.svg is not changed.",
+  "method": "Display-only edits to master.svg before the cut mask: door swing arcs and leaves from the review data, door symbols and curved door swings removed; drawing inside the building outline (the filled closed union of the navigable areas, rooms, blocks, lifts, columns and sofas) removed or clipped, except the outer envelope band (linework with at least 80 % of its length within 12 units of the outline boundary, which keeps the 6.5-unit wall-face margin); drawing outside the outline within 16 units of raised blocks, 3D columns, sofa patches and lift/escalator footprints removed (whole paths) or clipped (partial paths); the void frame lines of <floor>.void.json (listed source paths within 60 units of the void outline) are exempt from these rules and listed under restored. Rules: scripts/integration/map_display_filter.py. master.svg is not changed.",
   "tolerances": {
-    "blockMargin": 6.5,
-    "liftMargin": 8.5,
-    "columnMargin": 6.5,
-    "sofaMargin": 0,
+    "blockMargin": 16,
+    "liftMargin": 16,
+    "columnMargin": 16,
+    "sofaMargin": 16,
+    "outerBlockMargin": 6.5,
+    "outerLiftMargin": 8.5,
+    "outerEnvelopeDistance": 12,
+    "interiorRule": "all drawing inside the building outline removed except outer envelope pieces",
+    "outerShare": 0.8,
     "doorTolerance": 8,
-    "doorMaxExtent": 60
+    "doorMaxExtent": 60,
+    "voidEdgeDistance": 60,
+    "voidExemption": "void edge, user 2026-12-15"
   },
   "counts": {
-    "removedPaths": 2971,
-    "clippedPaths": 226,
+    "removedPaths": 3162,
+    "clippedPaths": 114,
+    "restoredPaths": 15,
     "categories": {
       "doors": 1064,
-      "blockEdges": 1611,
-      "underAroundBlocksClipped": 192,
-      "liftsEscalators": 296,
-      "liftsEscalatorsClipped": 34,
+      "blockEdges": 1730,
+      "underAroundBlocksClipped": 106,
+      "liftsEscalators": 313,
+      "liftsEscalatorsClipped": 0,
       "columns": 0,
       "columnsClipped": 0,
       "sofaPatch": 0,
-      "sofaPatchClipped": 0
+      "sofaPatchClipped": 0,
+      "undefined": null
     }
   },
   "removed": [
+    {
+      "id": "0001-path-02675",
+      "layer": "03-XA-B03-FIRST FLOOR SKIN$0$A-GLAZ",
+      "reason": "block-edge",
+      "extent": 2.79,
+      "removedLength": 2.8
+    },
     {
       "id": "0001-path-03273",
       "layer": "03-XA-B03-FIRST FLOOR SKIN$0$A-ELEV",
@@ -67,6 +83,13 @@
       "reason": "block-edge",
       "extent": 164.37,
       "removedLength": 340.013
+    },
+    {
+      "id": "0001-path-05994",
+      "layer": "A-WALL",
+      "reason": "block-edge",
+      "extent": 164.37,
+      "removedLength": 362.249
     },
     {
       "id": "0001-path-05995",
@@ -111,6 +134,20 @@
       "removedLength": 319.195
     },
     {
+      "id": "0001-path-06003",
+      "layer": "A-WALL",
+      "reason": "lift-escalator",
+      "extent": 15,
+      "removedLength": 39.01
+    },
+    {
+      "id": "0001-path-06004",
+      "layer": "A-WALL",
+      "reason": "lift-escalator",
+      "extent": 15,
+      "removedLength": 39.046
+    },
+    {
       "id": "0001-path-06007",
       "layer": "A-WALL",
       "reason": "block-edge",
@@ -123,6 +160,27 @@
       "reason": "block-edge",
       "extent": 7.26,
       "removedLength": 22.35
+    },
+    {
+      "id": "0001-path-06009",
+      "layer": "A-WALL",
+      "reason": "block-edge",
+      "extent": 310.02,
+      "removedLength": 2508.892
+    },
+    {
+      "id": "0001-path-06010",
+      "layer": "A-WALL",
+      "reason": "block-edge",
+      "extent": 6.21,
+      "removedLength": 16.811
+    },
+    {
+      "id": "0001-path-06011",
+      "layer": "A-WALL",
+      "reason": "block-edge",
+      "extent": 45.03,
+      "removedLength": 109.688
     },
     {
       "id": "0001-path-06012",
@@ -146,6 +204,20 @@
       "removedLength": 33.443
     },
     {
+      "id": "0001-path-06018",
+      "layer": "A-WALL",
+      "reason": "block-edge",
+      "extent": 119.16,
+      "removedLength": 295.335
+    },
+    {
+      "id": "0001-path-06019",
+      "layer": "A-WALL",
+      "reason": "interior",
+      "extent": 7.05,
+      "removedLength": 22.314
+    },
+    {
       "id": "0001-path-06020",
       "layer": "A-WALL",
       "reason": "block-edge",
@@ -158,6 +230,13 @@
       "reason": "block-edge",
       "extent": 119.43,
       "removedLength": 180.465
+    },
+    {
+      "id": "0001-path-06022",
+      "layer": "A-WALL",
+      "reason": "block-edge",
+      "extent": 314.88,
+      "removedLength": 1585.32
     },
     {
       "id": "0001-path-06023",
@@ -223,6 +302,13 @@
       "removedLength": 456.64
     },
     {
+      "id": "0001-path-06038",
+      "layer": "A-GYPSUM BOARD",
+      "reason": "block-edge",
+      "extent": 137.1,
+      "removedLength": 340.025
+    },
+    {
       "id": "0001-path-06039",
       "layer": "A-GYPSUM BOARD",
       "reason": "block-edge",
@@ -251,11 +337,32 @@
       "removedLength": 192.162
     },
     {
+      "id": "0001-path-06043",
+      "layer": "A-WALL",
+      "reason": "block-edge",
+      "extent": 109.02,
+      "removedLength": 371.055
+    },
+    {
+      "id": "0001-path-06044",
+      "layer": "A-WALL",
+      "reason": "block-edge",
+      "extent": 76.83,
+      "removedLength": 164.344
+    },
+    {
       "id": "0001-path-06045",
       "layer": "A-WALL",
       "reason": "block-edge",
       "extent": 19.65,
       "removedLength": 67.301
+    },
+    {
+      "id": "0001-path-06047",
+      "layer": "A-WALL",
+      "reason": "block-edge",
+      "extent": 105.96,
+      "removedLength": 440.227
     },
     {
       "id": "0001-path-06049",
@@ -326,6 +433,34 @@
       "reason": "block-edge",
       "extent": 162.69,
       "removedLength": 326.627
+    },
+    {
+      "id": "0001-path-06069",
+      "layer": "A-WALL",
+      "reason": "block-edge",
+      "extent": 186.57,
+      "removedLength": 384.609
+    },
+    {
+      "id": "0001-path-06070",
+      "layer": "A-WALL",
+      "reason": "block-edge",
+      "extent": 186.57,
+      "removedLength": 384.439
+    },
+    {
+      "id": "0001-path-06071",
+      "layer": "A-WALL",
+      "reason": "interior",
+      "extent": 362.88,
+      "removedLength": 738.877
+    },
+    {
+      "id": "0001-path-06072",
+      "layer": "A-WALL",
+      "reason": "block-edge",
+      "extent": 23.25,
+      "removedLength": 84.663
     },
     {
       "id": "0001-path-06073",
@@ -461,6 +596,13 @@
       "removedLength": 301
     },
     {
+      "id": "0001-path-06108",
+      "layer": "A-WALL-02",
+      "reason": "interior",
+      "extent": 398.46,
+      "removedLength": 888.574
+    },
+    {
       "id": "0001-path-06109",
       "layer": "A-INT-GLAZ-01",
       "reason": "block-edge",
@@ -487,6 +629,13 @@
       "reason": "block-edge",
       "extent": 162.39,
       "removedLength": 369.436
+    },
+    {
+      "id": "0001-path-06113",
+      "layer": "A-WALL",
+      "reason": "interior",
+      "extent": 20.73,
+      "removedLength": 94.919
     },
     {
       "id": "0001-path-06114",
@@ -650,6 +799,27 @@
       "removedLength": 110.429
     },
     {
+      "id": "0001-path-06183",
+      "layer": "A-WALL",
+      "reason": "lift-escalator",
+      "extent": 13.32,
+      "removedLength": 37.625
+    },
+    {
+      "id": "0001-path-06184",
+      "layer": "A-WALL",
+      "reason": "lift-escalator",
+      "extent": 26.55,
+      "removedLength": 64.177
+    },
+    {
+      "id": "0001-path-06185",
+      "layer": "A-WALL",
+      "reason": "lift-escalator",
+      "extent": 13.32,
+      "removedLength": 37.654
+    },
+    {
       "id": "0001-path-06186",
       "layer": "A-WALL-02",
       "reason": "block-edge",
@@ -797,11 +967,74 @@
       "removedLength": 277.88
     },
     {
+      "id": "0001-path-08027",
+      "layer": "A-CONC",
+      "reason": "block-edge",
+      "extent": 23.1,
+      "removedLength": 66.924
+    },
+    {
+      "id": "0001-path-08028",
+      "layer": "A-CONC",
+      "reason": "block-edge",
+      "extent": 23.55,
+      "removedLength": 78.06
+    },
+    {
+      "id": "0001-path-08029",
+      "layer": "A-CONC",
+      "reason": "block-edge",
+      "extent": 23.52,
+      "removedLength": 78.056
+    },
+    {
+      "id": "0001-path-08030",
+      "layer": "A-CONC",
+      "reason": "block-edge",
+      "extent": 23.55,
+      "removedLength": 78.06
+    },
+    {
+      "id": "0001-path-08031",
+      "layer": "A-CONC",
+      "reason": "block-edge",
+      "extent": 23.64,
+      "removedLength": 80.831
+    },
+    {
+      "id": "0001-path-08032",
+      "layer": "A-CONC",
+      "reason": "interior",
+      "extent": 23.52,
+      "removedLength": 77.996
+    },
+    {
+      "id": "0001-path-08033",
+      "layer": "A-CONC",
+      "reason": "block-edge",
+      "extent": 23.1,
+      "removedLength": 66.869
+    },
+    {
+      "id": "0001-path-08034",
+      "layer": "A-CONC",
+      "reason": "block-edge",
+      "extent": 23.1,
+      "removedLength": 66.864
+    },
+    {
       "id": "0001-path-08037",
       "layer": "A-CONC",
       "reason": "block-edge",
       "extent": 22.32,
       "removedLength": 78
+    },
+    {
+      "id": "0001-path-08038",
+      "layer": "A-CONC",
+      "reason": "block-edge",
+      "extent": 23.67,
+      "removedLength": 66.856
     },
     {
       "id": "0001-path-08039",
@@ -818,6 +1051,34 @@
       "removedLength": 78.014
     },
     {
+      "id": "0001-path-08041",
+      "layer": "A-CONC",
+      "reason": "block-edge",
+      "extent": 24.48,
+      "removedLength": 78.014
+    },
+    {
+      "id": "0001-path-08042",
+      "layer": "A-CONC",
+      "reason": "block-edge",
+      "extent": 24.48,
+      "removedLength": 78.048
+    },
+    {
+      "id": "0001-path-08043",
+      "layer": "A-CONC",
+      "reason": "block-edge",
+      "extent": 24.09,
+      "removedLength": 72.465
+    },
+    {
+      "id": "0001-path-08044",
+      "layer": "A-CONC",
+      "reason": "block-edge",
+      "extent": 24.15,
+      "removedLength": 66.88
+    },
+    {
       "id": "0001-path-08045",
       "layer": "A-CONC",
       "reason": "block-edge",
@@ -825,9 +1086,51 @@
       "removedLength": 72.47
     },
     {
-      "id": "0001-path-08057",
+      "id": "0001-path-08046",
       "layer": "A-CONC",
       "reason": "block-edge",
+      "extent": 24.51,
+      "removedLength": 66.902
+    },
+    {
+      "id": "0001-path-08047",
+      "layer": "A-CONC",
+      "reason": "block-edge",
+      "extent": 26.07,
+      "removedLength": 78.069
+    },
+    {
+      "id": "0001-path-08048",
+      "layer": "A-CONC",
+      "reason": "interior",
+      "extent": 26.07,
+      "removedLength": 78.09
+    },
+    {
+      "id": "0001-path-08049",
+      "layer": "A-CONC",
+      "reason": "interior",
+      "extent": 31.65,
+      "removedLength": 89.141
+    },
+    {
+      "id": "0001-path-08050",
+      "layer": "A-CONC",
+      "reason": "block-edge",
+      "extent": 31.68,
+      "removedLength": 89.178
+    },
+    {
+      "id": "0001-path-08054",
+      "layer": "A-CONC",
+      "reason": "interior",
+      "extent": 32.19,
+      "removedLength": 89.176
+    },
+    {
+      "id": "0001-path-08057",
+      "layer": "A-CONC",
+      "reason": "lift-escalator",
       "extent": 22.32,
       "removedLength": 72.48
     },
@@ -839,11 +1142,60 @@
       "removedLength": 72.434
     },
     {
+      "id": "0001-path-08073",
+      "layer": "A-CONC",
+      "reason": "interior",
+      "extent": 25.32,
+      "removedLength": 78.048
+    },
+    {
       "id": "0001-path-08074",
       "layer": "A-CONC",
       "reason": "block-edge",
       "extent": 24.72,
       "removedLength": 72.434
+    },
+    {
+      "id": "0001-path-08075",
+      "layer": "A-CONC",
+      "reason": "block-edge",
+      "extent": 24.75,
+      "removedLength": 72.493
+    },
+    {
+      "id": "0001-path-08076",
+      "layer": "A-CONC",
+      "reason": "block-edge",
+      "extent": 25.29,
+      "removedLength": 72.485
+    },
+    {
+      "id": "0001-path-08077",
+      "layer": "A-CONC",
+      "reason": "block-edge",
+      "extent": 25.29,
+      "removedLength": 72.465
+    },
+    {
+      "id": "0001-path-08078",
+      "layer": "A-CONC",
+      "reason": "block-edge",
+      "extent": 25.26,
+      "removedLength": 72.448
+    },
+    {
+      "id": "0001-path-08100",
+      "layer": "A-CONC",
+      "reason": "block-edge",
+      "extent": 25.59,
+      "removedLength": 72.461
+    },
+    {
+      "id": "0001-path-08137",
+      "layer": "A-CONC",
+      "reason": "block-edge",
+      "extent": 222.3,
+      "removedLength": 1517.486
     },
     {
       "id": "0001-path-08139",
@@ -886,6 +1238,13 @@
       "reason": "block-edge",
       "extent": 158.13,
       "removedLength": 329.728
+    },
+    {
+      "id": "0001-path-08234",
+      "layer": "A-CONC",
+      "reason": "block-edge",
+      "extent": 210.66,
+      "removedLength": 1130.355
     },
     {
       "id": "0001-path-08239",
@@ -2057,6 +2416,27 @@
       "removedLength": 41.953
     },
     {
+      "id": "0001-path-09211",
+      "layer": "03-XA-B03-CORE FIRST$0$A-FURN-FIXD",
+      "reason": "block-edge",
+      "extent": 57.6,
+      "removedLength": 61.402
+    },
+    {
+      "id": "0001-path-09212",
+      "layer": "03-XA-B03-CORE FIRST$0$A-FURN-FIXD",
+      "reason": "lift-escalator",
+      "extent": 52.92,
+      "removedLength": 56.409
+    },
+    {
+      "id": "0001-path-09213",
+      "layer": "03-XA-B03-CORE FIRST$0$A-FURN-FIXD",
+      "reason": "lift-escalator",
+      "extent": 49.95,
+      "removedLength": 53.238
+    },
+    {
       "id": "0001-path-09214",
       "layer": "03-XA-B03-CORE FIRST$0$A-FURN-FIXD",
       "reason": "lift-escalator",
@@ -2286,6 +2666,27 @@
       "reason": "lift-escalator",
       "extent": 39.21,
       "removedLength": 39.215
+    },
+    {
+      "id": "0001-path-09247",
+      "layer": "03-XA-B03-CORE FIRST$0$A-FURN-FIXD",
+      "reason": "interior",
+      "extent": 61.38,
+      "removedLength": 61.388
+    },
+    {
+      "id": "0001-path-09248",
+      "layer": "03-XA-B03-CORE FIRST$0$A-FURN-FIXD",
+      "reason": "interior",
+      "extent": 56.4,
+      "removedLength": 56.407
+    },
+    {
+      "id": "0001-path-09249",
+      "layer": "03-XA-B03-CORE FIRST$0$A-FURN-FIXD",
+      "reason": "lift-escalator",
+      "extent": 53.22,
+      "removedLength": 53.227
     },
     {
       "id": "0001-path-09250",
@@ -2519,6 +2920,27 @@
       "removedLength": 39.215
     },
     {
+      "id": "0001-path-09283",
+      "layer": "03-XA-B03-CORE FIRST$0$A-FURN-FIXD",
+      "reason": "block-edge",
+      "extent": 61.38,
+      "removedLength": 61.388
+    },
+    {
+      "id": "0001-path-09284",
+      "layer": "03-XA-B03-CORE FIRST$0$A-FURN-FIXD",
+      "reason": "block-edge",
+      "extent": 56.4,
+      "removedLength": 56.407
+    },
+    {
+      "id": "0001-path-09285",
+      "layer": "03-XA-B03-CORE FIRST$0$A-FURN-FIXD",
+      "reason": "lift-escalator",
+      "extent": 53.25,
+      "removedLength": 53.257
+    },
+    {
       "id": "0001-path-09286",
       "layer": "03-XA-B03-CORE FIRST$0$A-FURN-FIXD",
       "reason": "lift-escalator",
@@ -2596,6 +3018,83 @@
       "removedLength": 135.089
     },
     {
+      "id": "0001-path-09349",
+      "layer": "03-XA-B03-FIRST FLOOR PLAN$0$A-HANDRAIL",
+      "reason": "interior",
+      "extent": 80.31,
+      "removedLength": 80.317
+    },
+    {
+      "id": "0001-path-09350",
+      "layer": "03-XA-B03-FIRST FLOOR PLAN$0$A-HANDRAIL",
+      "reason": "block-edge",
+      "extent": 80.4,
+      "removedLength": 80.472
+    },
+    {
+      "id": "0001-path-09351",
+      "layer": "03-XA-B03-FIRST FLOOR PLAN$0$A-HANDRAIL",
+      "reason": "interior",
+      "extent": 80.34,
+      "removedLength": 80.346
+    },
+    {
+      "id": "0001-path-09352",
+      "layer": "03-XA-B03-FIRST FLOOR PLAN$0$A-HANDRAIL",
+      "reason": "block-edge",
+      "extent": 80.25,
+      "removedLength": 80.321
+    },
+    {
+      "id": "0001-path-09353",
+      "layer": "03-XA-B03-FIRST FLOOR PLAN$0$A-HANDRAIL",
+      "reason": "block-edge",
+      "extent": 47.43,
+      "removedLength": 47.502
+    },
+    {
+      "id": "0001-path-09354",
+      "layer": "03-XA-B03-FIRST FLOOR PLAN$0$A-HANDRAIL",
+      "reason": "block-edge",
+      "extent": 48.06,
+      "removedLength": 48.18
+    },
+    {
+      "id": "0001-path-09355",
+      "layer": "03-XA-B03-FIRST FLOOR PLAN$0$A-HANDRAIL",
+      "reason": "block-edge",
+      "extent": 47.34,
+      "removedLength": 47.411
+    },
+    {
+      "id": "0001-path-09356",
+      "layer": "03-XA-B03-FIRST FLOOR PLAN$0$A-HANDRAIL",
+      "reason": "block-edge",
+      "extent": 48.03,
+      "removedLength": 48.15
+    },
+    {
+      "id": "0001-path-09357",
+      "layer": "03-XA-B03-FIRST FLOOR PLAN$0$A-HANDRAIL",
+      "reason": "block-edge",
+      "extent": 49.05,
+      "removedLength": 51.563
+    },
+    {
+      "id": "0001-path-09358",
+      "layer": "03-XA-B03-FIRST FLOOR PLAN$0$A-HANDRAIL",
+      "reason": "block-edge",
+      "extent": 49.05,
+      "removedLength": 51.563
+    },
+    {
+      "id": "0001-path-09359",
+      "layer": "03-XA-B03-FIRST FLOOR PLAN$0$A-HANDRAIL",
+      "reason": "block-edge",
+      "extent": 1.38,
+      "removedLength": 2.22
+    },
+    {
       "id": "0001-path-09360",
       "layer": "03-XA-B03-FIRST FLOOR PLAN$0$A-HANDRAIL",
       "reason": "block-edge",
@@ -2603,9 +3102,107 @@
       "removedLength": 2.22
     },
     {
+      "id": "0001-path-09361",
+      "layer": "03-XA-B03-FIRST FLOOR PLAN$0$A-HANDRAIL",
+      "reason": "block-edge",
+      "extent": 76.92,
+      "removedLength": 80.85
+    },
+    {
+      "id": "0001-path-09362",
+      "layer": "03-XA-B03-FIRST FLOOR PLAN$0$A-HANDRAIL",
+      "reason": "block-edge",
+      "extent": 79.56,
+      "removedLength": 83.62
+    },
+    {
+      "id": "0001-path-09363",
+      "layer": "03-XA-B03-FIRST FLOOR PLAN$0$A-HANDRAIL",
+      "reason": "block-edge",
+      "extent": 96.12,
+      "removedLength": 101.038
+    },
+    {
+      "id": "0001-path-09364",
+      "layer": "03-XA-B03-FIRST FLOOR PLAN$0$A-HANDRAIL",
+      "reason": "block-edge",
+      "extent": 76.89,
+      "removedLength": 80.812
+    },
+    {
+      "id": "0001-path-09365",
+      "layer": "03-XA-B03-FIRST FLOOR PLAN$0$A-HANDRAIL",
+      "reason": "block-edge",
+      "extent": 1.38,
+      "removedLength": 2.22
+    },
+    {
+      "id": "0001-path-09366",
+      "layer": "03-XA-B03-FIRST FLOOR PLAN$0$A-HANDRAIL",
+      "reason": "interior",
+      "extent": 79.53,
+      "removedLength": 83.592
+    },
+    {
+      "id": "0001-path-09367",
+      "layer": "03-XA-B03-FIRST FLOOR PLAN$0$A-HANDRAIL",
+      "reason": "block-edge",
+      "extent": 1.38,
+      "removedLength": 2.22
+    },
+    {
+      "id": "0001-path-09368",
+      "layer": "03-XA-B03-FIRST FLOOR PLAN$0$A-HANDRAIL",
+      "reason": "block-edge",
+      "extent": 94.77,
+      "removedLength": 99.615
+    },
+    {
+      "id": "0001-path-09369",
+      "layer": "03-XA-B03-FIRST FLOOR PLAN$0$A-HANDRAIL",
+      "reason": "block-edge",
+      "extent": 1.38,
+      "removedLength": 2.22
+    },
+    {
+      "id": "0001-path-09370",
+      "layer": "03-XA-B03-FIRST FLOOR PLAN$0$A-HANDRAIL",
+      "reason": "block-edge",
+      "extent": 1.38,
+      "removedLength": 2.22
+    },
+    {
+      "id": "0001-path-09371",
+      "layer": "03-XA-B03-FIRST FLOOR PLAN$0$A-HANDRAIL",
+      "reason": "block-edge",
+      "extent": 1.38,
+      "removedLength": 2.22
+    },
+    {
+      "id": "0001-path-09372",
+      "layer": "03-XA-B03-FIRST FLOOR PLAN$0$A-HANDRAIL",
+      "reason": "interior",
+      "extent": 123.3,
+      "removedLength": 129.604
+    },
+    {
+      "id": "0001-path-09373",
+      "layer": "03-XA-B03-FIRST FLOOR PLAN$0$A-HANDRAIL",
+      "reason": "interior",
+      "extent": 123.3,
+      "removedLength": 129.595
+    },
+    {
       "id": "0001-path-09374",
       "layer": "03-XA-B03-FIRST FLOOR PLAN$0$A-HANDRAIL",
       "reason": "block-edge",
+      "extent": 1.38,
+      "removedLength": 2.22
+    },
+    {
+      "id": "0001-path-09375",
+      "layer": "03-XA-B03-FIRST FLOOR PLAN$0$A-HANDRAIL",
+      "reason": "interior",
       "extent": 1.38,
       "removedLength": 2.22
     },
@@ -2757,11 +3354,32 @@
       "removedLength": 2.291
     },
     {
+      "id": "0001-path-09397",
+      "layer": "03-XA-B03-FIRST FLOOR PLAN$0$A-HANDRAIL",
+      "reason": "block-edge",
+      "extent": 1.41,
+      "removedLength": 2.219
+    },
+    {
+      "id": "0001-path-09398",
+      "layer": "03-XA-B03-FIRST FLOOR PLAN$0$A-HANDRAIL",
+      "reason": "block-edge",
+      "extent": 1.41,
+      "removedLength": 2.215
+    },
+    {
       "id": "0001-path-09399",
       "layer": "03-XA-B03-FIRST FLOOR PLAN$0$A-HANDRAIL",
       "reason": "block-edge",
       "extent": 94.5,
       "removedLength": 94.547
+    },
+    {
+      "id": "0001-path-09400",
+      "layer": "03-XA-B03-FIRST FLOOR PLAN$0$A-HANDRAIL",
+      "reason": "block-edge",
+      "extent": 97.14,
+      "removedLength": 97.336
     },
     {
       "id": "0001-path-09401",
@@ -2771,6 +3389,27 @@
       "removedLength": 94.637
     },
     {
+      "id": "0001-path-09402",
+      "layer": "03-XA-B03-FIRST FLOOR PLAN$0$A-HANDRAIL",
+      "reason": "block-edge",
+      "extent": 97.2,
+      "removedLength": 97.396
+    },
+    {
+      "id": "0001-path-09403",
+      "layer": "03-XA-B03-FIRST FLOOR PLAN$0$A-HANDRAIL",
+      "reason": "block-edge",
+      "extent": 1.41,
+      "removedLength": 2.227
+    },
+    {
+      "id": "0001-path-09404",
+      "layer": "03-XA-B03-FIRST FLOOR PLAN$0$A-HANDRAIL",
+      "reason": "block-edge",
+      "extent": 77.43,
+      "removedLength": 77.755
+    },
+    {
       "id": "0001-path-09405",
       "layer": "03-XA-B03-FIRST FLOOR PLAN$0$A-HANDRAIL",
       "reason": "block-edge",
@@ -2778,11 +3417,25 @@
       "removedLength": 77.752
     },
     {
+      "id": "0001-path-09406",
+      "layer": "03-XA-B03-FIRST FLOOR PLAN$0$A-HANDRAIL",
+      "reason": "block-edge",
+      "extent": 77.46,
+      "removedLength": 77.782
+    },
+    {
       "id": "0001-path-09407",
       "layer": "03-XA-B03-FIRST FLOOR PLAN$0$A-HANDRAIL",
       "reason": "block-edge",
       "extent": 77.25,
       "removedLength": 77.782
+    },
+    {
+      "id": "0001-path-09408",
+      "layer": "03-XA-B03-FIRST FLOOR PLAN$0$A-HANDRAIL",
+      "reason": "block-edge",
+      "extent": 1.41,
+      "removedLength": 2.225
     },
     {
       "id": "0001-path-09409",
@@ -2855,6 +3508,20 @@
       "removedLength": 18.457
     },
     {
+      "id": "0001-path-09419",
+      "layer": "03-XA-B03-FIRST FLOOR PLAN$0$A-HANDRAIL",
+      "reason": "block-edge",
+      "extent": 19.08,
+      "removedLength": 19.854
+    },
+    {
+      "id": "0001-path-09420",
+      "layer": "03-XA-B03-FIRST FLOOR PLAN$0$A-HANDRAIL",
+      "reason": "block-edge",
+      "extent": 54.9,
+      "removedLength": 57.123
+    },
+    {
       "id": "0001-path-09421",
       "layer": "03-XA-B03-FIRST FLOOR PLAN$0$A-HANDRAIL",
       "reason": "block-edge",
@@ -2883,7 +3550,21 @@
       "removedLength": 2.205
     },
     {
+      "id": "0001-path-09425",
+      "layer": "03-XA-B03-FIRST FLOOR PLAN$0$A-HANDRAIL",
+      "reason": "interior",
+      "extent": 80.37,
+      "removedLength": 83.624
+    },
+    {
       "id": "0001-path-09426",
+      "layer": "03-XA-B03-FIRST FLOOR PLAN$0$A-HANDRAIL",
+      "reason": "block-edge",
+      "extent": 1.38,
+      "removedLength": 2.202
+    },
+    {
+      "id": "0001-path-09427",
       "layer": "03-XA-B03-FIRST FLOOR PLAN$0$A-HANDRAIL",
       "reason": "block-edge",
       "extent": 1.38,
@@ -2925,9 +3606,23 @@
       "removedLength": 2.202
     },
     {
+      "id": "0001-path-09433",
+      "layer": "03-XA-B03-FIRST FLOOR PLAN$0$A-HANDRAIL",
+      "reason": "block-edge",
+      "extent": 56.25,
+      "removedLength": 58.528
+    },
+    {
       "id": "0001-path-09434",
       "layer": "03-XA-B03-FIRST FLOOR PLAN$0$A-HANDRAIL",
       "reason": "block-edge",
+      "extent": 80.34,
+      "removedLength": 83.595
+    },
+    {
+      "id": "0001-path-09435",
+      "layer": "03-XA-B03-FIRST FLOOR PLAN$0$A-HANDRAIL",
+      "reason": "interior",
       "extent": 80.34,
       "removedLength": 83.595
     },
@@ -2939,11 +3634,25 @@
       "removedLength": 83.595
     },
     {
+      "id": "0001-path-09437",
+      "layer": "03-XA-B03-FIRST FLOOR PLAN$0$A-HANDRAIL",
+      "reason": "block-edge",
+      "extent": 80.37,
+      "removedLength": 83.624
+    },
+    {
       "id": "0001-path-09438",
       "layer": "03-XA-B03-FIRST FLOOR PLAN$0$A-HANDRAIL",
       "reason": "block-edge",
       "extent": 17.04,
       "removedLength": 17.736
+    },
+    {
+      "id": "0001-path-09439",
+      "layer": "03-XA-B03-FIRST FLOOR PLAN$0$A-HANDRAIL",
+      "reason": "block-edge",
+      "extent": 18.39,
+      "removedLength": 19.141
     },
     {
       "id": "0001-path-09440",
@@ -2958,6 +3667,13 @@
       "reason": "block-edge",
       "extent": 63.6,
       "removedLength": 65.64
+    },
+    {
+      "id": "0001-path-09442",
+      "layer": "03-XA-B03-FIRST FLOOR PLAN$0$A-HANDRAIL",
+      "reason": "block-edge",
+      "extent": 64.02,
+      "removedLength": 65.661
     },
     {
       "id": "0001-path-09443",
@@ -2995,6 +3711,20 @@
       "removedLength": 0.03
     },
     {
+      "id": "0001-path-09449",
+      "layer": "03-XA-B03-FIRST FLOOR PLAN$0$A-HANDRAIL",
+      "reason": "block-edge",
+      "extent": 163.83,
+      "removedLength": 164.042
+    },
+    {
+      "id": "0001-path-09450",
+      "layer": "03-XA-B03-FIRST FLOOR PLAN$0$A-HANDRAIL",
+      "reason": "block-edge",
+      "extent": 1.41,
+      "removedLength": 2.215
+    },
+    {
       "id": "0001-path-09451",
       "layer": "03-XA-B03-FIRST FLOOR PLAN$0$A-HANDRAIL",
       "reason": "block-edge",
@@ -3009,11 +3739,32 @@
       "removedLength": 2.209
     },
     {
+      "id": "0001-path-09454",
+      "layer": "03-XA-B03-FIRST FLOOR PLAN$0$A-HANDRAIL",
+      "reason": "block-edge",
+      "extent": 23.64,
+      "removedLength": 23.702
+    },
+    {
+      "id": "0001-path-09455",
+      "layer": "03-XA-B03-FIRST FLOOR PLAN$0$A-HANDRAIL",
+      "reason": "block-edge",
+      "extent": 23.7,
+      "removedLength": 23.762
+    },
+    {
       "id": "0001-path-09456",
       "layer": "03-XA-B03-FIRST FLOOR PLAN$0$A-HANDRAIL",
       "reason": "block-edge",
       "extent": 1.41,
       "removedLength": 2.211
+    },
+    {
+      "id": "0001-path-09457",
+      "layer": "03-XA-B03-FIRST FLOOR PLAN$0$A-HANDRAIL",
+      "reason": "block-edge",
+      "extent": 1.41,
+      "removedLength": 2.215
     },
     {
       "id": "0001-path-09458",
@@ -3023,6 +3774,20 @@
       "removedLength": 2.216
     },
     {
+      "id": "0001-path-09459",
+      "layer": "03-XA-B03-FIRST FLOOR PLAN$0$A-HANDRAIL",
+      "reason": "block-edge",
+      "extent": 1.41,
+      "removedLength": 2.218
+    },
+    {
+      "id": "0001-path-09460",
+      "layer": "03-XA-B03-FIRST FLOOR PLAN$0$A-HANDRAIL",
+      "reason": "block-edge",
+      "extent": 62.64,
+      "removedLength": 62.921
+    },
+    {
       "id": "0001-path-09461",
       "layer": "03-XA-B03-FIRST FLOOR PLAN$0$A-HANDRAIL",
       "reason": "block-edge",
@@ -3030,11 +3795,32 @@
       "removedLength": 50.135
     },
     {
+      "id": "0001-path-09462",
+      "layer": "03-XA-B03-FIRST FLOOR PLAN$0$A-HANDRAIL",
+      "reason": "block-edge",
+      "extent": 80.79,
+      "removedLength": 81.77
+    },
+    {
+      "id": "0001-path-09463",
+      "layer": "03-XA-B03-FIRST FLOOR PLAN$0$A-HANDRAIL",
+      "reason": "block-edge",
+      "extent": 62.67,
+      "removedLength": 62.951
+    },
+    {
       "id": "0001-path-09464",
       "layer": "03-XA-B03-FIRST FLOOR PLAN$0$A-HANDRAIL",
       "reason": "block-edge",
       "extent": 49.86,
       "removedLength": 50.165
+    },
+    {
+      "id": "0001-path-09465",
+      "layer": "03-XA-B03-FIRST FLOOR PLAN$0$A-HANDRAIL",
+      "reason": "block-edge",
+      "extent": 80.82,
+      "removedLength": 81.8
     },
     {
       "id": "0001-path-09466",
@@ -3058,6 +3844,13 @@
       "removedLength": 36.767
     },
     {
+      "id": "0001-path-09469",
+      "layer": "03-XA-B03-FIRST FLOOR PLAN$0$A-HANDRAIL",
+      "reason": "interior",
+      "extent": 76.02,
+      "removedLength": 77.845
+    },
+    {
       "id": "0001-path-09470",
       "layer": "03-XA-B03-FIRST FLOOR PLAN$0$A-HANDRAIL",
       "reason": "block-edge",
@@ -3070,6 +3863,13 @@
       "reason": "block-edge",
       "extent": 36.24,
       "removedLength": 36.831
+    },
+    {
+      "id": "0001-path-09472",
+      "layer": "03-XA-B03-FIRST FLOOR PLAN$0$A-HANDRAIL",
+      "reason": "interior",
+      "extent": 76.08,
+      "removedLength": 77.904
     },
     {
       "id": "0001-path-09473",
@@ -3112,6 +3912,13 @@
       "reason": "block-edge",
       "extent": 1.38,
       "removedLength": 2.202
+    },
+    {
+      "id": "0001-path-09480",
+      "layer": "03-XA-B03-FIRST FLOOR PLAN$0$A-HANDRAIL",
+      "reason": "block-edge",
+      "extent": 80.34,
+      "removedLength": 83.595
     },
     {
       "id": "0001-path-09481",
@@ -3168,6 +3975,34 @@
       "reason": "block-edge",
       "extent": 1.4,
       "removedLength": 2.219
+    },
+    {
+      "id": "0001-path-09493",
+      "layer": "03-XA-B03-FIRST FLOOR PLAN$0$A-HANDRAIL",
+      "reason": "block-edge",
+      "extent": 1.41,
+      "removedLength": 2.209
+    },
+    {
+      "id": "0001-path-09494",
+      "layer": "03-XA-B03-FIRST FLOOR PLAN$0$A-HANDRAIL",
+      "reason": "block-edge",
+      "extent": 1.41,
+      "removedLength": 2.211
+    },
+    {
+      "id": "0001-path-09495",
+      "layer": "03-XA-B03-FIRST FLOOR PLAN$0$A-HANDRAIL",
+      "reason": "block-edge",
+      "extent": 1.41,
+      "removedLength": 2.272
+    },
+    {
+      "id": "0001-path-09496",
+      "layer": "03-XA-B03-FIRST FLOOR PLAN$0$A-HANDRAIL",
+      "reason": "block-edge",
+      "extent": 1.41,
+      "removedLength": 2.222
     },
     {
       "id": "0001-path-09498",
@@ -3266,6 +4101,13 @@
       "reason": "block-edge",
       "extent": 1.41,
       "removedLength": 2.272
+    },
+    {
+      "id": "0001-path-09512",
+      "layer": "03-XA-B03-FIRST FLOOR PLAN$0$A-HANDRAIL",
+      "reason": "block-edge",
+      "extent": 1.39,
+      "removedLength": 2.212
     },
     {
       "id": "0001-path-09513",
@@ -5746,6 +6588,13 @@
       "removedLength": 2.91
     },
     {
+      "id": "0001-path-11985",
+      "layer": "03-XA-B03-FIRST FLOOR PLAN$0$A-FLOR-STRS",
+      "reason": "interior",
+      "extent": 40.29,
+      "removedLength": 77.34
+    },
+    {
       "id": "0001-path-11986",
       "layer": "03-XA-B03-FIRST FLOOR PLAN$0$A-FLOR-STRS",
       "reason": "lift-escalator",
@@ -5830,6 +6679,13 @@
       "removedLength": 2.91
     },
     {
+      "id": "0001-path-12053",
+      "layer": "03-XA-B03-FIRST FLOOR PLAN$0$A-FLOR-STRS",
+      "reason": "interior",
+      "extent": 40.29,
+      "removedLength": 77.31
+    },
+    {
       "id": "0001-path-12055",
       "layer": "03-XA-B03-FIRST FLOOR PLAN$0$A-FLOR-STRS",
       "reason": "lift-escalator",
@@ -5844,6 +6700,13 @@
       "removedLength": 53.085
     },
     {
+      "id": "0001-path-12062",
+      "layer": "A-INT-GLAZ-01",
+      "reason": "interior",
+      "extent": 88.74,
+      "removedLength": 893.481
+    },
+    {
       "id": "0001-path-12063",
       "layer": "A-WALL",
       "reason": "lift-escalator",
@@ -5856,6 +6719,13 @@
       "reason": "block-edge",
       "extent": 6,
       "removedLength": 22.296
+    },
+    {
+      "id": "0001-path-12127",
+      "layer": "A-CONC",
+      "reason": "block-edge",
+      "extent": 6,
+      "removedLength": 22.328
     },
     {
       "id": "0001-path-12131",
@@ -5884,6 +6754,13 @@
       "reason": "block-edge",
       "extent": 7.02,
       "removedLength": 22.257
+    },
+    {
+      "id": "0001-path-12147",
+      "layer": "A-CONC",
+      "reason": "block-edge",
+      "extent": 7.2,
+      "removedLength": 22.332
     },
     {
       "id": "0001-path-12151",
@@ -9176,11 +10053,32 @@
       "removedLength": 2.25
     },
     {
+      "id": "0001-path-14146",
+      "layer": "A-CONC",
+      "reason": "block-edge",
+      "extent": 7.14,
+      "removedLength": 22.319
+    },
+    {
       "id": "0001-path-14210",
       "layer": "A-INT-GLAZ-01",
       "reason": "block-edge",
       "extent": 18.93,
       "removedLength": 47.285
+    },
+    {
+      "id": "0001-path-14211",
+      "layer": "A-INT-GLAZ-01",
+      "reason": "block-edge",
+      "extent": 24.24,
+      "removedLength": 62.266
+    },
+    {
+      "id": "0001-path-14212",
+      "layer": "A-INT-GLAZ-01",
+      "reason": "block-edge",
+      "extent": 24.24,
+      "removedLength": 62.265
     },
     {
       "id": "0001-path-14232",
@@ -9316,6 +10214,13 @@
       "removedLength": 197.878
     },
     {
+      "id": "0002-path-01829",
+      "layer": "03-XA-B03-FIRST FLOOR SKIN$0$A-GLAZ",
+      "reason": "block-edge",
+      "extent": 781.06,
+      "removedLength": 811.528
+    },
+    {
       "id": "0002-path-04875",
       "layer": "A-GYPSUM BOARD",
       "reason": "block-edge",
@@ -9328,6 +10233,20 @@
       "reason": "block-edge",
       "extent": 20.77,
       "removedLength": 51.412
+    },
+    {
+      "id": "0002-path-06807",
+      "layer": "A-GYPSUM BOARD",
+      "reason": "block-edge",
+      "extent": 41.06,
+      "removedLength": 89.185
+    },
+    {
+      "id": "0002-path-06808",
+      "layer": "A-GYPSUM BOARD",
+      "reason": "block-edge",
+      "extent": 43.22,
+      "removedLength": 106.298
     },
     {
       "id": "0002-path-06809",
@@ -9351,11 +10270,60 @@
       "removedLength": 670.032
     },
     {
+      "id": "0002-path-06816",
+      "layer": "A-WALL",
+      "reason": "block-edge",
+      "extent": 67.75,
+      "removedLength": 146.841
+    },
+    {
+      "id": "0002-path-06817",
+      "layer": "A-WALL",
+      "reason": "interior",
+      "extent": 154.96,
+      "removedLength": 657.738
+    },
+    {
+      "id": "0002-path-06818",
+      "layer": "A-WALL",
+      "reason": "interior",
+      "extent": 181.64,
+      "removedLength": 1028.84
+    },
+    {
+      "id": "0002-path-06819",
+      "layer": "A-WALL",
+      "reason": "interior",
+      "extent": 73.71,
+      "removedLength": 222.928
+    },
+    {
+      "id": "0002-path-06820",
+      "layer": "A-WALL",
+      "reason": "interior",
+      "extent": 49.79,
+      "removedLength": 133.613
+    },
+    {
       "id": "0002-path-06821",
       "layer": "A-WALL",
       "reason": "block-edge",
       "extent": 101.29,
       "removedLength": 217.206
+    },
+    {
+      "id": "0002-path-06822",
+      "layer": "A-WALL",
+      "reason": "interior",
+      "extent": 212.22,
+      "removedLength": 1176.313
+    },
+    {
+      "id": "0002-path-06823",
+      "layer": "A-WALL",
+      "reason": "interior",
+      "extent": 141.32,
+      "removedLength": 721.906
     },
     {
       "id": "0002-path-06824",
@@ -9400,6 +10368,13 @@
       "removedLength": 22.311
     },
     {
+      "id": "0002-path-06835",
+      "layer": "A-WALL",
+      "reason": "block-edge",
+      "extent": 159.39,
+      "removedLength": 655.4
+    },
+    {
       "id": "0002-path-06836",
       "layer": "A-WALL",
       "reason": "block-edge",
@@ -9421,11 +10396,60 @@
       "removedLength": 17.252
     },
     {
+      "id": "0002-path-06839",
+      "layer": "A-WALL",
+      "reason": "block-edge",
+      "extent": 169.92,
+      "removedLength": 702.814
+    },
+    {
+      "id": "0002-path-06840",
+      "layer": "A-WALL",
+      "reason": "block-edge",
+      "extent": 155.12,
+      "removedLength": 342.336
+    },
+    {
+      "id": "0002-path-06841",
+      "layer": "A-WALL",
+      "reason": "block-edge",
+      "extent": 6.26,
+      "removedLength": 17.907
+    },
+    {
+      "id": "0002-path-06842",
+      "layer": "A-WALL",
+      "reason": "block-edge",
+      "extent": 58.23,
+      "removedLength": 133.473
+    },
+    {
       "id": "0002-path-06843",
       "layer": "A-WALL",
       "reason": "block-edge",
       "extent": 6.01,
       "removedLength": 16.715
+    },
+    {
+      "id": "0002-path-06844",
+      "layer": "A-WALL",
+      "reason": "lift-escalator",
+      "extent": 10.67,
+      "removedLength": 30.659
+    },
+    {
+      "id": "0002-path-06845",
+      "layer": "A-WALL",
+      "reason": "lift-escalator",
+      "extent": 20.23,
+      "removedLength": 50.163
+    },
+    {
+      "id": "0002-path-06846",
+      "layer": "A-WALL",
+      "reason": "lift-escalator",
+      "extent": 10.67,
+      "removedLength": 30.615
     },
     {
       "id": "0002-path-06847",
@@ -9463,6 +10487,13 @@
       "removedLength": 284.295
     },
     {
+      "id": "0002-path-06853",
+      "layer": "A-GYPSUM BOARD",
+      "reason": "block-edge",
+      "extent": 40.5,
+      "removedLength": 113.373
+    },
+    {
       "id": "0002-path-06854",
       "layer": "A-WALL",
       "reason": "block-edge",
@@ -9475,6 +10506,41 @@
       "reason": "block-edge",
       "extent": 114.43,
       "removedLength": 239.649
+    },
+    {
+      "id": "0002-path-06856",
+      "layer": "A-GYPSUM BOARD",
+      "reason": "block-edge",
+      "extent": 41.29,
+      "removedLength": 93.188
+    },
+    {
+      "id": "0002-path-07429",
+      "layer": "A-WALL",
+      "reason": "interior",
+      "extent": 23.06,
+      "removedLength": 70.367
+    },
+    {
+      "id": "0002-path-07430",
+      "layer": "A-WALL",
+      "reason": "interior",
+      "extent": 23.17,
+      "removedLength": 72.385
+    },
+    {
+      "id": "0002-path-07431",
+      "layer": "A-WALL",
+      "reason": "interior",
+      "extent": 23.17,
+      "removedLength": 88.382
+    },
+    {
+      "id": "0002-path-07432",
+      "layer": "A-WALL",
+      "reason": "interior",
+      "extent": 17.41,
+      "removedLength": 66.208
     },
     {
       "id": "0002-path-07433",
@@ -9659,6 +10725,41 @@
       "removedLength": 34.242
     },
     {
+      "id": "0002-path-07460",
+      "layer": "A-WALL",
+      "reason": "interior",
+      "extent": 291.26,
+      "removedLength": 701.366
+    },
+    {
+      "id": "0002-path-07461",
+      "layer": "A-WALL",
+      "reason": "interior",
+      "extent": 155.23,
+      "removedLength": 317.725
+    },
+    {
+      "id": "0002-path-07462",
+      "layer": "A-WALL",
+      "reason": "interior",
+      "extent": 164,
+      "removedLength": 335.408
+    },
+    {
+      "id": "0002-path-07463",
+      "layer": "A-WALL",
+      "reason": "interior",
+      "extent": 210.2,
+      "removedLength": 426.962
+    },
+    {
+      "id": "0002-path-07464",
+      "layer": "A-WALL",
+      "reason": "interior",
+      "extent": 22.3,
+      "removedLength": 62.595
+    },
+    {
       "id": "0002-path-07522",
       "layer": "A-WALL-02",
       "reason": "block-edge",
@@ -9757,11 +10858,39 @@
       "removedLength": 34.298
     },
     {
-      "id": "0002-path-07578",
-      "layer": "A-WALL",
+      "id": "0002-path-09229",
+      "layer": "A-CONC",
       "reason": "block-edge",
-      "extent": 138.53,
-      "removedLength": 289.81
+      "extent": 32.04,
+      "removedLength": 83.598
+    },
+    {
+      "id": "0002-path-09230",
+      "layer": "A-CONC",
+      "reason": "block-edge",
+      "extent": 32.6,
+      "removedLength": 83.606
+    },
+    {
+      "id": "0002-path-09232",
+      "layer": "A-CONC",
+      "reason": "interior",
+      "extent": 32.04,
+      "removedLength": 83.598
+    },
+    {
+      "id": "0002-path-09233",
+      "layer": "A-CONC",
+      "reason": "interior",
+      "extent": 32.04,
+      "removedLength": 83.617
+    },
+    {
+      "id": "0002-path-09234",
+      "layer": "A-CONC",
+      "reason": "interior",
+      "extent": 32.04,
+      "removedLength": 83.598
     },
     {
       "id": "0002-path-09238",
@@ -9771,11 +10900,60 @@
       "removedLength": 66.883
     },
     {
+      "id": "0002-path-09239",
+      "layer": "A-CONC",
+      "reason": "block-edge",
+      "extent": 24.3,
+      "removedLength": 66.866
+    },
+    {
       "id": "0002-path-09240",
       "layer": "A-CONC",
       "reason": "block-edge",
       "extent": 24.68,
       "removedLength": 66.897
+    },
+    {
+      "id": "0002-path-09241",
+      "layer": "A-CONC",
+      "reason": "block-edge",
+      "extent": 24.7,
+      "removedLength": 66.897
+    },
+    {
+      "id": "0002-path-09243",
+      "layer": "A-CONC",
+      "reason": "block-edge",
+      "extent": 32.62,
+      "removedLength": 83.635
+    },
+    {
+      "id": "0002-path-09244",
+      "layer": "A-CONC",
+      "reason": "block-edge",
+      "extent": 32.6,
+      "removedLength": 83.59
+    },
+    {
+      "id": "0002-path-09246",
+      "layer": "A-CONC",
+      "reason": "block-edge",
+      "extent": 32.6,
+      "removedLength": 83.606
+    },
+    {
+      "id": "0002-path-09247",
+      "layer": "A-CONC",
+      "reason": "interior",
+      "extent": 180.81,
+      "removedLength": 1009.433
+    },
+    {
+      "id": "0002-path-09250",
+      "layer": "A-CONC",
+      "reason": "block-edge",
+      "extent": 25.63,
+      "removedLength": 72.466
     },
     {
       "id": "0002-path-09252",
@@ -9804,6 +10982,76 @@
       "reason": "block-edge",
       "extent": 37.01,
       "removedLength": 100.338
+    },
+    {
+      "id": "0002-path-09260",
+      "layer": "A-CONC",
+      "reason": "interior",
+      "extent": 36.22,
+      "removedLength": 100.323
+    },
+    {
+      "id": "0002-path-09261",
+      "layer": "A-CONC",
+      "reason": "interior",
+      "extent": 36.65,
+      "removedLength": 100.315
+    },
+    {
+      "id": "0002-path-09262",
+      "layer": "A-CONC",
+      "reason": "interior",
+      "extent": 37.01,
+      "removedLength": 100.352
+    },
+    {
+      "id": "0002-path-09287",
+      "layer": "A-CONC",
+      "reason": "interior",
+      "extent": 22.3,
+      "removedLength": 72.473
+    },
+    {
+      "id": "0002-path-09288",
+      "layer": "A-CONC",
+      "reason": "interior",
+      "extent": 23.85,
+      "removedLength": 72.46
+    },
+    {
+      "id": "0002-path-09289",
+      "layer": "A-CONC",
+      "reason": "interior",
+      "extent": 23.85,
+      "removedLength": 72.485
+    },
+    {
+      "id": "0002-path-09290",
+      "layer": "A-CONC",
+      "reason": "interior",
+      "extent": 23.8,
+      "removedLength": 72.433
+    },
+    {
+      "id": "0002-path-09291",
+      "layer": "A-CONC",
+      "reason": "interior",
+      "extent": 22.32,
+      "removedLength": 78.03
+    },
+    {
+      "id": "0002-path-09292",
+      "layer": "A-CONC",
+      "reason": "block-edge",
+      "extent": 222.3,
+      "removedLength": 1517.47
+    },
+    {
+      "id": "0002-path-09297",
+      "layer": "A-WALL",
+      "reason": "block-edge",
+      "extent": 471.2,
+      "removedLength": 507.186
     },
     {
       "id": "0002-path-09299",
@@ -10723,6 +11971,34 @@
       "removedLength": 33.673
     },
     {
+      "id": "0002-path-10043",
+      "layer": "03-XA-B03-CORE FIRST$0$A-FURN-FIXD",
+      "reason": "interior",
+      "extent": 60.14,
+      "removedLength": 61.398
+    },
+    {
+      "id": "0002-path-10044",
+      "layer": "03-XA-B03-CORE FIRST$0$A-FURN-FIXD",
+      "reason": "interior",
+      "extent": 55.26,
+      "removedLength": 56.416
+    },
+    {
+      "id": "0002-path-10045",
+      "layer": "03-XA-B03-CORE FIRST$0$A-FURN-FIXD",
+      "reason": "lift-escalator",
+      "extent": 52.13,
+      "removedLength": 53.226
+    },
+    {
+      "id": "0002-path-10046",
+      "layer": "03-XA-B03-CORE FIRST$0$A-FURN-FIXD",
+      "reason": "lift-escalator",
+      "extent": 47.25,
+      "removedLength": 48.235
+    },
+    {
       "id": "0002-path-10047",
       "layer": "03-XA-B03-CORE FIRST$0$A-FURN-FIXD",
       "reason": "lift-escalator",
@@ -10952,6 +12228,27 @@
       "reason": "block-edge",
       "extent": 60.14,
       "removedLength": 61.398
+    },
+    {
+      "id": "0002-path-10080",
+      "layer": "03-XA-B03-CORE FIRST$0$A-FURN-FIXD",
+      "reason": "block-edge",
+      "extent": 55.26,
+      "removedLength": 56.412
+    },
+    {
+      "id": "0002-path-10081",
+      "layer": "03-XA-B03-CORE FIRST$0$A-FURN-FIXD",
+      "reason": "lift-escalator",
+      "extent": 52.13,
+      "removedLength": 53.221
+    },
+    {
+      "id": "0002-path-10082",
+      "layer": "03-XA-B03-CORE FIRST$0$A-FURN-FIXD",
+      "reason": "lift-escalator",
+      "extent": 47.27,
+      "removedLength": 48.261
     },
     {
       "id": "0002-path-10083",
@@ -11808,6 +13105,20 @@
       "removedLength": 45.159
     },
     {
+      "id": "0002-path-10694",
+      "layer": "03-XA-B03-CORE FIRST$0$A-HANDRAIL",
+      "reason": "block-edge",
+      "extent": 70.2,
+      "removedLength": 75.103
+    },
+    {
+      "id": "0002-path-10695",
+      "layer": "03-XA-B03-CORE FIRST$0$A-HANDRAIL",
+      "reason": "block-edge",
+      "extent": 68.87,
+      "removedLength": 73.678
+    },
+    {
       "id": "0002-path-10696",
       "layer": "03-XA-B03-CORE FIRST$0$A-FLOR-STRS",
       "reason": "block-edge",
@@ -11869,6 +13180,13 @@
       "reason": "block-edge",
       "extent": 118.51,
       "removedLength": 125.42
+    },
+    {
+      "id": "0002-path-10739",
+      "layer": "03-XA-B03-CORE FIRST$0$A-HANDRAIL",
+      "reason": "block-edge",
+      "extent": 1.34,
+      "removedLength": 2.159
     },
     {
       "id": "0002-path-10819",
@@ -12298,6 +13616,13 @@
       "removedLength": 1.822
     },
     {
+      "id": "0002-path-13843",
+      "layer": "03-XA-B03-FIRST FLOOR PLAN$0$A-FLOR-STRS",
+      "reason": "interior",
+      "extent": 40.3,
+      "removedLength": 77.355
+    },
+    {
       "id": "0002-path-13844",
       "layer": "03-XA-B03-FIRST FLOOR PLAN$0$A-FLOR-STRS",
       "reason": "lift-escalator",
@@ -12345,6 +13670,13 @@
       "reason": "lift-escalator",
       "extent": 53.1,
       "removedLength": 53.115
+    },
+    {
+      "id": "0002-path-13852",
+      "layer": "A-INT-GLAZ-01",
+      "reason": "interior",
+      "extent": 88.76,
+      "removedLength": 893.419
     },
     {
       "id": "0002-path-13853",
@@ -15182,6 +16514,13 @@
       "maxDistance": 20.886
     },
     {
+      "id": "0002-path-15986",
+      "layer": "A-WALL",
+      "reason": "block-edge",
+      "extent": 478.46,
+      "removedLength": 514.978
+    },
+    {
       "id": "0002-path-15987",
       "layer": "A-WALL",
       "reason": "block-edge",
@@ -15222,6 +16561,13 @@
       "reason": "block-edge",
       "extent": 21.62,
       "removedLength": 52.954
+    },
+    {
+      "id": "0002-path-16002",
+      "layer": "A-INT-GLAZ-01",
+      "reason": "block-edge",
+      "extent": 24.86,
+      "removedLength": 63.427
     },
     {
       "id": "0002-path-16003",
@@ -20826,18 +22172,46 @@
   ],
   "clipped": [
     {
+      "id": "0001-path-00348",
+      "layer": "03-XA-B03-FIRST FLOOR SKIN$0$A-GLAZ",
+      "reason": "block-clip",
+      "removedLength": 204.374,
+      "keptLength": 109.459
+    },
+    {
+      "id": "0001-path-00349",
+      "layer": "03-XA-B03-FIRST FLOOR SKIN$0$A-GLAZ",
+      "reason": "block-clip",
+      "removedLength": 205.347,
+      "keptLength": 108.635
+    },
+    {
       "id": "0001-path-00459",
       "layer": "03-XA-B03-FIRST FLOOR SKIN$0$A-ELEV",
       "reason": "block-clip",
-      "removedLength": 98.52,
-      "keptLength": 218.496
+      "removedLength": 206.849,
+      "keptLength": 110.167
+    },
+    {
+      "id": "0001-path-01548",
+      "layer": "03-XA-B03-FIRST FLOOR SKIN$0$A-GLAZ",
+      "reason": "block-clip",
+      "removedLength": 508.361,
+      "keptLength": 275.861
+    },
+    {
+      "id": "0001-path-01550",
+      "layer": "03-XA-B03-FIRST FLOOR SKIN$0$A-GLAZ",
+      "reason": "block-clip",
+      "removedLength": 509.119,
+      "keptLength": 248.945
     },
     {
       "id": "0001-path-01551",
       "layer": "03-XA-B03-FIRST FLOOR SKIN$0$A-ELEV",
       "reason": "block-clip",
-      "removedLength": 472.499,
-      "keptLength": 284.306
+      "removedLength": 510.345,
+      "keptLength": 246.459
     },
     {
       "id": "0001-path-02671",
@@ -20854,6 +22228,13 @@
       "keptLength": 19.518
     },
     {
+      "id": "0001-path-02753",
+      "layer": "03-XA-B03-FIRST FLOOR SKIN$0$A-GLAZ",
+      "reason": "block-clip",
+      "removedLength": 7.447,
+      "keptLength": 17.973
+    },
+    {
       "id": "0001-path-02755",
       "layer": "03-XA-B03-FIRST FLOOR SKIN$0$A-ELEV",
       "reason": "block-clip",
@@ -20864,15 +22245,15 @@
       "id": "0001-path-03216",
       "layer": "03-XA-B03-FIRST FLOOR SKIN$0$A-ELEV",
       "reason": "block-clip",
-      "removedLength": 383.199,
-      "keptLength": 227.215
+      "removedLength": 405.007,
+      "keptLength": 205.407
     },
     {
       "id": "0001-path-03274",
       "layer": "03-XA-B03-FIRST FLOOR SKIN$0$A-GLAZ",
       "reason": "block-clip",
-      "removedLength": 67.885,
-      "keptLength": 625.38
+      "removedLength": 485.498,
+      "keptLength": 207.767
     },
     {
       "id": "0001-path-03275",
@@ -20885,8 +22266,8 @@
       "id": "0001-path-03276",
       "layer": "03-XA-B03-FIRST FLOOR SKIN$0$A-GLAZ",
       "reason": "block-clip",
-      "removedLength": 70.746,
-      "keptLength": 618.624
+      "removedLength": 482.551,
+      "keptLength": 206.819
     },
     {
       "id": "0001-path-03334",
@@ -20903,46 +22284,53 @@
       "keptLength": 3.205
     },
     {
+      "id": "0001-path-04366",
+      "layer": "A-WALL",
+      "reason": "interior-clip",
+      "removedLength": 49.29,
+      "keptLength": 111.87
+    },
+    {
+      "id": "0001-path-04367",
+      "layer": "A-WALL",
+      "reason": "block-clip",
+      "removedLength": 20.458,
+      "keptLength": 219.37
+    },
+    {
+      "id": "0001-path-04368",
+      "layer": "A-WALL",
+      "reason": "block-clip",
+      "removedLength": 17.59,
+      "keptLength": 218.367
+    },
+    {
       "id": "0001-path-04372",
       "layer": "A-WALL",
       "reason": "block-clip",
-      "removedLength": 9.021,
-      "keptLength": 52.269
+      "removedLength": 16.145,
+      "keptLength": 45.146
     },
     {
-      "id": "0001-path-05994",
+      "id": "0001-path-06001",
       "layer": "A-WALL",
       "reason": "block-clip",
-      "removedLength": 351.113,
-      "keptLength": 11.135
+      "removedLength": 7.78,
+      "keptLength": 323.417
     },
     {
-      "id": "0001-path-06003",
-      "layer": "A-WALL",
-      "reason": "lift-escalator-clip",
-      "removedLength": 18.226,
-      "keptLength": 20.784
-    },
-    {
-      "id": "0001-path-06004",
-      "layer": "A-WALL",
-      "reason": "lift-escalator-clip",
-      "removedLength": 16.17,
-      "keptLength": 22.876
-    },
-    {
-      "id": "0001-path-06009",
+      "id": "0001-path-06005",
       "layer": "A-WALL",
       "reason": "block-clip",
-      "removedLength": 2503.354,
-      "keptLength": 5.538
+      "removedLength": 17.657,
+      "keptLength": 103.473
     },
     {
-      "id": "0001-path-06011",
+      "id": "0001-path-06014",
       "layer": "A-WALL",
-      "reason": "block-clip",
-      "removedLength": 109.373,
-      "keptLength": 0.316
+      "reason": "interior-clip",
+      "removedLength": 1.175,
+      "keptLength": 21.066
     },
     {
       "id": "0001-path-06015",
@@ -20959,20 +22347,6 @@
       "keptLength": 3.21
     },
     {
-      "id": "0001-path-06018",
-      "layer": "A-WALL",
-      "reason": "block-clip",
-      "removedLength": 276.566,
-      "keptLength": 18.769
-    },
-    {
-      "id": "0001-path-06022",
-      "layer": "A-WALL",
-      "reason": "block-clip",
-      "removedLength": 1223.882,
-      "keptLength": 361.438
-    },
-    {
       "id": "0001-path-06024",
       "layer": "A-WALL",
       "reason": "block-clip",
@@ -20983,43 +22357,15 @@
       "id": "0001-path-06025",
       "layer": "A-WALL",
       "reason": "block-clip",
-      "removedLength": 328.053,
-      "keptLength": 146.494
+      "removedLength": 347.053,
+      "keptLength": 127.494
     },
     {
       "id": "0001-path-06026",
       "layer": "A-WALL",
       "reason": "block-clip",
-      "removedLength": 12.964,
-      "keptLength": 147.823
-    },
-    {
-      "id": "0001-path-06038",
-      "layer": "A-GYPSUM BOARD",
-      "reason": "block-clip",
-      "removedLength": 340.013,
-      "keptLength": 0.012
-    },
-    {
-      "id": "0001-path-06043",
-      "layer": "A-WALL",
-      "reason": "block-clip",
-      "removedLength": 305.75,
-      "keptLength": 65.304
-    },
-    {
-      "id": "0001-path-06044",
-      "layer": "A-WALL",
-      "reason": "block-clip",
-      "removedLength": 164.262,
-      "keptLength": 0.082
-    },
-    {
-      "id": "0001-path-06047",
-      "layer": "A-WALL",
-      "reason": "block-clip",
-      "removedLength": 400.725,
-      "keptLength": 39.501
+      "removedLength": 34.392,
+      "keptLength": 126.395
     },
     {
       "id": "0001-path-06048",
@@ -21029,67 +22375,11 @@
       "keptLength": 24.38
     },
     {
-      "id": "0001-path-06069",
-      "layer": "A-WALL",
-      "reason": "block-clip",
-      "removedLength": 384.54,
-      "keptLength": 0.069
-    },
-    {
-      "id": "0001-path-06071",
-      "layer": "A-WALL",
-      "reason": "block-clip",
-      "removedLength": 3.594,
-      "keptLength": 735.283
-    },
-    {
-      "id": "0001-path-06072",
-      "layer": "A-WALL",
-      "reason": "block-clip",
-      "removedLength": 68.039,
-      "keptLength": 16.623
-    },
-    {
-      "id": "0001-path-06108",
-      "layer": "A-WALL-02",
-      "reason": "block-clip",
-      "removedLength": 812.333,
-      "keptLength": 76.241
-    },
-    {
-      "id": "0001-path-06113",
-      "layer": "A-WALL",
-      "reason": "block-clip",
-      "removedLength": 70.982,
-      "keptLength": 23.937
-    },
-    {
-      "id": "0001-path-06183",
-      "layer": "A-WALL",
-      "reason": "lift-escalator-clip",
-      "removedLength": 15.787,
-      "keptLength": 21.838
-    },
-    {
-      "id": "0001-path-06184",
-      "layer": "A-WALL",
-      "reason": "lift-escalator-clip",
-      "removedLength": 31.545,
-      "keptLength": 32.632
-    },
-    {
-      "id": "0001-path-06185",
-      "layer": "A-WALL",
-      "reason": "lift-escalator-clip",
-      "removedLength": 15.758,
-      "keptLength": 21.896
-    },
-    {
       "id": "0001-path-06254",
       "layer": "A-WALL",
       "reason": "block-clip",
-      "removedLength": 7.005,
-      "keptLength": 450.974
+      "removedLength": 48.648,
+      "keptLength": 409.331
     },
     {
       "id": "0001-path-08025",
@@ -21106,62 +22396,6 @@
       "keptLength": 27.568
     },
     {
-      "id": "0001-path-08027",
-      "layer": "A-CONC",
-      "reason": "block-clip",
-      "removedLength": 50.643,
-      "keptLength": 16.281
-    },
-    {
-      "id": "0001-path-08028",
-      "layer": "A-CONC",
-      "reason": "block-clip",
-      "removedLength": 61.778,
-      "keptLength": 16.282
-    },
-    {
-      "id": "0001-path-08029",
-      "layer": "A-CONC",
-      "reason": "block-clip",
-      "removedLength": 61.824,
-      "keptLength": 16.232
-    },
-    {
-      "id": "0001-path-08030",
-      "layer": "A-CONC",
-      "reason": "block-clip",
-      "removedLength": 61.778,
-      "keptLength": 16.282
-    },
-    {
-      "id": "0001-path-08031",
-      "layer": "A-CONC",
-      "reason": "block-clip",
-      "removedLength": 64.597,
-      "keptLength": 16.234
-    },
-    {
-      "id": "0001-path-08032",
-      "layer": "A-CONC",
-      "reason": "block-clip",
-      "removedLength": 26.087,
-      "keptLength": 51.909
-    },
-    {
-      "id": "0001-path-08033",
-      "layer": "A-CONC",
-      "reason": "block-clip",
-      "removedLength": 41.772,
-      "keptLength": 25.097
-    },
-    {
-      "id": "0001-path-08034",
-      "layer": "A-CONC",
-      "reason": "block-clip",
-      "removedLength": 34.174,
-      "keptLength": 32.69
-    },
-    {
       "id": "0001-path-08035",
       "layer": "A-CONC",
       "reason": "block-clip",
@@ -21174,76 +22408,6 @@
       "reason": "block-clip",
       "removedLength": 39.06,
       "keptLength": 27.808
-    },
-    {
-      "id": "0001-path-08038",
-      "layer": "A-CONC",
-      "reason": "block-clip",
-      "removedLength": 57.172,
-      "keptLength": 9.684
-    },
-    {
-      "id": "0001-path-08041",
-      "layer": "A-CONC",
-      "reason": "block-clip",
-      "removedLength": 66.893,
-      "keptLength": 11.122
-    },
-    {
-      "id": "0001-path-08042",
-      "layer": "A-CONC",
-      "reason": "block-clip",
-      "removedLength": 72.43,
-      "keptLength": 5.618
-    },
-    {
-      "id": "0001-path-08043",
-      "layer": "A-CONC",
-      "reason": "block-clip",
-      "removedLength": 64.079,
-      "keptLength": 8.386
-    },
-    {
-      "id": "0001-path-08044",
-      "layer": "A-CONC",
-      "reason": "block-clip",
-      "removedLength": 61.25,
-      "keptLength": 5.63
-    },
-    {
-      "id": "0001-path-08046",
-      "layer": "A-CONC",
-      "reason": "block-clip",
-      "removedLength": 61.302,
-      "keptLength": 5.599
-    },
-    {
-      "id": "0001-path-08047",
-      "layer": "A-CONC",
-      "reason": "block-clip",
-      "removedLength": 76.71,
-      "keptLength": 1.359
-    },
-    {
-      "id": "0001-path-08048",
-      "layer": "A-CONC",
-      "reason": "block-clip",
-      "removedLength": 51.35,
-      "keptLength": 26.74
-    },
-    {
-      "id": "0001-path-08049",
-      "layer": "A-CONC",
-      "reason": "block-clip",
-      "removedLength": 42.522,
-      "keptLength": 46.619
-    },
-    {
-      "id": "0001-path-08050",
-      "layer": "A-CONC",
-      "reason": "block-clip",
-      "removedLength": 67.007,
-      "keptLength": 22.171
     },
     {
       "id": "0001-path-08051",
@@ -21263,15 +22427,8 @@
       "id": "0001-path-08053",
       "layer": "A-CONC",
       "reason": "block-clip",
-      "removedLength": 23.817,
-      "keptLength": 43.094
-    },
-    {
-      "id": "0001-path-08054",
-      "layer": "A-CONC",
-      "reason": "block-clip",
-      "removedLength": 63.269,
-      "keptLength": 25.907
+      "removedLength": 42.818,
+      "keptLength": 24.093
     },
     {
       "id": "0001-path-08055",
@@ -21281,60 +22438,11 @@
       "keptLength": 22.215
     },
     {
-      "id": "0001-path-08073",
-      "layer": "A-CONC",
-      "reason": "block-clip",
-      "removedLength": 72.205,
-      "keptLength": 5.843
-    },
-    {
-      "id": "0001-path-08075",
-      "layer": "A-CONC",
-      "reason": "block-clip",
-      "removedLength": 62.256,
-      "keptLength": 10.237
-    },
-    {
-      "id": "0001-path-08076",
-      "layer": "A-CONC",
-      "reason": "block-clip",
-      "removedLength": 43.93,
-      "keptLength": 28.556
-    },
-    {
-      "id": "0001-path-08077",
-      "layer": "A-CONC",
-      "reason": "block-clip",
-      "removedLength": 46.891,
-      "keptLength": 25.573
-    },
-    {
-      "id": "0001-path-08078",
-      "layer": "A-CONC",
-      "reason": "block-clip",
-      "removedLength": 62.232,
-      "keptLength": 10.216
-    },
-    {
-      "id": "0001-path-08100",
-      "layer": "A-CONC",
-      "reason": "block-clip",
-      "removedLength": 64.102,
-      "keptLength": 8.359
-    },
-    {
-      "id": "0001-path-08137",
-      "layer": "A-CONC",
-      "reason": "block-clip",
-      "removedLength": 632.394,
-      "keptLength": 885.092
-    },
-    {
       "id": "0001-path-08138",
       "layer": "A-CONC",
       "reason": "block-clip",
-      "removedLength": 579.629,
-      "keptLength": 848.879
+      "removedLength": 1239.909,
+      "keptLength": 188.6
     },
     {
       "id": "0001-path-08144",
@@ -21344,319 +22452,32 @@
       "keptLength": 24.452
     },
     {
-      "id": "0001-path-08234",
-      "layer": "A-CONC",
-      "reason": "block-clip",
-      "removedLength": 768.562,
-      "keptLength": 361.793
-    },
-    {
       "id": "0001-path-09188",
       "layer": "A-INT-GLAZ-01",
       "reason": "block-clip",
-      "removedLength": 4.108,
-      "keptLength": 178.99
-    },
-    {
-      "id": "0001-path-09211",
-      "layer": "03-XA-B03-CORE FIRST$0$A-FURN-FIXD",
-      "reason": "lift-escalator-clip",
-      "removedLength": 49.176,
-      "keptLength": 12.226
-    },
-    {
-      "id": "0001-path-09212",
-      "layer": "03-XA-B03-CORE FIRST$0$A-FURN-FIXD",
-      "reason": "lift-escalator-clip",
-      "removedLength": 50.013,
-      "keptLength": 6.396
-    },
-    {
-      "id": "0001-path-09213",
-      "layer": "03-XA-B03-CORE FIRST$0$A-FURN-FIXD",
-      "reason": "lift-escalator-clip",
-      "removedLength": 51.84,
-      "keptLength": 1.398
-    },
-    {
-      "id": "0001-path-09247",
-      "layer": "03-XA-B03-CORE FIRST$0$A-FURN-FIXD",
-      "reason": "lift-escalator-clip",
-      "removedLength": 46.036,
-      "keptLength": 15.352
-    },
-    {
-      "id": "0001-path-09248",
-      "layer": "03-XA-B03-CORE FIRST$0$A-FURN-FIXD",
-      "reason": "lift-escalator-clip",
-      "removedLength": 48.472,
-      "keptLength": 7.935
-    },
-    {
-      "id": "0001-path-09249",
-      "layer": "03-XA-B03-CORE FIRST$0$A-FURN-FIXD",
-      "reason": "lift-escalator-clip",
-      "removedLength": 50.828,
-      "keptLength": 2.399
-    },
-    {
-      "id": "0001-path-09283",
-      "layer": "03-XA-B03-CORE FIRST$0$A-FURN-FIXD",
-      "reason": "lift-escalator-clip",
-      "removedLength": 46.929,
-      "keptLength": 14.458
-    },
-    {
-      "id": "0001-path-09284",
-      "layer": "03-XA-B03-CORE FIRST$0$A-FURN-FIXD",
-      "reason": "lift-escalator-clip",
-      "removedLength": 48.472,
-      "keptLength": 7.935
-    },
-    {
-      "id": "0001-path-09285",
-      "layer": "03-XA-B03-CORE FIRST$0$A-FURN-FIXD",
-      "reason": "lift-escalator-clip",
-      "removedLength": 50.858,
-      "keptLength": 2.399
-    },
-    {
-      "id": "0001-path-09350",
-      "layer": "03-XA-B03-FIRST FLOOR PLAN$0$A-HANDRAIL",
-      "reason": "block-clip",
-      "removedLength": 57.985,
-      "keptLength": 22.487
-    },
-    {
-      "id": "0001-path-09352",
-      "layer": "03-XA-B03-FIRST FLOOR PLAN$0$A-HANDRAIL",
-      "reason": "block-clip",
-      "removedLength": 56.053,
-      "keptLength": 24.267
-    },
-    {
-      "id": "0001-path-09357",
-      "layer": "03-XA-B03-FIRST FLOOR PLAN$0$A-HANDRAIL",
-      "reason": "block-clip",
-      "removedLength": 3.881,
-      "keptLength": 47.682
-    },
-    {
-      "id": "0001-path-09358",
-      "layer": "03-XA-B03-FIRST FLOOR PLAN$0$A-HANDRAIL",
-      "reason": "block-clip",
-      "removedLength": 2.068,
-      "keptLength": 49.495
-    },
-    {
-      "id": "0001-path-09363",
-      "layer": "03-XA-B03-FIRST FLOOR PLAN$0$A-HANDRAIL",
-      "reason": "block-clip",
-      "removedLength": 60.657,
-      "keptLength": 40.381
-    },
-    {
-      "id": "0001-path-09368",
-      "layer": "03-XA-B03-FIRST FLOOR PLAN$0$A-HANDRAIL",
-      "reason": "block-clip",
-      "removedLength": 58.696,
-      "keptLength": 40.92
-    },
-    {
-      "id": "0001-path-09372",
-      "layer": "03-XA-B03-FIRST FLOOR PLAN$0$A-HANDRAIL",
-      "reason": "block-clip",
-      "removedLength": 3.894,
-      "keptLength": 125.71
-    },
-    {
-      "id": "0001-path-09373",
-      "layer": "03-XA-B03-FIRST FLOOR PLAN$0$A-HANDRAIL",
-      "reason": "block-clip",
-      "removedLength": 2.08,
-      "keptLength": 127.515
-    },
-    {
-      "id": "0001-path-09400",
-      "layer": "03-XA-B03-FIRST FLOOR PLAN$0$A-HANDRAIL",
-      "reason": "block-clip",
-      "removedLength": 97.077,
-      "keptLength": 0.259
-    },
-    {
-      "id": "0001-path-09402",
-      "layer": "03-XA-B03-FIRST FLOOR PLAN$0$A-HANDRAIL",
-      "reason": "block-clip",
-      "removedLength": 95.35,
-      "keptLength": 2.046
-    },
-    {
-      "id": "0001-path-09404",
-      "layer": "03-XA-B03-FIRST FLOOR PLAN$0$A-HANDRAIL",
-      "reason": "block-clip",
-      "removedLength": 77.472,
-      "keptLength": 0.282
-    },
-    {
-      "id": "0001-path-09406",
-      "layer": "03-XA-B03-FIRST FLOOR PLAN$0$A-HANDRAIL",
-      "reason": "block-clip",
-      "removedLength": 75.717,
-      "keptLength": 2.065
-    },
-    {
-      "id": "0001-path-09419",
-      "layer": "03-XA-B03-FIRST FLOOR PLAN$0$A-HANDRAIL",
-      "reason": "block-clip",
-      "removedLength": 17.064,
-      "keptLength": 2.791
-    },
-    {
-      "id": "0001-path-09420",
-      "layer": "03-XA-B03-FIRST FLOOR PLAN$0$A-HANDRAIL",
-      "reason": "block-clip",
-      "removedLength": 44.115,
-      "keptLength": 13.008
-    },
-    {
-      "id": "0001-path-09425",
-      "layer": "03-XA-B03-FIRST FLOOR PLAN$0$A-HANDRAIL",
-      "reason": "block-clip",
-      "removedLength": 54.708,
-      "keptLength": 28.916
-    },
-    {
-      "id": "0001-path-09433",
-      "layer": "03-XA-B03-FIRST FLOOR PLAN$0$A-HANDRAIL",
-      "reason": "block-clip",
-      "removedLength": 39.146,
-      "keptLength": 19.382
-    },
-    {
-      "id": "0001-path-09435",
-      "layer": "03-XA-B03-FIRST FLOOR PLAN$0$A-HANDRAIL",
-      "reason": "block-clip",
-      "removedLength": 52.855,
-      "keptLength": 30.74
-    },
-    {
-      "id": "0001-path-09437",
-      "layer": "03-XA-B03-FIRST FLOOR PLAN$0$A-HANDRAIL",
-      "reason": "block-clip",
-      "removedLength": 80.789,
-      "keptLength": 2.835
-    },
-    {
-      "id": "0001-path-09439",
-      "layer": "03-XA-B03-FIRST FLOOR PLAN$0$A-HANDRAIL",
-      "reason": "block-clip",
-      "removedLength": 16.278,
-      "keptLength": 2.863
-    },
-    {
-      "id": "0001-path-09442",
-      "layer": "03-XA-B03-FIRST FLOOR PLAN$0$A-HANDRAIL",
-      "reason": "block-clip",
-      "removedLength": 65.616,
-      "keptLength": 0.045
-    },
-    {
-      "id": "0001-path-09449",
-      "layer": "03-XA-B03-FIRST FLOOR PLAN$0$A-HANDRAIL",
-      "reason": "block-clip",
-      "removedLength": 163.98,
-      "keptLength": 0.062
-    },
-    {
-      "id": "0001-path-09450",
-      "layer": "03-XA-B03-FIRST FLOOR PLAN$0$A-HANDRAIL",
-      "reason": "block-clip",
-      "removedLength": 1.399,
-      "keptLength": 0.816
-    },
-    {
-      "id": "0001-path-09454",
-      "layer": "03-XA-B03-FIRST FLOOR PLAN$0$A-HANDRAIL",
-      "reason": "block-clip",
-      "removedLength": 19.784,
-      "keptLength": 3.918
-    },
-    {
-      "id": "0001-path-09455",
-      "layer": "03-XA-B03-FIRST FLOOR PLAN$0$A-HANDRAIL",
-      "reason": "block-clip",
-      "removedLength": 18.048,
-      "keptLength": 5.713
-    },
-    {
-      "id": "0001-path-09460",
-      "layer": "03-XA-B03-FIRST FLOOR PLAN$0$A-HANDRAIL",
-      "reason": "block-clip",
-      "removedLength": 59.044,
-      "keptLength": 3.877
-    },
-    {
-      "id": "0001-path-09462",
-      "layer": "03-XA-B03-FIRST FLOOR PLAN$0$A-HANDRAIL",
-      "reason": "block-clip",
-      "removedLength": 74.205,
-      "keptLength": 7.564
-    },
-    {
-      "id": "0001-path-09463",
-      "layer": "03-XA-B03-FIRST FLOOR PLAN$0$A-HANDRAIL",
-      "reason": "block-clip",
-      "removedLength": 57.367,
-      "keptLength": 5.584
-    },
-    {
-      "id": "0001-path-09465",
-      "layer": "03-XA-B03-FIRST FLOOR PLAN$0$A-HANDRAIL",
-      "reason": "block-clip",
-      "removedLength": 70.598,
-      "keptLength": 11.202
-    },
-    {
-      "id": "0001-path-09469",
-      "layer": "03-XA-B03-FIRST FLOOR PLAN$0$A-HANDRAIL",
-      "reason": "block-clip",
-      "removedLength": 70.175,
-      "keptLength": 7.669
-    },
-    {
-      "id": "0001-path-09472",
-      "layer": "03-XA-B03-FIRST FLOOR PLAN$0$A-HANDRAIL",
-      "reason": "block-clip",
-      "removedLength": 66.659,
-      "keptLength": 11.245
+      "removedLength": 23.109,
+      "keptLength": 159.989
     },
     {
       "id": "0001-path-09475",
       "layer": "03-XA-B03-FIRST FLOOR PLAN$0$A-HANDRAIL",
       "reason": "block-clip",
-      "removedLength": 7.121,
-      "keptLength": 19.38
-    },
-    {
-      "id": "0001-path-09480",
-      "layer": "03-XA-B03-FIRST FLOOR PLAN$0$A-HANDRAIL",
-      "reason": "block-clip",
-      "removedLength": 71.211,
-      "keptLength": 12.384
+      "removedLength": 25.122,
+      "keptLength": 1.379
     },
     {
       "id": "0001-path-09482",
       "layer": "03-XA-B03-FIRST FLOOR PLAN$0$A-HANDRAIL",
       "reason": "block-clip",
-      "removedLength": 5.084,
-      "keptLength": 22.794
+      "removedLength": 17.289,
+      "keptLength": 10.588
     },
     {
       "id": "0001-path-09484",
       "layer": "03-XA-B03-FIRST FLOOR PLAN$0$A-HANDRAIL",
       "reason": "block-clip",
-      "removedLength": 69.221,
-      "keptLength": 14.374
+      "removedLength": 81.387,
+      "keptLength": 2.208
     },
     {
       "id": "0001-path-09485",
@@ -21673,67 +22494,25 @@
       "keptLength": 14.479
     },
     {
-      "id": "0001-path-09512",
-      "layer": "03-XA-B03-FIRST FLOOR PLAN$0$A-HANDRAIL",
+      "id": "0002-path-00349",
+      "layer": "03-XA-B03-FIRST FLOOR SKIN$0$A-GLAZ",
       "reason": "block-clip",
-      "removedLength": 1.805,
-      "keptLength": 0.407
+      "removedLength": 204.38,
+      "keptLength": 109.468
     },
     {
-      "id": "0001-path-11985",
-      "layer": "03-XA-B03-FIRST FLOOR PLAN$0$A-FLOR-STRS",
-      "reason": "lift-escalator-clip",
-      "removedLength": 17.018,
-      "keptLength": 60.322
-    },
-    {
-      "id": "0001-path-12053",
-      "layer": "03-XA-B03-FIRST FLOOR PLAN$0$A-FLOR-STRS",
-      "reason": "lift-escalator-clip",
-      "removedLength": 17.012,
-      "keptLength": 60.298
-    },
-    {
-      "id": "0001-path-12062",
-      "layer": "A-INT-GLAZ-01",
-      "reason": "lift-escalator-clip",
-      "removedLength": 525.581,
-      "keptLength": 367.9
-    },
-    {
-      "id": "0001-path-12147",
-      "layer": "A-CONC",
+      "id": "0002-path-00350",
+      "layer": "03-XA-B03-FIRST FLOOR SKIN$0$A-GLAZ",
       "reason": "block-clip",
-      "removedLength": 22.263,
-      "keptLength": 0.069
-    },
-    {
-      "id": "0001-path-14146",
-      "layer": "A-CONC",
-      "reason": "block-clip",
-      "removedLength": 22.267,
-      "keptLength": 0.052
-    },
-    {
-      "id": "0001-path-14211",
-      "layer": "A-INT-GLAZ-01",
-      "reason": "block-clip",
-      "removedLength": 38.261,
-      "keptLength": 24.004
-    },
-    {
-      "id": "0001-path-14212",
-      "layer": "A-INT-GLAZ-01",
-      "reason": "block-clip",
-      "removedLength": 38.139,
-      "keptLength": 24.126
+      "removedLength": 205.361,
+      "keptLength": 108.622
     },
     {
       "id": "0002-path-00462",
       "layer": "03-XA-B03-FIRST FLOOR SKIN$0$A-ELEV",
       "reason": "block-clip",
-      "removedLength": 98.462,
-      "keptLength": 218.54
+      "removedLength": 206.841,
+      "keptLength": 110.161
     },
     {
       "id": "0002-path-00771",
@@ -21743,18 +22522,18 @@
       "keptLength": 313.939
     },
     {
-      "id": "0002-path-01414",
-      "layer": "03-XA-B03-FIRST FLOOR SKIN$0$A-ELEV",
+      "id": "0002-path-00772",
+      "layer": "03-XA-B03-FIRST FLOOR SKIN$0$A-GLAZ",
       "reason": "block-clip",
-      "removedLength": 107.371,
-      "keptLength": 24.995
+      "removedLength": 374.354,
+      "keptLength": 72.145
     },
     {
-      "id": "0002-path-01415",
-      "layer": "03-XA-B03-FIRST FLOOR SKIN$0$A-ELEV",
+      "id": "0002-path-01405",
+      "layer": "03-XA-B03-FIRST FLOOR SKIN$0$A-GLAZ",
       "reason": "block-clip",
-      "removedLength": 4.904,
-      "keptLength": 52.214
+      "removedLength": 3.491,
+      "keptLength": 0.456
     },
     {
       "id": "0002-path-01417",
@@ -21762,6 +22541,41 @@
       "reason": "block-clip",
       "removedLength": 68.353,
       "keptLength": 13.816
+    },
+    {
+      "id": "0002-path-01828",
+      "layer": "03-XA-B03-FIRST FLOOR SKIN$0$A-GLAZ",
+      "reason": "block-clip",
+      "removedLength": 811.96,
+      "keptLength": 1.752
+    },
+    {
+      "id": "0002-path-02878",
+      "layer": "03-XA-B03-FIRST FLOOR SKIN$0$A-GLAZ",
+      "reason": "block-clip",
+      "removedLength": 471.893,
+      "keptLength": 63.498
+    },
+    {
+      "id": "0002-path-02879",
+      "layer": "03-XA-B03-FIRST FLOOR SKIN$0$A-GLAZ",
+      "reason": "block-clip",
+      "removedLength": 471.954,
+      "keptLength": 61.7
+    },
+    {
+      "id": "0002-path-04700",
+      "layer": "03-XA-B03-FIRST FLOOR SKIN$0$A-GLAZ",
+      "reason": "block-clip",
+      "removedLength": 550.55,
+      "keptLength": 185.239
+    },
+    {
+      "id": "0002-path-04701",
+      "layer": "03-XA-B03-FIRST FLOOR SKIN$0$A-GLAZ",
+      "reason": "block-clip",
+      "removedLength": 551.704,
+      "keptLength": 184.085
     },
     {
       "id": "0002-path-04704",
@@ -21774,8 +22588,8 @@
       "id": "0002-path-04705",
       "layer": "03-XA-B03-FIRST FLOOR SKIN$0$A-ELEV",
       "reason": "block-clip",
-      "removedLength": 518.473,
-      "keptLength": 222.86
+      "removedLength": 558.914,
+      "keptLength": 182.42
     },
     {
       "id": "0002-path-04706",
@@ -21785,6 +22599,20 @@
       "keptLength": 13.873
     },
     {
+      "id": "0002-path-04707",
+      "layer": "03-XA-B03-FIRST FLOOR SKIN$0$A-GLAZ",
+      "reason": "block-clip",
+      "removedLength": 3.475,
+      "keptLength": 0.466
+    },
+    {
+      "id": "0002-path-04708",
+      "layer": "03-XA-B03-FIRST FLOOR SKIN$0$A-GLAZ",
+      "reason": "block-clip",
+      "removedLength": 3.482,
+      "keptLength": 0.459
+    },
+    {
       "id": "0002-path-04874",
       "layer": "A-WALL",
       "reason": "block-clip",
@@ -21792,172 +22620,74 @@
       "keptLength": 823.969
     },
     {
-      "id": "0002-path-06807",
-      "layer": "A-GYPSUM BOARD",
-      "reason": "block-clip",
-      "removedLength": 76.932,
-      "keptLength": 12.253
-    },
-    {
-      "id": "0002-path-06808",
-      "layer": "A-GYPSUM BOARD",
-      "reason": "block-clip",
-      "removedLength": 76.897,
-      "keptLength": 29.401
-    },
-    {
       "id": "0002-path-06811",
       "layer": "A-WALL",
       "reason": "block-clip",
-      "removedLength": 280.41,
-      "keptLength": 288.708
+      "removedLength": 336.56,
+      "keptLength": 232.558
     },
     {
       "id": "0002-path-06812",
       "layer": "A-WALL",
       "reason": "block-clip",
-      "removedLength": 107.353,
-      "keptLength": 104.472
+      "removedLength": 126.356,
+      "keptLength": 85.469
     },
     {
       "id": "0002-path-06814",
       "layer": "A-WALL",
       "reason": "block-clip",
-      "removedLength": 29.323,
-      "keptLength": 252.495
+      "removedLength": 49.685,
+      "keptLength": 232.133
     },
     {
       "id": "0002-path-06815",
       "layer": "A-WALL",
       "reason": "block-clip",
-      "removedLength": 163.116,
-      "keptLength": 346.45
+      "removedLength": 182.116,
+      "keptLength": 327.45
     },
     {
-      "id": "0002-path-06816",
+      "id": "0002-path-06826",
       "layer": "A-WALL",
       "reason": "block-clip",
-      "removedLength": 146.794,
-      "keptLength": 0.047
+      "removedLength": 21.253,
+      "keptLength": 363.233
     },
     {
-      "id": "0002-path-06817",
+      "id": "0002-path-06827",
       "layer": "A-WALL",
       "reason": "block-clip",
-      "removedLength": 310.787,
-      "keptLength": 346.951
-    },
-    {
-      "id": "0002-path-06818",
-      "layer": "A-WALL",
-      "reason": "block-clip",
-      "removedLength": 329.549,
-      "keptLength": 699.291
-    },
-    {
-      "id": "0002-path-06822",
-      "layer": "A-WALL",
-      "reason": "block-clip",
-      "removedLength": 1124.755,
-      "keptLength": 51.557
-    },
-    {
-      "id": "0002-path-06823",
-      "layer": "A-WALL",
-      "reason": "block-clip",
-      "removedLength": 695.855,
-      "keptLength": 26.051
+      "removedLength": 24.157,
+      "keptLength": 360.542
     },
     {
       "id": "0002-path-06828",
       "layer": "A-WALL",
       "reason": "block-clip",
-      "removedLength": 139.635,
-      "keptLength": 112.133
+      "removedLength": 144.46,
+      "keptLength": 107.307
     },
     {
       "id": "0002-path-06829",
       "layer": "A-WALL",
       "reason": "block-clip",
-      "removedLength": 168.781,
-      "keptLength": 171.673
+      "removedLength": 207.957,
+      "keptLength": 132.497
     },
     {
       "id": "0002-path-06833",
       "layer": "A-WALL",
       "reason": "block-clip",
-      "removedLength": 420.844,
-      "keptLength": 209.116
-    },
-    {
-      "id": "0002-path-06835",
-      "layer": "A-WALL",
-      "reason": "block-clip",
-      "removedLength": 572.65,
-      "keptLength": 82.75
-    },
-    {
-      "id": "0002-path-06839",
-      "layer": "A-WALL",
-      "reason": "block-clip",
-      "removedLength": 595.817,
-      "keptLength": 106.997
-    },
-    {
-      "id": "0002-path-06840",
-      "layer": "A-WALL",
-      "reason": "block-clip",
-      "removedLength": 334.467,
-      "keptLength": 7.869
-    },
-    {
-      "id": "0002-path-06842",
-      "layer": "A-WALL",
-      "reason": "block-clip",
-      "removedLength": 127.878,
-      "keptLength": 5.596
-    },
-    {
-      "id": "0002-path-06844",
-      "layer": "A-WALL",
-      "reason": "lift-escalator-clip",
-      "removedLength": 13.008,
-      "keptLength": 17.651
-    },
-    {
-      "id": "0002-path-06845",
-      "layer": "A-WALL",
-      "reason": "lift-escalator-clip",
-      "removedLength": 26.034,
-      "keptLength": 24.129
-    },
-    {
-      "id": "0002-path-06846",
-      "layer": "A-WALL",
-      "reason": "lift-escalator-clip",
-      "removedLength": 13.034,
-      "keptLength": 17.581
+      "removedLength": 625.686,
+      "keptLength": 4.274
     },
     {
       "id": "0002-path-06850",
       "layer": "A-WALL",
       "reason": "block-clip",
-      "removedLength": 661.412,
-      "keptLength": 546.819
-    },
-    {
-      "id": "0002-path-06853",
-      "layer": "A-GYPSUM BOARD",
-      "reason": "block-clip",
-      "removedLength": 76.983,
-      "keptLength": 36.39
-    },
-    {
-      "id": "0002-path-06856",
-      "layer": "A-GYPSUM BOARD",
-      "reason": "block-clip",
-      "removedLength": 76.941,
-      "keptLength": 16.247
+      "removedLength": 537.021,
+      "keptLength": 671.209
     },
     {
       "id": "0002-path-06857",
@@ -21967,95 +22697,46 @@
       "keptLength": 78.69
     },
     {
-      "id": "0002-path-07431",
+      "id": "0002-path-06860",
       "layer": "A-WALL",
-      "reason": "lift-escalator-clip",
-      "removedLength": 27.507,
-      "keptLength": 60.875
+      "reason": "interior-clip",
+      "removedLength": 49.315,
+      "keptLength": 111.882
     },
     {
-      "id": "0002-path-07432",
+      "id": "0002-path-06861",
       "layer": "A-WALL",
-      "reason": "lift-escalator-clip",
-      "removedLength": 20.942,
-      "keptLength": 45.266
-    },
-    {
-      "id": "0002-path-07460",
-      "layer": "A-WALL",
-      "reason": "lift-escalator-clip",
-      "removedLength": 33.891,
-      "keptLength": 667.475
-    },
-    {
-      "id": "0002-path-07464",
-      "layer": "A-WALL",
-      "reason": "lift-escalator-clip",
-      "removedLength": 23.241,
-      "keptLength": 39.354
-    },
-    {
-      "id": "0002-path-09229",
-      "layer": "A-CONC",
       "reason": "block-clip",
-      "removedLength": 78.156,
-      "keptLength": 5.442
+      "removedLength": 20.448,
+      "keptLength": 219.365
     },
     {
-      "id": "0002-path-09230",
-      "layer": "A-CONC",
+      "id": "0002-path-06862",
+      "layer": "A-WALL",
       "reason": "block-clip",
-      "removedLength": 78.149,
-      "keptLength": 5.457
+      "removedLength": 17.634,
+      "keptLength": 218.353
+    },
+    {
+      "id": "0002-path-07422",
+      "layer": "A-WALL",
+      "reason": "interior-clip",
+      "removedLength": 98.319,
+      "keptLength": 102.315
+    },
+    {
+      "id": "0002-path-07425",
+      "layer": "A-WALL",
+      "reason": "block-clip",
+      "removedLength": 17.588,
+      "keptLength": 137.257
     },
     {
       "id": "0002-path-09231",
       "layer": "A-CONC",
       "reason": "block-clip",
-      "removedLength": 23.026,
-      "keptLength": 60.604
-    },
-    {
-      "id": "0002-path-09232",
-      "layer": "A-CONC",
-      "reason": "block-clip",
-      "removedLength": 15.371,
-      "keptLength": 68.227
-    },
-    {
-      "id": "0002-path-09233",
-      "layer": "A-CONC",
-      "reason": "block-clip",
-      "removedLength": 23.73,
-      "keptLength": 59.886
-    },
-    {
-      "id": "0002-path-09235",
-      "layer": "A-CONC",
-      "reason": "block-clip",
-      "removedLength": 41.788,
-      "keptLength": 25.103
-    },
-    {
-      "id": "0002-path-09236",
-      "layer": "A-CONC",
-      "reason": "block-clip",
-      "removedLength": 50.182,
-      "keptLength": 16.703
-    },
-    {
-      "id": "0002-path-09239",
-      "layer": "A-CONC",
-      "reason": "block-clip",
-      "removedLength": 57.15,
-      "keptLength": 9.716
-    },
-    {
-      "id": "0002-path-09241",
-      "layer": "A-CONC",
-      "reason": "block-clip",
-      "removedLength": 66.869,
-      "keptLength": 0.028
+      "removedLength": 42.475,
+      "keptLength": 41.155
     },
     {
       "id": "0002-path-09242",
@@ -22065,39 +22746,11 @@
       "keptLength": 17.197
     },
     {
-      "id": "0002-path-09243",
-      "layer": "A-CONC",
-      "reason": "block-clip",
-      "removedLength": 47.377,
-      "keptLength": 36.259
-    },
-    {
-      "id": "0002-path-09244",
-      "layer": "A-CONC",
-      "reason": "block-clip",
-      "removedLength": 78.098,
-      "keptLength": 5.492
-    },
-    {
       "id": "0002-path-09245",
       "layer": "A-CONC",
       "reason": "block-clip",
       "removedLength": 78.107,
       "keptLength": 5.5
-    },
-    {
-      "id": "0002-path-09246",
-      "layer": "A-CONC",
-      "reason": "block-clip",
-      "removedLength": 77.806,
-      "keptLength": 5.8
-    },
-    {
-      "id": "0002-path-09247",
-      "layer": "A-CONC",
-      "reason": "block-clip",
-      "removedLength": 571.721,
-      "keptLength": 437.712
     },
     {
       "id": "0002-path-09249",
@@ -22107,13 +22760,6 @@
       "keptLength": 35.491
     },
     {
-      "id": "0002-path-09250",
-      "layer": "A-CONC",
-      "reason": "block-clip",
-      "removedLength": 31.356,
-      "keptLength": 41.11
-    },
-    {
       "id": "0002-path-09251",
       "layer": "A-CONC",
       "reason": "block-clip",
@@ -22121,25 +22767,18 @@
       "keptLength": 20.776
     },
     {
-      "id": "0002-path-09260",
+      "id": "0002-path-09253",
       "layer": "A-CONC",
-      "reason": "block-clip",
-      "removedLength": 79.502,
-      "keptLength": 20.821
+      "reason": "interior-clip",
+      "removedLength": 1.589,
+      "keptLength": 65.298
     },
     {
-      "id": "0002-path-09261",
+      "id": "0002-path-09254",
       "layer": "A-CONC",
-      "reason": "block-clip",
-      "removedLength": 62.801,
-      "keptLength": 37.514
-    },
-    {
-      "id": "0002-path-09262",
-      "layer": "A-CONC",
-      "reason": "block-clip",
-      "removedLength": 79.514,
-      "keptLength": 20.838
+      "reason": "interior-clip",
+      "removedLength": 24.69,
+      "keptLength": 47.783
     },
     {
       "id": "0002-path-09286",
@@ -22147,27 +22786,6 @@
       "reason": "block-clip",
       "removedLength": 51.412,
       "keptLength": 15.497
-    },
-    {
-      "id": "0002-path-09287",
-      "layer": "A-CONC",
-      "reason": "lift-escalator-clip",
-      "removedLength": 28.193,
-      "keptLength": 44.279
-    },
-    {
-      "id": "0002-path-09291",
-      "layer": "A-CONC",
-      "reason": "lift-escalator-clip",
-      "removedLength": 30.952,
-      "keptLength": 47.078
-    },
-    {
-      "id": "0002-path-09292",
-      "layer": "A-CONC",
-      "reason": "block-clip",
-      "removedLength": 632.396,
-      "keptLength": 885.074
     },
     {
       "id": "0002-path-09294",
@@ -22184,13 +22802,6 @@
       "keptLength": 16.682
     },
     {
-      "id": "0002-path-09297",
-      "layer": "A-WALL",
-      "reason": "block-clip",
-      "removedLength": 490.178,
-      "keptLength": 17.007
-    },
-    {
       "id": "0002-path-09298",
       "layer": "A-WALL",
       "reason": "block-clip",
@@ -22201,127 +22812,92 @@
       "id": "0002-path-09342",
       "layer": "A-WALL",
       "reason": "block-clip",
-      "removedLength": 61.435,
-      "keptLength": 48.799
-    },
-    {
-      "id": "0002-path-10043",
-      "layer": "03-XA-B03-CORE FIRST$0$A-FURN-FIXD",
-      "reason": "lift-escalator-clip",
-      "removedLength": 52.77,
-      "keptLength": 8.628
-    },
-    {
-      "id": "0002-path-10044",
-      "layer": "03-XA-B03-CORE FIRST$0$A-FURN-FIXD",
-      "reason": "lift-escalator-clip",
-      "removedLength": 43.467,
-      "keptLength": 12.949
-    },
-    {
-      "id": "0002-path-10045",
-      "layer": "03-XA-B03-CORE FIRST$0$A-FURN-FIXD",
-      "reason": "lift-escalator-clip",
-      "removedLength": 45.129,
-      "keptLength": 8.097
-    },
-    {
-      "id": "0002-path-10046",
-      "layer": "03-XA-B03-CORE FIRST$0$A-FURN-FIXD",
-      "reason": "lift-escalator-clip",
-      "removedLength": 46.648,
-      "keptLength": 1.587
-    },
-    {
-      "id": "0002-path-10080",
-      "layer": "03-XA-B03-CORE FIRST$0$A-FURN-FIXD",
-      "reason": "block-clip",
-      "removedLength": 5.017,
-      "keptLength": 51.395
-    },
-    {
-      "id": "0002-path-10081",
-      "layer": "03-XA-B03-CORE FIRST$0$A-FURN-FIXD",
-      "reason": "lift-escalator-clip",
-      "removedLength": 45.142,
-      "keptLength": 8.079
-    },
-    {
-      "id": "0002-path-10082",
-      "layer": "03-XA-B03-CORE FIRST$0$A-FURN-FIXD",
-      "reason": "lift-escalator-clip",
-      "removedLength": 46.654,
-      "keptLength": 1.608
+      "removedLength": 83.312,
+      "keptLength": 26.922
     },
     {
       "id": "0002-path-10666",
       "layer": "03-XA-B03-CORE FIRST$0$A-FLOR-STRS",
       "reason": "block-clip",
-      "removedLength": 7.682,
-      "keptLength": 28.54
+      "removedLength": 17.183,
+      "keptLength": 19.04
     },
     {
       "id": "0002-path-10667",
       "layer": "03-XA-B03-CORE FIRST$0$A-FLOR-STRS",
       "reason": "block-clip",
-      "removedLength": 7.702,
-      "keptLength": 28.529
+      "removedLength": 17.203,
+      "keptLength": 19.028
     },
     {
       "id": "0002-path-10668",
       "layer": "03-XA-B03-CORE FIRST$0$A-FLOR-STRS",
       "reason": "block-clip",
-      "removedLength": 7.695,
-      "keptLength": 28.536
+      "removedLength": 17.196,
+      "keptLength": 19.035
     },
     {
       "id": "0002-path-10669",
       "layer": "03-XA-B03-CORE FIRST$0$A-FLOR-STRS",
       "reason": "block-clip",
-      "removedLength": 7.7,
-      "keptLength": 28.53
+      "removedLength": 17.201,
+      "keptLength": 19.03
     },
     {
       "id": "0002-path-10670",
       "layer": "03-XA-B03-CORE FIRST$0$A-FLOR-STRS",
       "reason": "block-clip",
-      "removedLength": 7.693,
-      "keptLength": 28.538
+      "removedLength": 17.194,
+      "keptLength": 19.037
     },
     {
       "id": "0002-path-10671",
       "layer": "03-XA-B03-CORE FIRST$0$A-FLOR-STRS",
       "reason": "block-clip",
-      "removedLength": 7.707,
-      "keptLength": 28.545
+      "removedLength": 17.207,
+      "keptLength": 19.044
     },
     {
       "id": "0002-path-10672",
       "layer": "03-XA-B03-CORE FIRST$0$A-FLOR-STRS",
       "reason": "block-clip",
-      "removedLength": 7.7,
-      "keptLength": 28.531
+      "removedLength": 17.2,
+      "keptLength": 19.031
     },
     {
       "id": "0002-path-10673",
       "layer": "03-XA-B03-CORE FIRST$0$A-FLOR-STRS",
       "reason": "block-clip",
-      "removedLength": 7.705,
-      "keptLength": 28.547
+      "removedLength": 17.206,
+      "keptLength": 19.046
     },
     {
       "id": "0002-path-10674",
       "layer": "03-XA-B03-CORE FIRST$0$A-FLOR-STRS",
       "reason": "block-clip",
-      "removedLength": 7.698,
-      "keptLength": 28.533
+      "removedLength": 17.198,
+      "keptLength": 19.032
+    },
+    {
+      "id": "0002-path-10699",
+      "layer": "03-XA-B03-CORE FIRST$0$A-HANDRAIL",
+      "reason": "block-clip",
+      "removedLength": 9.244,
+      "keptLength": 180.277
+    },
+    {
+      "id": "0002-path-10700",
+      "layer": "03-XA-B03-CORE FIRST$0$A-HANDRAIL",
+      "reason": "block-clip",
+      "removedLength": 6.457,
+      "keptLength": 180.286
     },
     {
       "id": "0002-path-10711",
       "layer": "03-XA-B03-CORE FIRST$0$A-FLOR-STRS",
       "reason": "block-clip",
-      "removedLength": 8.4,
-      "keptLength": 27.844
+      "removedLength": 27.4,
+      "keptLength": 8.844
     },
     {
       "id": "0002-path-10716",
@@ -22348,50 +22924,29 @@
       "id": "0002-path-10731",
       "layer": "03-XA-B03-CORE FIRST$0$A-FLOR-STRS",
       "reason": "block-clip",
-      "removedLength": 8.348,
-      "keptLength": 27.886
+      "removedLength": 27.348,
+      "keptLength": 8.886
     },
     {
       "id": "0002-path-10736",
       "layer": "03-XA-B03-CORE FIRST$0$A-FLOR-STRS",
       "reason": "block-clip",
-      "removedLength": 8.419,
-      "keptLength": 27.801
+      "removedLength": 27.419,
+      "keptLength": 8.801
     },
     {
       "id": "0002-path-10737",
       "layer": "03-XA-B03-CORE FIRST$0$A-FLOR-STRS",
       "reason": "block-clip",
-      "removedLength": 7.73,
-      "keptLength": 28.509
+      "removedLength": 24.524,
+      "keptLength": 11.715
     },
     {
       "id": "0002-path-10738",
       "layer": "03-XA-B03-CORE FIRST$0$A-FLOR-STRS",
       "reason": "block-clip",
-      "removedLength": 8.397,
-      "keptLength": 27.827
-    },
-    {
-      "id": "0002-path-13843",
-      "layer": "03-XA-B03-FIRST FLOOR PLAN$0$A-FLOR-STRS",
-      "reason": "lift-escalator-clip",
-      "removedLength": 17.032,
-      "keptLength": 60.323
-    },
-    {
-      "id": "0002-path-13852",
-      "layer": "A-INT-GLAZ-01",
-      "reason": "lift-escalator-clip",
-      "removedLength": 524.431,
-      "keptLength": 368.988
-    },
-    {
-      "id": "0002-path-15986",
-      "layer": "A-WALL",
-      "reason": "block-clip",
-      "removedLength": 498,
-      "keptLength": 16.978
+      "removedLength": 27.397,
+      "keptLength": 8.827
     },
     {
       "id": "0002-path-16001",
@@ -22401,11 +22956,110 @@
       "keptLength": 26.258
     },
     {
-      "id": "0002-path-16002",
+      "id": "0002-path-16005",
       "layer": "A-INT-GLAZ-01",
-      "reason": "block-clip",
-      "removedLength": 35.897,
-      "keptLength": 27.53
+      "reason": "interior-clip",
+      "removedLength": 38.382,
+      "keptLength": 56.556
+    },
+    {
+      "id": "0002-path-16006",
+      "layer": "A-INT-GLAZ-01",
+      "reason": "interior-clip",
+      "removedLength": 8.71,
+      "keptLength": 57.328
+    }
+  ],
+  "restored": [
+    {
+      "id": "0002-path-01407",
+      "layer": "03-XA-B03-FIRST FLOOR SKIN$0$A-GLAZ",
+      "reason": "void edge, user 2026-12-15",
+      "restoredLength": 26.089
+    },
+    {
+      "id": "0002-path-01411",
+      "layer": "03-XA-B03-FIRST FLOOR SKIN$0$A-GLAZ",
+      "reason": "void edge, user 2026-12-15",
+      "restoredLength": 27.702
+    },
+    {
+      "id": "0002-path-01414",
+      "layer": "03-XA-B03-FIRST FLOOR SKIN$0$A-ELEV",
+      "reason": "void edge, user 2026-12-15",
+      "restoredLength": 107.371
+    },
+    {
+      "id": "0002-path-01415",
+      "layer": "03-XA-B03-FIRST FLOOR SKIN$0$A-ELEV",
+      "reason": "void edge, user 2026-12-15",
+      "restoredLength": 32.642
+    },
+    {
+      "id": "0002-path-01418",
+      "layer": "03-XA-B03-FIRST FLOOR SKIN$0$A-GLAZ",
+      "reason": "void edge, user 2026-12-15",
+      "restoredLength": 3.468
+    },
+    {
+      "id": "0002-path-02878",
+      "layer": "03-XA-B03-FIRST FLOOR SKIN$0$A-GLAZ",
+      "reason": "void edge, user 2026-12-15",
+      "restoredLength": 61.773
+    },
+    {
+      "id": "0002-path-02879",
+      "layer": "03-XA-B03-FIRST FLOOR SKIN$0$A-GLAZ",
+      "reason": "void edge, user 2026-12-15",
+      "restoredLength": 61.7
+    },
+    {
+      "id": "0002-path-06850",
+      "layer": "A-WALL",
+      "reason": "void edge, user 2026-12-15",
+      "restoredLength": 124.39
+    },
+    {
+      "id": "0002-path-06858",
+      "layer": "A-WALL",
+      "reason": "void edge, user 2026-12-15",
+      "restoredLength": 54.903
+    },
+    {
+      "id": "0002-path-07511",
+      "layer": "A-WALL",
+      "reason": "void edge, user 2026-12-15",
+      "restoredLength": 3.124
+    },
+    {
+      "id": "0002-path-07514",
+      "layer": "A-WALL",
+      "reason": "void edge, user 2026-12-15",
+      "restoredLength": 25.7
+    },
+    {
+      "id": "0002-path-07578",
+      "layer": "A-WALL",
+      "reason": "void edge, user 2026-12-15",
+      "restoredLength": 289.81
+    },
+    {
+      "id": "0002-path-09235",
+      "layer": "A-CONC",
+      "reason": "void edge, user 2026-12-15",
+      "restoredLength": 41.788
+    },
+    {
+      "id": "0002-path-09236",
+      "layer": "A-CONC",
+      "reason": "void edge, user 2026-12-15",
+      "restoredLength": 50.182
+    },
+    {
+      "id": "0002-path-09254",
+      "layer": "A-CONC",
+      "reason": "void edge, user 2026-12-15",
+      "restoredLength": 22.176
     }
   ]
 }

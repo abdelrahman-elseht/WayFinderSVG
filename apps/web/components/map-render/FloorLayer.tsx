@@ -14,6 +14,7 @@ import { DoorLeaves } from './DoorLeaves';
 import { Seating } from './Seating';
 import { WayfindingKiosk } from './WayfindingKiosk';
 import { Columns } from './Columns';
+import { VoidRailing } from './VoidRailing';
 import { Landmarks } from './Landmarks';
 import { RoofNames, type RoofHoverHandle } from './RoofNames';
 import { useFloorTexture } from './floorTextures';
@@ -79,6 +80,7 @@ export const FloorLayer = memo(function FloorLayer({ input, active, selectedId, 
     {floor.id === 'GF' && <Seating centre={center} ready={active && Boolean(inkTexture)} forcedColors={forcedColors} />}
     {floor.id === 'GF' && <WayfindingKiosk centre={center} ready={active && Boolean(inkTexture)} forcedColors={forcedColors} />}
     <Columns floorId={floor.id} centre={center} ready={active && Boolean(inkTexture)} forcedColors={forcedColors} />
+    <VoidRailing floorId={floor.id} centre={center} ready={active && Boolean(inkTexture)} forcedColors={forcedColors} />
     <Landmarks input={input} center={center} blocks={blocks} roofBlocks={roofBlocks} refPx={refPx} forcedColors={forcedColors} liftLobbyId={liftLobbyId} onSelect={onSelect} />
     <RoofNames blocks={roofBlocks} obstacles={obstacles} floorId={floor.id} language={language} center={center} selectedId={shownId} forcedColors={forcedColors} refPx={refPx} hover={roofHover} active={active} />
   </group>;

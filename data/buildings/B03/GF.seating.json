@@ -492,82 +492,82 @@
     {
       "id": "gf-hall-sofa-top-7-crossbar",
       "centre": [
-        2516.45,
-        1066.16
+        2513.78,
+        1065.83
       ],
       "rotation": 7.0686,
       "source": "user-placed-2026-12-14",
-      "note": "layout from user sketch sofa-layout-sketch.jpg: backs on the sketch strokes, outer corner at the column"
+      "note": "leg back flush with the column east face (user 2026-12-15); layout from user sketch sofa-layout-sketch.jpg: backs on the sketch strokes, outer corner at the column"
     },
     {
       "id": "gf-hall-sofa-top-7-leg",
       "centre": [
-        2523.78,
-        1096.49
+        2521.11,
+        1096.16
       ],
       "rotation": 97.0686,
       "source": "user-placed-2026-12-14",
-      "note": "layout from user sketch sofa-layout-sketch.jpg: backs on the sketch strokes, outer corner at the column"
+      "note": "leg back flush with the column east face (user 2026-12-15); layout from user sketch sofa-layout-sketch.jpg: backs on the sketch strokes, outer corner at the column"
     },
     {
       "id": "gf-hall-sofa-middle-v-crossbar",
       "centre": [
-        2492.01,
-        1198.89
+        2497.23,
+        1199.54
       ],
       "rotation": -172.9314,
       "source": "user-placed-2026-12-14",
-      "note": "layout from user sketch sofa-layout-sketch.jpg: backs on the sketch strokes, outer corner at the column"
+      "note": "leg back flush with the column east face (user 2026-12-15); layout from user sketch sofa-layout-sketch.jpg: backs on the sketch strokes, outer corner at the column"
     },
     {
       "id": "gf-hall-sofa-middle-v-leg",
       "centre": [
-        2506.52,
-        1171.27
+        2511.74,
+        1171.92
       ],
       "rotation": -262.9314,
       "source": "user-placed-2026-12-14",
-      "note": "layout from user sketch sofa-layout-sketch.jpg: backs on the sketch strokes, outer corner at the column"
+      "note": "leg back flush with the column east face (user 2026-12-15); layout from user sketch sofa-layout-sketch.jpg: backs on the sketch strokes, outer corner at the column"
     },
     {
       "id": "gf-hall-sofa-middle-7-crossbar",
       "centre": [
-        2492.8,
-        1245.5
+        2491.55,
+        1245.35
       ],
       "rotation": 7.0686,
       "source": "user-placed-2026-12-14",
-      "note": "layout from user sketch sofa-layout-sketch.jpg: backs on the sketch strokes, outer corner at the column"
+      "note": "leg back flush with the column east face (user 2026-12-15); layout from user sketch sofa-layout-sketch.jpg: backs on the sketch strokes, outer corner at the column"
     },
     {
       "id": "gf-hall-sofa-middle-7-leg",
       "centre": [
-        2500.12,
-        1275.83
+        2498.87,
+        1275.68
       ],
       "rotation": 97.0686,
       "source": "user-placed-2026-12-14",
-      "note": "layout from user sketch sofa-layout-sketch.jpg: backs on the sketch strokes, outer corner at the column"
+      "note": "leg back flush with the column east face (user 2026-12-15); layout from user sketch sofa-layout-sketch.jpg: backs on the sketch strokes, outer corner at the column"
     },
     {
       "id": "gf-hall-sofa-bottom-v-crossbar",
       "centre": [
-        2493.97,
-        1390.47
+        2473.89,
+        1387.98
       ],
       "rotation": -172.9314,
       "source": "user-placed-2026-12-14",
-      "note": "layout from user sketch sofa-layout-sketch.jpg: backs on the sketch strokes, outer corner at the column"
+      "note": "leg back flush with the column east face (user 2026-12-15); layout from user sketch sofa-layout-sketch.jpg: backs on the sketch strokes, outer corner at the column"
     },
     {
       "id": "gf-hall-sofa-bottom-v-leg",
       "centre": [
-        2508.48,
-        1362.84
+        2488.4,
+        1360.35
       ],
       "rotation": -262.9314,
       "source": "user-placed-2026-12-14",
-      "note": "layout from user sketch sofa-layout-sketch.jpg: backs on the sketch strokes, outer corner at the column"
+      "note": "leg back flush with the column east face (user 2026-12-15); layout from user sketch sofa-layout-sketch.jpg: backs on the sketch strokes, outer corner at the column"
     }
   ]
 }

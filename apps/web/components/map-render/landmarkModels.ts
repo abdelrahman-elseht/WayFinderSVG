@@ -3,7 +3,9 @@ import { BufferGeometry, Color, DoubleSide, Float32BufferAttribute, MeshBasicMat
 import type { MapTheme } from '../a11y/colour-modes';
 
 type Vertex = [number, number, number];
-const dark = '#172330', steel = '#9daebb', light = '#f4fbff', shadow = '#506271', glass = '#83cddc';
+export const landmarkFinishes = { steel: '#9daebb', glass: '#83cddc' } as const;
+const { steel, glass } = landmarkFinishes;
+const dark = '#172330', light = '#f4fbff', shadow = '#506271';
 
 // Flat facets with vertex ink. The fourth channel is used only for the glass.
 class Facets {

@@ -42,7 +42,7 @@ export async function validateData({ quiet = false } = {}) {
   const dataRoot = path.join(root, 'data/buildings');
   for (const building of readdirSync(dataRoot, { withFileTypes: true }).filter(v => v.isDirectory()).sort((a,b) => a.name.localeCompare(b.name))) {
     const directory = path.join(dataRoot, building.name);
-    for (const filename of readdirSync(directory).filter(v => v.endsWith('.json') && !/\.(?:graph|review|seating|columns|kiosk)\.json$/.test(v)).sort()) {
+    for (const filename of readdirSync(directory).filter(v => v.endsWith('.json') && !/\.(?:graph|review|seating|columns|kiosk|void)\.json$/.test(v)).sort()) {
       const floorId = filename.slice(0, -5), relative = `data/buildings/${building.name}/${floorId}`;
       const bundle = validateFloorBundle(readJson(`${relative}.json`), readJson(`${relative}.graph.json`), readJson(`content/${building.name}/${floorId}.json`), { allowUnsafeGeometry: GEOMETRY_TOLERANT_FLOORS.has(`${building.name}/${floorId}`) });
       if(bundle.floorData.building.id !== building.name || bundle.floorData.floor.id !== floorId) throw new Error(`${relative}: file path and data IDs disagree`);
