@@ -1,5 +1,5 @@
 // Owns: the visitor accessibility settings model: option types and scales, defaults, sanitising of stored values, the "any option on" count,
-// the root data attributes the CSS keys on, and the idle timer (warn first, then expire). Pure: no React, no DOM, no storage.
+// the root data attributes the CSS keys on, and the idle timer (silent expiry). Pure: no React, no DOM, no storage.
 // Does not own: persistence and subscriptions (a11y-store.ts), colour maths (colour-modes.ts), screens (QuickActions*.tsx), CSS (a11y-modes.css).
 // Tests: tests/unit/a11y-settings-model.test.ts
 
@@ -104,43 +104,42 @@ export const needsColourModule = (settings: A11ySettings) => settings.contrast !
 export const speechRateValue = (settings: A11ySettings) => SPEECH_RATES[settings.speechRate];
 
 // --- Idle timer ---------------------------------------------------------------------------------------------------------------------
+// D049: no warning dialog. When the idle time runs out the kiosk starts over silently (the caller decides, and may restart() while a route plays).
 export const IDLE_MS = 90_000;
-export const IDLE_WARN_MS = 20_000;
 export const EXTENDED_FACTOR = 3;
 export function idleTimings(extended: boolean) {
-  return extended ? { idleMs: IDLE_MS * EXTENDED_FACTOR, warnMs: IDLE_WARN_MS * 2 } : { idleMs: IDLE_MS, warnMs: IDLE_WARN_MS };
+  return { idleMs: extended ? IDLE_MS * EXTENDED_FACTOR : IDLE_MS };
 }
 
-export interface IdleTimerOptions { idleMs: number; warnMs: number; onWarn: (deadline: number) => void; onExpire: () => void; now?: () => number }
+export interface IdleTimerOptions { idleMs: number; onExpire: () => void; now?: () => number }
 export interface IdleTimer {
-  /** Records activity. O(1): a timestamp write, no timer calls. Ignored while the warning is showing (the visitor must confirm). */
+  /** Records activity. O(1): a timestamp write, no timer calls. */
   activity(): void;
-  /** "I'm still here": leaves the warning and starts a fresh idle period. */
-  stayHere(): void;
+  /** Starts a fresh idle period (used when the kiosk is busy, for example a route is playing). */
+  restart(): void;
   stop(): void;
-  state(): 'active' | 'warning' | 'stopped';
+  state(): 'active' | 'stopped';
 }
 /** One timeout at a time: it wakes at the earliest possible idle time and re-arms for the remainder if there was activity meanwhile. */
 export function createIdleTimer(options: IdleTimerOptions): IdleTimer {
   const now = options.now ?? Date.now;
-  let status: 'active' | 'warning' | 'stopped' = 'active';
+  let status: 'active' | 'stopped' = 'active';
+  let halted = false;
   let last = now();
   let handle: ReturnType<typeof setTimeout> | undefined;
-  const arm = (delay: number, run: () => void) => { if (handle !== undefined) clearTimeout(handle); handle = setTimeout(run, Math.max(0, delay)); };
-  const watch = () => arm(last + options.idleMs - now(), () => {
-    if (status !== 'active') return;
-    const remaining = last + options.idleMs - now();
-    if (remaining > 0) { watch(); return; }
-    status = 'warning';
-    const deadline = now() + options.warnMs;
-    options.onWarn(deadline);
-    arm(options.warnMs, () => { if (status === 'warning') { status = 'stopped'; options.onExpire(); } });
-  });
+  const watch = () => {
+    if (handle !== undefined) clearTimeout(handle);
+    handle = setTimeout(() => {
+      if (status !== 'active') return;
+      if (last + options.idleMs - now() > 0) { watch(); return; }
+      status = 'stopped'; options.onExpire();
+    }, Math.max(0, last + options.idleMs - now()));
+  };
   watch();
   return {
     activity() { if (status === 'active') last = now(); },
-    stayHere() { if (status === 'stopped') return; status = 'active'; last = now(); watch(); },
-    stop() { status = 'stopped'; if (handle !== undefined) clearTimeout(handle); handle = undefined; },
+    restart() { if (halted) return; status = 'active'; last = now(); watch(); },
+    stop() { halted = true; status = 'stopped'; if (handle !== undefined) clearTimeout(handle); handle = undefined; },
     state: () => status,
   };
 }

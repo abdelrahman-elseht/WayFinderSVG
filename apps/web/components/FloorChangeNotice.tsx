@@ -1,0 +1,60 @@
+'use client';
+// Owns: the floor-change notice (D049): a dark translucent overlay over the whole page with a big "Going to <floor>", a smaller hint and an
+// arrow pointing down at the route bar. The title is centred over the map; the hint and the arrow sit just above the caption box (or the bar when
+// there is no caption), centred on the route dock, found by measuring the DOM once on mount. It lasts FLOOR_NOTICE_MS, then fades out; a tap anywhere or any key ends it early. It renders no
+// live region (WayfindingApp announces the change in its own live-status region, so focus is never moved) and never takes focus.
+// Does not own: pausing or resuming playback, the once-per-change rule, or lifting the route bar above the overlay (WayfindingApp and kiosk.css do that through onContinue and data-floor-notice).
+// Reduced motion: the overlay appears and disappears without a fade (data-reduced).
+// Tests: tests/integration/floor-change-notice.test.tsx
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
+import { ArrowDown } from 'lucide-react';
+import type { Language } from '@wayfinding/map-engine';
+import { t } from '@wayfinding/i18n';
+
+export const FLOOR_NOTICE_MS = 4000;
+/** Length of the fade-out; must match --notice-fade in app/kiosk.css. */
+export const FLOOR_NOTICE_FADE_MS = 250;
+const MODIFIER_KEYS = new Set(['Shift', 'Control', 'Alt', 'Meta', 'CapsLock']);
+
+export function FloorChangeNotice({ floorName, language, rtl, reducedMotion, onContinue, onGone }: {
+  floorName: string; language: Language; rtl: boolean; reducedMotion: boolean;
+  /** Called once when the notice ends (timer, tap or key): playback continues while the overlay fades. */
+  onContinue: () => void;
+  /** Called once the fade is over: the parent unmounts the notice. */
+  onGone: () => void;
+}) {
+  const [closing, setClosing] = useState(false);
+  const [pointer, setPointer] = useState<CSSProperties | undefined>(undefined);
+  const closed = useRef(false);
+  const callbacks = useRef({ onContinue, onGone }); callbacks.current = { onContinue, onGone };
+  const end = useRef(() => {});
+  end.current = () => {
+    if (closed.current) return;
+    closed.current = true; setClosing(true); callbacks.current.onContinue();
+    window.setTimeout(() => callbacks.current.onGone(), reducedMotion ? 0 : FLOOR_NOTICE_FADE_MS);
+  };
+  // Anchor the hint and the arrow to the route bar: horizontally on the centre of the dock, vertically a --notice-gap above its first box.
+  useLayoutEffect(() => {
+    const dock = document.querySelector('.route-dock .route-captions, .route-dock .route-scrubber') ?? document.querySelector('.route-scrubber');
+    const bar = document.querySelector('.route-scrubber');
+    if (!dock || !bar) return;
+    const top = dock.getBoundingClientRect(), centre = bar.getBoundingClientRect();
+    setPointer({ left: centre.left + centre.width / 2, bottom: window.innerHeight - top.top });
+  }, []);
+  useEffect(() => {
+    const timer = window.setTimeout(() => end.current(), FLOOR_NOTICE_MS);
+    const onKey = (event: KeyboardEvent) => { if (!MODIFIER_KEYS.has(event.key)) end.current(); };
+    window.addEventListener('keydown', onKey, true);
+    return () => { window.clearTimeout(timer); window.removeEventListener('keydown', onKey, true); };
+  }, []);
+  return <div className={`floor-notice${closing ? ' is-closing' : ''}`} data-testid="floor-notice" data-reduced={reducedMotion ? 'true' : undefined} dir={rtl ? 'rtl' : 'ltr'} lang={language} aria-hidden="true"
+    onPointerDown={event => { event.preventDefault(); event.stopPropagation(); end.current(); }}>
+    <div className="floor-notice-body">
+      <p className="floor-notice-title" data-testid="floor-notice-title">{t(language, 'floorNoticeGoing')} {floorName}</p>
+    </div>
+    <div className="floor-notice-pointer" data-testid="floor-notice-pointer" style={pointer}>
+      <p className="floor-notice-hint" data-testid="floor-notice-hint">{t(language, 'floorNoticeHint')}</p>
+      <ArrowDown className="floor-notice-arrow" aria-hidden="true" focusable="false" />
+    </div>
+  </div>;
+}

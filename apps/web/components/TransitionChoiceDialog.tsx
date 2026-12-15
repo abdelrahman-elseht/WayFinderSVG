@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import { ArrowUpDown, ArrowUpRight, X } from 'lucide-react';
+import { X } from 'lucide-react';
 import type { Language } from '@wayfinding/map-engine';
 
 export type TransitionChoice = {
@@ -96,11 +96,11 @@ export function TransitionChoiceDialog({ language, options, startLabel, destinat
       <div className="transition-choice-options">
         {options.map(option => {
           const escalator = option.type === 'escalator';
-          const Icon = escalator ? ArrowUpRight : ArrowUpDown;
           return <button key={option.transitionId} type="button" className="transition-choice-option"
             disabled={!option.available}
             data-testid={`transition-choice-${option.type}`} onClick={() => onChoose(option.transitionId)}>
-            <span className="transition-choice-icon"><Icon size={20} aria-hidden="true" /></span>
+            {/* The map's own 3D model, rendered once by scripts/assets/render-transition-icons.mjs; decorative because the label says it. */}
+            <img className="transition-choice-art" src={escalator ? '/transition/escalator.webp' : '/transition/elevator.webp'} alt="" width={640} height={400} decoding="async" draggable={false} />
             <span className="transition-choice-copy">
               <strong>{escalator ? labels.escalator : labels.elevator}</strong>
               <small>{option.name}</small>

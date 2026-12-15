@@ -1,4 +1,4 @@
-// Owns: the English and Arabic text of the quick-actions panel and the idle warning. Loaded with the lazy panel only; the button label
+// Owns: the English and Arabic text of the quick-actions panel . Loaded with the lazy panel only; the button label
 // lives in the shared i18n package because the always-loaded stub needs it. Does not own: any other kiosk text (packages/i18n).
 // Arabic wording is a working translation for review by an Arabic reader; it has not been checked by one.
 import type { Language } from '@wayfinding/map-engine';
@@ -23,7 +23,6 @@ const en = {
   signs: 'Sign language', signsHint: 'Shows sign pictures instead of words: hand shapes spell out names letter by letter.',
   sessionNote: 'These options stay on this kiosk only until the visit ends. Nothing is saved or sent.',
   on: 'On', off: 'Off',
-  idleTitle: 'Are you still there?', idleBody: 'The kiosk will start over in', seconds: 'seconds', stay: "I'm still here", startOver: 'Start over now',
   maskHandle: 'Drag to move the reading band', maskOff: 'Turn off reading focus',
 };
 type Strings = typeof en;
@@ -47,7 +46,6 @@ const ar: Strings = {
   signs: 'لغة الإشارة', signsHint: 'يعرض صور الإشارة بدل الكلمات: تُهجّى الأسماء حرفاً حرفاً بأشكال اليد.',
   sessionNote: 'تبقى هذه الخيارات على هذا الجهاز حتى تنتهي الزيارة. لا يُحفظ شيء ولا يُرسل.',
   on: 'مفعل', off: 'متوقف',
-  idleTitle: 'هل ما زلت هنا؟', idleBody: 'سيبدأ الجهاز من جديد خلال', seconds: 'ثانية', stay: 'ما زلت هنا', startOver: 'ابدأ من جديد الآن',
   maskHandle: 'اسحب لتحريك شريط القراءة', maskOff: 'إيقاف تركيز القراءة',
 };
 export const a11yStrings: Record<Language, Strings> = { en, ar };

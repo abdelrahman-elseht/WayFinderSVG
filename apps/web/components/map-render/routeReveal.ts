@@ -44,3 +44,19 @@ export function revealRoute(route: VisualRoute, progress: number, out: RouteReve
   }
   return out;
 }
+
+const visualKeys = new WeakMap<object, number>();
+/** Tags a drawn visual with the index of the playback part whose reveal it takes (see effectiveReveal). Returns the visual. */
+export function keyVisual<T extends object>(visual: T, key: number): T { visualKeys.set(visual, key); return visual; }
+/** The live reveal ref: its number is the reveal of playback part `key` (set together, in the same tick). */
+export type LiveReveal = { current: number; key?: number };
+/**
+ * The reveal to draw `visual` with. The live reveal changes the moment playback enters a part, but React hands the map the visual of that part a little later, so for a few
+ * frames the map holds the previous part's visual: that one is finished (1), not restarted at the new part's reveal (a wrong tip, a camera yank). A visual of a part that has
+ * not been reached yet is at 0.
+ */
+export function effectiveReveal(visual: object | undefined, live: LiveReveal): number {
+  const key = visual ? visualKeys.get(visual) : undefined;
+  if (key === undefined || live.key === undefined || key === live.key) return live.current;
+  return live.key > key ? 1 : 0;
+}

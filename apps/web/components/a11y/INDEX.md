@@ -5,7 +5,7 @@ The visitor accessibility quick actions (slice 1): a round button in the lower s
 Boundaries: nothing here owns routing, the map scene, captions text or the CMS switches. The kiosk reads settings through `a11y-store.ts` hooks; the CMS captions/voice switches still win (a visitor option is hidden when the building turned the feature off).
 
 Always loaded (small):
-- `QuickActions.tsx`: the button, the active-options badge, root attribute applier, idle timer wiring. Mounted by `../WayfindingApp.tsx` inside the map workspace.
+- `QuickActions.tsx`: the button, the active-options badge, root attribute applier, silent idle reset wiring (no dialog, D049). Mounted by `../WayfindingApp.tsx` inside the map workspace.
 - `a11y-store.ts`: external store (`useA11y`, `useMapTheme`, `useDomFilter`), sessionStorage persistence, lazy colour theme.
 - `settings-model.ts`: option types, scales, defaults, sanitising, root data attributes, idle timer (pure).
 - `ink-invert.ts`: shader tweak that lightens the drawing's ink lines in dark themes.
@@ -14,7 +14,6 @@ Always loaded (small):
 Lazy (fetched on first use):
 - `QuickActionsPanel.tsx` + `sections.tsx` + `controls.tsx` + `strings.ts` + `a11y-panel.css`: panel shell and content. D042: wide multi-column panel with compact rows, above the Low reach button (`--qa-z-panel`). Add a section by appending an object to `SECTIONS` in `sections.tsx` and its strings to `strings.ts`; the shell is not touched.
 - `ReadingMask.tsx`: focus mask and guide line (transform-only updates from one passive pointermove listener).
-- `IdleDialog.tsx`: the idle warning with countdown.
 - `colour-modes.ts`: colour-vision and monochrome matrices, dark and yellow-on-black map palettes, DOM filter markup. Loaded only when a contrast or colour mode is on.
 
 Alternative formats (slice 2, decision D028; evidence `artifacts/perf/a11y-braille-sign-2026-12-13`):

@@ -1,5 +1,6 @@
 import type { NavigationGraph, Point, RouteResult } from '@wayfinding/map-engine';
 import type { VisualRoute } from '../../../packages/routing/src/visual-route';
+import { RIDE_MS, rideShare, type EscalatorRide, type RideResolver } from './map-render/escalatorRide';
 
 /** Reveal cached geometry using original route distance, without rebuilding corners. */
 export function clipVisualRouteAtProgress(route: VisualRoute, progress: number): Point[] {
@@ -72,14 +73,17 @@ export function playbackDuration(points: readonly Point[], options: PlaybackDura
 }
 
 export type RoutePlaybackPart =
-  | { kind: 'floor'; floorId: string; points: Point[]; duration: number }
+  | { kind: 'floor'; floorId: string; points: Point[]; duration: number; /** Set on the floor part that follows a ride: its drawn line starts with the ride (D048). */ ride?: EscalatorRide; /** Set on the floor part before a ride: its drawn line ends at this floor's lane entry (D048). */ leave?: NonNullable<EscalatorRide['leave']> }
+  /** The visual escalator ride (replaces the transition part): it starts when the marker enters the escalator, so its floorId is the DESTINATION floor and the floor switches at its start. Time only, no route data. */
+  | { kind: 'ride'; floorId: string; points: Point[]; framePoints: Point[]; fromNodeId: string; ride: EscalatorRide; duration: number }
   | { kind: 'transition'; floorId: string; points: Point[]; framePoints: Point[]; fromNodeId: string; duration: number };
 
 export const FLOOR_TRANSITION_LEAD_IN_MS = 200;
 
 const playbackDurationCache = new WeakMap<readonly RoutePlaybackPart[], number>();
 
-export function routePlaybackPlan(graph: NavigationGraph, route: RouteResult): RoutePlaybackPart[] {
+/** `rideFor`: resolves an escalator ride at each floor change (omitted: no rides, the plan is the route alone). */
+export function routePlaybackPlan(graph: NavigationGraph, route: RouteResult, rideFor?: RideResolver): RoutePlaybackPart[] {
   if (route.status !== 'ok' || !route.nodeIds.length) return [];
   const nodes = new Map(graph.nodes.map(node => [node.id, node]));
   const edges = new Map(graph.edges.map(edge => [edge.id, edge]));
@@ -94,8 +98,10 @@ export function routePlaybackPlan(graph: NavigationGraph, route: RouteResult): R
     const to = nodes.get(route.nodeIds[index + 1]);
     if (!edge || !from || !to) return [];
     if (from.floorId !== to.floorId) {
-      parts.push({ kind: 'floor', floorId, points, duration: points.length > 1 ? playbackDuration(points) : 0 });
-      parts.push({ kind: 'transition', floorId: to.floorId, points: [[...to.point]], framePoints: [], fromNodeId: from.id, duration: FLOOR_TRANSITION_LEAD_IN_MS });
+      const source = rideFor?.(from, to);
+      parts.push({ kind: 'floor', floorId, points, duration: points.length > 1 ? playbackDuration(points) : 0, ...(source?.leave && { leave: source.leave }) });
+      if (source) parts.push({ kind: 'ride', floorId: to.floorId, points: [source.near, source.far], framePoints: [], fromNodeId: from.id, ride: { ...source, share: 0 }, duration: RIDE_MS });
+      else parts.push({ kind: 'transition', floorId: to.floorId, points: [[...to.point]], framePoints: [], fromNodeId: from.id, duration: FLOOR_TRANSITION_LEAD_IN_MS });
       floorId = to.floorId;
       points = [[...to.point]];
       continue;
@@ -107,10 +113,12 @@ export function routePlaybackPlan(graph: NavigationGraph, route: RouteResult): R
   }
   parts.push({ kind: 'floor', floorId, points, duration: points.length > 1 ? playbackDuration(points) : 0 });
   for (let index = 0; index < parts.length - 1; index += 1) {
-    const part = parts[index];
-    if (part.kind === 'transition' && parts[index + 1]?.kind === 'floor') {
-      part.framePoints = parts[index + 1].points;
-    }
+    const part = parts[index], next = parts[index + 1];
+    if (part.kind === 'ride' && next.kind === 'floor') {
+      // The ride and the floor part after it are one drawn line: the ride's share of it comes from the floor part's length.
+      const ride = { ...part.ride, share: rideShare(routeArcLength(next.points), part.ride) };
+      part.ride = ride; next.ride = ride; part.framePoints = next.points;
+    } else if (part.kind === 'transition' && next.kind === 'floor') part.framePoints = next.points;
   }
   return parts;
 }
@@ -123,6 +131,13 @@ export function playbackPlanDuration(parts: readonly RoutePlaybackPart[]): numbe
   return duration;
 }
 
+/** Reveal (0..1 of the drawn line) at a point in a part: the part's own time share, except around a ride, where the line is the floor route plus the ride. */
+function revealIn(part: RoutePlaybackPart, partProgress: number): number {
+  if (part.kind === 'floor' && part.ride) return part.ride.share + (1 - part.ride.share) * partProgress;
+  if (part.kind === 'ride') return part.ride.share * partProgress;
+  return partProgress;
+}
+
 export function playbackPlanPosition(parts: readonly RoutePlaybackPart[], progress: number) {
   if (!parts.length) return null;
   const duration = playbackPlanDuration(parts);
@@ -131,12 +146,13 @@ export function playbackPlanPosition(parts: readonly RoutePlaybackPart[], progre
     const part = parts[index];
     if (part.duration === 0) continue;
     if (elapsed < part.duration || index === parts.length - 1) {
-      return { part, partProgress: clampProgress(elapsed / part.duration) };
+      const partProgress = clampProgress(elapsed / part.duration);
+      return { part, partProgress, reveal: revealIn(part, partProgress) };
     }
     elapsed -= part.duration;
   }
   const last = parts.at(-1)!;
-  return { part: last, partProgress: 1 };
+  return { part: last, partProgress: 1, reveal: revealIn(last, 1) };
 }
 
 export function clampInstructionIndex(index: number, instructionCount: number): number {

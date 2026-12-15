@@ -20,14 +20,14 @@ export function progressFromPixel(x: number, left: number, width: number, rtl: b
 
 export interface FloorMark { /** Progress where the new floor starts. */ progress: number; floorId: string }
 
-/** Progress at which each floor change starts (the transition part), in route order. */
+/** Progress at which each floor change starts (the transition part, or the escalator ride, which starts on the new floor), in route order. */
 export function floorMarks(parts: readonly RoutePlaybackPart[]): FloorMark[] {
   const total = playbackPlanDuration(parts);
   if (!(total > 0)) return [];
   const marks: FloorMark[] = [];
   let elapsed = 0;
   for (const part of parts) {
-    if (part.kind === 'transition') marks.push({ progress: clampProgress(elapsed / total), floorId: part.floorId });
+    if (part.kind === 'transition' || part.kind === 'ride') marks.push({ progress: clampProgress(elapsed / total), floorId: part.floorId });
     elapsed += part.duration;
   }
   return marks;

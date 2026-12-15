@@ -1,5 +1,5 @@
 /* Owns: the Low reach strip look and layout (D036): tokens in the :root block, the fixed toggle, the strip, its panes, the docked room card, the
-   hiding of the normal chrome while the mode is on, and the docking of the overlays (quick actions panel, route choice, sign language, idle,
+   hiding of the normal chrome while the mode is on, and the docking of the overlays (quick actions panel, route choice, sign language,
    keyboard panel) inside the strip. Everything keys on `.wayfinding-app[data-low-reach]`, so with the mode off only the toggle's rules match.
    Colours come from the shared brand tokens in app/globals.css (--brand, --brand-soft, --brand-navy, --white, --ink, --line) and a11y-modes.css (--qa-*);
    sizes, gaps, radii and font sizes come from the tokens below. Checked by tests/unit/a11y-css-tokens.test.ts: no hex colour, font stack or px font size outside :root.
@@ -110,12 +110,11 @@
 .qa-button .qa-label{display:none}
 .wayfinding-app[data-low-reach] .qa-panel{position:fixed;inset-block:auto 0;inset-inline:var(--lr-rail-w) 0;width:auto;max-width:none;height:var(--lr-strip-h);max-height:none;transform:none;border-radius:0;border-width:var(--lr-bw);z-index:var(--lr-z-overlay)}
 .wayfinding-app[data-low-reach] .qa-body{display:grid;grid-template-columns:repeat(auto-fit,minmax(calc(var(--lr-rail-w) * 3.2),1fr));gap:0 var(--lr-g);align-content:start}
-.wayfinding-app[data-low-reach] :is(.qa-idle-backdrop,.transition-choice-backdrop,.sign-language-backdrop){inset:auto 0 0 0;height:var(--lr-strip-h);padding:var(--lr-g);z-index:var(--lr-z-overlay)}
+.wayfinding-app[data-low-reach] :is(.transition-choice-backdrop,.sign-language-backdrop){inset:auto 0 0 0;height:var(--lr-strip-h);padding:var(--lr-g);z-index:var(--lr-z-overlay)}
 .wayfinding-app[data-low-reach] :is(.transition-choice-dialog,.sign-language-dialog){max-height:100%;width:min(100%,calc(var(--lr-rail-w) * 6))}
 .wayfinding-app[data-low-reach] .transition-choice-option{min-height:var(--lr-t)}
 .wayfinding-app[data-low-reach] .skip-link:focus{top:auto;bottom:var(--lr-g);left:calc(var(--lr-rail-w) + var(--lr-g));z-index:var(--lr-z-toggle)}
 .wayfinding-app[data-low-reach] .kb-nav:focus-within{inset-block:auto 0;inset-inline:var(--lr-rail-w) 0;width:auto;max-height:var(--lr-strip-h);border-radius:0}
-.qa-idle-backdrop .qa-idle{transform:none}
 
 /* Colour modes: the strip is filtered like the other DOM regions (a11y-modes.css lists it); high contrast and forced colours below. */
 [data-a11y-contrast=high] :is(.lr-strip,.lr-toggle){background:var(--qa-hc-bg);color:var(--qa-hc-fg);border-color:var(--qa-hc-fg)}

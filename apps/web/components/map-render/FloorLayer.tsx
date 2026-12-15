@@ -23,8 +23,8 @@ import { buildingFit, equipmentBlocksFor, floorCenter, obstaclesFor, roofBlocksF
 
 const SCALE = 100;
 
-export const FloorLayer = memo(function FloorLayer({ input, active, selectedId, highlightId = null, forcedColors, onSelect, onDrawingReady }: {
-  input: FloorLayerInput; active: boolean; selectedId: string | null; /** Low reach room stepping: drawn with the hover colour (D036). */ highlightId?: string | null; forcedColors: boolean;
+export const FloorLayer = memo(function FloorLayer({ input, active, selectedId, pulseId = null, reducedMotion = false, highlightId = null, forcedColors, onSelect, onDrawingReady }: {
+  input: FloorLayerInput; active: boolean; selectedId: string | null; /** The route destination while a route plays or has arrived (D050): drawn selected and pulsing on its floor, unless another room is selected. */ pulseId?: string | null; reducedMotion?: boolean; /** Low reach room stepping: drawn with the hover colour (D036). */ highlightId?: string | null; forcedColors: boolean;
   /** Stable. Receives the room id a click selected. */
   onSelect: (id: string) => void; onDrawingReady?: (asset: string) => void;
 }) {
@@ -41,7 +41,8 @@ export const FloorLayer = memo(function FloorLayer({ input, active, selectedId, 
   // Equipment is selectable only as the second floor's lift lobby (selecting it selects that room).
   const liftLobbyId = floor.id === '02' ? rooms.find(room => room.code === 'S-04')?.id : undefined;
   const pickTarget = useCallback((blockId: string) => equipmentIds.has(blockId) ? liftLobbyId ?? null : blockId, [equipmentIds, liftLobbyId]);
-  const shownId = active ? selectedId : null;
+  const shownId = active ? selectedId ?? pulseId : null;
+  const shownPulse = !!shownId && shownId === pulseId;
   const selectedKey = shownId && liftLobbyId && shownId === liftLobbyId ? `${shownId}|lift` : shownId ?? '';
   const selectedIds = useMemo(() => {
     if (!selectedKey) return [];
@@ -71,7 +72,7 @@ export const FloorLayer = memo(function FloorLayer({ input, active, selectedId, 
 
   return <group name={`floor-layer-${floor.id}`} visible={active}>
     <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -.02, 0]}><planeGeometry args={[width, depth]} /><meshBasicMaterial key={`${inkTexture?.uuid ?? 'loading'}${theme.inkInvert ? '-light' : ''}`} map={inkTexture} transparent opacity={inkTexture ? 1 : 0} depthWrite={false} toneMapped={false} {...inkInvertShader(theme.inkInvert)} /></mesh>
-    <BlockBatch blocks={batchBlocks} center={center} selectedIds={selectedIds} highlightId={shownHighlight} pickTarget={pickTarget} forcedColors={forcedColors} active={active} onSelect={onSelect} onHover={onHover} />
+    <BlockBatch blocks={batchBlocks} center={center} selectedIds={selectedIds} pulse={shownPulse} reducedMotion={reducedMotion} highlightId={shownHighlight} pickTarget={pickTarget} forcedColors={forcedColors} active={active} onSelect={onSelect} onHover={onHover} />
     {/* Roofs are one plain colour. Outlines exist only in forced-colors mode, where colour alone cannot separate blocks. */}
     {forcedColors && <BlockOutlines blocks={batchBlocks} center={center} selectedIds={selectedIds} />}
     <DoorLeaves rooms={rooms as never} features={mapFeatures as never} center={center} forcedColors={forcedColors} selectedId={shownId} onSelect={onSelect} active={active} />

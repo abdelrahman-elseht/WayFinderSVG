@@ -15,6 +15,7 @@ import type { MapBlock } from '../mapBlocks';
 import { blockColours } from './blockColours';
 import { blockBatchLayoutFor, type BlockBatchLayout } from './blockBatchModel';
 import { onTransparentBlocksChange, registerFadeTarget } from './followFade';
+import { PULSE_INTERVAL_MS, PULSE_TINT, selectionPulse } from './selectionPulse';
 
 function batchMaterial(roughness: number, ghost: boolean) {
   const material = new THREE.MeshStandardMaterial({ roughness, vertexColors: true, ...(ghost ? { transparent: true, depthWrite: false } : {}) });
@@ -28,7 +29,8 @@ function batchMaterial(roughness: number, ghost: boolean) {
   return material;
 }
 const noRaycast = () => {};
-const scratch = new THREE.Color();
+const scratch = new THREE.Color(); const WHITE = new THREE.Color(1, 1, 1);
+const pulseRoof = new THREE.Color(); const pulseSide = new THREE.Color();
 
 export class BlockBatchMesh {
   readonly mesh: THREE.Mesh; readonly ghost: THREE.Mesh;
@@ -42,6 +44,8 @@ export class BlockBatchMesh {
   private selected = new Set<number>(); private hovered = -1; private pinned = -1;
   private forced = false; private theme: MapTheme | null = null;
   private ghostForced = false;
+  /** Destination pulse (D050): the selected blocks are tinted toward white by `pulseAmount`; only their own vertex ranges are rewritten and uploaded. */
+  private pulsing = false; private pulseAmount = 0; private fullUpload = false;
 
   constructor(readonly layout: BlockBatchLayout, private readonly blocks: readonly MapBlock[]) {
     const { geometry } = this;
@@ -79,6 +83,12 @@ export class BlockBatchMesh {
     const block = faceIndex == null ? -1 : this.layout.faceBlock[faceIndex] ?? -1;
     return block >= 0 ? this.layout.ids[block] : null;
   }
+  /** Dev/test: the roof vertex colour currently written for a block (what the GPU draws before lighting). */
+  roofColourOf(id: string): [number, number, number] | null {
+    const index = this.layout.indexOf.get(id); if (index === undefined || this.layout.capCount[index] === 0) return null;
+    const array = this.colour.array as Float32Array; const v = this.layout.capStart[index] * 3;
+    return [array[v], array[v + 1], array[v + 2]];
+  }
   /** Ids of every block the ray crosses (ignores pickability); dev/test sight-line checks. */
   idsHitBy(raycaster: THREE.Raycaster): string[] {
     const hits: THREE.Intersection[] = [];
@@ -110,7 +120,33 @@ export class BlockBatchMesh {
     };
     write(roof, this.layout.capStart[index], this.layout.capCount[index]);
     write(side, this.layout.sideStart[index], this.layout.sideCount[index]);
+    this.colour.clearUpdateRanges(); this.colour.needsUpdate = true; this.fullUpload = true; this.pulseAmount = -1;
+  }
+  /** Turns the destination pulse on or off. Off restores the plain selection colours. Returns true when something changed. */
+  setPulse(on: boolean) {
+    if (on === this.pulsing) return false;
+    this.pulsing = on;
+    for (const index of this.selected) this.writeBlock(index);
+    return true;
+  }
+  get isPulsing() { return this.pulsing; }
+  /** Writes the pulse (0 = selection colour, 1 = lightest tint) into the selected blocks. No allocation; uploads only those blocks' vertices unless something else was written since the last upload. */
+  applyPulse(amount: number): boolean {
+    if (!this.pulsing || !this.theme || this.forced || this.selected.size === 0 || Math.abs(amount - this.pulseAmount) < .004) return false;
+    this.pulseAmount = amount;
+    const array = this.colour.array as Float32Array;
+    pulseRoof.set(this.theme.palette.selection).lerp(WHITE, amount * PULSE_TINT); pulseSide.set(this.theme.palette.selectionSide).lerp(WHITE, amount * PULSE_TINT);
+    const whole = this.fullUpload; this.fullUpload = false; this.colour.clearUpdateRanges();
+    for (const index of this.selected) {
+      this.fillPulse(array, pulseRoof, this.layout.capStart[index], this.layout.capCount[index], whole);
+      this.fillPulse(array, pulseSide, this.layout.sideStart[index], this.layout.sideCount[index], whole);
+    }
     this.colour.needsUpdate = true;
+    return true;
+  }
+  private fillPulse(array: Float32Array, colour: THREE.Color, start: number, count: number, whole: boolean) {
+    for (let v = start; v < start + count; v++) { array[v * 3] = colour.r; array[v * 3 + 1] = colour.g; array[v * 3 + 2] = colour.b; }
+    if (!whole) this.colour.addUpdateRange(start * 3, count * 3);
   }
   /** Repaints every block (theme or forced-colors change). */
   paint(forced: boolean, theme: MapTheme) {
@@ -159,8 +195,10 @@ export class BlockBatchMesh {
   dispose() { this.geometry.dispose(); for (const material of this.materials) material.dispose(); }
 }
 
-export function BlockBatch({ blocks, center, selectedIds, highlightId = null, pickTarget, forcedColors, active, onSelect, onHover }: {
+export function BlockBatch({ blocks, center, selectedIds, pulse = false, reducedMotion = false, highlightId = null, pickTarget, forcedColors, active, onSelect, onHover }: {
   blocks: readonly MapBlock[]; center: Point; selectedIds: readonly string[]; highlightId?: string | null;
+  /** D050: the selected block (the route destination on this shown floor) glows between the selection colour and a lighter tint. Reduced motion keeps it steady. */
+  pulse?: boolean; reducedMotion?: boolean;
   /** The room id a click on this block selects, or null when the block is not selectable. Stable across renders. */
   pickTarget: (blockId: string) => string | null;
   forcedColors: boolean; active: boolean; onSelect: (id: string) => void; onHover: (id: string | null) => void;
@@ -174,6 +212,15 @@ export function BlockBatch({ blocks, center, selectedIds, highlightId = null, pi
   const selectedKey = selectedIds.join('|');
   useEffect(() => { if (batch.setSelected(selectedIds)) invalidate(); }, [batch, selectedKey, invalidate]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (batch.setPinned(highlightId)) invalidate(); }, [batch, highlightId, invalidate]);
+  // The pulse is written at about 30 Hz into the selected block's own vertices; the interval also keeps a still (on-demand) scene redrawing after arrival.
+  const pulsing = pulse && !reducedMotion && !forcedColors;
+  useEffect(() => {
+    if (!pulsing) { if (batch.setPulse(false)) invalidate(); return; }
+    batch.setPulse(true);
+    const tick = () => { if (batch.applyPulse(selectionPulse(performance.now(), false))) invalidate(); };
+    tick(); const timer = window.setInterval(tick, PULSE_INTERVAL_MS);
+    return () => { window.clearInterval(timer); if (batch.setPulse(false)) invalidate(); };
+  }, [batch, pulsing, selectedKey, invalidate]);
   useEffect(() => { batch.setPickable(new Set(batch.layout.ids.filter(id => pickTarget(id) !== null))); }, [batch, pickTarget]);
   useEffect(() => { batch.picking = active; if (!active && batch.setHovered(null)) invalidate(); }, [batch, active, invalidate]);
   useEffect(() => registerFadeTarget((id, opacity) => { batch.setFade(id, opacity); invalidate(); }), [batch, invalidate]);
@@ -187,6 +234,7 @@ export function BlockBatch({ blocks, center, selectedIds, highlightId = null, pi
       ids: batch.layout.ids, pickable: () => batch.layout.ids.filter(id => pickTarget(id) !== null),
       screenPoints: (id: string) => batch.roofPointsOf(id).slice(0, 12).map(toScreen),
       pickAt: (x: number, y: number) => { const rect = gl.domElement.getBoundingClientRect(); const raycaster = new THREE.Raycaster(); raycaster.setFromCamera(new THREE.Vector2((x - rect.left) / rect.width * 2 - 1, -((y - rect.top) / rect.height) * 2 + 1), camera); const hits: THREE.Intersection[] = []; batch.mesh.raycast(raycaster, hits); const id = hits[0] ? batch.blockIdAtFace(hits[0].faceIndex) : null; return id ? pickTarget(id) : null; },
+      roofColour: (id: string) => batch.roofColourOf(id),
       triangles: batch.layout.faceBlock.length, vertices: batch.layout.vertexCount,
     };
   }, [active, batch, pickTarget, camera, gl]);

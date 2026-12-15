@@ -7,7 +7,7 @@
   --qa-scale:1;--qa-panel-scale:1;--qa-button:64px;--qa-target:56px;--qa-panel-w:460px;--qa-gap:12px;--qa-pad:20px;--qa-gutter:calc(var(--lr-rail-w,136px) + var(--qa-button) * var(--qa-scale) + 28px);
   --qa-p-row:44px;--qa-p-pad:14px;--qa-p-gap:8px;--qa-p-fs:16px;--qa-p-fs-small:13px;--qa-p-fs-head:17px;--qa-p-fs-title:21px;
   --qa-fs-body:18px;--qa-fs-small:15px;--qa-fs-head:20px;--qa-fs-title:26px;
-  --qa-z-mask:80;--qa-z-ui:95;--qa-z-panel:99;--qa-z-idle:120;
+  --qa-z-mask:80;--qa-z-ui:95;--qa-z-panel:99;--qa-z-notice:120;
   --qa-focus:#0B356F;--qa-on-ink:#fff;--qa-hl:#FFE066;--qa-hl-ink:#000;
   --qa-hc-bg:#fff;--qa-hc-fg:#000;--qa-hc-accent:#0B356F;--qa-dark-bg:#0E141A;--qa-yellow-bg:#000;
 }
@@ -37,7 +37,7 @@
 :is([data-a11y-text],[data-a11y-caption]) .caption-current svg{width:calc(34px * var(--a11y-text,1) * var(--a11y-capx,1));height:calc(34px * var(--a11y-text,1) * var(--a11y-capx,1))}
 
 /* Contrast and colour: one SVG filter on the DOM regions that sit beside the canvas, never on the 3D canvas (its colours are swapped in JS). */
-:is([data-a11y-contrast=dark],[data-a11y-contrast=yellow],[data-a11y-colour]) :is(.app-header,.directory-shell,.app-footer,.map-topline,.map-bottom,.map-control-stack,.map-welcome,.map-evidence,.detail-card,.room-popup-plate,.room-popup-tail,.room-popup-pill,.route-captions,.qa-panel,.lr-strip,.lr-toggle){filter:url(#a11y-dom)}
+:is([data-a11y-contrast=dark],[data-a11y-contrast=yellow],[data-a11y-colour]) :is(.app-header,.directory-shell,.app-footer,.map-topline,.map-bottom,.map-control-stack,.map-welcome,.map-evidence,.detail-card,.room-popup-plate,.room-popup-tail,.room-popup-pill,.route-captions,.qa-panel,.lr-strip,.lr-toggle,.map-floor-switch){filter:url(#a11y-dom)}
 /* .route-scrubber sits inside .lr-strip in Low reach mode, so it is filtered only where it is a top-level region of the map workspace. */
 :is([data-a11y-contrast=dark],[data-a11y-contrast=yellow],[data-a11y-colour]) .route-dock>.route-scrubber{filter:url(#a11y-dom)}
 [data-a11y-contrast=dark] .map-workspace{background-color:var(--qa-dark-bg);background-image:none}

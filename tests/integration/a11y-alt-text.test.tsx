@@ -40,8 +40,7 @@ describe('panel switches', () => {
     render(<QuickActions {...props} dirty onIdleReset={onIdleReset} />);
     act(() => a11yStore.set({ braille: true, signs: true }));
     await act(async () => { vi.advanceTimersByTime(IDLE_MS); });
-    await screen.findByTestId('idle-dialog');
-    await act(async () => { vi.advanceTimersByTime(60_000); });
+    expect(onIdleReset).toHaveBeenCalledTimes(1);
     expect(a11yStore.get()).toMatchObject({ braille: false, signs: false });
   });
 });

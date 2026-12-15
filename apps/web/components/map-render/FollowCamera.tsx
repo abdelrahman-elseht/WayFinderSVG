@@ -3,24 +3,50 @@
 // the hand-over to and from the orthographic overview camera, and fading of blocks that hide the arrow.
 // Mounted by FloorMap only while Follow view is on and playing (or while it eases back), so with it off nothing here runs.
 // While mounted it takes over rendering (priority 1) and draws with its own camera; the scene's default camera is left untouched.
-// Does not own: maths (followCameraModel.ts), route tip (RouteLine.tsx), playback timing (WayfindingApp.tsx).
+// Does not own: the per-frame chase (followChase.ts), maths (followCameraModel.ts), the line drawing (RouteLine.tsx), playback timing (WayfindingApp.tsx).
 import { useEffect, useMemo, useRef, type MutableRefObject } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import type { VisualRoute } from '../../../../packages/routing/src/visual-route';
 import type { MapBlock } from '../mapBlocks';
-import { clampProgress } from '../routePlayback';
 import type { RouteTip } from './RouteLine';
+import { routeLengthOf, type RideVisualRoute } from './escalatorRide';
 import type { BlockBatchMesh } from './BlockBatch';
 import type { PopupBridge } from '../room-popup/popupBridge';
 import { driveRoomPopup } from './RoomPopupDriver';
 import { clearBlockFades, fadeTargetCount, setBlockFade, setTransparentBlocks } from './followFade';
-import {
-  FOLLOW_PARAMS, blendPose, blocksSight, chasePose, createOccluder, createPose, dampAngle, dampFactor, overviewPose, routeHeading, smoothstep,
-  type Occluder,
-} from './followCameraModel';
+import { FOLLOW_PARAMS, blocksSight, createOccluder, createPose, dampFactor, overviewPose, type Occluder } from './followCameraModel';
+import { createChaseState, stepChase } from './followChase';
+import { effectiveReveal } from './routeReveal';
 
 const SCALE = 100;
+const entryProbe = new THREE.Vector3();
+/** Dev/test only (window.__pixelProbe = true): counts route-coloured pixels (teal, yellow or white of the route palettes) in a 120 px box around the projected tip, read from the frame just drawn, into the last __switchLog row. */
+const probeBox = new Uint8Array(120 * 120 * 4);
+function probeRoutePixels(gl: THREE.WebGLRenderer, aim: { x: number; z: number }, camera: THREE.PerspectiveCamera, size: { width: number; height: number }) {
+  const w = window as unknown as { __pixelProbe?: boolean; __switchLog?: { routePixels?: number }[] };
+  if (!w.__pixelProbe || !w.__switchLog?.length) return;
+  entryProbe.set(aim.x, .1, aim.z).project(camera);
+  const ratio = gl.getPixelRatio(), cx = Math.round((entryProbe.x * .5 + .5) * size.width * ratio), cy = Math.round((entryProbe.y * .5 + .5) * size.height * ratio);
+  const x0 = Math.max(0, cx - 60), y0 = Math.max(0, cy - 60);
+  const ctx = gl.getContext(); ctx.readPixels(x0, y0, 120, 120, ctx.RGBA, ctx.UNSIGNED_BYTE, probeBox);
+  let count = 0;
+  for (let i = 0; i < probeBox.length; i += 4) { const r = probeBox[i], g = probeBox[i + 1], b = probeBox[i + 2]; if (r < 110 && g > r + 45 && Math.abs(g - b) < 45) count += 1; } // teal, dark or light
+  w.__switchLog[w.__switchLog.length - 1].routePixels = count;
+}
+
+/** Dev/test only: one row per drawn frame (floor shown, where the escalator entry lands on screen through the real camera, whether the route line is drawn) in window.__switchLog. */
+function logSwitchFrame(state: { floorId: string; k: number; heading: number; aim: { x: number; z: number } }, visual: VisualRoute | undefined, floorId: string, center: readonly [number, number], camera: THREE.PerspectiveCamera, size: { width: number; height: number }) {
+  const w = window as unknown as { __switchLog?: unknown[]; __routeLineState?: { segments: number; points: number } };
+  const log = w.__switchLog ?? (w.__switchLog = []);
+  const v = visual as RideVisualRoute | undefined;
+  const entry = v?.ride ? v.points[0] : v?.leave ? v.points[v.points.length - 1] : undefined;
+  let sx: number | null = null; let sy: number | null = null;
+  if (entry) { entryProbe.set((entry[0] - center[0]) / SCALE, .1, (entry[1] - center[1]) / SCALE).project(camera); sx = (entryProbe.x * .5 + .5) * size.width; sy = (1 - (entryProbe.y * .5 + .5)) * size.height; }
+  entryProbe.set(state.aim.x, .1, state.aim.z).project(camera);
+  const tx = (entryProbe.x * .5 + .5) * size.width, ty = (1 - (entryProbe.y * .5 + .5)) * size.height;
+  if (log.length < 4000) log.push({ t: performance.now(), floor: floorId, tx, ty, kind: v?.ride ? 'ride' : v?.leave ? 'leave' : 'plain', sx, sy, k: state.k, heading: state.heading, line: w.__routeLineState ?? null });
+}
 type FadeEntry = { id: string; occluder: Occluder; opacity: number };
 /** Roof text and door leaves register in followFade.ts so they fade together with their block. */
 
@@ -39,9 +65,7 @@ export function FollowCamera({ active, visual, liveReveal, tip, center, blocks, 
 }) {
   const overview = useThree(state => state.camera) as THREE.OrthographicCamera;
   const state = useRef({
-    k: 0, intro: true, heading: 0, headingReady: false, chaseReady: false, floorId, visual: undefined as VisualRoute | undefined,
-    overviewPose: createPose(), chaseDesired: createPose(), chaseSmooth: createPose(), shown: createPose(),
-    remaining: Infinity, ground: new THREE.Vector3(), dir: new THREE.Vector3(), settled: false, savedQuaternion: new THREE.Quaternion(), borrowed: false, lastReveal: -1,
+    ...createChaseState(floorId), ground: new THREE.Vector3(), dir: new THREE.Vector3(), settled: false, savedQuaternion: new THREE.Quaternion(), borrowed: false, lastReveal: -1, reveal: 0,
   }).current;
   const camera = useMemo(() => new THREE.PerspectiveCamera(FOLLOW_PARAMS.fovDeg, 1, .05, 400), []);
   const forced = useRef(new Set<string>()); // dev/test only: blocks held faded by browser checks
@@ -71,13 +95,13 @@ export function FollowCamera({ active, visual, liveReveal, tip, center, blocks, 
   // Dev/test only: chase state for browser checks. Ships nothing in production.
   useEffect(() => {
     if (process.env.NODE_ENV === 'production') return;
-    (window as unknown as { __follow?: unknown }).__follow = { blend: () => state.k, camera: () => camera, faded: () => fades.current.filter(entry => entry.opacity < .999).map(entry => entry.id), fadeTargets: () => fadeTargetCount(), entries: () => fades.current.length, scene: () => getState().scene, forceFade: (ids: string[]) => { forced.current = new Set(ids); invalidate(); }, sight: () => { const scene = getState().scene; const batches: BlockBatchMesh[] = []; scene.traverse(o => { const batch = o.userData?.blockBatch as BlockBatchMesh | undefined; if (batch?.picking) batches.push(batch); }); const from = camera.position.clone(); const to = new THREE.Vector3(tip.x, .1, tip.z); const dir = to.clone().sub(from); const len = dir.length(); const ray = new THREE.Raycaster(from, dir.normalize(), 0, len); return batches.flatMap(batch => batch.idsHitBy(ray)); }, occluders: () => occluders.length };
+    (window as unknown as { __follow?: unknown }).__follow = { blend: () => state.k, pose: () => ({ ...state.shown, k: state.k, heading: state.heading, aimX: state.aim.x, aimZ: state.aim.z, chasing: state.wasChasing }), camera: () => camera, faded: () => fades.current.filter(entry => entry.opacity < .999).map(entry => entry.id), fadeTargets: () => fadeTargetCount(), entries: () => fades.current.length, scene: () => getState().scene, forceFade: (ids: string[]) => { forced.current = new Set(ids); invalidate(); }, sight: () => { const scene = getState().scene; const batches: BlockBatchMesh[] = []; scene.traverse(o => { const batch = o.userData?.blockBatch as BlockBatchMesh | undefined; if (batch?.picking) batches.push(batch); }); const from = camera.position.clone(); const to = new THREE.Vector3(tip.x, .1, tip.z); const dir = to.clone().sub(from); const len = dir.length(); const ray = new THREE.Raycaster(from, dir.normalize(), 0, len); return batches.flatMap(batch => batch.idsHitBy(ray)); }, occluders: () => occluders.length };
     return () => { delete (window as unknown as { __follow?: unknown }).__follow; };
   }, [camera, state, getState, tip, invalidate]);
   // Endpoint pins face the default camera's quaternion; during Follow view that slot holds the chase camera's, and is given back here.
   useEffect(() => () => { if (state.borrowed) overview.quaternion.copy(state.savedQuaternion); state.borrowed = false; restore(); invalidate(); }, [invalidate, overview, state]);
-  // A new floor or route re-seeds the heading and, if the tip is not available yet, lets the camera rise first.
-  useEffect(() => { state.headingReady = false; state.chaseReady = false; state.k = Math.min(state.k, .15); state.settled = false; }, [floorId, visual, state]);
+  // A new visual or floor while chasing is carried by stepChase in the frame that first uses it (the pose moves with the tip, no overview, D048); a new route re-seeds.
+  useEffect(() => { state.settled = false; }, [floorId, visual, state]);
 
   useFrame(({ gl, scene, size, invalidate }, delta) => {
     const dt = Math.min(delta, .05);
@@ -89,29 +113,18 @@ export function FollowCamera({ active, visual, liveReveal, tip, center, blocks, 
     const toCamera = state.dir.negate();
     overviewPose([state.ground.x, 0, state.ground.z], [toCamera.x, toCamera.y, toCamera.z], (overview.top - overview.bottom) / overview.zoom, state.overviewPose);
 
-    const chasing = active && tip.valid && !!visual && visual.points.length >= 2;
-    if (chasing && visual) {
-      const arc = clampProgress(liveReveal.current) * visual.sourceLength;
-      state.remaining = Math.max(0, visual.sourceLength - arc);
-      const target = routeHeading(visual, arc, FOLLOW_PARAMS.lookAheadPlan, state.heading);
-      if (!state.headingReady) { state.heading = target; state.headingReady = true; } else state.heading = dampAngle(state.heading, target, FOLLOW_PARAMS.headingRate, dt);
-      chasePose(tip.x, tip.z, state.heading, state.chaseDesired);
-      if (!state.chaseReady) { Object.assign(state.chaseSmooth, state.chaseDesired); state.chaseReady = true; } else blendPose(state.chaseSmooth, state.chaseDesired, dampFactor(FOLLOW_PARAMS.positionRate, dt), state.chaseSmooth);
-    }
-    // D039: Follow view is the default view, so the first chase frame of a mounted camera is the chase pose, not a pass through the whole-route overview.
-    if (chasing && state.intro) { state.k = 1; state.intro = false; }
-    const kTarget = chasing ? 1 : 0;
-    state.k += (kTarget - state.k) * dampFactor(FOLLOW_PARAMS.blendRate, dt);
-    if (!chasing && state.k < .02) state.k = 0;
-    if (!state.chaseReady) Object.assign(state.chaseSmooth, state.overviewPose);
-    blendPose(state.overviewPose, state.chaseSmooth, smoothstep(state.k), state.shown);
+    state.reveal = effectiveReveal(visual, liveReveal);
+    const mode = stepChase(state, { active, visual, floorId, reveal: state.reveal, center, dt });
+    const chasing = mode !== 'overview';
+    const aim = state.aim;
 
     const shown = state.shown;
     const aspect = size.width / Math.max(1, size.height);
     if (camera.aspect !== aspect || camera.fov !== shown.fov) { camera.aspect = aspect; camera.fov = shown.fov; camera.updateProjectionMatrix(); }
     camera.position.set(shown.px, shown.py, shown.pz); camera.lookAt(shown.tx, shown.ty, shown.tz);
     camera.updateMatrixWorld();
-    if (popup) driveRoomPopup(popup, camera, size, { k: state.k, remaining: state.remaining, routeLength: visual?.sourceLength ?? 0, dt });
+    if (process.env.NODE_ENV !== 'production') logSwitchFrame(state, visual, floorId, center, camera, size);
+    if (popup) driveRoomPopup(popup, camera, size, { k: state.k, remaining: state.remaining, routeLength: visual ? routeLengthOf(visual as RideVisualRoute) : 0, dt });
 
     // Fade blocks that sit between the camera and the arrow; only the per-block opacity moves (the batch's ghost mesh is already compiled).
     if (fadesStale.current) {
@@ -122,7 +135,7 @@ export function FollowCamera({ active, visual, liveReveal, tip, center, blocks, 
     const seeing = chasing && state.k > .4;
     const step = dampFactor(FOLLOW_PARAMS.fadeRate, dt);
     for (const entry of fades.current) {
-      const hidden = forced.current.has(entry.id) || seeing && blocksSight(entry.occluder, shown.px, shown.py, shown.pz, tip.x, .1, tip.z);
+      const hidden = forced.current.has(entry.id) || seeing && blocksSight(entry.occluder, shown.px, shown.py, shown.pz, aim.x, .1, aim.z);
       const goal = hidden ? FOLLOW_PARAMS.fadedOpacity : 1;
       if (entry.opacity === goal) continue;
       const next = Math.abs(goal - entry.opacity) < .01 ? goal : entry.opacity + (goal - entry.opacity) * step;
@@ -130,6 +143,7 @@ export function FollowCamera({ active, visual, liveReveal, tip, center, blocks, 
     }
 
     gl.render(scene, camera);
+    if (process.env.NODE_ENV !== 'production') probeRoutePixels(gl, state.aim, camera, size);
     state.savedQuaternion.copy(overview.quaternion); overview.quaternion.copy(camera.quaternion); state.borrowed = true;
     const fading = fades.current.some(entry => entry.opacity !== 1);
     if (!chasing && state.k === 0 && !fading) {
@@ -139,10 +153,10 @@ export function FollowCamera({ active, visual, liveReveal, tip, center, blocks, 
       // D041: a paused or released camera stays where it is. Once the chase pose has converged, the reveal has not moved and nothing is fading, no further frame is requested (the loop is on demand then).
       const near = (a: number, b: number) => Math.abs(a - b) < 1e-3;
       const at = state.chaseSmooth; const goal = state.chaseDesired;
-      const idle = chasing && state.k > .999 && state.lastReveal === liveReveal.current && !fading && near(at.px, goal.px) && near(at.py, goal.py) && near(at.pz, goal.pz) && near(at.tx, goal.tx) && near(at.tz, goal.tz);
+      const idle = chasing && state.k > .999 && state.lastReveal === state.reveal && !fading && near(at.px, goal.px) && near(at.py, goal.py) && near(at.pz, goal.pz) && near(at.tx, goal.tx) && near(at.tz, goal.tz);
       if (!idle) invalidate();
     }
-    state.lastReveal = liveReveal.current;
+    state.lastReveal = state.reveal;
   }, 1);
   return null;
 }

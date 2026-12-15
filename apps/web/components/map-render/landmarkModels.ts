@@ -95,7 +95,8 @@ function escalator() {
       m.quad(glass,[x,y+.05,s*.4],[x,y+.05,s*.47],[x,y+.272,s*.47],[x,y+.272,s*.4]);
     }
   }
-  const material = new MeshPhongMaterial({ ...surface, flatShading: true, transparent: true, shininess: 38 });
+  // No depth write: the route line and arrow ride on and under the treads (the model rises above the floor on every floor) and must stay visible; the pieces above are already ordered back to front.
+  const material = new MeshPhongMaterial({ ...surface, flatShading: true, transparent: true, depthWrite: false, shininess: 38 });
   material.forceSinglePass = true;
   return m.finish(material);
 }

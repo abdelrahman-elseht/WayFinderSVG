@@ -6,6 +6,7 @@
 // speech rate). A different input is a miss and is computed fresh, so a result prepared for another language or another option is never shown.
 import type { Language, Localized, NavigationGraph, RouteResult } from '@wayfinding/map-engine';
 import { routePlaybackPlan, type RoutePlaybackPart } from '../components/routePlayback';
+import type { RideResolver } from '../components/map-render/escalatorRide';
 import { buildRouteSteps, planSteps, stretchParts, type RouteStep, type StepPlan } from './route-steps';
 
 export interface PlaybackInputs {
@@ -13,12 +14,14 @@ export interface PlaybackInputs {
   /** Identity of whatever `floorName` reads (the floor directories): a new object means the floor names may differ. */
   namesSource: object; floorName: (floorId: string) => Localized | undefined;
   language: Language; voiceActive: boolean; speechRate: number;
+  /** Escalator ride resolver (D048); absent (reduced motion, nothing loaded) means no ride parts. Part of the cache identity. */
+  rideFor?: RideResolver;
 }
 export interface PreparedPlayback { baseParts: RoutePlaybackPart[]; steps: RouteStep[]; plan: StepPlan; parts: RoutePlaybackPart[] }
 
 interface Plan { language: Language; voiceActive: boolean; speechRate: number; plan: StepPlan; parts: RoutePlaybackPart[] }
 interface Entry {
-  graph: NavigationGraph; partialRoute: boolean; destinationNote: boolean; namesSource: object;
+  graph: NavigationGraph; partialRoute: boolean; destinationNote: boolean; namesSource: object; rideFor: RideResolver | undefined;
   baseParts: RoutePlaybackPart[]; steps: RouteStep[] | null; plans: Plan[];
 }
 const MAX_ENTRIES_PER_ROUTE = 4;
@@ -26,10 +29,10 @@ const entries = new WeakMap<RouteResult, Entry[]>();
 
 function entryFor(input: PlaybackInputs, create: boolean): Entry | null {
   const list = entries.get(input.route) ?? [];
-  const hit = list.find(item => item.graph === input.graph && item.partialRoute === input.partialRoute && item.destinationNote === input.destinationNote && item.namesSource === input.namesSource);
+  const hit = list.find(item => item.graph === input.graph && item.partialRoute === input.partialRoute && item.destinationNote === input.destinationNote && item.namesSource === input.namesSource && item.rideFor === input.rideFor);
   if (hit || !create) return hit ?? null;
-  const entry: Entry = { graph: input.graph, partialRoute: input.partialRoute, destinationNote: input.destinationNote, namesSource: input.namesSource,
-    baseParts: input.route.status === 'ok' ? routePlaybackPlan(input.graph, input.route) : [], steps: null, plans: [] };
+  const entry: Entry = { graph: input.graph, partialRoute: input.partialRoute, destinationNote: input.destinationNote, namesSource: input.namesSource, rideFor: input.rideFor,
+    baseParts: input.route.status === 'ok' ? routePlaybackPlan(input.graph, input.route, input.rideFor) : [], steps: null, plans: [] };
   list.push(entry); if (list.length > MAX_ENTRIES_PER_ROUTE) list.shift();
   entries.set(input.route, list);
   return entry;

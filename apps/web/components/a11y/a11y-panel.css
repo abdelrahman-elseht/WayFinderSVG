@@ -1,4 +1,4 @@
-/* Owns: the look of the lazy quick-actions panel, the reading mask and the idle dialog. Fetched with the panel chunk.
+/* Owns: the look of the lazy quick-actions panel and the reading mask. Fetched with the panel chunk.
    Tokens come from a11y-modes.css (:root --qa-*) and the shared --font-ui, --ink, --green, --line, --mint, --white, --radius.
    Checked by tests/unit/a11y-css-tokens.test.ts: no hex colour, font stack or raw px font size in this file. */
 /* D042: the panel is a wide, short sheet: the sections flow in columns (CSS multi-column) and every row is compact, so the whole panel shows without
@@ -43,12 +43,4 @@
 .qa-mask-handle:active{cursor:grabbing}.qa-mask-handle:focus-visible{outline:4px solid var(--qa-focus);outline-offset:3px}
 .qa-guide{position:fixed;inset-inline:0;top:0;height:4px;margin-top:-2px;z-index:var(--qa-z-mask);pointer-events:none;background:var(--green);will-change:transform}
 
-/* Idle warning */
-.qa-idle-backdrop{position:fixed;inset:0;z-index:var(--qa-z-idle);display:grid;place-items:center;background:color-mix(in srgb,var(--ink) 60%,transparent)}
-.qa-idle{width:min(560px,calc(100vw - 32px));padding:calc(var(--qa-pad) * 1.5);background:var(--white);color:var(--ink);border:3px solid var(--ink);border-radius:var(--radius);font-family:var(--font-ui);font-size:var(--qa-fs-body);text-align:center;transform:scale(var(--qa-scale))}
-.qa-idle h2{margin:0 0 var(--qa-gap);font-size:var(--qa-fs-title)}.qa-idle p{margin:0 0 var(--qa-pad);font-size:var(--qa-fs-head)}.qa-idle strong{font-size:var(--qa-fs-title);font-variant-numeric:tabular-nums}
-.qa-idle-actions{display:grid;gap:var(--qa-gap)}
-.qa-idle-actions button{min-height:calc(var(--qa-target) + 8px);font-size:var(--qa-fs-head);font-weight:700;border-radius:var(--radius);border:2px solid var(--ink)}
-.qa-idle-stay{background:var(--green);color:var(--qa-on-ink);border-color:var(--green)!important}.qa-idle-now{background:var(--white);color:var(--ink)}
-.qa-idle-actions button:focus-visible{outline:4px solid var(--qa-focus);outline-offset:3px}
-@media(forced-colors:active){.qa-panel,.qa-idle{background:Canvas;color:CanvasText;border-color:CanvasText}.qa-segmented button[data-on=true],.qa-switch[data-on=true] .qa-switch-track{background:Highlight;color:HighlightText;forced-color-adjust:none}.qa-mask{background:Canvas}}
+@media(forced-colors:active){.qa-panel{background:Canvas;color:CanvasText;border-color:CanvasText}.qa-segmented button[data-on=true],.qa-switch[data-on=true] .qa-switch-track{background:Highlight;color:HighlightText;forced-color-adjust:none}.qa-mask{background:Canvas}}

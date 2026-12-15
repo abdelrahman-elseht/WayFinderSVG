@@ -16,12 +16,26 @@ export const FOLLOW_PARAMS = {
   /** Route distance (plan units) the heading looks ahead, so corners are anticipated. */
   lookAheadPlan: 250,
   headingRate: 3.2,
+  /** Plan units before the end of a line that ends at an escalator entry over which the heading eases to the lane heading (about 1.2 s at playback speed). */
+  leaveWindow: 300,
+  /** The last plan units of that line (about .5 s) on which the heading is exactly the lane heading, so the pose has settled when the floor switches. */
+  leaveHold: 120,
   positionRate: 7,
   blendRate: 4,
   /** Blocks that block the view fade to this opacity. */
   fadedOpacity: .3,
   fadeRate: 10,
 };
+
+/**
+ * What the chase camera does this frame. A floor change (the escalator ride starts on the new floor, or a one-point landing part) briefly has no line and no tip;
+ * a chase that was running then holds its pose instead of easing back to the overview, and the next line snaps it to the new place (D048).
+ */
+export type ChaseMode = 'line' | 'hold' | 'overview';
+export const chaseMode = (active: boolean, hasLine: boolean, chaseReady: boolean, wasChasing: boolean): ChaseMode =>
+  !active ? 'overview' : hasLine ? 'line' : chaseReady && wasChasing ? 'hold' : 'overview';
+/** A visual or floor change while chasing keeps the chase (the pose is a function of tip and heading, so snapping to the new tip carries the same offset, zoom and tilt). */
+export const carryOnChange = (chaseReady: boolean, wasChasing: boolean) => chaseReady && wasChasing;
 
 export interface Pose { px: number; py: number; pz: number; tx: number; ty: number; tz: number; fov: number }
 export const createPose = (): Pose => ({ px: 0, py: 0, pz: 0, tx: 0, ty: 0, tz: 0, fov: FOLLOW_PARAMS.fovDeg });
@@ -66,6 +80,14 @@ export function routeHeading(route: VisualRoute, s: number, ahead: number, fallb
   let dx = there.x - here.x; let dy = there.y - here.y;
   if (Math.hypot(dx, dy) < 1e-6) { pointAtArc(route, s - ahead, there); dx = here.x - there.x; dy = here.y - there.y; }
   return Math.hypot(dx, dy) < 1e-6 ? fallback : Math.atan2(dy, dx);
+}
+
+/** Heading `window` units before a line ends at the lane entry: eased (smoothstep) from the heading it had when the window opened to the lane heading, exactly the lane heading over the last `hold` units. */
+export function leaveHeading(from: number, lane: number, remaining: number, window = FOLLOW_PARAMS.leaveWindow, hold = FOLLOW_PARAMS.leaveHold) {
+  const t = smoothstep((window - remaining) / Math.max(1e-6, window - hold));
+  let delta = (lane - from) % (2 * Math.PI);
+  if (delta > Math.PI) delta -= 2 * Math.PI; else if (delta < -Math.PI) delta += 2 * Math.PI;
+  return from + delta * t;
 }
 
 /** Camera behind and above the arrow, looking at a focus point a little ahead of it. */

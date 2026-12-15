@@ -1,5 +1,5 @@
 // Owns: the always-loaded part of the accessibility quick actions: the round button (with the active-options indicator), applying the
-// settings to the document root, and the idle timer. The panel, the reading mask, the idle dialog and the colour module are lazy chunks
+// settings to the document root, and the idle timer. The panel, the reading mask, and the colour module are lazy chunks
 // that load on first use. With every option off and the panel closed this renders once and does no per-frame or per-event render work.
 // Does not own: option definitions (sections.tsx), state (a11y-store.ts), the panel shell (QuickActionsPanel.tsx), the kiosk reset (WayfindingApp passes onIdleReset).
 // Tests: tests/integration/a11y-quick-actions.test.tsx. Button and indicator CSS: a11y-modes.css (global, small).
@@ -13,7 +13,6 @@ import type { PanelContext } from './sections';
 
 const Panel = lazy(() => import('./QuickActionsPanel'));
 const ReadingMask = lazy(() => import('./ReadingMask'));
-const IdleDialog = lazy(() => import('./IdleDialog'));
 
 export interface QuickActionsProps {
   language: Language;
@@ -24,15 +23,16 @@ export interface QuickActionsProps {
   audioSupported: boolean;
   /** True while there is something to reset (a destination, a selection or an open route). The idle timer runs only then or while an option is on. */
   dirty: boolean;
-  /** Called when the idle countdown ends or the visitor chooses "Start over now". The a11y settings are reset by this component first. */
+  /** True while a route plays or the floor-change notice shows: the idle time restarts instead of resetting (D049). */
+  busy?: boolean;
+  /** Called silently when the idle time ends (no dialog, D049). The a11y settings are reset by this component first. */
   onIdleReset: () => void;
 }
 
-export function QuickActions({ language, zoom, onMapZoom, captionsAllowed, voiceAllowed, audioSupported, dirty, onIdleReset }: QuickActionsProps) {
+export function QuickActions({ language, zoom, onMapZoom, captionsAllowed, voiceAllowed, audioSupported, dirty, busy = false, onIdleReset }: QuickActionsProps) {
   const settings = useA11ySettings();
   const filter = useDomFilter();
   const [open, setOpen] = useState(false);
-  const [warning, setWarning] = useState<number | null>(null);
   const [epoch, setEpoch] = useState(0);
   const button = useRef<HTMLButtonElement>(null);
   const count = activeCount(settings);
@@ -45,17 +45,16 @@ export function QuickActions({ language, zoom, onMapZoom, captionsAllowed, voice
 
   // The app passes a fresh function every render; a ref keeps the timer effect from restarting each time.
   const onIdleResetRef = useRef(onIdleReset); onIdleResetRef.current = onIdleReset;
-  const resetEverything = useCallback(() => { a11yStore.reset(); setOpen(false); setWarning(null); setEpoch(value => value + 1); onIdleResetRef.current(); }, []);
-  const timer = useRef<ReturnType<typeof createIdleTimer> | null>(null);
+  const resetEverything = useCallback(() => { a11yStore.reset(); setOpen(false); setEpoch(value => value + 1); onIdleResetRef.current(); }, []);
+  const busyRef = useRef(busy); busyRef.current = busy;
   useEffect(() => {
     if (!idleOn) return;
-    const { idleMs, warnMs } = idleTimings(extended);
-    const instance = createIdleTimer({ idleMs, warnMs, onWarn: deadline => { setOpen(false); setWarning(deadline); }, onExpire: resetEverything });
-    timer.current = instance;
+    const { idleMs } = idleTimings(extended);
+    const instance: ReturnType<typeof createIdleTimer> = createIdleTimer({ idleMs, onExpire: () => { if (busyRef.current) { instance.restart(); return; } resetEverything(); } });
     const activity = () => instance.activity();
     const events = ['pointerdown', 'pointermove', 'keydown', 'wheel', 'touchstart'] as const;
     for (const name of events) window.addEventListener(name, activity, { passive: true, capture: true });
-    return () => { for (const name of events) window.removeEventListener(name, activity, { capture: true }); instance.stop(); timer.current = null; };
+    return () => { for (const name of events) window.removeEventListener(name, activity, { capture: true }); instance.stop(); };
   }, [idleOn, extended, epoch, resetEverything]);
 
   const close = useCallback((returnFocus: boolean) => { setOpen(false); if (returnFocus) button.current?.focus(); }, []);
@@ -70,6 +69,5 @@ export function QuickActions({ language, zoom, onMapZoom, captionsAllowed, voice
     </button>
     {open && <Suspense fallback={null}><Panel ctx={ctx} onClose={close} onResetAll={() => { a11yStore.reset(); onMapZoom(1); }} buttonRef={button} /></Suspense>}
     {(settings.focusMask || settings.guideLine) && <Suspense fallback={null}><ReadingMask mask={settings.focusMask} guide={settings.guideLine} heightIndex={settings.maskHeight} language={language} /></Suspense>}
-    {warning !== null && <Suspense fallback={null}><IdleDialog language={language} deadline={warning} onStay={() => { timer.current?.stayHere(); setWarning(null); }} onExpire={resetEverything} /></Suspense>}
   </>;
 }
