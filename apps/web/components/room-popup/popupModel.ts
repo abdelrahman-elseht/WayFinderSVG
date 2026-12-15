@@ -52,10 +52,8 @@ export type Placement = {
   /** Card top-left relative to the tail tip, px, before the shell scale. */
   ox: number; oy: number;
   fits: boolean;
-  /** Free placement only: the candidate (side, distance step, lateral step), so the next frame can keep it. */
+  /** Free placement only: the candidate (side, lateral step), so the next frame can keep it. */
   key?: string;
-  /** Free placement only: the card sits away from the block, so a leader line from the tail tip to this point (unscaled card px, relative to the tip) replaces the tail. */
-  leader?: { x: number; y: number };
 };
 
 export const clamp = (value: number, low: number, high: number) => high < low ? (low + high) / 2 : Math.min(high, Math.max(low, value));
@@ -75,19 +73,19 @@ export const cardRect = (placement: Placement, size: { w: number; h: number }, s
 /** The cost of a card rect: how many other blocks it covers, then how much of them (D042). Lower is better; compared as a number (count * 1e6 + area). */
 export type Crowd = (rect: Rect) => number;
 
-/** Distance steps (times the card's size along the side's axis) and lateral steps (times the card's size across it) the free search samples (D042). */
-export const FREE_GAPS = [0, .4, .8, 1.2, 1.6] as const;
+/** Sideways shifts (times the card's size across the side's axis) the near search samples (D042, follow-up D018 2026-12-15). */
 export const FREE_LATS = [0, .35, -.35, .7, -.7, 1.05, -1.05, 1.5, -1.5] as const;
-/** Cost of leaving the block's edge: a candidate away from the block must beat a nearby one by more than this much overlap (px squared per px of distance). */
-const DISTANCE_COST = 2;
-const FAR_COST = 60;
+/** Cost of sliding along the block's edge: a candidate shifted away from the centred spot must beat it by more than this much overlap (px squared per px of shift). */
+const SHIFT_COST = 1;
 
 /**
- * Where the card goes, searched generally (D042). The card is tried on every side of the block at several distances and sideways shifts
- * (4 x 5 x 9 candidates, so also beside the corners); each must lie wholly inside the bounds. `cost` scores a candidate rectangle (overlap with
- * the other blocks and with controls, lower is better); a small distance cost makes closer candidates win ties, reading order breaks the rest.
- * A card touching the block edge keeps the tail; a card away from it, or shifted so the tail would leave its edge, gets a leader (`leader`).
- * The previous candidate (`previousKey`) is kept while it costs at most `keepTolerance` more than the best. Null when no candidate fits.
+ * Where the card goes: always touching the block edge (user 2026-12-15: the card is always beside the block, never far with a pointer line).
+ * The card is tried on every side of the block at several sideways shifts (4 x 9 candidates, so also beside the corners). A candidate is slid
+ * into the bounds when its raw spot sticks out sideways, must still fit across the side's axis, and must keep the tail on the block's edge (the
+ * tail zone between the block's ends and the card's corner insets must not be empty). `cost` scores a candidate rectangle (overlap with the other
+ * blocks and with controls, lower is better; overlapping neighbours is accepted); a small shift cost makes centred candidates win ties, reading
+ * order breaks the rest. The previous candidate (`previousKey`) is kept while it costs at most `keepTolerance` more than the best.
+ * Null when no touching candidate fits the bounds; the caller then uses `placeCard`, which also touches the block.
  */
 export function placeFree(ext: Extents, size: { w: number; h: number }, bounds: Bounds, options: { rtl?: boolean; scale?: number; unit?: number; cost: (rect: Rect) => number; previousKey?: string | null; keepTolerance?: number }): Placement | null {
   const { rtl = false, scale = 1, unit = 1, cost, previousKey = null, keepTolerance = 0 } = options;
@@ -99,28 +97,28 @@ export function placeFree(ext: Extents, size: { w: number; h: number }, bounds: 
   let best: { placement: Placement; score: number } | null = null; let kept: { placement: Placement; score: number } | null = null;
   for (const side of order) {
     const vertical = side === 'above' || side === 'below';
-    for (let gi = 0; gi < FREE_GAPS.length; gi++) for (let li = 0; li < FREE_LATS.length; li++) {
-      const extra = FREE_GAPS[gi] * (vertical ? h : w);
+    for (let li = 0; li < FREE_LATS.length; li++) {
       const shift = FREE_LATS[li] * (vertical ? w : h);
-      const x = vertical ? midX - w / 2 + shift : side === 'right' ? ext.maxX + T + extra : ext.minX - T - extra - w;
-      const y = vertical ? (side === 'above' ? ext.minY - T - extra - h : ext.maxY + T + extra) : midY - h / 2 + shift;
-      if (x < left || y < top || x + w > right || y + h > bottom) continue;
-      let ax: number; let ay: number; let far = extra > 0;
+      let x = vertical ? midX - w / 2 + shift : side === 'right' ? ext.maxX + T : ext.minX - T - w;
+      let y = vertical ? (side === 'above' ? ext.minY - T - h : ext.maxY + T) : midY - h / 2 + shift;
+      if (vertical) { if (y < top || y + h > bottom || w > right - left) continue; x = clamp(x, left, right - w); }
+      else { if (x < left || x + w > right || h > bottom - top) continue; y = clamp(y, top, bottom - h); }
+      let ax: number; let ay: number;
       if (vertical) {
         ay = side === 'above' ? ext.minY : ext.maxY;
         const lo = Math.max(ext.minX, x + inset); const hi = Math.min(ext.maxX, x + w - inset);
-        if (lo > hi) { far = true; ax = clamp(x + w / 2, ext.minX, ext.maxX); } else ax = clamp(midX, lo, hi);
+        if (lo > hi) continue;
+        ax = clamp(midX, lo, hi);
       } else {
         ax = side === 'right' ? ext.maxX : ext.minX;
         const lo = Math.max(ext.minY, y + inset); const hi = Math.min(ext.maxY, y + h - inset);
-        if (lo > hi) { far = true; ay = clamp(y + h / 2, ext.minY, ext.maxY); } else ay = clamp(midY, lo, hi);
+        if (lo > hi) continue;
+        ay = clamp(midY, lo, hi);
       }
       const rect = { left: x, top: y, right: x + w, bottom: y + h };
-      const score = cost(rect) + DISTANCE_COST * (extra + Math.abs(shift) / 2) + (far ? FAR_COST : 0);
-      const placement: Placement = {
-        side, ax, ay, ox: (x - ax) / scale, oy: (y - ay) / scale, fits: true, key: `${side}:${gi}:${li}`,
-        ...(far ? { leader: { x: (clamp(ax, x, x + w) - ax) / scale, y: (clamp(ay, y, y + h) - ay) / scale } } : {}),
-      };
+      const slide = vertical ? Math.abs(x - (midX - w / 2)) : Math.abs(y - (midY - h / 2));
+      const score = cost(rect) + SHIFT_COST * slide;
+      const placement: Placement = { side, ax, ay, ox: (x - ax) / scale, oy: (y - ay) / scale, fits: true, key: `${side}:${li}` };
       if (!best || score < best.score) best = { placement, score };
       if (placement.key === previousKey) kept = { placement, score };
     }

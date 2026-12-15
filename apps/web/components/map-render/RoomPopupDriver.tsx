@@ -128,8 +128,8 @@ export function driveRoomPopup(bridge: PopupBridge, camera: THREE.Camera, size: 
 
   // Where the card goes, always decided at full size, so the side never changes just because the card is still small. While it grows
   // it scales about its tail tip on the block, so it grows out of the block edge; the compact label sits above the block and dissolves.
-  // D042: the card is searched over many positions around the block (placeFree); the cost is the overlap with the other blocks plus a heavy
-  // charge for the edge controls, and closer wins ties. When nothing fits the old side order places it clamped on screen.
+  // D042: the card is searched over positions touching the block edge (placeFree); the cost is the overlap with the other blocks plus a heavy
+  // charge for the edge controls, and a centred spot wins ties. When nothing fits the old side order places it clamped on screen.
   const others = otherRects(bridge, id!, camera, size);
   const cost = (rect: Rect) => overlapArea(rect, others) + AVOID_WEIGHT * overlapArea(rect, bridge.avoid);
   const unit = bridge.unit;
@@ -138,9 +138,9 @@ export function driveRoomPopup(bridge: PopupBridge, camera: THREE.Camera, size: 
   if (bridge.probe) {
     const legacy = placeCard(extents, box, bridge.bounds, { rtl: bridge.rtl, unit });
     const rect = cardRect(full, box); const legacyRect = cardRect(legacy, box);
-    Object.assign(bridge.probe, { side: full.side, key: full.key ?? null, far: !!full.leader, covered: coverCount(rect, others), legacySide: legacy.side, legacyCovered: coverCount(legacyRect, others), coveredShare: coveredShare(rect, others), legacyShare: coveredShare(legacyRect, others), others: others.length, rect, block: { left: extents.minX, top: extents.minY, right: extents.maxX, bottom: extents.maxY } });
+    Object.assign(bridge.probe, { side: full.side, key: full.key ?? null, covered: coverCount(rect, others), legacySide: legacy.side, legacyCovered: coverCount(legacyRect, others), coveredShare: coveredShare(rect, others), legacyShare: coveredShare(legacyRect, others), others: others.length, rect, block: { left: extents.minX, top: extents.minY, right: extents.maxX, bottom: extents.maxY } });
   }
-  const { ax, ay, ox, oy, side, leader } = full;
+  const { ax, ay, ox, oy, side } = full;
   const lx = Math.min(Math.max((extents.minX + extents.maxX) / 2, bridge.bounds.left + 90), bridge.bounds.right - 90);
   const ly = Math.max(extents.minY, bridge.bounds.top + 56);
 
@@ -159,14 +159,6 @@ export function driveRoomPopup(bridge: PopupBridge, camera: THREE.Camera, size: 
   if (side !== state.side) { shell.dataset.side = side; state.side = side; }
   state.fullSide = full.side; state.fullKey = full.key ?? null;
   if (full.fits === shell.hasAttribute('data-pinned')) shell.toggleAttribute('data-pinned', !full.fits);
-  if (!!leader !== shell.hasAttribute('data-far')) shell.toggleAttribute('data-far', !!leader);
-  if (leader && bridge.leader) {
-    // The leader runs from the tail tip to the card's nearest edge point; the card offset smooths in Follow view, so the end follows it.
-    const ex = leader.x + (state.ox.value - ox); const ey = leader.y + (state.oy.value - oy);
-    bridge.leader.style.width = `${px(Math.hypot(ex, ey))}px`; // a width, not a scale: a scaled 1 px layer is rasterised wrong at some pixel ratios
-    bridge.leader.style.transform = `rotate(${round3(Math.atan2(ey, ex) * 180 / Math.PI)}deg)`;
-    bridge.leader.style.opacity = round3(look.plateOpacity);
-  }
   shell.style.transform = `translate3d(${px(state.ax.value)}px,${px(state.ay.value)}px,0) scale(${round3(look.scale)})`;
   bridge.card.style.transform = `translate(${px(state.ox.value)}px,${px(state.oy.value)}px)`;
   const cardShown = look.plateOpacity > .002;

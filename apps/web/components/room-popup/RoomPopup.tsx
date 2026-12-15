@@ -36,19 +36,18 @@ export function RoomPopup({ bridge, takeFocus, destinationLabel, minimized = fal
   const plate = useRef<HTMLDivElement>(null);
   const content = useRef<HTMLDivElement>(null);
   const tail = useRef<HTMLSpanElement>(null);
-  const leader = useRef<HTMLSpanElement>(null);
   const label = useRef<HTMLDivElement>(null);
   const rtl = language === 'ar';
   const closeRef = useRef(onClose); closeRef.current = onClose;
 
   // Publish elements and target. Cleared on unmount so the loop hides the pop-up at once.
   useLayoutEffect(() => {
-    bridge.shell = shell.current; bridge.card = card.current; bridge.plate = plate.current; bridge.content = content.current; bridge.tail = tail.current; bridge.leader = leader.current; bridge.labelShell = label.current;
+    bridge.shell = shell.current; bridge.card = card.current; bridge.plate = plate.current; bridge.content = content.current; bridge.tail = tail.current; bridge.labelShell = label.current;
     bridge.targetId = room.id; bridge.growthId = destinationLabel ? room.id : null; bridge.minimized = minimized; bridge.rtl = rtl; bridge.reducedMotion = reducedMotion;
     bridge.state.seeded = false; bridge.state.side = null; bridge.state.fullSide = null; bridge.state.fullKey = null;
     bridge.invalidate?.();
     return () => {
-      bridge.shell = null; bridge.card = null; bridge.plate = null; bridge.content = null; bridge.tail = null; bridge.leader = null; bridge.labelShell = null; bridge.targetId = null; bridge.growthId = null;
+      bridge.shell = null; bridge.card = null; bridge.plate = null; bridge.content = null; bridge.tail = null; bridge.labelShell = null; bridge.targetId = null; bridge.growthId = null;
       Object.assign(bridge.state, { cardVisible: false, labelVisible: false, live: false, seeded: false, side: null, fullSide: null, fullKey: null, targetId: null });
       bridge.invalidate?.();
     };
@@ -138,7 +137,6 @@ export function RoomPopup({ bridge, takeFocus, destinationLabel, minimized = fal
         <div ref={plate} className="room-popup-plate" style={{ opacity: 0 }}><RoomPopupCard {...details} bodyRef={content} /></div>
       </div>
       <span ref={tail} className="room-popup-tail" aria-hidden="true" style={{ opacity: 0 }} />
-      <span ref={leader} className="room-popup-leader" aria-hidden="true" style={{ opacity: 0 }} />
     </div>
     {(destinationLabel || minimized) && <div ref={label} className="room-popup-label" dir={rtl ? 'rtl' : 'ltr'} aria-hidden={minimized ? undefined : 'true'} style={{ visibility: 'hidden', opacity: 0 }}>
       {minimized

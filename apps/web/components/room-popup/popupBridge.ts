@@ -12,7 +12,7 @@ export interface PopupProbe {
   /** Share (0..1) of the card's area that lies over other blocks' outlines, for the card as placed and for the old fixed side order. */
   /** Input: place the card with the old fixed side order, to measure what it replaced. */
   useLegacy?: boolean;
-  coveredShare?: number; legacyShare?: number; key?: string | null; far?: boolean;
+  coveredShare?: number; legacyShare?: number; key?: string | null;
   /** Card rectangle as placed, workspace pixels. */
   rect?: { left: number; top: number; right: number; bottom: number };
   /** The selected block's projected outline, workspace pixels. */
@@ -21,7 +21,7 @@ export interface PopupProbe {
 
 export interface PopupBridge {
   // DOM, set by RoomPopup while mounted.
-  shell: HTMLElement | null; card: HTMLElement | null; plate: HTMLElement | null; content: HTMLElement | null; tail: HTMLElement | null; leader: HTMLElement | null; labelShell: HTMLElement | null;
+  shell: HTMLElement | null; card: HTMLElement | null; plate: HTMLElement | null; content: HTMLElement | null; tail: HTMLElement | null; labelShell: HTMLElement | null;
   /** Room whose block the pop-up hangs on; null when closed. */
   targetId: string | null;
   /** Room whose approach drives the Follow growth (the route destination); growth applies only when it is the target. */
@@ -58,7 +58,7 @@ export interface PopupBridge {
 const damper = (): Damper => ({ value: 0, velocity: 0 });
 export function createPopupBridge(): PopupBridge {
   return {
-    shell: null, card: null, plate: null, content: null, tail: null, leader: null, labelShell: null, targetId: null, growthId: null, minimized: false, rtl: false, reducedMotion: false,
+    shell: null, card: null, plate: null, content: null, tail: null, labelShell: null, targetId: null, growthId: null, minimized: false, rtl: false, reducedMotion: false,
     avoid: [], bounds: { left: 0, top: 0, right: 0, bottom: 0 }, canvasLeft: 0, canvasTop: 0, cardW: 320, cardH: 410, unit: 1,
     resolve: null, all: null, invalidate: null, followMounted: false,
     state: { side: null, fullSide: null, fullKey: null, fits: true, targetId: null, live: false, labelVisible: false, cardVisible: false, ax: damper(), ay: damper(), ox: damper(), oy: damper(), lx: damper(), ly: damper(), seeded: false },

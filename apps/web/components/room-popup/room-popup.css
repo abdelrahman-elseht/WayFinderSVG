@@ -5,7 +5,7 @@
 :root{
   --rp-w:320px;--rp-hero-h:196px;--rp-r-card:24px;--rp-r-tile:16px;--rp-r-btn:14px;--rp-r-tail:3px;
   --rp-btn-h:52px;--rp-tile:96px;--rp-close:36px;--rp-play:34px;--rp-badge:26px;
-  --rp-pad:16px;--rp-gap:12px;--rp-gap-s:10px;--rp-gap-m:14px;--rp-tail:18px;--rp-leader-w:3px;--rp-dot:10px;--rp-tail-lift:12px;--rp-pill-lift:8px;--rp-pill-tail:12px;
+  --rp-pad:16px;--rp-gap:12px;--rp-gap-s:10px;--rp-gap-m:14px;--rp-tail:18px;--rp-tail-lift:12px;--rp-pill-lift:8px;--rp-pill-tail:12px;
   --rp-fs-title:22px;--rp-fs-meta:13px;--rp-fs-body:14px;--rp-fs-btn:16px;--rp-fs-cap:10px;--rp-fs-pill:14px;--rp-fs-code:12px;
   --rp-ink:#1c2541;--rp-muted:#5d6785;--rp-scrim:rgba(11,23,60,.82);
   --rp-shadow:0 4px 12px rgba(28,37,65,.22);--rp-pill-shadow:0 4px 12px rgba(26,77,156,.3);--rp-open:160ms;
@@ -55,11 +55,6 @@
 /* The tail is an 18px diamond whose centre sits 1px outside the card edge, its tip on the block; only the two outer edges carry the (high contrast) border. */
 .room-popup-tail{position:absolute;left:calc(var(--rp-tail) * var(--rp-zoom) / -2);top:calc(var(--rp-tail) * var(--rp-zoom) / -2);width:calc(var(--rp-tail) * var(--rp-zoom));height:calc(var(--rp-tail) * var(--rp-zoom));background:var(--popup-bg);border:0 solid var(--popup-line)}
 .room-popup[data-pinned] .room-popup-tail{display:none}
-/* A card placed away from its block (D042) is joined to it by a leader line with a dot on the block, instead of the tail. */
-.room-popup-leader{display:none;position:absolute;left:0;top:calc(var(--rp-leader-w) * var(--rp-zoom) / -2);width:1px;height:calc(var(--rp-leader-w) * var(--rp-zoom));background:var(--popup-line);transform-origin:0 50%}
-.room-popup-leader::before{content:"";position:absolute;left:0;top:50%;width:calc(var(--rp-dot) * var(--rp-zoom));height:calc(var(--rp-dot) * var(--rp-zoom));margin:calc(var(--rp-dot) * var(--rp-zoom) / -2) 0 0 calc(var(--rp-dot) * var(--rp-zoom) / -2);border-radius:50%;background:var(--popup-line)}
-.room-popup[data-far] .room-popup-leader{display:block}
-.room-popup[data-far] .room-popup-tail{display:none}
 .room-popup[data-side=above] .room-popup-tail{transform:translateY(calc(var(--rp-tail-lift) * var(--rp-zoom) * -1)) rotate(45deg);border-width:0 var(--popup-bw) var(--popup-bw) 0;border-radius:0 0 calc(var(--rp-r-tail) * var(--rp-zoom)) 0}
 .room-popup[data-side=below] .room-popup-tail{transform:translateY(calc(var(--rp-tail-lift) * var(--rp-zoom))) rotate(45deg);border-width:var(--popup-bw) 0 0 var(--popup-bw);border-radius:calc(var(--rp-r-tail) * var(--rp-zoom)) 0 0 0}
 .room-popup[data-side=right] .room-popup-tail{transform:translateX(calc(var(--rp-tail-lift) * var(--rp-zoom))) rotate(45deg);border-width:0 0 var(--popup-bw) var(--popup-bw);border-radius:0 0 0 calc(var(--rp-r-tail) * var(--rp-zoom))}

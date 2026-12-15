@@ -181,7 +181,196 @@ describe('placeFree (D042)', () => {
   const bounds: Bounds = { left: 0, top: 0, right: 1600, bottom: 1000 };
   it('takes the nearest free spot: just above an unobstructed block', () => {
     const placed = placeFree(block(800, 600), size, bounds, { cost: cost([]) })!;
-    expect(placed.side).toBe('above'); expect(placed.leader).toBeUndefined();
+    expect(placed.side).toBe('above');
+    const rect = cardRect(placed, size);
+    expect(rect.bottom).toBeCloseTo(600 - POPUP.tail, 5);
+  });
+  const touches = (placed: ReturnType<typeof placeFree> & object, ext: Extents) => {
+    const rect = cardRect(placed, size);
+    expect(placed).not.toHaveProperty('leader');
+    const gap = placed.side === 'above' ? ext.minY - rect.bottom : placed.side === 'below' ? rect.top - ext.maxY : placed.side === 'right' ? rect.left - ext.maxX : ext.minX - rect.right;
+    expect(gap).toBeCloseTo(POPUP.tail, 5);
+    // the tail tip lies on the block edge and inside the card's span, away from its corners
+    if (placed.side === 'above' || placed.side === 'below') { expect(placed.ax).toBeGreaterThanOrEqual(Math.max(ext.minX, rect.left + POPUP.tailInset) - 1e-6); expect(placed.ax).toBeLessThanOrEqual(Math.min(ext.maxX, rect.right - POPUP.tailInset) + 1e-6); }
+    else { expect(placed.ay).toBeGreaterThanOrEqual(Math.max(ext.minY, rect.top + POPUP.tailInset) - 1e-6); expect(placed.ay).toBeLessThanOrEqual(Math.min(ext.maxY, rect.bottom - POPUP.tailInset) + 1e-6); }
+  };
+  it('slides or switches side around a neighbour but always stays against the block edge', () => {
+    const wall = { left: 0, top: 150, right: 1600, bottom: 560 }; // a full-width band above the block
+    const ext = block(800, 600);
+    const placed = placeFree(ext, size, bounds, { cost: cost([wall]) })!;
+    touches(placed, ext);
+    const rect = cardRect(placed, size);
+    expect(placed.side).not.toBe('above');
+    expect(rect.left).toBeGreaterThanOrEqual(POPUP.margin); expect(rect.bottom).toBeLessThanOrEqual(1000 - POPUP.margin);
+  });
+  it('never goes far: in a crowded field every card still touches its block, whatever it overlaps', () => {
+    const crowd = [{ left: 0, top: 0, right: 1600, bottom: 1000 }]; // everything is covered, so only the distance rule can pick
+    for (const [x, y, bw, bh] of [[800, 600, 40, 30], [200, 400, 30, 30], [1500, 900, 60, 40], [800, 520, 100, 80], [60, 500, 50, 50]] as const) {
+      const ext = block(x, y, bw, bh);
+      const placed = placeFree(ext, size, bounds, { cost: cost(crowd) });
+      expect(placed).not.toBeNull(); touches(placed!, ext);
+    }
+  });
+  it('slides a card back into the bounds near an edge and keeps the tail on the block', () => {
+    const ext = block(1560, 300, 60, 50);
+    const placed = placeFree(ext, size, bounds, { cost: cost([]) })!;
+    touches(placed, ext);
+    const rect = cardRect(placed, size);
+    expect(rect.right).toBeLessThanOrEqual(1600 - POPUP.margin);
+  });
+  it('keeps the card inside the bounds near the left edge while the tail stays on the block and inside the card', () => {
+    const place = placeCard(block(60, 600), card, bounds);
+    expect(place.side).toBe('above');
+    const cardLeft = place.ax + place.ox;
+    expect(cardLeft).toBeGreaterThanOrEqual(bounds.left + POPUP.margin - 1e-6);
+    expect(place.ax - cardLeft).toBeGreaterThanOrEqual(POPUP.tailInset - 1e-6); // tail tip at least tailInset from the card's left edge
+  });
+  it('keeps the card inside the bounds near the right edge', () => {
+    const place = placeCard(block(1480, 600), card, bounds);
+    const cardRight = place.ax + place.ox + card.w;
+    expect(cardRight).toBeLessThanOrEqual(bounds.right - POPUP.margin + 1e-6);
+    expect(place.ax - (place.ax + place.ox)).toBeLessThanOrEqual(card.w - POPUP.tailInset + 1e-6);
+  });
+  it('keeps the previous side while it still fits, so the card does not flip at a boundary', () => {
+    const ext = block(750, 430); // 430 - 10 - 400 = 20 >= margin: above fits
+    expect(placeCard(ext, card, bounds).side).toBe('above');
+    const tight = block(750, 405); // above now overflows by 7 px; below fits
+    expect(placeCard(tight, card, bounds).side).toBe('below');
+    expect(placeCard(tight, card, bounds, { previous: 'below' }).side).toBe('below');
+    expect(placeCard(ext, card, bounds, { previous: 'below' }).side).toBe('below');
+    const near = block(750, 420); // card top 9 px from the bound: 3 px over the margin, still inside the bound
+    expect(placeCard(near, card, bounds).side).toBe('below');
+    expect(placeCard(near, card, bounds, { previous: 'above' }).side).toBe('above');
+    expect(placeCard(block(750, 380), card, bounds, { previous: 'above' }).side).toBe('below'); // 43 px over the margin: flips
+  });
+  it('uses the side with least overflow and reports it does not fit when nothing does', () => {
+    const place = placeCard(block(750, 450, 1400, 800), { w: 1400, h: 900 }, bounds);
+    expect(place.fits).toBe(false);
+  });
+  it('widens the tail gap and the tail inset with the card zoom (4K, text size)', () => {
+    const one = placeCard(block(750, 600), card, bounds);
+    const two = placeCard(block(750, 600), card, bounds, { unit: 1.75 });
+    expect(one.oy).toBe(-(POPUP.tail + card.h)); expect(two.oy).toBeCloseTo(-(POPUP.tail * 1.75 + card.h), 6);
+    const edge = placeCard(block(60, 600), card, bounds, { unit: 1.75 });
+    expect(edge.ax - (edge.ax + edge.ox)).toBeGreaterThanOrEqual(POPUP.tailInset * 1.75 - 1e-6);
+  });
+  it('shrinks the footprint with the scale (Follow growth)', () => {
+    const small = placeCard(block(750, 600), card, bounds, { scale: .5 });
+    expect(small.side).toBe('above');
+    // On-screen card bottom is one scaled tail length above the block top: shell scale multiplies the offsets.
+    expect(small.ay + (small.oy + card.h) * .5).toBeCloseTo(600 - POPUP.tail * .5, 6);
+  });
+});
+
+describe('approachGrowth and popupLook', () => {
+  it('is 0 far away, 1 close, monotonic and smooth (no step bigger than the slope allows)', () => {
+    expect(approachGrowth(5000, 8000)).toBe(0);
+    expect(approachGrowth(0, 8000)).toBe(1);
+    let previous = -1; let biggest = 0;
+    for (let remaining = 1000; remaining >= 0; remaining -= 1) {
+      const value = approachGrowth(remaining, 8000);
+      expect(value).toBeGreaterThanOrEqual(previous); biggest = Math.max(biggest, value - Math.max(previous, 0)); previous = value;
+    }
+    expect(biggest).toBeLessThan(.01); // per plan unit of travel: no jump
+  });
+  it('is fully grown at growNear and untouched beyond growFar', () => {
+    expect(approachGrowth(POPUP.growNear, 8000)).toBe(1);
+    expect(approachGrowth(POPUP.growFar, 8000)).toBe(0);
+  });
+  it('starts a short route as a label, not as a half-grown card', () => {
+    expect(approachGrowth(300, 300)).toBe(0);
+    expect(approachGrowth(0, 300)).toBe(1);
+  });
+  it('grows from the label scale to 1 while content fades in later than the label fades out', () => {
+    const start = popupLook(0, false); const end = popupLook(1, false);
+    expect(start).toEqual({ scale: POPUP.minScale, plateOpacity: 0, contentOpacity: 0, labelOpacity: 1, labelScale: 1, rise: POPUP.rise });
+    expect(end).toEqual({ scale: 1, plateOpacity: 1, contentOpacity: 1, labelOpacity: 0, labelScale: POPUP.labelGrow, rise: 0 });
+    expect(POPUP.minScale).toBe(.36);
+    let last = popupLook(0, false);
+    for (let g = .01; g <= 1.0001; g += .01) {
+      const look = popupLook(Math.min(1, g), false);
+      expect(look.scale).toBeGreaterThanOrEqual(last.scale); expect(look.plateOpacity).toBeGreaterThanOrEqual(last.plateOpacity); expect(look.contentOpacity).toBeGreaterThanOrEqual(last.contentOpacity); expect(look.labelOpacity).toBeLessThanOrEqual(last.labelOpacity);
+      expect(look.scale - last.scale).toBeLessThan(.03); expect(look.plateOpacity - last.plateOpacity).toBeLessThan(.09); expect(look.contentOpacity - last.contentOpacity).toBeLessThan(.06);
+      expect(look.labelScale).toBeGreaterThanOrEqual(last.labelScale); expect(look.rise).toBeLessThanOrEqual(last.rise);
+      last = look;
+    }
+    expect(popupLook(.3, false).contentOpacity).toBe(0); // content is still hidden while the label hands over to the plate
+    expect(popupLook(.4, false).plateOpacity).toBe(1); expect(popupLook(.6, false).contentOpacity).toBeGreaterThan(0);
+    // The mockup order: the card is full size (growth 1/1.133) before the content is fully in.
+    expect(popupLook(1 / POPUP.morphEnd, false).scale).toBeCloseTo(1, 9); expect(popupLook(1 / POPUP.morphEnd, false).contentOpacity).toBeLessThan(1);
+  });
+  it('reduced motion: never scales, only cross-fades label and card around the approach point', () => {
+    for (let g = 0; g <= 1.0001; g += .05) expect(popupLook(Math.min(1, g), true).scale).toBe(1);
+    expect(popupLook(.2, true)).toEqual({ scale: 1, plateOpacity: 0, contentOpacity: 0, labelOpacity: 1, labelScale: 1, rise: 0 });
+    expect(popupLook(.8, true)).toEqual({ scale: 1, plateOpacity: 1, contentOpacity: 1, labelOpacity: 0, labelScale: 1, rise: 0 });
+    const mid = popupLook(.5, true);
+    expect(mid.plateOpacity + mid.labelOpacity).toBeCloseTo(1, 10);
+  });
+});
+
+describe('floorBadge', () => {
+  it('is G on the ground floor, the level above it and B below', () => { expect(floorBadge(0)).toBe('G'); expect(floorBadge(2)).toBe('2'); expect(floorBadge(-1)).toBe('B'); });
+});
+
+describe('smoothDamp', () => {
+  it('converges to a moving target without overshoot and without lag beyond a few frames', () => {
+    const state = { value: 0, velocity: 0 };
+    for (let i = 0; i < 120; i++) smoothDamp(state, 100, POPUP.smoothTime, 1 / 60);
+    expect(state.value).toBeLessThanOrEqual(100.0001); expect(damperSettled(state, 100)).toBe(true);
+  });
+  it('tracks a constant-speed target with a lag of about speed * smoothTime * 2', () => {
+    const state = { value: 0, velocity: 0 }; let target = 0;
+    for (let i = 0; i < 300; i++) { target += 5; smoothDamp(state, target, POPUP.smoothTime, 1 / 60); }
+    expect(target - state.value).toBeGreaterThan(0); expect(target - state.value).toBeLessThan(5 * 60 * POPUP.smoothTime * 2.2);
+  });
+  it('is stable for a long frame', () => {
+    const state = { value: 0, velocity: 0 };
+    smoothDamp(state, 50, POPUP.smoothTime, .05);
+    expect(state.value).toBeGreaterThan(0); expect(state.value).toBeLessThan(50);
+  });
+  it('smoothstep is clamped', () => { expect(smoothstep(0, 1, -1)).toBe(0); expect(smoothstep(0, 1, 2)).toBe(1); expect(smoothstep(0, 1, .5)).toBe(.5); });
+});
+
+describe('placeCard crowd cost (D042)', () => {
+  const ext = block(750, 400);
+  it('prefers the fitting side that covers fewer blocks over the reading order', () => {
+    // Above is the first choice by order; a crowd on the above side moves the card below.
+    const crowd = (rect: { top: number; bottom: number }) => rect.bottom <= ext.minY ? 3e6 : 0;
+    expect(placeCard(ext, { w: 600, h: 300 }, bounds).side).toBe('above');
+    expect(placeCard(ext, { w: 600, h: 300 }, bounds, { crowd }).side).toBe('below');
+  });
+  it('keeps the reading order on a tie and when no crowd function is given', () => {
+    expect(placeCard(ext, { w: 600, h: 300 }, bounds, { crowd: () => 0 }).side).toBe('above');
+  });
+  it('keeps the previous side while it is within the tolerance of the best', () => {
+    const crowd = (rect: { bottom: number }) => rect.bottom <= ext.minY ? 1e6 : 0;
+    expect(placeCard(ext, { w: 600, h: 300 }, bounds, { crowd, previous: 'above', keepTolerance: 1e6 }).side).toBe('above');
+    expect(placeCard(ext, { w: 600, h: 300 }, bounds, { crowd, previous: 'above', keepTolerance: 0 }).side).toBe('below');
+  });
+  it('cardRect is the rectangle the placement draws', () => {
+    const place = placeCard(ext, { w: 600, h: 300 }, bounds);
+    const rect = cardRect(place, { w: 600, h: 300 });
+    expect(rect.bottom).toBe(ext.minY - POPUP.tail); expect(rect.right - rect.left).toBe(600);
+  });
+});
+
+describe('fitZoom', () => {
+  it('is 1 at 1080 px of height and follows the height up to a quarter of the width', () => {
+    expect(fitZoom(1920, 1080)).toBe(1); expect(fitZoom(2560, 1440)).toBeCloseTo(1.333, 2); expect(fitZoom(3840, 2160)).toBe(2);
+  });
+  it('never takes more than 22% of the width and never goes below .8', () => {
+    expect(320 * fitZoom(1200, 1080)).toBeLessThanOrEqual(264.1); expect(fitZoom(1000, 1080)).toBe(.8); expect(fitZoom(1920, 400)).toBe(.8);
+  });
+});
+
+describe('placeFree (D042)', () => {
+  const size = { w: 320, h: 400 };
+  const area = (a: { left: number; top: number; right: number; bottom: number }, b: { left: number; top: number; right: number; bottom: number }) => Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) * Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
+  const cost = (others: { left: number; top: number; right: number; bottom: number }[]) => (rect: { left: number; top: number; right: number; bottom: number }) => others.reduce((sum, other) => sum + area(rect, other), 0);
+  const bounds: Bounds = { left: 0, top: 0, right: 1600, bottom: 1000 };
+  it('takes the nearest free spot: just above an unobstructed block', () => {
+    const placed = placeFree(block(800, 600), size, bounds, { cost: cost([]) })!;
+    expect(placed.side).toBe('above');
     const rect = cardRect(placed, size);
     expect(rect.bottom).toBeCloseTo(600 - POPUP.tail, 5);
   });
