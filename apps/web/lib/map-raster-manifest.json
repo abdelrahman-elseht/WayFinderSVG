@@ -1,12 +1,12 @@
 {
   "B03/01": {
     "url": "/maps/B03/01/master.raster.avif",
-    "revision": "59d0067eea4709ef",
-    "bytes": 35491,
+    "revision": "dd03fd56a1f57790",
+    "bytes": 35126,
     "width": 2048,
     "height": 1024,
     "format": "avif",
-    "quality": 78,
+    "quality": 75,
     "budget": 35840,
     "inkColor": "#344255",
     "cut": {
@@ -21,13 +21,13 @@
       "closedArea": 1505431
     },
     "display": {
-      "removedPaths": 3162,
-      "clippedPaths": 114,
-      "restoredPaths": 15,
+      "removedPaths": 3150,
+      "clippedPaths": 123,
+      "restoredPaths": 14,
       "categories": {
         "doors": 1064,
-        "blockEdges": 1730,
-        "underAroundBlocksClipped": 106,
+        "blockEdges": 1732,
+        "underAroundBlocksClipped": 113,
         "liftsEscalators": 313,
         "liftsEscalatorsClipped": 0,
         "columns": 0,
@@ -37,7 +37,7 @@
         "undefined": null
       }
     },
-    "inputSha256": "68e4604bb46752568bb119da58331994c079150fd55b67ef887790f07b80176e",
+    "inputSha256": "392fa990c1db2e8f86c739d068e80b2c0d01d11c0076e6ddd438fd6c605e77e5",
     "settingsVersion": 10
   },
   "B03/02": {

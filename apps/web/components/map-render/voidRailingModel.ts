@@ -3,7 +3,7 @@ import { BoxGeometry, BufferGeometry, Float32BufferAttribute } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { Point } from '@wayfinding/map-engine';
 
-type VoidOutline = { id: string; polygon: readonly (readonly number[])[] };
+type VoidOutline = { id: string; polygon: readonly (readonly number[])[]; openEdges?: readonly number[] };
 export type VoidRailingData = { floorId: string; voids: readonly VoidOutline[] };
 
 const BASE_Y = 0;
@@ -11,8 +11,6 @@ const GLASS_TOP = .11;
 const RAIL_SIZE = .022;
 const POST_SIZE = .016;
 const POST_SPACING = 28;
-const SOUTH_A = [2118, 1580];
-const SOUTH_B = [2353, 1678];
 
 function distance(a: readonly number[], b: readonly number[]) {
   return Math.hypot(a[0] - b[0], a[1] - b[1]);
@@ -25,22 +23,20 @@ export function buildVoidRailingGeometry(data: VoidRailingData, centre: Point) {
   const sceneX = (x: number) => (x - centre[0]) / 100;
   const sceneZ = (y: number) => (y - centre[1]) / 100;
 
-  for (const { id, polygon } of data.voids) {
-    if (polygon.length < 3) continue;
+  for (const { polygon, openEdges } of data.voids) {
+    const edgeCount = polygon.length;
+    if (edgeCount < 3) continue;
+    const open = new Set(openEdges?.filter(i => Number.isInteger(i) && i >= 0 && i < edgeCount));
     const posts: (readonly number[])[] = [];
-    const endPosts: (readonly number[])[] = [];
+    const endPosts = new Set<readonly number[]>();
     for (const [i, a] of polygon.entries()) {
-      const b = polygon[(i + 1) % polygon.length];
+      if (open.has(i)) continue;
+      const next = (i + 1) % edgeCount;
+      const b = polygon[next];
       const length = distance(a, b);
       if (!length) continue;
-      // The source file closes its open south side with a synthetic chord.
-      if (data.floorId === '01' && id === '01-void-atrium' && (
-        (distance(a, SOUTH_A) <= .5 && distance(b, SOUTH_B) <= .5) ||
-        (distance(a, SOUTH_B) <= .5 && distance(b, SOUTH_A) <= .5)
-      )) {
-        endPosts.push(a, b);
-        continue;
-      }
+      if (open.has((i + edgeCount - 1) % edgeCount)) endPosts.add(a);
+      if (open.has(next)) endPosts.add(b);
 
       const ax = sceneX(a[0]), az = sceneZ(a[1]);
       const bx = sceneX(b[0]), bz = sceneZ(b[1]);
@@ -65,8 +61,9 @@ export function buildVoidRailingGeometry(data: VoidRailingData, centre: Point) {
     for (const point of [...endPosts, ...posts]) {
       // Some drawing vertices are closer than a post is wide. Use one post
       // where their footprints would overlap, giving the open ends priority.
-      if (placed.some(other => Math.abs(point[0] - other[0]) < POST_SIZE * 100 &&
-        Math.abs(point[1] - other[1]) < POST_SIZE * 100)) continue;
+      const clearance = endPosts.has(point) ? 0 : POST_SIZE * 100;
+      if (placed.some(other => Math.abs(point[0] - other[0]) <= clearance &&
+        Math.abs(point[1] - other[1]) <= clearance)) continue;
       placed.push(point);
       const height = GLASS_TOP - BASE_Y;
       const post = new BoxGeometry(POST_SIZE, height, POST_SIZE);

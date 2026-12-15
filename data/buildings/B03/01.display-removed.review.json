@@ -18,13 +18,13 @@
     "voidExemption": "void edge, user 2026-12-15"
   },
   "counts": {
-    "removedPaths": 3162,
-    "clippedPaths": 114,
-    "restoredPaths": 15,
+    "removedPaths": 3150,
+    "clippedPaths": 123,
+    "restoredPaths": 14,
     "categories": {
       "doors": 1064,
-      "blockEdges": 1730,
-      "underAroundBlocksClipped": 106,
+      "blockEdges": 1732,
+      "underAroundBlocksClipped": 113,
       "liftsEscalators": 313,
       "liftsEscalatorsClipped": 0,
       "columns": 0,
@@ -10221,6 +10221,13 @@
       "removedLength": 811.528
     },
     {
+      "id": "0002-path-02879",
+      "layer": "03-XA-B03-FIRST FLOOR SKIN$0$A-GLAZ",
+      "reason": "block-edge",
+      "extent": 513.61,
+      "removedLength": 533.654
+    },
+    {
       "id": "0002-path-04875",
       "layer": "A-GYPSUM BOARD",
       "reason": "block-edge",
@@ -10515,34 +10522,6 @@
       "removedLength": 93.188
     },
     {
-      "id": "0002-path-07429",
-      "layer": "A-WALL",
-      "reason": "interior",
-      "extent": 23.06,
-      "removedLength": 70.367
-    },
-    {
-      "id": "0002-path-07430",
-      "layer": "A-WALL",
-      "reason": "interior",
-      "extent": 23.17,
-      "removedLength": 72.385
-    },
-    {
-      "id": "0002-path-07431",
-      "layer": "A-WALL",
-      "reason": "interior",
-      "extent": 23.17,
-      "removedLength": 88.382
-    },
-    {
-      "id": "0002-path-07432",
-      "layer": "A-WALL",
-      "reason": "interior",
-      "extent": 17.41,
-      "removedLength": 66.208
-    },
-    {
       "id": "0002-path-07433",
       "layer": "A-WALL-02",
       "reason": "block-edge",
@@ -10725,41 +10704,6 @@
       "removedLength": 34.242
     },
     {
-      "id": "0002-path-07460",
-      "layer": "A-WALL",
-      "reason": "interior",
-      "extent": 291.26,
-      "removedLength": 701.366
-    },
-    {
-      "id": "0002-path-07461",
-      "layer": "A-WALL",
-      "reason": "interior",
-      "extent": 155.23,
-      "removedLength": 317.725
-    },
-    {
-      "id": "0002-path-07462",
-      "layer": "A-WALL",
-      "reason": "interior",
-      "extent": 164,
-      "removedLength": 335.408
-    },
-    {
-      "id": "0002-path-07463",
-      "layer": "A-WALL",
-      "reason": "interior",
-      "extent": 210.2,
-      "removedLength": 426.962
-    },
-    {
-      "id": "0002-path-07464",
-      "layer": "A-WALL",
-      "reason": "interior",
-      "extent": 22.3,
-      "removedLength": 62.595
-    },
-    {
       "id": "0002-path-07522",
       "layer": "A-WALL-02",
       "reason": "block-edge",
@@ -10856,6 +10800,13 @@
       "reason": "block-edge",
       "extent": 16.56,
       "removedLength": 34.298
+    },
+    {
+      "id": "0002-path-07578",
+      "layer": "A-WALL",
+      "reason": "block-edge",
+      "extent": 138.53,
+      "removedLength": 289.81
     },
     {
       "id": "0002-path-09229",
@@ -11003,41 +10954,6 @@
       "reason": "interior",
       "extent": 37.01,
       "removedLength": 100.352
-    },
-    {
-      "id": "0002-path-09287",
-      "layer": "A-CONC",
-      "reason": "interior",
-      "extent": 22.3,
-      "removedLength": 72.473
-    },
-    {
-      "id": "0002-path-09288",
-      "layer": "A-CONC",
-      "reason": "interior",
-      "extent": 23.85,
-      "removedLength": 72.46
-    },
-    {
-      "id": "0002-path-09289",
-      "layer": "A-CONC",
-      "reason": "interior",
-      "extent": 23.85,
-      "removedLength": 72.485
-    },
-    {
-      "id": "0002-path-09290",
-      "layer": "A-CONC",
-      "reason": "interior",
-      "extent": 23.8,
-      "removedLength": 72.433
-    },
-    {
-      "id": "0002-path-09291",
-      "layer": "A-CONC",
-      "reason": "interior",
-      "extent": 22.32,
-      "removedLength": 78.03
     },
     {
       "id": "0002-path-09292",
@@ -22536,11 +22452,46 @@
       "keptLength": 0.456
     },
     {
+      "id": "0002-path-01407",
+      "layer": "03-XA-B03-FIRST FLOOR SKIN$0$A-GLAZ",
+      "reason": "block-clip",
+      "removedLength": 26.089,
+      "keptLength": 25.474
+    },
+    {
+      "id": "0002-path-01411",
+      "layer": "03-XA-B03-FIRST FLOOR SKIN$0$A-GLAZ",
+      "reason": "block-clip",
+      "removedLength": 27.702,
+      "keptLength": 23.86
+    },
+    {
+      "id": "0002-path-01414",
+      "layer": "03-XA-B03-FIRST FLOOR SKIN$0$A-ELEV",
+      "reason": "block-clip",
+      "removedLength": 107.371,
+      "keptLength": 24.995
+    },
+    {
+      "id": "0002-path-01415",
+      "layer": "03-XA-B03-FIRST FLOOR SKIN$0$A-ELEV",
+      "reason": "block-clip",
+      "removedLength": 32.642,
+      "keptLength": 24.477
+    },
+    {
       "id": "0002-path-01417",
       "layer": "03-XA-B03-FIRST FLOOR SKIN$0$A-ELEV",
       "reason": "block-clip",
       "removedLength": 68.353,
       "keptLength": 13.816
+    },
+    {
+      "id": "0002-path-01418",
+      "layer": "03-XA-B03-FIRST FLOOR SKIN$0$A-GLAZ",
+      "reason": "block-clip",
+      "removedLength": 3.468,
+      "keptLength": 0.479
     },
     {
       "id": "0002-path-01828",
@@ -22553,15 +22504,8 @@
       "id": "0002-path-02878",
       "layer": "03-XA-B03-FIRST FLOOR SKIN$0$A-GLAZ",
       "reason": "block-clip",
-      "removedLength": 471.893,
-      "keptLength": 63.498
-    },
-    {
-      "id": "0002-path-02879",
-      "layer": "03-XA-B03-FIRST FLOOR SKIN$0$A-GLAZ",
-      "reason": "block-clip",
-      "removedLength": 471.954,
-      "keptLength": 61.7
+      "removedLength": 533.665,
+      "keptLength": 1.725
     },
     {
       "id": "0002-path-04700",
@@ -22686,8 +22630,8 @@
       "id": "0002-path-06850",
       "layer": "A-WALL",
       "reason": "block-clip",
-      "removedLength": 537.021,
-      "keptLength": 671.209
+      "removedLength": 661.412,
+      "keptLength": 546.819
     },
     {
       "id": "0002-path-06857",
@@ -22695,6 +22639,13 @@
       "reason": "block-clip",
       "removedLength": 70.482,
       "keptLength": 78.69
+    },
+    {
+      "id": "0002-path-06858",
+      "layer": "A-WALL",
+      "reason": "interior-clip",
+      "removedLength": 54.903,
+      "keptLength": 160.874
     },
     {
       "id": "0002-path-06860",
@@ -22732,11 +22683,39 @@
       "keptLength": 137.257
     },
     {
+      "id": "0002-path-07511",
+      "layer": "A-WALL",
+      "reason": "interior-clip",
+      "removedLength": 3.124,
+      "keptLength": 561.343
+    },
+    {
+      "id": "0002-path-07514",
+      "layer": "A-WALL",
+      "reason": "block-clip",
+      "removedLength": 25.7,
+      "keptLength": 50.891
+    },
+    {
       "id": "0002-path-09231",
       "layer": "A-CONC",
       "reason": "block-clip",
       "removedLength": 42.475,
       "keptLength": 41.155
+    },
+    {
+      "id": "0002-path-09235",
+      "layer": "A-CONC",
+      "reason": "block-clip",
+      "removedLength": 41.788,
+      "keptLength": 25.103
+    },
+    {
+      "id": "0002-path-09236",
+      "layer": "A-CONC",
+      "reason": "block-clip",
+      "removedLength": 50.182,
+      "keptLength": 16.703
     },
     {
       "id": "0002-path-09242",
@@ -22777,8 +22756,8 @@
       "id": "0002-path-09254",
       "layer": "A-CONC",
       "reason": "interior-clip",
-      "removedLength": 24.69,
-      "keptLength": 47.783
+      "removedLength": 46.866,
+      "keptLength": 25.607
     },
     {
       "id": "0002-path-09286",
@@ -22972,94 +22951,88 @@
   ],
   "restored": [
     {
-      "id": "0002-path-01407",
-      "layer": "03-XA-B03-FIRST FLOOR SKIN$0$A-GLAZ",
-      "reason": "void edge, user 2026-12-15",
-      "restoredLength": 26.089
-    },
-    {
-      "id": "0002-path-01411",
-      "layer": "03-XA-B03-FIRST FLOOR SKIN$0$A-GLAZ",
-      "reason": "void edge, user 2026-12-15",
-      "restoredLength": 27.702
-    },
-    {
-      "id": "0002-path-01414",
-      "layer": "03-XA-B03-FIRST FLOOR SKIN$0$A-ELEV",
-      "reason": "void edge, user 2026-12-15",
-      "restoredLength": 107.371
-    },
-    {
-      "id": "0002-path-01415",
-      "layer": "03-XA-B03-FIRST FLOOR SKIN$0$A-ELEV",
-      "reason": "void edge, user 2026-12-15",
-      "restoredLength": 32.642
-    },
-    {
-      "id": "0002-path-01418",
-      "layer": "03-XA-B03-FIRST FLOOR SKIN$0$A-GLAZ",
-      "reason": "void edge, user 2026-12-15",
-      "restoredLength": 3.468
-    },
-    {
-      "id": "0002-path-02878",
-      "layer": "03-XA-B03-FIRST FLOOR SKIN$0$A-GLAZ",
-      "reason": "void edge, user 2026-12-15",
-      "restoredLength": 61.773
-    },
-    {
-      "id": "0002-path-02879",
-      "layer": "03-XA-B03-FIRST FLOOR SKIN$0$A-GLAZ",
-      "reason": "void edge, user 2026-12-15",
-      "restoredLength": 61.7
-    },
-    {
-      "id": "0002-path-06850",
+      "id": "0002-path-07429",
       "layer": "A-WALL",
       "reason": "void edge, user 2026-12-15",
-      "restoredLength": 124.39
+      "restoredLength": 70.367
     },
     {
-      "id": "0002-path-06858",
+      "id": "0002-path-07430",
       "layer": "A-WALL",
       "reason": "void edge, user 2026-12-15",
-      "restoredLength": 54.903
+      "restoredLength": 72.385
     },
     {
-      "id": "0002-path-07511",
+      "id": "0002-path-07431",
       "layer": "A-WALL",
       "reason": "void edge, user 2026-12-15",
-      "restoredLength": 3.124
+      "restoredLength": 88.382
     },
     {
-      "id": "0002-path-07514",
+      "id": "0002-path-07432",
       "layer": "A-WALL",
       "reason": "void edge, user 2026-12-15",
-      "restoredLength": 25.7
+      "restoredLength": 66.208
     },
     {
-      "id": "0002-path-07578",
+      "id": "0002-path-07460",
       "layer": "A-WALL",
       "reason": "void edge, user 2026-12-15",
-      "restoredLength": 289.81
+      "restoredLength": 701.366
     },
     {
-      "id": "0002-path-09235",
+      "id": "0002-path-07461",
+      "layer": "A-WALL",
+      "reason": "void edge, user 2026-12-15",
+      "restoredLength": 317.725
+    },
+    {
+      "id": "0002-path-07462",
+      "layer": "A-WALL",
+      "reason": "void edge, user 2026-12-15",
+      "restoredLength": 335.408
+    },
+    {
+      "id": "0002-path-07463",
+      "layer": "A-WALL",
+      "reason": "void edge, user 2026-12-15",
+      "restoredLength": 426.962
+    },
+    {
+      "id": "0002-path-07464",
+      "layer": "A-WALL",
+      "reason": "void edge, user 2026-12-15",
+      "restoredLength": 62.595
+    },
+    {
+      "id": "0002-path-09287",
       "layer": "A-CONC",
       "reason": "void edge, user 2026-12-15",
-      "restoredLength": 41.788
+      "restoredLength": 72.473
     },
     {
-      "id": "0002-path-09236",
+      "id": "0002-path-09288",
       "layer": "A-CONC",
       "reason": "void edge, user 2026-12-15",
-      "restoredLength": 50.182
+      "restoredLength": 72.46
     },
     {
-      "id": "0002-path-09254",
+      "id": "0002-path-09289",
       "layer": "A-CONC",
       "reason": "void edge, user 2026-12-15",
-      "restoredLength": 22.176
+      "restoredLength": 72.485
+    },
+    {
+      "id": "0002-path-09290",
+      "layer": "A-CONC",
+      "reason": "void edge, user 2026-12-15",
+      "restoredLength": 72.433
+    },
+    {
+      "id": "0002-path-09291",
+      "layer": "A-CONC",
+      "reason": "void edge, user 2026-12-15",
+      "restoredLength": 78.03
     }
   ]
 }

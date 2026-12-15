@@ -49,18 +49,34 @@ it('closes a normal polygon and places constant-height panels and evenly spaced 
   expect(result.metal.index!.count / 3).toBe(120);
 });
 
-it('leaves the synthetic south chord on 01 open in both batches, with a post at each end', () => {
-  const { polygon } = firstFloor.voids[0];
-  const start = polygon[0], end = polygon.at(-1)!;
+it('omits the two source-data openings from both batches and keeps the run ends', () => {
+  const { polygon, openEdges } = firstFloor.voids[0];
+  expect(polygon).toHaveLength(56);
+  expect(openEdges).toEqual([0, 8]);
+  const edges = polygon.map((point, i): [number[], number[]] => [point, polygon[(i + 1) % polygon.length]]);
+  const closed = edges.filter((_, i) => !openEdges.includes(i));
   const result = buildVoidRailingGeometry(firstFloor, centre)!;
-  expectPanels(result.glass, polygon.slice(0, -1).map((point, i) => [point, polygon[i + 1]]));
-  expectPost(result.metal, start);
-  expectPost(result.metal, end);
-  const [x, z] = expectedXZ([(start[0] + end[0]) / 2, (start[1] + end[1]) / 2]);
-  const parts = metalCenters(result.metal);
-  expect(parts.filter(part => part.y > .08)).toHaveLength(polygon.length - 1);
-  expect(parts.every(part => Math.hypot(part.x - x, part.z - z) > .02)).toBe(true);
-  expect(result.glass.index!.count / 3 + result.metal.index!.count / 3).toBeLessThan(1300);
+  expectPanels(result.glass, closed);
+  const rails = metalCenters(result.metal).filter(part => part.y > .08);
+  expect(rails).toHaveLength(closed.length);
+  closed.forEach(([a, b], i) => {
+    const [x, z] = expectedXZ([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]);
+    expect(rails[i].x).toBeCloseTo(x, 5);
+    expect(rails[i].z).toBeCloseTo(z, 5);
+  });
+  for (const i of openEdges) for (const point of edges[i]) expectPost(result.metal, point);
+  expect(result.glass.index!.count / 3 + result.metal.index!.count / 3).toBeLessThan(1700);
+});
+
+it('ignores invalid indices and does not place posts inside adjacent openings', () => {
+  const polygon = [[100, 200], [128, 200], [128, 228], [100, 228]];
+  const result = buildVoidRailingGeometry({
+    floorId: '02', voids: [{ id: 'square', polygon, openEdges: [-1, 0, 1, 1, 1.5, 4] }],
+  }, centre)!;
+  expectPanels(result.glass, [[polygon[2], polygon[3]], [polygon[3], polygon[0]]]);
+  expectPost(result.metal, polygon[0]);
+  expectPost(result.metal, polygon[2]);
+  expect(result.metal.index!.count / 3).toBe(60);
 });
 
 it('produces no geometry for a file with no voids', () => {

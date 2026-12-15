@@ -7,193 +7,254 @@
   },
   "voids": [
     {
-      "id": "01-void-atrium",
+      "id": "01-void-east-escalator",
       "polygon": [
         [
-          2352.748,
-          1677.895
+          2117.484,
+          1181.018
         ],
         [
-          2352.698,
-          1678.211
+          2110.588,
+          1011.023
         ],
         [
-          2352.72,
-          1678.214
+          2110.897,
+          1009.873
         ],
         [
-          2353.821,
-          1677.416
+          2111.993,
+          1009.032
         ],
         [
-          2353.823,
-          1677.401
+          2117.725,
+          1008.945
         ],
         [
-          2353.839,
-          1677.403
+          2117.75,
+          986.384
         ],
         [
-          2355.89,
-          1675.915
+          2111.131,
+          986.292
         ],
         [
-          2355.897,
-          1675.871
+          2109.996,
+          985.632
         ],
         [
-          2355.89,
-          1675.87
+          2109.532,
+          984.6
         ],
         [
-          2362.37,
-          1634.56
+          2103.39,
+          832.545
         ],
         [
-          2362.983,
-          1630.666
+          2103.814,
+          831.231
         ],
         [
-          2365.835,
-          1612.533
+          2105.189,
+          830.475
         ],
         [
-          2387.412,
-          1474.855
+          2117.905,
+          830.475
         ],
         [
-          2390.855,
-          1452.828
+          2117.93,
+          816.577
         ],
         [
-          2395.918,
-          1420.518
+          2105.806,
+          816.506
         ],
         [
-          2390.427,
-          1419.663
+          2104.239,
+          815.457
         ],
         [
-          2395.715,
-          1385.935
+          2104.023,
+          790.702
         ],
         [
-          2380.122,
-          1383.572
+          2104.377,
+          789.569
         ],
         [
-          2364.53,
-          1381.322
+          2106.098,
+          788.705
         ],
         [
-          2348.938,
-          1379.163
+          2154.508,
+          790.742
         ],
         [
-          2333.3,
-          1377.115
+          2204.955,
+          793.667
         ],
         [
-          2317.685,
-          1375.135
+          2238.557,
+          796.053
         ],
         [
-          2302.025,
-          1373.245
+          2272.128,
+          798.775
         ],
         [
-          2286.387,
-          1371.468
+          2322.428,
+          803.545
         ],
         [
-          2270.727,
-          1369.78
+          2355.919,
+          807.146
         ],
         [
-          2255.045,
-          1368.183
+          2388.288,
+          811.235
         ],
         [
-          2239.363,
-          1366.675
+          2389.005,
+          812.151
         ],
         [
-          2223.68,
-          1365.258
+          2389.124,
+          813.117
         ],
         [
-          2207.975,
-          1363.93
+          2386.038,
+          837.366
         ],
         [
-          2192.27,
-          1362.715
+          2385.279,
+          838.245
         ],
         [
-          2176.543,
-          1361.59
+          2384.16,
+          838.554
         ],
         [
-          2160.837,
-          1360.555
+          2372.115,
+          837.073
         ],
         [
-          2145.11,
-          1359.61
+          2370.409,
+          850.859
         ],
         [
-          2129.37,
-          1358.756
+          2382.448,
+          852.412
         ],
         [
-          2127.74,
-          1391.29
+          2383.586,
+          853.134
         ],
         [
-          2122.137,
-          1503.498
+          2384.008,
+          854.413
         ],
         [
-          2118.403,
-          1578.648
+          2365.259,
+          1005.721
         ],
         [
-          2118.322,
-          1580.217
+          2364.537,
+          1006.86
+        ],
+        [
+          2363.258,
+          1007.282
+        ],
+        [
+          2351.212,
+          1005.8
+        ],
+        [
+          2349.502,
+          1019.598
+        ],
+        [
+          2348.58,
+          1027.418
+        ],
+        [
+          2360.601,
+          1028.923
+        ],
+        [
+          2361.739,
+          1029.645
+        ],
+        [
+          2362.16,
+          1030.925
+        ],
+        [
+          2341.994,
+          1191.719
+        ],
+        [
+          2340.314,
+          1192.568
+        ],
+        [
+          2328.284,
+          1191.088
+        ],
+        [
+          2327.406,
+          1197.8
+        ],
+        [
+          2326.583,
+          1198.858
+        ],
+        [
+          2325.277,
+          1199.159
+        ],
+        [
+          2262.769,
+          1192.481
+        ],
+        [
+          2214.303,
+          1188.295
+        ],
+        [
+          2165.772,
+          1184.943
+        ],
+        [
+          2119.139,
+          1182.525
+        ],
+        [
+          2118.08,
+          1182.024
         ]
       ],
       "sourcePathIds": [
-        "0002-path-01406",
-        "0002-path-01407",
-        "0002-path-01410",
-        "0002-path-01411",
-        "0002-path-01414",
-        "0002-path-01415",
-        "0002-path-01418",
-        "0002-path-02878",
-        "0002-path-02879",
-        "0002-path-06850",
-        "0002-path-06858",
-        "0002-path-06859",
-        "0002-path-06863",
-        "0002-path-06864",
-        "0002-path-06865",
-        "0002-path-07511",
-        "0002-path-07512",
-        "0002-path-07513",
-        "0002-path-07514",
-        "0002-path-07578",
-        "0002-path-09235",
-        "0002-path-09236",
-        "0002-path-09253",
-        "0002-path-09254",
-        "0002-path-09263",
-        "0002-path-09278",
-        "0002-path-13958",
-        "0002-path-13959",
-        "0002-path-13960"
+        "0002-path-07429",
+        "0002-path-07430",
+        "0002-path-07431",
+        "0002-path-07432",
+        "0002-path-07460",
+        "0002-path-07461",
+        "0002-path-07462",
+        "0002-path-07463",
+        "0002-path-07464",
+        "0002-path-09287",
+        "0002-path-09288",
+        "0002-path-09289",
+        "0002-path-09290",
+        "0002-path-09291"
       ],
-      "note": "Inner edge of the void frame, traced as the face of the source segments that contains the void. The south side has no source segment; it is closed by one straight chord from [2118,1580] to [2353,1678], between the open ends of 0002-path-09278 and 0002-path-01406. The wall stub 0002-path-06857 inside the void (about 385 square units) is not part of the outline; net void area without it is 67225.6."
+      "openEdges": [
+        0,
+        8
+      ],
+      "note": "Open area east of the Library F-31 escalator, between the escalator and Recording Rooms 1 to 3 (F-14 to F-16). Polygon = the inner face of the double-line frame (top 0002-path-07460, right 07461, 07462 and posts 09288, 09289, 07429, 09290, 07430, bottom 07463, bottom-left post 07431; 07432 sits inside it and gives no polygon edge). Traced from source paths only: the wall strips are closed outlines that touch only at posts, so each strip was filled, the escalator-side chord was added as a line, the set was closed by 2 units (gaps up to 4 units) and the hole containing the void was taken, then simplified by 0.25 units (raw 307 vertices, area 99,765.3). Edge i runs from polygon[i] to polygon[(i+1) % n]. Edges 0 and 8 are the escalator side between the left posts: no source railing line, so they are openEdges (the chord between the posts; the posts 09287, 07464, 09291, 07431 and 07432 on that side are source paths and stay as edges). All other edges lie on a source path (mapping in the trace, within 3 units of the edge midpoint). The escalator footprint itself (0002-path-13789 to 13795, 03-XA treads) is not part of the void and is not in sourcePathIds."
     }
   ]
 }
