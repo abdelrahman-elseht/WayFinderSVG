@@ -18,7 +18,7 @@ const MAX_CACHE = 24;
 /** Canvas size in CSS px. Part of the cache key only; roof text no longer depends on it (kept so callers that pass it keep working). */
 export interface ViewSize { width: number; height: number }
 export function planKey(floorId: string, language: string, refPx: number, inputs: readonly RoofLabelInput[], _view?: ViewSize) {
-  return `${floorId}|${language}|${Math.round(refPx * 10)}|${inputs.map(i => `${i.id}:${i.name}:${i.code}:${i.polygon.length}:${i.hidden ? 'h' : ''}${i.content ?? ''}${i.size ?? ''}`).join(',')}`;
+  return `${floorId}|${language}|${Math.round(refPx * 10)}|${inputs.map(i => `${i.id}:${i.name}:${i.code}:${i.polygon.length}:${i.hidden ? 'h' : ''}${i.content ?? ''}${i.size ?? ''}${i.textScale && i.textScale !== 1 ? `x${i.textScale}` : ''}`).join(',')}`;
 }
 
 const layoutOptionsFor = (refPx: number, tier: number, obstacles?: readonly Obstacle[]): LayoutOptions => ({ pxPerPlan: refPx * ROOF_TIER_ZOOMS[tier] / SCALE, minEmPx: MIN_EM_PX, maxFontPlan: fontLimitPlan(basis, refPx / SCALE, MAX_EM_PX), basis, obstacles });

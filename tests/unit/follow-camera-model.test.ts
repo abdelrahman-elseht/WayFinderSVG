@@ -47,6 +47,15 @@ describe('poses', () => {
     const turned = chasePose(5, 3, Math.PI / 2, createPose());
     expect(turned.pz).toBeLessThan(3); expect(turned.px).toBeCloseTo(turned.tx, 6);
   });
+  it('the visitor zoom (D053) backs the chase camera off along the same line, aim and pitch unchanged', () => {
+    const near = chasePose(5, 3, .4, createPose());
+    const far = chasePose(5, 3, .4, createPose(), FOLLOW_PARAMS, 2.5);
+    expect([far.tx, far.ty, far.tz]).toEqual([near.tx, near.ty, near.tz]);
+    const length = (p: ReturnType<typeof createPose>) => Math.hypot(p.px - p.tx, p.py - p.ty, p.pz - p.tz);
+    expect(length(near)).toBeCloseTo(FOLLOW_PARAMS.distance, 6);
+    expect(length(far)).toBeCloseTo(FOLLOW_PARAMS.distance * 2.5, 6);
+    expect((far.py - far.ty) / length(far)).toBeCloseTo((near.py - near.ty) / length(near), 6);
+  });
   it('overview pose frames the same visible height as the orthographic camera', () => {
     const pose = overviewPose([1, 0, 2], [0, .6, .8], 12, createPose());
     const distance = Math.hypot(pose.px - 1, pose.py, pose.pz - 2);

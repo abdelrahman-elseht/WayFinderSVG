@@ -16,7 +16,7 @@ export type RoofContentChoice = 'name' | 'code' | 'both';
 export type RoofSizeChoice = 'smaller' | 'normal' | 'larger';
 /** Multiplier on the maximum font size; the legibility minimum and the roof polygon still clamp the result. */
 export const ROOF_SIZE_FACTOR: Record<RoofSizeChoice, number> = { smaller: .8, normal: 1, larger: 1.25 };
-export interface RoofLabelInput { id: string; polygon: readonly Pt[]; name: string; code: string; dir: TextDir; hidden?: boolean; content?: RoofContentChoice; size?: RoofSizeChoice; /** Roof height in world units (RoofNameBlock.top): lifts the text on screen, so label collisions use it (roofLabelGrow.ts). */ top?: number }
+export interface RoofLabelInput { id: string; polygon: readonly Pt[]; name: string; code: string; dir: TextDir; hidden?: boolean; content?: RoofContentChoice; size?: RoofSizeChoice; /** The visitor's text size (accessibility panel, D053): multiplies the size cap like `size`. Default 1. */ textScale?: number; /** Roof height in world units (RoofNameBlock.top): lifts the text on screen, so label collisions use it (roofLabelGrow.ts). */ top?: number }
 /** Screen basis of the fixed orthographic camera, as plan-plane vectors (see cameraScreenBasis). */
 export interface ScreenBasis { right: Pt; up: Pt; /** Screen-up share of one world unit of height. */ upY?: number }
 export interface LayoutOptions {
@@ -334,7 +334,7 @@ export function layoutRoofLabel(input: RoofLabelInput, measure: MeasureLine, opt
   const eMinAt = (scale: number) => orients.map(o => options.minEmPx * scale / (options.pxPerPlan * axisScale(options.basis, o.b)));
   let eMin = eMinAt(1);
   // Size choice scales the cap; a smaller cap never drops below the legibility minimum (or the unscaled cap if that is lower).
-  const eMax = Math.max(options.maxFontPlan * ROOF_SIZE_FACTOR[input.size ?? 'normal'], Math.min(options.maxFontPlan, Math.max(...eMin)));
+  const eMax = Math.max(options.maxFontPlan * ROOF_SIZE_FACTOR[input.size ?? 'normal'] * (input.textScale ?? 1), Math.min(options.maxFontPlan, Math.max(...eMin)));
   const choice = input.content;
 
   const name = choice === 'code' ? '' : input.name.trim(); const code = input.code.trim();

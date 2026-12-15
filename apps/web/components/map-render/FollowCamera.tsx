@@ -56,9 +56,11 @@ function setOpacity(entry: FadeEntry, opacity: number) {
   setBlockFade(entry.id, opacity);
 }
 
-export function FollowCamera({ active, visual, liveReveal, tip, center, blocks, floorId, popup, onSettled }: {
+export function FollowCamera({ active, zoomScale, visual, liveReveal, tip, center, blocks, floorId, popup, onSettled }: {
   /** Chase while true; ease back to the overview camera while false. */
-  active: boolean; visual: VisualRoute | undefined; liveReveal: MutableRefObject<number>; tip: RouteTip;
+  active: boolean;
+  /** D053: the visitor's zoom of this camera, a multiplier of the chase distance (above 1 is farther). Read every frame. */
+  zoomScale?: MutableRefObject<number>; visual: VisualRoute | undefined; liveReveal: MutableRefObject<number>; tip: RouteTip;
   center: [number, number]; blocks: MapBlock[]; floorId: string; onSettled: () => void;
   /** Room pop-up: while this camera draws, it drives the pop-up with its own camera and the remaining route length (D034). */
   popup?: PopupBridge;
@@ -114,7 +116,7 @@ export function FollowCamera({ active, visual, liveReveal, tip, center, blocks, 
     overviewPose([state.ground.x, 0, state.ground.z], [toCamera.x, toCamera.y, toCamera.z], (overview.top - overview.bottom) / overview.zoom, state.overviewPose);
 
     state.reveal = effectiveReveal(visual, liveReveal);
-    const mode = stepChase(state, { active, visual, floorId, reveal: state.reveal, center, dt });
+    const mode = stepChase(state, { active, visual, floorId, reveal: state.reveal, center, dt, distanceScale: zoomScale?.current ?? 1 });
     const chasing = mode !== 'overview';
     const aim = state.aim;
 

@@ -173,6 +173,18 @@ describe('CMS roof name options (D022)', () => {
     expect(l.emPx / n.emPx).toBeCloseTo(ROOF_SIZE_FACTOR.larger, 1); expect(s.emPx).toBeGreaterThanOrEqual(9 - 1e-6);
     for (const layout of [s, n, l]) expect(inside(layout, roomy)).toBe(true);
   });
+  it('the visitor text size (D053) raises the cap like a size choice and stays inside the roof', () => {
+    const roomy = rect(0, 0, 4000, 1400);
+    const normal = layoutRoofLabel(input(roomy, 'Lab'), measure, options);
+    const bigger = layoutRoofLabel({ ...input(roomy, 'Lab'), textScale: 1.5 }, measure, options);
+    expect(bigger.emPx / normal.emPx).toBeCloseTo(1.5, 1);
+    expect(inside(bigger, roomy)).toBe(true);
+    const snug = rect(0, 0, 150, 110);
+    const snugNormal = layoutRoofLabel(input(snug, 'Physical Training Lab'), measure, options);
+    const snugBigger = layoutRoofLabel({ ...input(snug, 'Physical Training Lab'), textScale: 1.75 }, measure, options);
+    expect(inside(snugBigger, snug)).toBe(true);
+    if (snugNormal.mode !== 'none') expect(snugBigger.fontPlan).toBeGreaterThanOrEqual(snugNormal.fontPlan - 1e-9);
+  });
   it('larger never overflows a snug roof and cannot exceed what the polygon allows', () => {
     for (const [w, h] of [[150, 110], [230, 90], [60, 400], [120, 120]]) {
       const polygon = rect(0, 0, w, h);

@@ -6,7 +6,8 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useThree } from '@react-three/fiber';
 import type { Language } from '@wayfinding/map-engine';
-import { useMapTheme } from '../a11y/a11y-store';
+import { useA11y, useMapTheme } from '../a11y/a11y-store';
+import { TEXT_SCALES } from '../a11y/settings-model';
 import { inkInvertShader } from '../a11y/ink-invert';
 import { BlockBatch } from './BlockBatch';
 import { BlockOutlines } from './BlockOutlines';
@@ -55,7 +56,9 @@ export const FloorLayer = memo(function FloorLayer({ input, active, selectedId, 
   const onHover = useCallback((id: string | null) => roofHover.current.set(id && !equipmentIds.has(id) ? id : null), [equipmentIds]);
   // Room names lie flat on the roof of every block that has a footprint (corridors excluded by map-label-policy).
   const obstacles = useMemo(() => obstaclesFor(batchBlocks), [batchBlocks]);
-  const roofBlocks = useMemo(() => roofBlocksFor(blocks, rooms, contents, language as Language), [blocks, rooms, contents, language]);
+  // D053: the visitor's text size raises the roof name size cap too; each name still only grows as far as its own roof allows.
+  const textScale = useA11y(settings => TEXT_SCALES[settings.textSize] ?? 1);
+  const roofBlocks = useMemo(() => { const list = roofBlocksFor(blocks, rooms, contents, language as Language); return textScale === 1 ? list : list.map(block => ({ ...block, textScale })); }, [blocks, rooms, contents, language, textScale]);
   const livePx = defaultRefPx(buildingFit(blocks, center) ?? viewBoxExtent(floor.viewBox), size.width, size.height);
   // A hidden floor re-plans its roof text only after the canvas size has settled (a floor change resizes the canvas several times); the shown floor always uses the live size.
   const [settledPx, setSettledPx] = useState(livePx);

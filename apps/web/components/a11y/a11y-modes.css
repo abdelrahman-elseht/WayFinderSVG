@@ -4,8 +4,8 @@
    globals.css tokens (--font-ui, --ink, --green, --line, --mint, --white, --radius) and the hard-coded kiosk palette of kiosk.css that these modes override.
    Checked by tests/unit/a11y-css-tokens.test.ts: no hex colour or font stack outside this :root block. */
 :root{--font-braille:"Segoe UI Symbol","Apple Braille","DejaVu Sans",var(--font-ui);
-  --qa-scale:1;--qa-panel-scale:1;--qa-button:64px;--qa-target:56px;--qa-panel-w:460px;--qa-gap:12px;--qa-pad:20px;--qa-gutter:calc(var(--lr-rail-w,136px) + var(--qa-button) * var(--qa-scale) + 28px);
-  --qa-p-row:44px;--qa-p-pad:14px;--qa-p-gap:8px;--qa-p-fs:16px;--qa-p-fs-small:13px;--qa-p-fs-head:17px;--qa-p-fs-title:21px;
+  --qa-scale:1;--qa-panel-scale:1;--qa-button:64px;--qa-target:56px;--qa-panel-w:calc(460px * var(--a11y-text,1));--qa-gap:12px;--qa-pad:20px;--qa-gutter:calc(var(--lr-rail-w,136px) + var(--qa-button) * var(--qa-scale) + 28px);
+  --qa-p-row:calc(44px * var(--a11y-text,1));--qa-p-pad:14px;--qa-p-gap:8px;--qa-p-fs:calc(16px * var(--a11y-text,1));--qa-p-fs-small:calc(13px * var(--a11y-text,1));--qa-p-fs-head:calc(17px * var(--a11y-text,1));--qa-p-fs-title:calc(21px * var(--a11y-text,1));
   --qa-fs-body:18px;--qa-fs-small:15px;--qa-fs-head:20px;--qa-fs-title:26px;
   --qa-z-mask:80;--qa-z-ui:95;--qa-z-panel:99;--qa-z-notice:120;
   --qa-focus:#0B356F;--qa-on-ink:#fff;--qa-hl:#FFE066;--qa-hl-ink:#000;
@@ -28,6 +28,14 @@
 [data-a11y-text] .app-header{zoom:calc(var(--a11y-text) * var(--k,1))}
 [data-a11y-text] .directory-shell:not(.is-collapsed){flex-basis:calc(var(--directory-expanded-width) * var(--a11y-text))}
 [data-a11y-text] :is(.route-captions,.route-scrubber){--u:calc(var(--k,1) * var(--a11y-text) * 1px)}
+/* D053: the setting also reaches what is on screen without opening the directory: the accessibility panel itself (its --qa-p-* tokens above follow
+   --a11y-text), the map's zoom buttons, and the roof names on the map (FloorLayer.tsx). The open directory drawer and its tab and the route bar's
+   inset grow with the zoomed panel, so the panel never covers its own close tab. */
+[data-a11y-text] .map-control-stack{zoom:calc(var(--k,1) * var(--a11y-text))}
+@media(min-width:801px){
+  [data-a11y-text] .directory-shell:not(.is-collapsed){width:calc(var(--directory-expanded-width) * var(--a11y-text))}
+  [data-a11y-text] .wayfinding-app[data-directory-open] .map-bottom-row{padding-inline-start:calc(var(--directory-expanded-width) * var(--a11y-text) + var(--lr-g,12px))}
+}
 
 
 [data-a11y-text] .map-workspace{--details-card-width:calc(306px * var(--a11y-text))}

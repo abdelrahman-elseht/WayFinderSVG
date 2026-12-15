@@ -34,7 +34,7 @@ export function createChaseState(floorId: string): ChaseState {
   };
 }
 
-export interface ChaseInput { active: boolean; visual: VisualRoute | undefined; floorId: string; reveal: number; center: readonly [number, number]; dt: number }
+export interface ChaseInput { active: boolean; visual: VisualRoute | undefined; floorId: string; reveal: number; center: readonly [number, number]; dt: number; /** The visitor's zoom of the chase camera: multiplies its distance (D053). Default 1. */ distanceScale?: number }
 
 /** Advances the chase one frame (the overview pose in `state.overviewPose` is already set). Returns the mode. */
 export function stepChase(state: ChaseState, input: ChaseInput): ChaseMode {
@@ -67,7 +67,7 @@ export function stepChase(state: ChaseState, input: ChaseInput): ChaseMode {
       if (!state.leaving) { state.leaving = true; state.leaveFrom = state.heading; }
       state.heading = leaveHeading(state.leaveFrom, leave.heading, state.remaining);
     } else { state.leaving = false; state.heading = dampAngle(state.heading, target, FOLLOW_PARAMS.headingRate, dt); }
-    chasePose(state.aim.x, state.aim.z, state.heading, state.chaseDesired);
+    chasePose(state.aim.x, state.aim.z, state.heading, state.chaseDesired, FOLLOW_PARAMS, input.distanceScale ?? 1);
     if (!state.chaseReady) { Object.assign(state.chaseSmooth, state.chaseDesired); state.chaseReady = true; }
     else if (state.carried) {
       state.carried = false;

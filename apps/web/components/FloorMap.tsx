@@ -33,7 +33,7 @@ import { useA11y, useMapTheme } from './a11y/a11y-store';
 
 import { categoryColors, highContrastMapPalette, mapPalette } from './palette';
 export { categoryColors } from './palette';
-type Props = { /** D050: the route destination while a route plays or has arrived; its block pulses on its floor. */ pulseId?: string | null; reducedMotion?: boolean; floor: Floor; rooms: Room[]; contents?: RoomContent[]; mapFeatures?: MapFeature[]; language: Language; selectedId: string | null; onSelect: (id: string) => void; onDrawingReady?: (asset: string) => void; route: Point[]; frameRoute?: Point[]; /** Full smoothed route of the active floor part; the map reveals it itself. */ visualRoute?: VisualRoute; /** Reveal 0..1 while not playing. */ reveal?: number; /** Live reveal 0..1 read every frame while playing, so React does not render per frame. */ liveReveal?: MutableRefObject<number>; playbackPhase?: PlaybackPhase; followCamera?: boolean; /** Follow view: chase camera behind the route tip while playing (prototype). */ followView?: boolean; /** The scrubber is being dragged: the map renders every frame and follows the dragged position. */ scrubbing?: boolean; zoom: number; reset: number; /** Room pop-up bridge (D034): the Scene projects the selected block and writes the pop-up's style from the render loop. */ popupBridge?: PopupBridge; /** Low reach (D036): the pad moves the existing camera through this bridge. Absent: no pad code runs. */ padBridge?: PadBridge; /** Low reach room stepping: this room is drawn with the hover colour without being selected. */ highlightId?: string | null };
+type Props = { /** D050: the route destination while a route plays or has arrived; its block pulses on its floor. */ pulseId?: string | null; reducedMotion?: boolean; floor: Floor; rooms: Room[]; contents?: RoomContent[]; mapFeatures?: MapFeature[]; language: Language; selectedId: string | null; onSelect: (id: string) => void; onDrawingReady?: (asset: string) => void; route: Point[]; frameRoute?: Point[]; /** Full smoothed route of the active floor part; the map reveals it itself. */ visualRoute?: VisualRoute; /** Reveal 0..1 while not playing. */ reveal?: number; /** Live reveal 0..1 read every frame while playing, so React does not render per frame. */ liveReveal?: MutableRefObject<number>; playbackPhase?: PlaybackPhase; followCamera?: boolean; /** Follow view: chase camera behind the route tip while playing (prototype). */ followView?: boolean; /** The scrubber is being dragged: the map renders every frame and follows the dragged position. */ scrubbing?: boolean; zoom: number; /** Bumped by each press of the map's + and - buttons, with the step's factor (above 1 zooms in). Follow view uses it to move its own camera, also at the zoom limits. */ zoomNudge?: { n: number; factor: number }; reset: number; /** Room pop-up bridge (D034): the Scene projects the selected block and writes the pop-up's style from the render loop. */ popupBridge?: PopupBridge; /** Low reach (D036): the pad moves the existing camera through this bridge. Absent: no pad code runs. */ padBridge?: PadBridge; /** Low reach room stepping: this room is drawn with the hover colour without being selected. */ highlightId?: string | null };
 const SCALE = 100;
 /** Builds a floor's block geometry, roof names and textures in idle time and mounts it hidden (see map-render/floorWarmup.ts). `front` = the visitor is heading there. */
 export function warmFloorScene(floor: Floor, rooms: Room[], contents: RoomContent[] | undefined, mapFeatures: MapFeature[] | undefined, language: Language, front = false) {
@@ -48,8 +48,11 @@ export function useForcedColors() {
   return forcedColors || highContrast;
 }
 export const CAMERA_OFFSET = new THREE.Vector3(5, 30, 22);
-/** The map cannot be zoomed out past this share of the whole-building view (D041). */
-const MIN_ZOOM_OF_FIT = .9;
+/** The map cannot be zoomed out past this share of the whole-building view (D041, D053). The - button reaches the same limit, so touch and buttons stop at one place. */
+export const MIN_ZOOM_OF_FIT = .6;
+/** Follow view zoom: the chase camera's distance is multiplied by this factor, kept in these limits (D053). Above 1 is farther. */
+export const FOLLOW_ZOOM_LIMITS = [.5, 5] as const;
+const clampFollowZoom = (value: number) => Math.min(FOLLOW_ZOOM_LIMITS[1], Math.max(FOLLOW_ZOOM_LIMITS[0], value));
 /** Stable: a new camera object per render makes fiber re-apply zoom and position (a hidden reset) on every configure. */
 const CAMERA_PROPS = { position: [5, 30, 22] as [number, number, number], zoom: 25, near: .1, far: 150 };
 /** Two touches closer than this (CSS px) are one finger plus a ghost contact, not a pinch. */
@@ -107,6 +110,27 @@ function PinchGuard({ controls }: { controls: MutableRefObject<OrbitControlsType
     host.addEventListener('pointerdown', down, true); window.addEventListener('pointerup', up, true); window.addEventListener('pointercancel', up, true);
     return () => { host.removeEventListener('pointerdown', down, true); window.removeEventListener('pointerup', up, true); window.removeEventListener('pointercancel', up, true); };
   }, [element, controls]);
+  return null;
+}
+/**
+ * D053: while Follow view draws (playing, paused, or a released scrubber) OrbitControls are off, so the wheel and a two-finger pinch zoom the
+ * chase camera instead: they change `scale`, the multiplier of its distance. A second touch closer than PINCH_MIN_GAP is a ghost contact, as in PinchGuard.
+ */
+function FollowZoomInput({ enabled, scale, onChange }: { enabled: boolean; scale: MutableRefObject<number>; onChange: () => void }) {
+  const element = useThree(state => state.gl.domElement);
+  useEffect(() => {
+    if (!enabled) return;
+    const host = element.parentElement ?? element; const points = new Map<number, [number, number]>();
+    let pinch: { gap: number; scale: number } | null = null;
+    const gap = () => { const list = [...points.values()]; return list.length < 2 ? 0 : Math.hypot(list[0][0] - list[1][0], list[0][1] - list[1][1]); };
+    const set = (value: number) => { const next = clampFollowZoom(value); if (next === scale.current) return; scale.current = next; onChange(); };
+    const wheel = (event: WheelEvent) => { event.preventDefault(); set(scale.current * Math.pow(1.0015, Math.max(-200, Math.min(200, event.deltaY)))); };
+    const down = (event: PointerEvent) => { if (event.pointerType !== 'touch') return; points.set(event.pointerId, [event.clientX, event.clientY]); const g = gap(); pinch = points.size === 2 && g >= PINCH_MIN_GAP ? { gap: g, scale: scale.current } : null; };
+    const move = (event: PointerEvent) => { if (!points.has(event.pointerId)) return; points.set(event.pointerId, [event.clientX, event.clientY]); const g = gap(); if (pinch && g > 0) set(pinch.scale * pinch.gap / g); };
+    const up = (event: PointerEvent) => { points.delete(event.pointerId); pinch = null; };
+    host.addEventListener('wheel', wheel, { passive: false }); host.addEventListener('pointerdown', down, true); window.addEventListener('pointermove', move, true); window.addEventListener('pointerup', up, true); window.addEventListener('pointercancel', up, true);
+    return () => { host.removeEventListener('wheel', wheel); host.removeEventListener('pointerdown', down, true); window.removeEventListener('pointermove', move, true); window.removeEventListener('pointerup', up, true); window.removeEventListener('pointercancel', up, true); };
+  }, [element, enabled, scale, onChange]);
   return null;
 }
 function Scene(props: Props) {
@@ -172,10 +196,12 @@ function Scene(props: Props) {
     const orthographic = camera as THREE.OrthographicCamera;
     const last = appliedZoom.current;
     // Only a new route frame or the zoom buttons set the zoom. A canvas resize alone keeps what the visitor has zoomed to (scaled with the canvas), so a layout change never snaps the map back out.
-    orthographic.zoom = last && last.zoom === zoom && last.frame === routeFrame ? orthographic.zoom * baseZoom / last.base : baseZoom * zoom;
+    const next = last && last.zoom === zoom && last.frame === routeFrame ? orthographic.zoom * baseZoom / last.base : baseZoom * zoom;
+    // The buttons and the touch/wheel controls share one range (D053): a button never puts the camera below the pinch limit, so the next pinch does not jump.
+    orthographic.zoom = Math.min(MAP_MAX_ZOOM, Math.max(minZoom, next));
     appliedZoom.current = { base: baseZoom, zoom, frame: routeFrame };
     orthographic.updateProjectionMatrix();
-  }, [camera, baseZoom, zoom, routeFrame]);
+  }, [camera, baseZoom, zoom, routeFrame, minZoom]);
   useLayoutEffect(() => {
     const x = routeFrame ? routeFrame.x : selected ? (selected.centroid[0] - center[0]) / SCALE : fit.x;
     const z = routeFrame ? routeFrame.z : selected ? (selected.centroid[1] - center[1]) / SCALE : fit.z;
@@ -202,15 +228,31 @@ function Scene(props: Props) {
   const [followMounted, setFollowMounted] = useState(false);
   useEffect(() => { if (followActive) setFollowMounted(true); }, [followActive]);
   const settleFollow = useCallback(() => { if (!followActiveRef.current) setFollowMounted(false); }, []);
+  // D053: Follow view zoom. The + and - buttons, the accessibility zoom presets, the wheel and a pinch move the chase camera nearer or farther while it draws.
+  const followZoom = useRef(1);
+  const followMountedRef = useRef(false); followMountedRef.current = followMounted;
+  const nudge = props.zoomNudge;
+  const lastFollowInput = useRef<{ zoom: number; nudge: number } | null>(null);
+  useEffect(() => {
+    const previous = lastFollowInput.current; lastFollowInput.current = { zoom, nudge: nudge?.n ?? 0 };
+    if (!previous || !followMountedRef.current) return;
+    // A button press moves the chase camera even when the overview zoom is already at its limit; any other zoom change (a preset) moves it by the same ratio.
+    const next = nudge && nudge.n !== previous.nudge ? followZoom.current / nudge.factor : zoom !== previous.zoom ? followZoom.current * previous.zoom / zoom : followZoom.current;
+    followZoom.current = clampFollowZoom(next); invalidate();
+  }, [zoom, nudge, invalidate]);
+  useEffect(() => { followZoom.current = 1; invalidate(); }, [reset, invalidate]);
+  // Dev/test only: the Follow view zoom factor for browser checks.
+  useEffect(() => { if (process.env.NODE_ENV !== 'production') (window as unknown as { __followZoom?: unknown }).__followZoom = () => followZoom.current; }, []);
   return <>
     <ambientLight intensity={1.4} /><directionalLight position={[-12, 24, -8]} intensity={1.7} />
     {layers.map(item => <FloorLayer key={item.floor.id} input={item} active={item.floor.id === floor.id} selectedId={selectedId} pulseId={props.pulseId ?? null} reducedMotion={props.reducedMotion ?? false} highlightId={props.highlightId ?? null} forcedColors={forcedColors} onSelect={onSelect} onDrawingReady={props.onDrawingReady} />)}
     <RouteOverlay route={props.visualRoute?.points ?? route} fullRoute={route} visual={props.visualRoute} reveal={props.reveal ?? 1} liveReveal={props.liveReveal} playing={live} tip={routeTip} center={center} forcedColors={forcedColors} />
     {props.popupBridge && <RoomPopupDriver bridge={props.popupBridge} rooms={rooms} blocks={blocks} center={center} />}
-    {followMounted && props.liveReveal && <Suspense fallback={null}><FollowCamera active={followActive} visual={props.visualRoute} liveReveal={props.liveReveal} tip={routeTip} center={center} blocks={blocks} floorId={floor.id} popup={props.popupBridge} onSettled={settleFollow} /></Suspense>}
+    {followMounted && props.liveReveal && <Suspense fallback={null}><FollowCamera active={followActive} zoomScale={followZoom} visual={props.visualRoute} liveReveal={props.liveReveal} tip={routeTip} center={center} blocks={blocks} floorId={floor.id} popup={props.popupBridge} onSettled={settleFollow} /></Suspense>}
     {props.padBridge && <PadCamera bridge={props.padBridge} controls={controls} center={center} width={width} depth={depth} cameraOffset={CAMERA_OFFSET} disabled={followMounted} />}
     <OrbitControls ref={controls} enabled={!followMounted} enableRotate={false} enableDamping={false} minZoom={minZoom} maxZoom={MAP_MAX_ZOOM} mouseButtons={{ LEFT: THREE.MOUSE.PAN, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.PAN }} touches={{ ONE: THREE.TOUCH.PAN, TWO: THREE.TOUCH.DOLLY_PAN }} />
     <PinchGuard controls={controls} />
+    <FollowZoomInput enabled={followMounted} scale={followZoom} onChange={invalidate} />
   </>;
 }
 export class MapBoundary extends Component<{ children: React.ReactNode; fallback: React.ReactNode; onFallback?: () => void }, { error: boolean }> {

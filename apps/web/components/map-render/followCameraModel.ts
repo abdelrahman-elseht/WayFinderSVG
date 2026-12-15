@@ -90,13 +90,14 @@ export function leaveHeading(from: number, lane: number, remaining: number, wind
   return from + delta * t;
 }
 
-/** Camera behind and above the arrow, looking at a focus point a little ahead of it. */
-export function chasePose(tipX: number, tipZ: number, heading: number, out: Pose, params = FOLLOW_PARAMS) {
+/** Camera behind and above the arrow, looking at a focus point a little ahead of it. `distanceScale` is the visitor's zoom (D053): above 1 the camera backs off along the same line, so more of the floor shows. */
+export function chasePose(tipX: number, tipZ: number, heading: number, out: Pose, params = FOLLOW_PARAMS, distanceScale = 1) {
   const pitch = params.pitchDeg * Math.PI / 180;
   const dx = Math.cos(heading); const dz = Math.sin(heading);
   out.tx = tipX + dx * params.focusAhead; out.tz = tipZ + dz * params.focusAhead; out.ty = .1;
-  const back = params.distance * Math.cos(pitch);
-  out.px = out.tx - dx * back; out.pz = out.tz - dz * back; out.py = out.ty + params.distance * Math.sin(pitch);
+  const distance = params.distance * distanceScale;
+  const back = distance * Math.cos(pitch);
+  out.px = out.tx - dx * back; out.pz = out.tz - dz * back; out.py = out.ty + distance * Math.sin(pitch);
   out.fov = params.fovDeg;
   return out;
 }
