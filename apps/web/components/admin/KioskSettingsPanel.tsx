@@ -1,5 +1,5 @@
 'use client';
-// Owns: the CMS panel with the building-level kiosk settings (direction captions and voice switches, low reach strip height, low reach stepping rooms via LowReachRoomsEditor): local draft state,
+// Owns: the CMS panel with the building-level kiosk settings (direction captions, voice, Braille and sign-language switches, low reach strip height, low reach stepping rooms via LowReachRoomsEditor): local draft state,
 // save draft / publish through /api/admin/settings, bilingual (English / Arabic) labels, keyboard-operable switches.
 // Does not own: the settings store (lib/kiosk-settings-store.ts) or how the kiosk uses the values (WayfindingApp.tsx).
 import { useState } from 'react';
@@ -10,11 +10,15 @@ import type { CurationRoomInfo } from '../../lib/low-reach-room-ids';
 import LowReachRoomsEditor from './LowReachRoomsEditor';
 import './kiosk-settings.css';
 
-const switches: { key: 'captionsEnabled' | 'voiceEnabled'; id: string; en: string; ar: string; helpEn: string; helpAr: string }[] = [
+const switches: { key: 'captionsEnabled' | 'voiceEnabled' | 'brailleEnabled' | 'signsEnabled'; id: string; en: string; ar: string; helpEn: string; helpAr: string }[] = [
   { key: 'captionsEnabled', id: 'setting-captions', en: 'Direction captions', ar: 'ترجمة الاتجاهات النصية',
     helpEn: 'Shows the current and next step above the route bar, synced with the arrow.', helpAr: 'تعرض الخطوة الحالية والتالية فوق شريط المسار بالتزامن مع السهم.' },
   { key: 'voiceEnabled', id: 'setting-voice', en: 'Direction voice', ar: 'إرشاد الاتجاهات الصوتي',
     helpEn: 'Speaks each step as the arrow nears it, and shows the mute button to visitors.', helpAr: 'ينطق كل خطوة عند اقتراب السهم منها، ويعرض زر الكتم للزوار.' },
+  { key: 'brailleEnabled', id: 'setting-braille', en: 'Braille option', ar: 'خيار برايل',
+    helpEn: 'Shows the "Show Braille" switch in the visitor accessibility panel. Off hides it and turns it off for every visitor.', helpAr: 'يعرض مفتاح "عرض برايل" في لوحة إمكانية الوصول للزوار. الإيقاف يخفيه ويطفئه لكل الزوار.' },
+  { key: 'signsEnabled', id: 'setting-signs', en: 'Sign language option', ar: 'خيار لغة الإشارة',
+    helpEn: 'Shows the "Sign language" switch in the visitor accessibility panel. Off hides it and turns it off for every visitor.', helpAr: 'يعرض مفتاح "لغة الإشارة" في لوحة إمكانية الوصول للزوار. الإيقاف يخفيه ويطفئه لكل الزوار.' },
 ];
 
 export default function KioskSettingsPanel({ initial, revision: initialRevision, curationRooms }: { initial: SettingsStoreState; revision: string; curationRooms: Record<CurationFloor, CurationRoomInfo[]> }) {

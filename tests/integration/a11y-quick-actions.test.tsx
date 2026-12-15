@@ -187,3 +187,25 @@ describe('idle reset (D049: silent, no dialog)', () => {
     }
   });
 });
+
+describe('CMS switches for Braille and sign language (D055)', () => {
+  it('hides the Braille and signs switches, and their section, when the CMS turns both off', async () => {
+    render(<QuickActions {...props({ brailleAllowed: false, signsAllowed: false })} />);
+    const { panel } = await open();
+    expect(within(panel).queryByRole('heading', { name: 'Braille and signs' })).toBeNull();
+    expect(within(panel).queryByRole('switch', { name: /Show Braille/ })).toBeNull();
+    expect(within(panel).queryByRole('switch', { name: /Sign language/ })).toBeNull();
+  });
+  it('shows only the option the CMS allows', async () => {
+    render(<QuickActions {...props({ brailleAllowed: true, signsAllowed: false })} />);
+    const { panel } = await open();
+    expect(within(panel).getByRole('heading', { name: 'Braille and signs' })).toBeTruthy();
+    expect(within(panel).getByRole('switch', { name: /Show Braille/ })).toBeTruthy();
+    expect(within(panel).queryByRole('switch', { name: /Sign language/ })).toBeNull();
+  });
+  it('turns an option off when the CMS disallows it, even if this visit had it on', async () => {
+    act(() => { a11yStore.set({ braille: true, signs: true }); });
+    render(<QuickActions {...props({ brailleAllowed: false, signsAllowed: false })} />);
+    await waitFor(() => { expect(a11yStore.get().braille).toBe(false); expect(a11yStore.get().signs).toBe(false); });
+  });
+});

@@ -18,6 +18,9 @@ export interface PanelContext {
   /** CMS building switches: when false the visitor option is hidden. */
   captionsAllowed: boolean;
   voiceAllowed: boolean;
+  /** CMS switches for the Braille and sign-language options (D055). */
+  brailleAllowed: boolean;
+  signsAllowed: boolean;
   audioSupported: boolean;
 }
 export interface PanelSection { id: string; title: A11yStringKey; icon: LucideIcon; visible?: (ctx: PanelContext) => boolean; render: (ctx: PanelContext, text: (typeof a11yStrings)['en']) => ReactNode }
@@ -48,9 +51,9 @@ export const SECTIONS: PanelSection[] = [
     {voiceAllowed && <Switch label={x.voice} hint={audioSupported ? x.voiceHint : x.noVoice} checked={!settings.voiceMuted && audioSupported} disabled={!audioSupported} onChange={on => set({ voiceMuted: !on })} />}
     {voiceAllowed && <Segmented label={x.speechRate} short={x.speechRate} columns={3} value={settings.speechRate} options={[{ value: 'slow', label: x.rateSlow }, { value: 'normal', label: x.rateNormal }, { value: 'fast', label: x.rateFast }]} onChange={speechRate => set({ speechRate })} />}
   </> },
-  { id: 'formats', title: 'formats', icon: Languages, render: ({ settings, set }, x) => <>
-    <Switch label={x.braille} hint={x.brailleHint} checked={settings.braille} onChange={braille => set({ braille })} />
-    <Switch label={x.signs} hint={x.signsHint} checked={settings.signs} onChange={signs => set({ signs })} />
+  { id: 'formats', title: 'formats', icon: Languages, visible: ctx => ctx.brailleAllowed || ctx.signsAllowed, render: ({ settings, set, brailleAllowed, signsAllowed }, x) => <>
+    {brailleAllowed && <Switch label={x.braille} hint={x.brailleHint} checked={settings.braille} onChange={braille => set({ braille })} />}
+    {signsAllowed && <Switch label={x.signs} hint={x.signsHint} checked={settings.signs} onChange={signs => set({ signs })} />}
   </> },
   { id: 'movement', title: 'movement', icon: Hand, render: ({ settings, set }, x) => <>
     <Switch label={x.reducedMotion} hint={x.reducedMotionHint} checked={settings.reducedMotion} onChange={reducedMotion => set({ reducedMotion })} />

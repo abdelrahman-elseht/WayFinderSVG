@@ -19,7 +19,7 @@ beforeEach(() => { a11yStore._resetForTests(); });
 afterEach(() => { cleanup(); a11yStore._resetForTests(); });
 const floor = floorJson as unknown as FloorData; const graph = graphJson as unknown as NavigationGraph; const contents = contentJson as RoomContent[];
 const audio = () => ({ speak: vi.fn(), stop: vi.fn(), setMuted: vi.fn(), isSupported: () => true });
-const mount = (stripHeight?: number) => render(<WayfindingApp floorData={floor} graph={graph} contents={contents} audioService={audio()} settings={stripHeight ? { captionsEnabled: true, voiceEnabled: true, lowReachStripHeight: stripHeight, lowReachStepping: defaultSteppingCuration() } : undefined} />);
+const mount = (stripHeight?: number) => render(<WayfindingApp floorData={floor} graph={graph} contents={contents} audioService={audio()} settings={stripHeight ? { captionsEnabled: true, voiceEnabled: true, brailleEnabled: false, signsEnabled: false, lowReachStripHeight: stripHeight, lowReachStepping: defaultSteppingCuration() } : undefined} />);
 const turnOn = () => { fireEvent.click(screen.getByTestId('low-reach-toggle')); return screen.getByTestId('low-reach-strip'); };
 const live = () => screen.getByTestId('live-status').textContent ?? '';
 
@@ -126,7 +126,7 @@ describe('room stepping', () => {
   });
   it('an empty curated floor disables Previous and Next and says why', () => {
     const none = defaultSteppingCuration(); for (const key of Object.keys(none.GF.categories) as (keyof typeof none.GF.categories)[]) none.GF.categories[key] = false;
-    render(<WayfindingApp floorData={floor} graph={graph} contents={contents} audioService={audio()} settings={{ captionsEnabled: true, voiceEnabled: true, lowReachStripHeight: 45, lowReachStepping: none }} />);
+    render(<WayfindingApp floorData={floor} graph={graph} contents={contents} audioService={audio()} settings={{ captionsEnabled: true, voiceEnabled: true, brailleEnabled: false, signsEnabled: false, lowReachStripHeight: 45, lowReachStepping: none }} />);
     turnOn(); fireEvent.click(screen.getByTestId('lr-tab-map'));
     expect(screen.getByTestId('step-next').hasAttribute('disabled')).toBe(true); expect(screen.getByTestId('step-previous').hasAttribute('disabled')).toBe(true);
     expect(screen.getByTestId('step-readout').textContent).toContain('No rooms are set up for stepping on this floor');
@@ -134,7 +134,7 @@ describe('room stepping', () => {
   });
   it('an include override adds a service room and an exclude override removes an office from the walk', () => {
     const custom = defaultSteppingCuration(); custom.GF.overrides = { 'B03-GF-G-15': 'exclude', 'B03-GF-G-06': 'include' };
-    render(<WayfindingApp floorData={floor} graph={graph} contents={contents} audioService={audio()} settings={{ captionsEnabled: true, voiceEnabled: true, lowReachStripHeight: 45, lowReachStepping: custom }} />);
+    render(<WayfindingApp floorData={floor} graph={graph} contents={contents} audioService={audio()} settings={{ captionsEnabled: true, voiceEnabled: true, brailleEnabled: false, signsEnabled: false, lowReachStripHeight: 45, lowReachStepping: custom }} />);
     turnOn(); fireEvent.click(screen.getByTestId('lr-tab-map'));
     const names: string[] = [];
     for (let i = 0; i < 15; i++) { fireEvent.click(screen.getByTestId('step-next')); names.push(screen.getByTestId('step-readout').textContent!); }

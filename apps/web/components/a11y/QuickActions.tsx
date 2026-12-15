@@ -20,6 +20,9 @@ export interface QuickActionsProps {
   onMapZoom: (zoom: number) => void;
   captionsAllowed: boolean;
   voiceAllowed: boolean;
+  /** CMS switches (D055): when false the visitor option is hidden and kept off. Default true. */
+  brailleAllowed?: boolean;
+  signsAllowed?: boolean;
   audioSupported: boolean;
   /** True while there is something to reset (a destination, a selection or an open route). The idle timer runs only then or while an option is on. */
   dirty: boolean;
@@ -29,7 +32,7 @@ export interface QuickActionsProps {
   onIdleReset: () => void;
 }
 
-export function QuickActions({ language, zoom, onMapZoom, captionsAllowed, voiceAllowed, audioSupported, dirty, busy = false, onIdleReset }: QuickActionsProps) {
+export function QuickActions({ language, zoom, onMapZoom, captionsAllowed, voiceAllowed, brailleAllowed = true, signsAllowed = true, audioSupported, dirty, busy = false, onIdleReset }: QuickActionsProps) {
   const settings = useA11ySettings();
   const filter = useDomFilter();
   const [open, setOpen] = useState(false);
@@ -40,6 +43,13 @@ export function QuickActions({ language, zoom, onMapZoom, captionsAllowed, voice
   const extended = settings.extendedTimeouts;
 
   useEffect(() => { a11yStore.hydrate(); }, []);
+  // An option the CMS has switched off stays off, even if this visit had turned it on before (D055).
+  useEffect(() => {
+    const patch: { braille?: boolean; signs?: boolean } = {};
+    if (!brailleAllowed && settings.braille) patch.braille = false;
+    if (!signsAllowed && settings.signs) patch.signs = false;
+    if (Object.keys(patch).length) a11yStore.set(patch);
+  }, [brailleAllowed, signsAllowed, settings.braille, settings.signs]);
   useEffect(() => { applyRootAttributes(document.documentElement, settings); }, [settings]);
   useEffect(() => () => { for (const name of ROOT_ATTRIBUTE_NAMES) document.documentElement.removeAttribute(name); }, []);
 
@@ -58,7 +68,7 @@ export function QuickActions({ language, zoom, onMapZoom, captionsAllowed, voice
   }, [idleOn, extended, epoch, resetEverything]);
 
   const close = useCallback((returnFocus: boolean) => { setOpen(false); if (returnFocus) button.current?.focus(); }, []);
-  const ctx: PanelContext = { language, settings, set: a11yStore.set, zoom, onMapZoom, captionsAllowed, voiceAllowed, audioSupported };
+  const ctx: PanelContext = { language, settings, set: a11yStore.set, zoom, onMapZoom, captionsAllowed, voiceAllowed, brailleAllowed, signsAllowed, audioSupported };
   const label = t(language, 'quickActions');
   return <>
     {filter && <svg className="qa-filter-defs" width="0" height="0" aria-hidden="true" focusable="false" dangerouslySetInnerHTML={{ __html: filter }} />}

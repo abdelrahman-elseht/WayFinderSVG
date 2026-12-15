@@ -1,5 +1,13 @@
 # Decisions
 
+## D055 - CMS switches hide Braille and sign language (2026-12-15)
+
+User request 2026-12-15: hide Braille and sign language for now, through the CMS, until they are fixed.
+
+- Two new kiosk settings, `brailleEnabled` and `signsEnabled` (DATA_CONTRACTS "Kiosk settings"), shown in the CMS "Kiosk directions" panel as "Braille option" and "Sign language option". Both default to off, so the options are hidden until someone turns them on and publishes.
+- Off hides that switch in the visitor accessibility panel; with both off the "Braille and signs" section is hidden. QuickActions also turns the option off if the visit had it on, so the kiosk never shows Braille cells or sign pictures the CMS has disallowed.
+- The code (braille.ts, sign-tokens.ts, AltText, the sign pictures) stays as it is. The per-room sign-language video button in the room card is a separate feature and is not affected.
+
 ## D054 - Sign language under every screen label (2026-12-15)
 
 User request 2026-12-15: with Sign language on, titles, room names, modes and buttons stayed text only. The user chose signs on all the text.

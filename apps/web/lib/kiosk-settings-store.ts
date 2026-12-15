@@ -1,4 +1,4 @@
-// Owns: the building-level kiosk settings document (caption and voice switches, low reach strip height): defaults, validation, draft/published state,
+// Owns: the building-level kiosk settings document (caption, voice, Braille and sign-language switches, low reach strip height): defaults, validation, draft/published state,
 // revision hash, and locked atomic persistence under .data/settings (override: WAYFINDING_SETTINGS_STORE).
 // Does not own: per-floor room content (content-store.ts), the admin route (app/api/admin/settings) or the CMS panel.
 // Shape and rules: docs/DATA_CONTRACTS.md "Kiosk settings"; decision D026 in docs/DECISIONS.md.
@@ -11,10 +11,10 @@ import { defaultSteppingCuration, validateSteppingCuration, type SteppingCuratio
 import { CURATION_ROOM_IDS } from './low-reach-room-ids';
 import { LOW_REACH_STRIP_DEFAULT, LOW_REACH_STRIP_MAX, LOW_REACH_STRIP_MIN } from './kiosk-settings-limits';
 export { LOW_REACH_STRIP_MAX, LOW_REACH_STRIP_MIN };
-export type KioskSettings = { captionsEnabled: boolean; voiceEnabled: boolean; lowReachStripHeight: number; lowReachStepping: SteppingCuration };
+export type KioskSettings = { captionsEnabled: boolean; voiceEnabled: boolean; brailleEnabled: boolean; signsEnabled: boolean; lowReachStripHeight: number; lowReachStepping: SteppingCuration };
 export type SettingsStoreState = { draft: KioskSettings; published: KioskSettings };
 
-export const DEFAULT_KIOSK_SETTINGS: Readonly<KioskSettings> = Object.freeze({ captionsEnabled: true, voiceEnabled: true, lowReachStripHeight: LOW_REACH_STRIP_DEFAULT, lowReachStepping: defaultSteppingCuration() });
+export const DEFAULT_KIOSK_SETTINGS: Readonly<KioskSettings> = Object.freeze({ captionsEnabled: true, voiceEnabled: true, brailleEnabled: false, signsEnabled: false, lowReachStripHeight: LOW_REACH_STRIP_DEFAULT, lowReachStepping: defaultSteppingCuration() });
 
 export class StaleSettingsRevisionError extends Error {
   constructor() { super('Settings changed since they were loaded. Reload before saving.'); }
@@ -26,9 +26,10 @@ function storePath() {
     : path.join(process.cwd(), '.data', 'settings', 'B03-kiosk.json');
 }
 
-const SETTING_KEYS = ['captionsEnabled', 'voiceEnabled', 'lowReachStripHeight', 'lowReachStepping'];
+const SETTING_KEYS = ['captionsEnabled', 'voiceEnabled', 'brailleEnabled', 'signsEnabled', 'lowReachStripHeight', 'lowReachStepping'];
 
-/** Exactly the four keys (two booleans, the strip height, an integer 30-60, and the per-floor stepping curation, D037); anything else is rejected rather than ignored. */
+/** Exactly the six keys (four booleans, the strip height, an integer 30-60, and the per-floor stepping curation, D037); anything else is rejected rather than ignored.
+ * brailleEnabled / signsEnabled (D055) let the CMS hide the visitor Braille and sign-language options; both default to off. */
 export function validateKioskSettings(value: unknown): KioskSettings {
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('Settings must be an object');
   const record = value as Record<string, unknown>;
@@ -37,18 +38,21 @@ export function validateKioskSettings(value: unknown): KioskSettings {
   if (typeof record.captionsEnabled !== 'boolean' || typeof record.voiceEnabled !== 'boolean') {
     throw new Error('captionsEnabled and voiceEnabled must be booleans');
   }
+  if (typeof record.brailleEnabled !== 'boolean' || typeof record.signsEnabled !== 'boolean') {
+    throw new Error('brailleEnabled and signsEnabled must be booleans');
+  }
   const height = record.lowReachStripHeight;
   if (typeof height !== 'number' || !Number.isInteger(height) || height < LOW_REACH_STRIP_MIN || height > LOW_REACH_STRIP_MAX) {
     throw new Error(`lowReachStripHeight must be a whole number from ${LOW_REACH_STRIP_MIN} to ${LOW_REACH_STRIP_MAX}`);
   }
-  return { captionsEnabled: record.captionsEnabled, voiceEnabled: record.voiceEnabled, lowReachStripHeight: height, lowReachStepping: validateSteppingCuration(record.lowReachStepping, CURATION_ROOM_IDS) };
+  return { captionsEnabled: record.captionsEnabled, voiceEnabled: record.voiceEnabled, brailleEnabled: record.brailleEnabled, signsEnabled: record.signsEnabled, lowReachStripHeight: height, lowReachStepping: validateSteppingCuration(record.lowReachStepping, CURATION_ROOM_IDS) };
 }
 
-/** A store file written before the strip height or the stepping curation existed lacks those keys: they get the defaults instead of failing. */
+/** A store file written before the strip height, the stepping curation or the Braille / sign switches existed lacks those keys: they get the defaults instead of failing. */
 function withStoredDefaults(value: unknown): unknown {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return value;
   const record = value as Record<string, unknown>;
-  return { ...record, lowReachStripHeight: 'lowReachStripHeight' in record ? record.lowReachStripHeight : DEFAULT_KIOSK_SETTINGS.lowReachStripHeight, lowReachStepping: 'lowReachStepping' in record ? record.lowReachStepping : defaultSteppingCuration() };
+  return { ...record, brailleEnabled: 'brailleEnabled' in record ? record.brailleEnabled : DEFAULT_KIOSK_SETTINGS.brailleEnabled, signsEnabled: 'signsEnabled' in record ? record.signsEnabled : DEFAULT_KIOSK_SETTINGS.signsEnabled, lowReachStripHeight: 'lowReachStripHeight' in record ? record.lowReachStripHeight : DEFAULT_KIOSK_SETTINGS.lowReachStripHeight, lowReachStepping: 'lowReachStepping' in record ? record.lowReachStepping : defaultSteppingCuration() };
 }
 
 function normalizeState(value: unknown): SettingsStoreState {

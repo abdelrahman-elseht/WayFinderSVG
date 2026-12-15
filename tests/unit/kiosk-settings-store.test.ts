@@ -26,14 +26,14 @@ describe('kiosk settings store', () => {
   it('defaults to captions and voice on and a 45 percent low reach strip, without creating a file', async () => {
     const file = await useStore();
     expect(await readSettingsState()).toEqual({ draft: DEFAULT_KIOSK_SETTINGS, published: DEFAULT_KIOSK_SETTINGS });
-    expect(await publishedSettings()).toEqual({ captionsEnabled: true, voiceEnabled: true, lowReachStripHeight: 45, lowReachStepping: defaultSteppingCuration() });
+    expect(await publishedSettings()).toEqual({ captionsEnabled: true, voiceEnabled: true, brailleEnabled: false, signsEnabled: false, lowReachStripHeight: 45, lowReachStepping: defaultSteppingCuration() });
     await expect(readFile(file)).rejects.toMatchObject({ code: 'ENOENT' });
   });
 
   it('saves a draft without changing what the kiosk reads, then publishes', async () => {
     await useStore();
     const first = await readSettingsState();
-    const off = { captionsEnabled: false, voiceEnabled: false, lowReachStripHeight: 45, lowReachStepping: defaultSteppingCuration() };
+    const off = { captionsEnabled: false, voiceEnabled: false, brailleEnabled: false, signsEnabled: false, lowReachStripHeight: 45, lowReachStepping: defaultSteppingCuration() };
     const revision = await writeSettingsState({ draft: off, published: first.published }, settingsRevision(first));
     expect(await publishedSettings()).toEqual(DEFAULT_KIOSK_SETTINGS);
     expect((await readSettingsState()).draft).toEqual(off);
@@ -44,14 +44,14 @@ describe('kiosk settings store', () => {
   it('rejects a stale revision and keeps the file', async () => {
     const file = await useStore();
     const state = await readSettingsState();
-    await writeSettingsState({ draft: { captionsEnabled: false, voiceEnabled: true, lowReachStripHeight: 45, lowReachStepping: defaultSteppingCuration() }, published: state.published }, settingsRevision(state));
+    await writeSettingsState({ draft: { captionsEnabled: false, voiceEnabled: true, brailleEnabled: false, signsEnabled: false, lowReachStripHeight: 45, lowReachStepping: defaultSteppingCuration() }, published: state.published }, settingsRevision(state));
     const before = await readFile(file, 'utf8');
     await expect(writeSettingsState({ draft: state.draft, published: state.published }, settingsRevision(state))).rejects.toBeInstanceOf(StaleSettingsRevisionError);
     expect(await readFile(file, 'utf8')).toBe(before);
   });
 
   it('validates the shape: two booleans and a strip height of 30 to 60', () => {
-    const ok = { captionsEnabled: false, voiceEnabled: true, lowReachStripHeight: 45, lowReachStepping: defaultSteppingCuration() };
+    const ok = { captionsEnabled: false, voiceEnabled: true, brailleEnabled: false, signsEnabled: false, lowReachStripHeight: 45, lowReachStepping: defaultSteppingCuration() };
     for (const bad of [null, [], {}, { captionsEnabled: true }, { captionsEnabled: true, voiceEnabled: true }, { ...ok, captionsEnabled: 'yes' }, { ...ok, extra: 1 },
       { ...ok, lowReachStripHeight: 29 }, { ...ok, lowReachStripHeight: 61 }, { ...ok, lowReachStripHeight: 45.5 }, { ...ok, lowReachStripHeight: '45' }, { ...ok, lowReachStripHeight: Number.NaN }]) expect(() => validateKioskSettings(bad), JSON.stringify(bad)).toThrow();
     expect(validateKioskSettings(ok)).toEqual(ok);
@@ -69,7 +69,7 @@ describe('kiosk settings store', () => {
     await writeSettingsState({ draft: tall, published: tall }, revision);
     expect((await publishedSettings()).lowReachStripHeight).toBe(55);
     await writeFile(file, JSON.stringify({ draft: { captionsEnabled: true, voiceEnabled: false }, published: { captionsEnabled: true, voiceEnabled: true } }));
-    expect(await readSettingsState()).toEqual({ draft: { captionsEnabled: true, voiceEnabled: false, lowReachStripHeight: 45, lowReachStepping: defaultSteppingCuration() }, published: DEFAULT_KIOSK_SETTINGS });
+    expect(await readSettingsState()).toEqual({ draft: { captionsEnabled: true, voiceEnabled: false, brailleEnabled: false, signsEnabled: false, lowReachStripHeight: 45, lowReachStepping: defaultSteppingCuration() }, published: DEFAULT_KIOSK_SETTINGS });
   });
 
   it('falls back to the defaults for the kiosk when the file is corrupt, but the admin read fails loudly', async () => {
@@ -81,7 +81,7 @@ describe('kiosk settings store', () => {
 });
 
 describe('low reach stepping curation (D037)', () => {
-  const base = { captionsEnabled: true, voiceEnabled: true, lowReachStripHeight: 45 };
+  const base = { captionsEnabled: true, voiceEnabled: true, brailleEnabled: false, signsEnabled: false, lowReachStripHeight: 45 };
   const withStepping = (change: (value: ReturnType<typeof defaultSteppingCuration>) => unknown) => { const value = defaultSteppingCuration(); return { ...base, lowReachStepping: change(value) }; };
 
   it('defaults: laboratory, restroom and office on; circulation, service and other off; no overrides', () => {
@@ -106,7 +106,7 @@ describe('low reach stepping curation (D037)', () => {
   });
   it('a store written before the key existed reads as the defaults; draft and publish keep the curation apart', async () => {
     const file = await useStore();
-    await writeFile(file, JSON.stringify({ draft: { captionsEnabled: true, voiceEnabled: true, lowReachStripHeight: 40 }, published: { captionsEnabled: true, voiceEnabled: true } }));
+    await writeFile(file, JSON.stringify({ draft: { captionsEnabled: true, voiceEnabled: true, brailleEnabled: false, signsEnabled: false, lowReachStripHeight: 40 }, published: { captionsEnabled: true, voiceEnabled: true } }));
     const legacy = await readSettingsState();
     expect(legacy.draft.lowReachStepping).toEqual(defaultSteppingCuration()); expect(legacy.published.lowReachStepping).toEqual(defaultSteppingCuration());
     const draft = validateKioskSettings(withStepping(v => ({ ...v, '01': { ...v['01'], categories: { ...v['01'].categories, service: true } } })));
@@ -130,7 +130,7 @@ describe('admin settings route', () => {
     await useStore();
     const read = await GET(new Request('http://localhost:3666/api/admin/settings', { headers: { authorization: `Basic ${Buffer.from('test-admin:test-password').toString('base64')}` } }));
     const { revision } = await read.json();
-    const off = { captionsEnabled: false, voiceEnabled: false, lowReachStripHeight: 52, lowReachStepping: defaultSteppingCuration() };
+    const off = { captionsEnabled: false, voiceEnabled: false, brailleEnabled: false, signsEnabled: false, lowReachStripHeight: 52, lowReachStepping: defaultSteppingCuration() };
     const saved = await POST(request({ action: 'save', settings: off, revision }));
     expect(saved.status).toBe(200);
     const savedBody = await saved.json();
@@ -139,8 +139,24 @@ describe('admin settings route', () => {
     const published = await POST(request({ action: 'publish', settings: off, revision: savedBody.revision }));
     expect(published.status).toBe(200);
     expect(await publishedSettings()).toEqual(off);
-    expect((await POST(request({ action: 'save', settings: { captionsEnabled: 1, voiceEnabled: true, lowReachStripHeight: 45, lowReachStepping: defaultSteppingCuration() }, revision: (await published.json()).revision }))).status).toBe(422);
+    expect((await POST(request({ action: 'save', settings: { captionsEnabled: 1, voiceEnabled: true, brailleEnabled: false, signsEnabled: false, lowReachStripHeight: 45, lowReachStepping: defaultSteppingCuration() }, revision: (await published.json()).revision }))).status).toBe(422);
     expect((await POST(request({ action: 'save', settings: { ...off, lowReachStripHeight: 90, lowReachStepping: defaultSteppingCuration() }, revision: (await readSettingsState().then(settingsRevision)) }))).status).toBe(422);
     expect((await POST(request({ action: 'delete', settings: off, revision }))).status).toBe(400);
+  });
+});
+
+describe('Braille and sign-language switches (D055)', () => {
+  it('default to off, and a store written before they existed reads them as off', async () => {
+    expect(DEFAULT_KIOSK_SETTINGS.brailleEnabled).toBe(false); expect(DEFAULT_KIOSK_SETTINGS.signsEnabled).toBe(false);
+    const file = await useStore();
+    await writeFile(file, JSON.stringify({ draft: { captionsEnabled: true, voiceEnabled: true }, published: { captionsEnabled: true, voiceEnabled: true } }));
+    const state = await readSettingsState();
+    expect(state.published.brailleEnabled).toBe(false); expect(state.published.signsEnabled).toBe(false);
+  });
+  it('must be booleans, and round-trip when on', () => {
+    const ok = { ...DEFAULT_KIOSK_SETTINGS, brailleEnabled: true, signsEnabled: true };
+    expect(validateKioskSettings(ok).brailleEnabled).toBe(true); expect(validateKioskSettings(ok).signsEnabled).toBe(true);
+    expect(() => validateKioskSettings({ ...ok, brailleEnabled: 'yes' })).toThrow();
+    expect(() => validateKioskSettings({ ...ok, signsEnabled: 1 })).toThrow();
   });
 });
