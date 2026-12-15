@@ -46,6 +46,11 @@ The complete source/semantic bundle is available as configured floor `01`; inter
 - Browser sessions request an absent `favicon.ico` (404), inherited from GF. Model-driven tester-army exploration requires a provider key or saved e2e subscription login; this environment currently has neither. Deterministic e2e runs are reported separately.
 - AXI Chrome captures after route selection show black unselected room roofs (`axi-route-en.png`, `axi-mobile-ar.png`); its default capture and Playwright route captures show the expected shading. This observed renderer issue needs phase 3/4 browser diagnosis; it does not establish a geometry or routing failure. No shading fix or cross-browser visual approval is claimed in phase 2.
 
+## Fixed: start change auto-played a route; explicit start lost on floor switch (2026-12-15)
+
+- Symptom 1: after a route played, picking another start immediately computed and played a route to the old destination (and opened the lift/escalator dialog for cross-floor). Cause: the route was derived from start and destination state with no explicit "go" gate. Fix: `routeArmed` state in `WayfindingApp`; start changes disarm and stop playback, the new "Go" button or Go here re-arms (D051).
+- Symptom 2: a route from a 01 room (Start here, or the start select) to a GF room began at the kiosk / Main Entrance. Cause: `changeFloor` (FloorSwitch and Low reach map pane) cleared `customStartId`, and the visitor must switch floors between "Start here" on one floor and "Go here" on the other. Fix: the start is kept across floor changes (both directions). Tests: `tests/integration/start-point-state.test.tsx`.
+
 ## Current routing scope
 
 Drawing-based navigation is enabled. The source-constrained graph contains 149 nodes and 148 edges and serves all 54 directory approach endpoints. Candidate provenance does not blanket-disable routes; wall/enclosure checks remain mandatory. A named Main Entrance planning origin supplies a usable default while the physical kiosk is unconfigured.
