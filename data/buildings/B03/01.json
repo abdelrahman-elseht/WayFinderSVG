@@ -1038,8 +1038,8 @@
       "buildingId": "B03",
       "floorId": "01",
       "name": {
-        "en": "BIONICS AND REHABILITATION LAB",
-        "ar": "معمل البيونيك وإعادة التأهيل"
+        "en": "Bionics and Rehabilitation Lab",
+        "ar": "معمل الميكانيكا الحيوية والتأهيل"
       },
       "category": "laboratory",
       "polygon": null,
@@ -1052,7 +1052,8 @@
       "aliases": [
         "BIONICS AND REHABILITATION LAB",
         "F 11",
-        "F11"
+        "F11",
+        "معمل البيونيك وإعادة التأهيل"
       ],
       "contentRef": "B03-01-F-11",
       "public": true,
@@ -1087,6 +1088,12 @@
           "page": 1,
           "status": "candidate",
           "note": "Route ends at the mapped corridor approach; doorway access and accessibility are unverified."
+        },
+        {
+          "source": "Website Content File / Labs - Rawan /Hind (Google Sheet), 2026-12-16",
+          "status": "confirmed",
+          "note": "Display name from the academy's lab content sheet (D056); drawing schedule name kept as an alias: BIONICS AND REHABILITATION LAB.",
+          "page": 1
         }
       ],
       "navigationNote": {
@@ -1593,7 +1600,7 @@
         "en": "FEMALE CHANGING ROOM",
         "ar": "غرفة تبديل ملابس النساء"
       },
-      "category": "restroom",
+      "category": "other",
       "polygon": null,
       "geometryRef": null,
       "centroid": [
@@ -2524,7 +2531,7 @@
         "en": "MALE CHANGING ROOM",
         "ar": "غرفة تبديل ملابس الرجال"
       },
-      "category": "restroom",
+      "category": "other",
       "polygon": null,
       "geometryRef": null,
       "centroid": [
@@ -4125,8 +4132,8 @@
       "buildingId": "B03",
       "floorId": "01",
       "name": {
-        "en": "HEARING DIFFICULTIES TRAINING 1",
-        "ar": "تدريب صعوبات السمع ١"
+        "en": "Hearing difficulties",
+        "ar": "معمل الإعاقة السمعية"
       },
       "category": "laboratory",
       "polygon": [
@@ -4244,7 +4251,8 @@
       "aliases": [
         "F 20",
         "F20",
-        "HEARING DIFFICULTIES TRAINING 1"
+        "HEARING DIFFICULTIES TRAINING 1",
+        "تدريب صعوبات السمع ١"
       ],
       "contentRef": "B03-01-F-20",
       "public": true,
@@ -4279,6 +4287,12 @@
           "page": 1,
           "status": "candidate",
           "note": "Route ends at the mapped corridor approach; doorway access and accessibility are unverified."
+        },
+        {
+          "source": "Website Content File / Labs - Rawan /Hind (Google Sheet), 2026-12-16",
+          "status": "confirmed",
+          "note": "Display name from the academy's lab content sheet (D056); drawing schedule name kept as an alias: HEARING DIFFICULTIES TRAINING 1.",
+          "page": 1
         }
       ],
       "navigationNote": {
@@ -7884,8 +7898,8 @@
       "buildingId": "B03",
       "floorId": "01",
       "name": {
-        "en": "STUNTING TRAINING",
-        "ar": "تدريب التقزم"
+        "en": "Stunting training",
+        "ar": "معمل التقزم"
       },
       "category": "laboratory",
       "polygon": [
@@ -8003,7 +8017,8 @@
       "aliases": [
         "F 33",
         "F33",
-        "STUNTING TRAINING"
+        "STUNTING TRAINING",
+        "تدريب التقزم"
       ],
       "contentRef": "B03-01-F-33",
       "public": true,
@@ -8038,6 +8053,12 @@
           "page": 1,
           "status": "candidate",
           "note": "Route ends at the mapped corridor approach; doorway access and accessibility are unverified."
+        },
+        {
+          "source": "Website Content File / Labs - Rawan /Hind (Google Sheet), 2026-12-16",
+          "status": "confirmed",
+          "note": "Display name from the academy's lab content sheet (D056); drawing schedule name kept as an alias: STUNTING TRAINING.",
+          "page": 1
         }
       ],
       "navigationNote": {
@@ -8072,8 +8093,8 @@
       "buildingId": "B03",
       "floorId": "01",
       "name": {
-        "en": "INTELLECTUAL DIFFICULTIES LAB 1",
-        "ar": "معمل الصعوبات الذهنية ١"
+        "en": "Intellectual Difficulties",
+        "ar": "معمل الإعاقات الذهنية"
       },
       "category": "laboratory",
       "polygon": [
@@ -8188,7 +8209,8 @@
         "F 34",
         "F34",
         "INTELLECTUAL DIFFICULTIES LAB 1",
-        "INTELLECTUAL DIFFICULTIES LAB 1 "
+        "INTELLECTUAL DIFFICULTIES LAB 1 ",
+        "معمل الصعوبات الذهنية ١"
       ],
       "contentRef": "B03-01-F-34",
       "public": true,
@@ -8223,6 +8245,12 @@
           "page": 1,
           "status": "candidate",
           "note": "Route ends at the mapped corridor approach; doorway access and accessibility are unverified."
+        },
+        {
+          "source": "Website Content File / Labs - Rawan /Hind (Google Sheet), 2026-12-16",
+          "status": "confirmed",
+          "note": "Display name from the academy's lab content sheet (D056); drawing schedule name kept as an alias: INTELLECTUAL DIFFICULTIES LAB 1.",
+          "page": 1
         }
       ],
       "navigationNote": {
@@ -8257,8 +8285,8 @@
       "buildingId": "B03",
       "floorId": "01",
       "name": {
-        "en": "VR LAB 2",
-        "ar": "معمل الواقع الافتراضي ٢"
+        "en": "VR & XR Lab",
+        "ar": "معمل الواقع الافتراضي والمعزز"
       },
       "category": "laboratory",
       "polygon": null,
@@ -8271,7 +8299,8 @@
       "aliases": [
         "F 35",
         "F35",
-        "VR LAB 2"
+        "VR LAB 2",
+        "معمل الواقع الافتراضي ٢"
       ],
       "contentRef": "B03-01-F-35",
       "public": true,
@@ -8306,6 +8335,12 @@
           "page": 1,
           "status": "candidate",
           "note": "Route ends outside the source doorway for VR LAB 2. The outline or label association remains candidate; access is unverified."
+        },
+        {
+          "source": "Website Content File / Labs - Rawan /Hind (Google Sheet), 2026-12-16",
+          "status": "confirmed",
+          "note": "Display name from the academy's lab content sheet (D056); drawing schedule name kept as an alias: VR LAB 2.",
+          "page": 1
         }
       ],
       "navigationNote": {
@@ -8553,8 +8588,8 @@
       "buildingId": "B03",
       "floorId": "01",
       "name": {
-        "en": "ELECTRONICS AND ROBOTICS LAB",
-        "ar": "معمل الإلكترونيات والروبوتات"
+        "en": "Electronics and Robotics Lab",
+        "ar": "معمل الالكترونيات والروبوتات"
       },
       "category": "laboratory",
       "polygon": [
@@ -8749,7 +8784,8 @@
         "ELECTRONICS AND ROBOTICS  LAB",
         "ELECTRONICS AND ROBOTICS LAB",
         "F 36",
-        "F36"
+        "F36",
+        "معمل الإلكترونيات والروبوتات"
       ],
       "contentRef": "B03-01-F-36",
       "public": true,
@@ -8784,6 +8820,12 @@
           "page": 1,
           "status": "candidate",
           "note": "Route ends at the mapped corridor approach; doorway access and accessibility are unverified."
+        },
+        {
+          "source": "Website Content File / Labs - Rawan /Hind (Google Sheet), 2026-12-16",
+          "status": "confirmed",
+          "note": "Display name from the academy's lab content sheet (D056); drawing schedule name kept as an alias: ELECTRONICS AND ROBOTICS LAB.",
+          "page": 1
         }
       ],
       "navigationNote": {
@@ -11361,8 +11403,8 @@
       "buildingId": "B03",
       "floorId": "01",
       "name": {
-        "en": "WET LAB",
-        "ar": "المعمل الرطب"
+        "en": "Additive Manufacturing Lab",
+        "ar": "معمل النمذجة والطباعة ثلاثية الأبعاد"
       },
       "category": "laboratory",
       "polygon": [
@@ -11612,7 +11654,8 @@
       "aliases": [
         "F 50",
         "F50",
-        "WET LAB"
+        "WET LAB",
+        "المعمل الرطب"
       ],
       "contentRef": "B03-01-F-50",
       "public": true,
@@ -11647,6 +11690,12 @@
           "page": 1,
           "status": "candidate",
           "note": "Route ends at the mapped corridor approach; doorway access and accessibility are unverified."
+        },
+        {
+          "source": "Website Content File / Labs - Rawan /Hind (Google Sheet), 2026-12-16",
+          "status": "confirmed",
+          "note": "Display name from the academy's lab content sheet (D056); drawing schedule name kept as an alias: WET LAB.",
+          "page": 1
         }
       ],
       "navigationNote": {
@@ -11681,8 +11730,8 @@
       "buildingId": "B03",
       "floorId": "01",
       "name": {
-        "en": "LOT LAB",
-        "ar": "معمل LOT"
+        "en": "IOT Lab",
+        "ar": "معمل انترنت الأشياء"
       },
       "category": "laboratory",
       "polygon": [
@@ -11832,7 +11881,8 @@
       "aliases": [
         "F 51",
         "F51",
-        "LOT LAB"
+        "LOT LAB",
+        "معمل LOT"
       ],
       "contentRef": "B03-01-F-51",
       "public": true,
@@ -11867,6 +11917,12 @@
           "page": 1,
           "status": "candidate",
           "note": "Route ends at the mapped corridor approach; doorway access and accessibility are unverified."
+        },
+        {
+          "source": "Website Content File / Labs - Rawan /Hind (Google Sheet), 2026-12-16",
+          "status": "confirmed",
+          "note": "Display name from the academy's lab content sheet (D056); drawing schedule name kept as an alias: LOT LAB.",
+          "page": 1
         }
       ],
       "navigationNote": {
@@ -11901,8 +11957,8 @@
       "buildingId": "B03",
       "floorId": "01",
       "name": {
-        "en": "ADVANCED ENGINEERING LAB",
-        "ar": "معمل الهندسة المتقدمة"
+        "en": "Engineering Design Lab",
+        "ar": "معمل التصميم الهندسي"
       },
       "category": "laboratory",
       "polygon": [
@@ -12056,7 +12112,8 @@
       "aliases": [
         "ADVANCED ENGINEERING LAB",
         "F 52",
-        "F52"
+        "F52",
+        "معمل الهندسة المتقدمة"
       ],
       "contentRef": "B03-01-F-52",
       "public": true,
@@ -12091,6 +12148,12 @@
           "page": 1,
           "status": "candidate",
           "note": "Route ends at the mapped corridor approach; doorway access and accessibility are unverified."
+        },
+        {
+          "source": "Website Content File / Labs - Rawan /Hind (Google Sheet), 2026-12-16",
+          "status": "confirmed",
+          "note": "Display name from the academy's lab content sheet (D056); drawing schedule name kept as an alias: ADVANCED ENGINEERING LAB.",
+          "page": 1
         }
       ],
       "navigationNote": {
@@ -12317,8 +12380,8 @@
       "buildingId": "B03",
       "floorId": "01",
       "name": {
-        "en": "VISUAL TRAINING LAB",
-        "ar": "معمل التدريب البصري"
+        "en": "Visual training",
+        "ar": "معمل تدريبي للإعاقة البصرية"
       },
       "category": "laboratory",
       "polygon": [
@@ -12469,7 +12532,8 @@
         "F 54",
         "F54",
         "VISUAL TRAINING LAB",
-        "VISUAL TRAINING LAB "
+        "VISUAL TRAINING LAB ",
+        "معمل التدريب البصري"
       ],
       "contentRef": "B03-01-F-54",
       "public": true,
@@ -12504,6 +12568,12 @@
           "page": 1,
           "status": "candidate",
           "note": "Route ends at the mapped corridor approach; doorway access and accessibility are unverified."
+        },
+        {
+          "source": "Website Content File / Labs - Rawan /Hind (Google Sheet), 2026-12-16",
+          "status": "confirmed",
+          "note": "Display name from the academy's lab content sheet (D056); drawing schedule name kept as an alias: VISUAL TRAINING LAB.",
+          "page": 1
         }
       ],
       "navigationNote": {
@@ -12538,8 +12608,8 @@
       "buildingId": "B03",
       "floorId": "01",
       "name": {
-        "en": "AL LAB",
-        "ar": "معمل AL"
+        "en": "AI Lab",
+        "ar": "معمل الذكاء الاصطناعي"
       },
       "category": "laboratory",
       "polygon": [
@@ -12689,7 +12759,8 @@
       "aliases": [
         "AL LAB",
         "F 55",
-        "F55"
+        "F55",
+        "معمل AL"
       ],
       "contentRef": "B03-01-F-55",
       "public": true,
@@ -12724,6 +12795,12 @@
           "page": 1,
           "status": "candidate",
           "note": "Route ends at the mapped corridor approach; doorway access and accessibility are unverified."
+        },
+        {
+          "source": "Website Content File / Labs - Rawan /Hind (Google Sheet), 2026-12-16",
+          "status": "confirmed",
+          "note": "Display name from the academy's lab content sheet (D056); drawing schedule name kept as an alias: AL LAB.",
+          "page": 1
         }
       ],
       "navigationNote": {

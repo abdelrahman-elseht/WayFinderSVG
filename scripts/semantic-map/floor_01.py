@@ -20,7 +20,7 @@ OUT = ROOT / 'data/buildings/B03'
 def category(name, code, cfg):
     if code in cfg['circulationCodes'] or name.startswith('STAIR'):
         return 'circulation'
-    if 'TOILET' in name or 'CHANGING ROOM' in name:
+    if 'TOILET' in name:  # changing rooms are not toilets: no restroom icon (D056)
         return 'restroom'
     if 'LAB' in name or 'TRAINING' in name:
         return 'laboratory'

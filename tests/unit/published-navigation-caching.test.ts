@@ -55,6 +55,20 @@ describe('published navigation is computed once per revision', () => {
   });
 });
 
+describe('published floor data keeps canonical room semantics (D056)', () => {
+  it('shows canonical names and categories over the committed Floor 01 publication', async () => {
+    vi.stubEnv('WAYFINDING_NAVIGATION_STORE', path.join(process.cwd(), '.data', 'navigation', 'B03-GF.json'));
+    const bundle = await publishedNavigation('01', floor, graph, structuredClone(contents));
+    const byCode = new Map(bundle.floorData.rooms.map(room => [room.code, room]));
+    expect(byCode.get('F-50')?.name.en).toBe('Additive Manufacturing Lab');
+    expect(byCode.get('F-50')?.aliases).toContain('WET LAB');
+    expect(byCode.get('F-12')?.category).toBe('other');
+    expect(byCode.get('F-13')?.category).toBe('other');
+    const again = await publishedNavigation('01', floor, graph, structuredClone(contents));
+    expect(again).toBe(bundle);
+  });
+});
+
 describe('multi-floor graph memoisation', () => {
   it('reuses the merged graph and transition graphs for the same floor graphs', async () => {
     const bundle = await publishedNavigation('01', floor, graph, structuredClone(contents));

@@ -60,25 +60,34 @@ async function readPublishedSnapshot(floorId: NavigationFloorId) {
   return snapshot;
 }
 
-type RoomLike = { id: string; polygon: unknown; displayFootprint?: { polygon: unknown }; doorOpening?: unknown };
+type RoomLike = { id: string; polygon: unknown; displayFootprint?: { polygon: unknown }; doorOpening?: unknown; name?: unknown; aliases?: unknown; category?: unknown; navigationNote?: unknown };
+const SEMANTIC_FIELDS = ['name', 'aliases', 'category', 'navigationNote'] as const;
 const footprintKey = (room: RoomLike) => JSON.stringify(room.polygon ?? room.displayFootprint?.polygon ?? null);
 const mergedOpenings = new WeakMap<object, { canonical: unknown; merged: unknown }>();
 
 /**
  * Published snapshots predate Room.doorOpening. Copy it from the canonical floor data by room id, only where the snapshot
  * room has none and the same footprint, so the source opening still lies on the block's own edge. Snapshots are not rewritten.
+ * Room names, aliases, category and navigation note are source semantics, not navigation authoring (D056): they always come
+ * from the canonical floor data, so a name or category correction shows without republishing the floor.
  * Memoised on snapshot identity so the validated-bundle cache below keeps hitting.
  */
-function withCanonicalDoorOpenings(published: unknown, canonical: unknown): unknown {
+function withCanonicalRoomFields(published: unknown, canonical: unknown): unknown {
   const cached = mergedOpenings.get(published as object);
   if (cached && cached.canonical === canonical) return cached.merged;
-  const source = new Map((canonical as { rooms: RoomLike[] }).rooms.filter(room => room.doorOpening).map(room => [room.id, room]));
+  const source = new Map((canonical as { rooms: RoomLike[] }).rooms.map(room => [room.id, room]));
   let changed = false;
   const rooms = (published as { rooms: RoomLike[] }).rooms.map(room => {
-    const opening = source.get(room.id);
-    if (!opening || room.doorOpening !== undefined || footprintKey(room) !== footprintKey(opening)) return room;
-    changed = true;
-    return { ...room, doorOpening: opening.doorOpening };
+    const original = source.get(room.id);
+    if (!original) return room;
+    let next = room;
+    for (const field of SEMANTIC_FIELDS) {
+      if (original[field] === undefined || JSON.stringify(original[field]) === JSON.stringify(room[field])) continue;
+      next = { ...next, [field]: original[field] };
+    }
+    if (original.doorOpening && room.doorOpening === undefined && footprintKey(room) === footprintKey(original)) next = { ...next, doorOpening: original.doorOpening };
+    if (next !== room) changed = true;
+    return next;
   });
   const merged = changed ? { ...(published as object), rooms } : published;
   mergedOpenings.set(published as object, { canonical, merged });
@@ -107,7 +116,7 @@ export async function publishedNavigation(
         || publishedFloor.building?.id !== 'B03') {
         throw new Error(`Invalid published floor data for B03/${floorId}`);
       }
-      resolvedFloor = withCanonicalDoorOpenings(snapshot.floorData, floorData);
+      resolvedFloor = withCanonicalRoomFields(snapshot.floorData, floorData);
     }
   }
   // A publication replaces the parsed snapshot. CMS content is returned as a fresh copy,

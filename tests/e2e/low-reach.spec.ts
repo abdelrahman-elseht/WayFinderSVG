@@ -170,7 +170,7 @@ test('pointer-only journey inside the strip: toggle, step, select, Go here, cros
   expect(toggleBox.y + toggleBox.height / 2).toBeGreaterThan(1080 * 0.55); expect(toggleBox.x).toBeLessThan(1920 / 2);
   await page.mouse.click(toggleBox.x + toggleBox.width / 2, toggleBox.y + toggleBox.height / 2);
   await expect(page.getByTestId('low-reach-strip')).toBeVisible(); await step('toggle-on');
-  await selectRoomByStepping(page, 'Av Studio', taps); await step('stepped-and-selected-card-docked');
+  await selectRoomByStepping(page, 'Extended Reality Studio', taps); await step('stepped-and-selected-card-docked');
   await tap(page, goHere(page), taps);
   await expect.poll(() => phase(page)).toMatch(/playing|complete/);
   await step('route-playing-same-floor');
@@ -225,7 +225,7 @@ test('keyboard-only journey: same flow with Tab, Enter, Space and arrow keys', a
   await step('mode-off');
   await tabTo(page.getByTestId('low-reach-toggle'), 'toggle'); await page.keyboard.press('Enter');
   await expect(page.getByTestId('low-reach-strip')).toBeVisible(); await step('toggle-on');
-  await tabTo(page.getByTestId('lr-search'), 'search'); await page.keyboard.type('Av Studio');
+  await tabTo(page.getByTestId('lr-search'), 'search'); await page.keyboard.type('Extended Reality Studio');
   await tabTo(page.getByTestId('lr-tab-map'), 'map section'); await page.keyboard.press('Enter');
   await tabTo(page.getByTestId('step-next'), 'next room'); await page.keyboard.press('Space');
   await expect.poll(() => live(page)).toContain('Highlighted');
@@ -298,7 +298,7 @@ test('screenshot set: 1920x1080 en and ar, plus 1080x1920 portrait', async ({ br
   for (const language of ['en', 'ar'] as const) {
     const context = await browser.newContext({ viewport: { width: 1920, height: 1080 } });
     const page = await context.newPage(); await open(page, {}, language);
-    const dir = `screenshots/${language}`; const query = language === 'ar' ? 'استوديو الوسائط' : 'Av Studio';
+    const dir = `screenshots/${language}`; const query = language === 'ar' ? 'ستوديو الواقع الممتد' : 'Extended Reality Studio';
     await shot(page, `${dir}/01-mode-off.png`);
     await page.getByTestId('low-reach-toggle').click(); await expect(page.getByTestId('low-reach-strip')).toBeVisible(); await page.waitForTimeout(800);
     await shot(page, `${dir}/02-mode-on-idle.png`);

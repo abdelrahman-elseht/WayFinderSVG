@@ -20,7 +20,8 @@ const plan = (matrix: Matrix4, x: number, z: number): Point => {
   return [v.x*100,v.z*100];
 };
 
-describe.each([[gf,4,5,2],[first,6,5,2],[second,2,2,0]] as const)('B03 landmark set %#', (raw, toilets, lifts, escalators) => {
+// Floor 01: 4 toilets; the two changing rooms (F-12, F-13) carry no toilet icon (D056).
+describe.each([[gf,4,5,2],[first,4,5,2],[second,2,2,0]] as const)('B03 landmark set %#', (raw, toilets, lifts, escalators) => {
   const data = raw as unknown as FloorData;
   const blocks = roomBlocksFor(data.rooms,undefined);
   it('reuses module geometry and materials and releases only the floor instances', () => {

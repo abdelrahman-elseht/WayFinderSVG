@@ -1,5 +1,19 @@
 # Decisions
 
+## D056 - Lab names and descriptions from the academy content sheet; Chairman and Secretary swapped; changing rooms are not toilets (2026-12-16)
+
+User request 2026-12-16: fill the CMS from the academy's lab sheet ("Website Content File", tab "Labs - Rawan /Hind"), swap Secretary and Chairman on the second floor, and show no toilet icon on changing rooms. Keep loading optimised.
+
+- All 15 sheet rows matched a room by code (G-43, G-45, G-47, F-11, F-20, F-33, F-34, F-35, F-36, F-50, F-51, F-52, F-54, F-55, S-11). `Room.name` takes the sheet's English and Arabic names (trimmed, otherwise as written); the drawing names stay in `aliases`, so search by the old names still works. A `confirmed` provenance entry names the sheet. The sheet's Images column was empty.
+- Descriptions go into `content/B03/{GF,01,02}.json` with `placeholder: false`. Carriage returns and trailing spaces are removed; line breaks inside a description (lists of similar labs) are kept and shown by the pop-up's `pre-wrap`.
+- Lab rooms with no row in the sheet keep placeholder content: G-46, G-50, F-21, F-25, F-32.
+- Second floor: S-18 is now Chairman and S-20 Secretary (name and the English alias). S-20's navigation note no longer says "chairman".
+- F-12 and F-13 (changing rooms) are category `other`, so the toilet insignia (`landmarkInstances.ts`, category `restroom`) is not drawn on them; `floor_01.py` no longer maps "CHANGING ROOM" to restroom. Side effect: Low reach stepping skips them by default, like other `other` rooms.
+- Published navigation snapshots carry their own copy of the floor data (the committed Floor 01 snapshot `.data/navigation/B03-GF.json.01` included). `navigation-store.ts` now takes `name`, `aliases`, `category` and `navigationNote` from the canonical floor data by room id, so a name or category correction shows without republishing; geometry and graph stay as published. Tested in `published-navigation-caching.test.ts`.
+- Generator: `scripts/semantic-map/floors/*.json` translations still hold the drawing names. Re-running the generator would put them back, so carry these names over first.
+- CMS store: `.data/content-overrides/B03-{GF,01}.json`, when present on a server, fully replaces the canonical content for that floor; a server that already saved CMS content shows its saved text until these descriptions are entered there. Floor 02 (S-11) has no CMS editor yet; its text lives in `content/B03/02.json`.
+- Loading: names and descriptions arrive with the floor bundle the kiosk already loads; opening a room makes no new network request (the pop-up drawing crop is the floor raster the map already downloaded, served from the browser cache, checked with CDP).
+
 ## D055 - CMS switches hide Braille and sign language (2026-12-15)
 
 User request 2026-12-15: hide Braille and sign language for now, through the CMS, until they are fixed.

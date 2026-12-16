@@ -888,14 +888,14 @@
       "language": "Preview",
       "transcript": {
         "en": "Temporary preview video only. Replace this sample with the recorded sign language description for this laboratory.",
-        "ar": "\u0641\u064a\u062f\u064a\u0648 \u0645\u0639\u0627\u064a\u0646\u0629 \u0645\u0624\u0642\u062a \u0641\u0642\u0637. \u064a\u0631\u062c\u0649 \u0627\u0633\u062a\u0628\u062f\u0627\u0644 \u0647\u0630\u0627 \u0627\u0644\u0646\u0645\u0648\u0630\u062c \u0628\u062a\u0633\u062c\u064a\u0644 \u0634\u0631\u062d \u0628\u0644\u063a\u0629 \u0627\u0644\u0625\u0634\u0627\u0631\u0629 \u0644\u0647\u0630\u0627 \u0627\u0644\u0645\u0639\u0645\u0644."
+        "ar": "فيديو معاينة مؤقت فقط. يرجى استبدال هذا النموذج بتسجيل شرح بلغة الإشارة لهذا المعمل."
       }
     },
     "description": {
-      "en": "Verified room information has not been supplied. This is a placeholder; confirm the room use and access with academy staff.",
-      "ar": "لم تُقدَّم معلومات موثقة عن هذا المكان. هذا نص مؤقت؛ يُرجى تأكيد استخدام المكان وإمكانية الدخول إليه مع موظفي الأكاديمية."
+      "en": "The lab supports both traditional and digital mechanical fabrication tools enabling rapid prototyping. Equipment include two and three dimensional technologies for cutting, shaping and forming various materials including metals and non-metals. The lab supports the use of various pneumatic tools. In addition, a wide range of mechanical hand tools is available.",
+      "ar": "يدعم المعمل استخدام أدوات التصنيع الميكانيكي التقليدية والرقمية، بما يتيح تنفيذ النماذج الأولية بسرعة وكفاءة. ويضم المعمل آلات تصنيع متقدمة تعمل باستخدام الحاسب الآلي، إلى جانب مجموعة متنوعة من التقنيات والمعدات، مثل أجهزة القطع بالليزر، وآلات القطع والتشكيل القمي بالبلازما والليزر، وأجهزة الحفر والتفريغ الجزئي. كما يشتمل على تقنيات ثنائية وثلاثية الأبعاد لقطع وتشكيل ومعالجة مختلف المواد، بما في ذلك المواد المعدنية وغير المعدنية، فضلًا عن مجموعة متنوعة من الأدوات الهوائية، ونطاق واسع من الأدوات اليدوية الميكانيكية."
     },
-    "placeholder": true,
+    "placeholder": false,
     "image": null,
     "imageAlt": {
       "en": "No verified room photograph available",
@@ -930,14 +930,14 @@
       "language": "Preview",
       "transcript": {
         "en": "Temporary preview video only. Replace this sample with the recorded sign language description for this laboratory.",
-        "ar": "\u0641\u064a\u062f\u064a\u0648 \u0645\u0639\u0627\u064a\u0646\u0629 \u0645\u0624\u0642\u062a \u0641\u0642\u0637. \u064a\u0631\u062c\u0649 \u0627\u0633\u062a\u0628\u062f\u0627\u0644 \u0647\u0630\u0627 \u0627\u0644\u0646\u0645\u0648\u0630\u062c \u0628\u062a\u0633\u062c\u064a\u0644 \u0634\u0631\u062d \u0628\u0644\u063a\u0629 \u0627\u0644\u0625\u0634\u0627\u0631\u0629 \u0644\u0647\u0630\u0627 \u0627\u0644\u0645\u0639\u0645\u0644."
+        "ar": "فيديو معاينة مؤقت فقط. يرجى استبدال هذا النموذج بتسجيل شرح بلغة الإشارة لهذا المعمل."
       }
     },
     "description": {
-      "en": "Verified room information has not been supplied. This is a placeholder; confirm the room use and access with academy staff.",
-      "ar": "لم تُقدَّم معلومات موثقة عن هذا المكان. هذا نص مؤقت؛ يُرجى تأكيد استخدام المكان وإمكانية الدخول إليه مع موظفي الأكاديمية."
+      "en": "Focused on testing and developing alternative control interfaces and assistive devices that enhance mobility and independence for individuals with physical disabilities.",
+      "ar": "معمل يركز على اختبار وتطوير أدوات التحكم البديلة والأجهزة المساعدة الداعمة للاستقلالية الحركية للأشخاص ذوي الإعاقة الحركية."
     },
-    "placeholder": true,
+    "placeholder": false,
     "image": null,
     "imageAlt": {
       "en": "No verified room photograph available",
@@ -951,7 +951,7 @@
       "language": "Preview",
       "transcript": {
         "en": "Temporary preview video only. Replace this sample with the recorded sign language description for this laboratory.",
-        "ar": "\u0641\u064a\u062f\u064a\u0648 \u0645\u0639\u0627\u064a\u0646\u0629 \u0645\u0624\u0642\u062a \u0641\u0642\u0637. \u064a\u0631\u062c\u0649 \u0627\u0633\u062a\u0628\u062f\u0627\u0644 \u0647\u0630\u0627 \u0627\u0644\u0646\u0645\u0648\u0630\u062c \u0628\u062a\u0633\u062c\u064a\u0644 \u0634\u0631\u062d \u0628\u0644\u063a\u0629 \u0627\u0644\u0625\u0634\u0627\u0631\u0629 \u0644\u0647\u0630\u0627 \u0627\u0644\u0645\u0639\u0645\u0644."
+        "ar": "فيديو معاينة مؤقت فقط. يرجى استبدال هذا النموذج بتسجيل شرح بلغة الإشارة لهذا المعمل."
       }
     },
     "description": {
@@ -972,14 +972,14 @@
       "language": "Preview",
       "transcript": {
         "en": "Temporary preview video only. Replace this sample with the recorded sign language description for this laboratory.",
-        "ar": "\u0641\u064a\u062f\u064a\u0648 \u0645\u0639\u0627\u064a\u0646\u0629 \u0645\u0624\u0642\u062a \u0641\u0642\u0637. \u064a\u0631\u062c\u0649 \u0627\u0633\u062a\u0628\u062f\u0627\u0644 \u0647\u0630\u0627 \u0627\u0644\u0646\u0645\u0648\u0630\u062c \u0628\u062a\u0633\u062c\u064a\u0644 \u0634\u0631\u062d \u0628\u0644\u063a\u0629 \u0627\u0644\u0625\u0634\u0627\u0631\u0629 \u0644\u0647\u0630\u0627 \u0627\u0644\u0645\u0639\u0645\u0644."
+        "ar": "فيديو معاينة مؤقت فقط. يرجى استبدال هذا النموذج بتسجيل شرح بلغة الإشارة لهذا المعمل."
       }
     },
     "description": {
-      "en": "Verified room information has not been supplied. This is a placeholder; confirm the room use and access with academy staff.",
-      "ar": "لم تُقدَّم معلومات موثقة عن هذا المكان. هذا نص مؤقت؛ يُرجى تأكيد استخدام المكان وإمكانية الدخول إليه مع موظفي الأكاديمية."
+      "en": "AV studio equipped with XR technologies dedicated to producing content that serves people with disabilities\nSimilar XR-Labs\nMichigan University\nPortsmouth University\nHarvard University",
+      "ar": "ستوديو AV مجهز بتقنيات الواقع الممتد مخصص لإنتاج المحتوى الذي يخدم الأشخاص ذوي الإعاقة\nستوديوهات الواقع الممتد مماثلة:\nجامعة ميشيغان\nجامعة بورتسموث\nجامعة هارفرد"
     },
-    "placeholder": true,
+    "placeholder": false,
     "image": null,
     "imageAlt": {
       "en": "No verified room photograph available",
@@ -1035,7 +1035,7 @@
       "language": "Preview",
       "transcript": {
         "en": "Temporary preview video only. Replace this sample with the recorded sign language description for this laboratory.",
-        "ar": "\u0641\u064a\u062f\u064a\u0648 \u0645\u0639\u0627\u064a\u0646\u0629 \u0645\u0624\u0642\u062a \u0641\u0642\u0637. \u064a\u0631\u062c\u0649 \u0627\u0633\u062a\u0628\u062f\u0627\u0644 \u0647\u0630\u0627 \u0627\u0644\u0646\u0645\u0648\u0630\u062c \u0628\u062a\u0633\u062c\u064a\u0644 \u0634\u0631\u062d \u0628\u0644\u063a\u0629 \u0627\u0644\u0625\u0634\u0627\u0631\u0629 \u0644\u0647\u0630\u0627 \u0627\u0644\u0645\u0639\u0645\u0644."
+        "ar": "فيديو معاينة مؤقت فقط. يرجى استبدال هذا النموذج بتسجيل شرح بلغة الإشارة لهذا المعمل."
       }
     },
     "description": {

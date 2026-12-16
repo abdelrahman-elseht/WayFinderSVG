@@ -199,10 +199,10 @@
       }
     },
     "description": {
-      "en": "Verified room information has not been supplied. This is a placeholder; confirm room use and access with academy staff.",
-      "ar": "لم تُقدَّم معلومات موثقة عن هذا المكان. هذا نص مؤقت؛ يُرجى تأكيد استخدام المكان وإمكانية الدخول إليه مع موظفي الأكاديمية."
+      "en": "The Lab is equipped with cutting-edge tools for performing various bio-engineering studies including dynamical experiments and monitoring/recording of bio- signals as well as analyzing the movement of the human body. The lab supports the assessment of different prosthetic/orthotic devices.",
+      "ar": "يوفر المختبر أدوات متطورة لإجراء دراسات المحاكاة والتحليل بالإضافة إلى مراقبة الإشارات الحيوية التي تنظم حركة أجزاء الجسم المختلفة وتساعد في فهم الاداء الحركى للأشخاص ذوي الإعاقة"
     },
-    "placeholder": true,
+    "placeholder": false,
     "image": null,
     "imageAlt": {
       "en": "No verified room photograph available",
@@ -367,10 +367,10 @@
       }
     },
     "description": {
-      "en": "Verified room information has not been supplied. This is a placeholder; confirm room use and access with academy staff.",
-      "ar": "لم تُقدَّم معلومات موثقة عن هذا المكان. هذا نص مؤقت؛ يُرجى تأكيد استخدام المكان وإمكانية الدخول إليه مع موظفي الأكاديمية."
+      "en": "Equipped with advanced acoustic systems and assistive technologies to develop and test interactive communication solutions for individuals with hearing difficulties.",
+      "ar": "معمل مجهز بأحدث أنظمة الصوتيات والتقنيات المساعدة لتطوير واختبار حلول التواصل التفاعلية للأشخاص ذوي الإعاقة السمعية وضعاف السمع."
     },
-    "placeholder": true,
+    "placeholder": false,
     "image": null,
     "imageAlt": {
       "en": "No verified room photograph available",
@@ -598,10 +598,10 @@
       }
     },
     "description": {
-      "en": "Verified room information has not been supplied. This is a placeholder; confirm room use and access with academy staff.",
-      "ar": "لم تُقدَّم معلومات موثقة عن هذا المكان. هذا نص مؤقت؛ يُرجى تأكيد استخدام المكان وإمكانية الدخول إليه مع موظفي الأكاديمية."
+      "en": "Ergonomically adapted with adjustable furniture and tools to evaluate and develop assistive solutions tailored to the spatial and physical needs of individuals with stunting.",
+      "ar": "معمل مهيأ إرجونومياً بأثاث وأدوات قابلة للتعديل لتقييم وتطوير حلول وتقنيات مساعدة تناسب الاحتياجات المكانية والحركية للأشخاص قصار القامة."
     },
-    "placeholder": true,
+    "placeholder": false,
     "image": null,
     "imageAlt": {
       "en": "No verified room photograph available",
@@ -619,10 +619,10 @@
       }
     },
     "description": {
-      "en": "Verified room information has not been supplied. This is a placeholder; confirm room use and access with academy staff.",
-      "ar": "لم تُقدَّم معلومات موثقة عن هذا المكان. هذا نص مؤقت؛ يُرجى تأكيد استخدام المكان وإمكانية الدخول إليه مع موظفي الأكاديمية."
+      "en": "Provides an interactive environment with digital educational and rehabilitation tools designed to support cognitive and behavioral skills for individuals with intellectual difficulties.",
+      "ar": "معمل يوفر بيئة تفاعلية وأدوات تعليمية وتأهيلية رقمية مصممة لدعم وتنمية المهارات الإدراكية والسلوكية لذوي الإعاقات الذهنية."
     },
-    "placeholder": true,
+    "placeholder": false,
     "image": null,
     "imageAlt": {
       "en": "No verified room photograph available",
@@ -640,10 +640,10 @@
       }
     },
     "description": {
-      "en": "Verified room information has not been supplied. This is a placeholder; confirm room use and access with academy staff.",
-      "ar": "لم تُقدَّم معلومات موثقة عن هذا المكان. هذا نص مؤقت؛ يُرجى تأكيد استخدام المكان وإمكانية الدخول إليه مع موظفي الأكاديمية."
+      "en": "A lab is equipped with advanced computers, touch screens, and virtual and augmented reality glasses. Research and develop programs, tools and digital games intended for various mental, behavioural and hearing disabilities and conduct tests on them",
+      "ar": "معمل مجهز بأجهزة حاسب آلي متطورة، وشاشات تعمل باللمس، ونظارات الواقع الافتراضي والواقع المعزز. ويختص المعمل بإجراء الأبحاث وتطوير البرامج والأدوات والألعاب الرقمية المصممة لخدمة الأشخاص ذوي الإعاقات الذهنية والسلوكية والسمعية، فضلًا عن إجراء الاختبارات اللازمة لتقييم هذه الحلول والتأكد من كفاءتها."
     },
-    "placeholder": true,
+    "placeholder": false,
     "image": null,
     "imageAlt": {
       "en": "No verified room photograph available",
@@ -661,10 +661,10 @@
       }
     },
     "description": {
-      "en": "Verified room information has not been supplied. This is a placeholder; confirm room use and access with academy staff.",
-      "ar": "لم تُقدَّم معلومات موثقة عن هذا المكان. هذا نص مؤقت؛ يُرجى تأكيد استخدام المكان وإمكانية الدخول إليه مع موظفي الأكاديمية."
+      "en": "The lab specially equipped to manufacture, assemble and test advanced/micro electronic circuits, as well as manufacture robot control circuits and test used algorithms.",
+      "ar": "معمل مجهز بشكل خاص لتصنيع وتجميع واختبار الدوائر الالكترونية المتقدمة الدقيقة وكذلك تصنيع دوائر التحكم في الروبوتات واختبار اللوغاريتمات المستخدمة"
     },
-    "placeholder": true,
+    "placeholder": false,
     "image": null,
     "imageAlt": {
       "en": "No verified room photograph available",
@@ -934,10 +934,10 @@
       }
     },
     "description": {
-      "en": "Verified room information has not been supplied. This is a placeholder; confirm room use and access with academy staff.",
-      "ar": "لم تُقدَّم معلومات موثقة عن هذا المكان. هذا نص مؤقت؛ يُرجى تأكيد استخدام المكان وإمكانية الدخول إليه مع موظفي الأكاديمية."
+      "en": "The lab is equipped with the latest 3D printing devices using the computer and programs dedicated to digital design and simulation of industrial models. Among the devices is a modern 3D metal printer that can print copper, aluminium, and stainless steel .Additionally, the lab includes a specialized section dedicated to chemical and biological testing, biomaterials characterization, and thermal fabrication for assistive technology development. This section is fully equipped with advanced climate control and fume extraction ventilation systems, high-purity distilled water sources, dedicated laboratory drainage, and professional chemical safety stations conforming to occupational safety standards.",
+      "ar": "تم تجهيز المعمل بأحدث اجهزة الطباعة ثلاثية الابعاد باستخدام الحاسب الآلي وبرامج مخصصه للتصميم الرقمي ومحاكاة النماذج الصناعية. من ضمن الأجهزة طابعة معادن حديثة ثلاثية الأبعاد يمكنها طباعة النحاس والألمونيا والستانلس ستيل.. كما يضم المعمل قسماً متكاملاً مخصصاً لإجراء الاختبارات والقياسات الكيميائية والبيولوجية، ودراسة الخواص والمواد الحيوية والتصنيع الحراري لتطوير الحلول والتقنيات المساعدة؛ حيث يتميز بتجهيزات متقدمة تشمل أنظمة تكييف وتهوية وسحب أبخرة متخصصة، ووحدات تنقية وإمداد بالمياه المقطرة، وشبكات صرف معملي آمنة، بالإضافة إلى بيئة مهيأة للتعامل الآمن مع المركبات والمحاليل الكيميائية وفق أعلى معايير السلامة المهنية."
     },
-    "placeholder": true,
+    "placeholder": false,
     "image": null,
     "imageAlt": {
       "en": "No verified room photograph available",
@@ -955,10 +955,10 @@
       }
     },
     "description": {
-      "en": "Verified room information has not been supplied. This is a placeholder; confirm room use and access with academy staff.",
-      "ar": "لم تُقدَّم معلومات موثقة عن هذا المكان. هذا نص مؤقت؛ يُرجى تأكيد استخدام المكان وإمكانية الدخول إليه مع موظفي الأكاديمية."
+      "en": "A lab is equipped with various technologies to build an integrated system that works with Internet of Things technology, including various sensors, programs, and devices that simulate various communications systems.",
+      "ar": "معمل مجهز بتقنيات مختلفة لبناء نظام متكامل يعمل بتكنولوجيا انترنت الاشياء من مجسات مختلفة وبرامج واجهزة محاكاه لانظمة الاتصالات المختلفة."
     },
-    "placeholder": true,
+    "placeholder": false,
     "image": null,
     "imageAlt": {
       "en": "No verified room photograph available",
@@ -976,10 +976,10 @@
       }
     },
     "description": {
-      "en": "Verified room information has not been supplied. This is a placeholder; confirm room use and access with academy staff.",
-      "ar": "لم تُقدَّم معلومات موثقة عن هذا المكان. هذا نص مؤقت؛ يُرجى تأكيد استخدام المكان وإمكانية الدخول إليه مع موظفي الأكاديمية."
+      "en": "A well-equipped lab for mechanical design and fabrication, featuring 3D design software through a full SolidWorks Mechanical Package, as well as a reverse engineering section utilizing the Shining EinScan scanner.",
+      "ar": "معمل متكامل ومجهز بأحدث الإمكانات في مجال التصميم والتصنيع الميكانيكي، ويضم حزمة متكاملة من برامج التصميم ثلاثي الأبعاد (SolidWorks)، بالإضافة إلى قسم متخصص في الهندسة العكسية، مزود بماسح ضوئي ثلاثي الأبعاد ( Pro EinScan)، لإجراء عمليات المسح الرقمي للأجسام وإعادة بناء نماذجها الهندسية."
     },
-    "placeholder": true,
+    "placeholder": false,
     "image": null,
     "imageAlt": {
       "en": "No verified room photograph available",
@@ -1018,10 +1018,10 @@
       }
     },
     "description": {
-      "en": "Verified room information has not been supplied. This is a placeholder; confirm room use and access with academy staff.",
-      "ar": "لم تُقدَّم معلومات موثقة عن هذا المكان. هذا نص مؤقت؛ يُرجى تأكيد استخدام المكان وإمكانية الدخول إليه مع موظفي الأكاديمية."
+      "en": "A specialized lab dedicated to training individuals with visual disabilities on assistive technologies, screen readers, and digital Braille devices and printers.",
+      "ar": "معمل مخصص لتدريب وتأهيل الأشخاص ذوي الإعاقة البصرية على استخدام التكنولوجيات المساعدة، وقارئات الشاشة، وأجهزة برايل الرقمية."
     },
-    "placeholder": true,
+    "placeholder": false,
     "image": null,
     "imageAlt": {
       "en": "No verified room photograph available",
@@ -1039,10 +1039,10 @@
       }
     },
     "description": {
-      "en": "Verified room information has not been supplied. This is a placeholder; confirm room use and access with academy staff.",
-      "ar": "لم تُقدَّم معلومات موثقة عن هذا المكان. هذا نص مؤقت؛ يُرجى تأكيد استخدام المكان وإمكانية الدخول إليه مع موظفي الأكاديمية."
+      "en": "Perform High computational AI algorithms including NLP,ML,DL,... etc",
+      "ar": "المعمل مجهز بخوادم فائقة السرعة والكفائة تصلح لمختلف تطبيقات الذكاء الاصطناعي وكذلك الكروت الرقمية المتقدمة والمخصصة لتطبقات الذكاء الإصطناعي"
     },
-    "placeholder": true,
+    "placeholder": false,
     "image": null,
     "imageAlt": {
       "en": "No verified room photograph available",

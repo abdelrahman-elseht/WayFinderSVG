@@ -132,10 +132,10 @@
   {
     "id": "B03-02-S-11",
     "description": {
-      "en": "Verified room information has not been supplied. This is a placeholder; confirm room use and access with academy staff.",
-      "ar": "لم تُقدَّم معلومات موثقة عن هذا المكان. هذا نص مؤقت؛ يُرجى تأكيد استخدام المكان وإمكانية الدخول إليه مع موظفي الأكاديمية."
+      "en": "The lab is equipped with cutting-edge tools for performing various electrical safety, mechanical, and electronic tests, as well as a range of sophisticated calibration equipment for various sensors.",
+      "ar": "تم تجهيز المعمل بأحدث الأدوات والتقنيات المتطورة لإجراء مجموعة متنوعة من اختبارات السلامة الكهربائية والاختبارات الميكانيكية والإلكترونية، إلى جانب توفير منظومة متكاملة للقياسات والمعايرة عالية الدقة، تشمل قياس ومعايرة المتغيرات الكهربائية والميكانيكية والفيزيائية، مثل الضغط ودرجة الحرارة والرطوبة والصلابة، فضلًا عن قياس شدة الإضاءة ومستويات الاهتزاز وشدة الصوت. كما يضم المعمل مجموعة من أجهزة المعايرة المتقدمة المخصصة لمختلف أنواع المستشعرات ."
     },
-    "placeholder": true,
+    "placeholder": false,
     "image": null,
     "imageAlt": {
       "en": "No verified room photograph available",

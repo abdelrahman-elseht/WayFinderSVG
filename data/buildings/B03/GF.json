@@ -9573,7 +9573,7 @@
       "floorId": "GF",
       "name": {
         "en": "Mechanical Lab",
-        "ar": "المعمل الميكانيكي"
+        "ar": "معمل التصنيع الميكانيكي والرقمي"
       },
       "category": "laboratory",
       "polygon": [
@@ -9921,7 +9921,8 @@
         "G 43",
         "G43",
         "MECHANICAL LAB",
-        "MECHANICAL&FABRICATION LAB"
+        "MECHANICAL&FABRICATION LAB",
+        "المعمل الميكانيكي"
       ],
       "contentRef": "B03-GF-G-43",
       "public": true,
@@ -9956,6 +9957,12 @@
           "page": 1,
           "status": "candidate",
           "note": "Drawing-based endpoint source doorway approach. Door approach derived from source swing and leaf geometry; access and accessibility unknown."
+        },
+        {
+          "source": "Website Content File / Labs - Rawan /Hind (Google Sheet), 2026-12-16",
+          "status": "confirmed",
+          "note": "Display name from the academy's lab content sheet (D056); drawing schedule name kept as an alias: Mechanical Lab.",
+          "page": 1
         }
       ],
       "doorOpening": {
@@ -10114,8 +10121,8 @@
       "buildingId": "B03",
       "floorId": "GF",
       "name": {
-        "en": "Physical Training Lab 1",
-        "ar": "معمل التدريب البدني ١"
+        "en": "Physical disability",
+        "ar": "معمل الإعاقة الحركية"
       },
       "category": "laboratory",
       "polygon": [
@@ -10319,7 +10326,9 @@
         "G 45",
         "G45",
         "PHYSICAL LAB TRAINING",
-        "PHYSICAL TRAINING LAB 1"
+        "PHYSICAL TRAINING LAB 1",
+        "Physical Training Lab 1",
+        "معمل التدريب البدني ١"
       ],
       "contentRef": "B03-GF-G-45",
       "public": true,
@@ -10354,6 +10363,12 @@
           "page": 1,
           "status": "candidate",
           "note": "Drawing-based endpoint source doorway approach. Door approach derived from source swing and leaf geometry; access and accessibility unknown."
+        },
+        {
+          "source": "Website Content File / Labs - Rawan /Hind (Google Sheet), 2026-12-16",
+          "status": "confirmed",
+          "note": "Display name from the academy's lab content sheet (D056); drawing schedule name kept as an alias: Physical Training Lab 1.",
+          "page": 1
         }
       ],
       "doorOpening": {
@@ -10657,8 +10672,8 @@
       "buildingId": "B03",
       "floorId": "GF",
       "name": {
-        "en": "Av Studio",
-        "ar": "استوديو الوسائط السمعية والبصرية"
+        "en": "Extended Reality Studio",
+        "ar": "ستوديو الواقع الممتد"
       },
       "category": "laboratory",
       "polygon": [
@@ -10981,7 +10996,9 @@
         "47",
         "AV STUDIO",
         "G 47",
-        "G47"
+        "G47",
+        "Av Studio",
+        "استوديو الوسائط السمعية والبصرية"
       ],
       "contentRef": "B03-GF-G-47",
       "public": true,
@@ -11016,6 +11033,12 @@
           "page": 1,
           "status": "candidate",
           "note": "Drawing-based endpoint source doorway approach. Door approach derived from source swing and leaf geometry; access and accessibility unknown."
+        },
+        {
+          "source": "Website Content File / Labs - Rawan /Hind (Google Sheet), 2026-12-16",
+          "status": "confirmed",
+          "note": "Display name from the academy's lab content sheet (D056); drawing schedule name kept as an alias: Av Studio.",
+          "page": 1
         }
       ],
       "doorOpening": {

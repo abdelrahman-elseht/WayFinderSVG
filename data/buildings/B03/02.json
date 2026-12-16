@@ -1523,8 +1523,8 @@
       "buildingId": "B03",
       "floorId": "02",
       "name": {
-        "en": "CALIBRATION LAB",
-        "ar": "مختبر المعايرة"
+        "en": "Calibration Lab",
+        "ar": "معمل المعايرة"
       },
       "category": "laboratory",
       "polygon": [
@@ -1754,7 +1754,8 @@
       "aliases": [
         "CALIBRATION LAB",
         "S 11",
-        "S11"
+        "S11",
+        "مختبر المعايرة"
       ],
       "contentRef": "B03-02-S-11",
       "public": true,
@@ -1789,6 +1790,12 @@
           "page": 1,
           "status": "candidate",
           "note": "Route ends at the calibration lab’s double door on Corridor 1."
+        },
+        {
+          "source": "Website Content File / Labs - Rawan /Hind (Google Sheet), 2026-12-16",
+          "status": "confirmed",
+          "note": "Display name from the academy's lab content sheet (D056); drawing schedule name kept as an alias: CALIBRATION LAB.",
+          "page": 1
         }
       ],
       "navigationNote": {
@@ -2987,8 +2994,8 @@
       "buildingId": "B03",
       "floorId": "02",
       "name": {
-        "en": "SECRETARY",
-        "ar": "السكرتارية"
+        "en": "CHAIRMAN",
+        "ar": "مكتب رئيس مجلس الإدارة"
       },
       "category": "other",
       "polygon": [
@@ -3154,7 +3161,7 @@
       "aliases": [
         "S 18",
         "S18",
-        "SECRETARY"
+        "CHAIRMAN"
       ],
       "contentRef": "B03-02-S-18",
       "public": true,
@@ -3189,6 +3196,12 @@
           "page": 1,
           "status": "candidate",
           "note": "Route ends at the mapped corridor approach. Door access is unverified."
+        },
+        {
+          "source": "User correction 2026-12-16 (D056)",
+          "status": "confirmed",
+          "note": "The drawing labels S-18 and S-20 the other way round; the academy says S-18 is the Chairman and S-20 the Secretary. Drawing label was 'SECRETARY'.",
+          "page": 1
         }
       ],
       "navigationNote": {
@@ -3279,8 +3292,8 @@
       "buildingId": "B03",
       "floorId": "02",
       "name": {
-        "en": "CHAIRMAN",
-        "ar": "مكتب رئيس مجلس الإدارة"
+        "en": "SECRETARY",
+        "ar": "السكرتارية"
       },
       "category": "other",
       "polygon": null,
@@ -3291,7 +3304,7 @@
       ],
       "doorNodeId": "B03-02-S-20-approach",
       "aliases": [
-        "CHAIRMAN",
+        "SECRETARY",
         "S 20",
         "S20"
       ],
@@ -3328,11 +3341,17 @@
           "page": 1,
           "status": "candidate",
           "note": "Route ends at the chairman’s corridor doorway. Staff access is unverified."
+        },
+        {
+          "source": "User correction 2026-12-16 (D056)",
+          "status": "confirmed",
+          "note": "The drawing labels S-18 and S-20 the other way round; the academy says S-18 is the Chairman and S-20 the Secretary. Drawing label was 'CHAIRMAN'.",
+          "page": 1
         }
       ],
       "navigationNote": {
-        "en": "Route ends at the chairman’s corridor doorway. Staff access is unverified.",
-        "ar": "ينتهي المسار عند مدخل مكتب رئيس مجلس الإدارة من الممر. لم يتم التحقق من السماح بالدخول."
+        "en": "Route ends at the room’s corridor doorway. Staff access is unverified.",
+        "ar": "ينتهي المسار عند مدخل الغرفة من الممر. لم يتم التحقق من السماح بالدخول."
       },
       "displayFootprint": {
         "polygon": [
