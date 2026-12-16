@@ -14,7 +14,7 @@ function contrast(first: string, second: string) {
 describe('brand-aligned palette', () => {
   it('keeps every room category mapped to a distinct muted block and readable swatch', () => {
     const categories = Object.keys(categoryColors);
-    expect(categories).toHaveLength(7);
+    expect(categories).toHaveLength(9);
     expect(new Set(Object.values(categoryColors)).size).toBe(categories.length);
     for (const category of categories as (keyof typeof categorySwatchColors)[]) {
       const swatch = categorySwatchColors[category];

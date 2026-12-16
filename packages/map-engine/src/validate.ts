@@ -157,7 +157,7 @@ export function validateFloorBundle(floorInput: unknown, graphInput: unknown, co
   roomValues.forEach((r,i)=>{
     const p=`rooms[${i}]`;
     if(r.buildingId!==buildingId || r.floorId!==floorId) fail(p,'room belongs to another building/floor');
-    localized(r.name,`${p}.name`); choice(r.category,['classroom','office','laboratory','service','restroom','circulation','other'],`${p}.category`);
+    localized(r.name,`${p}.name`); choice(r.category,['classroom','office','laboratory','service','restroom','changing','public','circulation','other'],`${p}.category`);
     const center=point(r.centroid,`${p}.centroid`); inBounds(center,`${p}.centroid`);
     choice(r.geometryStatus,statuses,`${p}.geometryStatus`); nullableText(r.geometryRef,`${p}.geometryRef`); nullableText(r.doorNodeId,`${p}.doorNodeId`);
     if(r.navigationNote!==undefined) localized(r.navigationNote,`${p}.navigationNote`);

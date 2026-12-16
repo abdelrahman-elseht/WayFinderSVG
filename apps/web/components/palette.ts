@@ -1,23 +1,29 @@
 import type { RoomCategory } from '@wayfinding/map-engine';
 
+// D057: the six-colour palette from the NAID identity (logo blue #1A4D9C, logo teal #19756F, logo gold), chosen by the user 2026-12-16.
+// Labs blue, offices very light blue, toilets teal, changing rooms lighter teal, public places gold, closed services grey.
 export const categoryColors: Record<RoomCategory, string> = {
-  classroom: '#D9ECE9',
-  office: '#DDE8F4',
-  laboratory: '#F0E4C9',
-  service: '#E9DDBF',
-  restroom: '#E8E0DC',
-  circulation: '#E5EBEF',
-  other: '#DCEAF6',
+  classroom: '#C9D7EF',
+  office: '#E1E9F6',
+  laboratory: '#A9C1E8',
+  service: '#D9DCE0',
+  restroom: '#9FD2CB',
+  changing: '#D3ECE8',
+  public: '#EBCB7E',
+  circulation: '#F0F3F5',
+  other: '#E6EAF0',
 };
 
 export const categorySwatchColors: Record<RoomCategory, { background: string; foreground: string }> = {
-  classroom: { background: '#D9ECE9', foreground: '#006E70' },
-  office: { background: '#DDE8F4', foreground: '#0B356F' },
-  laboratory: { background: '#F0E4C9', foreground: '#765300' },
-  service: { background: '#E9DDBF', foreground: '#765300' },
-  restroom: { background: '#E8E0DC', foreground: '#65493D' },
-  circulation: { background: '#E5EBEF', foreground: '#435766' },
-  other: { background: '#DCEAF6', foreground: '#0B356F' },
+  classroom: { background: '#C9D7EF', foreground: '#0B356F' },
+  office: { background: '#E1E9F6', foreground: '#0B356F' },
+  laboratory: { background: '#A9C1E8', foreground: '#0B356F' },
+  service: { background: '#D9DCE0', foreground: '#435766' },
+  restroom: { background: '#9FD2CB', foreground: '#0B4F4A' },
+  changing: { background: '#D3ECE8', foreground: '#0B4F4A' },
+  public: { background: '#EBCB7E', foreground: '#5C4300' },
+  circulation: { background: '#F0F3F5', foreground: '#435766' },
+  other: { background: '#E6EAF0', foreground: '#0B356F' },
 };
 
 export const mapPalette = {

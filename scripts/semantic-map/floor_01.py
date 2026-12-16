@@ -22,6 +22,10 @@ def category(name, code, cfg):
         return 'circulation'
     if 'TOILET' in name:  # changing rooms are not toilets: no restroom icon (D056)
         return 'restroom'
+    if 'CHANGING ROOM' in name:  # own type and colour, no toilet icon (D056, D057)
+        return 'changing'
+    if name in ('LIBRARY', 'PRAYER ROOM'):  # public places (D057)
+        return 'public'
     if 'LAB' in name or 'TRAINING' in name:
         return 'laboratory'
     if name in ('BUSINESS DEVELOPMENT', 'STAFF', 'MEETING ROOM', 'LABS OPERATIONS'):

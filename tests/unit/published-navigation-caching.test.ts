@@ -62,8 +62,9 @@ describe('published floor data keeps canonical room semantics (D056)', () => {
     const byCode = new Map(bundle.floorData.rooms.map(room => [room.code, room]));
     expect(byCode.get('F-50')?.name.en).toBe('Additive Manufacturing Lab');
     expect(byCode.get('F-50')?.aliases).toContain('WET LAB');
-    expect(byCode.get('F-12')?.category).toBe('other');
-    expect(byCode.get('F-13')?.category).toBe('other');
+    expect(byCode.get('F-12')?.category).toBe('changing');
+    expect(byCode.get('F-13')?.category).toBe('changing');
+    expect(byCode.get('F-31')?.category).toBe('public');
     const again = await publishedNavigation('01', floor, graph, structuredClone(contents));
     expect(again).toBe(bundle);
   });

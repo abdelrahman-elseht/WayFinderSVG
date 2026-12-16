@@ -71,3 +71,15 @@ describe('stepping reaches every room of a floor', () => {
     expect(walked).toEqual(results);
   });
 });
+
+describe('new room types keep their old Low reach switch (D057)', () => {
+  it('steps changing rooms with restrooms and public places with other', async () => {
+    const { isSteppable, defaultFloorCuration, categoryCounts } = await import('../../apps/web/lib/low-reach-curation');
+    const curation = defaultFloorCuration();
+    expect(isSteppable({ id: 'a', category: 'changing' }, curation)).toBe(curation.categories.restroom);
+    expect(isSteppable({ id: 'b', category: 'public' }, curation)).toBe(curation.categories.other);
+    const counts = categoryCounts([{ id: 'a', category: 'changing' }, { id: 'b', category: 'public' }]);
+    expect(counts.restroom).toBe(1);
+    expect(counts.other).toBe(1);
+  });
+});

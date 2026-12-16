@@ -29,7 +29,7 @@ export type DestinationDetailsProps = {
   onSpeak?: () => void; onStop?: () => void; onSignLanguage?: () => void;
 };
 
-const categoryKeys = { classroom: 'categoryClassroom', office: 'categoryOffice', laboratory: 'categoryLaboratory', service: 'categoryService', restroom: 'categoryRestroom', circulation: 'categoryCirculation', other: 'categoryOther' };
+const categoryKeys = { classroom: 'categoryClassroom', office: 'categoryOffice', laboratory: 'categoryLaboratory', service: 'categoryService', restroom: 'categoryRestroom', changing: 'categoryChanging', public: 'categoryPublic', circulation: 'categoryCirculation', other: 'categoryOther' };
 
 /** The public destination card also renders unsaved CMS content, with inert actions. */
 export function DestinationDetails({ room, content: raw, floor, language, collapsed = false, preview = false, audioSupported = true, onClose, onDestination, onStart, onSpeak, onStop, onSignLanguage }: DestinationDetailsProps) {

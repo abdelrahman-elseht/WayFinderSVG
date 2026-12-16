@@ -2,7 +2,7 @@ export type Language = 'en' | 'ar';
 export type Localized = Record<Language, string>;
 export type Point = [number, number];
 export type EvidenceStatus = 'confirmed' | 'candidate' | 'unknown';
-export type RoomCategory = 'classroom' | 'office' | 'laboratory' | 'service' | 'restroom' | 'circulation' | 'other';
+export type RoomCategory = 'classroom' | 'office' | 'laboratory' | 'service' | 'restroom' | 'changing' | 'public' | 'circulation' | 'other';
 export type RoomAvailabilityStatus = 'available' | 'unavailable';
 export interface RoomAvailability {
   status: RoomAvailabilityStatus;

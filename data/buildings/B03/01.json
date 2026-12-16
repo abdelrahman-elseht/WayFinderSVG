@@ -1600,7 +1600,7 @@
         "en": "FEMALE CHANGING ROOM",
         "ar": "غرفة تبديل ملابس النساء"
       },
-      "category": "other",
+      "category": "changing",
       "polygon": null,
       "geometryRef": null,
       "centroid": [
@@ -2531,7 +2531,7 @@
         "en": "MALE CHANGING ROOM",
         "ar": "غرفة تبديل ملابس الرجال"
       },
-      "category": "other",
+      "category": "changing",
       "polygon": null,
       "geometryRef": null,
       "centroid": [
@@ -7525,7 +7525,7 @@
         "en": "LIBRARY",
         "ar": "المكتبة"
       },
-      "category": "other",
+      "category": "public",
       "polygon": [
         [
           1988.78,
@@ -9273,7 +9273,7 @@
         "en": "PRAYER ROOM",
         "ar": "غرفة الصلاة"
       },
-      "category": "other",
+      "category": "public",
       "polygon": [
         [
           938.951,

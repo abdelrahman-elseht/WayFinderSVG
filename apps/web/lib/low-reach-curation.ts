@@ -10,6 +10,10 @@ export type RoomOverride = 'include' | 'exclude';
 export type FloorCuration = { categories: Record<CurationCategory, boolean>; overrides: Record<string, RoomOverride> };
 export type SteppingCuration = Record<CurationFloor, FloorCuration>;
 export type CurationRoom = { id: string; category: string };
+// D057: changing rooms were restrooms and public places were 'other' before they got their own types; they keep that switch,
+// so stored settings (exactly six categories) stay valid and stepping does not change.
+const CURATION_BUCKET: Record<string, CurationCategory> = { changing: 'restroom', public: 'other' };
+const bucket = (category: string) => CURATION_BUCKET[category] ?? category;
 
 const DEFAULT_CATEGORIES: Record<CurationCategory, boolean> = { laboratory: true, restroom: true, office: true, circulation: false, service: false, other: false };
 
@@ -58,7 +62,7 @@ export function isSteppable(room: CurationRoom, curation: FloorCuration | undefi
   if (!curation) return true;
   const override = curation.overrides[room.id];
   if (override) return override === 'include';
-  return curation.categories[room.category as CurationCategory] ?? true;
+  return curation.categories[bucket(room.category) as CurationCategory] ?? true;
 }
 export function filterSteppable<T extends CurationRoom>(rooms: readonly T[], curation: FloorCuration | undefined): T[] {
   return rooms.filter(room => isSteppable(room, curation));
@@ -66,7 +70,7 @@ export function filterSteppable<T extends CurationRoom>(rooms: readonly T[], cur
 /** Per-category room counts of a floor, for the CMS switches. */
 export function categoryCounts(rooms: readonly CurationRoom[]): Record<CurationCategory, number> {
   const counts = Object.fromEntries(CURATION_CATEGORIES.map(category => [category, 0])) as Record<CurationCategory, number>;
-  for (const room of rooms) if (room.category in counts) counts[room.category as CurationCategory] += 1;
+  for (const room of rooms) { const key = bucket(room.category); if (key in counts) counts[key as CurationCategory] += 1; }
   return counts;
 }
 export function curationForFloor(curation: SteppingCuration | undefined, floorId: string): FloorCuration | undefined {

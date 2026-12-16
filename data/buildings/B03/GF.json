@@ -292,7 +292,7 @@
         "en": "Auditorium",
         "ar": "قاعة المحاضرات"
       },
-      "category": "other",
+      "category": "public",
       "polygon": [
         [
           3468.971,
@@ -882,7 +882,7 @@
         "en": "Vip Salon",
         "ar": "صالة كبار الزوار"
       },
-      "category": "other",
+      "category": "public",
       "polygon": [
         [
           2637.147,
@@ -3037,7 +3037,7 @@
         "en": "Cafeteria",
         "ar": "الكافتيريا"
       },
-      "category": "other",
+      "category": "public",
       "polygon": null,
       "geometryRef": null,
       "centroid": [
@@ -5243,7 +5243,7 @@
         "en": "Exhibition Room",
         "ar": "قاعة المعارض"
       },
-      "category": "other",
+      "category": "public",
       "polygon": [
         [
           2123.604,
@@ -5703,7 +5703,7 @@
         "en": "Reception",
         "ar": "الاستقبال"
       },
-      "category": "other",
+      "category": "public",
       "polygon": [
         [
           1903.099,
@@ -5896,7 +5896,7 @@
         "en": "Clinic",
         "ar": "العيادة"
       },
-      "category": "other",
+      "category": "public",
       "polygon": [
         [
           1909.156,
@@ -6052,7 +6052,7 @@
         "en": "Lounge",
         "ar": "الاستراحة"
       },
-      "category": "other",
+      "category": "public",
       "polygon": [
         [
           1726.011,
@@ -7688,7 +7688,7 @@
         "en": "Prayer Room",
         "ar": "غرفة الصلاة"
       },
-      "category": "other",
+      "category": "public",
       "polygon": [
         [
           1044.73,

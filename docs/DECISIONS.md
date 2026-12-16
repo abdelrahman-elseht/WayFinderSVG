@@ -1,5 +1,15 @@
 # Decisions
 
+## D057 - Block colours by room type from the NAID identity; changing rooms and public places get their own types (2026-12-16)
+
+User choice 2026-12-16: the six-colour palette (option 1 of two mockups), built from the logo blue #1A4D9C, logo teal #19756F and logo gold.
+
+- `Room.category` gains `changing` (F-12, F-13) and `public` (GF: Auditorium, Vip Salon, Cafeteria, Exhibition Room, Reception, Clinic, Lounge, Prayer Room; 01: Library, Prayer Room). Validator, i18n ("Changing room" / "غرفة تغيير الملابس", "Public space" / "مكان عام"), the directory filter and both generators (`generate.py`, `floor_01.py`) know them.
+- `categoryColors`: laboratory #A9C1E8, office #E1E9F6, restroom #9FD2CB, changing #D3ECE8, public #EBCB7E, service #D9DCE0, circulation #F0F3F5, other #E6EAF0 (work spaces such as incubators and office areas, near the office colour), classroom #C9D7EF (no rooms yet). Navy roof text reaches at least 6.5:1 on each; directory swatches (`categorySwatchColors`, `kiosk.css`) reach 4.5:1. Blue against gold stays apart for every colour-vision type; the pale office, changing and service colours are close in lightness, and the roof names tell them apart.
+- A CMS block colour (`presentation.blockColor` or a colour group) still wins over the type colour.
+- Low reach stepping: stored settings keep exactly six category switches. `changing` follows `restroom` and `public` follows `other`, so stepping is unchanged from before the split.
+- Loading: colours are constants in the bundle; nothing new is fetched.
+
 ## D056 - Lab names and descriptions from the academy content sheet; Chairman and Secretary swapped; changing rooms are not toilets (2026-12-16)
 
 User request 2026-12-16: fill the CMS from the academy's lab sheet ("Website Content File", tab "Labs - Rawan /Hind"), swap Secretary and Chairman on the second floor, and show no toilet icon on changing rooms. Keep loading optimised.

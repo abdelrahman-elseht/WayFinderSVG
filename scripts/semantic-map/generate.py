@@ -57,6 +57,7 @@ conflicts={8:'Plan STAIR (03) is tagged 007, but the schedule assigns G-08; asso
 def label_code(l):
  return {'007':8,'009':17,'045':24}.get(l['code'],int(l['code']))
 for l in labels:l['scheduleNumber']=label_code(l)
+PUBLIC_PLACES={'Auditorium','Vip Salon','Cafeteria','Exhibition Room','Reception','Clinic','Lounge','Prayer Room'}  # D057
 def category(n):
  if n in [1,2,3,4,8,9,14,17,23,31,32,53,54]:return 'circulation'
  if n in [12,13,41,42]:return 'restroom'
@@ -83,7 +84,7 @@ for n,row in enumerate(schedule,1):
    reason=f'Source wall/glazing/door linework face; 0.20 drawing-unit line buffer and 0.18 simplification tolerance. {len(contour.interiors)} interior obstruction rings omitted from outer footprint; not navigable area. Swing/leaf gap closures are candidate evidence.'
  provenance=[dict(source='maps/B03/GF/source/0002.json#'+row['nameTextId'],page=1,note='Authoritative G-01…G-54 room schedule; name retained despite conflicting plan uses.',status='confirmed'),dict(source='maps/B03/GF/source/'+label['sourceId']+'.json#'+label['id'],page=1,note='Plan label '+label['name']+'; tag '+label['code']+'. Centroid field is the source name-label bounding-box center, not a computed room centroid. '+conflicts.get(n,''),status='candidate' if n in conflicts else 'confirmed'),dict(source='scripts/semantic-map/generate.py',page=1,note='Arabic name is an editorial translation of the English schedule, pending facility terminology review. Public=true means directory-visible only; no physical access is asserted.',status='candidate'),dict(source='scripts/semantic-map/explore.py',page=1,note=reason,status='candidate' if polygon else 'unknown')]
  code=row['code']; rid='B03-GF-'+code
- room=dict(id=rid,code=code,buildingId='B03',floorId='GF',name=dict(en=' '.join(row['name'].split()).title(),ar=arabic[n-1]),category=category(n),polygon=polygon,geometryRef=('semantic:'+rid if polygon else None),centroid=[round(v,3) for v in point],doorNodeId=None,aliases=sorted(set([row['name'],label['name'],code.replace('-',''),label['code'],'G '+label['code']])),contentRef=rid,public=True,geometryStatus='candidate' if polygon else 'unknown',provenance=provenance)
+ room=dict(id=rid,code=code,buildingId='B03',floorId='GF',name=dict(en=' '.join(row['name'].split()).title(),ar=arabic[n-1]),category=('public' if ' '.join(row['name'].split()).title() in PUBLIC_PLACES else category(n)),polygon=polygon,geometryRef=('semantic:'+rid if polygon else None),centroid=[round(v,3) for v in point],doorNodeId=None,aliases=sorted(set([row['name'],label['name'],code.replace('-',''),label['code'],'G '+label['code']])),contentRef=rid,public=True,geometryStatus='candidate' if polygon else 'unknown',provenance=provenance)
  if code in availability_overrides:
   room['availability']=availability_overrides[code]
  rooms.append(room)
