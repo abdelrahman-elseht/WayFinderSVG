@@ -4,7 +4,7 @@
 # the .venv the admin editor and source pipeline use, installs npm packages and
 # prepares the map assets. No admin rights; nothing installed system-wide.
 # Started by setup.cmd in the repo root. Does not touch source data or anything
-# outside this repository.
+# outside this repository, except putting back tracked data files that are missing (step 5).
 # Related: run.cmd and kiosk.cmd (launchers), README.md "Set up on a new computer".
 
 $ErrorActionPreference = 'Stop'
@@ -105,7 +105,27 @@ if (-not (Test-Path $envLocal)) {
   Write-Step 'Created apps\web\.env.local (set a CMS password there before using /cms)'
 }
 
-# 5. Map assets
+# 5. Missing data files
+# A pull that stopped half way (a file open in another program, a lost connection) or a deleted
+# file can leave tracked map data missing, and prepare:maps then stops on it. Put back only the
+# files that git tracks and that are missing from the folder; changed files are left as they are.
+if (Test-Path (Join-Path $Root '.git')) {
+  $previousPreference = $ErrorActionPreference
+  $ErrorActionPreference = 'Continue'
+  $missing = @(& git -C $Root -c core.quotepath=off diff --name-only --diff-filter=D HEAD -- data content maps | Where-Object { $_ })
+  $listed = $LASTEXITCODE
+  $ErrorActionPreference = $previousPreference
+  if ($listed -ne 0) {
+    Write-Host 'Could not ask git which data files are missing; continuing.' -ForegroundColor Yellow
+  } elseif ($missing.Count -gt 0) {
+    Write-Step "Restoring $($missing.Count) missing data file(s) from git"
+    $missing | ForEach-Object { Write-Host "  $_" }
+    & git -C $Root checkout HEAD -- $missing
+    if ($LASTEXITCODE -ne 0) { throw 'Could not restore the missing data files. Run "git status" in this folder and send the output.' }
+  }
+}
+
+# 6. Map assets
 Write-Step 'Preparing map assets'
 & npm.cmd run prepare:maps
 if ($LASTEXITCODE -ne 0) { throw 'prepare:maps failed; see the messages above.' }

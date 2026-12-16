@@ -119,5 +119,10 @@ async function main() {
   }
 }
 if(process.argv[1] && path.resolve(process.argv[1])===fileURLToPath(import.meta.url)) {
-  main().catch(error=>{ console.error(`Integration failed: ${error.message}`); process.exitCode=1; });
+  main().catch(error=>{
+    console.error(`Integration failed: ${error.message}`);
+    // A tracked data file missing from the folder usually means a pull that stopped half way; setup.cmd puts it back.
+    if (error.code === 'ENOENT') console.error('A data file is missing. Run "git status"; then run setup.cmd again, or "git checkout HEAD -- <the file>" to put it back.');
+    process.exitCode=1;
+  });
 }
