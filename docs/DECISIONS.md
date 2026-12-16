@@ -1,5 +1,14 @@
 # Decisions
 
+## D058 - Smaller route data: walls at 0.1 units and brotli for /api/navigation (2026-12-16)
+
+User choice 2026-12-16: shrink the route data the visitor page loads after the first map frame. Measured on the served payloads: 663 KB gzip for the three floors (GF 137, 01 331, 02 195), most of it wall segments written with float32 noise (633.09009).
+
+- `publicNavigationBundle` sends wall points rounded to `PUBLIC_WALL_DECIMALS` = 1. Nodes, edges and navigable areas keep full precision: rounding navigable areas folds thin polygon edges, `validConstraints` then rejects floor 02 and every route there fails. The admin editor and stored data keep the source walls.
+- Check: room-to-room routes on the merged three-floor graph (both the source and rounded walls) give the same status and edges, and same-floor smoothed lines match within 1e-6. `public-navigation-bundle.test.ts` samples every 199th door pair; `WALL_ROUNDING_STEP=1` runs every pair.
+- `/api/navigation/<floor>` sends brotli (quality 11, text mode) when the request accepts it. Building it takes one to two seconds per floor, so it runs once per published bundle in the background and gzip is served until it is ready; `Vary: Accept-Encoding` stays.
+- Result on the served payloads: 312 KB brotli (GF 95, 01 122, 02 96), 417 KB with gzip only. Nothing on screen changes.
+
 ## D057 - Block colours by room type from the NAID identity; changing rooms and public places get their own types (2026-12-16)
 
 User choice 2026-12-16: the six-colour palette (option 1 of two mockups), built from the logo blue #1A4D9C, logo teal #19756F and logo gold.

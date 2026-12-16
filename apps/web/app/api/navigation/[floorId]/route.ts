@@ -1,6 +1,6 @@
 import { createMapRegistry, type FloorBundle } from '@wayfinding/map-engine';
 import { promisify } from 'node:util';
-import { gzip } from 'node:zlib';
+import { brotliCompress, constants, gzip } from 'node:zlib';
 import floor from '@data/buildings/B03/GF.json';
 import graph from '@data/buildings/B03/GF.graph.json';
 import content from '@content/B03/GF.json';
@@ -31,8 +31,28 @@ async function diagnosticBundle(contents: FloorBundle["contents"]): Promise<Floo
 }
 
 type FloorId = 'GF' | '01' | '02';
-const compress = promisify(gzip);
-const compressedBodies = new WeakMap<FloorBundle, Promise<Uint8Array<ArrayBuffer>>>();
+const gzipBody = promisify(gzip);
+const brotliBody = promisify(brotliCompress);
+type Encoding = 'br' | 'gzip';
+type EncodedBodies = Partial<Record<Encoding, Promise<Uint8Array<ArrayBuffer>>>> & { brotliReady?: boolean };
+// One encoded body per published bundle and encoding. Brotli at quality 11 is about a quarter smaller than gzip on these payloads but
+// takes a second or two per floor, so it is built once in the background (D058): until it is ready, a visitor gets the gzip body at once.
+const encodedBodies = new WeakMap<FloorBundle, EncodedBodies>();
+
+function encodedBody(bundle: FloorBundle, revision: string, encoding: Encoding): Promise<Uint8Array<ArrayBuffer>> {
+  let bodies = encodedBodies.get(bundle);
+  if (!bodies) { bodies = {}; encodedBodies.set(bundle, bodies); }
+  const cached = bodies[encoding];
+  if (cached) return cached;
+  const json = Buffer.from(JSON.stringify({ revision, bundle }));
+  const body = (encoding === 'br'
+    ? brotliBody(json, { params: { [constants.BROTLI_PARAM_QUALITY]: 11, [constants.BROTLI_PARAM_MODE]: constants.BROTLI_MODE_TEXT, [constants.BROTLI_PARAM_SIZE_HINT]: json.length } })
+    : gzipBody(json)).then(result => new Uint8Array(result));
+  bodies[encoding] = body;
+  const owner = bodies;
+  body.then(() => { if (encoding === 'br') owner.brotliReady = true; }, () => { delete owner[encoding]; });
+  return body;
+}
 
 function isFloorId(value: string): value is FloorId {
   return value === 'GF' || value === '01' || value === '02';
@@ -46,14 +66,15 @@ function headers(revision: string, immutable: boolean) {
   };
 }
 
-function acceptsGzip(request: Request): boolean {
+function acceptedEncodings(request: Request): Record<Encoding, boolean> {
   const encodings = request.headers.get('accept-encoding')?.split(',') ?? [];
   const options = new Map(encodings.map(encoding => {
     const [name, ...parameters] = encoding.toLowerCase().trim().split(';');
     const quality = parameters.map(parameter => parameter.trim()).find(parameter => parameter.startsWith('q='));
     return [name.trim(), quality === undefined ? 1 : Number(quality.slice(2))];
   }));
-  return (options.get('gzip') ?? options.get('*') ?? 0) > 0;
+  const accepts = (name: Encoding) => (options.get(name) ?? options.get('*') ?? 0) > 0;
+  return { br: accepts('br'), gzip: accepts('gzip') };
 }
 
 export async function GET(request: Request, context: { params: Promise<{ floorId: string }> }) {
@@ -71,15 +92,15 @@ export async function GET(request: Request, context: { params: Promise<{ floorId
   const requestedRevision = new URL(request.url).searchParams.get('revision');
   const changed = requestedRevision !== null && requestedRevision !== revision;
   const response = { status: changed ? 409 : 200, headers: headers(revision, requestedRevision === revision) };
-  if (!acceptsGzip(request)) return Response.json({ revision, bundle: publicBundle }, response);
-  let compressed = compressedBodies.get(publicBundle);
-  if (!compressed) {
-    compressed = compress(JSON.stringify({ revision, bundle: publicBundle })).then(body => new Uint8Array(body));
-    compressedBodies.set(publicBundle, compressed);
-    void compressed.catch(() => compressedBodies.delete(publicBundle));
+  const accepts = acceptedEncodings(request);
+  let encoding: Encoding | null = accepts.gzip ? 'gzip' : null;
+  if (accepts.br) {
+    const brotli = encodedBody(publicBundle, revision, 'br');
+    if (encodedBodies.get(publicBundle)?.brotliReady || !accepts.gzip) { await brotli; encoding = 'br'; }
   }
-  return new Response(await compressed, {
+  if (!encoding) return Response.json({ revision, bundle: publicBundle }, response);
+  return new Response(await encodedBody(publicBundle, revision, encoding), {
     ...response,
-    headers: { ...response.headers, 'Content-Type': 'application/json', 'Content-Encoding': 'gzip' },
+    headers: { ...response.headers, 'Content-Type': 'application/json', 'Content-Encoding': encoding },
   });
 }
