@@ -4,14 +4,27 @@ import path from 'node:path';
 
 export const MAX_MEDIA_BYTES = 20 * 1024 * 1024;
 const allowed = new Map([
-  ['image/jpeg', '.jpg'], ['image/png', '.png'], ['image/webp', '.webp'],
+  ['image/jpeg', '.jpg'], ['image/png', '.png'], ['image/webp', '.webp'], ['image/avif', '.avif'],
   ['video/mp4', '.mp4'], ['video/webm', '.webm'],
 ]);
 const root = () => path.resolve(process.env.WAYFINDING_MEDIA_STORE || path.join(process.cwd(), '.data', 'media'));
 
+/** AVIF is an ISO BMFF file: a leading `ftyp` box whose major or compatible brands include `avif` (still) or `avis` (sequence). */
+export function isAvifBytes(bytes: Uint8Array) {
+  if (bytes.length < 16) return false;
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  const boxSize = view.getUint32(0);
+  if (String.fromCharCode(bytes[4], bytes[5], bytes[6], bytes[7]) !== 'ftyp') return false;
+  if (boxSize < 16 || boxSize > bytes.length || boxSize > 4096 || boxSize % 4 !== 0) return false;
+  const brand = (offset: number) => String.fromCharCode(bytes[offset], bytes[offset + 1], bytes[offset + 2], bytes[offset + 3]);
+  if (brand(8) === 'avif' || brand(8) === 'avis') return true;
+  for (let offset = 16; offset + 4 <= boxSize; offset += 4) if (brand(offset) === 'avif' || brand(offset) === 'avis') return true;
+  return false;
+}
+
 export function validateMediaUpload(file: { name: string; type: string; size: number }) {
   const extension = allowed.get(file.type);
-  if (!extension) throw new Error('Unsupported media type. Use JPEG, PNG, WebP, MP4, or WebM.');
+  if (!extension) throw new Error('Unsupported media type. Use JPEG, PNG, WebP, AVIF, MP4, or WebM.');
   if (!Number.isSafeInteger(file.size) || file.size < 1 || file.size > MAX_MEDIA_BYTES) throw new Error('File must be between 1 byte and 20 MB.');
   if (file.name.length > 180 || /[\\/\0-\x1f\x7f]/.test(file.name) || file.name === '.' || file.name === '..') throw new Error('Unsafe filename. Rename the file and try again.');
   if (path.extname(file.name).toLowerCase() !== extension) throw new Error('Filename extension does not match the declared media type.');
@@ -24,6 +37,7 @@ export async function storeMedia(file: File) {
   const signature = extension === '.jpg' ? bytes[0] === 0xff && bytes[1] === 0xd8 && bytes.at(-2) === 0xff && bytes.at(-1) === 0xd9
     : extension === '.png' ? bytes.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]))
     : extension === '.webp' ? bytes.toString('ascii', 0, 4) === 'RIFF' && bytes.toString('ascii', 8, 12) === 'WEBP'
+    : extension === '.avif' ? isAvifBytes(bytes)
     : extension === '.mp4' ? bytes.toString('ascii', 4, 8) === 'ftyp'
     : bytes.subarray(0, 4).equals(Buffer.from([0x1a, 0x45, 0xdf, 0xa3]));
   if (!signature) throw new Error('File contents do not match the declared media type.');
@@ -44,7 +58,7 @@ export async function storeMedia(file: File) {
 }
 
 export async function readStoredMedia(name: string) {
-  if (!/^[a-f0-9]{64}\.(?:jpg|png|webp|mp4|webm)$/.test(name)) return null;
+  if (!/^[a-f0-9]{64}\.(?:jpg|png|webp|avif|mp4|webm)$/.test(name)) return null;
   const base = root();
   try {
     const safeRoot = await realpath(base);

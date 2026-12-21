@@ -84,3 +84,14 @@ Branch `opt/optimisation01-tts-reach` (user prompt: Rewind/Stop buttons, 80/20 G
 ## Go here again no longer hides the route - 21 December 2026
 
 Branch `opt/optimisation01-tts-reach`. Bug: after Low reach (or normal) Go here on a room, Go here on the same room again left `playbackPhase` at `idle` with the line hidden until Play was pressed, because the route start effect in `WayfindingApp.tsx` depends on `routeKey` and the key is unchanged. `goToRoom` now increments `routeRequest` (an effect dependency), so a repeated request restarts or completes the route like the first Go here; no extra work in the tap beyond one state set (D038/D048 unaffected). Floor-change and idle-reset clearing are unchanged. Regression: `tests/integration/route-rerequest.test.tsx` (normal, reduced motion, Low reach). Details in KNOWN_ISSUES.md.
+
+## CMS media compression in the browser - 21 December 2026
+
+Branch `opt/optimisation01-cms-media` (user request: compress CMS uploads in the browser with maximum optimisation, decide on caching). Decision record: D059.
+
+- New `apps/web/lib/media-compress/` (constants, pure plan/search logic, AVIF Web Worker + client, image and video pipelines, lazy entry `index.ts`); `CmsEditor.upload()` and `UploadField` show per-field progress and the "Uploaded: 3.4 MB -> 96 KB (AVIF, 1600x900)" line.
+- Dependencies: `@jsquash/avif` 2.1.1 (encoder, same settings as the Compression app and `map-raster.mjs`), `mediabunny` 1.66.8 (WebCodecs video).
+- Server: `image/avif` allowed with an ISO BMFF `avif`/`avis` brand check; media route regex updated.
+- Kiosk markup: `decoding="async"` on card/detail images, lazy under-description image, `preload="none"` with a poster for the in-page video.
+- Verified in Chromium against `next build` + `next start` and `next dev`: see D059 and the task report for the measured sizes.
+

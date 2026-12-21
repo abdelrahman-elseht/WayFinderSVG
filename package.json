@@ -24,9 +24,11 @@
     "prebuild": "node scripts/integration/pipeline.mjs prepare"
   },
   "dependencies": {
+    "@jsquash/avif": "^2.1.1",
     "@react-three/drei": "^10.7.6",
     "@react-three/fiber": "^9.3.0",
     "lucide-react": "^0.468.0",
+    "mediabunny": "^1.66.8",
     "next": "16.3.5",
     "react": "19.2.8",
     "react-dom": "19.2.8",

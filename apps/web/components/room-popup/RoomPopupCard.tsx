@@ -137,7 +137,7 @@ export function RoomPopupCard({ room, content: raw, floor, language, audioSuppor
   const speakFrom = (offset: number) => { if (speechUsable) speech.speak(model.text, language, offset); };
   return <aside id="room-details" dir={rtl ? 'rtl' : 'ltr'} className="rp-card" aria-label={t(language, 'roomDetails')} data-testid="room-details" data-tts-state={playing ? 'playing' : 'stopped'}>
     <div className="rp-hero" style={{ aspectRatio: `${POPUP.cardW} / ${POPUP.heroH}` }}>
-      {content?.image ? <img className="rp-photo" src={content.image} alt={content.imageAlt[language]} /> : <SourceThumbnail room={room} floor={floor} language={language} hero={POPUP.cardW / POPUP.heroH} />}
+      {content?.image ? <img className="rp-photo" src={content.image} alt={content.imageAlt[language]} decoding="async" /> : <SourceThumbnail room={room} floor={floor} language={language} hero={POPUP.cardW / POPUP.heroH} />}
       <button type="button" className="rp-round rp-close" aria-label={t(language, 'close')} onClick={onClose}><X size={20} strokeWidth={2.5} aria-hidden="true" /></button>
       {voiceAllowed && <button type="button" className="rp-round rp-mute" aria-label={t(language, muted ? 'unmuteVoice' : 'muteVoice')} aria-pressed={muted} disabled={!audioSupported} onClick={() => a11yStore.set({ voiceMuted: !muted })}>{muted ? <VolumeX size={20} strokeWidth={2.5} aria-hidden="true" /> : <Volume2 size={20} strokeWidth={2.5} aria-hidden="true" />}</button>}
       {speechProp && voiceAllowed && <SpeechControls model={model} language={language} speech={speech} playing={playing} disabled={!speechUsable} onSpeak={speakFrom} />}

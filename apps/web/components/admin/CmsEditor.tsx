@@ -6,6 +6,8 @@ import { presentationColor, validateColorGroups, type ColorGroup, type Floor, ty
 import { DestinationDetails } from '../DestinationDetails';
 import { categoryColors } from '../palette';
 import { RoofTextControls, patchRoofText } from './RoofTextControls';
+import { compressingLine, uploadedLine } from '../../lib/media-compress/plan';
+import type { MediaKind } from '../../lib/media-compress/constants';
 import './cms.css';
 import './cms-media.css';
 
@@ -41,7 +43,7 @@ export default function CmsEditor({ floorId, rooms, floor, contents: initial, re
   const [captionError, setCaptionError] = useState('');
   const [status, setStatus] = useState('Draft loaded. Nothing has been published.');
   const [uploading, setUploading] = useState(false);
-  const [uploadStatus, setUploadStatus] = useState('');
+  const [uploadStatus, setUploadStatus] = useState<Partial<Record<MediaKind, string>>>({});
   const activeRoom = rooms.find(room => room.id === activeId);
   const active = contents.find(item => item.id === activeRoom?.contentRef);
   const roomMap = useMemo(() => new Map(rooms.map(room => [room.contentRef, room])), [rooms]);
@@ -107,18 +109,23 @@ export default function CmsEditor({ floorId, rooms, floor, contents: initial, re
     setColorGroups(groups => groups.filter(group => group.id !== id)); setError('');
   }
 
-  async function upload(file: File, kind: 'image' | 'video' | 'poster') {
-    setUploading(true); setUploadStatus('Uploading / جارٍ الرفع...'); setError('');
+  async function upload(file: File, kind: MediaKind) {
+    const status = (text: string) => setUploadStatus(current => ({ ...current, [kind]: text }));
+    setUploading(true); status(compressingLine(0)); setError('');
     try {
-      const form = new FormData(); form.set('file', file);
+      // The encoders (AVIF WASM worker, WebCodecs video) load here, on the first upload, not with the CMS page.
+      const { compressForUpload } = await import('../../lib/media-compress');
+      const outcome = await compressForUpload(file, kind, percent => status(compressingLine(percent)));
+      status('Uploading / جارٍ الرفع...');
+      const form = new FormData(); form.set('file', outcome.file);
       const response = await fetch('/api/admin/content/upload', { method: 'POST', headers: { 'X-CMS-Editor': '1' }, body: form });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || `Upload failed (${response.status})`);
       if (kind === 'image') update(ids, { image: result.url });
       if (kind === 'video') updateVideo(ids, item => ({ ...item.signLanguageVideo, url: result.url }));
       if (kind === 'poster') updateVideo(ids, item => item.signLanguageVideo ? { ...item.signLanguageVideo, poster: result.url } : item.signLanguageVideo);
-      setUploadStatus(`Uploaded / تم الرفع: ${result.url}`);
-    } catch (reason) { setUploadStatus('Upload failed / فشل الرفع'); setError(reason instanceof Error ? reason.message : String(reason)); }
+      status(`${uploadedLine(outcome)} ${result.url}`);
+    } catch (reason) { status('Upload failed / فشل الرفع'); setError(reason instanceof Error ? reason.message : String(reason)); }
     finally { setUploading(false); }
   }
 
@@ -159,10 +166,9 @@ export default function CmsEditor({ floorId, rooms, floor, contents: initial, re
         </fieldset>
         <LocalizedFields label="Description" value={edit.description} onChange={(language, value) => updateLocalized(ids, 'description', language, value)} />
         <label className="cms-check"><input type="checkbox" checked={edit.placeholder} onChange={event => update(ids, { placeholder: event.target.checked })} /> Mark as placeholder copy</label>
-        <UploadField label="Upload image / رفع صورة" accept="image/jpeg,image/png,image/webp" disabled={uploading} onFile={file => upload(file, 'image')} />
-        <UploadField label="Upload sign-language video / رفع فيديو لغة الإشارة" accept="video/mp4,video/webm" disabled={uploading} onFile={file => upload(file, 'video')} />
-        <UploadField label="Upload video poster / رفع صورة الغلاف" accept="image/jpeg,image/png,image/webp" disabled={uploading} onFile={file => upload(file, 'poster')} />
-        <p role="status" aria-live="polite">{uploadStatus}</p>
+        <UploadField label="Upload image / رفع صورة" accept="image/jpeg,image/png,image/webp,image/avif" status={uploadStatus.image} disabled={uploading} onFile={file => upload(file, 'image')} />
+        <UploadField label="Upload sign-language video / رفع فيديو لغة الإشارة" accept="video/mp4,video/webm" status={uploadStatus.video} disabled={uploading} onFile={file => upload(file, 'video')} />
+        <UploadField label="Upload video poster / رفع صورة الغلاف" accept="image/jpeg,image/png,image/webp,image/avif" status={uploadStatus.poster} disabled={uploading} onFile={file => upload(file, 'poster')} />
         <label>Map block color / لون مساحة الغرفة<input type="color" value={edit.presentation?.blockColor || '#d8e6dc'} onChange={event => updatePresentation(ids, item => ({ ...item.presentation, blockColor: event.target.value }))} /></label>
         {edit.presentation?.colorGroupId && <p className="cms-note">The assigned color category takes precedence over this room color. Choose "No color category" to use the room color.</p>}
         <LocalizedFields label="Visible map sticker label / ملصق الخريطة الظاهر" value={edit.presentation?.stickerLabel || emptyLocalized()} onChange={(language, value) => updatePresentation(ids, item => ({ ...item.presentation, stickerLabel: { ...(item.presentation?.stickerLabel || emptyLocalized()), [language]: value } }))} />
@@ -170,7 +176,7 @@ export default function CmsEditor({ floorId, rooms, floor, contents: initial, re
         <RoofTextControls value={edit.presentation?.roofText} count={ids.length} roofColor={roofColor} onChange={patch => updatePresentation(ids, item => ({ ...item.presentation, roofText: patch ? patchRoofText(item.presentation?.roofText, patch) : undefined }))} />
         <div className="cms-two"><label>Image URL/reference<input value={text(edit.image)} onChange={event => update(ids, { image: event.target.value || null })} placeholder="/media/rooms/g-01.webp or https://…" /></label><LocalizedFields label="Image alt text" value={edit.imageAlt} onChange={(language, value) => updateLocalized(ids, 'imageAlt', language, value)} /></div>
         <fieldset><legend>Sign-language video URL/reference</legend><label>Video URL<input value={text(edit.signLanguageVideo?.url)} onChange={event => updateVideo(ids, item => event.target.value ? { ...item.signLanguageVideo, url: event.target.value } : undefined)} placeholder="/api/media/video.mp4 or https://example.com/video.webm" /></label><label>Poster URL/reference<input value={text(edit.signLanguageVideo?.poster)} onChange={event => updateVideo(ids, item => item.signLanguageVideo ? { ...item.signLanguageVideo, poster: event.target.value || undefined } : undefined)} /></label><label>Caption tracks JSON<textarea className="cms-code" value={JSON.stringify(edit.signLanguageVideo?.captions || [], null, 2)} onChange={event => { try { const captions = JSON.parse(event.target.value); if (!Array.isArray(captions)) throw new Error('Caption tracks must be an array'); setCaptionError(''); updateVideo(ids, item => item.signLanguageVideo ? { ...item.signLanguageVideo, captions } : undefined); } catch (reason) { setCaptionError(reason instanceof Error ? reason.message : 'Invalid caption JSON'); } }} aria-describedby={captionError ? 'cms-caption-error' : undefined} />{captionError && <span id="cms-caption-error" className="cms-field-error" role="alert">{captionError}</span>}</label><LocalizedFields label="Transcript" value={edit.signLanguageVideo?.transcript || emptyLocalized()} onChange={(language, value) => edit.signLanguageVideo && updateVideo(ids, item => item.signLanguageVideo ? { ...item.signLanguageVideo, transcript: { ...(item.signLanguageVideo.transcript || emptyLocalized()), [language]: value } } : undefined)} /></fieldset>
-        <p className="cms-note">Upload JPEG, PNG, WebP images or posters and MP4, WebM videos, up to 20 MB per file. Uploads fill the matching reference field, or paste an existing local file reference or HTTP(S) URL. Published changes are read by the public app on the next request.</p>
+        <p className="cms-note">Upload JPEG, PNG, WebP or AVIF images or posters and MP4 or WebM videos, up to 20 MB per file after compression. Images are resized to at most 1600 px (posters 1280 px) and saved as AVIF (WebP if AVIF is unavailable); videos are re-encoded to at most 720p, 30 fps in this browser, or uploaded unchanged if it cannot. Uploads fill the matching reference field, or paste an existing local file reference or HTTP(S) URL. Published changes are read by the public app on the next request.</p>
       </article>
       <aside className="cms-preview-column" aria-label="Live preview">
         <div className="cms-preview-heading"><div><span className="cms-kicker">Unsaved live preview</span><h2>{activeRoom?.code}</h2></div><label>Preview language<select value={previewLanguage} onChange={event => setPreviewLanguage(event.target.value as Language)}><option value="en">English</option><option value="ar">العربية</option></select></label></div>
@@ -184,9 +190,10 @@ function LocalizedFields({ label, value, onChange }: { label: string; value: Loc
   return <div className="cms-localized"><span>{label}</span><label>English<textarea value={value.en} onChange={event => onChange('en', event.target.value)} /></label><label dir="rtl">العربية<textarea value={value.ar} onChange={event => onChange('ar', event.target.value)} /></label></div>;
 }
 
-function UploadField({ label, accept, disabled, onFile }: { label: string; accept: string; disabled: boolean; onFile: (file: File) => void }) {
+function UploadField({ label, accept, disabled, status, onFile }: { label: string; accept: string; disabled: boolean; status?: string; onFile: (file: File) => void }) {
   return <label className="cms-upload" onDragOver={event => event.preventDefault()} onDrop={event => { event.preventDefault(); const file = event.dataTransfer.files[0]; if (file && !disabled) onFile(file); }}>
     {label}<span>Drop a file here or choose one / اسحب ملفًا هنا أو اختره</span>
+    <span className="cms-upload-status" role="status" aria-live="polite">{status}</span>
     <input type="file" accept={accept} disabled={disabled} onChange={event => { const file = event.target.files?.[0]; if (file) onFile(file); event.currentTarget.value = ''; }} />
   </label>;
 }

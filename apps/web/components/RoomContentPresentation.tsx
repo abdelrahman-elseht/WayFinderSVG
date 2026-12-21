@@ -15,8 +15,8 @@ export function RoomContentPresentation({ room, content, language, preview = fal
     <p className="alternate-name" lang={alternate} dir={alternate === 'ar' ? 'rtl' : 'ltr'}>{room.name[alternate]}</p>
     <p className="room-description">{content.description[language]}</p>
     {!content.image && fallback}
-    {showImage && content.image && <img className="room-content-image" src={content.image} alt={content.imageAlt[language]} />}
-    {content.signLanguageVideo?.url && (preview || !isPlaceholderVideo(content)) && <video className="room-content-video" controls preload="metadata" poster={content.signLanguageVideo.poster} aria-label={language === 'ar' ? `فيديو لغة الإشارة: ${room.name.ar}` : `Sign-language video: ${room.name.en}`}>
+    {showImage && content.image && <img className="room-content-image" src={content.image} alt={content.imageAlt[language]} decoding="async" loading="lazy" />}
+    {content.signLanguageVideo?.url && (preview || !isPlaceholderVideo(content)) && <video className="room-content-video" controls preload={content.signLanguageVideo.poster ? 'none' : 'metadata'} poster={content.signLanguageVideo.poster} aria-label={language === 'ar' ? `فيديو لغة الإشارة: ${room.name.ar}` : `Sign-language video: ${room.name.en}`}>
       <source src={content.signLanguageVideo.url} />
       {content.signLanguageVideo.captions?.map(track => <track key={`${track.language}-${track.src}`} kind="captions" src={track.src} srcLang={track.language} label={track.label[language]} default={track.default} />)}
     </video>}

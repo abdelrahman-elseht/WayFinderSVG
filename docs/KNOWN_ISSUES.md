@@ -11,7 +11,8 @@ local disk by default (`.data/content-overrides` and `.data/media`). Deployments
 with ephemeral filesystems must mount persistent storage at
 `WAYFINDING_CONTENT_STORE` and `WAYFINDING_MEDIA_STORE`; no cloud provider is
 configured or implied. Uploads are admin-authenticated, same-origin, limited to
-JPEG/PNG/WebP/MP4/WebM and 20 MB, signature-checked, and stored under opaque
+JPEG/PNG/WebP/AVIF/MP4/WebM and 20 MB (the CMS compresses images to AVIF and
+re-encodes videos to at most 720p in the browser first; see D059), signature-checked, and stored under opaque
 server-generated names. Canonical content, room geometry, navigation evidence
 and source provenance are never rewritten. Optional content presentation fields
 control block color and bilingual map stickers. Draft and published overrides

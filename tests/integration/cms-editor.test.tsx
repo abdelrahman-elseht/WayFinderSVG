@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { Floor, Room, RoomContent } from '@wayfinding/map-engine';
 import CmsEditor from '../../apps/web/components/admin/CmsEditor';
@@ -137,7 +137,7 @@ describe('CMS room editing', () => {
 
   it('describes supported uploads and existing file references without obsolete storage claims', () => {
     mount();
-    expect(screen.getByText(/JPEG, PNG, WebP.*MP4, WebM.*20 MB/)).toBeTruthy();
+    expect(screen.getByText(/JPEG, PNG, WebP or AVIF.*MP4 or WebM.*20 MB.*AVIF.*720p/)).toBeTruthy();
     expect(screen.getByText(/paste an existing local file reference or HTTP\(S\) URL/)).toBeTruthy();
     expect(screen.queryByText(/does not claim file upload support/)).toBeNull();
     expect(screen.queryByPlaceholderText(/no upload storage is configured/)).toBeNull();
@@ -234,5 +234,29 @@ describe('CMS roof name controls', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Save draft' }));
     await vi.waitFor(() => expect(fetcher).toHaveBeenCalledTimes(2));
     expect(JSON.parse((fetcher.mock.calls[1] as unknown as [string, { body: string }])[1].body).contents[0].presentation?.roofText).toBeUndefined();
+  });
+});
+
+describe('CMS media compression before upload', () => {
+  it('compresses the chosen image, uploads the compressed file, shows per-field progress and the size line', async () => {
+    const compressed = new File([new Uint8Array(96 * 1024)], 'photo.avif', { type: 'image/avif' });
+    vi.doMock('../../apps/web/lib/media-compress', () => ({
+      compressForUpload: async (_file: File, kind: string, onProgress: (percent: number) => void) => {
+        expect(kind).toBe('image'); onProgress(42);
+        return { file: compressed, compressed: true, originalBytes: 3.4 * 1024 * 1024, outputBytes: compressed.size, format: 'AVIF', width: 1600, height: 900, notes: [], durationMs: 5 };
+      },
+    }));
+    const uploaded: File[] = [];
+    vi.stubGlobal('fetch', vi.fn(async (_url: string, init: RequestInit) => { uploaded.push((init.body as FormData).get('file') as File); return Response.json({ url: `/api/media/${'a'.repeat(64)}.avif`, type: 'image/avif' }); }));
+    mount();
+    const original = new File([new Uint8Array(1024)], 'photo.jpg', { type: 'image/jpeg' });
+    const input = screen.getByLabelText(/Upload image/) as HTMLInputElement;
+    expect(input.accept).toContain('image/avif');
+    fireEvent.change(input, { target: { files: [original] } });
+    await waitFor(() => expect(screen.getByText(/Uploaded: 3\.4 MB → 96 KB \(AVIF, 1600×900\)/)).toBeTruthy());
+    expect(uploaded).toHaveLength(1);
+    expect(uploaded[0].name).toBe('photo.avif'); expect(uploaded[0].type).toBe('image/avif');
+    expect((screen.getByLabelText('Image URL/reference') as HTMLInputElement).value).toBe(`/api/media/${'a'.repeat(64)}.avif`);
+    vi.doUnmock('../../apps/web/lib/media-compress');
   });
 });
