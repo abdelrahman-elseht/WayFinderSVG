@@ -193,6 +193,8 @@ export function WayfindingApp({ floorData, graph, contents, floorBundle, initial
   const [journeyStarted, setJourneyStarted] = useState(false);
   const [playbackPhase, setPlaybackPhase] = useState<PlaybackPhase>('idle'); const [playbackProgress, setPlaybackProgress] = useState(0); const [followCamera, setFollowCamera] = useState(true); const [followView, setFollowView] = useState(true); const [cardExpanded, setCardExpanded] = useState(false);
   const [playbackRouteKey, setPlaybackRouteKey] = useState('');
+  /** Counts every Go here: asking again for the route already shown must restart it exactly like a new route (the key alone does not change then). */
+  const [routeRequest, setRouteRequest] = useState(0);
   // Floor-change notice (D049): shown once per floor change per playback; playback is paused while it shows (noticePaused) and resumes when it ends.
   const [floorNotice, setFloorNotice] = useState<{ floorId: string } | null>(null); const noticePaused = useRef(false); const noticeShown = useRef(new Set<string>());
   const playbackTimer = useRef<number | null>(null); const playbackStartedAt = useRef(0);
@@ -545,7 +547,7 @@ export function WayfindingApp({ floorData, graph, contents, floorBundle, initial
     setPlaybackRouteKey(routeKey); playbackStartedAt.current = performance.now(); liveProgress.current = completeImmediately ? 1 : 0; setPlaybackProgress(completeImmediately ? 1 : 0); if (progressBar.current) progressBar.current.value = liveProgress.current; scrubberHandle.current?.set(liveProgress.current); setJourneyStarted(true); setFollowCamera(!completeImmediately);
     syncCaption(liveProgress.current, false); voicedIndexRef.current = completeImmediately ? captionIndexRef.current : -1;
     setPlaybackPhase(completeImmediately ? 'complete' : 'playing');
-  }, [routeKey, route?.status, basePlaybackParts.length, baseDurationMs, reducedMotion, syncCaption]);
+  }, [routeKey, routeRequest, route?.status, basePlaybackParts.length, baseDurationMs, reducedMotion, syncCaption]);
   // Not playing (paused, stopped, complete, a new language or plan): the caption follows the parked progress and nothing is spoken.
   useEffect(() => {
     if (playbackPhase === 'playing') return;
@@ -593,7 +595,7 @@ export function WayfindingApp({ floorData, graph, contents, floorBundle, initial
   /** The map's + and - buttons: the overview zoom (0.6 to 3 of the default view; the map also stops at its touch limit) and one step of the Follow view camera (D053). */
   function zoomBy(factor: number) { setZoom(value => Math.min(3, Math.max(.6, value * factor))); setZoomNudge(previous => ({ n: previous.n + 1, factor })); }
   function resetKiosk() { stopPlayback(); setOriginFloorId(defaultOriginDirectory.floor.id); void ensureFloorBundle(defaultOriginDirectory.floor.id).then(() => setFloorId(defaultOriginDirectory.floor.id)).catch(error => setBundleLoadError(String(error))); setCustomStartId(null); setDestinationId(null); setRouteArmed(false); setSelectedTransitionId(null); setSelectedId(null); setSignLanguageRoomId(null); setQuery(''); setCategory('all'); setJourneyStarted(false); setFollowView(true); setZoom(1); setReset(value => value + 1); setKioskResets(value => value + 1); setKbDriven(false); audio.current?.stop(); }
-  function goToRoom(id: string) { setKbDriven(false); stopPlayback(); setSelectedTransitionId(null); setDestinationId(id); setRouteArmed(true); setSelectedId(id); // A cross-floor route opens the route-choice dialog first; the panel swap behind it follows in its own render so the dialog is not held up by it (D038).
+  function goToRoom(id: string) { setKbDriven(false); stopPlayback(); setRouteRequest(count => count + 1); setSelectedTransitionId(null); setDestinationId(id); setRouteArmed(true); setSelectedId(id); // A cross-floor route opens the route-choice dialog first; the panel swap behind it follows in its own render so the dialog is not held up by it (D038).
     if (allRooms.find(room => room.id === id)?.floorId !== startFloorId) startTransition(() => setMode('navigate')); else setMode('navigate');
     setJourneyStarted(false); setPlaybackPhase('idle'); }
   /** Every way the start changes: stop the route, keep the destination, and wait for Go (D051). */

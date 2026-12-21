@@ -80,3 +80,7 @@ Branch `opt/optimisation01-tts-reach` (user prompt: Rewind/Stop buttons, 80/20 G
 - F3: `.rp-actions` is `1fr : 4fr` (Start here 20%, Go here 80%) in both modes; the Start here label wraps and uses a smaller font.
 - Tests: `tests/unit/audio-boundary.test.ts`, `tests/unit/card-speech.test.ts`, `tests/integration/room-popup-tts.test.tsx`; `room-popup.test.tsx` and `app-state.qa.test.tsx` were adjusted for word spans and the extra `speak` options argument.
 - Known limit: highlight accuracy depends on browser boundary support (see KNOWN_ISSUES.md).
+
+## Go here again no longer hides the route - 21 December 2026
+
+Branch `opt/optimisation01-tts-reach`. Bug: after Low reach (or normal) Go here on a room, Go here on the same room again left `playbackPhase` at `idle` with the line hidden until Play was pressed, because the route start effect in `WayfindingApp.tsx` depends on `routeKey` and the key is unchanged. `goToRoom` now increments `routeRequest` (an effect dependency), so a repeated request restarts or completes the route like the first Go here; no extra work in the tap beyond one state set (D038/D048 unaffected). Floor-change and idle-reset clearing are unchanged. Regression: `tests/integration/route-rerequest.test.tsx` (normal, reduced motion, Low reach). Details in KNOWN_ISSUES.md.

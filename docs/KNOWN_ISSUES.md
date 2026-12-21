@@ -51,6 +51,14 @@ The complete source/semantic bundle is available as configured floor `01`; inter
 - Symptom 1: after a route played, picking another start immediately computed and played a route to the old destination (and opened the lift/escalator dialog for cross-floor). Cause: the route was derived from start and destination state with no explicit "go" gate. Fix: `routeArmed` state in `WayfindingApp`; start changes disarm and stop playback, the new "Go" button or Go here re-arms (D051).
 - Symptom 2: a route from a 01 room (Start here, or the start select) to a GF room began at the kiosk / Main Entrance. Cause: `changeFloor` (FloorSwitch and Low reach map pane) cleared `customStartId`, and the visitor must switch floors between "Start here" on one floor and "Go here" on the other. Fix: the start is kept across floor changes (both directions). Tests: `tests/integration/start-point-state.test.tsx`.
 
+## Fixed: Go here again on the same room left the route line hidden (2026-12-21)
+
+- Symptom: after Go here on a room, pressing Go here on that same room again (normal or Low reach mode, from the room card or the keyboard room list) kept the Directions panel but hid the route line and left playback at `idle` until Play was pressed. Visitors described it as "the routes get deleted until I restart the app".
+- Cause: `goToRoom` stops playback and sets the phase to `idle`; the effect that starts or completes a route only reruns when `routeKey` changes, and it does not for the same route. `staticReveal` is 0 for an idle phase at progress 0, so the drawn line stayed hidden.
+- Fix: `goToRoom` bumps a `routeRequest` counter that is a dependency of that effect, so asking again for the same route restarts it exactly like the first Go here (plays, or completes at once under reduced motion). Test: `tests/integration/route-rerequest.test.tsx`.
+- Unchanged by design: switching floors clears the destination, and the 90 s idle reset clears the route, the start and Low reach.
+- Note: in Low reach, tapping the room that is already selected in the Rooms list keeps the Rooms section open; its card is on the Room tab.
+
 ## Current routing scope
 
 Drawing-based navigation is enabled. The source-constrained graph contains 149 nodes and 148 edges and serves all 54 directory approach endpoints. Candidate provenance does not blanket-disable routes; wall/enclosure checks remain mandatory. A named Main Entrance planning origin supplies a usable default while the physical kiosk is unconfigured.
