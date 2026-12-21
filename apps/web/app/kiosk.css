@@ -103,6 +103,7 @@
 /* Floor-change notice (D049): dims the whole page; the route bar row and the Low reach strip are lifted above it so the arrow points at something visible. */
 .floor-notice{--notice-fade:250ms;position:fixed;inset:0;z-index:var(--qa-z-notice);display:grid;place-items:center;padding:var(--qa-pad);background:color-mix(in srgb,var(--ink) 72%,transparent);color:var(--white);font-family:var(--font-ui);text-align:center;cursor:pointer;animation:floor-notice-in var(--notice-fade) ease-out}
 .floor-notice.is-closing{pointer-events:none;animation:floor-notice-out var(--notice-fade) ease-in forwards}
+.floor-notice.is-closing.is-held{pointer-events:auto}
 .floor-notice-body{display:grid;justify-items:center;gap:var(--qa-gap)}
 .floor-notice-title{margin:0;font-size:calc(var(--qa-fs-title) * 3 * var(--qa-scale));font-weight:700;line-height:1.15}
 .floor-notice-pointer{--notice-gap:calc(var(--qa-gap) * 3 * var(--qa-scale));position:absolute;left:50%;bottom:calc(var(--lr-g,12px) + var(--lr-t,72px) + var(--notice-gap));transform:translateX(-50%);display:grid;justify-items:center;gap:var(--qa-gap);margin-bottom:var(--notice-gap);max-width:calc(100% - 2 * var(--qa-pad))}

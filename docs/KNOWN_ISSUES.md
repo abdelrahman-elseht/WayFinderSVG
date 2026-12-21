@@ -162,3 +162,8 @@ omit that connector.
 - Low-confidence Drive-folder to room mappings that the user approved: G-30 Meeting Room (three meeting rooms exist: G-30, F-53, S-13; the photo cannot show the floor), F-35 VR & XR Lab (folder "معمل الواقع الافتراضى والممتد 2"), F-54 Visual training. G-16 Audio Visual is medium confidence (the folder is named for the stage control room, which also matches G-44). Confirm with academy staff.
 - F-36, F-51 and F-54 pictures are single-device close-ups, not room views.
 - `tests/unit/public-navigation-bundle.test.ts` (elevator point of `B03-01-admin-node-lift-transition`) was already failing before this change (baseline); it reads navigation graph data, not content, and is unrelated to the photos.
+
+## Taps that close an overlay on press (D063)
+
+- `TransitionChoiceDialog`'s backdrop closes on `onMouseDown` (tap outside the dialog = cancel). The rest of that tap (click) can reach the map under the finger and select the block there; the floor-change notice had the same flaw and is fixed (D063). The dialog's cancel also clears the destination, so the visible effect is a stray card, not a wrong route. Not changed here (out of scope of the report); the same "stay the target until the click" rule would fix it.
+- Other overlays that remove themselves on pointer-down were not audited beyond these two.

@@ -3,9 +3,11 @@
 // arrow pointing down at the route bar. The title is centred over the map; the hint and the arrow sit just above the caption box (or the bar when
 // there is no caption), centred on the route dock, found by measuring the DOM once on mount. It lasts FLOOR_NOTICE_MS, then fades out; a tap anywhere or any key ends it early. It renders no
 // live region (WayfindingApp announces the change in its own live-status region, so focus is never moved) and never takes focus.
+// A tap is one gesture: the notice ends at pointer-down (playback continues, the fade starts) but stays the tap's target until its click has been taken, so the click is never
+// delivered to the map under the finger (it would select the block there and open its card instead of the destination's, D063). A finger held past the fade keeps it mounted too. Only the tap that ends the notice is held; a press during the fade is not.
 // Does not own: pausing or resuming playback, the once-per-change rule, or lifting the route bar above the overlay (WayfindingApp and kiosk.css do that through onContinue and data-floor-notice).
 // Reduced motion: the overlay appears and disappears without a fade (data-reduced).
-// Tests: tests/integration/floor-change-notice.test.tsx
+// Tests: tests/integration/floor-change-notice.test.tsx, tests/integration/transition-keeps-destination.test.tsx
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { ArrowDown } from 'lucide-react';
 import type { Language } from '@wayfinding/map-engine';
@@ -14,6 +16,8 @@ import { t } from '@wayfinding/i18n';
 export const FLOOR_NOTICE_MS = 4000;
 /** Length of the fade-out; must match --notice-fade in app/kiosk.css. */
 export const FLOOR_NOTICE_FADE_MS = 250;
+/** After the finger lifts, how long the notice waits for the click of that tap (it follows pointer-up at once; this only bounds a tap that sends none). */
+export const FLOOR_NOTICE_CLICK_GRACE_MS = 400;
 const MODIFIER_KEYS = new Set(['Shift', 'Control', 'Alt', 'Meta', 'CapsLock']);
 
 export function FloorChangeNotice({ floorName, language, rtl, reducedMotion, onContinue, onGone }: {
@@ -25,13 +29,22 @@ export function FloorChangeNotice({ floorName, language, rtl, reducedMotion, onC
 }) {
   const [closing, setClosing] = useState(false);
   const [pointer, setPointer] = useState<CSSProperties | undefined>(undefined);
-  const closed = useRef(false);
+  const [held, setHeld] = useState(false);
+  const closed = useRef(false); const faded = useRef(false); const gesture = useRef(false); const graceTimer = useRef<number | null>(null);
   const callbacks = useRef({ onContinue, onGone }); callbacks.current = { onContinue, onGone };
   const end = useRef(() => {});
+  // The notice goes once it has faded and no tap of it is still in progress.
+  const finish = useRef(() => {});
+  finish.current = () => { if (faded.current && !gesture.current) callbacks.current.onGone(); };
   end.current = () => {
     if (closed.current) return;
     closed.current = true; setClosing(true); callbacks.current.onContinue();
-    window.setTimeout(() => callbacks.current.onGone(), reducedMotion ? 0 : FLOOR_NOTICE_FADE_MS);
+    window.setTimeout(() => { faded.current = true; finish.current(); }, reducedMotion ? 0 : FLOOR_NOTICE_FADE_MS);
+  };
+  const release = () => {
+    if (graceTimer.current !== null) { window.clearTimeout(graceTimer.current); graceTimer.current = null; }
+    if (!gesture.current) return;
+    gesture.current = false; setHeld(false); finish.current();
   };
   // Anchor the hint and the arrow to the route bar: horizontally on the centre of the dock, vertically a --notice-gap above its first box.
   useLayoutEffect(() => {
@@ -45,10 +58,13 @@ export function FloorChangeNotice({ floorName, language, rtl, reducedMotion, onC
     const timer = window.setTimeout(() => end.current(), FLOOR_NOTICE_MS);
     const onKey = (event: KeyboardEvent) => { if (!MODIFIER_KEYS.has(event.key)) end.current(); };
     window.addEventListener('keydown', onKey, true);
-    return () => { window.clearTimeout(timer); window.removeEventListener('keydown', onKey, true); };
+    return () => { window.clearTimeout(timer); if (graceTimer.current !== null) window.clearTimeout(graceTimer.current); window.removeEventListener('keydown', onKey, true); };
   }, []);
-  return <div className={`floor-notice${closing ? ' is-closing' : ''}`} data-testid="floor-notice" data-reduced={reducedMotion ? 'true' : undefined} dir={rtl ? 'rtl' : 'ltr'} lang={language} aria-hidden="true"
-    onPointerDown={event => { event.preventDefault(); event.stopPropagation(); end.current(); }}>
+  return <div className={`floor-notice${closing ? ' is-closing' : ''}${held ? ' is-held' : ''}`} data-testid="floor-notice" data-reduced={reducedMotion ? 'true' : undefined} dir={rtl ? 'rtl' : 'ltr'} lang={language} aria-hidden="true"
+    onPointerDown={event => { event.preventDefault(); event.stopPropagation(); if (!closed.current) { gesture.current = true; setHeld(true); } end.current(); }}
+    onPointerUp={() => { if (gesture.current && graceTimer.current === null) graceTimer.current = window.setTimeout(release, FLOOR_NOTICE_CLICK_GRACE_MS); }}
+    onPointerCancel={release}
+    onClick={event => { event.preventDefault(); event.stopPropagation(); release(); }}>
     <div className="floor-notice-body">
       <p className="floor-notice-title" data-testid="floor-notice-title">{t(language, 'floorNoticeGoing')} {floorName}</p>
     </div>
