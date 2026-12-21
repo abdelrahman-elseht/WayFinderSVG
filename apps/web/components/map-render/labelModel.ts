@@ -1,15 +1,16 @@
-// Owns: which blocks get a roof name and the text each shows (CMS sticker label first, else the room name in the active language).
+// Owns: which blocks get a roof name and the text each shows (a sticker label typed in the CMS first, shown as typed; else the room name in the active language, formatted by display-name.ts, D061).
 // Does not own: label eligibility rules (../map-label-policy.ts), text fitting (roofTextLayout.ts) or rendering (RoofNames.tsx).
 import type { Language, Room, RoomContent } from '@wayfinding/map-engine';
 import type { MapBlock } from '../mapBlocks';
 import { shouldDisplayMapLabel } from '../map-label-policy';
 import { categoryColors } from '../palette';
+import { roomName } from '../../lib/display-name';
 import type { RoofLabelInput } from './roofTextLayout';
 
 export const stickerLabelsFor = (contents?: RoomContent[]) => new Map((contents ?? []).map(item => [item.id, item.presentation?.stickerLabel]));
 export const roofTextOptionsFor = (contents?: RoomContent[]) => new Map((contents ?? []).flatMap(item => item.presentation?.roofText ? [[item.id, item.presentation.roofText] as const] : []));
 export const roomLabelText = (room: Room, stickers: ReturnType<typeof stickerLabelsFor>, language: Language) =>
-  stickers.get(room.contentRef)?.[language]?.trim() || room.name[language];
+  stickers.get(room.contentRef)?.[language]?.trim() || roomName(room, language);
 
 /** A roof-name input plus the roof colour (for ink contrast) and roof height (world units above the floor). */
 /** customInk is the CMS text colour; absent = automatic ink per roof state. */

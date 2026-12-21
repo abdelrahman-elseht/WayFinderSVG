@@ -8,9 +8,9 @@ test('Floor 02 directory, keyboard switching, routing and Arabic', async ({ page
   await floor.press('End');
   await expect(floor).toHaveValue('02');
   await page.getByRole('button', { name: 'Browse', exact: true }).click();
-  await expect(page.locator('[data-room-id="B03-02-S-11"]').first()).toContainText('CALIBRATION LAB');
+  await expect(page.locator('[data-room-id="B03-02-S-11"]').first()).toContainText('Calibration Lab');
   await page.getByRole('button', { name: 'Navigate', exact: true }).click();
-  await page.getByTestId('start-select').selectOption('B03-02-S-01');
+  await page.getByTestId('start-select').selectOption('B03-02-S-13'); // Meeting Room (Corridor 1 is not in the lists, D061)
   await page.getByTestId('destination-select').selectOption('B03-02-S-11');
   await expect(page.getByTestId('playback-toggle')).toBeVisible();
   await expect(page.getByTestId('arrival-note')).toContainText('double door on Corridor 1');
@@ -28,7 +28,7 @@ test('Floor 02 raised lift car and map label both select the elevator lobby', as
   await page.goto('/');
   await page.getByTestId('floor-select').selectOption('02');
   const map = page.getByTestId('floor-map');
-  const label = map.getByRole('button', { name: 'ELEVATOR LOBBY, S-04', exact: true });
+  const label = map.getByRole('button', { name: 'Elevator Lobby, S-04', exact: true });
   const details = page.getByTestId('room-details');
   await expect(label).toBeVisible();
   await expect(details).toHaveCount(0);
@@ -41,12 +41,12 @@ test('Floor 02 raised lift car and map label both select the elevator lobby', as
   });
   expect(await canvas.evaluate((el, { x, y }) => document.elementFromPoint(x, y) === el, roof)).toBe(true);
   await page.mouse.click(roof.x, roof.y);
-  await expect(details.getByRole('heading', { name: 'ELEVATOR LOBBY' })).toBeVisible();
+  await expect(details.getByRole('heading', { name: 'Elevator Lobby' })).toBeVisible();
   await expect(details.getByText('S-04', { exact: true })).toBeVisible();
 
   await details.getByRole('button', { name: 'Close', exact: true }).click();
   await label.click();
-  await expect(details.getByRole('heading', { name: 'ELEVATOR LOBBY' })).toBeVisible();
+  await expect(details.getByRole('heading', { name: 'Elevator Lobby' })).toBeVisible();
   await expect(details.getByText('S-04', { exact: true })).toBeVisible();
 });
 

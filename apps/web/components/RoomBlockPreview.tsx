@@ -9,6 +9,7 @@ import { roomBlock, type MapBlock } from './mapBlocks';
 import { categoryColors } from './palette';
 import { SourceThumbnail } from './DestinationDetails';
 import { RoofNames, type RoofHoverHandle } from './map-render/RoofNames';
+import { roomName } from '../lib/display-name';
 import { roofNameBlocks, roofTextOptionsFor, stickerLabelsFor } from './map-render/labelModel';
 import { KIOSK_REFERENCE_CANVAS, defaultRefPx, viewBoxExtent } from './map-render/roofPlan';
 
@@ -54,7 +55,7 @@ export default function RoomBlockPreview(props: Props) {
   const [supported, setSupported] = useState<boolean | null>(null);
   const block = roomBlock(props.room, props.content, props.colorGroups);
   const color = presentationColor(props.content, props.colorGroups) ?? categoryColors[props.room.category];
-  const label = props.content.presentation?.stickerLabel?.[props.language]?.trim() || props.room.name[props.language];
+  const label = props.content.presentation?.stickerLabel?.[props.language]?.trim() || roomName(props.room, props.language);
   const fallback = <div className="cms-block-fallback"><SourceThumbnail room={props.room} floor={props.floor} language={props.language} /><div className="cms-block-swatch" dir={props.language === 'ar' ? 'rtl' : 'ltr'}><i style={{ backgroundColor: color }} /><span>{label} <bdi>{props.room.code}</bdi> <code>{color}</code></span></div><p>{!block ? (props.language === 'ar' ? 'لا توجد حدود موثقة لهذه الغرفة. عرض الرسم فقط.' : 'No source-derived footprint is available for this room. Showing drawing detail only.') : (props.language === 'ar' ? 'معاينة المجسم غير متاحة دون WebGL.' : '3D preview unavailable without WebGL. Showing drawing detail only.')}</p></div>;
   return <section className="cms-block-preview" aria-label={props.language === 'ar' ? 'معاينة مجسم الغرفة' : 'Room block preview'} data-room-id={props.room.id} data-color={color}>
     {!block || supported === false ? fallback : <MapBoundary fallback={fallback}><Canvas orthographic camera={{ position: [5, 30, 22], near: .1, far: 150 }} gl={{ antialias: true, alpha: true }} dpr={[1, 2]} onCreated={({ gl }) => {

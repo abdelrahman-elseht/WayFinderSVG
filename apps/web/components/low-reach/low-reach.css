@@ -55,7 +55,7 @@
 
 /* Rooms. */
 .lr-rooms{display:grid;grid-template-columns:calc(var(--lr-rail-w) * 2.6) minmax(0,1fr);gap:var(--lr-g);height:100%;min-height:0}
-.lr-filters{display:flex;flex-direction:column;gap:var(--lr-g);min-width:0}
+.lr-filters{display:flex;flex-direction:column;gap:var(--lr-g);min-width:0;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:calc(var(--lr-ring) + 2px)}
 .lr-search{position:relative;display:flex;align-items:center;gap:var(--lr-g);min-height:var(--lr-t);padding-inline:var(--lr-g);border:2px solid var(--brand);border-radius:var(--lr-r);background:var(--white)}
 .lr-search input{flex:1;min-width:0;min-height:var(--lr-t);border:0;background:none;color:var(--ink);font-size:var(--lr-body)}
 .lr-search input:focus-visible{outline:none}
@@ -72,15 +72,15 @@
 .lr-arrow{margin-inline-start:auto}
 .lr-room[data-highlight]{outline:var(--lr-ring) solid var(--brand-navy);outline-offset:-2px}
 
-/* Map: pad, stepper, floors. The pad keeps screen directions in Arabic too. */
+/* Map: pad and stepper (the floor buttons are in Rooms, D061). The pad keeps screen directions in Arabic too. */
 .lr-map{display:flex;flex-wrap:wrap;align-items:flex-start;gap:calc(var(--lr-g) * 2)}
 .lr-pad{direction:ltr;display:grid;grid-template-columns:repeat(3,var(--lr-t));grid-auto-rows:var(--lr-t);gap:var(--lr-g)}
 .lr-pad-btn{padding:0;touch-action:none;user-select:none;-webkit-user-select:none}
 .lr-stepper{display:grid;gap:var(--lr-g);min-width:calc(var(--lr-rail-w) * 2.2)}
 .lr-step-readout{margin:0;min-height:calc(var(--lr-body) * 2.6);font-size:var(--lr-body);font-weight:700;color:var(--brand-navy);overflow-wrap:anywhere}
 .lr-step-buttons{display:flex;flex-wrap:wrap;gap:var(--lr-g)}
-.lr-floors{display:flex;flex-direction:column;gap:var(--lr-g)}
-.lr-floor{flex-direction:column;gap:0}.lr-floor small{font-size:var(--lr-small);font-weight:400}
+.lr-floors{display:flex;flex-wrap:wrap;gap:var(--lr-g)}
+.lr-floor{flex:1 1 0;flex-direction:column;gap:0}.lr-floor small{font-size:var(--lr-small);font-weight:400}
 
 /* Route. */
 .lr-route{display:grid;gap:var(--lr-g)}

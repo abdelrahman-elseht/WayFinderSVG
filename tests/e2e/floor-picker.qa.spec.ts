@@ -10,7 +10,7 @@ test('floor picker navigates between registered Ground and First Floor bundles',
   await picker.selectOption(other);
   await expect(page).toHaveURL(new RegExp(`\\?floor=${other}$`));
   await expect(picker).toHaveValue(other);
-  await expect(page.getByTestId('start-select').locator('option').filter({ hasText: other === '01' ? 'F-01' : 'G-01' })).toHaveCount(1);
+  await expect(page.getByTestId('start-select').locator('option').filter({ hasText: other === '01' ? 'F-07' : 'G-01' })).toHaveCount(1);
   await picker.selectOption(initial);
   await expect(page).toHaveURL(new RegExp(`\\?floor=${initial}$`));
   await expect(picker).toHaveValue(initial);

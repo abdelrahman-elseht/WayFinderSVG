@@ -1,6 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { mkdirSync, writeFileSync } from 'node:fs';
+import { cardAction } from './helpers/tap-room';
 
 const artifacts = 'artifacts/qa/floor-01';
 mkdirSync(artifacts, { recursive: true });
@@ -12,7 +13,7 @@ async function ready(page: Page) {
 }
 async function browse(page: Page) {
   await page.getByRole('button', { name: 'Browse', exact: true }).click();
-  await expect(page.getByTestId('room-directory').locator('[data-room-id]')).toHaveCount(54);
+  await expect(page.getByTestId('room-directory').locator('[data-room-id]')).toHaveCount(31); // 54 blocks, 23 corridors/stairs/lobbies/storage/IT/service rooms are not listed (D061)
 }
 async function journey(page: Page, start = 'F-01', end = 'F-50') {
   await page.getByTestId('start-select').selectOption(`B03-01-${start}`);
@@ -31,7 +32,7 @@ test('configured floor, prepared vector asset, private sources and clean applica
   await ready(page);
   await expect(page.getByTestId('start-select')).toHaveValue('');
   await expect(page.getByTestId('kiosk-status')).toContainText('Choose a starting point');
-  await expect(page.getByTestId('start-select').locator('option')).toHaveCount(55);
+  await expect(page.getByTestId('start-select').locator('option')).toHaveCount(32); // the default option plus the 31 listed rooms of this floor (D061)
   const response = await request.get('/maps/B03/01/master.svg');
   expect(response.status()).toBe(200);
   const svg = await response.text();
@@ -48,10 +49,10 @@ test('configured floor, prepared vector asset, private sources and clean applica
 test('all mapped entries, code and Arabic search, keyboard and candidate source footprint', async ({ page }) => {
   await ready(page); await browse(page);
   await page.getByRole('searchbox').fill('F-31');
-  const library = page.getByRole('button', { name: 'LIBRARY F-31 · Other', exact: true });
+  const library = page.getByRole('button', { name: 'Library F-31 · Other', exact: true });
   await expect(library).toBeVisible();
   await library.focus(); await page.keyboard.press('Enter');
-  await expect(page.getByTestId('room-details').getByRole('heading')).toHaveText('LIBRARY');
+  await expect(page.getByTestId('room-details').getByRole('heading')).toHaveText('Library');
   await shot(page, 'selection-en');
   await page.getByTestId('language-toggle').click();
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
@@ -147,8 +148,9 @@ test('missing start, unsupported destinations and unknown accessibility fail clo
   await expect(page.getByTestId('playback-toggle')).toHaveCount(0);
   await page.getByRole('checkbox').uncheck();
   for (const [code, note] of [['F-17', 'Navigation is unavailable'], ['F-49', 'do not establish its walking surface'], ['F-57', 'Navigation remains unavailable']]) {
-    await page.getByTestId('destination-select').selectOption(`B03-01-${code}`);
+    await cardAction(page, `B03-01-${code}`, 'Go here'); // these blocks are not in the destination select (D061)
     await expect(page.getByTestId('route-status')).toHaveClass(/\bunavailable\b/);
+    await expect(page.getByTestId('destination-select').locator(`option[value="B03-01-${code}"]`)).toHaveCount(1); // the chosen room is still shown in the select
     await expect(page.getByTestId('room-details').locator('.room-navigation-note')).toContainText(note);
   }
   await shot(page, 'blocked-en');
@@ -240,6 +242,6 @@ test('WebGL-disabled fallback retains all source-label destinations', async ({ p
   await browse(page);
   await page.getByRole('searchbox').fill('F-31');
   await page.getByTestId('room-directory').locator('[data-room-id="B03-01-F-31"]').click();
-  await expect(page.getByTestId('room-details')).toContainText('LIBRARY');
+  await expect(page.getByTestId('room-details')).toContainText('Library');
   await shot(page, 'webgl-fallback');
 });

@@ -1,6 +1,7 @@
 'use client';
 
 import type { Language, Room, RoomContent } from '@wayfinding/map-engine';
+import { roomName } from '../lib/display-name';
 
 export function isPlaceholderVideo(content: RoomContent) {
   const video = content.signLanguageVideo;
@@ -11,8 +12,8 @@ export function isPlaceholderVideo(content: RoomContent) {
 export function RoomContentPresentation({ room, content, language, preview = false, fallback, showImage = true }: { room: Room; content: RoomContent; language: Language; preview?: boolean; fallback?: React.ReactNode; showImage?: boolean }) {
   const alternate = language === 'en' ? 'ar' : 'en';
   return <section className="room-content-presentation" aria-label={language === 'ar' ? 'محتوى الغرفة' : 'Room content'}>
-    <h2>{room.name[language]}</h2>
-    <p className="alternate-name" lang={alternate} dir={alternate === 'ar' ? 'rtl' : 'ltr'}>{room.name[alternate]}</p>
+    <h2>{roomName(room, language)}</h2>
+    <p className="alternate-name" lang={alternate} dir={alternate === 'ar' ? 'rtl' : 'ltr'}>{roomName(room, alternate)}</p>
     <p className="room-description">{content.description[language]}</p>
     {!content.image && fallback}
     {showImage && content.image && <img className="room-content-image" src={content.image} alt={content.imageAlt[language]} decoding="async" loading="lazy" />}

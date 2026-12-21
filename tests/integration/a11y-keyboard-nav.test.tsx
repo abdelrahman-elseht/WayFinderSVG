@@ -43,7 +43,7 @@ describe('keyboard access', () => {
   it('filters while typing, shows a polite count, and Escape clears', async () => {
     const user = mount();
     await user.click(screen.getByRole('link', { name: 'Search destination' }));
-    await user.keyboard('storage');
+    await user.keyboard('room'); // storage rooms are not offered by the keyboard search (D061)
     const count = document.getElementById('kb-count')!;
     expect(count.getAttribute('aria-live')).toBe('polite');
     expect(count.textContent).toMatch(/^\d+ matches$/);

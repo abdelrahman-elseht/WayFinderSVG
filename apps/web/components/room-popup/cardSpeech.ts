@@ -7,6 +7,7 @@
 import type { Language, Room, RoomContent } from '@wayfinding/map-engine';
 import type { TTSService } from '@wayfinding/audio';
 import { t } from '@wayfinding/i18n';
+import { roomName } from '../../lib/display-name';
 
 export type SpeechPartId = 'name' | 'code' | 'description' | 'status' | 'partialRoute' | 'routeNote' | 'partialNote';
 /** One piece of the spoken text. `start` is its offset in `CardSpeech.text`, so `text.slice(start, start + part.text.length) === part.text`. */
@@ -40,7 +41,7 @@ export function noteParts(room: Room, language: Language): { id: SpeechPartId; t
 /** Builds the spoken text once; the card renders its description and notes from the same parts, so spans and speech cannot drift apart. */
 export function buildCardSpeech(room: Room, content: Pick<RoomContent, 'description'> | null | undefined, language: Language): CardSpeech {
   const raw: { id: SpeechPartId; text: string }[] = [
-    { id: 'name', text: room.name[language] },
+    { id: 'name', text: roomName(room, language) },
     { id: 'code', text: room.code },
     { id: 'description', text: content?.description[language] || t(language, 'descriptionUnavailable') },
     ...noteParts(room, language),

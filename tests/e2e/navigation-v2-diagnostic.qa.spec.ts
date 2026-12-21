@@ -1,5 +1,13 @@
 import { readFileSync, mkdirSync } from 'node:fs';
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
+import { cardAction } from './helpers/tap-room';
+
+/** A listed room comes from the select; corridors, stairs, storage and the like are not in the selects (D061), so their block is tapped. */
+async function chooseRoom(page: Page, role: 'start' | 'destination', id: string) {
+  const select = page.getByTestId(`${role}-select`);
+  if (await select.locator(`option[value="${id}"]`).count()) await select.selectOption(id);
+  else await cardAction(page, id, role === 'start' ? 'Start here' : 'Go here');
+}
 
 const artifactDirectory = 'artifacts/navigation-v2/port-5250-e2e';
 const matrixPath = 'artifacts/navigation-v2/route-coverage-matrix.json';
@@ -19,8 +27,8 @@ function readMatrix(path: string): Matrix {
 }
 
 async function choosePair(page: import('@playwright/test').Page, from: string, to: string) {
-  await page.getByTestId('start-select').selectOption(`B03-GF-${from}`);
-  await page.getByTestId('destination-select').selectOption(`B03-GF-${to}`);
+  await chooseRoom(page, 'start', `B03-GF-${from}`);
+  await chooseRoom(page, 'destination', `B03-GF-${to}`);
   const status = page.getByTestId('route-status');
   await expect(status).toBeVisible();
   return status;
@@ -67,15 +75,15 @@ test('restored destinations and Meeting Room approach render on the source plan'
   await page.goto('/');
   const status = page.getByTestId('route-status');
   for (const code of ['G-05', 'G-42']) {
-    await page.getByTestId('start-select').selectOption('B03-GF-G-01');
-    await page.getByTestId('destination-select').selectOption(`B03-GF-${code}`);
+    await chooseRoom(page, 'start', 'B03-GF-G-01');
+    await chooseRoom(page, 'destination', `B03-GF-${code}`);
     await expect(status).toHaveClass(/\bok\b/);
     await page.waitForTimeout(1800);
     await page.screenshot({ path: `${artifactDirectory}/restored-g01-${code.toLowerCase()}.png`, fullPage: true });
   }
 
-  await page.getByTestId('start-select').selectOption('B03-GF-G-44');
-  await page.getByTestId('destination-select').selectOption('B03-GF-G-30');
+  await chooseRoom(page, 'start', 'B03-GF-G-44');
+  await chooseRoom(page, 'destination', 'B03-GF-G-30');
   await expect(status).toHaveClass(/\bok\b/);
   await expect(status).toContainText('Route on floor plan');
   await page.waitForTimeout(1800);
@@ -87,8 +95,8 @@ test('G-39/G-40 stay disconnected in both directions', async ({ page }) => {
   await expect(page.getByTestId('navigation-v2-diagnostic-banner')).toContainText('G-39 and G-40 have no incident edges');
   const status = page.getByTestId('route-status');
   for (const [from, to] of [['G-39', 'G-40'], ['G-40', 'G-39']]) {
-    await page.getByTestId('start-select').selectOption(`B03-GF-${from}`);
-    await page.getByTestId('destination-select').selectOption(`B03-GF-${to}`);
+    await chooseRoom(page, 'start', `B03-GF-${from}`);
+    await chooseRoom(page, 'destination', `B03-GF-${to}`);
     await expect(status).toHaveClass(/unavailable/);
     await expect(status).toContainText('No confirmed open route connects these points');
   }
@@ -110,8 +118,8 @@ test('Arabic RTL, keyboard route selection, reduced motion and accessible-only f
   await page.keyboard.press('Enter');
   await expect(page.getByTestId('route-status')).toBeVisible();
 
-  await page.getByTestId('start-select').selectOption('B03-GF-G-39');
-  await page.getByTestId('destination-select').selectOption('B03-GF-G-40');
+  await chooseRoom(page, 'start', 'B03-GF-G-39');
+  await chooseRoom(page, 'destination', 'B03-GF-G-40');
   const accessibleOnly = page.locator('.checkbox-label input[type="checkbox"]');
   await accessibleOnly.check();
   await expect(page.getByTestId('route-status')).toHaveClass(/unavailable/);

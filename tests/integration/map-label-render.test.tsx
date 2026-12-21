@@ -26,6 +26,7 @@ vi.mock('../../apps/web/components/map-render/roofNamesModel', async () => {
   };
 });
 import { RoofNames } from '../../apps/web/components/map-render/RoofNames';
+import { roomName } from '../../apps/web/lib/display-name';
 
 const corridors = ['B03-GF-G-02', 'B03-GF-G-03', 'B03-GF-G-04', 'B03-01-F-01', 'B03-01-F-02', 'B03-01-F-03', 'B03-01-F-04', 'B03-01-F-05', 'B03-01-F-06', 'B03-01-F-49'];
 const rooms = [...ground.rooms, ...first.rooms] as unknown as Room[];
@@ -36,7 +37,21 @@ describe('roof name blocks', () => {
     const blocks = blocksOf(rooms); const named = roofNameBlocks(blocks, rooms, stickerLabelsFor(), language);
     expect(named.some(block => corridors.includes(block.id))).toBe(false);
     expect(named.length).toBe(blocks.filter(block => !corridors.includes(block.id)).length);
-    for (const block of named) { const room = rooms.find(item => item.id === block.id)!; expect(block.name).toBe(room.name[language]); expect(block.code).toBe(room.code); expect(block.dir).toBe(language === 'ar' ? 'rtl' : 'ltr'); }
+    for (const block of named) { const room = rooms.find(item => item.id === block.id)!; expect(block.name).toBe(roomName(room, language)); expect(block.code).toBe(room.code); expect(block.dir).toBe(language === 'ar' ? 'rtl' : 'ltr'); }
+  });
+  it('writes every room name through the one formatter (D061): VIP, IT, AV, Stairs N, Title Case', () => {
+    const blocks = blocksOf(rooms); const named = roofNameBlocks(blocks, rooms, stickerLabelsFor(), 'en');
+    const nameOf = (code: string) => named.find(block => block.code === code)?.name;
+    expect(nameOf('G-07')).toBe('VIP Salon'); expect(nameOf('G-44')).toBe('AV Control Room'); expect(nameOf('G-49')).toBe('HVAC Cabinet');
+    expect(nameOf('G-51')).toBe('IT Room'); expect(nameOf('F-56')).toBe('IT Room'); expect(nameOf('F-17')).toBe('Stairs 3'); expect(nameOf('G-23')).toBe('Stairs 2');
+    expect(nameOf('G-45')).toBe('Physical Disability'); expect(nameOf('F-11')).toBe('Bionics and Rehabilitation Lab'); expect(nameOf('F-31')).toBe('Library');
+    expect(named.some(block => /^[A-Z ]+$/.test(block.name) && block.name.length > 3 && !['VIP', 'IT'].includes(block.name))).toBe(false);
+    const arabic = roofNameBlocks(blocks, rooms, stickerLabelsFor(), 'ar'); expect(arabic.find(block => block.code === 'G-07')?.name).toBe(rooms.find(room => room.code === 'G-07')!.name.ar);
+  });
+  it('shows a sticker label typed in the CMS exactly as typed', () => {
+    const room = rooms.find(item => roomBlock(item) && !corridors.includes(item.id))! as Room;
+    const content = { id: room.contentRef, presentation: { stickerLabel: { en: 'sTAIRS vip', ar: '' } } } as RoomContent;
+    expect(roofNameBlocks([roomBlock(room, content)!], [room], stickerLabelsFor([content]), 'en')[0].name).toBe('sTAIRS vip');
   });
   it('prefers a CMS sticker label and keeps the roof colour', () => {
     const room = rooms.find(item => roomBlock(item) && !corridors.includes(item.id))! as Room;

@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { mkdirSync } from 'node:fs';
+import { cardAction } from './helpers/tap-room';
 
 // Run against each configured floor with QA_FLOOR_ID and QA_CORNER_STAGE.
 const floor = process.env.QA_FLOOR_ID ?? 'GF';
@@ -13,7 +14,10 @@ for (const [from, to] of pairs) {
     await page.goto('/');
     await expect(page.getByRole('combobox', { name: 'Floor', exact: true })).toHaveValue(floor);
     await page.waitForFunction(() => ((window as unknown as { __roofNames?: { labels: () => unknown[] } }).__roofNames?.labels().length ?? 0) > 5);
-    await page.getByTestId('start-select').selectOption(`B03-${floor}-${from}`);
+    // The Corridor 1 start is not in the start select (D061): tap its block, then Start here; the destination comes from the select.
+    const startSelect = page.getByTestId('start-select');
+    if (await startSelect.locator(`option[value="B03-${floor}-${from}"]`).count()) await startSelect.selectOption(`B03-${floor}-${from}`);
+    else await cardAction(page, `B03-${floor}-${from}`, 'Start here');
     await page.getByTestId('destination-select').selectOption(`B03-${floor}-${to}`);
     await expect(page.getByTestId('route-status')).toHaveClass(/\bok\b/);
     await expect(page.locator('.playback-progress')).toHaveAttribute('value', '1');

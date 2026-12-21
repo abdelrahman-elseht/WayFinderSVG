@@ -10,6 +10,7 @@ import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import type { Language, Room } from '@wayfinding/map-engine';
 import { getDirection, t } from '@wayfinding/i18n';
 import { searchRooms } from '@wayfinding/search';
+import { roomName } from '../../lib/display-name';
 import './kb-nav.css';
 
 export type KbRouteState = 'none' | 'finding' | 'choose' | 'ready' | 'failed';
@@ -107,7 +108,7 @@ export function KeyboardNav({ language, rooms, destination, route, steps, stepIn
         <p id="kb-search-hint" className="kb-hint">{t(language, 'kbSearchHint')}</p>
         <p id="kb-count" role="status" aria-live="polite">{countText}</p>
         {shown.length > 0 && <ul ref={list} aria-label={t(language, 'kbMatchList')}>
-          {shown.map(room => <li key={room.id}><button type="button" className="kb-match" onClick={() => choose(room.id)}>{`${room.name[language]}, ${room.code}`}</button></li>)}
+          {shown.map(room => <li key={room.id}><button type="button" className="kb-match" onClick={() => choose(room.id)}>{`${roomName(room, language)}, ${room.code}`}</button></li>)}
         </ul>}
       </div>
       {destination && <div className="kb-summary">

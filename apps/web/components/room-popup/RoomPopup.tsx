@@ -11,6 +11,7 @@ import { RoomPopupCard } from './RoomPopupCard';
 import { POPUP, fitZoom, floorBadge } from './popupModel';
 import type { PopupBridge } from './popupBridge';
 import type { CardSpeechController } from './cardSpeech';
+import { roomName } from '../../lib/display-name';
 import './room-popup.css';
 
 type Props = Omit<DestinationDetailsProps, 'collapsed' | 'preview'> & {
@@ -143,8 +144,8 @@ export function RoomPopup({ bridge, takeFocus, destinationLabel, minimized = fal
     </div>
     {(destinationLabel || minimized) && <div ref={label} className="room-popup-label" dir={rtl ? 'rtl' : 'ltr'} aria-hidden={minimized ? undefined : 'true'} style={{ visibility: 'hidden', opacity: 0 }}>
       {minimized
-        ? <button type="button" className="room-popup-pill" data-testid="room-popup-chip" aria-label={`${room.name[language]}, ${room.code}. ${t(language, 'popupExpand')}`} onClick={onExpand}><span className="rp-badge">{floorBadge(floor.level)}</span><strong>{room.name[language]}</strong><bdi>{room.code}</bdi></button>
-        : <div className="room-popup-pill"><span className="rp-badge">{floorBadge(floor.level)}</span><strong>{room.name[language]}</strong><bdi>{room.code}</bdi></div>}
+        ? <button type="button" className="room-popup-pill" data-testid="room-popup-chip" aria-label={`${roomName(room, language)}, ${room.code}. ${t(language, 'popupExpand')}`} onClick={onExpand}><span className="rp-badge">{floorBadge(floor.level)}</span><strong>{roomName(room, language)}</strong><bdi>{room.code}</bdi></button>
+        : <div className="room-popup-pill"><span className="rp-badge">{floorBadge(floor.level)}</span><strong>{roomName(room, language)}</strong><bdi>{room.code}</bdi></div>}
     </div>}
   </>;
 }

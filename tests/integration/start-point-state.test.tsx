@@ -19,7 +19,7 @@ beforeEach(() => {
 });
 afterEach(() => { cleanup(); vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 
-const GF = { lobbyless: 'B03-GF-G-28', exhibition: 'B03-GF-G-24', other: 'B03-GF-G-45' }; const L1 = { lobby: 'B03-01-F-22' };
+const GF = { lobbyless: 'B03-GF-G-28', exhibition: 'B03-GF-G-24', other: 'B03-GF-G-45' }; const L1 = { lobby: 'B03-01-F-31' }; // the 01 Library (the lobbies are not in the lists, D061); `lobby` is the key the tests below use for it
 function mount() {
   const bundles: FloorBundle[] = [
     validateFloorBundle(structuredClone(gf), structuredClone(gfGraph), structuredClone(gfContent), { allowUnsafeGeometry: true }),
@@ -65,7 +65,7 @@ describe('Bug 1: changing the start does not start a route by itself', () => {
     mount(); await playingSameFloorRoute();
     setStart(L1.lobby); await expectNoRoute();
     fireEvent.click(screen.getByTestId('route-go'));
-    const dialog = await screen.findByRole('dialog'); expect(dialog.textContent).toContain('LOBBY');
+    const dialog = await screen.findByRole('dialog'); expect(dialog.textContent).toContain('Library');
   });
   it('Go here on the already chosen destination also computes the route', async () => {
     mount(); await playingSameFloorRoute(); setStart(GF.lobbyless); await expectNoRoute();
@@ -78,13 +78,13 @@ describe('Bug 2: an explicit start is kept across floors and Go here', () => {
   it('01 Start here, switch to GF, Go here on a GF room: starts at the 01 room (down)', async () => {
     mount(); await goFloor('01'); await card(L1.lobby, 'Start here'); await goFloor('GF');
     expect(value('start-select')).toBe(L1.lobby); await card(GF.exhibition, 'Go here');
-    expect(value('start-select')).toBe(L1.lobby); await dialogStart('LOBBY');
+    expect(value('start-select')).toBe(L1.lobby); await dialogStart('Library');
     fireEvent.click(screen.getByRole('button', { name: /Escalator route/ })); await waitFor(() => expect(screen.getByTestId('route-status').className).toContain('ok'));
     await waitFor(() => expect((window as unknown as { __playback: { floor: () => string } }).__playback.floor()).toBe('01'));
   });
   it('01 start from the select, switch to GF, destination from the select (down)', async () => {
     mount(); setStart(L1.lobby); await goFloor('01'); await goFloor('GF'); expect(value('start-select')).toBe(L1.lobby);
-    setDestination(GF.exhibition); expect(value('start-select')).toBe(L1.lobby); await dialogStart('LOBBY');
+    setDestination(GF.exhibition); expect(value('start-select')).toBe(L1.lobby); await dialogStart('Library');
   });
   it('GF Start here, switch to 01, Go here on a 01 room: starts at the GF room (up)', async () => {
     mount(); await card(GF.lobbyless, 'Start here'); await goFloor('01');

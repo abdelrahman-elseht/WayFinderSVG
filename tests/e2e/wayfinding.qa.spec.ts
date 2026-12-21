@@ -1,6 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import {mkdirSync, writeFileSync} from 'node:fs';
+import { cardAction } from './helpers/tap-room';
 const artifactDirectory = process.env.QA_ARTIFACT_DIR || 'artifacts/qa';
 mkdirSync(artifactDirectory, {recursive:true});
 
@@ -11,7 +12,7 @@ async function ready(page:Page) {
  if (await page.getByTestId('room-directory').count() === 0) {
   await page.getByRole('button',{name:'Browse',exact:true}).click();
  }
- await expect(page.getByTestId('room-directory').locator('[data-room-id]')).toHaveCount(54);
+ await expect(page.getByTestId('room-directory').locator('[data-room-id]')).toHaveCount(31); // 23 of the 54 GF blocks are not listed (D061)
  await page.waitForFunction(() => ((window as unknown as { __roofNames?: { labels: () => unknown[] } }).__roofNames?.labels().length ?? 0) > 5);
  await page.evaluate(()=>document.fonts.ready);
 }
@@ -163,8 +164,8 @@ test('English actual entrance and cross-wing routes, keyboard, planning reset an
  await page.getByTestId('start-select').selectOption('B03-GF-G-45');
  await page.getByTestId('destination-select').selectOption('B03-GF-G-05');
  await expect(page.getByTestId('route-status')).toHaveClass(/\bok\b/);
- await page.getByTestId('start-select').selectOption('B03-GF-G-54');
- await page.getByTestId('destination-select').selectOption('B03-GF-G-02');
+ await cardAction(page,'B03-GF-G-54','Start here'); // Stairs 5 and Corridor 1 are not in the selects (D061): chosen from their blocks
+ await cardAction(page,'B03-GF-G-02','Go here');
  await expect(page.getByTestId('route-status')).toHaveClass(/\bok\b/);
  await page.getByRole('button',{name:'Use default starting point',exact:true}).click();
  await expect(page.getByTestId('start-select')).toHaveValue('');
@@ -318,7 +319,7 @@ test('WebGL-unavailable fallback preserves source plan and usable keyboard direc
  await page.goto('/');
  await expect(page.locator('.map-fallback img')).toBeVisible();
  await page.getByRole('button',{name:'Browse',exact:true}).click();
- await expect(page.getByTestId('room-directory').locator('[data-room-id]')).toHaveCount(54);
+ await expect(page.getByTestId('room-directory').locator('[data-room-id]')).toHaveCount(31); // 23 of the 54 GF blocks are not listed (D061)
  await page.getByRole('searchbox').fill('G-28');
  const room=page.getByTestId('room-directory').locator('[data-room-id="B03-GF-G-28"]');await room.focus();await page.keyboard.press('Enter');
  await expect(page.getByTestId('room-details')).toContainText('Clinic');
@@ -345,13 +346,13 @@ test('forced colors and reduced motion preserve accessible directory and selecti
 test('three exterior destinations and reversed starts clearly retain partial source coverage',async({page})=>{
  await ready(page);await page.getByRole('button',{name:'Navigate',exact:true}).click();
  for(const code of ['06','17','23']) {
-  await page.getByTestId('destination-select').selectOption(`B03-GF-G-${code}`);
+  await cardAction(page,`B03-GF-G-${code}`,'Go here'); // storage and stairs blocks (D061)
   await expect(page.getByTestId('route-status')).toHaveClass(/\bok\b/);
   await expect(page.getByTestId('route-status')).toContainText('Partial route');
   await expect(page.getByTestId('route-status')).not.toContainText('You have arrived at your destination.');
   await expect(page.getByTestId('room-details')).toContainText('Partial route');
  }
- await page.getByTestId('start-select').selectOption('B03-GF-G-06');
+ await cardAction(page,'B03-GF-G-06','Start here');
  await page.getByTestId('destination-select').selectOption('B03-GF-G-05');
  await expect(page.getByTestId('route-status')).toContainText('Partial route');
  await page.getByTestId('language-toggle').click();

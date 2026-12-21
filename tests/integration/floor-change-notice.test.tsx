@@ -20,7 +20,7 @@ afterEach(() => { cleanup(); vi.useRealTimers(); vi.restoreAllMocks(); vi.unstub
 type Playback = { phase: () => string; floor: () => string; duration: () => number; progress: () => number };
 const playback = () => (window as unknown as { __playback: Playback }).__playback;
 
-/** Renders the app, picks the escalator route GF Main Entrance to 01 F-22 and returns a frame stepper (the rAF loop is driven by hand). */
+/** Renders the app, picks the escalator route GF Main Entrance to 01 F-23 (the toilet beside the lobby the escalator lands at: lobbies are not offered in the destination list, D061) and returns a frame stepper (the rAF loop is driven by hand). */
 async function openFlow(language: 'en' | 'ar' = 'en') {
   const bundles: FloorBundle[] = [
     validateFloorBundle(structuredClone(gf), structuredClone(gfGraph), structuredClone(gfContent), { allowUnsafeGeometry: true }),
@@ -38,7 +38,7 @@ async function openFlow(language: 'en' | 'ar' = 'en') {
     routeGraph={multiFloorNavigation(bundles)} floorOptions={bundles.map(bundle => bundle.floorData.floor)}
     audioService={{ speak: vi.fn(), stop: vi.fn(), setMuted: vi.fn(), isSupported: () => true }} />);
   if (language === 'ar') fireEvent.click(screen.getByTestId('language-toggle'));
-  fireEvent.change(screen.getByTestId('destination-select'), { target: { value: rooms.find(room => room.code === 'F-22')!.id } });
+  fireEvent.change(screen.getByTestId('destination-select'), { target: { value: rooms.find(room => room.code === 'F-23')!.id } });
   fireEvent.click(await screen.findByTestId('transition-choice-escalator'));
   await waitFor(() => expect(screen.getByTestId('route-status').className).toContain('ok'));
   const total = playback().duration();

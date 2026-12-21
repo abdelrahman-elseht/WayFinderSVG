@@ -4,6 +4,7 @@
 // _MEDIA_STORE, _SETTINGS_STORE under E:\tmp\waysvg) and WAYFINDING_ADMIN_USER=test-admin / WAYFINDING_ADMIN_PASSWORD=test-password.
 // Env: QA_BASE_URL, D9_OUT (evidence folder), D9_SETTINGS_STORE (the kiosk's settings store file, for the CMS test).
 import fs from 'node:fs';
+import { isListedDestination } from '../../apps/web/lib/listing-visibility';
 import path from 'node:path';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 
@@ -14,14 +15,15 @@ const shot = async (page: Page, name: string) => { const file = path.join(OUT, n
 const writeJson = (name: string, value: unknown) => fs.writeFileSync(path.join(OUT, name), `${JSON.stringify(value, null, 2)}\n`);
 const floorRooms = (floor: string) => (JSON.parse(fs.readFileSync(path.resolve(`data/buildings/B03/${floor}.json`), 'utf8')).rooms as { id: string; code: string; category: string; public: boolean; buildingId: string; name: { en: string } }[]).filter(room => room.public && room.buildingId === 'B03');
 const DEFAULT_STEPPED = ['laboratory', 'restroom', 'office'];
-const publicRooms = (floor: string) => (JSON.parse(fs.readFileSync(path.resolve(`data/buildings/B03/${floor}.json`), 'utf8')).rooms as { public: boolean; buildingId: string }[]).filter(room => room.public && room.buildingId === 'B03').length;
+/** The rooms the Rooms list offers: public rooms minus the corridors, stairs, lobbies, storage, IT and service rooms of D061. */
+const publicRooms = (floor: string) => (JSON.parse(fs.readFileSync(path.resolve(`data/buildings/B03/${floor}.json`), 'utf8')).rooms as { public: boolean; buildingId: string; name: { en: string } }[]).filter(room => room.public && room.buildingId === 'B03' && isListedDestination(room)).length;
 
 type Taps = { name: string; ok: boolean }[];
 type PlaybackHook = { phase: () => string; progress: () => number };
 const phase = (page: Page) => page.evaluate(() => (window as unknown as { __playback: PlaybackHook }).__playback.phase());
 const progress = (page: Page) => page.evaluate(() => (window as unknown as { __playback: PlaybackHook }).__playback.progress());
 const live = (page: Page) => page.getByTestId('live-status').innerText();
-/** Floor buttons in the strip, by position (GF, 01, 02), so the spec does not depend on the floor id strings. */
+/** Floor buttons in the strip's Rooms section, by position (GF, 01, 02), so the spec does not depend on the floor id strings. */
 const floorButton = (page: Page, index: number) => page.locator('[data-testid^="lr-floor-"]').nth(index);
 
 async function open(page: Page, stored: Record<string, unknown> = {}, language: 'en' | 'ar' = 'en') {
@@ -119,7 +121,7 @@ test('reach check: every visible focusable element is inside the strip (1920x108
   // Cross-floor: the stairs/lift choice dialog is docked in the strip too.
   const context = await browser.newContext({ viewport: { width: 1920, height: 1080 } });
   const page = await context.newPage(); await open(page, { lowReach: true });
-  await page.getByTestId('lr-tab-map').click(); await floorButton(page, 1).click();
+  await page.getByTestId('lr-tab-rooms').click(); await floorButton(page, 1).click(); // the floor buttons are in the Rooms section (D061)
   await expect(floorButton(page, 1)).toHaveAttribute('aria-pressed', 'true');
   await page.getByTestId('lr-tab-rooms').click(); await page.locator('[data-testid="lr-room-list"] [data-room-id]').first().click();
   await goHere(page).click();
@@ -138,7 +140,7 @@ test('room stepping reaches every room on GF, 01 and 02', async ({ browser }) =>
   const report: Record<string, unknown> = {};
   for (const [index, floor] of ['GF', '01', '02'].entries()) {
     const listed = publicRooms(floor); const expected = floorRooms(floor).filter(room => DEFAULT_STEPPED.includes(room.category)).length;
-    await tap(page, page.getByTestId('lr-tab-map'));
+    await tap(page, page.getByTestId('lr-tab-rooms'));
     if (index > 0) { await tap(page, floorButton(page, index)); }
     await expect(floorButton(page, index)).toHaveAttribute('aria-pressed', 'true');
     await tap(page, page.getByTestId('lr-tab-rooms'));
@@ -176,7 +178,7 @@ test('pointer-only journey inside the strip: toggle, step, select, Go here, cros
   await step('route-playing-same-floor');
   await tap(page, page.getByTestId('lr-stop'), taps);
   // Cross floor: first floor, a room, Go here, choose how to cross.
-  await tap(page, page.getByTestId('lr-tab-map'), taps); await tap(page, floorButton(page, 1), taps);
+  await tap(page, page.getByTestId('lr-tab-rooms'), taps); await tap(page, floorButton(page, 1), taps);
   await expect(floorButton(page, 1)).toHaveAttribute('aria-pressed', 'true');
   await tap(page, page.getByTestId('lr-tab-rooms'), taps);
   await page.getByTestId('lr-search').fill('');
@@ -385,7 +387,7 @@ test('curation defaults: stepped counts per floor and no circulation room', asyn
 
 test('curation publish path: exclude one GF office, include one GF service room; draft leaves the kiosk alone, publish changes the walk, search still finds the excluded room', async ({ browser }) => {
   fs.rmSync(SETTINGS_STORE, { force: true });
-  const EXCLUDED = { id: 'B03-GF-G-15', code: 'G-15', search: 'Translation' }; const INCLUDED = { id: 'B03-GF-G-06', code: 'G-06' };
+  const EXCLUDED = { id: 'B03-GF-G-15', code: 'G-15', search: 'Translation' }; const INCLUDED = { id: 'B03-GF-G-20', code: 'G-20' };
   const kiosk = await browser.newContext({ viewport: { width: 1920, height: 1080 } });
   const kioskPage = await kiosk.newPage(); const errors = await open(kioskPage, { lowReach: true });
   const codesOnLap = async (page: Page, total: number) => { await page.getByTestId('lr-tab-map').click(); const seen = await walk(page, total); await page.getByTestId('lr-tab-rooms').click(); return seen.map(item => item.code); };

@@ -7,6 +7,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { Language, Point } from '@wayfinding/map-engine';
 import { t } from '@wayfinding/i18n';
+import { roomName } from '../../lib/display-name';
 import { stepPosition, stepRoomId } from '../../lib/room-stepping';
 import type { PadBridge } from '../map-render/padBridge';
 
@@ -41,7 +42,7 @@ export function useLowReach({ on, language, rooms, selectedId, destinationId, fl
   const highlighted = rooms.find(room => room.id === highlightId) ?? null;
   const { position, total } = stepPosition(ids, highlightId);
   const announcement = on && highlighted
-    ? t(language, 'lrHighlightedLine').replace('{name}', highlighted.name[language]).replace('{code}', highlighted.code).replace('{position}', String(position)).replace('{total}', String(total))
+    ? t(language, 'lrHighlightedLine').replace('{name}', roomName(highlighted, language)).replace('{code}', highlighted.code).replace('{position}', String(position)).replace('{total}', String(total))
     : '';
   return { tab, setTab, highlightId, highlighted, step, selectHighlighted, announcement, position, total };
 }

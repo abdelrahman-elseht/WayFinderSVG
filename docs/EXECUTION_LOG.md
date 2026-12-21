@@ -106,3 +106,11 @@ Branch `opt/optimisation01-cms-media` (user request: make the CMS page order eas
 - Rooms tab height at 1440x900: 5919 px before, 3143 px after. Evidence in the session scratchpad (`evidence/cms-after`, `evidence/cms-before`).
 
 - 2026-12-21: CMS image compression v2 (D059 amendment). Ported NexTapCodex's SSIM-gated AVIF search into `apps/web/lib/media-compress/` (new `ssim.ts`, `quality-search.ts`; rewritten `avif-worker.ts`, `avif-client.ts`, `avif-protocol.ts`, `image.ts`, `constants.ts`; `plan.ts` gets `fitSlot` and `selectRendition`). Slot sizes measured from the kiosk CSS (floating hero, low-reach dock hero, sign-language player). Mean stored image on NexTap's 14 samples 102.8 KB -> 30.1 KB at SSIM >= 0.96. `compressForUpload` signature and `CompressionOutcome` shape are unchanged (optional `quality`, `ssim`, `speed`, `stage`, `degraded`, `encodes` added). Checked in Chromium through `next dev --webpack`: lazy worker chunk and wasm asset only on upload, AVIF 1.6 MB -> 33 KB, poster 960x540, WebP fallback (wasm blocked) 33 KB, no console errors.
+
+## Floor selector in one place, hidden non-destination rooms, one name format - 21 December 2026
+
+Branch `opt/optimisation01-search-labels`. Decision record: D061.
+
+- New `components/BrowseFloors.tsx` (side panel Browse floor buttons), `lib/listing-visibility.ts` (hide rules), `lib/display-name.ts` (name formatter). Low reach floor buttons moved from `MapPane` to `RoomsPane`. Lists show GF 31, 01 31, 02 14 rooms (were 54, 54, 25); the map still draws every block and a tap opens its card.
+- Tests added: `listing-visibility`, `display-name`, `listing-and-floors`; existing unit/integration/e2e assertions that encoded the old lists and upper-case names updated, e2e helper `tap-room.ts`.
+- Checked in Chromium against `next build` + `next start` (1920x1080, throwaway stores): counts, panel and map switch in sync, Low reach floor buttons in Rooms, Stairs 3 block tap then Start here shows in the select, a cross-floor route still opens the transition dialog, no console errors.

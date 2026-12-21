@@ -13,6 +13,7 @@ import { SourceThumbnail, type DestinationDetailsProps } from '../DestinationDet
 import { isPlaceholderVideo } from '../RoomContentPresentation';
 import { a11yStore, useA11y } from '../a11y/a11y-store';
 import { SignLabel } from '../a11y/AltText';
+import { roomName } from '../../lib/display-name';
 import { POPUP } from './popupModel';
 import { NO_CARD_SPEECH, buildCardSpeech, rewindTarget, splitWords, type CardSpeech, type CardSpeechController, type SpeechPart } from './cardSpeech';
 
@@ -142,12 +143,12 @@ export function RoomPopupCard({ room, content: raw, floor, language, audioSuppor
       {voiceAllowed && <button type="button" className="rp-round rp-mute" aria-label={t(language, muted ? 'unmuteVoice' : 'muteVoice')} aria-pressed={muted} disabled={!audioSupported} onClick={() => a11yStore.set({ voiceMuted: !muted })}>{muted ? <VolumeX size={20} strokeWidth={2.5} aria-hidden="true" /> : <Volume2 size={20} strokeWidth={2.5} aria-hidden="true" />}</button>}
       {speechProp && voiceAllowed && <SpeechControls model={model} language={language} speech={speech} playing={playing} disabled={!speechUsable} onSpeak={speakFrom} />}
       <div className="rp-over">
-        <h2 className="rp-title"><SignLabel text={room.name[language]} language={language} /></h2>
+        <h2 className="rp-title"><SignLabel text={roomName(room, language)} language={language} /></h2>
         <p className="rp-meta"><bdi>{room.code}</bdi><span aria-hidden="true"> · </span>{floor.name[language]}</p>
       </div>
     </div>
     <div ref={bodyRef} className="rp-body">
-      <p className="rp-sr" lang={alternate} dir={alternate === 'ar' ? 'rtl' : 'ltr'}>{room.name[alternate]}</p>
+      <p className="rp-sr" lang={alternate} dir={alternate === 'ar' ? 'rtl' : 'ltr'}>{roomName(room, alternate)}</p>
       <div className="rp-info" data-sign={content?.signLanguageVideo?.url ? '' : undefined}>
         <Description key={room.id} model={model} language={language} routeNote={!!(room.navigationPartial || room.navigationNote)} speech={speech} seekable={speechUsable} onSeek={speakFrom} />
         {content?.signLanguageVideo?.url && <button type="button" className="rp-sign" aria-haspopup="dialog" aria-label={t(language, 'signLanguageDescription')} data-testid="sign-language-action" onClick={event => { event.currentTarget.focus(); onSignLanguage?.(); }}>

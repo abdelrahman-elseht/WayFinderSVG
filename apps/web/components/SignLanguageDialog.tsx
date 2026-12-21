@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { AlertTriangle, FileText, Hand, Play, X } from 'lucide-react';
 import type { Language, Room, SignLanguageVideo } from '@wayfinding/map-engine';
 import { t } from '@wayfinding/i18n';
+import { roomName } from '../lib/display-name';
 
 type Props = {
   room: Room;
@@ -62,7 +63,7 @@ export function SignLanguageDialog({ room, video, language, onClose }: Props) {
         <header className="sign-language-dialog-header">
           <div>
             <p className="eyebrow">{t(language, 'signLanguageDescription')}</p>
-            <h2 id="sign-language-dialog-title">{room.name[language]}</h2>
+            <h2 id="sign-language-dialog-title">{roomName(room, language)}</h2>
             <p className="sign-language-dialog-code"><bdi>{room.code}</bdi></p>
           </div>
           <button ref={closeRef} type="button" className="icon-button" onClick={onClose} aria-label={t(language, 'close')}>
@@ -77,7 +78,7 @@ export function SignLanguageDialog({ room, video, language, onClose }: Props) {
             controls
             preload="metadata"
             poster={video.poster}
-            aria-label={`${t(language, 'signLanguageDescription')}: ${room.name[language]}`}
+            aria-label={`${t(language, 'signLanguageDescription')}: ${roomName(room, language)}`}
             onLoadedData={() => setLoading(false)}
             onError={() => { setLoading(false); setFailed(true); }}
           >

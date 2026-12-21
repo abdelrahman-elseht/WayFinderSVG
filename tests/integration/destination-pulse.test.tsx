@@ -34,7 +34,7 @@ async function openFlow(reduced = false) {
   render(<WayfindingApp floorData={ground.floorData} graph={ground.graph} contents={ground.contents as RoomContent[]} floorBundles={bundles}
     routeGraph={multiFloorNavigation(bundles)} floorOptions={bundles.map(bundle => bundle.floorData.floor)}
     audioService={{ speak: vi.fn(), stop: vi.fn(), setMuted: vi.fn(), isSupported: () => true }} />);
-  const destination = rooms.find(room => room.code === 'F-22')!.id;
+  const destination = rooms.find(room => room.code === 'F-23')!.id;
   fireEvent.change(screen.getByTestId('destination-select'), { target: { value: destination } });
   fireEvent.click(await screen.findByTestId('transition-choice-escalator'));
   await waitFor(() => expect(screen.getByTestId('route-status').className).toContain('ok'));
