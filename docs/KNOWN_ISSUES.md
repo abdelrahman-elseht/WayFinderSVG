@@ -155,3 +155,10 @@ omit that connector.
 - "Service", "Service Room", "Kitchen", "Kitchenette", "Services" and "HVAC Cabinet" stay listed (not in the confirmed list). Say so if any of them should be hidden.
 - The CMS Low reach curation editor still lists hidden rooms; an "include" override on one has no effect because the stepper only walks listed rooms.
 - The e2e specs (`tests/e2e`, not part of `vitest run`) reach hidden rooms by tapping their block (`helpers/tap-room.ts`, needs the dev-only `window.__roofNames` hook); they were edited but not run in this session.
+
+## Room photographs (D062)
+
+- 25 rooms have real photos; every other room still shows the source-drawing crop (`image: null`). Folder pictures that were not used: facade (no room), IT-room door, G-50 / G-46 / G-45 doors.
+- Low-confidence Drive-folder to room mappings that the user approved: G-30 Meeting Room (three meeting rooms exist: G-30, F-53, S-13; the photo cannot show the floor), F-35 VR & XR Lab (folder "معمل الواقع الافتراضى والممتد 2"), F-54 Visual training. G-16 Audio Visual is medium confidence (the folder is named for the stage control room, which also matches G-44). Confirm with academy staff.
+- F-36, F-51 and F-54 pictures are single-device close-ups, not room views.
+- `tests/unit/public-navigation-bundle.test.ts` (elevator point of `B03-01-admin-node-lift-transition`) was already failing before this change (baseline); it reads navigation graph data, not content, and is unrelated to the photos.

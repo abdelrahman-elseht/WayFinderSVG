@@ -161,10 +161,10 @@
       "ar": "لم تُقدَّم معلومات موثقة عن هذا المكان. هذا نص مؤقت؛ يُرجى تأكيد استخدام المكان وإمكانية الدخول إليه مع موظفي الأكاديمية."
     },
     "placeholder": true,
-    "image": null,
+    "image": "/media/rooms/f-08.ecb009ec4f.avif",
     "imageAlt": {
-      "en": "No verified room photograph available",
-      "ar": "لا تتوفر صورة موثقة للمكان"
+      "en": "Photo of the Incubator 1",
+      "ar": "صورة حاضنة الأعمال ١"
     }
   },
   {
@@ -182,10 +182,10 @@
       "ar": "لم تُقدَّم معلومات موثقة عن هذا المكان. هذا نص مؤقت؛ يُرجى تأكيد استخدام المكان وإمكانية الدخول إليه مع موظفي الأكاديمية."
     },
     "placeholder": true,
-    "image": null,
+    "image": "/media/rooms/f-09.db067cd152.avif",
     "imageAlt": {
-      "en": "No verified room photograph available",
-      "ar": "لا تتوفر صورة موثقة للمكان"
+      "en": "Photo of the Incubator 2",
+      "ar": "صورة حاضنة الأعمال ٢"
     }
   },
   {
@@ -203,10 +203,10 @@
       "ar": "يوفر المختبر أدوات متطورة لإجراء دراسات المحاكاة والتحليل بالإضافة إلى مراقبة الإشارات الحيوية التي تنظم حركة أجزاء الجسم المختلفة وتساعد في فهم الاداء الحركى للأشخاص ذوي الإعاقة"
     },
     "placeholder": false,
-    "image": null,
+    "image": "/media/rooms/f-11.6a50a8efc6.avif",
     "imageAlt": {
-      "en": "No verified room photograph available",
-      "ar": "لا تتوفر صورة موثقة للمكان"
+      "en": "Photo of the Bionics and Rehabilitation Lab",
+      "ar": "صورة معمل الميكانيكا الحيوية والتأهيل"
     }
   },
   {
@@ -371,10 +371,10 @@
       "ar": "معمل مجهز بأحدث أنظمة الصوتيات والتقنيات المساعدة لتطوير واختبار حلول التواصل التفاعلية للأشخاص ذوي الإعاقة السمعية وضعاف السمع."
     },
     "placeholder": false,
-    "image": null,
+    "image": "/media/rooms/f-20.1a5b2aec30.avif",
     "imageAlt": {
-      "en": "No verified room photograph available",
-      "ar": "لا تتوفر صورة موثقة للمكان"
+      "en": "Photo of the Hearing Difficulties",
+      "ar": "صورة معمل الإعاقة السمعية"
     }
   },
   {
@@ -392,10 +392,10 @@
       "ar": "لم تُقدَّم معلومات موثقة عن هذا المكان. هذا نص مؤقت؛ يُرجى تأكيد استخدام المكان وإمكانية الدخول إليه مع موظفي الأكاديمية."
     },
     "placeholder": true,
-    "image": null,
+    "image": "/media/rooms/f-21.a3e1fff427.avif",
     "imageAlt": {
-      "en": "No verified room photograph available",
-      "ar": "لا تتوفر صورة موثقة للمكان"
+      "en": "Photo of the Hearing Difficulties Training 2",
+      "ar": "صورة تدريب صعوبات السمع ٢"
     }
   },
   {
@@ -560,10 +560,10 @@
       "ar": "لم تُقدَّم معلومات موثقة عن هذا المكان. هذا نص مؤقت؛ يُرجى تأكيد استخدام المكان وإمكانية الدخول إليه مع موظفي الأكاديمية."
     },
     "placeholder": true,
-    "image": null,
+    "image": "/media/rooms/f-31.80ff888858.avif",
     "imageAlt": {
-      "en": "No verified room photograph available",
-      "ar": "لا تتوفر صورة موثقة للمكان"
+      "en": "Photo of the Library",
+      "ar": "صورة المكتبة"
     }
   },
   {
@@ -602,10 +602,10 @@
       "ar": "معمل مهيأ إرجونومياً بأثاث وأدوات قابلة للتعديل لتقييم وتطوير حلول وتقنيات مساعدة تناسب الاحتياجات المكانية والحركية للأشخاص قصار القامة."
     },
     "placeholder": false,
-    "image": null,
+    "image": "/media/rooms/f-33.61c28ab246.avif",
     "imageAlt": {
-      "en": "No verified room photograph available",
-      "ar": "لا تتوفر صورة موثقة للمكان"
+      "en": "Photo of the Stunting Training",
+      "ar": "صورة معمل التقزم"
     }
   },
   {
@@ -623,10 +623,10 @@
       "ar": "معمل يوفر بيئة تفاعلية وأدوات تعليمية وتأهيلية رقمية مصممة لدعم وتنمية المهارات الإدراكية والسلوكية لذوي الإعاقات الذهنية."
     },
     "placeholder": false,
-    "image": null,
+    "image": "/media/rooms/f-34.ca428bd77d.avif",
     "imageAlt": {
-      "en": "No verified room photograph available",
-      "ar": "لا تتوفر صورة موثقة للمكان"
+      "en": "Photo of the Intellectual Difficulties",
+      "ar": "صورة معمل الإعاقات الذهنية"
     }
   },
   {
@@ -644,10 +644,10 @@
       "ar": "معمل مجهز بأجهزة حاسب آلي متطورة، وشاشات تعمل باللمس، ونظارات الواقع الافتراضي والواقع المعزز. ويختص المعمل بإجراء الأبحاث وتطوير البرامج والأدوات والألعاب الرقمية المصممة لخدمة الأشخاص ذوي الإعاقات الذهنية والسلوكية والسمعية، فضلًا عن إجراء الاختبارات اللازمة لتقييم هذه الحلول والتأكد من كفاءتها."
     },
     "placeholder": false,
-    "image": null,
+    "image": "/media/rooms/f-35.ea80e9dc4f.avif",
     "imageAlt": {
-      "en": "No verified room photograph available",
-      "ar": "لا تتوفر صورة موثقة للمكان"
+      "en": "Photo of the VR & XR Lab",
+      "ar": "صورة معمل الواقع الافتراضي والمعزز"
     }
   },
   {
@@ -665,10 +665,10 @@
       "ar": "معمل مجهز بشكل خاص لتصنيع وتجميع واختبار الدوائر الالكترونية المتقدمة الدقيقة وكذلك تصنيع دوائر التحكم في الروبوتات واختبار اللوغاريتمات المستخدمة"
     },
     "placeholder": false,
-    "image": null,
+    "image": "/media/rooms/f-36.a07dc14a84.avif",
     "imageAlt": {
-      "en": "No verified room photograph available",
-      "ar": "لا تتوفر صورة موثقة للمكان"
+      "en": "Photo of the Electronics and Robotics Lab",
+      "ar": "صورة معمل الالكترونيات والروبوتات"
     }
   },
   {
@@ -938,10 +938,10 @@
       "ar": "تم تجهيز المعمل بأحدث اجهزة الطباعة ثلاثية الابعاد باستخدام الحاسب الآلي وبرامج مخصصه للتصميم الرقمي ومحاكاة النماذج الصناعية. من ضمن الأجهزة طابعة معادن حديثة ثلاثية الأبعاد يمكنها طباعة النحاس والألمونيا والستانلس ستيل.. كما يضم المعمل قسماً متكاملاً مخصصاً لإجراء الاختبارات والقياسات الكيميائية والبيولوجية، ودراسة الخواص والمواد الحيوية والتصنيع الحراري لتطوير الحلول والتقنيات المساعدة؛ حيث يتميز بتجهيزات متقدمة تشمل أنظمة تكييف وتهوية وسحب أبخرة متخصصة، ووحدات تنقية وإمداد بالمياه المقطرة، وشبكات صرف معملي آمنة، بالإضافة إلى بيئة مهيأة للتعامل الآمن مع المركبات والمحاليل الكيميائية وفق أعلى معايير السلامة المهنية."
     },
     "placeholder": false,
-    "image": null,
+    "image": "/media/rooms/f-50.184d931458.avif",
     "imageAlt": {
-      "en": "No verified room photograph available",
-      "ar": "لا تتوفر صورة موثقة للمكان"
+      "en": "Photo of the Additive Manufacturing Lab",
+      "ar": "صورة معمل النمذجة والطباعة ثلاثية الأبعاد"
     }
   },
   {
@@ -959,10 +959,10 @@
       "ar": "معمل مجهز بتقنيات مختلفة لبناء نظام متكامل يعمل بتكنولوجيا انترنت الاشياء من مجسات مختلفة وبرامج واجهزة محاكاه لانظمة الاتصالات المختلفة."
     },
     "placeholder": false,
-    "image": null,
+    "image": "/media/rooms/f-51.c8599a4cb1.avif",
     "imageAlt": {
-      "en": "No verified room photograph available",
-      "ar": "لا تتوفر صورة موثقة للمكان"
+      "en": "Photo of the IoT Lab",
+      "ar": "صورة معمل انترنت الأشياء"
     }
   },
   {
@@ -980,10 +980,10 @@
       "ar": "معمل متكامل ومجهز بأحدث الإمكانات في مجال التصميم والتصنيع الميكانيكي، ويضم حزمة متكاملة من برامج التصميم ثلاثي الأبعاد (SolidWorks)، بالإضافة إلى قسم متخصص في الهندسة العكسية، مزود بماسح ضوئي ثلاثي الأبعاد ( Pro EinScan)، لإجراء عمليات المسح الرقمي للأجسام وإعادة بناء نماذجها الهندسية."
     },
     "placeholder": false,
-    "image": null,
+    "image": "/media/rooms/f-52.1d02fad7b8.avif",
     "imageAlt": {
-      "en": "No verified room photograph available",
-      "ar": "لا تتوفر صورة موثقة للمكان"
+      "en": "Photo of the Engineering Design Lab",
+      "ar": "صورة معمل التصميم الهندسي"
     }
   },
   {
@@ -1022,10 +1022,10 @@
       "ar": "معمل مخصص لتدريب وتأهيل الأشخاص ذوي الإعاقة البصرية على استخدام التكنولوجيات المساعدة، وقارئات الشاشة، وأجهزة برايل الرقمية."
     },
     "placeholder": false,
-    "image": null,
+    "image": "/media/rooms/f-54.d60e03103c.avif",
     "imageAlt": {
-      "en": "No verified room photograph available",
-      "ar": "لا تتوفر صورة موثقة للمكان"
+      "en": "Photo of the Visual Training",
+      "ar": "صورة معمل تدريبي للإعاقة البصرية"
     }
   },
   {
@@ -1043,10 +1043,10 @@
       "ar": "المعمل مجهز بخوادم فائقة السرعة والكفائة تصلح لمختلف تطبيقات الذكاء الاصطناعي وكذلك الكروت الرقمية المتقدمة والمخصصة لتطبقات الذكاء الإصطناعي"
     },
     "placeholder": false,
-    "image": null,
+    "image": "/media/rooms/f-55.ac3c40e8d1.avif",
     "imageAlt": {
-      "en": "No verified room photograph available",
-      "ar": "لا تتوفر صورة موثقة للمكان"
+      "en": "Photo of the AI Lab",
+      "ar": "صورة معمل الذكاء الاصطناعي"
     }
   },
   {

@@ -98,10 +98,10 @@
       "ar": "لم تُقدَّم معلومات موثقة عن هذا المكان. هذا نص مؤقت؛ يُرجى تأكيد استخدام المكان وإمكانية الدخول إليه مع موظفي الأكاديمية."
     },
     "placeholder": true,
-    "image": null,
+    "image": "/media/rooms/g-05.668c8ee4b6.avif",
     "imageAlt": {
-      "en": "No verified room photograph available",
-      "ar": "لا تتوفر صورة موثقة للمكان"
+      "en": "Photo of the Auditorium",
+      "ar": "صورة قاعة المحاضرات"
     }
   },
   {
@@ -140,10 +140,10 @@
       "ar": "لم تُقدَّم معلومات موثقة عن هذا المكان. هذا نص مؤقت؛ يُرجى تأكيد استخدام المكان وإمكانية الدخول إليه مع موظفي الأكاديمية."
     },
     "placeholder": true,
-    "image": null,
+    "image": "/media/rooms/g-07.318a431bd9.avif",
     "imageAlt": {
-      "en": "No verified room photograph available",
-      "ar": "لا تتوفر صورة موثقة للمكان"
+      "en": "Photo of the VIP Salon",
+      "ar": "صورة صالة كبار الزوار"
     }
   },
   {
@@ -308,10 +308,10 @@
       "ar": "لم تُقدَّم معلومات موثقة عن هذا المكان. هذا نص مؤقت؛ يُرجى تأكيد استخدام المكان وإمكانية الدخول إليه مع موظفي الأكاديمية."
     },
     "placeholder": true,
-    "image": null,
+    "image": "/media/rooms/g-15.dc271aab9a.avif",
     "imageAlt": {
-      "en": "No verified room photograph available",
-      "ar": "لا تتوفر صورة موثقة للمكان"
+      "en": "Photo of the Translation Room",
+      "ar": "صورة غرفة الترجمة"
     }
   },
   {
@@ -329,10 +329,10 @@
       "ar": "لم تُقدَّم معلومات موثقة عن هذا المكان. هذا نص مؤقت؛ يُرجى تأكيد استخدام المكان وإمكانية الدخول إليه مع موظفي الأكاديمية."
     },
     "placeholder": true,
-    "image": null,
+    "image": "/media/rooms/g-16.6dd572c003.avif",
     "imageAlt": {
-      "en": "No verified room photograph available",
-      "ar": "لا تتوفر صورة موثقة للمكان"
+      "en": "Photo of the Audio Visual",
+      "ar": "صورة غرفة الوسائط السمعية والبصرية"
     }
   },
   {
@@ -371,10 +371,10 @@
       "ar": "لم تُقدَّم معلومات موثقة عن هذا المكان. هذا نص مؤقت؛ يُرجى تأكيد استخدام المكان وإمكانية الدخول إليه مع موظفي الأكاديمية."
     },
     "placeholder": true,
-    "image": null,
+    "image": "/media/rooms/g-18.01b62b08eb.avif",
     "imageAlt": {
-      "en": "No verified room photograph available",
-      "ar": "لا تتوفر صورة موثقة للمكان"
+      "en": "Photo of the Cafeteria",
+      "ar": "صورة الكافتيريا"
     }
   },
   {
@@ -497,10 +497,10 @@
       "ar": "لم تُقدَّم معلومات موثقة عن هذا المكان. هذا نص مؤقت؛ يُرجى تأكيد استخدام المكان وإمكانية الدخول إليه مع موظفي الأكاديمية."
     },
     "placeholder": true,
-    "image": null,
+    "image": "/media/rooms/g-24.f2d07a7a36.avif",
     "imageAlt": {
-      "en": "No verified room photograph available",
-      "ar": "لا تتوفر صورة موثقة للمكان"
+      "en": "Photo of the Exhibition Room",
+      "ar": "صورة قاعة المعارض"
     }
   },
   {
@@ -623,10 +623,10 @@
       "ar": "لم تُقدَّم معلومات موثقة عن هذا المكان. هذا نص مؤقت؛ يُرجى تأكيد استخدام المكان وإمكانية الدخول إليه مع موظفي الأكاديمية."
     },
     "placeholder": true,
-    "image": null,
+    "image": "/media/rooms/g-30.19607a224a.avif",
     "imageAlt": {
-      "en": "No verified room photograph available",
-      "ar": "لا تتوفر صورة موثقة للمكان"
+      "en": "Photo of the Meeting Room",
+      "ar": "صورة غرفة الاجتماعات"
     }
   },
   {
@@ -896,10 +896,10 @@
       "ar": "يدعم المعمل استخدام أدوات التصنيع الميكانيكي التقليدية والرقمية، بما يتيح تنفيذ النماذج الأولية بسرعة وكفاءة. ويضم المعمل آلات تصنيع متقدمة تعمل باستخدام الحاسب الآلي، إلى جانب مجموعة متنوعة من التقنيات والمعدات، مثل أجهزة القطع بالليزر، وآلات القطع والتشكيل القمي بالبلازما والليزر، وأجهزة الحفر والتفريغ الجزئي. كما يشتمل على تقنيات ثنائية وثلاثية الأبعاد لقطع وتشكيل ومعالجة مختلف المواد، بما في ذلك المواد المعدنية وغير المعدنية، فضلًا عن مجموعة متنوعة من الأدوات الهوائية، ونطاق واسع من الأدوات اليدوية الميكانيكية."
     },
     "placeholder": false,
-    "image": null,
+    "image": "/media/rooms/g-43.d1243eaa98.avif",
     "imageAlt": {
-      "en": "No verified room photograph available",
-      "ar": "لا تتوفر صورة موثقة للمكان"
+      "en": "Photo of the Mechanical Lab",
+      "ar": "صورة معمل التصنيع الميكانيكي والرقمي"
     }
   },
   {
@@ -980,10 +980,10 @@
       "ar": "ستوديو AV مجهز بتقنيات الواقع الممتد مخصص لإنتاج المحتوى الذي يخدم الأشخاص ذوي الإعاقة\nستوديوهات الواقع الممتد مماثلة:\nجامعة ميشيغان\nجامعة بورتسموث\nجامعة هارفرد"
     },
     "placeholder": false,
-    "image": null,
+    "image": "/media/rooms/g-47.03930fe20f.avif",
     "imageAlt": {
-      "en": "No verified room photograph available",
-      "ar": "لا تتوفر صورة موثقة للمكان"
+      "en": "Photo of the Extended Reality Studio",
+      "ar": "صورة ستوديو الواقع الممتد"
     }
   },
   {

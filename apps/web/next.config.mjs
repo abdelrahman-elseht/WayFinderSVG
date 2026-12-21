@@ -10,6 +10,16 @@ export default {
   async headers() {
     return [
       {
+        // Room photographs are content-hashed (<code>.<sha256 prefix>.avif), so a changed photo is a new URL.
+        source: '/media/rooms/:path*',
+        headers: [
+          {
+            key: 'Cache-Control',
+            value: 'public, max-age=31536000, immutable',
+          },
+        ],
+      },
+      {
         source: '/maps/:path*',
         headers: [
           {
