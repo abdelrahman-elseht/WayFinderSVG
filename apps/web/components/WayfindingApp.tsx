@@ -21,6 +21,7 @@ import { SignLanguageDialog } from './SignLanguageDialog';
 import { isPlaceholderVideo } from './RoomContentPresentation';
 import { RoomPopup } from './room-popup/RoomPopup';
 import { createPopupBridge } from './room-popup/popupBridge';
+import { buildCardSpeech, createCardSpeech, type CardSpeechController } from './room-popup/cardSpeech';
 import { TransitionChoiceDialog, type TransitionChoice } from './TransitionChoiceDialog';
 import { RouteScrubber, type ScrubberHandle } from './RouteScrubber';
 import { RouteCaptions } from './RouteCaptions';
@@ -65,7 +66,7 @@ function warmMapDrawing(asset: string) {
 /** Dev and test only: records every speak/stop with a timestamp on window.__ttsLog. Production builds drop it. */
 function withDevLog(service: TTSService): TTSService {
   if (process.env.NODE_ENV === 'production' || typeof window === 'undefined') return service;
-  const log: { at: number; op: string; text?: string; language?: string; muted?: boolean }[] = [];
+  const log: { at: number; op: string; text?: string; language?: string; muted?: boolean; startAt?: number }[] = [];
   (window as unknown as { __ttsLog?: unknown }).__ttsLog = log;
   let muted = false;
   return {
@@ -73,7 +74,7 @@ function withDevLog(service: TTSService): TTSService {
     setMuted: value => { muted = value; log.push({ at: performance.now(), op: value ? 'mute' : 'unmute' }); service.setMuted(value); },
     setRate: rate => { log.push({ at: performance.now(), op: `rate:${rate}` }); service.setRate?.(rate); },
     stop: () => { log.push({ at: performance.now(), op: 'stop' }); service.stop(); },
-    speak: (text, language) => { log.push({ at: performance.now(), op: 'speak', text, language, muted }); service.speak(text, language); },
+    speak: (text, language, options) => { log.push({ at: performance.now(), op: 'speak', text, language, muted, startAt: options?.startAt }); service.speak(text, language, options); },
   };
 }
 type DirectoryRoom = Pick<Room, 'id' | 'code' | 'buildingId' | 'floorId' | 'name' | 'category' | 'centroid' | 'doorNodeId' | 'aliases' | 'public' | 'navigationPartial' | 'navigationNote' | 'geometryStatus' | 'contentRef'>;
@@ -207,6 +208,11 @@ export function WayfindingApp({ floorData, graph, contents, floorBundle, initial
   const [audioSupported, setAudioSupported] = useState(true); const [accessibleOnly, setAccessibleOnly] = useState(false); const [zoom, setZoom] = useState(1); const [zoomNudge, setZoomNudge] = useState({ n: 0, factor: 1 }); const [reset, setReset] = useState(0); const [kioskResets, setKioskResets] = useState(0); const [kbDriven, setKbDriven] = useState(false);
   const [directoryCollapsed, setDirectoryCollapsed] = useState(true); const [followPopupClosed, setFollowPopupClosed] = useState(false);
   const audio = useRef<TTSService | null>(null); const c = copy[language];
+  // Card speech (F2/F4): the store holds playing/stopped and the spoken char index for the highlight. Rewind, Play and tap-to-seek on the card go through
+  // cardControls, which keeps the existing rule that card speech never runs over route narration (phase 'playing') or after the journey started.
+  const cardSpeech = useMemo(() => createCardSpeech(() => audio.current), []);
+  const cardGuard = useRef({ journeyStarted: false }); cardGuard.current.journeyStarted = journeyStarted;
+  const cardControls = useMemo<CardSpeechController>(() => ({ ...cardSpeech, speak: (text, lang, startAt) => { if (phaseRef.current !== 'playing' && !cardGuard.current.journeyStarted) cardSpeech.speak(text, lang, startAt); } }), [cardSpeech]);
   const [captionIndex, setCaptionIndex] = useState(0); const captionIndexRef = useRef(0); const voicedIndexRef = useRef(-1);
   const stepsRef = useRef<RouteStep[]>(EMPTY_STEPS); const planRef = useRef(planSteps(EMPTY_STEPS, EMPTY_PARTS, 'en', false)); const languageRef = useRef<Language>('en'); const voiceOnRef = useRef(true);
   const currentBundle = bundles.find(bundle => bundle.floorData.floor.id === floorId) ?? initialBundle;
@@ -225,8 +231,8 @@ export function WayfindingApp({ floorData, graph, contents, floorBundle, initial
   const signLanguageRoom = signLanguageRoomId ? rooms.find(room => room.id === signLanguageRoomId) ?? null : null;
   const rawSignLanguageContent = signLanguageRoom ? allContents.find(item => item.id === signLanguageRoom.contentRef) : null;
   const signLanguageContent = rawSignLanguageContent && !isPlaceholderVideo(rawSignLanguageContent) ? rawSignLanguageContent : null;
-  const description = selectedContent?.description[language] || t(language, 'descriptionUnavailable');
-  const speechText = selected ? `${selected.name[language]}. ${selected.code}. ${description}` : '';
+  // What the card says aloud: name, code, the full description and the notes under More, built by the same function the card renders its highlighted words from.
+  const speechText = useMemo(() => selected ? buildCardSpeech(selected, rawSelectedContent, language).text : '', [selected, rawSelectedContent, language]);
   const results = useMemo(() => searchRooms(rooms, query, language).filter(room => category === 'all' || category === room.category), [rooms, query, language, category]);
   const categories = useMemo(() => [...new Set(rooms.map(room => room.category))], [rooms]);
   const kiosk = originDirectory.kiosks.find(item => item.buildingId === buildingId && item.floorId === originFloorId && (configuredKioskId ? item.id === configuredKioskId : originDirectory.kiosks.length === 1));
@@ -499,9 +505,9 @@ export function WayfindingApp({ floorData, graph, contents, floorBundle, initial
     window.addEventListener('popstate', syncFloorFromHistory);
     return () => window.removeEventListener('popstate', syncFloorFromHistory);
   }, [bundles, directories, ensureFloorBundle]);
-  useEffect(() => { audio.current?.setMuted(muted); }, [muted]);
+  useEffect(() => { audio.current?.setMuted(muted); if (muted) cardSpeech.stop(); }, [muted, cardSpeech]);
   useEffect(() => { audio.current?.setRate?.(speechRate); }, [speechRate, audioSupported]);
-  useEffect(() => { if (speechText && !journeyStarted) audio.current?.speak(speechText, language); else if (!journeyStarted) audio.current?.stop(); return () => audio.current?.stop(); }, [speechText, language, journeyStarted]);
+  useEffect(() => { if (speechText && !journeyStarted) cardSpeech.speak(speechText, language); else if (!journeyStarted) cardSpeech.stop(); return () => cardSpeech.stop(); }, [speechText, language, journeyStarted, cardSpeech]);
   useEffect(() => {
     if (playbackPhase !== 'playing' || !playbackDurationMs || reducedMotion) return;
     // Resume from the current progress at the same pace (a pause or a scrub never restarts the route).
@@ -693,7 +699,7 @@ export function WayfindingApp({ floorData, graph, contents, floorBundle, initial
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lowReach, low.tab, routeReady, playbackPhase === 'idle']);
   const categoryOptions = useMemo(() => categories.map(item => ({ id: item, label: t(language, categoryKeys[item]) })), [categories, language]);
-  const popupCardProps = popupRoom ? { room: popupRoom, content: popupContent, floor: activeFloor.floor, language, audioSupported, voiceAllowed: settings.voiceEnabled, onClose: () => { setSelectedId(null); setSignLanguageRoomId(null); setFollowPopupClosed(true); }, onDestination: () => goToRoom(popupRoom.id), onStart: () => { changeStart(popupRoom.id); setMode('navigate'); }, onSpeak: () => { if (phaseRef.current !== 'playing') audio.current?.speak(speechText, language); }, onStop: () => audio.current?.stop(), onSignLanguage: () => setSignLanguageRoomId(popupRoom.id) } : null;
+  const popupCardProps = popupRoom ? { room: popupRoom, content: popupContent, floor: activeFloor.floor, language, audioSupported, voiceAllowed: settings.voiceEnabled, onClose: () => { setSelectedId(null); setSignLanguageRoomId(null); setFollowPopupClosed(true); }, onDestination: () => goToRoom(popupRoom.id), onStart: () => { changeStart(popupRoom.id); setMode('navigate'); }, speech: cardControls, onSpeak: () => { if (phaseRef.current !== 'playing') cardSpeech.speak(speechText, language); }, onStop: () => cardSpeech.stop(), onSignLanguage: () => setSignLanguageRoomId(popupRoom.id) } : null;
 
   return <div className="wayfinding-app" dir={getDirection(language)} data-language={language} data-low-reach={lowReach ? '' : undefined} data-floor-notice={floorNotice ? '' : undefined} data-directory-open={directoryCollapsed ? undefined : ''} style={{ '--lr-strip-pct': stripPct } as React.CSSProperties}>
     <KeyboardNav language={language} rooms={allRooms} destination={destinationRoom ? { name: destinationRoom.name[language], code: destinationRoom.code } : null} route={kbRoute} steps={kbSteps} stepIndex={captionIndex} playing={playbackPhase === 'playing'} resetToken={kioskResets} onChoose={goToRoom} onStep={goToStep} />
@@ -726,7 +732,7 @@ export function WayfindingApp({ floorData, graph, contents, floorBundle, initial
           {!lowReach && <FloorSwitch language={language} floors={availableFloors.map(option => ({ id: option.id, name: option.name[language] }))} floorId={floorId} activeName={activeFloor.floor.name[language]} onChange={changeFloor} />}
         </div>
         <div className="map-control-stack" role="group" aria-label={t(language, 'mapControls')}><button onClick={() => zoomBy(1.2)} aria-label={t(language, 'zoomIn')}><Plus size={20} /></button><button onClick={() => zoomBy(1 / 1.2)} aria-label={t(language, 'zoomOut')}><Minus size={20} /></button><span /><button onClick={() => { setZoom(1); setReset(value => value + 1); }} aria-label={t(language, 'resetView')}><LocateFixed size={19} /></button></div>
-        {shownPopupRoom && !lowReach && <RoomPopup bridge={popupBridge} voiceAllowed={settings.voiceEnabled} room={shownPopupRoom} content={shownPopupContent} floor={activeFloor.floor} language={language} audioSupported={audioSupported} takeFocus={shownPopupRoom === selected && shownPopupRoom.id !== destinationId} destinationLabel={followViewOn && shownPopupRoom.id === destinationId && !cardExpanded} minimized={routeInProgress && shownPopupRoom.id === destinationId && !cardExpanded} onExpand={() => setCardExpanded(true)} reducedMotion={reducedMotion} layoutKey={`${playbackPhase}-${directoryCollapsed}`} onClose={() => { setSelectedId(null); setSignLanguageRoomId(null); setFollowPopupClosed(true); }} onDestination={() => goToRoom(shownPopupRoom.id)} onStart={() => { changeStart(shownPopupRoom.id); setMode('navigate'); }} onSpeak={() => { if (phaseRef.current !== 'playing') audio.current?.speak(speechText, language); }} onStop={() => audio.current?.stop()} onSignLanguage={() => setSignLanguageRoomId(shownPopupRoom.id)} />}
+        {shownPopupRoom && !lowReach && <RoomPopup bridge={popupBridge} voiceAllowed={settings.voiceEnabled} room={shownPopupRoom} content={shownPopupContent} floor={activeFloor.floor} language={language} audioSupported={audioSupported} takeFocus={shownPopupRoom === selected && shownPopupRoom.id !== destinationId} destinationLabel={followViewOn && shownPopupRoom.id === destinationId && !cardExpanded} minimized={routeInProgress && shownPopupRoom.id === destinationId && !cardExpanded} onExpand={() => setCardExpanded(true)} reducedMotion={reducedMotion} layoutKey={`${playbackPhase}-${directoryCollapsed}`} onClose={() => { setSelectedId(null); setSignLanguageRoomId(null); setFollowPopupClosed(true); }} onDestination={() => goToRoom(shownPopupRoom.id)} onStart={() => { changeStart(shownPopupRoom.id); setMode('navigate'); }} speech={cardControls} onSpeak={() => { if (phaseRef.current !== 'playing') cardSpeech.speak(speechText, language); }} onStop={() => cardSpeech.stop()} onSignLanguage={() => setSignLanguageRoomId(shownPopupRoom.id)} />}
         <QuickActions language={language} zoom={zoom} onMapZoom={setZoom} captionsAllowed={settings.captionsEnabled} voiceAllowed={settings.voiceEnabled} brailleAllowed={settings.brailleEnabled ?? false} signsAllowed={settings.signsEnabled ?? false} audioSupported={audioSupported} dirty={!!destinationId || !!selectedId || !!customStartId} busy={playbackPhase === 'playing' || !!floorNotice} onIdleReset={resetKiosk} />
       </section>
     </main>

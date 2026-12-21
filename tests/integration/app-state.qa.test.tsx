@@ -23,7 +23,7 @@ describe('independent React UI state with real data and isolated map rendering',
   const audio=mount();
   fireEvent.click(screen.getByText('Browse'));
   fireEvent.click(screen.getByTestId('room-directory').querySelector('[data-room-id="B03-GF-G-28"]')!);
-  expect(audio.speak).toHaveBeenLastCalledWith(expect.stringContaining('Clinic'), 'en');
+  expect(audio.speak).toHaveBeenLastCalledWith(expect.stringContaining('Clinic'), 'en', expect.objectContaining({ startAt: 0 }));
   // The card's mute toggle and the header button share one state (a11yStore.voiceMuted) and both drive the speech service.
   fireEvent.click(screen.getByLabelText('Mute voice'));
   expect(audio.setMuted).toHaveBeenLastCalledWith(true);
@@ -36,7 +36,7 @@ describe('independent React UI state with real data and isolated map rendering',
   expect(screen.getByLabelText('Unmute voice').getAttribute('aria-pressed')).toBe('true');
   fireEvent.click(screen.getByTestId('language-toggle'));
   expect(document.documentElement.dir).toBe('rtl');
-  expect(audio.speak).toHaveBeenLastCalledWith(expect.stringContaining('العيادة'),'ar');
+  expect(audio.speak).toHaveBeenLastCalledWith(expect.stringContaining('العيادة'),'ar', expect.objectContaining({ startAt: 0 }));
  });
  it('keeps destination options name-first while retaining the code identifier in both languages',()=>{
   mount();

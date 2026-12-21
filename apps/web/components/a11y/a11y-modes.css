@@ -62,7 +62,7 @@
 [data-a11y-contrast=high] .room-popup .rp-over :is(h2,p,bdi,span){color:var(--qa-on-ink)}
 [data-a11y-contrast=high] .room-popup .rp-hero::after{height:70%}
 [data-a11y-contrast=high] .room-popup .rp-go{background:var(--qa-hc-accent);color:var(--qa-on-ink);border:2px solid var(--qa-hc-accent)}
-[data-a11y-contrast=high] .room-popup :is(.rp-start,.rp-more){background:var(--qa-hc-bg);color:var(--qa-hc-fg);border:2px solid var(--qa-hc-fg)}
+[data-a11y-contrast=high] .room-popup :is(.rp-start,.rp-more,.rp-tts-btn){background:var(--qa-hc-bg);color:var(--qa-hc-fg);border:2px solid var(--qa-hc-fg)}
 [data-a11y-contrast=high] .room-popup .rp-more{border-color:transparent;text-decoration:underline}
 [data-a11y-contrast=high] .room-popup .rp-sign{background:var(--qa-hc-accent)}
 [data-a11y-contrast=high] .room-popup .rp-sign-caption{color:var(--qa-on-ink)}

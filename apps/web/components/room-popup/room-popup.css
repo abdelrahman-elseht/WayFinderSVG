@@ -6,9 +6,9 @@
   --rp-w:320px;--rp-hero-h:196px;--rp-r-card:24px;--rp-r-tile:16px;--rp-r-btn:14px;--rp-r-tail:3px;
   --rp-btn-h:52px;--rp-tile:96px;--rp-close:36px;--rp-play:34px;--rp-badge:26px;
   --rp-pad:16px;--rp-gap:12px;--rp-gap-s:10px;--rp-gap-m:14px;--rp-tail:18px;--rp-tail-lift:12px;--rp-pill-lift:8px;--rp-pill-tail:12px;
-  --rp-fs-title:22px;--rp-fs-meta:13px;--rp-fs-body:14px;--rp-fs-btn:16px;--rp-fs-cap:10px;--rp-fs-pill:14px;--rp-fs-code:12px;
+  --rp-fs-title:22px;--rp-fs-meta:13px;--rp-fs-body:14px;--rp-fs-btn:16px;--rp-fs-start:13px;--rp-fs-cap:10px;--rp-fs-pill:14px;--rp-fs-code:12px;
   --rp-ink:#1c2541;--rp-muted:#5d6785;--rp-scrim:rgba(11,23,60,.82);
-  --rp-shadow:0 4px 12px rgba(28,37,65,.22);--rp-pill-shadow:0 4px 12px rgba(26,77,156,.3);--rp-open:160ms;
+  --rp-fade:.38;--rp-word-ms:220ms;--rp-shadow:0 4px 12px rgba(28,37,65,.22);--rp-pill-shadow:0 4px 12px rgba(26,77,156,.3);--rp-open:160ms;
 }
 .room-popup,.room-popup-label{position:absolute;left:0;top:0;width:0;height:0;z-index:38;pointer-events:none;transform-origin:0 0;will-change:transform,opacity;--popup-bg:var(--white);--popup-line:var(--brand-light);--popup-bw:1px;--rp-zoom:calc(var(--rp-fit,1) * var(--a11y-text,1));--rp-pill-bg:var(--brand)}
 .room-popup-label{z-index:37}
@@ -31,7 +31,7 @@
 .rp-mute{inset-inline-start:var(--rp-gap)}
 .rp-round:disabled{opacity:.6;cursor:default}
 .rp-round::before{content:"";position:absolute;inset:-6px}
-.room-popup :is(.rp-round,.rp-more,.rp-sign,.rp-btn):focus-visible{outline:3px solid var(--brand-navy);outline-offset:2px}
+.room-popup :is(.rp-round,.rp-more,.rp-sign,.rp-btn,.rp-tts-btn):focus-visible{outline:3px solid var(--brand-navy);outline-offset:2px}
 .rp-round:focus-visible{box-shadow:0 0 0 2px var(--white)}
 .rp-body{padding:var(--rp-gap-m) var(--rp-pad) var(--rp-pad);max-height:calc(var(--popup-max-h,640px) / var(--rp-zoom) - var(--rp-hero-h));overflow:auto}
 .rp-sr{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
@@ -40,6 +40,20 @@
 .rp-desc{min-width:0}
 .rp-desc-text{margin:0;font-size:var(--rp-fs-body);line-height:1.45;color:var(--rp-muted);white-space:pre-wrap;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;line-clamp:3;overflow:hidden}
 .rp-desc-text[data-open]{display:block;-webkit-line-clamp:unset;line-clamp:unset;overflow:visible}
+.rp-tts{position:absolute;top:var(--rp-gap);inset-inline-start:calc(var(--rp-gap) + var(--rp-close) + var(--rp-gap-s));z-index:2;display:flex;gap:var(--rp-gap-s)}
+.rp-tts-btn{position:relative;min-width:0;min-height:0;display:grid;place-items:center;width:var(--rp-close);height:var(--rp-close);padding:0;border:0;border-radius:50%;background:var(--white);color:var(--rp-ink);cursor:pointer}
+.rp-tts-btn::before{content:"";position:absolute;inset:-5px}
+.rp-tts-btn:disabled{opacity:.6;cursor:default}
+.rp-card[dir=rtl] .rp-mirror{transform:scaleX(-1)}
+.rp-tts-btn:focus-visible{box-shadow:0 0 0 2px var(--white)}
+/* Karaoke highlight (F4): while speech plays, words already spoken (data-spoken=true) take the full ink colour and the rest fade; stopped text is plain. The spans sit in .rp-flow so the clamp's -webkit-box sees one child, not one box per word. */
+.rp-flow{display:block}
+.rp-word{transition:opacity var(--rp-word-ms) ease,color var(--rp-word-ms) ease}
+.rp-card[data-tts-state=playing] .rp-word[data-spoken=true]{color:var(--rp-ink)}
+.rp-card[data-tts-state=playing] .rp-word[data-spoken=false]{opacity:var(--rp-fade)}
+[data-seekable] .rp-word{cursor:pointer}
+[data-a11y-motion=reduced] .rp-word{transition:none}
+@media(prefers-reduced-motion:reduce){.rp-word{transition:none}}
 .rp-more{min-width:0;min-height:0;margin-top:2px;padding:8px 0;border:0;background:none;color:var(--brand);font-size:var(--rp-fs-body);font-weight:700;cursor:pointer}
 .rp-sign{min-width:0;min-height:0;position:relative;width:var(--rp-tile);height:var(--rp-tile);padding:0;border:0;border-radius:var(--rp-r-tile);background:var(--brand-navy);color:var(--white);overflow:hidden;cursor:pointer}
 .rp-play{position:absolute;left:50%;top:42%;width:var(--rp-play);height:var(--rp-play);margin:calc(var(--rp-play) / -2) 0 0 calc(var(--rp-play) / -2);border-radius:50%;background:var(--white)}
@@ -48,9 +62,10 @@
 .rp-notes{margin-top:var(--rp-gap-s)}
 .rp-note-hint{margin:6px 0 0}
 .rp-note{margin:0 0 4px;font-size:var(--rp-fs-meta);line-height:1.4;color:var(--rp-muted)}
-.rp-actions{display:grid;grid-template-columns:1fr 1.35fr;gap:var(--rp-gap-s);margin-top:var(--rp-gap-m)}
-.rp-btn{min-height:0;height:var(--rp-btn-h);min-width:0;padding:0 8px;border:0;border-radius:var(--rp-r-btn);font-family:var(--font-ui);font-size:var(--rp-fs-btn);font-weight:700;cursor:pointer}
-.rp-start{background:var(--brand-soft);color:var(--brand)}
+/* F3: Go here is the usual right choice, so it takes 80% of the row and Start here 20% (DOM order Start, Go; the card's dir mirrors it in Arabic). */
+.rp-actions{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,4fr);gap:var(--rp-gap-s);margin-top:var(--rp-gap-m)}
+.rp-btn{min-height:var(--rp-btn-h);height:auto;min-width:0;padding:0 8px;border:0;border-radius:var(--rp-r-btn);font-family:var(--font-ui);font-size:var(--rp-fs-btn);font-weight:700;cursor:pointer}
+.rp-start{padding:4px;font-size:var(--rp-fs-start);line-height:1.2;white-space:normal;overflow-wrap:break-word;text-align:center;background:var(--brand-soft);color:var(--brand)}
 .rp-go{background:var(--brand);color:var(--white)}
 /* The tail is an 18px diamond whose centre sits 1px outside the card edge, its tip on the block; only the two outer edges carry the (high contrast) border. */
 .room-popup-tail{position:absolute;left:calc(var(--rp-tail) * var(--rp-zoom) / -2);top:calc(var(--rp-tail) * var(--rp-zoom) / -2);width:calc(var(--rp-tail) * var(--rp-zoom));height:calc(var(--rp-tail) * var(--rp-zoom));background:var(--popup-bg);border:0 solid var(--popup-line)}
@@ -84,7 +99,7 @@
 @media(forced-colors:active){
   .room-popup,.room-popup-label{--popup-bg:Canvas;--popup-line:CanvasText;--popup-bw:2px;forced-color-adjust:auto}
   .rp-over{background:Canvas;color:CanvasText;padding:4px 8px;border-radius:var(--rp-r-tail)}
-  .rp-round,.rp-btn,.rp-sign{background:ButtonFace;color:ButtonText;border:2px solid ButtonText}
+  .rp-round,.rp-btn,.rp-sign,.rp-tts-btn{background:ButtonFace;color:ButtonText;border:2px solid ButtonText}
   .rp-go{background:Highlight;color:HighlightText;border-color:Highlight}
   .rp-play::before{border-left-color:ButtonText}.rp-play{background:ButtonFace;border:2px solid ButtonText}.rp-sign-caption{color:ButtonText}
   .room-popup-pill{--rp-pill-bg:Canvas;color:CanvasText;border:2px solid CanvasText}.rp-badge{background:CanvasText;color:Canvas}

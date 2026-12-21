@@ -69,6 +69,8 @@ Drawing-based navigation is enabled. The source-constrained graph contains 149 n
 
 The public app currently supports GF and Floor 01 selection and routes between them only through matching, administrator-paired escalator or elevator landings. Candidate landings require source evidence and review notes on both floors. The runtime combines their published graphs with floor-scoped wall and walkable-area checks. Floor 02 is not registered in the public app, and no transition should be considered field-verified until its physical identity, access, and status are confirmed.
 
+Card speech highlight (word-by-word, tap-to-seek): real word positions come from the voice's `boundary` events, whose support varies by browser and voice (many network voices and some headless browsers send none). When no boundary arrives within about 600 ms of the start, `packages/audio` switches to a time estimate (about 14 characters per second, scaled by the visitor's speech rate), so the highlight can run ahead of or behind the real voice, and if the engine sends no events at all the estimate also decides when speech has ended. The estimate is an approximation, not a measurement; the Rewind and Stop buttons and tap-to-seek restart from character offsets, which a voice may honour only at word level.
+
 Browser speech depends on installed voices and browser playback policy. The adapter cannot guarantee an Arabic voice on every kiosk; provision and test the chosen kiosk browser or substitute deterministic audio through TTSService.
 
 ## QA status

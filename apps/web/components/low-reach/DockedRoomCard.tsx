@@ -1,6 +1,6 @@
 'use client';
 // Owns: the selected room's card inside the Low reach strip (D036): the same RoomPopupCard as the floating pop-up (photo, name, code, floor, More,
-// sign-language tile, mute, close, Start here / Go here), in a layout that fits the strip's height. Moves focus into the card when it opens and
+// sign-language tile, mute, Rewind / Stop-Play, word highlight, close, Start here / Go here), in a layout that fits the strip's height. Moves focus into the card when it opens and
 // closes on Escape, like the floating card.
 // Does not own: the card content (../room-popup/RoomPopupCard.tsx), selection state (WayfindingApp.tsx) or the look (low-reach.css).
 import { useEffect, useRef } from 'react';

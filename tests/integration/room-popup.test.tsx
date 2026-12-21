@@ -132,7 +132,7 @@ describe('room pop-up', () => {
     for (const action of [actions.onClose, actions.onDestination, actions.onStart, actions.onSignLanguage]) expect(action).toHaveBeenCalledTimes(1);
     expect(within(card).queryByRole('button', { name: 'Replay description' })).toBeNull(); // the audio row is gone; voice is the mute toggle on the hero
     expect(within(card).getByTestId('sign-language-action').textContent).toBe('Sign language');
-    expect(within(card).getByText('Live room description')).toBeTruthy();
+    expect(card.querySelector('.rp-desc-text')?.textContent).toBe('Live room description'); // spans split the words; the text itself is unchanged
   });
 
   it('puts a supplied photo in the hero slot and keeps the sign tile out when the room has no sign video', () => {
@@ -159,7 +159,7 @@ describe('room pop-up', () => {
     fireEvent.click(more);
     expect(within(card).getByRole('button', { name: 'أقل' }).getAttribute('aria-expanded')).toBe('true');
     expect(card.querySelector('.rp-desc-text')?.hasAttribute('data-open')).toBe(true);
-    expect(within(card).getByText('المدخل الموضح فقط')).toBeTruthy(); expect(within(card).getByText('مسار جزئي')).toBeTruthy();
+    expect(card.querySelector('#room-popup-notes')?.textContent).toContain('المدخل الموضح فقط'); expect(card.querySelector('#room-popup-notes strong')?.textContent).toBe('مسار جزئي');
     expect(within(card).queryByText('تتوفر ملاحظة عن المسار')).toBeNull();
     spy.mockRestore();
   });

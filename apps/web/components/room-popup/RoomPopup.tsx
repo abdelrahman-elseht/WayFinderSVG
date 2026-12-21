@@ -10,6 +10,7 @@ import { t } from '@wayfinding/i18n';
 import { RoomPopupCard } from './RoomPopupCard';
 import { POPUP, fitZoom, floorBadge } from './popupModel';
 import type { PopupBridge } from './popupBridge';
+import type { CardSpeechController } from './cardSpeech';
 import './room-popup.css';
 
 type Props = Omit<DestinationDetailsProps, 'collapsed' | 'preview'> & {
@@ -25,6 +26,8 @@ type Props = Omit<DestinationDetailsProps, 'collapsed' | 'preview'> & {
   reducedMotion: boolean;
   /** False when voice is off in the CMS (settings.voiceEnabled): the card then has no mute toggle. */
   voiceAllowed?: boolean;
+  /** Card speech store and commands (cardSpeech.ts): Rewind / Stop-Play, the word highlight and tap-to-seek. Passed through to the card. */
+  speech?: CardSpeechController;
   /** Changes when something that limits the card's room appears or goes (route strips); the layout is measured again. */
   layoutKey?: string;
 };
