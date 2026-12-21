@@ -152,7 +152,7 @@ omit that connector.
 ## Listing rules (D061)
 
 - Hidden rooms are matched by their English name (`HIDE_RULES` in `apps/web/lib/listing-visibility.ts`). A renamed room (for example a CMS-independent data change of "Storage" to "Depot") is listed again until a rule is added; there is no per-room flag in the data.
-- "Service", "Service Room", "Kitchen", "Kitchenette", "Services" and "HVAC Cabinet" stay listed (not in the confirmed list). Say so if any of them should be hidden.
+- "Service", "Service Room", "Services" and "HVAC Cabinet" stay listed (not in the confirmed list). Say so if any of them should be hidden. "Kitchen" (G-20) and "KITCHENETTE" (S-25) are hidden since the 2026-12-21 amendment (lists now GF 30, 01 31, 02 13; Navigate selects 75 options).
 - The CMS Low reach curation editor still lists hidden rooms; an "include" override on one has no effect because the stepper only walks listed rooms.
 - The e2e specs (`tests/e2e`, not part of `vitest run`) reach hidden rooms by tapping their block (`helpers/tap-room.ts`, needs the dev-only `window.__roofNames` hook); they were edited but not run in this session.
 

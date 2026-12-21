@@ -12,7 +12,7 @@ async function ready(page:Page) {
  if (await page.getByTestId('room-directory').count() === 0) {
   await page.getByRole('button',{name:'Browse',exact:true}).click();
  }
- await expect(page.getByTestId('room-directory').locator('[data-room-id]')).toHaveCount(31); // 23 of the 54 GF blocks are not listed (D061)
+ await expect(page.getByTestId('room-directory').locator('[data-room-id]')).toHaveCount(30); // 24 of the 54 GF blocks are not listed (D061)
  await page.waitForFunction(() => ((window as unknown as { __roofNames?: { labels: () => unknown[] } }).__roofNames?.labels().length ?? 0) > 5);
  await page.evaluate(()=>document.fonts.ready);
 }
@@ -319,7 +319,7 @@ test('WebGL-unavailable fallback preserves source plan and usable keyboard direc
  await page.goto('/');
  await expect(page.locator('.map-fallback img')).toBeVisible();
  await page.getByRole('button',{name:'Browse',exact:true}).click();
- await expect(page.getByTestId('room-directory').locator('[data-room-id]')).toHaveCount(31); // 23 of the 54 GF blocks are not listed (D061)
+ await expect(page.getByTestId('room-directory').locator('[data-room-id]')).toHaveCount(30); // 24 of the 54 GF blocks are not listed (D061)
  await page.getByRole('searchbox').fill('G-28');
  const room=page.getByTestId('room-directory').locator('[data-room-id="B03-GF-G-28"]');await room.focus();await page.keyboard.press('Enter');
  await expect(page.getByTestId('room-details')).toContainText('Clinic');

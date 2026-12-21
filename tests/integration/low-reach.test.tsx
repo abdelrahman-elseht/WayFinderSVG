@@ -72,10 +72,10 @@ describe('strip sections', () => {
   });
   it('lists the directory rooms in the Rooms section and the count follows the search', () => {
     mount(); const strip = turnOn();
-    expect(within(strip).getByTestId('lr-count').textContent).toBe('31 rooms'); // 54 GF blocks, 23 corridor/stairs/lobby/storage/IT/service rooms are not listed (D061)
+    expect(within(strip).getByTestId('lr-count').textContent).toBe('30 rooms'); // 54 GF blocks, 24 corridor/stairs/lobby/storage/IT/kitchen/service rooms are not listed (D061)
     fireEvent.change(within(strip).getByTestId('lr-search'), { target: { value: 'toilets' } });
     const count = Number(within(strip).getByTestId('lr-count').textContent!.split(' ')[0]);
-    expect(count).toBeGreaterThan(0); expect(count).toBeLessThan(31);
+    expect(count).toBeGreaterThan(0); expect(count).toBeLessThan(30);
     expect(within(strip).getByTestId('lr-room-list').querySelectorAll('[data-room-id]').length).toBe(count);
   });
   it('shows the selected room as the same card inside the strip, with Start here, Go here, More, mute and close, and no floating pop-up', () => {
@@ -117,11 +117,13 @@ describe('room stepping', () => {
   });
   it('never steps on a service room by default, while the Rooms section still lists and finds the listed ones (and not the hidden ones)', () => {
     mount(); const strip = turnOn();
-    expect(within(strip).getByTestId('lr-count').textContent).toBe('31 rooms');
+    expect(within(strip).getByTestId('lr-count').textContent).toBe('30 rooms');
     fireEvent.change(within(strip).getByTestId('lr-search'), { target: { value: 'Valve' } });
     expect(within(strip).getByTestId('lr-room-list').querySelectorAll('[data-room-id="B03-GF-G-10"]').length).toBe(0); // Valve Room is hidden from lists (D061)
     fireEvent.change(within(strip).getByTestId('lr-search'), { target: { value: 'Kitchen' } });
-    expect(within(strip).getByTestId('lr-room-list').querySelectorAll('[data-room-id="B03-GF-G-20"]').length).toBe(1);
+    expect(within(strip).getByTestId('lr-room-list').querySelectorAll('[data-room-id="B03-GF-G-20"]').length).toBe(0); // Kitchen is hidden from lists (D061 amendment 2026-12-21)
+    fireEvent.change(within(strip).getByTestId('lr-search'), { target: { value: 'Service' } });
+    expect(within(strip).getByTestId('lr-room-list').querySelectorAll('[data-room-id="B03-GF-G-19"]').length).toBe(1);
     fireEvent.click(screen.getByTestId('lr-tab-map'));
     expect(screen.getByTestId('step-next').hasAttribute('disabled')).toBe(true);
     expect(screen.getByTestId('step-readout').textContent).toMatch(/No rooms to step/);
@@ -135,13 +137,13 @@ describe('room stepping', () => {
     expect(screen.getByTestId('step-next').getAttribute('aria-describedby')).toBe('lr-step-readout');
   });
   it('an include override adds a (listed) service room and an exclude override removes an office from the walk', () => {
-    const custom = defaultSteppingCuration(); custom.GF.overrides = { 'B03-GF-G-15': 'exclude', 'B03-GF-G-20': 'include' };
+    const custom = defaultSteppingCuration(); custom.GF.overrides = { 'B03-GF-G-15': 'exclude', 'B03-GF-G-19': 'include' };
     render(<WayfindingApp floorData={floor} graph={graph} contents={contents} audioService={audio()} settings={{ captionsEnabled: true, voiceEnabled: true, brailleEnabled: false, signsEnabled: false, lowReachStripHeight: 45, lowReachStepping: custom }} />);
     turnOn(); fireEvent.click(screen.getByTestId('lr-tab-map'));
     const names: string[] = [];
     for (let i = 0; i < 15; i++) { fireEvent.click(screen.getByTestId('step-next')); names.push(screen.getByTestId('step-readout').textContent!); }
     expect(live()).toMatch(/15 of 15\./);
-    expect(names.some(name => name.includes('G-20'))).toBe(true); expect(names.some(name => name.includes('G-15'))).toBe(false);
+    expect(names.some(name => name.includes('G-19'))).toBe(true); expect(names.some(name => name.includes('G-15'))).toBe(false);
   });
   it('follows the search and filter of the Rooms section', () => {
     mount(); const strip = turnOn();

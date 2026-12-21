@@ -48,13 +48,13 @@ const navigate = () => fireEvent.click(screen.getByRole('button', { name: 'Navig
 const floorValue = () => (screen.getByTestId('floor-select') as HTMLSelectElement).value;
 
 describe('hidden rooms are not offered in lists', () => {
-  it('has the expected hidden rooms on the two floors', () => { expect(HIDDEN).toHaveLength(23 + 23); });
+  it('has the expected hidden rooms on the two floors', () => { expect(HIDDEN).toHaveLength(24 + 23); });
 
-  it('Browse lists 31 rooms on GF and 31 on 01, none of them hidden, and the count and categories follow the list', async () => {
+  it('Browse lists 30 rooms on GF and 31 on 01, none of them hidden, and the count and categories follow the list', async () => {
     mount(); browse();
-    const ground = listedIds(); expect(ground).toHaveLength(31);
+    const ground = listedIds(); expect(ground).toHaveLength(30);
     for (const room of HIDDEN) expect(ground).not.toContain(room.id);
-    expect(screen.getByText('31 spaces')).toBeTruthy();
+    expect(screen.getByText('30 spaces')).toBeTruthy();
     const categories = [...(document.getElementById('category-filter') as HTMLSelectElement).options].map(option => option.value);
     expect(categories).toContain('circulation'); // Main Entrance
     fireEvent.click(screen.getByTestId('browse-floor-01')); await waitFor(() => expect(floorValue()).toBe('01'));
@@ -73,7 +73,7 @@ describe('hidden rooms are not offered in lists', () => {
     mount(); navigate();
     const hidden = HIDDEN.map(room => room.id);
     for (const testId of ['start-select', 'destination-select']) {
-      const values = optionValues(testId); expect(values).toHaveLength(1 + 31 + 31);
+      const values = optionValues(testId); expect(values).toHaveLength(1 + 30 + 31);
       for (const id of hidden) expect(values).not.toContain(id);
     }
     expect(optionValues('start-select')).toContain('B03-GF-G-01'); // Main Entrance stays
@@ -88,7 +88,7 @@ describe('hidden rooms are not offered in lists', () => {
     const start = screen.getByTestId('start-select') as HTMLSelectElement;
     expect(start.value).toBe('B03-GF-G-08');
     expect(start.selectedOptions[0].textContent).toContain('Stairs 3');
-    expect(optionValues('start-select')).toHaveLength(1 + 31 + 31 + 1);
+    expect(optionValues('start-select')).toHaveLength(1 + 30 + 31 + 1);
     expect(optionValues('destination-select')).not.toContain('B03-GF-G-08');
     // Choosing another start drops it from the select again.
     fireEvent.change(start, { target: { value: 'B03-GF-G-05' } });
@@ -175,7 +175,7 @@ describe('the floor is chosen in one place per UI', () => {
     const rooms = screen.getByTestId('lr-pane-rooms');
     const floors = within(rooms).getByTestId('lr-floors'); expect(floors.contains(within(rooms).getByTestId('lr-floor-GF'))).toBe(true);
     expect(within(rooms).getByTestId('lr-floor-GF').getAttribute('aria-pressed')).toBe('true');
-    expect(within(rooms).getByTestId('lr-count').textContent).toBe('31 rooms');
+    expect(within(rooms).getByTestId('lr-count').textContent).toBe('30 rooms');
     fireEvent.click(within(rooms).getByTestId('lr-floor-01')); await waitFor(() => expect(within(screen.getByTestId('lr-pane-rooms')).getByTestId('lr-floor-01').getAttribute('aria-pressed')).toBe('true'));
     expect(browser.map.floor.id).toBe('01'); expect(within(screen.getByTestId('lr-pane-rooms')).getByTestId('lr-count').textContent).toBe('31 rooms');
     const ids = [...screen.getByTestId('lr-room-list').querySelectorAll('[data-room-id]')].map(node => node.getAttribute('data-room-id')!);

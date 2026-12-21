@@ -111,7 +111,8 @@ Branch `opt/optimisation01-cms-media` (user request: make the CMS page order eas
 
 Branch `opt/optimisation01-search-labels`. Decision record: D061.
 
-- New `components/BrowseFloors.tsx` (side panel Browse floor buttons), `lib/listing-visibility.ts` (hide rules), `lib/display-name.ts` (name formatter). Low reach floor buttons moved from `MapPane` to `RoomsPane`. Lists show GF 31, 01 31, 02 14 rooms (were 54, 54, 25); the map still draws every block and a tap opens its card.
+- New `components/BrowseFloors.tsx` (side panel Browse floor buttons), `lib/listing-visibility.ts` (hide rules), `lib/display-name.ts` (name formatter). Low reach floor buttons moved from `MapPane` to `RoomsPane`. Lists show GF 31, 01 31, 02 14 rooms (were 54, 54, 25; amended below to GF 30, 01 31, 02 13); the map still draws every block and a tap opens its card.
+- Amendment (same day, user request): Kitchen (G-20) and KITCHENETTE (S-25) hidden through a new `kitchen` rule in `lib/listing-visibility.ts`. Lists now GF 30, 01 31, 02 13; Navigate selects 75 options (was 77). Map, data, routing untouched. Unit/integration tests and the two e2e count specs updated (e2e not run); the low-reach include-override test now uses G-19 Service.
 - Tests added: `listing-visibility`, `display-name`, `listing-and-floors`; existing unit/integration/e2e assertions that encoded the old lists and upper-case names updated, e2e helper `tap-room.ts`.
 - Checked in Chromium against `next build` + `next start` (1920x1080, throwaway stores): counts, panel and map switch in sync, Low reach floor buttons in Rooms, Stairs 3 block tap then Start here shows in the select, a cross-floor route still opens the transition dialog, no console errors.
 

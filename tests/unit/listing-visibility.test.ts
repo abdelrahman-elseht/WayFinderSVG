@@ -13,6 +13,7 @@ describe('isListedDestination (D061)', () => {
     ['It Room', 'it-room'], ['IT ROOM', 'it-room'], ['IT Room', 'it-room'],
     ['Archives Room', 'archives'], ['ARCHIVES', 'archives'], ['PANTRY', 'pantry'], ['Valve Room', 'valve-room'], ['VALVE ROOM', 'valve-room'],
     ['Garbage Chute', 'garbage-chute'], ['GARBAGE CHUTE', 'garbage-chute'], ['Copy Room', 'copy-room'], ['COPY ROOM', 'copy-room'],
+    ['Kitchen', 'kitchen'], ['KITCHEN', 'kitchen'], ['KITCHENETTE', 'kitchen'], ['Kitchenette', 'kitchen'],
     ['Elect Room', 'electrical-room'], ['ELECT ROOM', 'electrical-room'], ['Electrical Room', 'electrical-room'],
   ])('hides %s (%s)', (name, rule) => {
     expect(hiddenByRule(room(name))).toBe(rule);
@@ -20,7 +21,7 @@ describe('isListedDestination (D061)', () => {
   });
 
   it.each([
-    'Main Entrance', 'Hvac Cabinet', 'KITCHENETTE', 'Kitchen', 'Control Room', 'Av Control Room', 'Services', 'SERVICES', 'Service', 'Service Room',
+    'Main Entrance', 'Hvac Cabinet', 'Control Room', 'Av Control Room', 'Services', 'SERVICES', 'Service', 'Service Room',
     'Female Toilets', 'MALE TOILET', 'Operations Office', 'Mechanical Lab', 'IOT Lab', 'AI Lab', 'Auditorium', 'Cafeteria', 'Prayer Room', 'FEMALE CHANGING ROOM',
     'Restore Room', 'Fitness Room', 'Bookstore', 'Stairwell Gallery',
   ])('keeps %s listed', name => expect(isListedDestination(room(name))).toBe(true));
@@ -46,9 +47,11 @@ describe('isListedDestination (D061)', () => {
       visible[floor] = publicRooms.filter(isListedDestination).length;
       hidden.push(...publicRooms.filter(item => !isListedDestination(item)).map(item => item.id));
     }
-    expect(visible).toEqual({ GF: 31, '01': 31, '02': 14 });
-    expect(hidden).toHaveLength(54 + 54 + 25 - 31 - 31 - 14);
+    expect(visible).toEqual({ GF: 30, '01': 31, '02': 13 });
+    expect(hidden).toHaveLength(54 + 54 + 25 - 30 - 31 - 13);
     expect(hidden).toContain('B03-GF-G-14'); expect(hidden).toContain('B03-02-S-19'); expect(hidden).toContain('B03-01-F-49');
+    expect(hidden).toContain('B03-GF-G-20'); expect(hidden).toContain('B03-02-S-25'); // Kitchen and KITCHENETTE (amendment 2026-12-21)
+    expect(hidden).not.toContain('B03-GF-G-19'); // Service stays listed
     expect(hidden).not.toContain('B03-GF-G-01'); expect(hidden).not.toContain('B03-GF-G-49'); expect(hidden).not.toContain('B03-GF-G-38');
   });
 });

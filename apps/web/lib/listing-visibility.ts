@@ -13,7 +13,7 @@ export interface HideRule { id: string; description: string; pattern: RegExp }
 /**
  * The hide rules. To hide another kind of room, add a row here (and a case in tests/unit/listing-visibility.test.ts).
  * All patterns are matched on `name.en` with word boundaries, so "Store" does not match "Restore" and "IT Room" does not match "Fitness Room".
- * Deliberately NOT here (they stay listed): Main Entrance (the default start), HVAC Cabinet, Kitchenette, Kitchen, Control Room, AV Control Room,
+ * Deliberately NOT here (they stay listed): Main Entrance (the default start), HVAC Cabinet, Control Room, AV Control Room,
  * Services, Service, Service Room, toilets, offices, labs, public places, changing rooms.
  */
 export const HIDE_RULES: readonly HideRule[] = [
@@ -27,6 +27,7 @@ export const HIDE_RULES: readonly HideRule[] = [
   { id: 'valve-room', description: 'Valve rooms', pattern: /\bvalve\s+room\b/i },
   { id: 'garbage-chute', description: 'Garbage chutes', pattern: /\bgarbage\s+chute\b/i },
   { id: 'copy-room', description: 'Copy rooms', pattern: /\bcopy\s+room\b/i },
+  { id: 'kitchen', description: 'Kitchens and kitchenettes', pattern: /\bkitchen(?:ette)?\b/i },
   { id: 'electrical-room', description: 'Electrical rooms ("Electrical Room", "Elect Room")', pattern: /\belect(?:rical)?\s+room\b/i },
 ];
 

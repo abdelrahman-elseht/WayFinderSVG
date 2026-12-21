@@ -387,7 +387,7 @@ test('curation defaults: stepped counts per floor and no circulation room', asyn
 
 test('curation publish path: exclude one GF office, include one GF service room; draft leaves the kiosk alone, publish changes the walk, search still finds the excluded room', async ({ browser }) => {
   fs.rmSync(SETTINGS_STORE, { force: true });
-  const EXCLUDED = { id: 'B03-GF-G-15', code: 'G-15', search: 'Translation' }; const INCLUDED = { id: 'B03-GF-G-20', code: 'G-20' };
+  const EXCLUDED = { id: 'B03-GF-G-15', code: 'G-15', search: 'Translation' }; const INCLUDED = { id: 'B03-GF-G-19', code: 'G-19' };
   const kiosk = await browser.newContext({ viewport: { width: 1920, height: 1080 } });
   const kioskPage = await kiosk.newPage(); const errors = await open(kioskPage, { lowReach: true });
   const codesOnLap = async (page: Page, total: number) => { await page.getByTestId('lr-tab-map').click(); const seen = await walk(page, total); await page.getByTestId('lr-tab-rooms').click(); return seen.map(item => item.code); };
