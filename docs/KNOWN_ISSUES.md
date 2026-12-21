@@ -12,7 +12,7 @@ with ephemeral filesystems must mount persistent storage at
 `WAYFINDING_CONTENT_STORE` and `WAYFINDING_MEDIA_STORE`; no cloud provider is
 configured or implied. Uploads are admin-authenticated, same-origin, limited to
 JPEG/PNG/WebP/AVIF/MP4/WebM and 20 MB (the CMS compresses images to AVIF and
-re-encodes videos to at most 720p in the browser first; see D059), signature-checked, and stored under opaque
+re-encodes videos to at most 720p in the browser first; images are stored at the kiosk slot size, about 30 KB on average at SSIM >= 0.96; see D059 and its amendment), signature-checked, and stored under opaque
 server-generated names. Canonical content, room geometry, navigation evidence
 and source provenance are never rewritten. Optional content presentation fields
 control block color and bilingual map stickers. Draft and published overrides
@@ -21,6 +21,10 @@ lock, unique temporary files, atomic rename, and a content revision to reject
 stale editors.
 Malformed overrides fail closed and the public app falls back to canonical
 validated content. The CMS currently covers GF only.
+
+**Photos with per-pixel noise or very fine texture cannot reach SSIM 0.96 within the cap.** They are stored at up to 72 KB (rescue cap), flagged in the upload status line ("below the quality floor"), and still ~40 % smaller than before. Cause: the SSIM floor is a fixed gate and the rescue cap bounds the size. Mitigation: re-shoot / use a less noisy source, or raise `IMAGE_SLOT.rescueCap`.
+
+**The stored photo is 1152 px wide (portrait: 864x1152).** The 4K low-reach dock hero is 1344 px wide, so a photo is shown enlarged 1.17x there; the 1080p kiosk shows it at 0.58x (sharp). Raise `IMAGE_SLOT.width/height/longSide` (and the caps) if a 4K kiosk is deployed.
 
 **Sign pictures need review by a Deaf reviewer (2026-12-13, CMS and content staff only; not shown on the kiosk).** The visitor option "Sign language" shows hand-shape pictures: letters of the Arabic sign alphabet (a Wikimedia Commons chart, CC BY-SA 4.0) and of the one-handed English manual alphabet (public domain), spelled out letter by letter. No licensed picture exists for the direction words (left, right, straight, back, lift, stairs, escalator, floor, destination, start, here, enter), so they are fingerspelled too, which is not how Deaf signers say them. Before the option is promoted, an Egyptian Deaf reviewer or interpreter must check the alphabet pictures and supply or approve word signs; a room `signLanguageVideo`, where present, stays the preferred option. Missing words and sources: `apps/web/public/sign/manifest.json` (`missingWords`), `apps/web/public/sign/ATTRIBUTION.md`, D028.
 

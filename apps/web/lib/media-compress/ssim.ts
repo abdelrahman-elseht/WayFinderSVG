@@ -1,0 +1,28 @@
+// Owns: the structural-similarity score the quality gate uses (luma, 8x8 blocks, mean over blocks). Pure, no DOM: works on anything shaped like ImageData.
+// Ported from NexTapCodex release/staging (0268f0a) workers/phase1-foundation/src/browser-media/compress-for-upload.ts (structuralSimilarity).
+export type Pixels = { width: number; height: number; data: ArrayLike<number> };
+
+export function structuralSimilarity(a: Pixels, b: Pixels): number {
+  if (a.width !== b.width || a.height !== b.height) throw new Error('SSIM inputs must have matching dimensions.');
+  let total = 0; let windows = 0;
+  for (let top = 0; top < a.height; top += 8) for (let left = 0; left < a.width; left += 8) {
+    const width = Math.min(8, a.width - left); const height = Math.min(8, a.height - top); const count = width * height;
+    let meanA = 0; let meanB = 0;
+    for (let y = top; y < top + height; y += 1) for (let x = left; x < left + width; x += 1) {
+      const index = (y * a.width + x) * 4;
+      meanA += 0.2126 * a.data[index]! + 0.7152 * a.data[index + 1]! + 0.0722 * a.data[index + 2]!;
+      meanB += 0.2126 * b.data[index]! + 0.7152 * b.data[index + 1]! + 0.0722 * b.data[index + 2]!;
+    }
+    meanA /= count; meanB /= count;
+    let varianceA = 0; let varianceB = 0; let covariance = 0;
+    for (let y = top; y < top + height; y += 1) for (let x = left; x < left + width; x += 1) {
+      const index = (y * a.width + x) * 4;
+      const va = 0.2126 * a.data[index]! + 0.7152 * a.data[index + 1]! + 0.0722 * a.data[index + 2]!;
+      const vb = 0.2126 * b.data[index]! + 0.7152 * b.data[index + 1]! + 0.0722 * b.data[index + 2]!;
+      varianceA += (va - meanA) ** 2; varianceB += (vb - meanB) ** 2; covariance += (va - meanA) * (vb - meanB);
+    }
+    const divisor = Math.max(1, count - 1); varianceA /= divisor; varianceB /= divisor; covariance /= divisor;
+    total += ((2 * meanA * meanB + 6.5025) * (2 * covariance + 58.5225)) / ((meanA ** 2 + meanB ** 2 + 6.5025) * (varianceA + varianceB + 58.5225)); windows += 1;
+  }
+  return total / windows;
+}

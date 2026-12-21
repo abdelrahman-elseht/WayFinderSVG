@@ -1,35 +1,73 @@
 // Owns: every tunable of the CMS in-browser media compression, in one place. Pure values, no imports, safe in a worker.
-// Docs: docs/DECISIONS.md (D-media-compression). Server-side limits stay in ../media-upload.ts (20 MB cap).
+// Docs: docs/DECISIONS.md (D059). Server-side limits stay in ../media-upload.ts (20 MB cap).
+// The quality model (SSIM floor, grid search, rescue cap, encoder settings) is ported from NexTapCodex release/staging (0268f0a)
+// workers/phase1-foundation/src/browser-media/{automatic-compression-worker.ts, quality-search.ts} and domain/media-slots.ts.
 
 export type MediaKind = 'image' | 'video' | 'poster';
 
 /**
- * Longest side of a stored image, in px. The widest place a CMS image is shown is the room card hero
- * (components/room-popup/popupModel.ts: cardW 320 x fitZoom up to 2.4 = 768 CSS px wide, heroH 196 x 2.4 = 470 px tall), plus the
- * detail panel (max-height 240 px, full column width). 2x the 768 px maximum is 1536 px, rounded up to 1600, which keeps the
- * hero sharp on a 2x-density kiosk panel. Never upscaled.
+ * A stored image slot: the largest box the kiosk ever paints the picture in, plus the byte caps of the quality search.
+ * `width` x `height` is the box (CSS px = device px: the kiosk assumes a density of 1, no devicePixelRatio logic anywhere in apps/web).
+ * The stored file is NOT cropped (the detail panel shows the whole picture with `object-fit: contain`; only the hero crops it with `cover`), it is
+ * scaled so it still covers that box, see fitSlot() in plan.ts, never upscaled. `longSide` bounds a tall portrait photo, whose hero shows only a
+ * landscape slice of it. `cap` is the byte cap of the normal search, `rescueCap` the larger cap used only when SSIM_FLOOR cannot be met under `cap`.
  */
-export const IMAGE_MAX_SIDE = 1600;
-/** A poster is shown inside the sign-language dialog (max 760 CSS px wide) and must match a video that is at most 1280 px wide. */
-export const POSTER_MAX_SIDE = 1280;
-export const maxSideFor = (kind: MediaKind) => (kind === 'poster' ? POSTER_MAX_SIDE : IMAGE_MAX_SIDE);
-
-/** Byte budget the quality search aims for (it picks the highest quality that fits). */
-export const IMAGE_BYTE_BUDGET = 120 * 1024;
-export const POSTER_BYTE_BUDGET = 80 * 1024;
-export const byteBudgetFor = (kind: MediaKind) => (kind === 'poster' ? POSTER_BYTE_BUDGET : IMAGE_BYTE_BUDGET);
-
-/** Quality search range. The floor keeps a busy photo from being crushed into blocks even when it cannot reach the budget. */
-export const AVIF_QUALITY_MIN = 30;
-export const AVIF_QUALITY_MAX = 80;
-export const WEBP_QUALITY_MIN = 45;
-export const WEBP_QUALITY_MAX = 90;
+export type ImageSlot = { width: number; height: number; longSide: number; cap: number; rescueCap: number };
 
 /**
- * Same settings as the Compression app and scripts/integration/map-raster.mjs (AVIF_OPTIONS there); speed 6 is the offline value
- * (smaller files) rather than the Compression app's interactive 10.
+ * Room photo (`image`). Largest real display boxes, measured with Chromium on this repo (deviceScaleFactor 1, 1:1 CSS px = device px; no devicePixelRatio logic exists in apps/web):
+ *   floating card hero   320 x 196 x fitZoom (popupModel.ts: min(height/1080, width*.22/320) clamped .8..2.4): 320x196 at 1920x1080, 640x392 at 3840x2160, 768x470 at the 2.4 maximum;
+ *   low-reach dock hero  663 x 359 at 1920x1080 (38 % of the 45 dvh strip, low-reach.css), 904 x 221 at 1080x1920, 1344 x 756 at 3840x2160 (--qa-scale 1.75);
+ *   detail panel / preview image: width of its column, max-height 240, object-fit: contain (smaller than any hero).
+ * The largest box the kiosk supports is the 4K dock hero (1344 wide); the 1920x1080 kiosk's is the dock hero (663 wide) and the floating card is at most 768 wide.
+ * 1152 x 705 = 1.5 x the 768 x 470 maximum floating hero: 1.74x the 1080p dock hero (sharp even at a density of 1.5), 1.17x short of the 4K dock hero (enlarged 1.17x).
+ * `longSide` 1152 keeps a tall portrait photo to about 1 MP (3:4 -> 864 x 1152): the hero shows only a landscape slice of it. With SSIM_FLOOR 0.96 the average stored photo is ~30 KB (NexTap's 14 photo samples; D059). At the 0.95 floor 768 wide gave 20 KB
+ * (sharper than the 1080p kiosk can show, but nothing for the 4K dock), 960 wide 24 KB (all at the 0.95 floor; see SSIM_FLOOR).
  */
-export const AVIF_OPTIONS = { speed: 6, qualityAlpha: -1, bitDepth: 8, subsample: 2, enableSharpYUV: true } as const;
+export const IMAGE_SLOT: ImageSlot = { width: 1152, height: 705, longSide: 1152, cap: 48 * 1024, rescueCap: 72 * 1024 };
+
+/**
+ * Sign-language poster. It sits in `.sign-language-player-wrap` (globals.css): 16:9, inside a dialog at most 760 px wide with 24 px side margins, so at most
+ * 712 x 400 CSS px, `object-fit: contain`, the same on a 4K kiosk (the dialog width is in px, not scaled). A poster is one video frame (the video is at most
+ * 1280 px wide), so 960 x 540 (16:9, 1.35x the box) is it: never cropped, never upscaled.
+ */
+export const POSTER_SLOT: ImageSlot = { width: 960, height: 540, longSide: 960, cap: 36 * 1024, rescueCap: 52 * 1024 };
+export const slotFor = (kind: Exclude<MediaKind, 'video'>): ImageSlot => (kind === 'poster' ? POSTER_SLOT : IMAGE_SLOT);
+
+/**
+ * The quality floor: the stored picture must reach this structural similarity to the resized original (NexTap SSIM_FLOOR is 0.95). WayFinder uses 0.96: the
+ * slot is larger than NexTap's phone slots, and measured on NexTap's 14 photo samples at this slot the mean stored file is 24 KB at 0.95, 30 KB at 0.96 and 38 KB
+ * at 0.97 (D059), so 0.96 spends the ~30 KB target on quality (visibly less smoothing of dark, fine textures) instead of leaving it unused. Set 0.95 for NexTap's value.
+ */
+export const SSIM_FLOOR = 0.96;
+
+/**
+ * AVIF settings of every encode (NexTap encodeAt, photos). `subsample` 1 = 4:2:0 (jsquash: 1 4:2:0, 2 4:2:2, 3 4:4:4; v1 used 2 = 4:2:2, which cost
+ * about 15 % more bytes for chroma a photo does not need), `tune` 2 = AVIFTune.ssim (matches the SSIM gate), sharp YUV on, no alpha plane quality override, 8 bit.
+ * The speed is a separate argument because the rescue re-encode uses a slower one.
+ */
+export const AVIF_OPTIONS = { qualityAlpha: -1, bitDepth: 8, subsample: 1, enableSharpYUV: true, tune: 2 } as const;
+/** Encoder speed of the searches (0 slowest .. 10 fastest). 6 is the NexTap "full" speed (files ~10 % smaller than speed 10 at the same SSIM). */
+export const AVIF_SPEED = 6;
+/** Speed of the single re-encode that tries to rescue a photo that is still below SSIM_FLOOR at the largest level fitting the rescue cap (NexTap: +0.004 SSIM, about 5x slower). */
+export const AVIF_RESCUE_SPEED = 5;
+
+/**
+ * The quality grid of the first search (NexTap: photos start at 50, step 5, floor 35, ceiling 70; widened here because the caps differ and speed 6
+ * reaches the floor at lower levels). The search walks from `start` and encodes only the levels around the answer, then FINE_STEPS refine below the winner.
+ */
+export const AVIF_GRID = { start: 50, min: 20, max: 80, step: 5 } as const;
+/** Levels between two grid steps that the refinement bisects (step 5 leaves 4 untested levels below the winner: 2 more encodes find the lowest passing one). */
+export const AVIF_REFINE = true;
+/** Qualities of the last resort, highest first (NexTap searchDegraded): the first that fits the cap wins, even below SSIM_FLOOR. */
+export const AVIF_LAST_RESORT_QUALITIES = [30, 25, 20, 15, 10, 5, 0] as const;
+/** The rescue search covers every level in this range (NexTap searchRescueQuality 0..90). */
+export const AVIF_RESCUE_RANGE = { min: 0, max: 90 } as const;
+
+/** WebP fallback (canvas encoder; only when AVIF cannot reach the floor under the cap or is unavailable): ascending, the first level that fits the cap and reaches the same SSIM floor wins. */
+export const WEBP_QUALITIES = [40, 45, 50, 55, 60, 65, 70, 75, 80, 85] as const;
+/** WebP last resort, only when AVIF is unavailable: highest first, the first file that fits the rescue cap wins, whatever its SSIM. */
+export const WEBP_LAST_RESORT_QUALITIES = [35, 30, 25, 20, 15, 10, 5, 0] as const;
 
 /** Video target: fits in 1280x720 (720x1280 portrait), at most 30 fps, about 1.2 Mbps video and 64 kbps audio. */
 export const VIDEO_MAX_LONG_SIDE = 1280;

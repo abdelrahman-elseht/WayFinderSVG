@@ -1,15 +1,18 @@
-// Owns: the pure decisions of CMS media compression (size math, quality search, encoder fallback, "keep the original", status text).
+// Owns: the pure decisions of CMS media compression (size math, the fallback ladder, encoder fallback, "keep the original", status text). The quality search is in quality-search.ts.
 // No DOM, no WASM: everything here is unit tested with fake encoders (tests/unit/media-compress.test.ts).
-import { VIDEO_MAX_FPS, VIDEO_MAX_LONG_SIDE, VIDEO_MAX_SHORT_SIDE } from './constants';
+import { VIDEO_MAX_FPS, VIDEO_MAX_LONG_SIDE, VIDEO_MAX_SHORT_SIDE, type ImageSlot } from './constants';
 
 export type Size = { width: number; height: number };
 
-/** Scales (width, height) so the longest side is at most maxSide, keeping aspect ratio. Never upscales; sides stay >= 1. */
-export function fitLongestSide(width: number, height: number, maxSide: number): Size & { scaled: boolean } {
+/**
+ * Stored size of a picture for a slot: the smallest scale at which it still covers the slot box in both directions (the hero crops with
+ * `object-fit: cover`), bounded by the slot's long-side cap (a tall portrait photo is shown as a landscape slice, so it does not need to cover the
+ * box at full height), and never above 1 (no upscaling). The picture is never cropped.
+ */
+export function fitSlot(width: number, height: number, slot: ImageSlot): Size & { scaled: boolean } {
   if (!(width > 0) || !(height > 0)) throw new Error('Image has no pixels.');
-  const longest = Math.max(width, height);
-  if (longest <= maxSide) return { width: Math.round(width), height: Math.round(height), scaled: false };
-  const scale = maxSide / longest;
+  const scale = Math.min(1, Math.max(slot.width / width, slot.height / height), slot.longSide / Math.max(width, height));
+  if (scale >= 1) return { width: Math.round(width), height: Math.round(height), scaled: false };
   return { width: Math.max(1, Math.round(width * scale)), height: Math.max(1, Math.round(height * scale)), scaled: true };
 }
 
@@ -27,39 +30,27 @@ export function fitVideoSize(width: number, height: number): Size & { scaled: bo
 /** Output frame rate: the source rate capped at 30; an unknown rate means 30. */
 export const outputFrameRate = (sourceFps: number | null | undefined) => (sourceFps && sourceFps > 0 ? Math.min(sourceFps, VIDEO_MAX_FPS) : VIDEO_MAX_FPS);
 
-export type Encoded<T> = { quality: number; size: number; data: T };
-export type QualitySearchResult<T> = Encoded<T> & { withinBudget: boolean; encodes: number };
-
-/** Number of encodes a search over [min, max] makes at most (binary search plus the fallback re-encode at the floor). */
-export const maxSearchSteps = (min: number, max: number) => Math.max(1, Math.ceil(Math.log2(Math.max(1, max - min + 1)))) + 1;
+export type Stage = 'primary' | 'webp' | 'rescue' | 'last-resort' | 'webp-last-resort';
+/** One finished encode: the file (`value`), its measured similarity and how it was chosen. `degraded` = below SSIM_FLOOR (rescue or last resort). */
+export type Candidate<T> = { value: T; bytes: number; quality: number; ssim: number; format: 'AVIF' | 'WebP'; speed?: number; stage: Stage; degraded: boolean };
+export type Stages<T> = Record<'primary' | 'webp' | 'rescue' | 'lastResort' | 'webpLastResort', () => Promise<Candidate<T> | undefined>>;
 
 /**
- * Finds the highest integer quality in [min, max] whose encoded size is within `budget`. If even `min` is over budget the result for
- * `min` is returned with withinBudget false (a quality floor beats an unbounded size). Each quality is encoded at most once.
+ * The fallback ladder of the image compressor (NexTap automatic-compression-worker.ts order): AVIF that reaches the SSIM floor under the cap, else WebP
+ * that does (same cap, same floor), else the best AVIF under the larger rescue cap, else the last-resort AVIF (any SSIM, descending quality), else (no AVIF
+ * at all) the last-resort WebP. A stage that throws or finds nothing is recorded and the next one runs; the first candidate wins.
  */
-export async function searchQuality<T>(encode: (quality: number) => Promise<{ size: number; data: T }>, options: { budget: number; min: number; max: number; onStep?: (done: number, quality: number, size: number) => void }): Promise<QualitySearchResult<T>> {
-  const { budget, min, max, onStep } = options;
-  if (!(min <= max)) throw new Error('Invalid quality range.');
-  const cache = new Map<number, Encoded<T>>();
-  let encodes = 0;
-  const run = async (quality: number) => {
-    const known = cache.get(quality);
-    if (known) return known;
-    const result = await encode(quality);
-    const entry = { quality, size: result.size, data: result.data };
-    cache.set(quality, entry);
-    encodes++; onStep?.(encodes, quality, result.size);
-    return entry;
-  };
-  let low = min; let high = max; let best: Encoded<T> | null = null;
-  while (low <= high) {
-    const mid = Math.floor((low + high) / 2);
-    const entry = await run(mid);
-    if (entry.size <= budget) { best = entry; low = mid + 1; } else high = mid - 1;
+export async function selectRendition<T>(stages: Stages<T>): Promise<{ candidate: Candidate<T> | null; failures: { stage: string; reason: string }[] }> {
+  const failures: { stage: string; reason: string }[] = [];
+  const order: [string, () => Promise<Candidate<T> | undefined>][] = [['primary', stages.primary], ['webp', stages.webp], ['rescue', stages.rescue], ['last-resort', stages.lastResort], ['webp-last-resort', stages.webpLastResort]];
+  for (const [stage, run] of order) {
+    try {
+      const candidate = await run();
+      if (candidate) return { candidate, failures };
+      failures.push({ stage, reason: 'no file fits' });
+    } catch (reason) { failures.push({ stage, reason: reason instanceof Error ? reason.message : String(reason) }); }
   }
-  if (best) return { ...best, withinBudget: true, encodes };
-  const floor = await run(min);
-  return { ...floor, withinBudget: false, encodes };
+  return { candidate: null, failures };
 }
 
 /** The compressed result replaces the original only when it is strictly smaller. */
@@ -99,6 +90,8 @@ export type CompressionOutcome = {
   /** Why the original is uploaded, or what was dropped (e.g. audio). English text for logs; the UI line is built by statusLine. */
   notes: string[];
   durationMs: number;
+  /** Images only, when re-encoded: the chosen quality level, its SSIM against the resized original, the encoder speed, the stage that produced it, and whether it is below the SSIM floor. */
+  quality?: number; ssim?: number; speed?: number; stage?: Stage; degraded?: boolean; encodes?: number;
 };
 
 export const compressingLine = (percent: number) => `Compressing… ${Math.max(0, Math.min(100, Math.round(percent)))}% / جارٍ الضغط… ${Math.max(0, Math.min(100, Math.round(percent)))}٪`;
