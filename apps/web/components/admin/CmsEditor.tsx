@@ -1,20 +1,32 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { presentationColor, validateColorGroups, type ColorGroup, type Floor, type Language, type Localized, type Room, type RoomContent } from '@wayfinding/map-engine';
 import { DestinationDetails } from '../DestinationDetails';
 import { categoryColors } from '../palette';
 import { RoofTextControls, patchRoofText } from './RoofTextControls';
+import { Bi, BiNote, LocalizedFields, UploadField } from './CmsFields';
+import { CmsTabs } from './CmsTabs';
+import { tabButtonId, tabPanelId, type CmsTabId } from './cms-tab-ids';
+import KioskSettingsPanel from './KioskSettingsPanel';
+import type { SettingsStoreState } from '../../lib/kiosk-settings-store';
+import type { CurationFloor } from '../../lib/low-reach-curation';
+import type { CurationRoomInfo } from '../../lib/low-reach-room-ids';
 import { compressingLine, uploadedLine } from '../../lib/media-compress/plan';
 import type { MediaKind } from '../../lib/media-compress/constants';
 import './cms.css';
 import './cms-media.css';
+import './cms-studio.css';
 
 const RoomBlockPreview = dynamic(() => import('../RoomBlockPreview'), { ssr: false });
-type Props = { floorId: 'GF' | '01'; rooms: Room[]; floor: Floor; contents: RoomContent[]; published: RoomContent[]; revision: string; colorGroups?: ColorGroup[] };
+type KioskProps = { initial: SettingsStoreState; revision: string; curationRooms: Record<CurationFloor, CurationRoomInfo[]> };
+type Props = { floorId: 'GF' | '01'; rooms: Room[]; floor: Floor; contents: RoomContent[]; published: RoomContent[]; revision: string; colorGroups?: ColorGroup[]; initialTab?: CmsTabId; kiosk?: KioskProps };
+const CATEGORY_AR: Record<string, string> = { laboratory: 'مختبرات', restroom: 'دورات المياه', office: 'مكاتب', circulation: 'ممرات', service: 'خدمات', public: 'أماكن عامة', other: 'أخرى' };
+const categoryLabel = (value: string) => CATEGORY_AR[value] ? `${value} / ${CATEGORY_AR[value]}` : value;
 const emptyLocalized = (): Localized => ({ en: '', ar: '' });
 const text = (value: string | null | undefined) => value || '';
+const FLOOR_OPTIONS = [['GF', 'Ground Floor / الطابق الأرضي'], ['01', 'First Floor / الطابق الأول']] as const;
 
 function validate(contents: RoomContent[]) {
   const errors: string[] = [];
@@ -26,7 +38,7 @@ function validate(contents: RoomContent[]) {
   return errors;
 }
 
-export default function CmsEditor({ floorId, rooms, floor, contents: initial, revision: initialRevision, colorGroups: initialGroups = [] }: Props) {
+export default function CmsEditor({ floorId, rooms, floor, contents: initial, revision: initialRevision, colorGroups: initialGroups = [], initialTab = 'rooms', kiosk }: Props) {
   const [contents, setContents] = useState(initial);
   const [colorGroups, setColorGroups] = useState(initialGroups);
   const [groupName, setGroupName] = useState('');
@@ -43,6 +55,11 @@ export default function CmsEditor({ floorId, rooms, floor, contents: initial, re
   const [captionError, setCaptionError] = useState('');
   const [status, setStatus] = useState('Draft loaded. Nothing has been published.');
   const [uploading, setUploading] = useState(false);
+  const [tab, setTab] = useState<CmsTabId>(initialTab);
+  const [kioskUnsaved, setKioskUnsaved] = useState(false);
+  const [savedSnapshot, setSavedSnapshot] = useState(() => JSON.stringify({ contents: initial, colorGroups: initialGroups }));
+  const barRef = useRef<HTMLElement>(null);
+  const shellRef = useRef<HTMLElement>(null);
   const [uploadStatus, setUploadStatus] = useState<Partial<Record<MediaKind, string>>>({});
   const activeRoom = rooms.find(room => room.id === activeId);
   const active = contents.find(item => item.id === activeRoom?.contentRef);
@@ -70,6 +87,22 @@ export default function CmsEditor({ floorId, rooms, floor, contents: initial, re
     setSelected(current => { const next = new Set(current); checked ? next.add(id) : next.delete(id); return next; });
     setActiveId(id);
   }
+  const snapshot = useMemo(() => JSON.stringify({ contents, colorGroups }), [contents, colorGroups]);
+  const dirty = snapshot !== savedSnapshot;
+  useEffect(() => {
+    const bar = barRef.current; const shell = shellRef.current;
+    if (!bar || !shell) return;
+    const measure = () => shell.style.setProperty('--cms-bar-h', `${Math.ceil(bar.getBoundingClientRect().height)}px`);
+    measure();
+    if (typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(measure); observer.observe(bar);
+    return () => observer.disconnect();
+  }, []);
+  function selectTab(next: CmsTabId) {
+    setTab(next);
+    const params = new URLSearchParams(window.location.search); params.set('tab', next);
+    window.history.replaceState(window.history.state, '', `${window.location.pathname}?${params.toString()}`);
+  }
   async function persist(action: 'save' | 'publish') {
     if (saving) return;
     const errors = validate(contents);
@@ -77,6 +110,7 @@ export default function CmsEditor({ floorId, rooms, floor, contents: initial, re
     if (captionError) errors.push(captionError);
     if (errors.length) { setError(errors.slice(0, 3).join(' | ')); setStatus('Fix validation errors before saving.'); return; }
     setError('');
+    const sentSnapshot = snapshot;
     setSaving(true);
     setStatus(action === 'publish' ? 'Publishing…' : 'Saving draft…');
     try {
@@ -88,6 +122,7 @@ export default function CmsEditor({ floorId, rooms, floor, contents: initial, re
       const result = await response.json();
       if (!response.ok || result.error) throw new Error(result.error || `Request failed (${response.status})`);
       setRevision(result.revision);
+      setSavedSnapshot(sentSnapshot);
       setStatus(action === 'publish' ? 'Published content is live for the public app.' : 'Draft saved safely; public content is unchanged.');
     } catch (reason) {
       setStatus('Save failed. No partial content was applied.');
@@ -136,64 +171,105 @@ export default function CmsEditor({ floorId, rooms, floor, contents: initial, re
   const roofColor = (edit && presentationColor(edit, colorGroups)) || (editRoom ? categoryColors[editRoom.category] : '#d8e6dc');
   if (!edit) return <main className="cms-shell">No room content found.</main>;
 
-  return <main className="cms-shell" dir="ltr">
-    <header className="cms-header"><div><span className="cms-kicker">B03 / {floorId}</span><h1>Content studio</h1><p>Descriptions, media references and accessibility copy. Geometry stays read-only.</p></div><nav><label>Floor<select aria-label="CMS floor" value={floorId} disabled={saving} onChange={event => { window.location.assign(`/cms?floorId=${event.target.value}`); }}><option value="GF">Ground Floor</option><option value="01">First Floor</option></select></label><a href="/admin">Navigation editor</a><button disabled={saving} onClick={() => persist('save')}>Save draft</button><button disabled={saving} className="cms-publish" onClick={() => persist('publish')}>Publish</button></nav></header>
-    <div className="cms-status" role="status" aria-live="polite">{status}</div>
-    {error && <div className="cms-error" role="alert">{error}</div>}
-    <section className="cms-grid">
-      <aside className="cms-list" aria-label="Room content list">
-        <label className="cms-search">Search rooms<input value={query} onChange={event => setQuery(event.target.value)} placeholder="Code or name" /></label>
-        <label className="cms-search">Filter by category<select value={category} onChange={event => setCategory(event.target.value)}><option value="all">All categories</option>{[...new Set(rooms.map(room => room.category))].map(value => <option key={value} value={value}>{value}</option>)}</select></label>
-        <div className="cms-selection"><span>{selected.size} selected</span><button onClick={() => setSelected(new Set())}>Clear</button><button onClick={() => setSelected(new Set(visible.map(room => room.id)))}>Select visible</button></div>
-        <div className="cms-room-items">{visible.map(room => <label className={`cms-room ${activeId === room.id ? 'active' : ''}`} key={room.id}><input type="checkbox" checked={selected.has(room.id)} onChange={event => toggle(room.id, event.target.checked)} /><span><strong>{room.code}</strong><span>{room.name.en}</span><small dir="rtl">{room.name.ar}</small></span><button type="button" aria-label={`Edit ${room.code}`} onClick={() => { setActiveId(room.id); setBulk(false); }}>Edit</button></label>)}</div>
-      </aside>
-      <article className="cms-editor">
-        <div className="cms-editor-heading"><div><span className="cms-kicker">{ids.length > 1 ? `${ids.length} rooms` : edit.id}</span><h2>{ids.length > 1 ? 'Bulk content edit' : `${roomMap.get(edit.id)?.name.en || edit.id}`}</h2></div><button onClick={() => setBulk(!bulk)} aria-pressed={bulk}>{bulk ? 'Single room' : 'Bulk edit selected'}</button></div>
-        {ids.length > 1 && <p className="cms-callout">Only fields you change below are applied to all selected rooms. Existing media and translations remain intact.</p>}
-        {bulk && ids.length === 0 && <p className="cms-callout">Select rooms before applying bulk changes.</p>}
-        <fieldset className="cms-color-groups"><legend>Color categories</legend>
-          <p>Named presentation colors. Changing a category recolors every assigned room; source room categories stay unchanged.</p>
-          <label>Assign color category<select value={mixedCategories ? '__mixed__' : edit.presentation?.colorGroupId || ''} disabled={ids.length === 0} onChange={event => updatePresentation(ids, item => ({ ...item.presentation, colorGroupId: event.target.value || undefined }))}>{mixedCategories && <option value="__mixed__" disabled>Mixed color categories</option>}<option value="">No color category</option>{colorGroups.map(group => <option key={group.id} value={group.id}>{group.name}</option>)}</select></label>
-          {mixedCategories && <p>Mixed categories selected. Choosing a category applies it to every selected room.</p>}
-          <div className="cms-color-group-list">{colorGroups.map(group => <div className="cms-color-group" key={group.id}>
-            <label>Category name<input aria-label={`Category name: ${group.name || 'Unnamed'}`} maxLength={80} value={group.name} onChange={event => setColorGroups(groups => groups.map(item => item.id === group.id ? { ...item, name: event.target.value } : item))} /></label>
-            <label>Color<input type="color" aria-label={`Category color: ${group.name || 'Unnamed'}`} value={/^#[0-9a-f]{6}$/i.test(group.color) ? group.color : '#000000'} onChange={event => setColorGroups(groups => groups.map(item => item.id === group.id ? { ...item, color: event.target.value } : item))} /></label>
-            <label className="cms-group-hex">Hex color<input aria-label={`Category hex: ${group.name || 'Unnamed'}`} maxLength={7} value={group.color} onChange={event => setColorGroups(groups => groups.map(item => item.id === group.id ? { ...item, color: event.target.value } : item))} /></label>
-            <span>{contents.filter(item => item.presentation?.colorGroupId === group.id).length} assigned</span>
-            <button type="button" aria-label={`Delete category: ${group.name}`} onClick={() => deleteGroup(group.id)}>Delete</button>
-          </div>)}</div>
-          <div className="cms-new-group"><label>New category name<input maxLength={80} value={groupName} onChange={event => setGroupName(event.target.value)} /></label><label>New category color<input type="color" value={groupColor} onChange={event => setGroupColor(event.target.value)} /></label><button type="button" onClick={createGroup}>Create category</button></div>
-        </fieldset>
-        <LocalizedFields label="Description" value={edit.description} onChange={(language, value) => updateLocalized(ids, 'description', language, value)} />
-        <label className="cms-check"><input type="checkbox" checked={edit.placeholder} onChange={event => update(ids, { placeholder: event.target.checked })} /> Mark as placeholder copy</label>
-        <UploadField label="Upload image / رفع صورة" accept="image/jpeg,image/png,image/webp,image/avif" status={uploadStatus.image} disabled={uploading} onFile={file => upload(file, 'image')} />
-        <UploadField label="Upload sign-language video / رفع فيديو لغة الإشارة" accept="video/mp4,video/webm" status={uploadStatus.video} disabled={uploading} onFile={file => upload(file, 'video')} />
-        <UploadField label="Upload video poster / رفع صورة الغلاف" accept="image/jpeg,image/png,image/webp,image/avif" status={uploadStatus.poster} disabled={uploading} onFile={file => upload(file, 'poster')} />
-        <label>Map block color / لون مساحة الغرفة<input type="color" value={edit.presentation?.blockColor || '#d8e6dc'} onChange={event => updatePresentation(ids, item => ({ ...item.presentation, blockColor: event.target.value }))} /></label>
-        {edit.presentation?.colorGroupId && <p className="cms-note">The assigned color category takes precedence over this room color. Choose "No color category" to use the room color.</p>}
-        <LocalizedFields label="Visible map sticker label / ملصق الخريطة الظاهر" value={edit.presentation?.stickerLabel || emptyLocalized()} onChange={(language, value) => updatePresentation(ids, item => ({ ...item.presentation, stickerLabel: { ...(item.presentation?.stickerLabel || emptyLocalized()), [language]: value } }))} />
-        <button type="button" onClick={() => updatePresentation(ids, item => ({ ...item.presentation, stickerLabel: undefined }))}>Use source name / استخدام الاسم الأصلي</button>
-        <RoofTextControls value={edit.presentation?.roofText} count={ids.length} roofColor={roofColor} onChange={patch => updatePresentation(ids, item => ({ ...item.presentation, roofText: patch ? patchRoofText(item.presentation?.roofText, patch) : undefined }))} />
-        <div className="cms-two"><label>Image URL/reference<input value={text(edit.image)} onChange={event => update(ids, { image: event.target.value || null })} placeholder="/media/rooms/g-01.webp or https://…" /></label><LocalizedFields label="Image alt text" value={edit.imageAlt} onChange={(language, value) => updateLocalized(ids, 'imageAlt', language, value)} /></div>
-        <fieldset><legend>Sign-language video URL/reference</legend><label>Video URL<input value={text(edit.signLanguageVideo?.url)} onChange={event => updateVideo(ids, item => event.target.value ? { ...item.signLanguageVideo, url: event.target.value } : undefined)} placeholder="/api/media/video.mp4 or https://example.com/video.webm" /></label><label>Poster URL/reference<input value={text(edit.signLanguageVideo?.poster)} onChange={event => updateVideo(ids, item => item.signLanguageVideo ? { ...item.signLanguageVideo, poster: event.target.value || undefined } : undefined)} /></label><label>Caption tracks JSON<textarea className="cms-code" value={JSON.stringify(edit.signLanguageVideo?.captions || [], null, 2)} onChange={event => { try { const captions = JSON.parse(event.target.value); if (!Array.isArray(captions)) throw new Error('Caption tracks must be an array'); setCaptionError(''); updateVideo(ids, item => item.signLanguageVideo ? { ...item.signLanguageVideo, captions } : undefined); } catch (reason) { setCaptionError(reason instanceof Error ? reason.message : 'Invalid caption JSON'); } }} aria-describedby={captionError ? 'cms-caption-error' : undefined} />{captionError && <span id="cms-caption-error" className="cms-field-error" role="alert">{captionError}</span>}</label><LocalizedFields label="Transcript" value={edit.signLanguageVideo?.transcript || emptyLocalized()} onChange={(language, value) => edit.signLanguageVideo && updateVideo(ids, item => item.signLanguageVideo ? { ...item.signLanguageVideo, transcript: { ...(item.signLanguageVideo.transcript || emptyLocalized()), [language]: value } } : undefined)} /></fieldset>
-        <p className="cms-note">Upload JPEG, PNG, WebP or AVIF images or posters and MP4 or WebM videos, up to 20 MB per file after compression. Images are resized to at most 1600 px (posters 1280 px) and saved as AVIF (WebP if AVIF is unavailable); videos are re-encoded to at most 720p, 30 fps in this browser, or uploaded unchanged if it cannot. Uploads fill the matching reference field, or paste an existing local file reference or HTTP(S) URL. Published changes are read by the public app on the next request.</p>
-      </article>
-      <aside className="cms-preview-column" aria-label="Live preview">
-        <div className="cms-preview-heading"><div><span className="cms-kicker">Unsaved live preview</span><h2>{activeRoom?.code}</h2></div><label>Preview language<select value={previewLanguage} onChange={event => setPreviewLanguage(event.target.value as Language)}><option value="en">English</option><option value="ar">العربية</option></select></label></div>
-        {activeRoom && active && <><RoomBlockPreview room={activeRoom} content={active} floor={floor} language={previewLanguage} colorGroups={colorGroups} /><DestinationDetails room={activeRoom} content={active} floor={floor} language={previewLanguage} preview /></>}
-      </aside>
-    </section>
+
+  const tabs = [
+    { id: 'rooms' as const, label: <Bi en="Rooms" ar="الغرف" /> },
+    { id: 'colours' as const, label: <Bi en="Floor colours" ar="ألوان الطابق" /> },
+    { id: 'kiosk' as const, label: <Bi en="Kiosk settings" ar="إعدادات الكشك" />, badge: kioskUnsaved ? <span className="cms-dot" role="img" aria-label="Unsaved kiosk changes / تغييرات غير محفوظة في الكشك" data-testid="cms-kiosk-dot" /> : null },
+  ];
+
+  return <main className="cms-shell" dir="ltr" ref={shellRef}>
+    <header className="cms-bar" ref={barRef}>
+      <div className="cms-bar-row">
+        <div className="cms-bar-title"><span className="cms-kicker">B03 / {floorId}</span><h1><Bi en="Content studio" ar="استوديو المحتوى" /></h1></div>
+        <label className="cms-bar-floor"><Bi en="Floor" ar="الطابق" /><select aria-label="CMS floor" value={floorId} disabled={saving} onChange={event => { window.location.assign(`/cms?floorId=${event.target.value}&tab=${tab}`); }}>{FLOOR_OPTIONS.map(([value, name]) => <option key={value} value={value}>{name}</option>)}</select></label>
+        <nav className="cms-bar-actions" aria-label="Content actions / إجراءات المحتوى"><a href="/admin"><Bi en="Navigation editor" ar="محرر التنقل" /></a><button type="button" disabled={saving} onClick={() => persist('save')}><Bi en="Save draft" ar="حفظ المسودة" /></button><button type="button" disabled={saving} className="cms-publish" onClick={() => persist('publish')}><Bi en="Publish" ar="نشر" /></button></nav>
+      </div>
+      {error && <div className="cms-error" role="alert">{error}</div>}
+      <div className="cms-bar-tabrow"><CmsTabs tabs={tabs} active={tab} onSelect={selectTab} />
+        <div className="cms-bar-state">
+          <div className="cms-status" role="status" aria-live="polite">{status}</div>
+          {dirty && <span className="cms-unsaved" data-testid="cms-dirty"><i className="cms-dot" aria-hidden="true" /><Bi en="Unsaved changes" ar="تغييرات غير محفوظة" /></span>}
+        </div>
+      </div>
+    </header>
+
+    <div role="tabpanel" id={tabPanelId('rooms')} aria-labelledby={tabButtonId('rooms')} hidden={tab !== 'rooms'} className="cms-tabpanel">
+      <section className="cms-grid">
+        <aside className="cms-list" aria-label="Room content list">
+          <label className="cms-search"><Bi en="Search rooms" ar="بحث عن الغرف" /><input value={query} onChange={event => setQuery(event.target.value)} placeholder="Code or name / الرمز أو الاسم" /></label>
+          <label className="cms-search"><Bi en="Filter by category" ar="تصفية حسب الفئة" /><select value={category} onChange={event => setCategory(event.target.value)}><option value="all">All categories / كل الفئات</option>{[...new Set(rooms.map(room => room.category))].map(value => <option key={value} value={value}>{categoryLabel(value)}</option>)}</select></label>
+          <div className="cms-selection"><span><Bi en={`${selected.size} selected`} ar={`${selected.size} محدد`} /></span><button type="button" onClick={() => setSelected(new Set())}><Bi en="Clear" ar="مسح" /></button><button type="button" onClick={() => setSelected(new Set(visible.map(room => room.id)))}><Bi en="Select visible" ar="تحديد المعروض" /></button></div>
+          <div className="cms-room-items">{visible.map(room => <label className={`cms-room ${activeId === room.id ? 'active' : ''}`} key={room.id}><input type="checkbox" checked={selected.has(room.id)} onChange={event => toggle(room.id, event.target.checked)} /><span><strong>{room.code}</strong><span>{room.name.en}</span><small dir="rtl">{room.name.ar}</small></span><button type="button" aria-label={`Edit ${room.code}`} onClick={() => { setActiveId(room.id); setBulk(false); }}><Bi en="Edit" ar="تعديل" /></button></label>)}</div>
+        </aside>
+        <article className="cms-editor">
+          <div className="cms-editor-heading"><div><span className="cms-kicker">{ids.length > 1 ? `${ids.length} rooms` : edit.id}</span><h2>{ids.length > 1 ? <Bi en="Bulk content edit" ar="تعديل جماعي للمحتوى" /> : `${roomMap.get(edit.id)?.name.en || edit.id}`}</h2></div><button type="button" onClick={() => setBulk(!bulk)} aria-pressed={bulk}>{bulk ? <Bi en="Single room" ar="غرفة واحدة" /> : <Bi en="Bulk edit selected" ar="تعديل جماعي للمحدد" />}</button></div>
+          <BiNote en="Descriptions, media references and accessibility copy. Geometry stays read-only." ar="الأوصاف ومراجع الوسائط ونصوص إمكانية الوصول. تبقى الهندسة للقراءة فقط." />
+          {ids.length > 1 && <BiNote className="cms-callout" en="Only fields you change below are applied to all selected rooms. Existing media and translations remain intact." ar="تُطبَّق على جميع الغرف المحددة الحقول التي تغيّرها أدناه فقط. تبقى الوسائط والترجمات الحالية كما هي." />}
+          {bulk && ids.length === 0 && <BiNote className="cms-callout" en="Select rooms before applying bulk changes." ar="حدّد الغرف قبل تطبيق التعديلات الجماعية." />}
+
+          <fieldset className="cms-section" id="cms-section-text"><legend><Bi en="Text" ar="النص" /></legend>
+            <LocalizedFields label={<Bi en="Description" ar="الوصف" />} value={edit.description} onChange={(language, value) => updateLocalized(ids, 'description', language, value)} />
+            <label className="cms-check"><input type="checkbox" checked={edit.placeholder} onChange={event => update(ids, { placeholder: event.target.checked })} /> <Bi en="Mark as placeholder copy" ar="تحديد النص كنص مؤقت" /></label>
+            <LocalizedFields label={<Bi en="Visible map sticker label" ar="ملصق الخريطة الظاهر" />} value={edit.presentation?.stickerLabel || emptyLocalized()} onChange={(language, value) => updatePresentation(ids, item => ({ ...item.presentation, stickerLabel: { ...(item.presentation?.stickerLabel || emptyLocalized()), [language]: value } }))} />
+            <button type="button" className="cms-inline-button" onClick={() => updatePresentation(ids, item => ({ ...item.presentation, stickerLabel: undefined }))}>Use source name / استخدام الاسم الأصلي</button>
+            <RoofTextControls value={edit.presentation?.roofText} count={ids.length} roofColor={roofColor} onChange={patch => updatePresentation(ids, item => ({ ...item.presentation, roofText: patch ? patchRoofText(item.presentation?.roofText, patch) : undefined }))} />
+          </fieldset>
+
+          <fieldset className="cms-section" id="cms-section-colour"><legend><Bi en="Colour" ar="اللون" /></legend>
+            <label><Bi en="Assign color category" ar="تعيين فئة اللون" /><select value={mixedCategories ? '__mixed__' : edit.presentation?.colorGroupId || ''} disabled={ids.length === 0} onChange={event => updatePresentation(ids, item => ({ ...item.presentation, colorGroupId: event.target.value || undefined }))}>{mixedCategories && <option value="__mixed__" disabled>Mixed color categories / فئات ألوان مختلطة</option>}<option value="">No color category / بدون فئة لون</option>{colorGroups.map(group => <option key={group.id} value={group.id}>{group.name}</option>)}</select></label>
+            {mixedCategories && <BiNote en="Mixed categories selected. Choosing a category applies it to every selected room." ar="تم تحديد غرف بفئات ألوان مختلفة. اختيار فئة يطبّقها على كل الغرف المحددة." />}
+            <button type="button" className="cms-inline-button" onClick={() => selectTab('colours')}>Manage colour categories → / إدارة فئات الألوان ←</button>
+            <label>Map block color / لون مساحة الغرفة<input type="color" value={edit.presentation?.blockColor || '#d8e6dc'} onChange={event => updatePresentation(ids, item => ({ ...item.presentation, blockColor: event.target.value }))} /></label>
+            {edit.presentation?.colorGroupId && <BiNote className="cms-note" en={'The assigned color category takes precedence over this room color. Choose "No color category" to use the room color.'} ar="تتقدّم فئة اللون المعيّنة على لون هذه الغرفة. اختر «بدون فئة لون» لاستخدام لون الغرفة." />}
+          </fieldset>
+
+          <fieldset className="cms-section" id="cms-section-media"><legend><Bi en="Media" ar="الوسائط" /></legend>
+            <fieldset className="cms-subsection" data-testid="cms-media-image"><legend><Bi en="Image" ar="الصورة" /></legend>
+              <UploadField label="Upload image / رفع صورة" accept="image/jpeg,image/png,image/webp,image/avif" status={uploadStatus.image} disabled={uploading} onFile={file => upload(file, 'image')} />
+              <label><Bi en="Image URL/reference" ar="رابط الصورة أو مرجعها" /><input value={text(edit.image)} onChange={event => update(ids, { image: event.target.value || null })} placeholder="/media/rooms/g-01.webp or https://…" /></label>
+              <LocalizedFields label={<Bi en="Image alt text" ar="النص البديل للصورة" />} value={edit.imageAlt} onChange={(language, value) => updateLocalized(ids, 'imageAlt', language, value)} />
+            </fieldset>
+            <fieldset className="cms-subsection" data-testid="cms-media-video"><legend><Bi en="Sign-language video" ar="فيديو لغة الإشارة" /></legend>
+              <UploadField label="Upload sign-language video / رفع فيديو لغة الإشارة" accept="video/mp4,video/webm" status={uploadStatus.video} disabled={uploading} onFile={file => upload(file, 'video')} />
+              <label><Bi en="Video URL" ar="رابط الفيديو" /><input value={text(edit.signLanguageVideo?.url)} onChange={event => updateVideo(ids, item => event.target.value ? { ...item.signLanguageVideo, url: event.target.value } : undefined)} placeholder="/api/media/video.mp4 or https://example.com/video.webm" /></label>
+              <UploadField label="Upload video poster / رفع صورة الغلاف" accept="image/jpeg,image/png,image/webp,image/avif" status={uploadStatus.poster} disabled={uploading} onFile={file => upload(file, 'poster')} />
+              <label><Bi en="Poster URL/reference" ar="رابط صورة الغلاف أو مرجعها" /><input value={text(edit.signLanguageVideo?.poster)} onChange={event => updateVideo(ids, item => item.signLanguageVideo ? { ...item.signLanguageVideo, poster: event.target.value || undefined } : undefined)} /></label>
+              <label><Bi en="Caption tracks JSON" ar="مسارات الترجمة النصية (JSON)" /><textarea className="cms-code" value={JSON.stringify(edit.signLanguageVideo?.captions || [], null, 2)} onChange={event => { try { const captions = JSON.parse(event.target.value); if (!Array.isArray(captions)) throw new Error('Caption tracks must be an array'); setCaptionError(''); updateVideo(ids, item => item.signLanguageVideo ? { ...item.signLanguageVideo, captions } : undefined); } catch (reason) { setCaptionError(reason instanceof Error ? reason.message : 'Invalid caption JSON'); } }} aria-describedby={captionError ? 'cms-caption-error' : undefined} />{captionError && <span id="cms-caption-error" className="cms-field-error" role="alert">{captionError}</span>}</label>
+              <LocalizedFields label={<Bi en="Transcript" ar="النص المكتوب للفيديو" />} value={edit.signLanguageVideo?.transcript || emptyLocalized()} onChange={(language, value) => edit.signLanguageVideo && updateVideo(ids, item => item.signLanguageVideo ? { ...item.signLanguageVideo, transcript: { ...(item.signLanguageVideo.transcript || emptyLocalized()), [language]: value } } : undefined)} />
+            </fieldset>
+            <div className="cms-note">
+              <p>Upload JPEG, PNG, WebP or AVIF images or posters and MP4 or WebM videos, up to 20 MB per file after compression. Images are resized to at most 1600 px (posters 1280 px) and saved as AVIF (WebP if AVIF is unavailable); videos are re-encoded to at most 720p, 30 fps in this browser, or uploaded unchanged if it cannot. Uploads fill the matching reference field, or paste an existing local file reference or HTTP(S) URL. Published changes are read by the public app on the next request.</p>
+              <p lang="ar" dir="rtl">يمكنك رفع صور أو أغلفة بصيغة JPEG أو PNG أو WebP أو AVIF، وفيديوهات بصيغة MP4 أو WebM، بحجم أقصى 20 ميغابايت للملف بعد الضغط. تُصغَّر الصور إلى 1600 بكسل كحد أقصى (1280 للأغلفة) وتُحفظ بصيغة AVIF (أو WebP إن لم يتوفر AVIF)، وتُعاد ترميز الفيديوهات داخل هذا المتصفح إلى 720p و30 إطارًا في الثانية كحد أقصى، أو تُرفع دون تغيير إن تعذر ذلك. يملأ الرفع حقل المرجع المطابق، أو الصق مرجع ملف محلي موجود أو رابط HTTP(S). تقرأ التطبيقات العامة التغييرات المنشورة عند الطلب التالي.</p>
+            </div>
+          </fieldset>
+        </article>
+        <aside className="cms-preview-column" aria-label="Live preview">
+          <div className="cms-preview-heading"><div><span className="cms-kicker">Unsaved live preview / معاينة حية غير محفوظة</span><h2>{activeRoom?.code}</h2></div><label><Bi en="Preview language" ar="لغة المعاينة" /><select value={previewLanguage} onChange={event => setPreviewLanguage(event.target.value as Language)}><option value="en">English</option><option value="ar">العربية</option></select></label></div>
+          {activeRoom && active && <><RoomBlockPreview room={activeRoom} content={active} floor={floor} language={previewLanguage} colorGroups={colorGroups} /><DestinationDetails room={activeRoom} content={active} floor={floor} language={previewLanguage} preview /></>}
+        </aside>
+      </section>
+    </div>
+
+    <div role="tabpanel" id={tabPanelId('colours')} aria-labelledby={tabButtonId('colours')} hidden={tab !== 'colours'} className="cms-tabpanel cms-tabpanel-narrow">
+      <section className="cms-colours" aria-label="Floor colour categories / فئات ألوان الطابق">
+        <h2><Bi en="Color categories" ar="فئات الألوان" /></h2>
+        <BiNote en="Named presentation colors. Changing a category recolors every assigned room; source room categories stay unchanged." ar="ألوان عرض مسمّاة. تغيير فئة يعيد تلوين كل الغرف المعيّنة لها، وتبقى فئات الغرف الأصلية دون تغيير." />
+        <BiNote className="cms-note" en="Categories belong to this floor's content draft and are saved with Save draft / Publish in the bar above." ar="تنتمي الفئات إلى مسودة محتوى هذا الطابق وتُحفظ بزرّي «حفظ المسودة» و«نشر» في الشريط أعلاه." />
+        <div className="cms-color-group-list">{colorGroups.map(group => <div className="cms-color-group" key={group.id}>
+          <label><Bi en="Category name" ar="اسم الفئة" /><input aria-label={`Category name: ${group.name || 'Unnamed'}`} maxLength={80} value={group.name} onChange={event => setColorGroups(groups => groups.map(item => item.id === group.id ? { ...item, name: event.target.value } : item))} /></label>
+          <label><Bi en="Color" ar="اللون" /><input type="color" aria-label={`Category color: ${group.name || 'Unnamed'}`} value={/^#[0-9a-f]{6}$/i.test(group.color) ? group.color : '#000000'} onChange={event => setColorGroups(groups => groups.map(item => item.id === group.id ? { ...item, color: event.target.value } : item))} /></label>
+          <label className="cms-group-hex"><Bi en="Hex color" ar="رمز اللون السداسي" /><input aria-label={`Category hex: ${group.name || 'Unnamed'}`} maxLength={7} value={group.color} onChange={event => setColorGroups(groups => groups.map(item => item.id === group.id ? { ...item, color: event.target.value } : item))} /></label>
+          <span><Bi en={`${contents.filter(item => item.presentation?.colorGroupId === group.id).length} assigned`} ar={`${contents.filter(item => item.presentation?.colorGroupId === group.id).length} معيّنة`} /></span>
+          <button type="button" aria-label={`Delete category: ${group.name}`} onClick={() => deleteGroup(group.id)}><Bi en="Delete" ar="حذف" /></button>
+        </div>)}
+        {colorGroups.length === 0 && <p className="cms-note-inline">No color categories yet. / لا توجد فئات ألوان بعد.</p>}</div>
+        <div className="cms-new-group"><label><Bi en="New category name" ar="اسم الفئة الجديدة" /><input maxLength={80} value={groupName} onChange={event => setGroupName(event.target.value)} /></label><label><Bi en="New category color" ar="لون الفئة الجديدة" /><input type="color" value={groupColor} onChange={event => setGroupColor(event.target.value)} /></label><button type="button" onClick={createGroup}><Bi en="Create category" ar="إنشاء فئة" /></button></div>
+      </section>
+    </div>
+
+    <div role="tabpanel" id={tabPanelId('kiosk')} aria-labelledby={tabButtonId('kiosk')} hidden={tab !== 'kiosk'} className="cms-tabpanel cms-tabpanel-narrow">
+      {kiosk ? <KioskSettingsPanel initial={kiosk.initial} revision={kiosk.revision} curationRooms={kiosk.curationRooms} onUnsavedChange={setKioskUnsaved} /> : null}
+    </div>
   </main>;
-}
-
-function LocalizedFields({ label, value, onChange }: { label: string; value: Localized; onChange: (language: 'en' | 'ar', value: string) => void }) {
-  return <div className="cms-localized"><span>{label}</span><label>English<textarea value={value.en} onChange={event => onChange('en', event.target.value)} /></label><label dir="rtl">العربية<textarea value={value.ar} onChange={event => onChange('ar', event.target.value)} /></label></div>;
-}
-
-function UploadField({ label, accept, disabled, status, onFile }: { label: string; accept: string; disabled: boolean; status?: string; onFile: (file: File) => void }) {
-  return <label className="cms-upload" onDragOver={event => event.preventDefault()} onDrop={event => { event.preventDefault(); const file = event.dataTransfer.files[0]; if (file && !disabled) onFile(file); }}>
-    {label}<span>Drop a file here or choose one / اسحب ملفًا هنا أو اختره</span>
-    <span className="cms-upload-status" role="status" aria-live="polite">{status}</span>
-    <input type="file" accept={accept} disabled={disabled} onChange={event => { const file = event.target.files?.[0]; if (file) onFile(file); event.currentTarget.value = ''; }} />
-  </label>;
 }

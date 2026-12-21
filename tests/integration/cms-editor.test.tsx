@@ -28,6 +28,9 @@ function mount() {
   render(<CmsEditor floorId="GF" rooms={rooms} floor={floor.floor as Floor} contents={contents} published={contents} revision={'a'.repeat(64)} />);
 }
 
+function openTab(name: RegExp) { fireEvent.click(screen.getByRole('tab', { name })); }
+const ROOMS = /^Rooms/; const COLOURS = /^Floor colours/; const KIOSK = /^Kiosk settings/;
+
 function selectBoth() {
   rooms.forEach(room => {
     const row = screen.getByRole('button', { name: `Edit ${room.code}` }).closest('label')!;
@@ -46,8 +49,8 @@ function expectRoom(index: number, description = contents[index].description.en)
     rooms[index].name.en,
   ]);
   expect(descriptionFields().map(field => field.value)).toEqual([description, contents[index].description.ar]);
-  expect((screen.getByLabelText('Image URL/reference') as HTMLInputElement).value).toBe(contents[index].image);
-  expect((screen.getByLabelText('Video URL') as HTMLInputElement).value).toBe(contents[index].signLanguageVideo!.url);
+  expect((screen.getByLabelText(/^Image URL\/reference/) as HTMLInputElement).value).toBe(contents[index].image);
+  expect((screen.getByLabelText(/^Video URL/) as HTMLInputElement).value).toBe(contents[index].signLanguageVideo!.url);
   const preview = screen.getByRole('region', { name: 'Room content' });
   expect(within(preview).getByRole('heading').textContent).toBe(rooms[index].name.en);
   expect(within(preview).getByText(description)).toBeTruthy();
@@ -65,15 +68,15 @@ describe('CMS room editing', () => {
     const fields = within(screen.getByText(/Visible map sticker label/).closest('.cms-localized') as HTMLElement).getAllByRole('textbox');
     const label = language === 'en' ? 'Welcome sticker' : '\u0645\u0631\u062d\u0628\u0627';
     fireEvent.change(fields[language === 'en' ? 0 : 1], { target: { value: label } });
-    fireEvent.change(screen.getByLabelText('Preview language'), { target: { value: language } });
+    fireEvent.change(screen.getByLabelText(/^Preview language/), { target: { value: language } });
     expect(screen.getByRole('region', { name: /Room block preview|\u0645\u0639\u0627\u064a\u0646\u0629 \u0645\u062c\u0633\u0645/ }).textContent).toContain(label);
     const alternate = language === 'en' ? 'ar' : 'en';
     fireEvent.change(fields[alternate === 'en' ? 0 : 1], { target: { value: '   ' } });
-    fireEvent.change(screen.getByLabelText('Preview language'), { target: { value: alternate } });
+    fireEvent.change(screen.getByLabelText(/^Preview language/), { target: { value: alternate } });
     expect(screen.getByRole('region', { name: /Room block preview|\u0645\u0639\u0627\u064a\u0646\u0629 \u0645\u062c\u0633\u0645/ }).textContent).toContain(rooms[0].name[alternate]);
     fireEvent.change(fields[alternate === 'en' ? 0 : 1], { target: { value: '' } });
     expect(screen.getByRole('region', { name: /Room block preview|\u0645\u0639\u0627\u064a\u0646\u0629 \u0645\u062c\u0633\u0645/ }).textContent).toContain(rooms[0].name[alternate]);
-    fireEvent.click(screen.getByRole('button', { name: 'Save draft' }));
+    fireEvent.click(screen.getByRole('button', { name: /^Save draft/ }));
     await screen.findByText('Draft saved safely; public content is unchanged.');
     expect(JSON.parse(fetcher.mock.calls[0][1].body).contents[0].presentation.stickerLabel).toEqual({ en: '', ar: '', [language]: label });
   });
@@ -83,22 +86,22 @@ describe('CMS room editing', () => {
     const assigned = contents.map((item, index) => ({ ...item, presentation: { colorGroupId: index ? 'second' : 'first' } }));
     render(<CmsEditor floorId="GF" rooms={rooms} floor={floor.floor as Floor} contents={assigned} published={assigned} revision={'a'.repeat(64)} colorGroups={[{ id: 'first', name: 'First group', color: '#123456' }, { id: 'second', name: 'Second group', color: '#abcdef' }]} />);
     selectBoth();
-    fireEvent.click(screen.getByRole('button', { name: 'Bulk edit selected' }));
-    const select = screen.getByLabelText('Assign color category') as HTMLSelectElement;
-    expect(select.selectedOptions[0].textContent).toBe('Mixed color categories');
+    fireEvent.click(screen.getByRole('button', { name: /^Bulk edit selected/ }));
+    const select = screen.getByLabelText(/^Assign color category/) as HTMLSelectElement;
+    expect(select.selectedOptions[0].textContent).toMatch(/^Mixed color categories/);
     expect(select.selectedOptions[0].disabled).toBe(true);
-    fireEvent.click(screen.getByRole('button', { name: 'Single room' }));
+    fireEvent.click(screen.getByRole('button', { name: /^Single room/ }));
     for (const [index, room] of rooms.entries()) {
       fireEvent.click(screen.getByRole('button', { name: `Edit ${room.code}` }));
-      expect((screen.getByLabelText('Assign color category') as HTMLSelectElement).value).toBe(index ? 'second' : 'first');
+      expect((screen.getByLabelText(/^Assign color category/) as HTMLSelectElement).value).toBe(index ? 'second' : 'first');
     }
-    fireEvent.click(screen.getByRole('button', { name: 'Bulk edit selected' }));
-    expect(select.selectedOptions[0].textContent).toBe('Mixed color categories');
+    fireEvent.click(screen.getByRole('button', { name: /^Bulk edit selected/ }));
+    expect(select.selectedOptions[0].textContent).toMatch(/^Mixed color categories/);
     await user.selectOptions(select, target);
-    expect(screen.queryByRole('option', { name: 'Mixed color categories' })).toBeNull();
+    expect(screen.queryByRole('option', { name: /^Mixed color categories/ })).toBeNull();
     for (const [index, room] of rooms.entries()) {
       fireEvent.click(screen.getByRole('button', { name: `Edit ${room.code}` }));
-      expect((screen.getByLabelText('Assign color category') as HTMLSelectElement).value).toBe(target);
+      expect((screen.getByLabelText(/^Assign color category/) as HTMLSelectElement).value).toBe(target);
       expectRoom(index);
     }
   });
@@ -109,7 +112,7 @@ describe('CMS room editing', () => {
     fireEvent.click(screen.getByRole('button', { name: `Edit ${rooms[1].code}` }));
     expectRoom(1);
     expect(screen.getByText('2 selected')).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Bulk edit selected' }).getAttribute('aria-pressed')).toBe('false');
+    expect(screen.getByRole('button', { name: /^Bulk edit selected/ }).getAttribute('aria-pressed')).toBe('false');
 
     fireEvent.change(descriptionFields()[0], { target: { value: 'Updated second room' } });
     expectRoom(1, 'Updated second room');
@@ -123,14 +126,14 @@ describe('CMS room editing', () => {
   it('applies explicit bulk edits to both selected rooms and exits bulk mode when Edit is pressed', () => {
     mount();
     selectBoth();
-    fireEvent.click(screen.getByRole('button', { name: 'Bulk edit selected' }));
-    expect(screen.getByRole('heading', { name: 'Bulk content edit' })).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Single room' }).getAttribute('aria-pressed')).toBe('true');
+    fireEvent.click(screen.getByRole('button', { name: /^Bulk edit selected/ }));
+    expect(screen.getByRole('heading', { name: /^Bulk content edit/ })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /^Single room/ }).getAttribute('aria-pressed')).toBe('true');
     fireEvent.change(descriptionFields()[0], { target: { value: 'Shared description' } });
     fireEvent.click(screen.getByRole('button', { name: `Edit ${rooms[1].code}` }));
     expectRoom(1, 'Shared description');
     expect(screen.getByText('2 selected')).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Bulk edit selected' }).getAttribute('aria-pressed')).toBe('false');
+    expect(screen.getByRole('button', { name: /^Bulk edit selected/ }).getAttribute('aria-pressed')).toBe('false');
     fireEvent.click(screen.getByRole('button', { name: `Edit ${rooms[0].code}` }));
     expectRoom(0, 'Shared description');
   });
@@ -141,12 +144,12 @@ describe('CMS room editing', () => {
     expect(screen.getByText(/paste an existing local file reference or HTTP\(S\) URL/)).toBeTruthy();
     expect(screen.queryByText(/does not claim file upload support/)).toBeNull();
     expect(screen.queryByPlaceholderText(/no upload storage is configured/)).toBeNull();
-    expect((screen.getByLabelText('Video URL') as HTMLInputElement).placeholder).toBe('/api/media/video.mp4 or https://example.com/video.webm');
+    expect((screen.getByLabelText(/^Video URL/) as HTMLInputElement).placeholder).toBe('/api/media/video.mp4 or https://example.com/video.webm');
   });
 
   it('keeps the active room preview distinct from the bulk field template', () => {
     mount(); selectBoth();
-    fireEvent.click(screen.getByRole('button', { name: 'Bulk edit selected' }));
+    fireEvent.click(screen.getByRole('button', { name: /^Bulk edit selected/ }));
     expect(descriptionFields()[0].value).toBe(contents[0].description.en);
     expect(within(screen.getByTestId('cms-detail-preview')).getByText(contents[1].description.en)).toBeTruthy();
     expect(screen.getByRole('region', { name: 'Room block preview' }).getAttribute('data-room-id')).toBe(rooms[1].id);
@@ -156,26 +159,34 @@ describe('CMS room editing', () => {
 
   it('creates, renames, recolors and assigns a category to multiple rooms without publishing', () => {
     mount(); selectBoth();
-    fireEvent.click(screen.getByRole('button', { name: 'Bulk edit selected' }));
-    fireEvent.change(screen.getByLabelText('New category name'), { target: { value: 'Visitor spaces' } });
-    fireEvent.change(screen.getByLabelText('New category color'), { target: { value: '#123456' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Create category' }));
+    fireEvent.click(screen.getByRole('button', { name: /^Bulk edit selected/ }));
+    openTab(COLOURS);
+    fireEvent.change(screen.getByLabelText(/^New category name/), { target: { value: 'Visitor spaces' } });
+    fireEvent.change(screen.getByLabelText(/^New category color/), { target: { value: '#123456' } });
+    fireEvent.click(screen.getByRole('button', { name: /^Create category/ }));
+    openTab(ROOMS);
     const option = screen.getByRole('option', { name: 'Visitor spaces' }) as HTMLOptionElement;
-    fireEvent.change(screen.getByLabelText('Assign color category'), { target: { value: option.value } });
-    expect(screen.getByText('2 assigned')).toBeTruthy();
+    fireEvent.change(screen.getByLabelText(/^Assign color category/), { target: { value: option.value } });
     expect(screen.getByRole('region', { name: 'Room block preview' }).getAttribute('data-color')).toBe('#123456');
+    openTab(COLOURS);
+    expect(screen.getByText('2 assigned')).toBeTruthy();
     fireEvent.change(screen.getByLabelText('Category name: Visitor spaces'), { target: { value: 'Welcome spaces' } });
     fireEvent.change(screen.getByLabelText('Category hex: Welcome spaces'), { target: { value: '#aa3377' } });
+    openTab(ROOMS);
     expect(screen.getByRole('option', { name: 'Welcome spaces' })).toBeTruthy();
     for (const room of rooms) {
       fireEvent.click(screen.getByRole('button', { name: `Edit ${room.code}` }));
       expect(screen.getByRole('region', { name: 'Room block preview' }).getAttribute('data-color')).toBe('#aa3377');
     }
+    openTab(COLOURS);
     fireEvent.click(screen.getByRole('button', { name: 'Delete category: Welcome spaces' }));
     expect(screen.getByRole('alert').textContent).toContain('Unassign all rooms');
-    fireEvent.click(screen.getByRole('button', { name: 'Bulk edit selected' }));
-    fireEvent.change(screen.getByLabelText('Assign color category'), { target: { value: '' } });
+    openTab(ROOMS);
+    fireEvent.click(screen.getByRole('button', { name: /^Bulk edit selected/ }));
+    fireEvent.change(screen.getByLabelText(/^Assign color category/), { target: { value: '' } });
+    openTab(COLOURS);
     fireEvent.click(screen.getByRole('button', { name: 'Delete category: Welcome spaces' }));
+    openTab(ROOMS);
     expect(screen.queryByRole('option', { name: 'Welcome spaces' })).toBeNull();
   });
 
@@ -187,7 +198,7 @@ describe('CMS room editing', () => {
     fireEvent.change(within(stickerFields).getAllByRole('textbox')[0], { target: { value: 'Unsaved welcome sticker' } });
     expect(within(screen.getByRole('region', { name: 'Room block preview' })).getByText(/Unsaved welcome sticker/)).toBeTruthy();
     expect(within(screen.getByTestId('cms-detail-preview')).getByRole('heading', { level: 2 }).textContent).toBe(rooms[0].name.en);
-    fireEvent.change(screen.getByLabelText('Preview language'), { target: { value: 'ar' } });
+    fireEvent.change(screen.getByLabelText(/^Preview language/), { target: { value: 'ar' } });
     const card = screen.getByTestId('cms-detail-preview');
     expect(card.dir).toBe('rtl');
     expect(within(card).getByText(contents[0].description.ar)).toBeTruthy();
@@ -199,11 +210,13 @@ describe('CMS room editing', () => {
     const fetcher = vi.fn().mockResolvedValue({ ok: false, status: 409, json: async () => ({ error: 'Content changed since it was loaded. Reload before saving.' }) });
     vi.stubGlobal('fetch', fetcher);
     mount();
-    fireEvent.change(screen.getByLabelText('New category name'), { target: { value: 'Draft group' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Create category' }));
+    openTab(COLOURS);
+    fireEvent.change(screen.getByLabelText(/^New category name/), { target: { value: 'Draft group' } });
+    fireEvent.click(screen.getByRole('button', { name: /^Create category/ }));
+    openTab(ROOMS);
     const option = screen.getByRole('option', { name: 'Draft group' }) as HTMLOptionElement;
-    fireEvent.change(screen.getByLabelText('Assign color category'), { target: { value: option.value } });
-    fireEvent.click(screen.getByRole('button', { name: 'Save draft' }));
+    fireEvent.change(screen.getByLabelText(/^Assign color category/), { target: { value: option.value } });
+    fireEvent.click(screen.getByRole('button', { name: /^Save draft/ }));
     expect((await screen.findByRole('alert')).textContent).toContain('Reload before saving');
     const payload = JSON.parse(fetcher.mock.calls[0][1].body);
     expect(payload.colorGroups).toEqual([{ id: option.value, name: 'Draft group', color: '#2d7f74' }]);
@@ -225,13 +238,13 @@ describe('CMS roof name controls', () => {
     fireEvent.change(within(group).getByLabelText(/What to show/), { target: { value: 'both' } });
     fireEvent.change(within(group).getByLabelText(/Text size/), { target: { value: 'larger' } });
     fireEvent.click(within(group).getByLabelText(/Show name on the roof/));
-    fireEvent.click(screen.getByRole('button', { name: 'Save draft' }));
+    fireEvent.click(screen.getByRole('button', { name: /^Save draft/ }));
     await screen.findByText('Draft saved safely; public content is unchanged.');
     expect(screen.queryByRole('alert')).toBeNull();
     const saved = JSON.parse((fetcher.mock.calls[0] as unknown as [string, { body: string }])[1].body).contents[0].presentation.roofText;
     expect(saved).toEqual({ color: '#cccccc', content: 'both', size: 'larger', hidden: true });
     fireEvent.click(within(group).getByRole('button', { name: /Reset roof name/ }));
-    fireEvent.click(screen.getByRole('button', { name: 'Save draft' }));
+    fireEvent.click(screen.getByRole('button', { name: /^Save draft/ }));
     await vi.waitFor(() => expect(fetcher).toHaveBeenCalledTimes(2));
     expect(JSON.parse((fetcher.mock.calls[1] as unknown as [string, { body: string }])[1].body).contents[0].presentation?.roofText).toBeUndefined();
   });
@@ -256,7 +269,7 @@ describe('CMS media compression before upload', () => {
     await waitFor(() => expect(screen.getByText(/Uploaded: 3\.4 MB → 96 KB \(AVIF, 1600×900\)/)).toBeTruthy());
     expect(uploaded).toHaveLength(1);
     expect(uploaded[0].name).toBe('photo.avif'); expect(uploaded[0].type).toBe('image/avif');
-    expect((screen.getByLabelText('Image URL/reference') as HTMLInputElement).value).toBe(`/api/media/${'a'.repeat(64)}.avif`);
+    expect((screen.getByLabelText(/^Image URL\/reference/) as HTMLInputElement).value).toBe(`/api/media/${'a'.repeat(64)}.avif`);
     vi.doUnmock('../../apps/web/lib/media-compress');
   });
 });

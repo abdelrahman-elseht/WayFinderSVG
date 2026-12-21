@@ -95,3 +95,12 @@ Branch `opt/optimisation01-cms-media` (user request: compress CMS uploads in the
 - Kiosk markup: `decoding="async"` on card/detail images, lazy under-description image, `preload="none"` with a poster for the in-page video.
 - Verified in Chromium against `next build` + `next start` and `next dev`: see D059 and the task report for the measured sizes.
 
+
+## CMS reorganised into the Content studio (sticky bar + tabs) - 21 December 2026
+
+Branch `opt/optimisation01-cms-media` (user request: make the CMS page order easy to use). Decision record: D060.
+
+- New `CmsFields.tsx` (`Bi`, `BiNote`, `LocalizedFields`, `UploadField`), `CmsTabs.tsx` + `cms-tab-ids.ts` (ARIA tabs, tab ids usable from the server page), `cms-studio.css`; `CmsEditor.tsx` now renders the sticky bar, the three tab panels (all mounted, inactive ones `hidden`) and takes the kiosk settings as a prop; `app/cms/page.tsx` reads `?tab=`.
+- `KioskSettingsPanel.tsx`: scope note, relabelled buttons, unsaved marker, `onUnsavedChange`; `LowReachRoomsEditor.tsx`: "Stepping categories", Arabic on the floor buttons and room state.
+- Tests: `tests/integration/cms-tabs.test.tsx` added; `cms-editor.test.tsx` and `tests/e2e/low-reach.spec.ts` (`/cms?tab=kiosk`) adapted.
+- Rooms tab height at 1440x900: 5919 px before, 3143 px after. Evidence in the session scratchpad (`evidence/cms-after`, `evidence/cms-before`).

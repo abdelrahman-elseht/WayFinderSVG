@@ -9,6 +9,7 @@ import { CURATION_CATEGORIES, CURATION_FLOORS, categoryCounts, isSteppable, type
 import type { CurationRoomInfo } from '../../lib/low-reach-room-ids';
 
 const FLOOR_NAMES: Record<CurationFloor, string> = { GF: 'Ground floor', '01': 'First floor', '02': 'Second floor' };
+const FLOOR_AR: Record<CurationFloor, string> = { GF: 'الطابق الأرضي', '01': 'الطابق الأول', '02': 'الطابق الثاني' };
 const CATEGORY_AR: Record<CurationCategory, string> = { laboratory: 'مختبرات', restroom: 'دورات المياه', office: 'مكاتب', circulation: 'ممرات', service: 'خدمات', other: 'أخرى' };
 type Choice = 'follow' | RoomOverride;
 const CHOICES: { value: Choice; en: string; ar: string }[] = [{ value: 'follow', en: 'Follow category', ar: 'حسب الفئة' }, { value: 'include', en: 'Include', ar: 'تضمين' }, { value: 'exclude', en: 'Exclude', ar: 'استبعاد' }];
@@ -34,10 +35,10 @@ export default function LowReachRoomsEditor({ value, rooms, onChange }: { value:
     <h3 id="lrr-title">Low reach rooms <span lang="ar" dir="rtl">غرف الوصول المنخفض</span></h3>
     <p className="lrr-help">Rooms the Previous and Next buttons step through in Low reach mode. Search and the room list stay complete; this only trims stepping.
       <span lang="ar" dir="rtl"> الغرف التي يتنقل بينها زرا السابق والتالي. البحث وقائمة الغرف تبقى كاملة.</span></p>
-    <div role="group" aria-label="Floor" className="lrr-tabs">
-      {CURATION_FLOORS.map(id => <button key={id} type="button" aria-pressed={id === floor} data-testid={`lrr-floor-${id}`} onClick={() => { setFloor(id); setQuery(''); }}>{FLOOR_NAMES[id]} ({id})</button>)}
+    <div role="group" aria-label="Floor / الطابق" className="lrr-tabs">
+      {CURATION_FLOORS.map(id => <button key={id} type="button" aria-pressed={id === floor} data-testid={`lrr-floor-${id}`} onClick={() => { setFloor(id); setQuery(''); }}>{FLOOR_NAMES[id]} ({id}) <span lang="ar" dir="rtl">{FLOOR_AR[id]}</span></button>)}
     </div>
-    <fieldset className="lrr-categories"><legend>Categories on this floor <span lang="ar" dir="rtl">الفئات في هذا الطابق</span></legend>
+    <fieldset className="lrr-categories"><legend>Stepping categories <span lang="ar" dir="rtl">فئات التنقل</span></legend>
       {CURATION_CATEGORIES.map(category => <label key={category}>
         <input type="checkbox" checked={curation.categories[category]} data-testid={`lrr-cat-${category}`} onChange={event => setCategory(category, event.target.checked)} />
         <span>{category} <span lang="ar" dir="rtl">{CATEGORY_AR[category]}</span> <b data-testid={`lrr-count-${category}`}>{counts[category]}</b></span>
@@ -50,7 +51,7 @@ export default function LowReachRoomsEditor({ value, rooms, onChange }: { value:
       {shown.map(room => {
         const choice: Choice = curation.overrides[room.id] ?? 'follow'; const on = isSteppable(room, curation);
         return <li key={room.id} data-testid={`lrr-room-${room.id}`} data-stepped={on}>
-          <span className="lrr-room-name"><strong>{room.code}</strong> {room.name.en} <span lang="ar" dir="rtl">{room.name.ar}</span> <small>{room.category} · {on ? 'stepped' : 'not stepped'}</small></span>
+          <span className="lrr-room-name"><strong>{room.code}</strong> {room.name.en} <span lang="ar" dir="rtl">{room.name.ar}</span> <small>{room.category} · {on ? 'stepped' : 'not stepped'} <span lang="ar" dir="rtl">· {on ? 'ضمن التنقل' : 'خارج التنقل'}</span></small></span>
           <span role="radiogroup" aria-label={`${room.code} ${room.name.en}`} className="lrr-choices">
             {CHOICES.map(item => <label key={item.value}>
               <input type="radio" name={`lrr-${room.id}`} checked={choice === item.value} data-testid={`lrr-${room.id}-${item.value}`} onChange={() => setOverride(room.id, item.value)} />
@@ -58,7 +59,7 @@ export default function LowReachRoomsEditor({ value, rooms, onChange }: { value:
           </span>
         </li>;
       })}
-      {shown.length === 0 && <li className="lrr-empty">No room matches.</li>}
+      {shown.length === 0 && <li className="lrr-empty">No room matches. <span lang="ar" dir="rtl">لا توجد غرفة مطابقة.</span></li>}
     </ul>
   </section>;
 }

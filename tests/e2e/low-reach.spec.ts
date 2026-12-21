@@ -275,7 +275,7 @@ test('CMS: strip height saved as draft, then published, and the kiosk uses it', 
   const heightPct = async (page: Page) => Math.round(((await page.getByTestId('low-reach-strip').boundingBox())!.height) / 1080 * 1000) / 10;
   expect(await heightPct(kioskPage)).toBeCloseTo(45, 0);
   const admin = await browser.newContext({ viewport: { width: 1440, height: 1000 }, extraHTTPHeaders: { Authorization: `Basic ${Buffer.from('test-admin:test-password').toString('base64')}` } });
-  const cms = await admin.newPage(); await cms.goto('/cms', { waitUntil: 'domcontentloaded' });
+  const cms = await admin.newPage(); await cms.goto('/cms?tab=kiosk', { waitUntil: 'domcontentloaded' });
   const field = cms.getByTestId('setting-low-reach-height'); await expect(field).toHaveValue('45');
   await field.fill('72'); await expect(cms.getByTestId('settings-save')).toBeDisabled(); await expect(cms.getByTestId('settings-publish')).toBeDisabled();
   await field.fill('36'); await cms.getByTestId('settings-save').click(); await expect(cms.getByTestId('settings-status')).toContainText('Draft saved');
@@ -394,7 +394,7 @@ test('curation publish path: exclude one GF office, include one GF service room;
 
   const admin = await browser.newContext({ viewport: { width: 1440, height: 1500 }, extraHTTPHeaders: { Authorization: `Basic ${Buffer.from('test-admin:test-password').toString('base64')}` } });
   const cms = await admin.newPage(); const cmsErrors: string[] = []; cms.on('console', message => { if (message.type() === 'error' && !message.location().url.endsWith('/favicon.ico')) cmsErrors.push(message.text()); });
-  await cms.goto('/cms', { waitUntil: 'domcontentloaded' });
+  await cms.goto('/cms?tab=kiosk', { waitUntil: 'domcontentloaded' });
   await expect(cms.getByTestId('lrr')).toBeVisible();
   await expect(cms.getByTestId('lrr-summary')).toContainText('15 rooms will be stepped on this floor');
   await expect(cms.getByTestId('lrr-count-office')).toHaveText('6');
