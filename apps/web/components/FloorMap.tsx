@@ -1,6 +1,7 @@
 'use client';
 import { Component, lazy, memo, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type MutableRefObject } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
+import { FlatMap } from './FlatMap';
 import { KioskCanvas } from './map-render/KioskCanvas';
 import { OrbitControls } from '@react-three/drei';
 import * as THREE from 'three';
@@ -36,7 +37,7 @@ import { useA11y, useMapTheme } from './a11y/a11y-store';
 
 import { categoryColors, highContrastMapPalette, mapPalette } from './palette';
 export { categoryColors } from './palette';
-type Props = { /** D050: the route destination while a route plays or has arrived; its block pulses on its floor. */ pulseId?: string | null; reducedMotion?: boolean; floor: Floor; rooms: Room[]; /** Points without a block on this floor that get a marker (feature 2). */ points?: readonly PointPlace[]; /** Closed areas, lifts and escalators on this floor (feature 7). */ closureMarks?: readonly ClosureMark[]; contents?: RoomContent[]; mapFeatures?: MapFeature[]; language: Language; selectedId: string | null; onSelect: (id: string) => void; onDrawingReady?: (asset: string) => void; route: Point[]; frameRoute?: Point[]; /** Full smoothed route of the active floor part; the map reveals it itself. */ visualRoute?: VisualRoute; /** Reveal 0..1 while not playing. */ reveal?: number; /** Live reveal 0..1 read every frame while playing, so React does not render per frame. */ liveReveal?: MutableRefObject<number>; playbackPhase?: PlaybackPhase; followCamera?: boolean; /** Follow view: chase camera behind the route tip while playing (prototype). */ followView?: boolean; /** The scrubber is being dragged: the map renders every frame and follows the dragged position. */ scrubbing?: boolean; /** Covered by ads: draw nothing (T107). */ asleep?: boolean; zoom: number; /** Bumped by each press of the map's + and - buttons, with the step's factor (above 1 zooms in). Follow view uses it to move its own camera, also at the zoom limits. */ zoomNudge?: { n: number; factor: number }; reset: number; /** Room pop-up bridge (D034): the Scene projects the selected block and writes the pop-up's style from the render loop. */ popupBridge?: PopupBridge; /** Low reach (D036): the pad moves the existing camera through this bridge. Absent: no pad code runs. */ padBridge?: PadBridge; /** Low reach room stepping: this room is drawn with the hover colour without being selected. */ highlightId?: string | null };
+type Props = { /** D050: the route destination while a route plays or has arrived; its block pulses on its floor. */ pulseId?: string | null; reducedMotion?: boolean; /** A phone (feature 3): no decorative models, and a route shows whole with the walked part greyed. */ light?: boolean; /** The scanned "you are here" point on this floor, pinned while no route shows. */ here?: Point | null; floor: Floor; rooms: Room[]; /** Points without a block on this floor that get a marker (feature 2). */ points?: readonly PointPlace[]; /** Closed areas, lifts and escalators on this floor (feature 7). */ closureMarks?: readonly ClosureMark[]; contents?: RoomContent[]; mapFeatures?: MapFeature[]; language: Language; selectedId: string | null; onSelect: (id: string) => void; onDrawingReady?: (asset: string) => void; route: Point[]; frameRoute?: Point[]; /** Full smoothed route of the active floor part; the map reveals it itself. */ visualRoute?: VisualRoute; /** Reveal 0..1 while not playing. */ reveal?: number; /** Live reveal 0..1 read every frame while playing, so React does not render per frame. */ liveReveal?: MutableRefObject<number>; playbackPhase?: PlaybackPhase; followCamera?: boolean; /** Follow view: chase camera behind the route tip while playing (prototype). */ followView?: boolean; /** The scrubber is being dragged: the map renders every frame and follows the dragged position. */ scrubbing?: boolean; /** Covered by ads: draw nothing (T107). */ asleep?: boolean; zoom: number; /** Bumped by each press of the map's + and - buttons, with the step's factor (above 1 zooms in). Follow view uses it to move its own camera, also at the zoom limits. */ zoomNudge?: { n: number; factor: number }; reset: number; /** Room pop-up bridge (D034): the Scene projects the selected block and writes the pop-up's style from the render loop. */ popupBridge?: PopupBridge; /** Low reach (D036): the pad moves the existing camera through this bridge. Absent: no pad code runs. */ padBridge?: PadBridge; /** Low reach room stepping: this room is drawn with the hover colour without being selected. */ highlightId?: string | null };
 const SCALE = 100;
 const NO_POINTS: readonly PointPlace[] = [];
 /** Builds a floor's block geometry, roof names and textures in idle time and mounts it hidden (see map-render/floorWarmup.ts). `front` = the visitor is heading there. */
@@ -87,7 +88,7 @@ function staticVisualRoute(points: Point[]): VisualRoute {
   for (let index = 1; index < points.length; index += 1) sourceDistances.push(sourceDistances[index - 1] + Math.hypot(points[index][0] - points[index - 1][0], points[index][1] - points[index - 1][1]));
   return { points, sourceDistances, sourceLength: sourceDistances[sourceDistances.length - 1] ?? 0 };
 }
-export function RouteOverlay({ route, fullRoute = route, center, forcedColors, color, visual, reveal = 1, liveReveal, playing = false, tip }: { route: Point[]; fullRoute?: Point[]; center: Point; forcedColors: boolean; color?: string; visual?: VisualRoute; reveal?: number; liveReveal?: MutableRefObject<number>; playing?: boolean; tip?: RouteTip }) {
+export function RouteOverlay({ route, fullRoute = route, center, forcedColors, color, visual, reveal = 1, liveReveal, playing = false, tip, whole = false }: { /** Phones: the whole line shows, and `reveal` greys what lies behind. */ whole?: boolean; route: Point[]; fullRoute?: Point[]; center: Point; forcedColors: boolean; color?: string; visual?: VisualRoute; reveal?: number; liveReveal?: MutableRefObject<number>; playing?: boolean; tip?: RouteTip }) {
   const theme = useMapTheme();
   const routeColor = color ?? theme.palette.route;
   const endpointPoints = useMemo(() => fullRoute.map(([x, y]) => [(x - center[0]) / SCALE, .095, (y - center[1]) / SCALE] as [number, number, number]), [fullRoute, center]);
@@ -98,7 +99,8 @@ export function RouteOverlay({ route, fullRoute = route, center, forcedColors, c
   return <group renderOrder={20}>
     {/* Route widths are screen-space pixels so zooming the orthographic camera
         does not make the underlay/core grow or disappear. */}
-    {line.points.length >= 2 && <RouteLine visual={line} center={center} forcedColors={forcedColors} color={routeColor} reveal={visual ? reveal : 1} liveReveal={liveReveal} playing={playing} tip={tip} />}
+    {whole && line.points.length >= 2 && <RouteLine visual={line} center={center} forcedColors={forcedColors} color={routeColor} reveal={1} playing={false} role="ahead" />}
+    {line.points.length >= 2 && <RouteLine role={whole ? 'walked' : 'route'} visual={line} center={center} forcedColors={forcedColors} color={routeColor} reveal={visual ? reveal : 1} liveReveal={liveReveal} playing={playing} tip={tip} />}
     <RouteEndpointPin role="origin" position={endpointPoints[0]} forcedColors={forcedColors} />
     <RouteEndpointPin role="destination" position={endpointPoints[endpointPoints.length - 1]} forcedColors={forcedColors} />
   </group>;
@@ -251,10 +253,11 @@ function Scene(props: Props) {
   useEffect(() => { if (process.env.NODE_ENV !== 'production') (window as unknown as { __followZoom?: unknown }).__followZoom = () => followZoom.current; }, []);
   return <>
     <ambientLight intensity={1.4} /><directionalLight position={[-12, 24, -8]} intensity={1.7} />
-    {layers.map(item => <FloorLayer key={item.floor.id} input={item} active={item.floor.id === floor.id} selectedId={selectedId} pulseId={props.pulseId ?? null} reducedMotion={props.reducedMotion ?? false} highlightId={props.highlightId ?? null} forcedColors={forcedColors} onSelect={onSelect} onDrawingReady={props.onDrawingReady} />)}
+    {layers.map(item => <FloorLayer key={item.floor.id} input={item} active={item.floor.id === floor.id} selectedId={selectedId} pulseId={props.pulseId ?? null} reducedMotion={props.reducedMotion ?? false} highlightId={props.highlightId ?? null} forcedColors={forcedColors} onSelect={onSelect} onDrawingReady={props.onDrawingReady} light={props.light} />)}
     {points.length > 0 && <PointMarkers places={points} center={center} selectedId={selectedId} forcedColors={forcedColors} onSelect={onSelect} />}
     {!!props.closureMarks?.length && <ClosureMarks marks={props.closureMarks} center={center} />}
-    <RouteOverlay route={props.visualRoute?.points ?? route} fullRoute={route} visual={props.visualRoute} reveal={props.reveal ?? 1} liveReveal={props.liveReveal} playing={live} tip={routeTip} center={center} forcedColors={forcedColors} />
+    <RouteOverlay route={props.visualRoute?.points ?? route} fullRoute={route} visual={props.visualRoute} reveal={props.reveal ?? 1} liveReveal={props.liveReveal} playing={live} tip={routeTip} whole={props.light} center={center} forcedColors={forcedColors} />
+    {props.here && !route.length && <RouteEndpointPin role="origin" position={[(props.here[0] - center[0]) / SCALE, .095, (props.here[1] - center[1]) / SCALE]} forcedColors={forcedColors} />}
     {props.popupBridge && <RoomPopupDriver bridge={props.popupBridge} rooms={popupPlaces} blocks={blocks} center={center} />}
     {followMounted && props.liveReveal && <Suspense fallback={null}><FollowCamera active={followActive} zoomScale={followZoom} visual={props.visualRoute} liveReveal={props.liveReveal} tip={routeTip} center={center} blocks={blocks} floorId={floor.id} popup={props.popupBridge} onSettled={settleFollow} /></Suspense>}
     {props.padBridge && <PadCamera bridge={props.padBridge} controls={controls} center={center} width={width} depth={depth} cameraOffset={CAMERA_OFFSET} disabled={followMounted} />}
@@ -278,7 +281,7 @@ export default function FloorMap(props: Props) {
   useEffect(() => {
     if (supported === false) props.onDrawingReady?.(props.floor.mapAsset);
   }, [supported, props.onDrawingReady, props.floor.mapAsset]);
-  const fallback = <div className="map-fallback"><img src={props.floor.mapAsset} alt={t(props.language, 'sourceDrawing')} /><p>{t(props.language, 'mapKeyboardHelp')}</p></div>;
+  const fallback = <div className="map-fallback"><FlatMap floor={props.floor} rooms={props.rooms} points={props.points} language={props.language} selectedId={props.selectedId} onSelect={select} here={props.here} route={props.route} frameRoute={props.frameRoute} reveal={props.reveal} closureMarks={props.closureMarks} zoom={props.zoom} />{!props.light && <p>{t(props.language, 'mapKeyboardHelp')}</p>}</div>;
   if (supported === false) return fallback;
   if (supported === null) return null;
   // Under the ads the map draws nothing at all; the change back to 'demand' draws one frame by itself (spec 004 T107).

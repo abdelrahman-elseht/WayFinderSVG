@@ -1,0 +1,10 @@
+/* The code beside a route on a big screen (T307). 230 px at 1080p is about 12 cm on a 55-inch screen: a phone reads it from roughly 1.2 m. It grows with --k on 2.5K and 4K. */
+.handoff{position:absolute;z-index:36;inset-block-start:calc(16px * var(--k,1));inset-inline-end:calc(16px * var(--k,1));width:calc(230px * var(--k,1));padding:calc(8px * var(--k,1));border:1px solid var(--line);border-radius:var(--radius);background:#fff;color:#0b356f;box-shadow:0 4px 18px #0b356f2e;font-family:var(--font-ui);pointer-events:none}
+.handoff .qr-code{display:block;width:100%;height:auto}
+.handoff p{display:grid;gap:2px;margin:0;padding:0 6px 4px;text-align:center}
+.handoff strong{font-size:calc(17px * var(--k,1))}
+.handoff span{font-size:calc(14px * var(--k,1));color:#435766}
+.handoff[data-docked]{position:static;display:flex;align-items:center;gap:var(--lr-g,12px);width:auto;box-shadow:none}
+.handoff[data-docked] .qr-code{flex:none;width:calc(210px * var(--qa-scale,1))}
+.handoff[data-docked] p{text-align:start}
+.handoff[data-docked] strong{font-size:var(--lr-head,24px)}.handoff[data-docked] span{font-size:var(--lr-body,20px)}

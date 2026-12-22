@@ -18,7 +18,11 @@ function phoneIsNew(now = Date.now()): boolean {
   } catch { return true; }
 }
 
-export function UsageTracking({ resetMarker, startedRoute }: { /** Changes with every reset. */ resetMarker: string; /** Destination of the route on the map, or null while there is no route. */ startedRoute: { destinationId: string | null; ready: boolean } }) {
+export type ScannedCode = { type: 'qr-scan' | 'handoff'; item: string };
+/** Loading the same page again is not another scan. The camera always opens a new page. */
+const isReload = () => (performance.getEntriesByType?.('navigation')[0] as PerformanceNavigationTiming | undefined)?.type === 'reload';
+
+export function UsageTracking({ resetMarker, startedRoute, scanned = null }: { /** The code that opened this page (feature 3). */ scanned?: ScannedCode | null; /** Changes with every reset. */ resetMarker: string; /** Destination of the route on the map, or null while there is no route. */ startedRoute: { destinationId: string | null; ready: boolean } }) {
   const kind = usePageRole()?.kind ?? null;
   // Declared first, so the source is set before the effects below count anything.
   useEffect(() => { setTrackSource(kind === null ? null : kind === 'screen' ? 'screen' : 'phone'); }, [kind]);
@@ -32,7 +36,10 @@ export function UsageTracking({ resetMarker, startedRoute }: { /** Changes with 
     return stop;
   }, [kind, resetMarker]);
   // One count per chosen destination: replaying it, or changing the start or the lift, is not another one.
-  const counted = useRef<string | null>(null);
+  // A route handed over by a screen was counted there: here it is a `handoff`, not a second route.
+  const counted = useRef<string | null>(scanned?.type === 'handoff' ? scanned.item : null);
+  const scanSent = useRef(false);
+  useEffect(() => { if (kind && scanned && !scanSent.current) { scanSent.current = true; if (!isReload()) track(scanned.type, scanned.item); } }, [kind, scanned]);
   const { destinationId, ready } = startedRoute;
   useEffect(() => {
     if (!destinationId) { counted.current = null; return; }

@@ -44,4 +44,12 @@ describe('UsageTracking', () => {
     page.rerender(view('0')); page.rerender(view('0', 'room-a', true));
     expect(flush()).toHaveLength(2);
   });
+  it('counts the code that opened a page once, and a handed-over route not a second time', () => {
+    role.kind = 'visitor'; window.localStorage.setItem(PHONE_SESSION_KEY, String(Date.now()));
+    const opened = (type: 'qr-scan' | 'handoff', item: string, destinationId: string | null) => <UsageTracking resetMarker="0" startedRoute={{ destinationId, ready: !!destinationId }} scanned={scans[`${type}:${item}`] ??= { type, item }} />;
+    const scans: Record<string, { type: 'qr-scan' | 'handoff'; item: string }> = {};
+    const page = render(opened('handoff', 'room-a', 'room-a')); page.rerender(opened('handoff', 'room-a', 'room-a')); expect(flush()).toEqual(['handoff:room-a:phone']);
+    page.rerender(opened('handoff', 'room-a', 'room-b')); expect(flush()).toEqual(['handoff:room-a:phone', 'route-start:room-b:phone']); cleanup(); sent = [];
+    render(opened('qr-scan', 'point:abc', null)); expect(flush()).toEqual(['qr-scan:abc:phone']);
+  });
 });
