@@ -1,6 +1,6 @@
 // Owns: the visitor accessibility settings model: option types and scales, defaults, sanitising of stored values, the "any option on" count,
-// the root data attributes the CSS keys on, and the idle timer (silent expiry). Pure: no React, no DOM, no storage.
-// Does not own: persistence and subscriptions (a11y-store.ts), colour maths (colour-modes.ts), screens (QuickActions*.tsx), CSS (a11y-modes.css).
+// and the root data attributes the CSS keys on. Pure: no React, no DOM, no storage.
+// Does not own: persistence and subscriptions (a11y-store.ts), colour maths (colour-modes.ts), screens (QuickActions*.tsx), CSS (a11y-modes.css), the idle rules (lib/idle-controller.ts).
 // Tests: tests/unit/a11y-settings-model.test.ts
 
 export const TEXT_SCALES = [1, 1.15, 1.3, 1.5, 1.75] as const;
@@ -102,47 +102,6 @@ export const ROOT_ATTRIBUTE_NAMES = ['data-a11y', 'data-a11y-text', 'data-a11y-c
 export const needsColourModule = (settings: A11ySettings) => settings.contrast !== 'default' || settings.colour !== 'default';
 
 export const speechRateValue = (settings: A11ySettings) => SPEECH_RATES[settings.speechRate];
-
-// --- Idle timer ---------------------------------------------------------------------------------------------------------------------
-// D049: no warning dialog. When the idle time runs out the kiosk starts over silently (the caller decides, and may restart() while a route plays).
-export const IDLE_MS = 90_000;
-export const EXTENDED_FACTOR = 3;
-export function idleTimings(extended: boolean) {
-  return { idleMs: extended ? IDLE_MS * EXTENDED_FACTOR : IDLE_MS };
-}
-
-export interface IdleTimerOptions { idleMs: number; onExpire: () => void; now?: () => number }
-export interface IdleTimer {
-  /** Records activity. O(1): a timestamp write, no timer calls. */
-  activity(): void;
-  /** Starts a fresh idle period (used when the kiosk is busy, for example a route is playing). */
-  restart(): void;
-  stop(): void;
-  state(): 'active' | 'stopped';
-}
-/** One timeout at a time: it wakes at the earliest possible idle time and re-arms for the remainder if there was activity meanwhile. */
-export function createIdleTimer(options: IdleTimerOptions): IdleTimer {
-  const now = options.now ?? Date.now;
-  let status: 'active' | 'stopped' = 'active';
-  let halted = false;
-  let last = now();
-  let handle: ReturnType<typeof setTimeout> | undefined;
-  const watch = () => {
-    if (handle !== undefined) clearTimeout(handle);
-    handle = setTimeout(() => {
-      if (status !== 'active') return;
-      if (last + options.idleMs - now() > 0) { watch(); return; }
-      status = 'stopped'; options.onExpire();
-    }, Math.max(0, last + options.idleMs - now()));
-  };
-  watch();
-  return {
-    activity() { if (status === 'active') last = now(); },
-    restart() { if (halted) return; status = 'active'; last = now(); watch(); },
-    stop() { halted = true; status = 'stopped'; if (handle !== undefined) clearTimeout(handle); handle = undefined; },
-    state: () => status,
-  };
-}
 
 /** The panel and its button grow on very large screens (4K at 100% scale); a11y-panel.css uses the same breakpoint. */
 export const QA_LARGE_SCREEN_PX = 2560;

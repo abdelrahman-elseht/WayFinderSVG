@@ -174,14 +174,14 @@ An in-building server also needs HTTPS, because browsers give the CMS `crypto.ra
 
 **Tasks**
 
-- [ ] **T101** `lib/idle-controller.ts`: the idle logic as a pure state machine, moved out of `QuickActions.tsx`. Tests with a fake clock for rules 1 to 5.
-- [ ] **T102** Run it always on a screen and never on a visitor page.
-- [ ] **T103** Separate the idle reset from the manual reset, and cover every item in rule 6. `tests/e2e/floor-01.qa.spec.ts` expects Arabic to survive a manual reset.
-- [ ] **T104** `components/ads/AdLayer.tsx`, loaded lazily: loop, two preloaded slots, skip on error, no cross-fade with reduced motion.
-- [ ] **T105** Wake-up: hold the touch until its click has been swallowed, as `FloorChangeNotice.tsx` does. Test: a touch over a room does not select it.
-- [ ] **T106** Any key wakes the page, the layer has a bilingual label, and focus lands on the first control.
-- [ ] **T107** Stop the map canvas and route warm-up while ads show. Confirm there are no draw calls.
-- [ ] **T108** The last-5-seconds line (P7), also read by screen readers.
+- [x] **T101** `lib/idle-controller.ts`: the idle logic as a pure state machine, moved out of `QuickActions.tsx`. Tests with a fake clock for rules 1 to 5.
+- [x] **T102** Run it always on a screen and never on a visitor page.
+- [x] **T103** Separate the idle reset from the manual reset, and cover every item in rule 6. `tests/e2e/floor-01.qa.spec.ts` expects Arabic to survive a manual reset.
+- [x] **T104** `components/ads/AdLayer.tsx`, loaded lazily: loop, two preloaded slots, skip on error, no cross-fade with reduced motion.
+- [x] **T105** Wake-up: hold the touch until its click has been swallowed, as `FloorChangeNotice.tsx` does. Test: a touch over a room does not select it.
+- [x] **T106** Any key wakes the page, the layer has a bilingual label, and focus lands on the first control.
+- [x] **T107** Stop the map canvas and route warm-up while ads show. Confirm there are no draw calls.
+- [x] **T108** The last-5-seconds line (P7), also read by screen readers.
 
 **Accepted when** ads start 20 s (± 1 s) after arrival with no input; a touch at 19 s gives a new 20 s; the page after waking equals a fresh load; an 8-hour loop of mixed ads on the real kiosk does not grow memory steadily.
 
@@ -293,9 +293,9 @@ type VenuePoint = {
 
 ### 8.2 Ads
 
-- [ ] **T411** `Ads` tab: upload, preview, `durationSeconds` (3 to 120), order, on/off, and the two switches (ads on, ads on phones). A video's duration starts as its own length.
-- [ ] **T412** An ad image slot sized for a full screen. Keep video at 720p unless the kiosk is measured to handle 1080p.
-- [ ] **T413** `Range` support and streaming in `/api/media/[name]`. Safari needs it to play video, and today the whole file is read into memory for each request.
+- [x] **T411** `Ads` tab: upload, preview, `durationSeconds` (3 to 120), order, on/off, and the two switches (ads on, ads on phones). A video's duration starts as its own length.
+- [x] **T412** An ad image slot sized for a full screen. Keep video at 720p unless the kiosk is measured to handle 1080p.
+- [x] **T413** `Range` support and streaming in `/api/media/[name]`. Safari needs it to play video, and today the whole file is read into memory for each request.
 
 ### 8.3 QR generator
 

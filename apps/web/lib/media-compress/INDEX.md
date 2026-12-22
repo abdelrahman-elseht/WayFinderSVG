@@ -2,7 +2,7 @@
 
 Browser-side compression of CMS uploads (docs/DECISIONS.md D059). Client only, loaded lazily by `CmsEditor.upload()`; the kiosk never imports it.
 
-- `constants.ts`: every tunable (image/poster slot sizes and caps with the measured kiosk boxes, SSIM floor, AVIF options and speeds, quality grid, WebP levels, video limits).
+- `constants.ts`: every tunable (image/poster/ad slot sizes and caps with the measured kiosk boxes, SSIM floor, AVIF options and speeds, quality grid, WebP levels, video limits).
 - `plan.ts`: pure logic with unit tests (`tests/unit/media-compress.test.ts`): slot size math (`fitSlot`), the fallback ladder (`selectRendition`), encoder fallback, keep-the-original rule, status text. Safe to import statically.
 - `quality-search.ts`: pure SSIM-gated quality search ported from NexTapCodex (grid search, refinement between steps, rescue search, last resort); tests in `tests/unit/media-compress-search.test.ts`.
 - `ssim.ts`: the structural-similarity score (luma, 8x8 blocks) the gate uses. Pure.

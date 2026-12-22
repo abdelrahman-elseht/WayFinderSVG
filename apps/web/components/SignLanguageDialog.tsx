@@ -5,6 +5,7 @@ import { AlertTriangle, FileText, Hand, Play, X } from 'lucide-react';
 import type { Language, Room, SignLanguageVideo } from '@wayfinding/map-engine';
 import { t } from '@wayfinding/i18n';
 import { roomName } from '../lib/display-name';
+import { useIdleHold } from './idle/idleStore';
 
 type Props = {
   room: Room;
@@ -18,6 +19,8 @@ export function SignLanguageDialog({ room, video, language, onClose }: Props) {
   const openerRef = useRef<Element | null>(null);
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
+  const [playing, setPlaying] = useState(false);
+  useIdleHold(playing);
 
   useEffect(() => {
     openerRef.current = document.activeElement;
@@ -80,7 +83,8 @@ export function SignLanguageDialog({ room, video, language, onClose }: Props) {
             poster={video.poster}
             aria-label={`${t(language, 'signLanguageDescription')}: ${roomName(room, language)}`}
             onLoadedData={() => setLoading(false)}
-            onError={() => { setLoading(false); setFailed(true); }}
+            onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} onEnded={() => setPlaying(false)}
+            onError={() => { setLoading(false); setFailed(true); setPlaying(false); }}
           >
             <source src={video.url} />
             {video.captions?.map(caption => <track key={`${caption.language}-${caption.src}`} kind="captions" src={caption.src} srcLang={caption.language} label={caption.label[language]} default={caption.default} />)}

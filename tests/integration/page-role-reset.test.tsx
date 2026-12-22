@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { FloorBundle } from '@wayfinding/map-engine';
 import { WayfindingApp } from '../../apps/web/components/WayfindingApp';
 import { a11yStore } from '../../apps/web/components/a11y/a11y-store';
-import { IDLE_MS } from '../../apps/web/components/a11y/settings-model';
+import { DEFAULT_IDLE_MS } from '../../apps/web/lib/idle-controller';
 import floor from '../../data/buildings/B03/GF.json';
 import graph from '../../data/buildings/B03/GF.graph.json';
 import content from '../../content/B03/GF.json';
@@ -29,7 +29,7 @@ async function chooseStartThenWait(address: string, homeFloorId?: string) {
   const start = selects().find(select => [...select.options].some(option => option.value === 'B03-GF-G-05'))!;
   act(() => { fireEvent.change(start, { target: { value: 'B03-GF-G-05' } }); });
   expect(chosen()).toBe(true);
-  await act(async () => { await vi.advanceTimersByTimeAsync(IDLE_MS + 1000); });
+  await act(async () => { await vi.advanceTimersByTimeAsync(DEFAULT_IDLE_MS + 1000); });
 }
 
 describe('idle reset by page role', () => {
