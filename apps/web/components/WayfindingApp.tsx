@@ -33,6 +33,9 @@ import type { KioskSettings } from '../lib/kiosk-settings-store';
 import { curationForFloor, defaultSteppingCuration, filterSteppable } from '../lib/low-reach-curation';
 import { multiFloorNavigation, reviewedLiftPair, routeGraphForTransition } from '../lib/multi-floor-navigation';
 import { QuickActions } from './a11y/QuickActions';
+import { ScreenIdle } from './idle/ScreenIdle';
+import { IdleNotice } from './idle/IdleNotice';
+import { usePageRole, useVenue } from './venue/VenueProvider';
 import { KeyboardNav, type KbRouteState } from './a11y/KeyboardNav';
 import { a11yStore, useA11y } from './a11y/a11y-store';
 import { AltText, DestinationAlt, SignLabel } from './a11y/AltText';
@@ -211,6 +214,10 @@ export function WayfindingApp({ floorData, graph, contents, floorBundle, initial
   const muted = useA11y(setting => setting.voiceMuted); const setMuted = useCallback((next: boolean | ((current: boolean) => boolean)) => a11yStore.set({ voiceMuted: typeof next === 'function' ? next(a11yStore.get().voiceMuted) : next }), []);
   const captionsOn = useA11y(setting => setting.captions); const motionReduced = useA11y(setting => setting.reducedMotion); const speechRate = useA11y(setting => SPEECH_RATES[setting.speechRate]);
   const [audioSupported, setAudioSupported] = useState(true); const [accessibleOnly, setAccessibleOnly] = useState(false); const [zoom, setZoom] = useState(1); const [zoomNudge, setZoomNudge] = useState({ n: 0, factor: 1 }); const [reset, setReset] = useState(0); const [kioskResets, setKioskResets] = useState(0); const [kbDriven, setKbDriven] = useState(false);
+  // A big screen (spec 004, D080): `visit` counts the visitors a screen has started over for; `mapAsleep` is true while ads cover the map.
+  const [visit, setVisit] = useState(0); const [mapAsleep, setMapAsleep] = useState(false);
+  const screenLanguage = useVenue().venue.settings.defaultLanguage; const isScreen = usePageRole()?.kind === 'screen';
+  useEffect(() => { if (isScreen) setLanguage(screenLanguage); }, [isScreen]); // eslint-disable-line react-hooks/exhaustive-deps
   const [directoryCollapsed, setDirectoryCollapsed] = useState(true); const [followPopupClosed, setFollowPopupClosed] = useState(false);
   const audio = useRef<TTSService | null>(null); const c = copy[language];
   // Card speech (F2/F4): the store holds playing/stopped and the spoken char index for the highlight. Rewind, Play and tap-to-seek on the card go through
@@ -604,6 +611,14 @@ export function WayfindingApp({ floorData, graph, contents, floorBundle, initial
   /** The map's + and - buttons: the overview zoom (0.6 to 3 of the default view; the map also stops at its touch limit) and one step of the Follow view camera (D053). */
   function zoomBy(factor: number) { setZoom(value => Math.min(3, Math.max(.6, value * factor))); setZoomNudge(previous => ({ n: previous.n + 1, factor })); }
   function resetKiosk() { stopPlayback(); setOriginFloorId(defaultOriginDirectory.floor.id); void ensureFloorBundle(defaultOriginDirectory.floor.id).then(() => setFloorId(defaultOriginDirectory.floor.id)).catch(error => setBundleLoadError(String(error))); setCustomStartId(null); setDestinationId(null); setRouteArmed(false); setSelectedTransitionId(null); setSelectedId(null); setSignLanguageRoomId(null); setQuery(''); setCategory('all'); setJourneyStarted(false); setFollowView(true); setZoom(1); setReset(value => value + 1); setKioskResets(value => value + 1); setKbDriven(false); audio.current?.stop(); }
+  /** The screen was left alone (D080): everything a visitor can change goes back, so the next one finds the page as after a fresh load. The Reset button keeps the language, the mode and the options. */
+  function startOver() {
+    resetKiosk(); setPlaybackPhase('idle'); a11yStore.reset();
+    setLanguage(screenLanguage); setMode('navigate'); setAccessibleOnly(false); setDirectoryCollapsed(true); setFollowCamera(true); setBundleLoadError(null);
+    // KeyboardNav takes the focus on a counted reset; here nobody pressed anything, so it and the accessibility panel are mounted afresh instead.
+    setKioskResets(0); setVisit(value => value + 1);
+    if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+  }
   function goToRoom(id: string) { setKbDriven(false); stopPlayback(); setRouteRequest(count => count + 1); setSelectedTransitionId(null); setDestinationId(id); setRouteArmed(true); setSelectedId(id); // A cross-floor route opens the route-choice dialog first; the panel swap behind it follows in its own render so the dialog is not held up by it (D038).
     if (allRooms.find(room => room.id === id)?.floorId !== startFloorId) startTransition(() => setMode('navigate')); else setMode('navigate');
     setJourneyStarted(false); setPlaybackPhase('idle'); }
@@ -713,7 +728,7 @@ export function WayfindingApp({ floorData, graph, contents, floorBundle, initial
   const popupCardProps = popupRoom ? { room: popupRoom, content: popupContent, floor: activeFloor.floor, language, audioSupported, voiceAllowed: settings.voiceEnabled, onClose: () => { setSelectedId(null); setSignLanguageRoomId(null); setFollowPopupClosed(true); }, onDestination: () => goToRoom(popupRoom.id), onStart: () => { changeStart(popupRoom.id); setMode('navigate'); }, speech: cardControls, onSpeak: () => { if (phaseRef.current !== 'playing') cardSpeech.speak(speechText, language); }, onStop: () => cardSpeech.stop(), onSignLanguage: () => setSignLanguageRoomId(popupRoom.id) } : null;
 
   return <div className="wayfinding-app" dir={getDirection(language)} data-language={language} data-low-reach={lowReach ? '' : undefined} data-floor-notice={floorNotice ? '' : undefined} data-directory-open={directoryCollapsed ? undefined : ''} style={{ '--lr-strip-pct': stripPct } as React.CSSProperties}>
-    <KeyboardNav language={language} rooms={listedAllRooms} destination={destinationRoom ? { name: roomName(destinationRoom, language), code: destinationRoom.code } : null} route={kbRoute} steps={kbSteps} stepIndex={captionIndex} playing={playbackPhase === 'playing'} resetToken={kioskResets} onChoose={goToRoom} onStep={goToStep} />
+    <KeyboardNav key={`kb-${visit}`} language={language} rooms={listedAllRooms} destination={destinationRoom ? { name: roomName(destinationRoom, language), code: destinationRoom.code } : null} route={kbRoute} steps={kbSteps} stepIndex={captionIndex} playing={playbackPhase === 'playing'} resetToken={kioskResets} onChoose={goToRoom} onStep={goToStep} />
     <a className="skip-link" href="#directory">{t(language, 'skipToDirectory')}</a>
     {lowReach && <a className="skip-link" href="#lr-room-search" onClick={event => { event.preventDefault(); low.setTab('rooms'); requestAnimationFrame(() => document.getElementById('lr-room-search')?.focus()); }}>{t(language, 'skipToDirectory')}</a>}
     <LowReachToggle language={language} />
@@ -734,9 +749,10 @@ export function WayfindingApp({ floorData, graph, contents, floorBundle, initial
       </aside></div>
       <section className="map-workspace" aria-label={t(language, 'map')}>
         <div className="map-canvas" data-testid="floor-map" data-drawing-ready={readyDrawing === activeFloor.floor.mapAsset}>
-          <FloorMap pulseId={destinationPulseId} reducedMotion={reducedMotion} floor={activeFloor.floor} rooms={rooms} contents={activeContents} mapFeatures={activeFloor.mapFeatures} language={language} selectedId={selectedId} onSelect={selectRoom} onDrawingReady={setReadyDrawing} route={floorRoute} frameRoute={frameRoute} visualRoute={visualRoute} reveal={staticReveal} liveReveal={liveReveal} playbackPhase={playbackPhase} followCamera={followCamera} followView={followViewOn} scrubbing={scrubbing} zoom={zoom} zoomNudge={zoomNudge} reset={reset} popupBridge={popupBridge} padBridge={lowReach ? padBridge : undefined} highlightId={lowReach ? low.highlightId : null} />
+          <FloorMap pulseId={destinationPulseId} reducedMotion={reducedMotion} floor={activeFloor.floor} rooms={rooms} contents={activeContents} mapFeatures={activeFloor.mapFeatures} language={language} selectedId={selectedId} onSelect={selectRoom} onDrawingReady={setReadyDrawing} route={floorRoute} frameRoute={frameRoute} visualRoute={visualRoute} reveal={staticReveal} liveReveal={liveReveal} playbackPhase={playbackPhase} followCamera={followCamera} followView={followViewOn} scrubbing={scrubbing} asleep={mapAsleep} zoom={zoom} zoomNudge={zoomNudge} reset={reset} popupBridge={popupBridge} padBridge={lowReach ? padBridge : undefined} highlightId={lowReach ? low.highlightId : null} />
         </div>
         <div className="map-bottom-row"><div className="route-dock">
+          <IdleNotice language={language} />
           {settings.captionsEnabled && captionsOn && routeSteps.length > 0 && playbackParts.length > 0 && playbackPhase !== 'idle' && <RouteCaptions steps={routeSteps} index={captionIndex} language={language} rtl={getDirection(language) === 'rtl'} quiet={kbDriven} />}
           {!lowReach && playbackParts.length > 0 && playbackPhase !== 'idle'  && <RouteScrubber parts={playbackParts} language={language} rtl={getDirection(language) === 'rtl'} value={playbackProgress} handle={scrubberHandle} floorLabel={floorLabelFor} onScrubStart={beginScrub} onScrub={seekTo} onScrubEnd={endScrub} trailing={<button type="button" className="view-switch" onClick={() => setFollowView(value => !value)} aria-pressed={followViewOn} disabled={reducedMotion} aria-describedby={reducedMotion ? 'follow-view-note' : undefined} data-testid="follow-view-toggle"><Navigation size={20} aria-hidden="true" /><span><SignLabel text={t(language, 'viewFollow')} language={language} /></span>{reducedMotion && <small id="follow-view-note" className="sr-only">{t(language, 'viewFollowUnavailable')}</small>}</button>} />}
           </div>
@@ -744,7 +760,7 @@ export function WayfindingApp({ floorData, graph, contents, floorBundle, initial
         </div>
         <div className="map-control-stack" role="group" aria-label={t(language, 'mapControls')}><button onClick={() => zoomBy(1.2)} aria-label={t(language, 'zoomIn')}><Plus size={20} /></button><button onClick={() => zoomBy(1 / 1.2)} aria-label={t(language, 'zoomOut')}><Minus size={20} /></button><span /><button onClick={() => { setZoom(1); setReset(value => value + 1); }} aria-label={t(language, 'resetView')}><LocateFixed size={19} /></button></div>
         {shownPopupRoom && !lowReach && <RoomPopup bridge={popupBridge} voiceAllowed={settings.voiceEnabled} room={shownPopupRoom} content={shownPopupContent} floor={activeFloor.floor} language={language} audioSupported={audioSupported} takeFocus={shownPopupRoom === selected && shownPopupRoom.id !== destinationId} destinationLabel={followViewOn && shownPopupRoom.id === destinationId && !cardExpanded} minimized={routeInProgress && shownPopupRoom.id === destinationId && !cardExpanded} onExpand={() => setCardExpanded(true)} reducedMotion={reducedMotion} layoutKey={`${playbackPhase}-${directoryCollapsed}`} onClose={() => { setSelectedId(null); setSignLanguageRoomId(null); setFollowPopupClosed(true); }} onDestination={() => goToRoom(shownPopupRoom.id)} onStart={() => { changeStart(shownPopupRoom.id); setMode('navigate'); }} speech={cardControls} onSpeak={() => { if (phaseRef.current !== 'playing') cardSpeech.speak(speechText, language); }} onStop={() => cardSpeech.stop()} onSignLanguage={() => setSignLanguageRoomId(shownPopupRoom.id)} />}
-        <QuickActions language={language} zoom={zoom} onMapZoom={setZoom} captionsAllowed={settings.captionsEnabled} voiceAllowed={settings.voiceEnabled} brailleAllowed={settings.brailleEnabled ?? false} signsAllowed={settings.signsEnabled ?? false} audioSupported={audioSupported} dirty={!!destinationId || !!selectedId || !!customStartId} busy={playbackPhase === 'playing' || !!floorNotice} onIdleReset={resetKiosk} />
+        <QuickActions key={`qa-${visit}`} language={language} zoom={zoom} onMapZoom={setZoom} captionsAllowed={settings.captionsEnabled} voiceAllowed={settings.voiceEnabled} brailleAllowed={settings.brailleEnabled ?? false} signsAllowed={settings.signsEnabled ?? false} audioSupported={audioSupported} />
       </section>
     </main>
     <div className="sr-only" aria-live="polite" aria-atomic="true" data-testid="live-status">{selected ? `${t(language, 'selectedRoom')}: ${roomName(selected, language)}, ${selected.code}.` : ''} {route && route.status !== 'ok' ? route.reason?.[language] : ''} {muted ? t(language, 'audioMuted') : ''} {low.announcement} {floorNotice ? `${t(language, 'floorNoticeGoing')} ${floorName(floorNotice.floorId)}.` : ''}</div>
@@ -758,6 +774,7 @@ export function WayfindingApp({ floorData, graph, contents, floorBundle, initial
       room: popupCardProps ? <DockedRoomCard {...popupCardProps} takeFocus /> : null,
     }} />}
     {signLanguageRoom && signLanguageContent?.signLanguageVideo?.url && <SignLanguageDialog room={signLanguageRoom} video={signLanguageContent.signLanguageVideo} language={language} onClose={closeSignLanguage} />}
+    <ScreenIdle playing={playbackPhase === 'playing' || !!floorNotice} routeOpen={route?.status === 'ok' && (playbackPhase === 'paused' || playbackPhase === 'complete')} speech={cardSpeech} reducedMotion={reducedMotion} settled={!!readyDrawing} onRest={startOver} onMapAsleep={setMapAsleep} />
     {showTransitionChoice && <TransitionChoiceDialog language={language} options={transitionChoices} startLabel={startRoom ? roomName(startRoom, language) : defaultStartLabel} destinationFloor={floorName(destinationRoom?.floorId ?? "") ?? destinationRoom?.floorId ?? ''} onChoose={chooseTransition} onClose={closeTransitionChoice} />}
   </div>;
 }

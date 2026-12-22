@@ -8,14 +8,13 @@ import { QuickActions } from '../../apps/web/components/a11y/QuickActions';
 import { AltText, DestinationAlt } from '../../apps/web/components/a11y/AltText';
 import { RouteCaptions } from '../../apps/web/components/RouteCaptions';
 import { a11yStore } from '../../apps/web/components/a11y/a11y-store';
-import { IDLE_MS } from '../../apps/web/components/a11y/settings-model';
 import type { RouteStep } from '../../apps/web/lib/route-steps';
 
 (globalThis as unknown as { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 const manifestText = fs.readFileSync('apps/web/public/sign/manifest.json', 'utf8');
 beforeEach(() => { a11yStore._resetForTests(); vi.stubGlobal('fetch', vi.fn(async () => new Response(manifestText, { status: 200 }))); });
 afterEach(() => { cleanup(); a11yStore._resetForTests(); vi.useRealTimers(); vi.unstubAllGlobals(); });
-const props = { language: 'en' as const, zoom: 1, onMapZoom: vi.fn(), captionsAllowed: true, voiceAllowed: true, audioSupported: true, dirty: false, onIdleReset: vi.fn() };
+const props = { language: 'en' as const, zoom: 1, onMapZoom: vi.fn(), captionsAllowed: true, voiceAllowed: true, audioSupported: true };
 const step = (en: string, ar: string): RouteStep => ({ kind: 'turn', type: 'left', side: 'left', text: { en, ar }, voice: { en, ar }, nodeId: 'n', representative: 0, run: 0, arc: 0, part: 0, frac: 0, nodeMs: 0, value: 3 });
 
 describe('panel switches', () => {
@@ -34,15 +33,7 @@ describe('panel switches', () => {
     await user.click(screen.getByTestId('a11y-reset'));
     expect(a11yStore.get()).toMatchObject({ braille: false, signs: false });
   });
-  it('the idle reset turns both off', async () => {
-    vi.useFakeTimers({ shouldAdvanceTime: true });
-    const onIdleReset = vi.fn();
-    render(<QuickActions {...props} dirty onIdleReset={onIdleReset} />);
-    act(() => a11yStore.set({ braille: true, signs: true }));
-    await act(async () => { vi.advanceTimersByTime(IDLE_MS); });
-    expect(onIdleReset).toHaveBeenCalledTimes(1);
-    expect(a11yStore.get()).toMatchObject({ braille: false, signs: false });
-  });
+
 });
 
 describe('AltText', () => {

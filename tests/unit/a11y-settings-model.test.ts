@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { DEFAULT_A11Y, TEXT_SCALES, activeCount, activeOptions, createIdleTimer, idleTimings, rootAttributes, sanitizeA11y, IDLE_MS, EXTENDED_FACTOR } from '../../apps/web/components/a11y/settings-model';
+import { DEFAULT_A11Y, TEXT_SCALES, activeCount, activeOptions, rootAttributes, sanitizeA11y } from '../../apps/web/components/a11y/settings-model';
 
 describe('a11y settings model', () => {
   it('has the documented defaults and no active option', () => {
@@ -29,39 +29,5 @@ describe('a11y settings model', () => {
     expect(sanitizeA11y({ lowReach: true }).lowReach).toBe(true);
     expect(activeOptions({ ...DEFAULT_A11Y, lowReach: true })).toEqual(['lowReach']);
     expect(rootAttributes({ ...DEFAULT_A11Y, lowReach: true })).toEqual({ 'data-a11y': 'on', 'data-a11y-low-reach': 'on' });
-  });
-  it('extended timeouts multiply the idle time', () => {
-    expect(idleTimings(false)).toEqual({ idleMs: IDLE_MS });
-    expect(idleTimings(true)).toEqual({ idleMs: IDLE_MS * EXTENDED_FACTOR });
-  });
-});
-
-describe('idle timer', () => {
-  beforeEach(() => { vi.useFakeTimers(); vi.setSystemTime(0); });
-  afterEach(() => { vi.useRealTimers(); });
-  const make = () => { const onExpire = vi.fn(); const timer = createIdleTimer({ idleMs: 1000, onExpire }); return { timer, onExpire }; };
-
-  it('expires once, silently, after the idle time', () => {
-    const { onExpire, timer } = make();
-    vi.advanceTimersByTime(999); expect(onExpire).not.toHaveBeenCalled();
-    vi.advanceTimersByTime(1); expect(onExpire).toHaveBeenCalledTimes(1); expect(timer.state()).toBe('stopped');
-    vi.advanceTimersByTime(5000); expect(onExpire).toHaveBeenCalledTimes(1);
-  });
-  it('activity pushes the expiry back without creating timers', () => {
-    const { onExpire, timer } = make();
-    const before = vi.getTimerCount();
-    vi.advanceTimersByTime(600); timer.activity(); expect(vi.getTimerCount()).toBe(before);
-    vi.advanceTimersByTime(600); expect(onExpire).not.toHaveBeenCalled();
-    vi.advanceTimersByTime(400); expect(onExpire).toHaveBeenCalledTimes(1);
-  });
-  it('restart (the kiosk is busy) starts a fresh idle period, also from inside onExpire', () => {
-    let timer!: ReturnType<typeof createIdleTimer>; let busy = true; const reset = vi.fn();
-    timer = createIdleTimer({ idleMs: 1000, onExpire: () => { if (busy) { timer.restart(); return; } reset(); } });
-    vi.advanceTimersByTime(3500); expect(reset).not.toHaveBeenCalled();
-    busy = false; vi.advanceTimersByTime(1000); expect(reset).toHaveBeenCalledTimes(1);
-  });
-  it('stop clears every timer', () => {
-    const { timer, onExpire } = make(); timer.stop();
-    expect(vi.getTimerCount()).toBe(0); vi.advanceTimersByTime(5000); expect(onExpire).not.toHaveBeenCalled();
   });
 });
