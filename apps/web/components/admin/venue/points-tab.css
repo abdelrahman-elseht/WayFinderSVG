@@ -1,0 +1,41 @@
+/* The Points tab (tabs/PointsTab.tsx, PointsMap.tsx). Shared panel, field and switch styles are in venue-cms.css. */
+.points-bar{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;margin:0 0 14px}
+.points-floors{display:flex;flex-wrap:wrap;gap:8px}
+.venue-panel .points-floors button[aria-pressed=true],.venue-panel .points-add{background:#006e70;color:#fff}
+.venue-panel .points-add[aria-pressed=true]{background:#fff;color:#006e70}
+.points-layout{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:24px;align-items:start}
+.points-map{position:relative;border:1px solid #c9d6d3;border-radius:6px;background:#f5f9fa}
+.points-map-empty{display:grid;place-items:center;min-height:420px}
+.points-frame{overflow:auto;max-height:72vh}
+.points-frame:focus-visible{outline:3px solid #006e70}
+.points-frame svg{display:block;height:auto}
+.points-frame svg[data-placing]{cursor:crosshair}
+.points-zoom{position:absolute;z-index:1;top:10px;inset-inline-end:10px;display:grid;gap:6px}
+.venue-panel .points-zoom button{width:44px;padding:0;font-size:22px}
+.points-paths{fill:none;stroke:#167d81;opacity:.45;stroke-linejoin:round}
+.points-point{--sign:#0b356f}
+.points-point[data-state=blocked]{--sign:#a12525}
+.points-point:not([data-active]){opacity:.55}
+.points-point line{stroke:var(--sign)}
+.points-point g{cursor:grab;touch-action:none;outline:none}
+svg[data-placing] .points-point g{pointer-events:none}
+.points-target{fill:transparent}
+.points-disc{fill:var(--sign);stroke:#fff;stroke-width:2.5}
+.points-point path{fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.points-point[data-selected] .points-target,.points-point g:focus-visible .points-target{fill:none;stroke:var(--sign);stroke-width:3}
+.points-side{display:grid;gap:14px}
+.points-side h3{margin:12px 0 0}
+.points-form{display:grid;gap:14px}
+.points-state{margin:0;padding:10px 12px;border-radius:6px;background:#e6eeec;font-weight:700}
+.points-state[data-state=linked]{background:#dff1e6;color:#14532d}
+.points-state[data-state=blocked]{background:#fbe4e4;color:#8a1c1c}
+.points-warning{margin:0 0 14px;padding:10px 14px;border-radius:6px;background:#fff3cd;color:#5c3a00}
+.points-warning p{margin:2px 0}
+.points-confirm{display:flex;flex-wrap:wrap;gap:8px;padding:12px;border:1px solid #a12525;border-radius:6px}.points-confirm>div{flex-basis:100%}
+.venue-panel .points-danger{border-color:#a12525;color:#a12525}
+.points-list{list-style:none;margin:0;padding:0;display:grid;gap:6px;max-height:320px;overflow:auto}
+.venue-panel .points-list button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;width:100%;padding:8px 12px;text-align:start;font-weight:400;color:#17343b;border-color:#c9d6d3}
+.points-list button>span:last-child{grid-column:1/-1;font-size:13px}
+.venue-panel .points-list button[aria-pressed=true]{border-color:#006e70;box-shadow:inset 0 0 0 1px #006e70}
+.points-list button[data-state=blocked]>span:last-child{color:#a12525;font-weight:700}
+@media(max-width:1000px){.points-layout{grid-template-columns:minmax(0,1fr)}}
