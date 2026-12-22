@@ -12,6 +12,8 @@ import { WayfindingApp } from '../components/WayfindingApp';
 import { VenueProvider } from '../components/venue/VenueProvider';
 import { publishedFloorBundles } from '../lib/published-floors';
 import { venueResponse } from '../lib/venue-response';
+import { publishedVenue } from '../lib/venue-store';
+import { screenIdFrom, screenPoint } from '../lib/page-role';
 import { publishedSettings } from '../lib/kiosk-settings-store';
 import { publicFloorDirectories, publicMapBundle } from '../lib/public-navigation-bundle';
 import type { FloorBundle } from '@wayfinding/map-engine';
@@ -35,10 +37,12 @@ async function loadRegistry() {
     { floorData: secondFloor, graph: secondGraph, contents: secondContent },
   ]);
 }
-export default async function Page({ searchParams }: { searchParams: Promise<{ floor?: string }> }) {
+export default async function Page({ searchParams }: { searchParams: Promise<{ floor?: string; screen?: string | string[] }> }) {
   const buildingId = process.env.WAYFINDING_BUILDING_ID ?? floor.building.id;
   const params = await searchParams;
-  const floorId = params.floor ?? process.env.WAYFINDING_FLOOR_ID ?? floor.floor.id;
+  const placed = screenPoint((await publishedVenue()).venue, screenIdFrom(params.screen));
+  const homeFloorId = placed?.floorId ?? process.env.WAYFINDING_FLOOR_ID ?? floor.floor.id;
+  const floorId = params.floor ?? homeFloorId;
   const registry = await (registryPromise ??= loadRegistry());
   const bundle = registry.getFloor(buildingId, floorId);
   if (!bundle) throw new Error(`Unregistered kiosk floor: ${buildingId}/${floorId}`);
@@ -59,6 +63,6 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ f
       position: 'fixed', top: 8, left: 8, zIndex: 10000, padding: '8px 12px',
       background: '#fff3cd', color: '#422006', border: '2px solid #b45309', fontWeight: 700,
     }}>DEVELOPMENT TEST ONLY | Navigation V2 diagnostic candidate | G-39 and G-40 have no incident edges</aside>}
-    <VenueProvider initial={venue}><WayfindingApp floorBundle={initialBundle} initialGraphLoaded={false} floorDirectories={directories} initialRevision={initialRevision} floorOptions={publicFloorBundles.map(item => item.floorData.floor)} configuredKioskId={kioskId} settings={settings} /></VenueProvider>
+    <VenueProvider initial={venue}><WayfindingApp floorBundle={initialBundle} initialGraphLoaded={false} floorDirectories={directories} initialRevision={initialRevision} floorOptions={publicFloorBundles.map(item => item.floorData.floor)} configuredKioskId={kioskId} homeFloorId={homeFloorId} settings={settings} /></VenueProvider>
   </>;
 }

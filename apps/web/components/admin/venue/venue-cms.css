@@ -3,6 +3,7 @@
 .venue-panel h2{font:700 24px/1.2 var(--font-ui);margin:0 0 10px}
 .venue-panel h3{font:700 18px var(--font-ui);margin:28px 0 8px}
 .venue-panel .cms-note{margin:0 0 20px}.venue-panel .cms-note p{margin:2px 0}
+.venue-panel .cms-callout{margin:0 0 20px}.venue-panel .cms-callout p{margin:2px 0}
 .venue-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 28px}
 .venue-field>label{display:block;font-size:14px;font-weight:700}
 .venue-field input,.venue-field select{display:block;width:100%;min-height:44px;margin-top:6px;padding:9px;border:1px solid #6f8b87;border-radius:4px;background:#fff;color:#17343b}

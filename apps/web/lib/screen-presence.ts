@@ -1,6 +1,6 @@
 // Owns: when each big screen last asked for /api/venue, kept in memory. Server only.
 // Not stored on disk: after a restart every running screen reports again within its 5-minute check, and the CMS shows since when the server has been listening.
-import { SCREEN_ID } from './venue';
+import { SCREEN_ID } from './venue/ids';
 
 const MAX_SCREENS = 100;
 export const SCREEN_QUIET_MS = 15 * 60_000;

@@ -51,6 +51,10 @@ In `/cms`, named color categories manage presentation colors independently of se
 
 Save draft persists content, categories and assignments together without changing the public app. Publish atomically publishes the same complete snapshot; public requests use only published groups and content. Stale saves return HTTP 409 and require reloading. Back up the complete override JSON (both content snapshots and `draftColorGroups`/`publishedColorGroups`) and media directory. Legacy files without group arrays remain readable as empty categories. Content/group requests remain bounded to 300 KB. No source pipeline run or floor enablement is needed for presentation changes.
 
+## Big screens and visitor pages
+
+Open a big screen with `/?screen=<id>`, for example `https://maps.example.com/?screen=entrance` (small letters, digits and dashes). `http://localhost:3000/` on the kiosk's own computer is a screen too. Any other address is a visitor's page and never resets by itself, so a screen opened by IP address or host name needs `?screen=`. A screen picks up published changes within 5 minutes, while nobody uses it, and reloads itself after a new build. The CMS tab "Venue settings" lists each screen and when it was last seen.
+
 ## Configuration
 
 Optional environment variables are read by the server page **during production generation**. Set them before `npm run build`; rebuild after changing them. For local development, restart `npm run dev` after changing configuration.
@@ -60,6 +64,8 @@ Optional environment variables are read by the server page **during production g
 | `WAYFINDING_BUILDING_ID` | `B03` | An actually imported and registered building. |
 | `WAYFINDING_FLOOR_ID` | `GF` | An actually imported and registered floor. |
 | `WAYFINDING_KIOSK_ID` | The floor's sole kiosk, if exactly one exists | Select an existing kiosk record; does not create or confirm a position. |
+| `WAYFINDING_VENUE_STORE` | `.data/venue/B03.json` | Shops, points, ads, offers, closures and venue settings (runtime). Keep it on storage that survives a restart, and back it up with `.data/`. |
+| `WAYFINDING_PUBLIC_SERVER` | empty | `1` when the server can be reached from the internet: the admin password must then have 12 characters or more (runtime). |
 | `PYTHON_EXECUTABLE` | Repository `.venv`, then system Python | Source regeneration only; absolute executable path supported. |
 | `QA_BASE_URL` | `http://localhost:3000` | Browser-test target. |
 | `QA_BROWSER_CHANNEL` | Playwright Chromium | Optional installed browser channel, for example `msedge`; omit for `npx playwright install chromium`. |

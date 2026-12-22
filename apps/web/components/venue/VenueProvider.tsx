@@ -4,7 +4,8 @@
 // Does not own: the rules of an update (lib/venue-updates.ts), the role rules (lib/page-role.ts) or the idle reset.
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
-import { EMPTY_PUBLIC_VENUE, type PublicVenue, type VenueResponse } from '../../lib/venue';
+import type { PublicVenue, VenueResponse } from '../../lib/venue';
+import { EMPTY_PUBLIC_VENUE } from '../../lib/venue/public';
 import { pageRole, startAddress, type PageRole } from '../../lib/page-role';
 import { askVenue, QUIET_BEFORE_UPDATE_MS, RETRY_WHILE_USED_MS, SCREEN_CHECK_MS, updateKind } from '../../lib/venue-updates';
 
