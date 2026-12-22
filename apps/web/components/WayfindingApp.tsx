@@ -231,7 +231,7 @@ export function WayfindingApp({ entry, floorData, graph, contents, floorBundle, 
   const [selectedId, setSelectedId] = useState<string | null>(null); const [customStartId, setCustomStartId] = useState<string | null>(entry?.startId ?? null); const [destinationId, setDestinationId] = useState<string | null>(entry?.destinationId ?? null);
   // A route is computed and played only while armed: choosing a destination or Go here arms it, changing the start (or clearing the route) disarms it, so the visitor presses Go for the new route.
   const [routeArmed, setRouteArmed] = useState(!!entry?.destinationId);
-  // A scanned address names "elevator" or "escalator"; one made before D095 names one lift, which nothing here matches, so the visitor is asked.
+  // A scanned address names "elevator" or "escalator"; one made before D094 names one lift, which nothing here matches, so the visitor is asked.
   const [selectedTransitionId, setSelectedTransitionId] = useState<TransitionChoice['transitionId'] | null>((entry?.transitionId ?? null) as TransitionChoice['transitionId'] | null); const scannedTransition = useRef(!!entry?.transitionId);
   const [signLanguageRoomId, setSignLanguageRoomId] = useState<string | null>(null);
   const [query, setQuery] = useState(''); const [category, setCategory] = useState<RoomCategory | 'all'>('all'); const [mode, setMode] = useState<'browse' | 'navigate'>('navigate');

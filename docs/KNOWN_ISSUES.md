@@ -161,7 +161,6 @@ omit that connector.
 - 25 rooms have real photos; every other room still shows the source-drawing crop (`image: null`). Folder pictures that were not used: facade (no room), IT-room door, G-50 / G-46 / G-45 doors.
 - Low-confidence Drive-folder to room mappings that the user approved: G-30 Meeting Room (three meeting rooms exist: G-30, F-53, S-13; the photo cannot show the floor), F-35 VR & XR Lab (folder "معمل الواقع الافتراضى والممتد 2"), F-54 Visual training. G-16 Audio Visual is medium confidence (the folder is named for the stage control room, which also matches G-44). Confirm with academy staff.
 - F-36, F-51 and F-54 pictures are single-device close-ups, not room views.
-- `tests/unit/public-navigation-bundle.test.ts` (elevator point of `B03-01-admin-node-lift-transition`) was already failing before this change (baseline); it reads navigation graph data, not content, and is unrelated to the photos.
 
 ## Taps that close an overlay on press (D063)
 
@@ -173,7 +172,7 @@ omit that connector.
 What is built is described in `docs/mall/`. This list is what is missing, unproven or waiting on a decision.
 
 ### Not built yet
-- Temporary closures (phase 6) and offers (phase 7): data rules exist, the CMS tabs are hidden and visitors see nothing.
+- Offers (phase 7): data rules exist, the CMS tab is hidden and visitors see nothing.
 - Release work: hosting guide, backup and restore, real points at NAID, accessibility pass, two-week run (T701 to T705).
 
 ### Not proven on real hardware
@@ -204,6 +203,16 @@ What is built is described in `docs/mall/`. This list is what is missing, unprov
 - Notes and descriptions of **other** blocks can still name a former neighbour (for example "through Reception"): they are free text of the drawing data. Edit the text in the CMS room editor, or the drawing data.
 - A facility tag (`roomTags`) stays on a block when a shop is put on it, by design (D064). So if a shop takes the place of a toilet or prayer room, the quick button still leads there until staff set "Quick button leads here" to None in the Shops tab.
 - Logos are not on roofs: no spare frame time could be shown without the real kiosk.
+
+### Temporary closures (D094 to D096)
+- **A closed stretch on GF can cut floor 02 off from some starts even when another corridor is free.** Routes to floor 02 use the strict wall check, and some GF and 01 paths drawn in `/admin` do not pass it. The CMS lists the places before you close. To fix: redraw those paths in `/admin` clear of the walls.
+- A path closes as a whole, from junction to junction, also where the area only touches one end. A door on that path is closed with it.
+- **`npm run pipeline` writes the old shared landing of floor 02 again.** Run `split_vertical_landings.py` after it (docs/mall/closures.md).
+- A floor published in `/admin` before this keeps its shared landing: its two lifts close together, as "Lift 5", until it is published again.
+- A phone code scanned from a screen that ran the older version names one lift. The phone then asks "lift or escalator" again.
+- Which lift is left and right, and which escalator goes up, come from the product owner (S15, S16), not from the drawings. Check them once at the building.
+- Left and right are said only for two lifts side by side. Three or more in a row are called by name, so they need a sign on the wall.
+- Not checked: a real screen, a real phone, a screen reader, spoken Arabic. The one-minute check was measured on a cloud machine only.
 
 ### Quick buttons and demo places (D093)
 - **No real ATM, second exit or screen position exists yet.** Until staff place them the ATM button is hidden and Exit leads to the Main Entrance only.

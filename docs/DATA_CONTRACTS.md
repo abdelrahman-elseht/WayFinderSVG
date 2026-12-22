@@ -43,6 +43,8 @@ Both floors also carry seven `MapFeature` equipment envelopes: five source lift-
 
 `Room.navigationNote?: Localized` qualifies the route endpoint; `navigationPartial?: boolean` flags missing final source coverage. Partial routes require a bilingual note. Drawing-mode `doorNodeId` is the legacy connection field and may reference a room-linked door, entrance or junction approach, provided the room/floor identities match. Verified-only mode retains its stricter door contract. Qualified endpoints use mapped-entrance/approach arrival language; partial journeys are explicitly labeled incomplete in both languages.
 
+**Lifts and escalators (D094).** A landing is a node of type `elevator` or `escalator` with a `transitionId`, the same on every floor it serves, and one landing per floor. `transitionDirection?: 'up' | 'down'` is allowed on escalators only; both ends must agree, and without it the escalator runs both ways. `multiFloorNavigation()` makes one link `vertical-<transitionId>-<from>-<to>` per pair of floors. `applyClosures(graph, closures)` returns the same graph with closed edges marked `restriction: 'closed'`, or the very same object when nothing closes. `walkDistances(graph, startId, options)` gives the walk to every reachable node with `findRoute`'s rules.
+
 ## UI (D) and integration (F)
 Import shared types from `@wayfinding/map-engine`, search/i18n/audio/routing from matching aliases. Static canonical data can be imported from JSON. Source asset is served under `/maps/B03/GF/master.svg`; integration copies it from canonical map output. Keep selection, start, destination, active floor/building, language and mute explicit. Custom start null means fall back to configured kiosk node, not an arbitrary room. Unsupported routes show meaningful localized status; never invent a demonstration route on the live map. Draw candidate room contours distinctly; clickable source label markers are valid when geometry is unresolved.
 
@@ -71,7 +73,7 @@ Shape: `{ "schemaVersion": 1, "draft": V, "published": V, "closures": [C] }`. `V
 | `ads` | `id, name, kind, url, poster, durationSeconds, active`, in play order | 3 to 120 whole seconds. `url` must be a CMS upload |
 | `offers` | `id, roomId, title, details, image, firstDay, lastDay`, in display order | Days are `YYYY-MM-DD` in `settings.timeZone`, both included |
 
-`C` is `{ id, kind, reason, expectedEnd, createdAt }` with `transitionId` for `lift` and `escalator`, or `floorId` and `area` for `corridor`. **Closures have no draft**: they apply at once and Publish neither sends nor waits for them.
+`C` is `{ id, kind, reason, expectedEnd, createdAt }` with `transitionId` for `lift` and `escalator`, or `floorId` and `area` for `corridor`. **Closures have no draft**: they apply at once and Publish neither sends nor waits for them. Visitors get them without `expectedEnd` and `createdAt`.
 
 - Two levels of checking: `draft` accepts missing names and links, `published` does not. Unknown fields are rejected on write. A file from before a section or setting existed reads as its default. A damaged file, or one with another `schemaVersion`, gives visitors the app without these features and gives the CMS an error (503).
 - Revision = sha256 of draft and published, not of closures. Writes need the current one (stale: 409).
@@ -82,7 +84,7 @@ Adding a feature on top of it:
 - Read in the visitor app: `useVenue().venue` and `usePageRole()` from `components/venue/VenueProvider.tsx`. No props through `WayfindingApp`. Import values from `lib/venue/public`, `ids` or `defaults`, not from `lib/venue` itself: that one carries every validator and would be downloaded by visitors.
 - CMS tab: edit only its file in `components/admin/venue/tabs/`, set `ready: true`, use `useVenueCms()` (`draft`, `edit(section, update)`, `problems`, `rooms`).
 - Work the server must do on Publish (such as a point's `link`): one step in `lib/venue/publish-steps.ts`.
-- Closures: `updateClosures(current => next)` in `lib/venue-store.ts`.
+- Closures (D095): change them with `POST /api/admin/venue/closures` `{ action: "close", closure } | { action: "change", id, expectedEnd?, reason? } | { action: "reopen", id }` -> `VenueAdminState`, 422 with `problems`, or 409 when it was already reopened. Any route must come from `journeyOf()` (`lib/journey.ts`) with `useVenue().venue.closures`, never from a floor graph directly.
 - Quick buttons (D093): `facilityPlaces()` in `lib/quick-places.ts` lists the tagged rooms and typed points; `nearestPlace()` in `lib/nearest-place.ts` picks one.
 - Shops (D091): `lib/apply-places.ts` puts `places` into the rooms before the app reads them. Such a room carries `Room.place = { status, logo, drawing: { name, category } }`; its `name`, `category`, `aliases` and content are already the shop's. Ask `destinationBlock(room)` (`lib/destination-block.ts`, D092) before sending a visitor anywhere.
 - New field: `types.ts`, the section's file, and this table. New ids come from `newId()`.

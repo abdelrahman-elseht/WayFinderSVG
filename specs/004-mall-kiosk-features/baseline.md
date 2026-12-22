@@ -28,6 +28,7 @@ Known failing Vitest cases, by file:
 - `tests/unit/map-display-filter.test.ts`: 5
 - `tests/unit/map-raster.test.ts`: 3
 - `tests/unit/navigation-authoring.test.ts`: cannot load (needs the Python package `shapely`)
+- With the Python packages installed (`.venv`), that file loads and 2 of its 6 tests fail (GF, 01: "loads serialized masks"), and `tests/qa/admin_editor_test.py` has 4 errors (`KeyError: None`). Same on `feat/mall-kiosk-features` 893c3a2, seen in phase 6.
 - `tests/unit/public-navigation-bundle.test.ts`: 1
 - `tests/unit/validator-segment-cuts.test.ts`: 2
 

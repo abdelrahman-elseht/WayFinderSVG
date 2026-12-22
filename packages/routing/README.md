@@ -1,6 +1,6 @@
 # Routing
 
-Public exports are `findRoute`, `generateInstructions`, and `polylineLength`; shared types come from `@wayfinding/map-engine`.
+Public exports are `findRoute`, `walkDistances`, `generateInstructions`, and `polylineLength`; shared types come from `@wayfinding/map-engine`.
 
 `findRoute` uses zero-heuristic A* (Dijkstra) so vertical transitions, zero-cost links, and calibrated mixed units cannot cause an overestimating heuristic. Equal-cost paths follow graph insertion order deterministically. Only confirmed nodes and edges with `restriction: 'open'` participate. A confirmed subset may route even when the aggregate graph status is candidate or unknown; graph status describes overall coverage and never promotes an unconfirmed link. Accessible routes additionally require `accessibility: 'confirmed'` and exclude stairs. Room directory visibility does not authorize navigation.
 
@@ -17,3 +17,5 @@ Validation: `npx vitest run tests/unit/routing.test.ts tests/unit/instructions.t
 ## Points without a block
 
 `src/attach-point.ts` joins an ATM, exit, desk, QR sticker or screen to the graph. `createPointLinker` finds the nearest corridor edge that a straight line reaches without touching a wall (in every supplied wall set) or leaving the navigable areas, and returns `null` when there is none. `attachPoints` applies stored links: it cuts the edge in two and adds a `candidate` node with a `corridor` link of `unknown` accessibility. It returns a new graph and never changes its input. Attach only the points a route starts or ends at, so a room-to-room route keeps reading the untouched graph. Tests: `tests/unit/attach-point.test.ts`.
+
+`src/apply-closures.ts` marks the edges that temporary closures shut (D095); `findRoute` already refuses closed edges. The smoother (`src/visual-route.ts`) takes `blockedAreas` so the smoothed line keeps out of closed areas.
