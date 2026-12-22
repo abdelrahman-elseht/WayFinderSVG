@@ -60,7 +60,7 @@ export function ClosuresMap({ floor, area, closing, closed, points, onChange }: 
             {area.length > 1 && <polygon className="closures-area" points={area.join(' ')} strokeWidth={2 * unit} />}
             {closing.length > 0 && <path className="closures-closing" data-testid="closures-closing" d={closing.map(edge => pathOf(edge.geometry)).join('')} strokeWidth={5 * unit} />}
             {area.map((corner, index) => <circle key={index} className="closures-corner" role="button" tabIndex={0} aria-label={`Corner ${index + 1}: arrow keys move it, Delete removes it / زاوية ${index + 1}: الأسهم تحركها وDelete يحذفها`} data-testid={`closures-corner-${index}`}
-              cx={corner[0]} cy={corner[1]} r={9 * unit} strokeWidth={3 * unit} onClick={event => event.stopPropagation()} onKeyDown={event => key(event, index)}
+              cx={corner[0]} cy={corner[1]} r={7 * unit} strokeWidth={2.5 * unit} onClick={event => event.stopPropagation()} onKeyDown={event => key(event, index)}
               onPointerDown={event => { if (event.button) return; event.currentTarget.setPointerCapture(event.pointerId); drag.current = index; }} onPointerMove={event => move(event, index)} onPointerUp={() => { drag.current = null; }} onPointerCancel={() => { drag.current = null; }} />)}
           </svg>
         </div>

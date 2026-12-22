@@ -53,6 +53,32 @@ describe('a screen', () => {
   });
 });
 
+describe('closures (T807)', () => {
+  const closed: VenueResponse = { ...newer, venue: { ...newer.venue, closures: [{ id: 'c1', kind: 'lift', transitionId: 'lift-1', reason: { en: 'Maintenance', ar: 'صيانة' } }] } };
+  const count = () => screen.getByTestId('closed').textContent;
+  function Closed({ inUse = false }: { inUse?: boolean }) { return <><Probe inUse={inUse} /><Count /></>; }
+  function Count() { return <p data-testid="closed">{useVenue().venue.closures.length}</p>; }
+  const page = (inUse = false) => <VenueProvider initial={base}><Closed inUse={inUse} /></VenueProvider>;
+  it('a phone in use hears of a closure within a minute and takes nothing else', async () => {
+    window.history.replaceState(null, '', '/q/atm-one'); answer = async () => Response.json(closed); render(page(true));
+    await pass(MINUTE); expect(count()).toBe('1'); expect(text()).toBe('visitor 20'); expect(refresh).not.toHaveBeenCalled();
+  });
+  it('the first touch after a pause asks, further touches do not', async () => {
+    window.history.replaceState(null, '', '/q/atm-one'); answer = async () => Response.json(closed); render(page()); await pass(10 * MINUTE); expect(asked).toEqual([]); expect(count()).toBe('0');
+    act(() => { window.dispatchEvent(new Event('pointerdown')); }); await pass(3000); expect(count()).toBe('1');
+    act(() => { window.dispatchEvent(new Event('pointerdown')); }); await pass(3000); expect(asked).toHaveLength(1);
+  });
+  it('a page that comes back to the front asks', async () => {
+    window.history.replaceState(null, '', '/q/atm-one'); answer = async () => Response.json(closed); render(page()); await pass(5 * MINUTE);
+    act(() => { document.dispatchEvent(new Event('visibilitychange')); }); await pass(1000); expect(count()).toBe('1');
+  });
+  it('a screen applies a closure while someone uses it, and the rest of the change only afterwards; reopening is as quick', async () => {
+    answer = async () => Response.json(closed); const view = render(page(true)); await pass(5000); expect(count()).toBe('1'); expect(text()).toBe('screen 20');
+    answer = async () => Response.json(newer); await pass(MINUTE); expect(count()).toBe('0'); expect(text()).toBe('screen 20');
+    view.rerender(page(false)); await pass(MINUTE); expect(text()).toBe('screen 55');
+  });
+});
+
 describe('a visitor page', () => {
   it('does not poll', async () => {
     window.history.replaceState(null, '', '/q/atm-one'); render(ui()); await pass(30 * MINUTE); expect(text()).toBe('visitor 20'); expect(asked).toEqual([]);

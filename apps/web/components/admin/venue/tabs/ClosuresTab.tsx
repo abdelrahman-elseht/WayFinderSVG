@@ -132,7 +132,7 @@ function Panel() {
       : <div className="closures-impact" role="status" data-testid="closures-impact" data-strong={strong.length ? '' : undefined} data-none={known.length ? undefined : ''}>
         {strong.length > 0 && <BiNote en={`Warning: every route from here would fail: ${strong.map(item => item.start.name.en).join(', ')}.`} ar={`تحذير: ستفشل كل المسارات من هنا: ${strong.map(item => item.start.name.ar).join('، ')}.`} />}
         {known.length ? <><BiNote en="These places could not be reached any more. Visitors see the reason and places like them." ar="لن يمكن الوصول إلى هذه الأماكن. يرى الزوار السبب وأماكن مشابهة." />
-          <ul>{known.map(item => <li key={item.start.id}><details><summary><Bi {...LINES[item.start.fixed]} /> · <Bi {...item.start.name} />: {item.lost.length}</summary>{item.lost.map(place => `${place.name.en}${place.code ? ` (${place.code})` : ''}`).join(', ')}</details></li>)}</ul></>
+          <ul>{known.map(item => <li key={item.start.id}><details><summary>{item.lost.length} · <Bi {...LINES[item.start.fixed]} /> · <Bi {...item.start.name} /></summary>{item.lost.map(place => `${place.name.en}${place.code ? ` (${place.code})` : ''}`).join(', ')}</details></li>)}</ul></>
           : <BiNote en="Every place can still be reached another way." ar="ما زال يمكن الوصول إلى كل الأماكن من طريق آخر." />}
       </div>)}
     <div className="closures-submit">
