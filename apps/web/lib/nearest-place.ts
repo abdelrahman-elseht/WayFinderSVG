@@ -19,7 +19,7 @@ export interface NearestInput {
 }
 
 /** The walk to one candidate, or null when no route reaches it. Across floors: the shortest of the lifts and escalators the visitor could choose. */
-export function walkTo(input: NearestInput, candidate: NearestCandidate): number | null {
+export function walkTo(input: Omit<NearestInput, 'candidates'>, candidate: NearestCandidate): number | null {
   const journey = journeyOf({ ...input, destinationFloorId: candidate.floorId, destinationNode: candidate.doorNodeId, destinationPoint: candidate.point });
   if (!journey?.startNode || !journey.destinationNode) return null;
   const walks = journey.ways.flatMap(way => { const route = routeOfWay(journey, way, input.accessibleOnly); return route.status === 'ok' ? [route.distance] : []; });

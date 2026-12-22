@@ -119,12 +119,12 @@ function expectRide(frames: Awaited<ReturnType<typeof playFlow>>, startFloor: st
   for (let i = 2; i < head.length; i++) expect(turnDegrees(head[i - 2], head[i - 1], head[i])).toBeLessThan(120);
 }
 
-it('up (GF Main Entrance to 01 F-22): the ride is on 01, east lane, from the first frame of the switch', async () => {
-  const frames = await playFlow(null, 'F-22');
+it('up (GF Main Entrance to 01 F-32): the ride is on 01, east lane, from the first frame of the switch', async () => {
+  const frames = await playFlow(null, 'F-32');
   expectRide(frames, 'GF', '01', 2072.4, 2209.8); expectCarriedCamera(frames, '01');
 });
 
-it('down (01 F-22 to GF G-24): the ride is on GF, west lane, from the first frame of the switch', async () => {
-  const frames = await playFlow('F-22', 'G-24');
+it('down (01 F-32 to GF G-24): the ride is on GF, west lane, from the first frame of the switch', async () => {
+  const frames = await playFlow('F-32', 'G-24');
   expectRide(frames, '01', 'GF', 2165.6, 2029.3); expectCarriedCamera(frames, 'GF');
 });

@@ -1,7 +1,7 @@
 // Owns: up to three places offered in place of one that a closure cut off (T804, S12): of the same facility type when it has one, else of the same
 // category; open, reachable now from the same start; the start's floor first, then the shortest walk. Reachable is asked on the journey's own graphs.
 // Does not own: which places visitors may see at all (the caller passes candidates) or how the offer looks (components/closures).
-// Tests: tests/unit/similar-places.test.ts
+// Tests: tests/integration/closures.test.ts
 import { walkDistances } from '@wayfinding/routing';
 import { journeyOf } from './journey';
 import { walkTo, type NearestCandidate, type NearestInput } from './nearest-place';

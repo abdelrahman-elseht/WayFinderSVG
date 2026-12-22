@@ -1,7 +1,7 @@
 // Owns: what the closures in force do to one journey: nothing, another way, or no way at all, and which closure is the cause. It compares each way
 // with the route the visitor would have without closures, so a place that never had a route is not blamed on maintenance (plan, section 11, rules 6 to 9).
 // Does not own: the graphs (journey.ts), the wording (components/closures/closure-text.ts) or what is offered instead (similar-places.ts).
-// Tests: tests/unit/closure-status.test.ts
+// Tests: tests/integration/closures.test.ts
 import type { NavigationGraph, RouteResult } from '@wayfinding/map-engine';
 import { closedEdges } from '../../../packages/routing/src/apply-closures';
 import { journeyOf, type JourneyInput } from './journey';

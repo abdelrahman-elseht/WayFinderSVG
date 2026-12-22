@@ -1,7 +1,7 @@
 // Owns: what a lift or escalator is called to a visitor (T805): "the right lift" when two lifts stand side by side (S15: seen facing the doors), its
 // own name otherwise, and for an escalator the way it runs. Worked out per floor from the landings and the casings in the drawing.
 // Does not own: the wording (packages/i18n, components/closures/closure-text.ts) or which lift a route takes.
-// Tests: tests/unit/landing-names.test.ts
+// Tests: tests/integration/closures.test.ts
 import type { Localized, MapFeature, NavigationNode, Point } from '@wayfinding/map-engine';
 
 export interface LandingName {
