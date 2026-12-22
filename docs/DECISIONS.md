@@ -374,3 +374,14 @@ User report (real kiosk): GF start, Bionics and Rehabilitation Lab (F-11, 01), G
 - **Fix.** The notice still ends at pointer-down (route continues, fade starts), but now stays the target of that tap until its click arrives (`is-held` keeps `pointer-events: auto`; `onClick` is swallowed; a finger held past the fade keeps it mounted; `FLOOR_NOTICE_CLICK_GRACE_MS` bounds a tap that sends no click). Only the tap that ends the notice is held; a press during the fade, the 4 s timer and keys behave as before. No change to selection, destination, floor-change (D051) or routing code.
 - **Not a regression of 2026-12-21:** the notice dates from D049; the same repro gives the Library card at 7fe3031.
 - Tests: `tests/integration/transition-keeps-destination.test.tsx` (GF to F-11 by escalator and lift, F-55, 01 to GF; wait, quick tap, long press; the notice's click hold). Related, not changed: `TransitionChoiceDialog` closes on backdrop `onMouseDown` (tap outside = cancel), which can send the rest of that tap to the map in the same way (logged in KNOWN_ISSUES).
+
+## D064 - Shops, points, ads, offers, closures and venue settings live in one venue file (2026-12-22)
+
+Phase 0 of `specs/004-mall-kiosk-features/spec-plan.md` (P8). The shape is in docs/DATA_CONTRACTS.md "Venue file".
+
+- **One file, one draft, one Publish**, beside the existing room content and kiosk settings files, which are unchanged.
+- **Closures sit next to draft and published, not inside them.** They must take effect at once and must not send out, or make stale, a colleague's half-finished shop. So they have no draft and are outside the revision.
+- **One file per section** (`lib/venue/*.ts`, `components/admin/venue/tabs/*.tsx`), so the features can be built side by side. All tabs are registered already; `ready: false` hides those not built.
+- **Problems are collected, not thrown**, and carry their section and record, so the CMS can mark the tab and the field.
+- **The studio bar follows the open tab**: on a venue tab its Save draft / Publish belong to the venue file. One pair of buttons at a time (D060).
+- **Media must be uploaded files**, never another site: a screen has to work without the internet.

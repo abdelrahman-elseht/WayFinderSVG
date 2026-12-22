@@ -8,7 +8,10 @@ import { categoryColors } from '../palette';
 import { RoofTextControls, patchRoofText } from './RoofTextControls';
 import { Bi, BiNote, LocalizedFields, UploadField } from './CmsFields';
 import { CmsTabs } from './CmsTabs';
-import { tabButtonId, tabPanelId, type CmsTabId } from './cms-tab-ids';
+import { isVenueTab, tabButtonId, tabPanelId, type CmsTabId } from './cms-tab-ids';
+import { useOptionalVenueCms, VenueActions, VenueCmsProvider, VenueStatus, type VenueRooms } from './venue/venue-cms';
+import { VENUE_CMS_TABS } from './venue/venue-tabs';
+import type { VenueAdminState } from '../../lib/venue-admin';
 import KioskSettingsPanel from './KioskSettingsPanel';
 import type { SettingsStoreState } from '../../lib/kiosk-settings-store';
 import type { CurationFloor } from '../../lib/low-reach-curation';
@@ -18,10 +21,11 @@ import type { MediaKind } from '../../lib/media-compress/constants';
 import './cms.css';
 import './cms-media.css';
 import './cms-studio.css';
+import './venue/venue-cms.css';
 
 const RoomBlockPreview = dynamic(() => import('../RoomBlockPreview'), { ssr: false });
 type KioskProps = { initial: SettingsStoreState; revision: string; curationRooms: Record<CurationFloor, CurationRoomInfo[]> };
-type Props = { floorId: 'GF' | '01' | '02'; rooms: Room[]; floor: Floor; contents: RoomContent[]; published: RoomContent[]; revision: string; colorGroups?: ColorGroup[]; initialTab?: CmsTabId; kiosk?: KioskProps };
+type Props = { floorId: 'GF' | '01' | '02'; rooms: Room[]; floor: Floor; contents: RoomContent[]; published: RoomContent[]; revision: string; colorGroups?: ColorGroup[]; initialTab?: CmsTabId; kiosk?: KioskProps; /** Shops, points, ads and venue settings (D064). Without it only the room content tabs show. */ venue?: { initial: VenueAdminState; rooms: VenueRooms } };
 const CATEGORY_AR: Record<string, string> = { laboratory: 'مختبرات', restroom: 'دورات المياه', office: 'مكاتب', circulation: 'ممرات', service: 'خدمات', public: 'أماكن عامة', other: 'أخرى' };
 const categoryLabel = (value: string) => CATEGORY_AR[value] ? `${value} / ${CATEGORY_AR[value]}` : value;
 const emptyLocalized = (): Localized => ({ en: '', ar: '' });
@@ -38,7 +42,11 @@ function validate(contents: RoomContent[]) {
   return errors;
 }
 
-export default function CmsEditor({ floorId, rooms, floor, contents: initial, revision: initialRevision, colorGroups: initialGroups = [], initialTab = 'rooms', kiosk }: Props) {
+export default function CmsEditor(props: Props) {
+  return props.venue ? <VenueCmsProvider initial={props.venue.initial} rooms={props.venue.rooms}><ContentStudio {...props} /></VenueCmsProvider> : <ContentStudio {...props} />;
+}
+
+function ContentStudio({ floorId, rooms, floor, contents: initial, revision: initialRevision, colorGroups: initialGroups = [], initialTab = 'rooms', kiosk }: Props) {
   const [contents, setContents] = useState(initial);
   const [colorGroups, setColorGroups] = useState(initialGroups);
   const [groupName, setGroupName] = useState('');
@@ -55,7 +63,11 @@ export default function CmsEditor({ floorId, rooms, floor, contents: initial, re
   const [captionError, setCaptionError] = useState('');
   const [status, setStatus] = useState('Draft loaded. Nothing has been published.');
   const [uploading, setUploading] = useState(false);
-  const [tab, setTab] = useState<CmsTabId>(initialTab);
+  const venue = useOptionalVenueCms();
+  const venueTabs = venue ? VENUE_CMS_TABS.filter(item => item.ready) : [];
+  const [tab, setTab] = useState<CmsTabId>(() => isVenueTab(initialTab) && !venueTabs.some(item => item.id === initialTab) ? 'rooms' : initialTab);
+  // A venue panel mounts when it is first opened and then stays, like the panels of the studio.
+  const [openedVenueTabs, setOpenedVenueTabs] = useState<Set<CmsTabId>>(() => new Set([tab]));
   const [kioskUnsaved, setKioskUnsaved] = useState(false);
   const [savedSnapshot, setSavedSnapshot] = useState(() => JSON.stringify({ contents: initial, colorGroups: initialGroups }));
   const barRef = useRef<HTMLElement>(null);
@@ -99,7 +111,7 @@ export default function CmsEditor({ floorId, rooms, floor, contents: initial, re
     return () => observer.disconnect();
   }, []);
   function selectTab(next: CmsTabId) {
-    setTab(next);
+    setTab(next); setOpenedVenueTabs(current => current.has(next) ? current : new Set(current).add(next));
     const params = new URLSearchParams(window.location.search); params.set('tab', next);
     window.history.replaceState(window.history.state, '', `${window.location.pathname}?${params.toString()}`);
   }
@@ -176,20 +188,22 @@ export default function CmsEditor({ floorId, rooms, floor, contents: initial, re
     { id: 'rooms' as const, label: <Bi en="Rooms" ar="الغرف" /> },
     { id: 'colours' as const, label: <Bi en="Floor colours" ar="ألوان الطابق" /> },
     { id: 'kiosk' as const, label: <Bi en="Kiosk settings" ar="إعدادات الكشك" />, badge: kioskUnsaved ? <span className="cms-dot" role="img" aria-label="Unsaved kiosk changes / تغييرات غير محفوظة في الكشك" data-testid="cms-kiosk-dot" /> : null },
+    ...venueTabs.map(item => ({ id: item.id, label: <Bi en={item.label.en} ar={item.label.ar} />, badge: venue?.problems.some(problem => item.sections.includes(problem.section)) ? <span className="cms-dot" role="img" aria-label="Needs fixing / يحتاج إلى تصحيح" data-testid={`cms-problem-${item.id}`} /> : null })),
   ];
+  const venueOpen = isVenueTab(tab);
 
   return <main className="cms-shell" dir="ltr" ref={shellRef}>
     <header className="cms-bar" ref={barRef}>
       <div className="cms-bar-row">
         <div className="cms-bar-title"><span className="cms-kicker">B03 / {floorId}</span><h1><Bi en="Content studio" ar="استوديو المحتوى" /></h1></div>
         <label className="cms-bar-floor"><Bi en="Floor" ar="الطابق" /><select aria-label="CMS floor" value={floorId} disabled={saving} onChange={event => { window.location.assign(`/cms?floorId=${event.target.value}&tab=${tab}`); }}>{FLOOR_OPTIONS.map(([value, name]) => <option key={value} value={value}>{name}</option>)}</select></label>
-        <nav className="cms-bar-actions" aria-label="Content actions / إجراءات المحتوى"><a href="/admin"><Bi en="Navigation editor" ar="محرر التنقل" /></a><button type="button" disabled={saving} onClick={() => persist('save')}><Bi en="Save draft" ar="حفظ المسودة" /></button><button type="button" disabled={saving} className="cms-publish" onClick={() => persist('publish')}><Bi en="Publish" ar="نشر" /></button></nav>
+        <nav className="cms-bar-actions" aria-label="Content actions / إجراءات المحتوى"><a href="/admin"><Bi en="Navigation editor" ar="محرر التنقل" /></a>{venueOpen ? <VenueActions /> : <><button type="button" disabled={saving} onClick={() => persist('save')}><Bi en="Save draft" ar="حفظ المسودة" /></button><button type="button" disabled={saving} className="cms-publish" onClick={() => persist('publish')}><Bi en="Publish" ar="نشر" /></button></>}</nav>
       </div>
-      {error && <div className="cms-error" role="alert">{error}</div>}
+      {(venueOpen ? venue?.error : error) && <div className="cms-error" role="alert">{venueOpen ? venue?.error : error}</div>}
       <div className="cms-bar-tabrow"><CmsTabs tabs={tabs} active={tab} onSelect={selectTab} />
         <div className="cms-bar-state">
-          <div className="cms-status" role="status" aria-live="polite">{status}</div>
-          {dirty && <span className="cms-unsaved" data-testid="cms-dirty"><i className="cms-dot" aria-hidden="true" /><Bi en="Unsaved changes" ar="تغييرات غير محفوظة" /></span>}
+          {venueOpen ? <VenueStatus /> : <div className="cms-status" role="status" aria-live="polite">{status}</div>}
+          {dirty && !venueOpen && <span className="cms-unsaved" data-testid="cms-dirty"><i className="cms-dot" aria-hidden="true" /><Bi en="Unsaved changes" ar="تغييرات غير محفوظة" /></span>}
         </div>
       </div>
     </header>
@@ -271,5 +285,9 @@ export default function CmsEditor({ floorId, rooms, floor, contents: initial, re
     <div role="tabpanel" id={tabPanelId('kiosk')} aria-labelledby={tabButtonId('kiosk')} hidden={tab !== 'kiosk'} className="cms-tabpanel cms-tabpanel-narrow">
       {kiosk ? <KioskSettingsPanel initial={kiosk.initial} revision={kiosk.revision} curationRooms={kiosk.curationRooms} onUnsavedChange={setKioskUnsaved} /> : null}
     </div>
+
+    {venueTabs.map(({ id, Panel }) => <div key={id} role="tabpanel" id={tabPanelId(id)} aria-labelledby={tabButtonId(id)} hidden={tab !== id} className="cms-tabpanel cms-tabpanel-venue">
+      {openedVenueTabs.has(id) && <Panel />}
+    </div>)}
   </main>;
 }
