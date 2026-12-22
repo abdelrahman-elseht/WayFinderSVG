@@ -477,3 +477,18 @@ T405. Code: `lib/destination-block.ts`.
 - **Blocked rooms stay findable**: they are listed with a mark, the card says why, and the button is disabled. An empty block leaves the lists, has no name on its roof and does nothing when tapped.
 - **A blocked room can be a start**: a visitor may be standing at its door. This changes the older note in DEPLOYMENT.md.
 - Consequence: G-28 Clinic, marked unavailable since the drawing data was made, is no longer a destination.
+
+## D120 - Usage is counted by hour, never by person (2026-12-22)
+
+- Counts per UTC hour, type, item and source in month files (docs/mall/analytics.md). Numbers D120 to D129 are kept for this feature so parallel mall branches do not clash.
+- One limit for everybody, none per address: phones on one Wi-Fi share it, and no address is read.
+- Writes are synchronous, once a minute and on shutdown, so no lock is needed inside the one server process.
+
+## D121 - Reports read the hours in the venue's time zone (2026-12-22)
+
+- Stored in UTC and converted only in the report, so daylight saving or a corrected zone does not spoil old numbers.
+
+## D122 - What one visit and one route are (2026-12-22)
+
+- A screen counts a visit on the first input after it opened or was reset; a phone at most once in 2 hours.
+- A route counts once per chosen destination: replay, a new start or another lift is not a second count.

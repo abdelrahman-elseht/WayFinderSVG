@@ -180,3 +180,12 @@ omit that connector.
 - Notes and descriptions of **other** blocks can still name a former neighbour (for example "through Reception"): they are free text of the drawing data. Edit the text in the CMS room editor, or the drawing data.
 - A facility tag (`roomTags`) stays on a block when a shop is put on it, by design (D064). Remove the tag if the shop took the place of a toilet or prayer room.
 - Logos are not on roofs: no spare frame time could be shown without the real kiosk.
+
+## Usage reports (D120 to D122)
+
+- `qr-scan`, `handoff` and `facility` are accepted and shown but nothing sends them yet: phases 3 (QR, handoff) and 5 (quick buttons) must call `track()`.
+- The endpoint is public: someone can send false counts within the limits. Do not bill from these numbers.
+- A crash or power cut can lose up to a minute. Whether the Windows kiosk writes on closing its window was not tested.
+- One server process is assumed. Two servers on one folder would overwrite each other's counts.
+- Month files are kept for ever; nothing deletes old ones.
+- "Top QR points" and CSV names use the ids of points that were later deleted.

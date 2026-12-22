@@ -13,6 +13,8 @@ tmp/
 artifacts/navigation-editor/
 .data/settings/
 .data/venue/
+.data/analytics/
+.data/analytics-demo/
 
 # Private Node.js downloaded by setup.cmd
 .tools/

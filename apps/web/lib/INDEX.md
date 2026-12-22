@@ -2,7 +2,7 @@
 
 Client and server helpers for the kiosk app that are not React components. Components live in `../components`; data contracts in `../../../docs/DATA_CONTRACTS.md`.
 
-Boundaries: no JSX here. Files that touch the filesystem (`atomic-file`, `*-store`, `media-upload`, `admin-auth`, `admin-request`, `low-reach-room-ids`, `published-floors`, `screen-presence`, `venue-admin`, `venue-response`) are server only. Everything else is client safe.
+Boundaries: no JSX here. Files that touch the filesystem (`atomic-file`, `*-store`, `media-upload`, `admin-auth`, `admin-request`, `low-reach-room-ids`, `published-floors`, `screen-presence`, `venue-admin`, `venue-response`, `analytics-store`) are server only. Everything else is client safe.
 
 Key files for the route and speed work:
 - `route-prep.ts`: route, smoothing and speculation caches; `route-worker/` runs them off the main thread.
@@ -20,3 +20,4 @@ Key files for the route and speed work:
 - `admin-auth.ts`: sign-in and the wait after wrong attempts (D066). `atomic-file.ts`: locks and atomic writes.
 - `places.ts`, `point-graph.ts`, `point-linking.ts`, `venue-points.ts` (server), `facility-icons.ts`: points without a block (D070 to D072): a point as a place, the graph of a route that uses one, how it is linked, links on the server, its picture.
 - `idle-controller.ts`: when a screen starts over (D080). `ad-loop.ts`: which ad shows when; `ad-cache.ts`: ad files kept on the screen (D081). `media-range.ts`: the `Range` header (D083).
+- `analytics.ts` (event types), `analytics-store.ts` (server: hourly counts), `analytics-report.ts` (report and CSV), `track.ts` (the only sender): usage counts (D120 to D122, docs/mall/analytics.md).

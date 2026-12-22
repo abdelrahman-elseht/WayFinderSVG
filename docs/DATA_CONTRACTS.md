@@ -88,3 +88,7 @@ Adding a feature on top of it:
 
 ## Tests
 Vitest tests under tests/unit and tests/integration; Playwright under tests/e2e. Synthetic route fixtures must be named as such and never shipped as live B03 graph. Source/geometry validation can use Python. Persist review evidence and unresolved assumptions.
+
+## Usage counts
+
+`.data/analytics/<YYYY-MM>.json`: `{ schemaVersion: 1, hours: { "<UTC YYYY-MM-DDTHH>": { "<type>|<item>|<source>": count } }, dropped, demo? }`. Types, endpoint and limits: [mall/analytics.md](mall/analytics.md).
