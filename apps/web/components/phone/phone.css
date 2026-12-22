@@ -77,6 +77,12 @@
 .wayfinding-app[data-phone] .ph-card .lr-dock .pc-card{display:block;height:auto}
 .ph-card:has(.pc-card){height:auto}
 .wayfinding-app[data-phone] .ph-card .rp-actions{grid-template-columns:minmax(0,1fr) minmax(0,2fr)}
+/* The quick buttons (feature 5) as one even row of the first sheet. */
+.ph-sheet .quick-places{flex-wrap:nowrap;gap:6px}
+.ph-sheet .quick-places[data-asking]{flex-wrap:wrap}
+.ph-sheet .quick-button{flex:1 1 0;min-width:0;min-height:60px;padding:4px 2px;box-shadow:none;border-width:1.5px;font-size:max(11px,.7em);overflow-wrap:anywhere}
+.ph-sheet .quick-back{flex:0 0 60px}
+.ph-sheet .quick-ask{flex:0 0 100%;padding:4px;text-align:center;font-size:1em}
 .ph-ad{position:relative;border:1px solid var(--line);border-radius:12px;overflow:hidden}
 .ph-ad img{display:block;width:100%;height:84px;object-fit:contain;background:var(--canvas)}
 .ph-ad small{position:absolute;inset-block-start:4px;inset-inline-start:4px;padding:1px 6px;border-radius:6px;background:var(--white);color:var(--ink);font-size:11px}

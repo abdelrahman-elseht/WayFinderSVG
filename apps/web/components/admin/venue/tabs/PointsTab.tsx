@@ -5,6 +5,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { FloorBundle, Point } from '@wayfinding/map-engine';
 import { livePointLinkerFor } from '../../../../lib/point-linking';
+import { FACILITY_NAMES } from '../../../../lib/facility-icons';
 import { FACILITIES, newId, VENUE_FLOORS, type FacilityType, type VenueFloorId, type VenuePoint } from '../../../../lib/venue';
 import { Bi, BiNote } from '../../CmsFields';
 import { PointsMap } from '../PointsMap';
@@ -13,10 +14,6 @@ import type { VenueTab } from '../venue-tab';
 import { useVenueCms } from '../venue-cms';
 import '../points-tab.css';
 
-const FACILITY_NAMES: Record<FacilityType, { en: string; ar: string }> = {
-  atm: { en: 'ATM', ar: 'صراف آلي' }, exit: { en: 'Exit', ar: 'مخرج' }, security: { en: 'Security', ar: 'الأمن' }, info: { en: 'Information', ar: 'الاستعلامات' },
-  'toilet-men': { en: 'Toilet, men', ar: 'دورة مياه رجال' }, 'toilet-women': { en: 'Toilet, women', ar: 'دورة مياه سيدات' }, prayer: { en: 'Prayer room', ar: 'مصلى' },
-};
 const FLOOR_NAMES: Record<VenueFloorId, { en: string; ar: string }> = { GF: { en: 'Ground floor', ar: 'الطابق الأرضي' }, '01': { en: 'First floor', ar: 'الطابق الأول' }, '02': { en: 'Second floor', ar: 'الطابق الثاني' } };
 
 /** The published paths of the floors asked for, from the same address visitors use. */

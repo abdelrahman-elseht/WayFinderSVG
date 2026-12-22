@@ -28,7 +28,7 @@ export interface PhoneSheetProps {
   floors: readonly { id: string; name: string }[]; floorId: string; onFloor: (id: string) => void;
   query: string; onQuery: (value: string) => void; places: readonly ListPlace[]; placeMeta: (place: ListPlace) => string; onPlace: (id: string) => void;
   accessibleOnly: boolean; onAccessibleOnly: (value: boolean) => void;
-  card: ReactNode; route: PhoneRoute; ad: ReactNode;
+  card: ReactNode; route: PhoneRoute; ad: ReactNode; /** The quick buttons (feature 5). */ quick: ReactNode;
 }
 
 function iconFor(step: RouteStep): LucideIcon {
@@ -85,6 +85,7 @@ export function PhoneSheet(props: PhoneSheetProps) {
       {resume && <div className="ph-resume" data-testid="phone-resume"><button type="button" className="ph-button ph-main" onClick={resume.onContinue} data-testid="phone-resume-go">{p(language, 'resume', { name: resume.name })}</button><button type="button" className="ph-button" onClick={resume.onForget} data-testid="phone-resume-forget">{p(language, 'forget')}</button></div>}
       {route.state === 'waiting' && <button type="button" className="ph-button ph-main" onClick={route.onGo} data-testid="phone-go">{p(language, 'go', { name: route.name })}</button>}
       <button type="button" className={`ph-button ph-where${resume || route.state === 'waiting' ? '' : ' ph-main'}`} onClick={() => setSearching(true)} data-testid="phone-where"><Search aria-hidden="true" />{p(language, 'where')}</button>
+      {props.quick}
       {props.ad}
     </section>;
   return <aside className="ph-sheet" aria-label={p(language, 'sheet')} data-testid="phone-sheet">{body}</aside>;

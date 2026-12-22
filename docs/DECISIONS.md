@@ -478,6 +478,17 @@ T405. Code: `lib/destination-block.ts`.
 - **A blocked room can be a start**: a visitor may be standing at its door. This changes the older note in DEPLOYMENT.md.
 - Consequence: G-28 Clinic, marked unavailable since the drawing data was made, is no longer a destination.
 
+## D093 - Quick buttons: route every candidate the way "Go here" does (2026-12-22)
+
+T501 to T504. Code: `lib/nearest-place.ts`, `lib/quick-places.ts`, `components/quick/`. How to use: `docs/mall/quick-buttons.md`.
+
+- **Each candidate is routed on the real route's graph and options** instead of one combined search: floor 02 uses another graph and stricter checks, and there are only a few candidates per type. The answer cannot disagree with the route then drawn, and its result is already cached.
+- **A press is "Go here"**: it calls the same function, so lift choice, captions, voice and reset behave the same.
+- **When nothing is reachable** the press still goes to one candidate, so the route panel gives its honest reason.
+- **Hidden while a route plays** (on phones: while one is open), so the row never competes with the route.
+- **Low reach**: beside the section buttons, so every section has them.
+- **Demo places are a command, not data**: `npm run demo:seed` and `demo:remove` (`scripts/demo/`). This is the one exception to "never invent positions" in AGENTS.md, asked for by the product owner, for demo records only, each named DEMO.
+
 ## D100 - A scanned address carries ids only, and is checked against what is published (2026-12-22)
 
 T304, T305. Code: `lib/route-link.ts`, `lib/phone-entry.ts`, `components/AppPage.tsx`.
