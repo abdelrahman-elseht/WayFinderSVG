@@ -14,8 +14,6 @@ import { buildingFit, floorCenter, roomBlocksFor } from './map-render/sceneModel
 import { defaultRefPx, viewBoxExtent } from './map-render/roofPlan';
 import { FloorLayer } from './map-render/FloorLayer';
 import { MAX_FLOOR_LAYERS, floorLayersSnapshot, subscribeFloorLayers, type FloorLayerInput } from './map-render/floorLayers';
-import { loadFloorTextures } from './map-render/floorTextures';
-export { preloadFloorTexture, useFloorTexture } from './map-render/floorTextures';
 import { setSceneEnv, warmFloor, warmRoutePrograms } from './map-render/floorWarmup';
 import type { VisualRoute } from '../../../packages/routing/src/visual-route';
 import { BorderLine } from './map-render/BorderLine';
@@ -40,9 +38,9 @@ export { categoryColors } from './palette';
 type Props = { /** D050: the route destination while a route plays or has arrived; its block pulses on its floor. */ pulseId?: string | null; reducedMotion?: boolean; /** A phone (feature 3): no decorative models, and a route shows whole with the walked part greyed. */ light?: boolean; /** The scanned "you are here" point on this floor, pinned while no route shows. */ here?: Point | null; floor: Floor; rooms: Room[]; /** Points without a block on this floor that get a marker (feature 2). */ points?: readonly PointPlace[]; /** Closed areas, lifts and escalators on this floor (feature 7). */ closureMarks?: readonly ClosureMark[]; contents?: RoomContent[]; mapFeatures?: MapFeature[]; language: Language; selectedId: string | null; onSelect: (id: string) => void; onDrawingReady?: (asset: string) => void; route: Point[]; frameRoute?: Point[]; /** Full smoothed route of the active floor part; the map reveals it itself. */ visualRoute?: VisualRoute; /** Reveal 0..1 while not playing. */ reveal?: number; /** Live reveal 0..1 read every frame while playing, so React does not render per frame. */ liveReveal?: MutableRefObject<number>; playbackPhase?: PlaybackPhase; followCamera?: boolean; /** Follow view: chase camera behind the route tip while playing (prototype). */ followView?: boolean; /** The scrubber is being dragged: the map renders every frame and follows the dragged position. */ scrubbing?: boolean; /** Covered by ads: draw nothing (T107). */ asleep?: boolean; zoom: number; /** Bumped by each press of the map's + and - buttons, with the step's factor (above 1 zooms in). Follow view uses it to move its own camera, also at the zoom limits. */ zoomNudge?: { n: number; factor: number }; reset: number; /** Room pop-up bridge (D034): the Scene projects the selected block and writes the pop-up's style from the render loop. */ popupBridge?: PopupBridge; /** Low reach (D036): the pad moves the existing camera through this bridge. Absent: no pad code runs. */ padBridge?: PadBridge; /** Low reach room stepping: this room is drawn with the hover colour without being selected. */ highlightId?: string | null };
 const SCALE = 100;
 const NO_POINTS: readonly PointPlace[] = [];
-/** Builds a floor's block geometry, roof names and textures in idle time and mounts it hidden (see map-render/floorWarmup.ts). `front` = the visitor is heading there. */
+/** Builds a floor's block geometry, roof names and ground in idle time and mounts it hidden (see map-render/floorWarmup.ts). `front` = the visitor is heading there. */
 export function warmFloorScene(floor: Floor, rooms: Room[], contents: RoomContent[] | undefined, mapFeatures: MapFeature[] | undefined, language: Language, front = false) {
-  warmFloor({ floor, rooms, contents, mapFeatures, language, loadTexture: () => loadFloorTextures(floor.mapAsset) }, front);
+  warmFloor({ floor, rooms, contents, mapFeatures, language }, front);
 }
 
 export function useForcedColors() {

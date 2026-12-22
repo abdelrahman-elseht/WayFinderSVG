@@ -9,7 +9,7 @@ import { DEFAULT_A11Y, ROOT_ATTRIBUTE_NAMES, needsColourModule, rootAttributes, 
 import type { MapTheme } from './colour-modes';
 
 const STORAGE_KEY = 'wayfinding.a11y.v1';
-export const DEFAULT_THEME: MapTheme = { key: 'default|default', palette: mapPalette, color: hex => hex, inkInvert: false };
+export const DEFAULT_THEME: MapTheme = { key: 'default|default', palette: mapPalette, color: hex => hex };
 
 interface Snapshot { settings: A11ySettings; theme: MapTheme; filter: string | null }
 let snapshot: Snapshot = { settings: DEFAULT_A11Y, theme: DEFAULT_THEME, filter: null };

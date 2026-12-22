@@ -1,5 +1,5 @@
 // Owns: building a floor's expensive scene inputs ahead of the switch, in idle slices: block geometry, roof-name layouts for every
-// zoom tier, the roof-name model and its GPU texture, the map drawing texture; plus compiling the route/pin shader programs once.
+// zoom tier, the roof-name model and its GPU texture, the ground; plus compiling the route/pin shader programs once.
 // When everything is warm the floor is published (floorLayers.ts) so the Scene mounts it hidden: a switch then only shows it.
 // Does not own: what the inputs are (sceneModel.ts), the caches it fills (blockGeometryCache.ts, blockBatchModel.ts, roofPlan.ts, roofModelCache.ts),
 // the queue (../../lib/idle-queue.ts) or when it is asked to run (../FloorMap.tsx warmFloorScene, ../WayfindingApp.tsx).
@@ -11,6 +11,7 @@ import { enqueueIdle, moveToFront } from '../../lib/idle-queue';
 import { a11yStore } from '../a11y/a11y-store';
 import { blockGeometryFor } from './blockGeometryCache';
 import { blockBatchLayoutFor } from './blockBatchModel';
+import { groundModelFor } from './Ground';
 import { publishFloorLayer } from './floorLayers';
 import { buildRoofNamesModel } from './roofNamesModel';
 import { sharedCanvasMeasure } from './roofMeasure';
@@ -26,7 +27,6 @@ export function setSceneEnv(next: SceneEnv | null) { env = next; }
 
 export interface FloorWarmInput {
   floor: Floor; rooms: readonly Room[]; contents?: readonly RoomContent[]; mapFeatures?: readonly MapFeature[]; language: Language;
-  loadTexture: () => Promise<{ inkTexture: THREE.Texture }>;
 }
 const queued = new Set<string>();
 const TIERS = ROOF_TIER_ZOOMS.length;
@@ -45,11 +45,9 @@ export function warmFloor(input: FloorWarmInput, front = false) {
   const obstacles = obstaclesFor(all);
   let phase = 0; let at = 0;
   let planner: ReturnType<typeof roofPlanStepper> | null = null;
-  let textureRequested = false; let texture: THREE.Texture | null = null; let textureUploaded = false;
   enqueueIdle({ key: jobKey, step: remaining => {
     const hasTime = () => remaining() > 2;
     try {
-      if (!textureRequested) { textureRequested = true; input.loadTexture().then(t => { texture = t.inkTexture; }).catch(() => { textureUploaded = true; }); }
       if (phase === 0) { // block geometry
         while (at < all.length) { blockGeometryFor(all[at++], center); if (!hasTime()) return false; }
         blockBatchLayoutFor(all, center); // merges the cached extrudes into the floor's one vertex array
@@ -80,14 +78,7 @@ export function warmFloor(input: FloorWarmInput, front = false) {
         phase = 3;
         if (!hasTime()) return false;
       }
-      if (phase === 3) { // map drawing texture upload
-        if (!textureUploaded) {
-          if (!texture) return false;
-          if (!env) return false;
-          env.gl.initTexture(texture); textureUploaded = true;
-        }
-        phase = 4;
-      }
+      groundModelFor(floor.id, center);
       queued.delete(jobKey);
       publishFloorLayer({ floor, rooms, contents: input.contents, mapFeatures: input.mapFeatures, language });
       return true;

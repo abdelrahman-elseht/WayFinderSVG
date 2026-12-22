@@ -9,7 +9,7 @@ import type { ColourMode, ContrastMode } from './settings-model';
 
 export type Matrix3 = readonly [readonly [number, number, number], readonly [number, number, number], readonly [number, number, number]];
 export type MapPalette = { [K in keyof typeof mapPalette]: string };
-export interface MapTheme { key: string; palette: MapPalette; /** Remaps a roof or block colour. Identity for the default theme. */ color: (hex: string) => string; /** Light ink lines for dark themes. */ inkInvert: boolean }
+export interface MapTheme { key: string; palette: MapPalette; /** Remaps a roof or block colour. Identity for the default theme. */ color: (hex: string) => string }
 
 /** Machado, Oliveira and Fernandes 2009 simulation matrices, severity 1, linear RGB. */
 const SIMULATE: Record<'protanopia' | 'deuteranopia' | 'tritanopia', Matrix3> = {
@@ -64,16 +64,18 @@ export const DARK_PALETTE: MapPalette = {
   backing: '#0E141A', ink: '#E6EDF3', hover: '#3F5A70', selection: '#2F6FD6', selectionSide: '#1D4A94', candidate: '#E3B341',
   candidateSelected: '#E6EDF3', route: '#4FD1C5', routeDestination: '#FFD166', routeUnderlay: '#0B0F14',
   endpointUnderlay: '#0B0F14', door: '#9FA8FF', doorSelected: '#C5CAE9',
+  floor: '#1A222B', floorEdge: '#7C8B9A', floorSide: '#3A4653', floorClosed: '#2C3641', floorVoid: '#05080B', paving: '#24262A', grass: '#1C3324', treeCrown: '#2F5B3D', treeTrunk: '#4A3B2F',
 };
 export const YELLOW_PALETTE: MapPalette = {
   backing: '#000000', ink: '#FFE600', hover: '#4D4400', selection: '#6B5E00', selectionSide: '#3F3700', candidate: '#FFE600',
   candidateSelected: '#FFFFFF', route: '#FFE600', routeDestination: '#FFFFFF', routeUnderlay: '#000000',
   endpointUnderlay: '#000000', door: '#FFD400', doorSelected: '#FFF3A0',
+  floor: '#0D0D0D', floorEdge: '#8C7E00', floorSide: '#4D4400', floorClosed: '#333333', floorVoid: '#000000', paving: '#0D0D0D', grass: '#1C1C08', treeCrown: '#3A3608', treeTrunk: '#2A2600',
 };
 const YELLOW_ROOF = '#1F1F1F';
 
 const cache = new Map<string, MapTheme>();
-const DEFAULT_THEME: MapTheme = { key: 'default|default', palette: mapPalette, color: hex => hex, inkInvert: false };
+const DEFAULT_THEME: MapTheme = { key: 'default|default', palette: mapPalette, color: hex => hex };
 export function mapThemeFor(contrast: ContrastMode, colour: ColourMode): MapTheme {
   const key = `${contrast}|${colour}`;
   if (key === DEFAULT_THEME.key) return DEFAULT_THEME;
@@ -86,7 +88,6 @@ export function mapThemeFor(contrast: ContrastMode, colour: ColourMode): MapThem
     key,
     palette: matrix ? Object.fromEntries(Object.entries(basePalette).map(([name, hex]) => [name, applyMatrix(hex, matrix)])) as MapPalette : basePalette,
     color: matrix ? hex => applyMatrix(baseColor(hex), matrix) : baseColor,
-    inkInvert: contrast === 'dark' || contrast === 'yellow',
   };
   cache.set(key, theme);
   return theme;
