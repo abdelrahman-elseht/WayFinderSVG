@@ -11,6 +11,7 @@ import { CmsTabs } from './CmsTabs';
 import { isVenueTab, tabButtonId, tabPanelId, type CmsTabId } from './cms-tab-ids';
 import { useOptionalVenueCms, VenueActions, VenueCmsProvider, VenueStatus, type VenueRooms } from './venue/venue-cms';
 import { VENUE_CMS_TABS } from './venue/venue-tabs';
+import { OverdueClosures } from './venue/closures/OverdueClosures';
 import type { VenueAdminState } from '../../lib/venue-admin';
 import KioskSettingsPanel from './KioskSettingsPanel';
 import type { SettingsStoreState } from '../../lib/kiosk-settings-store';
@@ -207,6 +208,7 @@ function ContentStudio({ floorId, rooms, floor, contents: initial, revision: ini
         </div>
       </div>
     </header>
+    {venue && <OverdueClosures onOpen={() => selectTab('closures')} />}
 
     <div role="tabpanel" id={tabPanelId('rooms')} aria-labelledby={tabButtonId('rooms')} hidden={tab !== 'rooms'} className="cms-tabpanel">
       <section className="cms-grid">
