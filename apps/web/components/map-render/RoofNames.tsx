@@ -1,6 +1,7 @@
 'use client';
 // Owns: room names drawn flat on block roofs as one textured mesh per floor+language (one draw call), its zoom-tier switch,
 // selection/hover ink colour and GPU cleanup. The mesh is never raycast, so clicks reach the block underneath.
+// Hidden in forced colours, as before, but the logos (RoofLogos.tsx, D130) stay in their places there: they share this component's layouts and zoom tier.
 // Does not own: text layout (roofTextLayout.ts, roofPlan.ts), atlas/geometry building (roofNamesModel.ts), room selection.
 import { useEffect, useMemo, useRef, useState, type MutableRefObject } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
@@ -16,39 +17,49 @@ import { cancelIdle, enqueueIdle } from '../../lib/idle-queue';
 import type { RoofNameBlock } from './labelModel';
 import type { Obstacle } from './roofTextLayout';
 import { registerFadeTarget } from './followFade';
+import { RoofLogos } from './RoofLogos';
 
 /** BlockShape reports pointer hover here; RoofNames installs the handler. */
 export interface RoofHoverHandle { set: (id: string | null) => void }
 const noRaycast = () => {};
 
-export function RoofNames({ blocks, obstacles, floorId, language, center, selectedId, forcedColors, refPx, hover, fixedTier = false, active = true }: {
+export function RoofNames({ blocks, obstacles, floorId, language, center, selectedId, forcedColors, refPx, hover, fixedTier = false, active = true, logosReady = true }: {
   blocks: RoofNameBlock[]; /** Every block's roof on the floor: roof text never covers another roof (D041). Absent: only the label blocks. */ obstacles?: readonly Obstacle[]; floorId: string; language: Language; center: Point; selectedId: string | null; forcedColors: boolean; refPx: number; hover: MutableRefObject<RoofHoverHandle>;
   /** False while the floor is hidden: no per-frame work and no dev hooks. */
   active?: boolean;
+  /** The floor has been in a frame, so the logos may start to load (D130). */
+  logosReady?: boolean;
   /** CMS preview: tier 0 layout only, no zoom-based tier switch or hiding (the preview camera is far closer than the map's). */
   fixedTier?: boolean;
 }) {
   const { camera, gl, scene, invalidate, size } = useThree();
   const theme = useMapTheme();
   const meshRef = useRef<THREE.Mesh>(null);
+  const hasLogos = useMemo(() => blocks.some(block => block.logo), [blocks]);
+  /** Nothing to lay out: forced colours show no names, only logos. */
+  const hidden = !blocks.length || forcedColors && !hasLogos;
   const key = useMemo(() => planKey(floorId, language, refPx, blocks), [floorId, language, refPx, blocks]);
   const [grown, setGrown] = useState<string | null>(null);
   const tierCount = fixedTier ? 1 : grown === key || hasPlannedTiers(key, ROOF_TIER_ZOOMS.length) ? ROOF_TIER_ZOOMS.length : 1;
   // Higher zoom tiers are planned in idle slices after the first paint (or were planned ahead by floorWarmup.ts), so a floor switch only pays for tier 0.
   useEffect(() => {
-    if (forcedColors || fixedTier || tierCount === ROOF_TIER_ZOOMS.length) return;
+    if (hidden || fixedTier || tierCount === ROOF_TIER_ZOOMS.length) return;
     let remaining = () => 0;
     const planner = roofPlanStepper(key, blocks, sharedCanvasMeasure().measure, refPx, ROOF_TIER_ZOOMS.length, () => remaining() > 2, obstacles);
     enqueueIdle({ key: `roof-grow:${key}`, step: time => { remaining = time; if (!planner.step()) return false; setGrown(key); return true; } });
     return () => cancelIdle('roof-grow:');
-  }, [key, tierCount, forcedColors, fixedTier, blocks, refPx, obstacles]);
-  const model = useMemo(() => {
-    if (forcedColors || !blocks.length) return null;
-    const measurer = sharedCanvasMeasure();
-    const tiers = planRoofLayouts(key, blocks, measurer.measure, refPx, tierCount, obstacles);
+  }, [key, tierCount, hidden, fixedTier, blocks, refPx, obstacles]);
+  const plan = useMemo(() => {
+    if (hidden) return null;
+    const tiers = planRoofLayouts(key, blocks, sharedCanvasMeasure().measure, refPx, tierCount, obstacles);
     const byId = new Map(blocks.map(block => [block.id, block]));
+    return { tiers, byId, topOf: (id: string) => byId.get(id)?.top };
+  }, [hidden, key, blocks, obstacles, refPx, tierCount]);
+  const model = useMemo(() => {
+    if (forcedColors || !plan) return null;
+    const measurer = sharedCanvasMeasure(); const { tiers, byId } = plan;
     return { built: takeWarmRoofModel(roofModelKey(key, tierCount, center), theme) ?? buildRoofNamesModel(tiers, id => { const b = byId.get(id); return b && { top: b.top, ink: roofInkForState('normal', theme.color(b.color), b.customInk, theme.palette.hover) }; }, center, measurer), tiers, byId };
-  }, [forcedColors, blocks, obstacles, key, refPx, tierCount, center, theme]);
+  }, [forcedColors, plan, key, tierCount, center, theme]);
   useEffect(() => () => model?.built.dispose(), [model]);
   useEffect(() => { if (!model) return; const unregister = registerFadeTarget((id, opacity) => { model.built.setFade(id, opacity); invalidate(); }); return unregister; }, [model, invalidate]);
 
@@ -56,21 +67,20 @@ export function RoofNames({ blocks, obstacles, floorId, language, center, select
   const selectedRef = useRef(selectedId); selectedRef.current = selectedId;
   const hovered = useRef<string | null>(null);
   const applyTier = () => {
-    if (!model || fixedTier) return;
-    const ranges = model.built.tierRanges; const zoom = (camera as THREE.OrthographicCamera).zoom;
+    if (!plan || fixedTier) return;
+    const count = plan.tiers.length; const zoom = (camera as THREE.OrthographicCamera).zoom;
     if (zoom === lastZoom.current) return; // the tier depends on the zoom alone
     lastZoom.current = zoom;
-    let t = Math.min(tier.current, ranges.length - 1);
-    while (t + 1 < ranges.length && zoom >= refPx * ROOF_TIER_ZOOMS[t + 1]) t++;
+    let t = Math.min(tier.current, count - 1);
+    while (t + 1 < count && zoom >= refPx * ROOF_TIER_ZOOMS[t + 1]) t++;
     while (t > 0 && zoom < refPx * ROOF_TIER_ZOOMS[t] * .9) t--;
     // D041: roof text is never hidden by zoom.
-    if (t !== tier.current || model.built.geometry.drawRange.count !== ranges[t].count) {
-      tier.current = t;
-      model.built.geometry.setDrawRange(ranges[t].start, ranges[t].count);
-    }
+    const range = model?.built.tierRanges[t];
+    if (range && (t !== tier.current || model.built.geometry.drawRange.count !== range.count)) model.built.geometry.setDrawRange(range.start, range.count);
+    tier.current = t;
   };
   useFrame(() => { if (active) applyTier(); });
-  useEffect(() => { tier.current = 0; lastZoom.current = Number.NaN; applyTier(); invalidate(); }, [model, refPx, active]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { tier.current = 0; lastZoom.current = Number.NaN; applyTier(); invalidate(); }, [plan, model, refPx, active]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Ink follows the roof state: selected is always white, a custom CMS colour applies to the normal and hover roofs, otherwise automatic contrast ink.
   const inkFor = (id: string) => {
@@ -130,6 +140,8 @@ export function RoofNames({ blocks, obstacles, floorId, language, center, select
     };
   }, [active, model, floorId, language, camera, gl, scene, invalidate, center, size, obstacles]);
 
-  if (!model) return null;
-  return <mesh ref={meshRef} geometry={model.built.geometry} material={model.built.material} renderOrder={6} frustumCulled={false} raycast={noRaycast} />;
+  return <>
+    {model && <mesh ref={meshRef} geometry={model.built.geometry} material={model.built.material} renderOrder={6} frustumCulled={false} raycast={noRaycast} />}
+    {plan && hasLogos && <RoofLogos tiers={plan.tiers} topOf={plan.topOf} center={center} tier={tier} active={active} ready={logosReady} />}
+  </>;
 }

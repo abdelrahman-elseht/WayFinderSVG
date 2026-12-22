@@ -77,7 +77,13 @@ export type VenueOffer = {
 };
 
 /** Facts about a block that must survive adding or clearing a shop on it, so they are kept apart from `places`. */
-export type RoomTag = { facility?: FacilityType; offers?: boolean };
+export type RoomTag = {
+  facility?: FacilityType; offers?: boolean;
+  /** Logo of a block without a shop, drawn on its roof (D130). A shop on the block uses its own. */
+  logo?: string;
+  /** Only ever false: the block's logo stays off its roof. No entry = shown. */
+  roofLogo?: false;
+};
 
 type ClosureBase = { id: string; reason: Localized; /** Expected last day, `YYYY-MM-DD`. Staff reminder only; a closure never ends by itself. */ expectedEnd: string; /** ISO time. */ createdAt: string };
 export type VenueClosure =

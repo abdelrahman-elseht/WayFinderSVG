@@ -69,7 +69,7 @@ Shape: `{ "schemaVersion": 1, "draft": V, "published": V, "closures": [C] }`. `V
 | `points` | `id, floorId, point, link, name, facility?, qr, screenId?, active` | `link` may be null in a draft or an inactive point, never in a published active one. `id` is permanent. One point per `screenId`. Publish always works `link` out again; `GET /api/venue` leaves out a point that the published paths no longer reach (D071) |
 | `retiredPointIds` | ids of deleted points | An id in this list can never be used again: it may be printed |
 | `places` | one shop per block: `roomId, floorId, name, category, logo, description, photo, status` | The block must exist on that floor. A name in one language is enough. `status`: `open`, `coming-soon`, `vacant` |
-| `roomTags` | `{ roomId: { facility?, offers? } }` | Kept apart from `places` because they must survive a change of shop. Starts with the B03 toilets, prayer rooms, Security, Reception and Main Entrance |
+| `roomTags` | `{ roomId: { facility?, offers?, logo?, roofLogo? } }` | Kept apart from `places` because they must survive a change of shop. `logo`: a CMS upload for a block without a shop. `roofLogo` is only ever `false`: no logo on that roof (D130). Starts with the B03 toilets, prayer rooms, Security, Reception and Main Entrance |
 | `ads` | `id, name, kind, url, poster, durationSeconds, active`, in play order | 3 to 120 whole seconds. `url` must be a CMS upload |
 | `offers` | `id, roomId, title, details, image, firstDay, lastDay`, in display order | Days are `YYYY-MM-DD` in `settings.timeZone`, both included. Visitors get those of shops with `roomTags[roomId].offers`; which are live is worked out on the page (D110) |
 
@@ -86,7 +86,7 @@ Adding a feature on top of it:
 - Work the server must do on Publish (such as a point's `link`): one step in `lib/venue/publish-steps.ts`.
 - Closures (D095): change them with `POST /api/admin/venue/closures` `{ action: "close", closure } | { action: "change", id, expectedEnd?, reason? } | { action: "reopen", id }` -> `VenueAdminState`, 422 with `problems`, or 409 when it was already reopened. Any route must come from `journeyOf()` (`lib/journey.ts`) with `useVenue().venue.closures`, never from a floor graph directly.
 - Quick buttons (D093): `facilityPlaces()` in `lib/quick-places.ts` lists the tagged rooms and typed points; `nearestPlace()` in `lib/nearest-place.ts` picks one.
-- Shops (D091): `lib/apply-places.ts` puts `places` into the rooms before the app reads them. Such a room carries `Room.place = { status, logo, drawing: { name, category } }`; its `name`, `category`, `aliases` and content are already the shop's. Ask `destinationBlock(room)` (`lib/destination-block.ts`, D092) before sending a visitor anywhere.
+- Shops (D091): `lib/apply-places.ts` puts `places` into the rooms before the app reads them. Such a room carries `Room.place = { status, logo, drawing: { name, category } }`; its `name`, `category`, `aliases` and content are already the shop's. The logo for the map is `Room.roofLogo` (D130), not `place.logo`. Ask `destinationBlock(room)` (`lib/destination-block.ts`, D092) before sending a visitor anywhere.
 - Offers (D110): `liveOffers()` in `lib/live-offers.ts` with `useVenue().today`, the venue's day by the server's clock. Never compare with the device's date.
 - New field: `types.ts`, the section's file, and this table. New ids come from `newId()`.
 

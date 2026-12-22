@@ -25,10 +25,10 @@ export const DEMO_POINTS = [
   point('demo-screen', 'GF', [1863, 1451], 'B03-GF-v2-e-ffd77cd5f5f5', [1862.8447959429193, 1451.1447641818795], 'Screen position', 'مكان الشاشة', { screenId: 'demo' }),
 ];
 const SHOPS = [
-  ['B03-GF-G-24', 'GF', 'DEMO Book Shop', 'تجريبي مكتبة', 'public', 'open', '#0b356f'],
-  ['B03-GF-G-47', 'GF', 'DEMO Coffee', 'تجريبي كافيه', 'service', 'open', '#65493d'],
-  ['B03-GF-G-46', 'GF', 'DEMO Sports', 'تجريبي رياضة', 'other', 'coming-soon', '#087864'],
-  ['B03-01-F-55', '01', 'DEMO Phones', 'تجريبي موبايلات', 'other', 'open', '#765300'],
+  ['B03-GF-G-24', 'GF', 'DEMO Book Shop', 'تجريبي مكتبة', 'public', 'open'],
+  ['B03-GF-G-47', 'GF', 'DEMO Coffee', 'تجريبي كافيه', 'service', 'open'],
+  ['B03-GF-G-46', 'GF', 'DEMO Sports', 'تجريبي رياضة', 'other', 'coming-soon'],
+  ['B03-01-F-55', '01', 'DEMO Phones', 'تجريبي موبايلات', 'other', 'open'],
 ];
 /** Days from the day of the seed. One of each kind staff can meet: showing, coming, ended, switched off, and on a shop that is not open yet. */
 const OFFERS = [
@@ -41,6 +41,15 @@ const OFFERS = [
   ['demo-offer-off', 'B03-GF-G-43', 'DEMO Shop not allowed', 'تجريبي محل غير مسموح له', '', '', 0, 30, null],
 ];
 const OFFER_SHOPS = ['B03-GF-G-24', 'B03-GF-G-47', 'B03-GF-G-46', 'B03-01-F-55'];
+/** Invented marks, one of each kind a roof has to carry (docs/mall/roof-logos.md): dark, white, wide, and one with its own background. No real brand. */
+const LOGOS = {
+  'B03-GF-G-24': '<path d="M20 50q38-22 76 0v96q-38-22-76 0zM172 50q-38-22-76 0v96q38-22 76 0z" fill="#0b2a5b"/>',
+  'B03-GF-G-47': '<path d="M40 74h92v44a46 46 0 0 1-92 0z" fill="#fff"/><path d="M132 86h14a18 18 0 0 1 0 36h-16" fill="none" stroke="#fff" stroke-width="11"/><path d="M66 58q-10-14 0-28M96 58q-10-14 0-28" fill="none" stroke="#fff" stroke-width="9"/>',
+  'B03-GF-G-46': '<path d="M4 124 62 68l28 24 42-40 56 72z" fill="#087864"/><path d="M4 136h184v10H4z" fill="#e0662b"/>',
+  'B03-01-F-55': '<rect width="192" height="192" fill="#5b2a86"/><rect x="66" y="34" width="60" height="124" rx="12" fill="#ffd166"/><circle cx="96" cy="142" r="7" fill="#5b2a86"/>',
+};
+/** A place without a shop that has its own logo. */
+const PLACE_LOGO = ['B03-GF-G-29', '<circle cx="96" cy="96" r="84" fill="#19756f"/><path d="M96 34 148 96 96 158 44 96z" fill="#ffd166"/>'];
 const ADS = [['demo-ad-1', 'DEMO ad 1', '#0b356f', '#087864'], ['demo-ad-2', 'DEMO ad 2', '#65493d', '#765300']];
 
 const escape = text => text.replace(/&/g, '&amp;').replace(/</g, '&lt;');
@@ -54,11 +63,19 @@ async function picture(sharp, width, height, from, to, lines) {
   return `/api/media/${name}`;
 }
 
-/** The venue with the demo records added. Settings stay as staff have them; real points, shops, ads and offers stay too. Room tags only gain the demo shops' switch for offers. */
-export function withDemo(venue, shops, ads, offers = [], defaultTags = {}) {
+async function logoFile(sharp, shapes) {
+  const bytes = await sharp(Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192">${shapes}</svg>`)).webp({ lossless: true }).toBuffer();
+  const name = `${createHash('sha256').update(bytes).digest('hex')}.webp`;
+  await writeFile(path.join(media, name), bytes);
+  return `/api/media/${name}`;
+}
+
+/** The venue with the demo records added. Settings stay as staff have them; real points, shops, ads and offers stay too. Room tags only gain the demo shops' switch for offers and one place's logo. */
+export function withDemo(venue, shops, ads, offers = [], defaultTags = {}, placeLogo = null) {
   const isDemo = id => id.startsWith('demo-');
   const roomTags = { ...(venue.roomTags ?? defaultTags) };
   if (offers.length) for (const id of OFFER_SHOPS) roomTags[id] = { ...roomTags[id], offers: true };
+  if (placeLogo) roomTags[PLACE_LOGO[0]] = { ...roomTags[PLACE_LOGO[0]], logo: placeLogo };
   const taken = new Set(shops.map(shop => shop.roomId));
   return {
     ...venue,
@@ -66,7 +83,7 @@ export function withDemo(venue, shops, ads, offers = [], defaultTags = {}) {
     places: [...venue.places.filter(item => !taken.has(item.roomId)), ...shops],
     ads: [...venue.ads.filter(item => !isDemo(item.id)), ...ads],
     offers: [...venue.offers.filter(item => !isDemo(item.id)), ...offers],
-    ...(venue.roomTags || offers.length ? { roomTags } : {}),
+    ...(venue.roomTags || offers.length || placeLogo ? { roomTags } : {}),
   };
 }
 
@@ -100,9 +117,9 @@ async function seed() {
   const state = existsSync(store) ? JSON.parse(await readFile(store, 'utf8')) : await emptyState();
   if (state.schemaVersion !== 1) throw new Error(`Unknown venue file format in ${store}`);
   const shops = [];
-  for (const [roomId, floorId, en, ar, category, status, color] of SHOPS) shops.push({
+  for (const [roomId, floorId, en, ar, category, status] of SHOPS) shops.push({
     roomId, floorId, name: both(en, ar), category, status, photo: null,
-    logo: await picture(sharp, 256, 256, color, color, ['DEMO']),
+    logo: await logoFile(sharp, LOGOS[roomId]),
     description: both('Sample shop for trying the app. Not a real shop.', 'محل تجريبي لتجربة التطبيق. ليس محلًا حقيقيًا.'),
   });
   const ads = [];
@@ -111,9 +128,10 @@ async function seed() {
   for (const [id, roomId, en, ar, detailsEn, detailsAr, from, to, look] of OFFERS) offers.push({
     id, roomId, title: both(en, ar), details: both(detailsEn, detailsAr), image: look ? await picture(sharp, 960, 540, look[0], look[1], [look[2], 'DEMO']) : null, firstDay: dayFrom(zone, from), lastDay: dayFrom(zone, to),
   });
+  const placeLogo = await logoFile(sharp, PLACE_LOGO[1]);
   const tags = JSON.parse(await readFile(path.join(root, 'apps/web/lib/venue/default-room-tags.json'), 'utf8'));
   await writeFile(marker, 'The venue file holds demo data. Run `npm run demo:remove` to take it out.\n');
-  await writeState({ ...state, draft: withDemo(state.draft, shops, ads, offers, tags), published: withDemo(state.published, shops, ads, offers, tags) });
+  await writeState({ ...state, draft: withDemo(state.draft, shops, ads, offers, tags, placeLogo), published: withDemo(state.published, shops, ads, offers, tags, placeLogo) });
   console.log(`DEMO data written to ${store}.\nOpen /?screen=demo for the demo screen. Remove it with: npm run demo:remove`);
 }
 

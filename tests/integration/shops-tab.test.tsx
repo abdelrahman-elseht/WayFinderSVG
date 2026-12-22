@@ -65,6 +65,19 @@ describe('Shops tab', () => {
     expect(draft.places).toEqual([]); expect(draft.offers.map(item => item.id)).toEqual(['offer-two']); expect(draft.roomTags).toEqual({ [LAB]: { facility: 'info' }, [S]: { offers: true } });
     expect(screen.getByTestId('shop-add')).toBeTruthy();
   });
+  it('gives a block without a shop its own logo, and switches any logo off the roof without removing it', async () => {
+    mount(); open(LAB); const field = screen.getByTestId('roof-logo');
+    uploadMedia.mockResolvedValueOnce({ url: LOGO }); fireEvent.change(field.querySelector('input[type=file]')!, { target: { files: [new File(['x'], 'sample.png', { type: 'image/png' })] } });
+    await waitFor(() => expect(draft.roomTags[LAB]).toEqual({ logo: LOGO })); expect(uploadMedia.mock.calls[0][1]).toBe('logo');
+    const shown = screen.getByTestId('roof-logo-shown') as HTMLInputElement; expect(shown.checked).toBe(true); fireEvent.click(shown); expect(draft.roomTags[LAB]).toEqual({ logo: LOGO, roofLogo: false });
+    expect(checkVenue(draft, { mode: 'published' }).problems).toEqual([]);
+    fireEvent.click(shown); fireEvent.click(screen.getByTestId('roof-logo-remove')); expect(draft.roomTags[LAB]).toBeUndefined();
+  });
+  it('shows only the switch on a block with a shop, and clearing the shop switches the roof logo on again for the next one', () => {
+    mount({ places: [shop], roomTags: { [LAB]: { roofLogo: false } } }); open(LAB);
+    expect(screen.getByTestId('roof-logo').querySelector('input[type=file]')).toBeNull(); expect((screen.getByTestId('roof-logo-shown') as HTMLInputElement).checked).toBe(false);
+    fireEvent.click(screen.getByTestId('shop-clear')); fireEvent.click(screen.getByTestId('shop-clear-confirm')); expect(draft.roomTags[LAB]).toBeUndefined();
+  });
   it('shows a publish problem on the block and beside the field', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => Response.json({ error: 'Fix 1 problem', problems: [{ section: 'places', id: LAB, field: 'name', message: 'name is needed' }] }, { status: 422 })));
     mount({ places: [{ ...shop, name: { en: '', ar: '' } }] }); open(LAB); fireEvent.click(screen.getByTestId('venue-publish'));

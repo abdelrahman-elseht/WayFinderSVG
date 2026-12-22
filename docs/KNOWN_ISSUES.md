@@ -201,7 +201,16 @@ What is built is described in `docs/mall/`. This list is what is missing, unprov
 ### Shops (D090 to D092)
 - Notes and descriptions of **other** blocks can still name a former neighbour (for example "through Reception"): they are free text of the drawing data. Edit the text in the CMS room editor, or the drawing data.
 - A facility tag (`roomTags`) stays on a block when a shop is put on it, by design (D064). So if a shop takes the place of a toilet or prayer room, the quick button still leads there until staff set "Quick button leads here" to None in the Shops tab.
-- Logos are not on roofs: no spare frame time could be shown without the real kiosk.
+
+### Logos on the blocks (D130)
+- **Frame time on the real kiosk is not measured.** With software rendering the logos add one draw call and no clear change (docs/mall/roof-logos.md). If the kiosk is slower with them, switch blocks off in the Shops tab.
+- On a phone that shows the whole floor many blocks are too small: they show the name, or nothing as before, until the visitor zooms in.
+- A small block can show its logo without its name until zoomed. The name is still in the card, the lists and speech.
+- High contrast and forced colours hide all names (as before), so there a logo stands without a name.
+- Colour-vision and monochrome settings do not change the colours of logos.
+- The plate is chosen by counting pixels: a logo with both white and dark parts can lose its smaller part. Upload a version with its own background then.
+- A very wide logo is small on its square plate. A square version of the brand's mark reads better.
+- A logo that could not load is tried again after 5 minutes, then less often, up to an hour. A reload tries at once.
 
 ### Temporary closures (D094 to D096)
 - **A closed stretch on GF can cut floor 02 off from some starts even when another corridor is free.** Routes to floor 02 use the strict wall check, and some GF and 01 paths drawn in `/admin` do not pass it. The CMS lists the places before you close. To fix: redraw those paths in `/admin` clear of the walls.

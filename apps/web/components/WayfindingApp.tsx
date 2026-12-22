@@ -124,7 +124,7 @@ export function WayfindingApp({ entry, floorData, graph, contents, floorBundle, 
   const initialBundle = useMemo(() => floorBundle ?? suppliedFloorBundles?.[0] ?? (floorData && graph && contents ? { floorData, graph, contents } : null), [floorBundle, suppliedFloorBundles, floorData, graph, contents]);
   if (!initialBundle) throw new Error('WayfindingApp requires a floor bundle');
   // Shops from the CMS (D091): floors and directories are kept as the server sent them, and everything below reads them with the shops applied.
-  const { places } = useVenue().venue;
+  const { places, roomTags } = useVenue().venue;
   const sourceDirectories = useMemo<FloorDirectory[]>(() => floorDirectories ?? (suppliedFloorBundles ?? [initialBundle]).map(bundle => ({
     floor: bundle.floorData.floor,
     rooms: bundle.floorData.rooms,
@@ -140,7 +140,7 @@ export function WayfindingApp({ entry, floorData, graph, contents, floorBundle, 
   const [buildingId] = useState(initialBundle.floorData.building.id); const [floorId, setFloorId] = useState(initialBundle.floorData.floor.id);
   const [revisionOverrides, setRevisionOverrides] = useState<Map<string, string>>(() => new Map());
   const [sourceBundles, setBundles] = useState<FloorBundle[]>(() => suppliedFloorBundles ?? [initialBundle]);
-  const bundles = useMemo(() => sourceBundles.map(bundle => applyPlaces(bundle, places)), [sourceBundles, places]);
+  const bundles = useMemo(() => sourceBundles.map(bundle => applyPlaces(bundle, places, roomTags)), [sourceBundles, places, roomTags]);
   const [loadedGraphFloorIds, setLoadedGraphFloorIds] = useState<Set<string>>(() => new Set(
     suppliedFloorBundles?.map(bundle => bundle.floorData.floor.id)
       ?? (initialGraphLoaded ? [initialBundle.floorData.floor.id] : []),
@@ -211,7 +211,7 @@ export function WayfindingApp({ entry, floorData, graph, contents, floorBundle, 
         const bundle = payload.bundle;
         if (bundle?.graph) warmRouteWorkerGraphInBackground(id, floorUrl(id), bundle.graph);
         if (bundle?.graph) enqueueIdle({ key: `smoother:${id}`, step: () => { routeSmootherFor(bundle.graph, id); return true; } });
-        if (bundle && id !== floorIdRef.current) warmScene(applyPlaces(bundle, places), languageRef.current, false);
+        if (bundle && id !== floorIdRef.current) warmScene(applyPlaces(bundle, places, roomTags), languageRef.current, false);
       });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -274,7 +274,7 @@ export function WayfindingApp({ entry, floorData, graph, contents, floorBundle, 
   const [phoneStep, setPhoneStep] = useState(0);
   const [captionIndex, setCaptionIndex] = useState(0); const captionIndexRef = useRef(0); const voicedIndexRef = useRef(-1);
   const stepsRef = useRef<RouteStep[]>(EMPTY_STEPS); const planRef = useRef(planSteps(EMPTY_STEPS, EMPTY_PARTS, 'en', false)); const languageRef = useRef<Language>('en'); const voiceOnRef = useRef(true);
-  const currentBundle = bundles.find(bundle => bundle.floorData.floor.id === floorId) ?? applyPlaces(initialBundle, places);
+  const currentBundle = bundles.find(bundle => bundle.floorData.floor.id === floorId) ?? applyPlaces(initialBundle, places, roomTags);
   const originDirectory = directories.find(directory => directory.floor.id === originFloorId) ?? defaultOriginDirectory;
   const activeFloor = currentBundle.floorData;
   const activeGraph = currentBundle.graph;
@@ -682,7 +682,6 @@ export function WayfindingApp({ entry, floorData, graph, contents, floorBundle, 
   const offersButton = shownOffers.length ? { label: offersLabel, onOpen: () => { setMode('offers'); setDirectoryCollapsed(false); setOffersOpened(count => count + 1); } } : undefined;
   useEffect(() => { if (offersOpened) document.querySelector<HTMLElement>('#directory [data-testid="offers-tab"]')?.focus({ preventScroll: true }); }, [offersOpened]);
   // Quick buttons (feature 5, D093): one touch routes to the nearest place of a type. Floors load first; if the visitor does anything else meanwhile, the press is dropped.
-  const roomTags = venue.roomTags;
   const facilities = useMemo(() => facilityPlaces(allRooms, roomTags, points), [allRooms, roomTags, points]);
   const facilityTypes = useMemo(() => new Set(facilities.keys()), [facilities]);
   const quickState = `${visit}|${reset}|${destinationId}|${customStartId}|${startDoor}|${floorId}|${accessibleOnly}`;

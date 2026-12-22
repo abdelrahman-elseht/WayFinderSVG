@@ -13,6 +13,7 @@ Where things are in this repository. One line each. Start here, then open only w
 | `docs/mall/phone-qr.md` | Phone page, QR codes, printing |
 | `docs/mall/points.md` | Places without a block (ATM, exit, desk, QR, screen) |
 | `docs/mall/shops.md` | Shops on blocks, logos, coming soon |
+| `docs/mall/roof-logos.md` | Logos on the blocks of the map, and how they stay fast |
 | `docs/mall/quick-buttons.md` | Quick buttons (toilets, prayer room, ATM, security, exit) and the demo places command |
 | `docs/mall/closures.md` | Closing a lift, an escalator or part of a corridor; one landing per lift and escalator |
 | `docs/mall/offers.md` | Offers: the visitors' tab, the switch per shop, days, the CMS tab |

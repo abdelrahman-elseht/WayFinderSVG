@@ -33,7 +33,7 @@ export function installLandmarks(parent: Group, props: Omit<LandmarkProps, 'onSe
     parent.add(mesh);
   }
   batch('restroom', blocks.filter(b => b.category === 'restroom').map(b => {
-    const ink = labels.flatMap(tier => tier.find(label => label.id === b.id)?.lines.map(line => line.quad) ?? []);
+    const ink = labels.flatMap(tier => { const label = tier.find(item => item.id === b.id); return label ? [...label.lines.map(line => line.quad), ...(label.logo ? [label.logo.quad] : [])] : []; });
     return { id: b.id, matrix: restroomMatrix(b.polygon, center, ink) };
   }));
   for (const kind of ['elevator','escalator'] as const) {

@@ -596,6 +596,16 @@ Asked for by the product owner: the directory is closed at first, so nobody saw 
 - A route counts once per chosen destination: replay, a new start or another lift is not a second count.
 - A quick button counts once per press, by type; the route it draws is counted as a route too.
 
+## D130 - Logos on roofs: laid out with the name, one texture per floor, each on its own plate (2026-12-22)
+
+Asked for by the product owner. How it works and the numbers: `docs/mall/roof-logos.md`.
+
+- **One layout for name and logo**, not a logo put into what the name leaves over: the name is made as large as fits, so little is left. Blocks without a logo keep exactly the layout they had.
+- **Flat on the roof** like the names, not a sign that turns to the visitor: a standing sign covers the block behind it.
+- **A plate behind every logo**: no remapping of brand colours, and no rule for staff about which file fits which roof.
+- **The switch and a place's own logo live in `roomTags`** (D064). On is stored as no entry, so logos already uploaded appear without work.
+- Pictures are drawn into one canvas in the browser. The server does nothing new and no package was added.
+
 ## D140 - The map stands on a 3D floor made from the drawing, not on the drawing (2026-12-22)
 
 - Asked for by Sara with a picture of another mall map. Built from the building outline and the voids; nothing is copied from that map. How: docs/mall/map-ground.md.

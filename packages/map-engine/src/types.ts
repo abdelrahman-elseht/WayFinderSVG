@@ -139,6 +139,8 @@ export interface Room {
   availability?: RoomAvailability;
   /** Set in the app when the CMS put a shop on this block (apps/web/lib/apply-places.ts); never in the floor data files. */
   place?: RoomPlace;
+  /** Set in the app: the logo drawn on this block's roof (apps/web/lib/apply-places.ts); never in the floor data files. */
+  roofLogo?: string;
   public: boolean;
   geometryStatus: EvidenceStatus;
   provenance: Provenance[];
