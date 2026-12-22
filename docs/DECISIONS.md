@@ -631,7 +631,7 @@ Asked for by the product owner: Stop forgot the place and Play began again. Code
 
 - The button is Pause, then Continue. The highlighted word stays marked and speech goes on from the start of that word.
 - **Continue is a new utterance from that word**, not `speechSynthesis.resume()`, which is unreliable on Android and with network voices.
-- A pause belongs to its text: another room, another language, closing, muting or a route ends it. A paused card does not keep a screen from resetting.
+- A pause belongs to its text: another room, another language, closing or a route ends it. Muting keeps it. After a pause, a language switch stays silent until Play is pressed. A paused card does not keep a screen from resetting.
 - Rewind shows a circular arrow instead of "previous track", the same way round in Arabic. It still goes one sentence back.
 - Route playback already paused and continued in place; it is now covered by tests. Stop in Low reach still ends the route's playback, beside its own Pause.
 
@@ -641,4 +641,7 @@ Asked for by the product owner. Replaces the plate of D130 and the white box of 
 
 - An outline of the logo's own shape, only where it would vanish on its roof. Without it a white logo on a pale roof is invisible.
 - The outline is part of the texture, so a floor still has one texture and one draw call. The same logo on two roof colours can take two places in it. A selected block's outline is drawn by the shader.
-- On the card the logo stands between the photo and the text, outside the part that scrolls, so no text runs behind it. The card is about 32 px taller with a logo; without one it is unchanged.
+- The card of a shop with a logo has a header like a social media profile: a 68 px circle on the photo's edge, the name (16 px) and place beside it. It stands outside the part that scrolls. The first tries, a bare logo with a shadow and an 88 px circle with a shadow, were rejected.
+- The circle is white, and #17212B for a logo that vanishes on white. No contour in it: around a coloured logo it looked like dirt.
+- Everything in the header uses the tokens in `room-popup.css :root`; `a11y-css-tokens.test.ts` fails on a raw size, weight or colour in `place-logo.css`. The header and the text below it share one edge on each side.
+- Arabic and English have the same size, weight and line height. The font stays the device's own (D017).

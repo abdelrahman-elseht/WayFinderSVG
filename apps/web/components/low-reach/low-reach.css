@@ -99,7 +99,8 @@
 .lr-dock .rp-btn{min-height:var(--lr-t);height:auto;font-size:var(--lr-body)}
 .lr-dock .rp-actions .rp-start{font-size:var(--rp-fs-start)}
 .lr-dock :is(.rp-round,.rp-tts-btn){min-width:var(--lr-t);min-height:var(--lr-t);width:var(--lr-t);height:var(--lr-t);border:2px solid var(--brand)}
-.lr-dock .rp-more{min-height:var(--lr-t);min-width:var(--lr-t);padding-inline:var(--lr-g)}
+.lr-dock .rp-more{min-height:var(--lr-t);min-width:var(--lr-t);padding-inline:var(--lr-g);text-align:start;margin-inline-start:calc(var(--lr-g) * -1)}
+[data-a11y-contrast=high] .lr-dock .rp-more{margin-inline-start:0}
 .lr-dock .rp-sign{min-width:var(--lr-t);min-height:var(--lr-t)}
 .lr-dock :is(.rp-round,.rp-more,.rp-sign,.rp-btn,.rp-tts-btn):focus-visible{outline:var(--lr-ring) solid var(--qa-focus);outline-offset:2px}
 

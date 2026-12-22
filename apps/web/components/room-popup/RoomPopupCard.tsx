@@ -1,5 +1,6 @@
 'use client';
-// Owns: the room pop-up card's markup (D035, mockup popup-option-a-v5): photo hero with name, code and floor over a scrim, close button, description
+// Owns: the room pop-up card's markup (D035, mockup popup-option-a-v5): photo hero with name, code and floor over a scrim (a shop with a logo: a profile header below
+// the photo instead, the round logo on its edge and the name beside it), close button, description
 // with a 3-line More toggle (it also holds the route notes) beside the sign-language tile, the voice mute toggle on the hero, the Rewind / Pause-Play
 // buttons, the word-by-word speech highlight with tap-to-seek (F2, F4), and the Start here (20%) / Go here (80%) row (F3).
 // Does not own: placement, scale and fades (popupModel.ts, ../map-render/RoomPopupDriver.tsx), focus and Escape (RoomPopup.tsx), the look (room-popup.css),
@@ -152,20 +153,30 @@ function RoomCard({ room, content: raw, floor, language, audioSupported = true, 
   const speechUsable = !!speechProp && voiceAllowed && audioSupported && !muted;
   const speakFrom = (offset: number) => { if (speechUsable) speech.speak(model.text, language, offset); };
   const blocked = blockLabel(room, language); const reason = blockReason(room, language);
+  // A shop with a logo gets a profile header: the round logo on the photo's edge, the name beside it on the white body. Without one, or when its
+  // file does not load, the name stands on the photo. One heading either way.
+  const [brokenLogo, setBrokenLogo] = useState<string | null>(null);
+  const logo = room.place?.logo ?? null;
+  const profile = !!logo && logo !== brokenLogo;
+  const offer = <OfferMark roomId={room.id} />;
+  const identity = <div className={profile ? 'rp-id' : undefined}>{blocked && <p className="rp-mark"><span className="place-mark" data-testid="room-block-mark">{blocked}</span></p>}
+        <h2 className="rp-title"><SignLabel text={roomName(room, language)} language={language} /></h2>
+        <p className="rp-meta"><bdi>{room.code}</bdi><span aria-hidden="true"> · </span>{floor.name[language]}{!profile && offer}</p>{profile && offer}</div>;
   return <aside id="room-details" dir={rtl ? 'rtl' : 'ltr'} className="rp-card" aria-label={t(language, 'roomDetails')} data-testid="room-details" data-tts-state={status}>
     <div className="rp-hero" style={{ aspectRatio: `${POPUP.cardW} / ${POPUP.heroH}` }}>
       {content?.image ? <img className="rp-photo" src={content.image} alt={content.imageAlt[language]} decoding="async" /> : <SourceThumbnail room={room} floor={floor} language={language} hero={POPUP.cardW / POPUP.heroH} />}
       <button type="button" className="rp-round rp-close" aria-label={t(language, 'close')} onClick={onClose}><X size={20} strokeWidth={2.5} aria-hidden="true" /></button>
       {voiceAllowed && <button type="button" className="rp-round rp-mute" aria-label={t(language, muted ? 'unmuteVoice' : 'muteVoice')} aria-pressed={muted} disabled={!audioSupported} onClick={() => a11yStore.set({ voiceMuted: !muted })}>{muted ? <VolumeX size={20} strokeWidth={2.5} aria-hidden="true" /> : <Volume2 size={20} strokeWidth={2.5} aria-hidden="true" />}</button>}
       {speechProp && voiceAllowed && <SpeechControls model={model} language={language} speech={speech} status={status} disabled={!speechUsable} onSpeak={speakFrom} />}
-      <div className="rp-over">
-        <div>{blocked && <p className="rp-mark"><span className="place-mark" data-testid="room-block-mark">{blocked}</span></p>}
-        <h2 className="rp-title"><SignLabel text={roomName(room, language)} language={language} /></h2>
-        <p className="rp-meta"><bdi>{room.code}</bdi><span aria-hidden="true"> · </span>{floor.name[language]}<OfferMark roomId={room.id} /></p></div>
-      </div>
+      {!profile && <div className="rp-over">
+        {identity}
+      </div>}
     </div>
-    {/* The shop's logo, half on the photo and half below it (place-logo.css). Right before the body: RoomPopupDriver.tsx fades the two together. */}
-    <PlaceLogo room={room} className="rp-logo" eager />
+    {/* Right before the body: RoomPopupDriver.tsx fades the two together. It stays while the body scrolls (place-logo.css). */}
+    {profile && <div className="rp-head">
+      <PlaceLogo room={room} className="rp-logo" eager onFail={() => setBrokenLogo(logo)} />
+      {identity}
+    </div>}
     <div ref={bodyRef} className="rp-body">
       <p className="rp-sr" lang={alternate} dir={alternate === 'ar' ? 'rtl' : 'ltr'}>{roomName(room, alternate)}</p>
       <div className="rp-info" data-sign={content?.signLanguageVideo?.url ? '' : undefined}>

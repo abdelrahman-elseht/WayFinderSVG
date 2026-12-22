@@ -40,6 +40,14 @@ describe('a11y CSS tokens', () => {
     const root = fs.readFileSync(path.resolve('apps/web/app/globals.css'), 'utf8');
     for (const token of ['--brand:#1A4D9C', '--brand-light:#6F8FCB', '--brand-navy:#0F2E63', '--brand-soft:#E7EDF7']) expect(root).toContain(token);
   });
+  it('place-logo.css (logos and the card\'s profile header) takes every size, colour and type value from a token', () => {
+    const css = fs.readFileSync(path.resolve('apps/web/components/place-logo.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/@media\s*\([^)]*\)/g, '@media');
+    expect(css.match(/#[0-9a-fA-F]{3,8}\b|rgba?\(|hsla?\(/g) ?? []).toEqual([]);
+    expect(css.match(/[\d.]+(?:px|em|rem|vh|vw|ms|s)\b/g) ?? []).toEqual([]);
+    expect(css.match(/(?:font-weight|line-height|font-size|z-index)\s*:\s*[\d.]+/g) ?? []).toEqual([]);
+    // 0, 50% and 100% are shapes, not sizes; anything else in percent is a token too.
+    expect((css.match(/[\d.]+%/g) ?? []).filter(value => !['0%', '50%', '100%'].includes(value))).toEqual([]);
+  });
   it('low-reach.css (D036) keeps hex colours, font stacks, px font sizes and the target size in its :root token block', () => {
     const raw = fs.readFileSync(path.resolve('apps/web/components/low-reach/low-reach.css'), 'utf8');
     const css = stripRoot(raw);

@@ -220,6 +220,13 @@ What is built is described in `docs/mall/`. This list is what is missing, unprov
 - SVG files are not accepted: export a PNG of about 1000 px or more first.
 - **Continue can be a few words off with a voice that does not report its words.** The place is then an estimate (see "Card speech highlight" above). Real voices, Arabic ones included, were not tested: the browser tests use a stand-in voice.
 
+- **The Pause button of a route is in the side panel.** A visitor who taps a block and then Go here has the panel closed, and sees no Pause on the map until it is opened. Low reach has its own button.
+
+### Round logo on the card (D152)
+- The circle is empty until the logo file has arrived. On a slow network that can be seen for a moment.
+- A logo with its own square background shows as a square inside the circle. A transparent file, or a round one, looks better.
+- Letter shapes differ between devices, because the app uses the device's own font (D017). A device without a bold Arabic font shows Arabic names thin. Windows has one.
+
 ### Temporary closures (D094 to D096)
 - **A closed stretch on GF can cut floor 02 off from some starts even when another corridor is free.** Routes to floor 02 use the strict wall check, and some GF and 01 paths drawn in `/admin` do not pass it. The CMS lists the places before you close. To fix: redraw those paths in `/admin` clear of the walls.
 - A path closes as a whole, from junction to junction, also where the area only touches one end. A door on that path is closed with it.

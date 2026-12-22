@@ -173,9 +173,9 @@ export function driveRoomPopup(bridge: PopupBridge, camera: THREE.Camera, size: 
   if (bridge.plate) bridge.plate.style.opacity = plate;
   if (bridge.tail) bridge.tail.style.opacity = plate;
   const content = bridge.content;
-  // A shop's logo straddles the photo and the body, outside the body's scroll (RoomPopupCard.tsx): it fades and rises with the content.
-  const logo = content?.previousElementSibling?.classList.contains('rp-logo') ? content.previousElementSibling as HTMLElement : null;
-  for (const item of [content, logo]) if (item) { item.style.opacity = round3(look.contentOpacity); item.style.transform = look.rise > .01 ? `translate3d(0,${px(look.rise)}px,0)` : ''; }
+  // A shop card's header (logo and name, RoomPopupCard.tsx) stands outside the body's scroll: it fades and rises with the content.
+  const head = content?.previousElementSibling?.classList.contains('rp-head') ? content.previousElementSibling as HTMLElement : null;
+  for (const item of [content, head]) if (item) { item.style.opacity = round3(look.contentOpacity); item.style.transform = look.rise > .01 ? `translate3d(0,${px(look.rise)}px,0)` : ''; }
   const live = look.contentOpacity > .6;
   if (live !== state.live) { state.live = live; if (live) shell.setAttribute('data-live', ''); else shell.removeAttribute('data-live'); }
 

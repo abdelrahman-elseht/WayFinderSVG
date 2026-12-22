@@ -563,10 +563,25 @@ export function WayfindingApp({ entry, floorData, graph, contents, floorBundle, 
     window.addEventListener('popstate', syncFloorFromHistory);
     return () => window.removeEventListener('popstate', syncFloorFromHistory);
   }, [bundles, directories, ensureFloorBundle]);
-  useEffect(() => { audio.current?.setMuted(muted); if (muted) cardSpeech.stop(); }, [muted, cardSpeech]);
+  // Muting ends a card that is speaking. A paused one keeps its place (it is silent already), so Continue goes on after unmuting.
+  useEffect(() => { audio.current?.setMuted(muted); if (muted && cardSpeech.getState().state !== 'paused') cardSpeech.stop(); }, [muted, cardSpeech]);
   useEffect(() => { audio.current?.setRate?.(speechRate); }, [speechRate, audioSupported]);
   // A phone in a pocket or a queue says nothing by itself: its card and its step have a button for that.
-  useEffect(() => { if (phone) return () => cardSpeech.stop(); if (speechText && !journeyStarted) cardSpeech.speak(speechText, language); else if (!journeyStarted) cardSpeech.stop(); return () => cardSpeech.stop(); }, [speechText, language, journeyStarted, cardSpeech, phone]);
+  // A card the visitor paused does not start again by itself when only the language changes: it waits for Play. The cleanup, which stops the voice,
+  // remembers whose pause that was; while that card stays silent, further switches keep it so.
+  const quietCard = useRef<{ id: string; language: Language } | null>(null);
+  useEffect(() => {
+    if (phone) return () => cardSpeech.stop();
+    const before = quietCard.current; quietCard.current = null; const id = selected?.id;
+    const quiet = !!before && before.id === id && before.language !== language;
+    if (speechText && !journeyStarted) { if (!quiet) cardSpeech.speak(speechText, language); } else if (!journeyStarted) cardSpeech.stop();
+    return () => {
+      const voice = cardSpeech.getState();
+      // Still silent: nothing was spoken since the switch, so the store is not about this text.
+      quietCard.current = id && (voice.state === 'paused' || quiet && voice.text !== speechText) ? { id, language } : null;
+      cardSpeech.stop();
+    };
+  }, [speechText, language, journeyStarted, cardSpeech, phone, selected?.id]);
   useEffect(() => {
     if (playbackPhase !== 'playing' || !playbackDurationMs || reducedMotion) return;
     // Resume from the current progress at the same pace (a pause or a scrub never restarts the route).

@@ -23,11 +23,12 @@ A toilet's name is never replaced by a logo. A text chosen by staff (name, code 
 With a logo on every block at 1920x1080, tier 1: GF 32 both, 10 logo alone, 3 name alone; 01: 31, 9, 4; 02: 17, 0, 0.
 
 ## Only the logo, no background
-No plate, box or frame stands behind a logo, on the map, the card or in the lists (D152).
+No plate, box or frame stands behind a logo on the map or in the lists. The card shows it in a round picture, as social media do (D152).
 
 - **On a block:** a logo gets a thin outline of its own shape only when more than a quarter of it would vanish on that roof (contrast under 2:1): white on a pale roof, gold on gold. Most logos have none. A selected block turns navy, so its logo is checked again against navy.
-- **On the card:** at the side, like a profile picture: the upper half on the photo, the lower half on the white part, with a soft shadow that follows its shape. Right side in Arabic. In the wide Low reach card it stands on the photo's side edge instead.
-- **In lists:** a faint contour, so that a white logo can be seen on white.
+- **On the card:** a flat white circle with a thin grey line and no shadow, half on the photo and half below it. The logo fills it by its real shape and is never cut. Beside it: the name, the place under the name, Offers at the far end. A white logo gets a dark circle. Mirrored in Arabic. In the wide Low reach card the circle stands on the photo's side edge.
+- **A card without a logo**, or whose logo does not load, has the name on the photo as before.
+- **In lists:** only a white logo gets a contour.
 - High contrast and forced colours hide the names on the map, as before, but keep the logos.
 
 ## How it was made
@@ -42,6 +43,7 @@ Branch `feat/map-roof-logos` from `feat/mall-kiosk-features` 15f9f7f. Decisions 
 | `components/map-render/roofLogoAtlas.ts` | Loading, outlines, one texture per floor |
 | `components/map-render/roofLogosModel.ts` | One mesh per floor |
 | `components/PlaceLogo.tsx`, `place-logo.css` | The logo on the card and in lists |
+| `components/logoTone.ts` | Would a logo vanish on a colour, and how it fills the circle. No three.js, so lists stay light |
 | `components/map-render/brokenLogos.ts` | A file that does not load: back to the plain name, tried again later |
 | `components/admin/venue/roof-logo/` | The CMS switch and upload |
 

@@ -11,6 +11,7 @@ import { createPopupBridge } from '../../apps/web/components/room-popup/popupBri
 import { RoomPopupCard } from '../../apps/web/components/room-popup/RoomPopupCard';
 import { mapRasterFor } from '../../apps/web/lib/map-raster';
 import { a11yStore } from '../../apps/web/components/a11y/a11y-store';
+import { OfferMarksProvider } from '../../apps/web/components/offers/OfferMark';
 import floor from '../../data/buildings/B03/GF.json';
 
 beforeAll(() => { globalThis.ResizeObserver = class { observe() {} unobserve() {} disconnect() {} } as unknown as typeof ResizeObserver; });
@@ -197,20 +198,27 @@ describe('a shop\'s logo on the card (D130)', () => {
   const card = (item: Room, language: 'en' | 'ar' = 'en') => { cleanup(); render(<RoomPopupCard room={item} content={content} floor={floor.floor as Floor} language={language} />); return screen.getByTestId('room-details'); };
   const parts = (element: HTMLElement) => [...element.children].map(child => child.classList[child.classList.length - 1]);
 
-  it('stands between the photo and the body, outside both, so neither clips or scrolls it; the same in Arabic', () => {
+  it('heads the card below the photo, outside the body\'s scroll: logo, then name, code and floor, one heading; the same in Arabic', () => {
     for (const [language, dir] of [['en', 'ltr'], ['ar', 'rtl']] as const) {
       const element = card(shop, language);
-      expect(element.getAttribute('dir')).toBe(dir); expect(parts(element)).toEqual(['rp-hero', 'rp-logo', 'rp-body']);
-      expect(element.querySelector('.rp-logo img')!.getAttribute('src')).toBe(logo); expect(element.querySelector('.rp-over img')).toBeNull();
+      expect(element.getAttribute('dir')).toBe(dir); expect(parts(element)).toEqual(['rp-hero', 'rp-head', 'rp-body']);
+      const head = element.querySelector<HTMLElement>('.rp-head')!; expect(parts(head)).toEqual(['rp-logo', 'rp-id']);
+      expect(head.querySelector('.rp-logo img')!.getAttribute('src')).toBe(logo); expect(element.querySelector('.rp-over')).toBeNull();
+      expect(within(element).getAllByRole('heading')).toHaveLength(1); expect(head.querySelector('.rp-meta')!.textContent).toBe(`${room.code} · ${floor.floor.name[language]}`);
     }
   });
-  it('leaves a card without a logo, or with one that does not load, as it was', () => {
-    const plain = card(room); expect(parts(plain)).toEqual(['rp-hero', 'rp-body']); const markup = plain.innerHTML;
+  it('keeps the offers mark beside the place line, and on a card without a logo inside it, as before', () => {
+    const marked = (item: Room) => { cleanup(); render(<OfferMarksProvider value={{ label: 'Offers', roomIds: new Set([room.id]) }}><RoomPopupCard room={item} content={content} floor={floor.floor as Floor} language="en" /></OfferMarksProvider>); return screen.getByTestId('offer-mark').parentElement!.className; };
+    expect(marked(shop)).toBe('rp-id'); expect(marked(room)).toBe('rp-meta');
+  });
+  it('leaves a card without a logo, or with one that does not load, with the name on the photo', () => {
+    const plain = card(room); expect(parts(plain)).toEqual(['rp-hero', 'rp-body']); expect(plain.querySelector('.rp-hero .rp-over h2')).toBeTruthy(); const markup = plain.innerHTML;
     const failing = card(shop); fireEvent.error(failing.querySelector('.rp-logo img')!); expect(parts(failing)).toEqual(['rp-hero', 'rp-body']); expect(failing.innerHTML).toBe(markup);
   });
-  it('has no plate, box or border, and its place follows the reading direction', () => {
+  it('shows the bare logo in the lists, and a round one on the card, placed by the reading direction', () => {
     const css = readFileSync('apps/web/components/place-logo.css', 'utf8');
-    for (const [, rule] of css.matchAll(/(?:\.place-logo|\.rp-logo|\.lr-logo|\.room-symbol-logo)\{([^}]*)\}/g)) expect(rule).not.toMatch(/background|border|box-shadow/);
-    expect(css).toMatch(/\.rp-logo\{[^}]*margin-inline-start:var\(--rp-pad\)/);
+    for (const [, rule] of css.matchAll(/(?:\.place-logo|\.lr-logo|\.room-symbol-logo)\{([^}]*)\}/g)) expect(rule).not.toMatch(/background|border|box-shadow/);
+    expect(css).toMatch(/\.rp-logo\{[^}]*border-radius:50%[^}]*border:var\(--rp-line-w\) solid var\(--rp-logo-line\)/); expect(css).not.toContain('box-shadow');
+    expect(css).not.toMatch(/(?:margin|padding|inset)-(?:left|right)|[{;](?:left|right):/);
   });
 });

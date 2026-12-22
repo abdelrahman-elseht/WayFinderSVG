@@ -8,7 +8,7 @@ test.skip(!username || !password, 'needs QA_ADMIN and a dev server with throw-aw
 test.use({ httpCredentials: { username, password }, baseURL: `http://localhost:${port}`, trace: 'off', viewport: { width: 1920, height: 1080 } }); test.describe.configure({ mode: 'serial', timeout: 90_000 });
 const shot = async (page: Page, name: string) => { if (shots) await page.screenshot({ path: `${shots}/${name}.png` }); };
 const ready = (page: Page) => expect(page.getByTestId('floor-map')).toHaveAttribute('data-drawing-ready', 'true', { timeout: 60_000 });
-const BOOKS = 'B03-GF-G-24', COFFEE = 'B03-GF-G-47';
+const BOOKS = 'B03-GF-G-24', COFFEE = 'B03-GF-G-47', CAFETERIA = 'B03-GF-G-18';
 const openDirectory = async (page: Page) => {
   await page.locator('.directory-toggle').click();
   if (await page.getByTestId('room-directory').count() === 0) await page.getByRole('button', { name: 'Browse', exact: true }).click();
@@ -142,13 +142,13 @@ type Playback = { progress(): number; phase(): string; duration(): number };
 test('the route: Pause holds the progress, Play goes on from there', async ({ page }) => {
   // The config asks for reduced motion, which completes a route at once.
   await page.emulateMedia({ reducedMotion: 'no-preference' });
-  await page.addInitScript(fakeSpeech); await page.goto('/?screen=demo'); await ready(page); await openDirectory(page); await choose(page, BOOKS);
+  await page.addInitScript(fakeSpeech); await page.goto('/?screen=demo'); await ready(page); await openDirectory(page); await choose(page, CAFETERIA); // far enough to press Pause in time
   await page.locator('.room-popup .rp-go').click();
   const progress = () => page.evaluate(() => (window as unknown as { __playback: Playback }).__playback.progress());
   const phase = () => page.evaluate(() => (window as unknown as { __playback: Playback }).__playback.phase());
   await expect.poll(phase, { timeout: 30_000 }).toBe('playing');
   await page.waitForFunction(() => (window as unknown as { __playback: Playback }).__playback.progress() > 0.1, null, { polling: 50 });
-  const toggle = page.getByTestId('playback-toggle'); await toggle.click();
+  const toggle = page.getByTestId('playback-toggle'); await toggle.click({ timeout: 10_000 });
   await expect.poll(phase).toBe('paused'); const kept = await progress(); expect(kept).toBeGreaterThan(0.1); expect(kept, 'paused before arriving').toBeLessThan(1);
   await page.waitForTimeout(2000); expect(await progress()).toBe(kept); expect(await phase()).toBe('paused'); await shot(page, '4-route-paused');
   // Every frame from the press on is recorded, so a drop to 0 cannot hide between two looks.

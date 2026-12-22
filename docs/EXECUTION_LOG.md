@@ -126,3 +126,13 @@ Branch `opt/optimisation01-search-labels`. Decision record: D061.
 - Report: GF start, destination Bionics and Rehabilitation Lab (F-11, First Floor), Go here, escalator; on arrival the Library (F-31) card opened. Reproduced in Chromium with touch (dev build, 1080x1920): the tap that dismisses "Going to First Floor" selected the block under the finger (Library), while the destination select, route and playback stayed on F-11. Same result at 7fe3031 (card "LIBRARY"), so it is not from today's list/label commits.
 - Cause and fix: D063 (`FloorChangeNotice` stays the target of the tap that ends it; `.floor-notice.is-closing.is-held` in kiosk.css).
 - Test: `tests/integration/transition-keeps-destination.test.tsx` (6 of 7 failed before the fix, all pass after); `floor-change-notice.test.tsx` unchanged and passing.
+
+## Logos under 5 KB, round logo on the card, circular rewind, a real pause - 22 December 2026
+- Branch `claude/wonderful-cerf-crhvdn` from `feat/mall-kiosk-features` 6eff7c3 (after `feat/map-ground` and `feat/map-roof-logos`). Decisions D150 to D152; open points in `KNOWN_ISSUES.md`.
+- New `lib/media-compress/clean-edges.ts`; the AVIF worker can encode other pixels than it measures against (logos only). `cardSpeech.ts` has a `paused` state and `pause()`.
+- The plate behind logos is gone on the map and in lists; the card of a shop with a logo has a social media style header (`place-logo.css`, `logoTone.ts`, `RoomPopupCard.tsx`).
+- Muting a paused card keeps its place; switching the language of a paused card no longer starts the voice.
+- Older faults fixed on the way: the room drawing on the phone card was 24 px wide; More was indented on the phone and Low reach cards.
+- Measured: a one-colour script mark of 187,684 bytes (PNG, 2000 x 1319) is stored as 3,670 bytes (AVIF, 192 x 192). The three invented logos of the browser test: 3,146, 4,078 and 4,993 bytes. A route paused at 52.2% stood still for 3 s and went on from there.
+- Tests: `tests/e2e/logo-and-card-audio.qa.spec.ts` 3 of 3, `roof-logos.qa.spec.ts` 5 of 5 (on fresh demo data: it counts `.webp` files only). Type check, `validate:data`, `test:data` (31) and the production build pass. Full Vitest: first half (773 tests) has no failure that 6eff7c3 does not have; second half still running at this commit.
+- Not checked: a real screen, a real phone, a real voice.

@@ -4,13 +4,14 @@
 import * as THREE from 'three';
 import { enqueueIdle } from '../../lib/idle-queue';
 import { reportBrokenLogo } from './brokenLogos';
-import { contrastRatio, luminance } from './roofInk';
+import { OUTLINE_DARK, outlineFor, readLogo, type LogoRead } from '../logoTone';
+// What a logo needs is decided in logoTone.ts, which the lists and cards use too.
+export { OUTLINE_DARK, OUTLINE_LIGHT, outlineFor, readLogo, type LogoRead } from '../logoTone';
 
 /** Transparent edge of a cell, so neighbours never mix when the map is far away. */
 const GAP = 8;
 /** The outline's width, as a share of the cell's side. */
 const LINE = .03;
-export const OUTLINE_DARK = '#17212B', OUTLINE_LIGHT = '#FFFFFF';
 const LOAD_TIMEOUT_MS = 15_000, RETRY_MS = 2_000, PARALLEL = 4;
 
 /** Side of a cell, px: the stored logo's own size (192) while the texture stays within 2048 px, less on a floor with very many logos. */
@@ -25,28 +26,6 @@ export function atlasGrid(count: number) {
   return { size, width, height, at, cell };
 }
 
-export interface LogoRead { box: { x: number; y: number; width: number; height: number }; /** WCAG relative luminance of each solid pixel. */ solid: number[] }
-const linear = (v: number) => { const s = v / 255; return s <= .03928 ? s / 12.92 : ((s + .055) / 1.055) ** 2.4; };
-/** What a logo's own pixels (RGBA) say: `box` is the part that is not transparent, `solid` how light each of its solid pixels is. */
-export function readLogo(data: Uint8ClampedArray, width: number, height: number): LogoRead | null {
-  let x0 = width, y0 = height, x1 = -1, y1 = -1; const solid: number[] = [];
-  for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
-    const i = (y * width + x) * 4; const alpha = data[i + 3];
-    if (alpha < 24) continue;
-    x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y);
-    if (alpha >= 128) solid.push(.2126 * linear(data[i]) + .7152 * linear(data[i + 1]) + .0722 * linear(data[i + 2]));
-  }
-  if (x1 < 0) return null;
-  return { box: { x: x0, y: y0, width: x1 - x0 + 1, height: y1 - y0 + 1 }, solid };
-}
-
-/** The outline a logo needs on a roof: none, unless more than a quarter of its solid pixels have contrast under 2:1 there; then the tone that stands out from the roof. */
-export function outlineFor(solid: readonly number[], roof: string): string | null {
-  const under = luminance(roof); let lost = 0;
-  for (const l of solid) if ((Math.max(l, under) + .05) / (Math.min(l, under) + .05) < 2) lost++;
-  if (!(lost > solid.length * .25)) return null;
-  return contrastRatio(OUTLINE_DARK, roof) >= contrastRatio(OUTLINE_LIGHT, roof) ? OUTLINE_DARK : OUTLINE_LIGHT;
-}
 /** One cell per picture and outline: the same logo on two roof colours may need two. */
 export const cellKey = (url: string, outline: string | null) => `${url}|${outline ?? ''}`;
 

@@ -190,7 +190,7 @@ describe('F2: Rewind, Pause and Play', () => {
     expect(speak).toHaveBeenLastCalledWith(model.text, 'en', expect.objectContaining({ startAt: 0 }));
   });
 
-  it('muting while paused (the app then stops the store) clears the pause', () => {
+  it('a muted card whose store was stopped shows no pause and has disabled controls', () => {
     const { speech, model, card } = setup('en');
     act(() => speech.speak(model.text, 'en', 5));
     act(() => speech.pause());

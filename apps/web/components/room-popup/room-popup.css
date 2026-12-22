@@ -9,6 +9,11 @@
   --rp-fs-title:22px;--rp-fs-meta:13px;--rp-fs-body:14px;--rp-fs-btn:16px;--rp-fs-start:13px;--rp-fs-cap:10px;--rp-fs-pill:14px;--rp-fs-code:12px;
   --rp-ink:#1c2541;--rp-muted:#5d6785;--rp-scrim:rgba(11,23,60,.82);
   --rp-fade:.38;--rp-word-ms:220ms;--rp-shadow:0 4px 12px rgba(28,37,65,.22);--rp-pill-shadow:0 4px 12px rgba(26,77,156,.3);--rp-open:160ms;
+  /* A shop card's profile header and the logos in lists (place-logo.css). The name is a step below a card title; English and Arabic share all of these. */
+  --rp-fs-name:16px;--rp-fw-bold:700;--rp-fw-regular:400;--rp-lh-name:1.3;--rp-lh-meta:1.35;--rp-lh-text:1.5;--rp-gap-xs:4px;--rp-mark-gap:6px;--rp-mark-pad:8px;--rp-r-round:999px;
+  --rp-logo-size:68px;--rp-logo-inset:.16;--rp-logo-line:#DBDBDB;--rp-logo-dark:#17212B;--rp-logo-edge:rgba(91,103,138,.75);--rp-logo-edge-step:.6px;--rp-logo-row:40px;--rp-logo-lr:44px;
+  --rp-line-w:1px;--rp-line-w-strong:2px;--rp-z-head:3;--rp-max-h:640px;--rp-dock-photo:38%;--rp-dock-hero:30%;--rp-phone-hero:34%;
+  --rp-mark-bg:#EBCB7E;--rp-mark-ink:#5C4300;
 }
 .room-popup,.room-popup-label{position:absolute;left:0;top:0;width:0;height:0;z-index:38;pointer-events:none;transform-origin:0 0;will-change:transform,opacity;--popup-bg:var(--white);--popup-line:var(--brand-light);--popup-bw:1px;--rp-zoom:calc(var(--rp-fit,1) * var(--a11y-text,1));--rp-pill-bg:var(--brand)}
 .room-popup-label{z-index:37}

@@ -29,6 +29,8 @@
 .ph-sheet p{margin:0}
 .ph-sheet small{display:block;font-size:.84em;color:var(--muted)}
 .ph-sheet svg{width:24px;height:24px}
+/* The room drawing on the card is a picture, not an icon: it fills the photo area. */
+.ph-sheet .rp-drawing svg{width:100%;height:100%}
 .ph-sheet :is(button,input):focus-visible{outline:3px solid var(--brand-navy);outline-offset:2px}
 .ph-button{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:var(--ph-target);padding:8px 16px;border:2px solid var(--brand);border-radius:14px;background:var(--white);color:var(--brand);font-size:1.06em;font-weight:700;line-height:1.3;overflow-wrap:anywhere}
 .ph-button.ph-main{background:var(--brand);color:var(--white)}
