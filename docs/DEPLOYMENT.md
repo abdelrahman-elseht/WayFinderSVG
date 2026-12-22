@@ -45,7 +45,7 @@ npm start
 
 For deployment from a checkout, retain `node_modules`, `apps/web/.next`, `apps/web/public`, the root manifest/lockfile, and the Next.js configuration. This project currently uses Next's normal Node server, not a standalone-output package or static export. Source PDFs and full extraction JSON are audit inputs, not public assets. Do not copy `maps/B03/GF/source` into the public directory. Inter and Noto Sans Arabic are bundled locally, with no runtime font CDN request.
 
-The CMS writes content overrides and uploaded room media to local disk by default. On deployments with ephemeral filesystems, mount persistent storage and set `WAYFINDING_CONTENT_STORE` to a durable JSON-file path and `WAYFINDING_MEDIA_STORE` to a durable directory writable by the Node process. Media upload is Node-runtime only; no object-storage provider is configured. Upload limits are 20 MB and JPEG, PNG, WebP, MP4, or WebM with matching filename extension and file signature.
+The CMS writes content overrides and uploaded room media to local disk by default. On deployments with ephemeral filesystems, mount persistent storage and set `WAYFINDING_CONTENT_STORE` to a durable JSON-file path (Ground Floor uses it as given, the other floors add `.01` and `.02` to it) and `WAYFINDING_MEDIA_STORE` to a durable directory writable by the Node process. Media upload is Node-runtime only; no object-storage provider is configured. Upload limits are 20 MB and JPEG, PNG, WebP, MP4, or WebM with matching filename extension and file signature.
 
 In `/cms`, named color categories manage presentation colors independently of semantic room categories. Assign a category to the active room or selected rooms in bulk; renaming/recoloring updates every assignment. Unassign rooms before deleting their category. The sticky desktop preview shows unsaved changes immediately, with a room extrusion above the full destination card; narrow layouts stack these panels. Navigation/audio buttons are inactive in preview. Source geometry and names remain read-only, and missing geometry/WebGL produces an explicit drawing fallback.
 
@@ -104,7 +104,7 @@ npm run test:data
 npm run build
 ```
 
-An unavailable room remains searchable and its details remain visible, but the directory must not offer it as a route destination or starting point. Restore availability by removing the room entry (or setting `status` to `available`) and rerun the same commands. Do not edit `data/buildings/B03/GF.json` by hand; it is generated output.
+An unavailable room remains searchable and its details remain visible, but it cannot be chosen as a route destination: the button on its card reads "Not available now" and the recorded reason is shown (D092). It can still be a starting point, because a visitor may be standing at its door. Restore availability by removing the room entry (or setting `status` to `available`) and rerun the same commands. Do not edit `data/buildings/B03/GF.json` by hand; it is generated output.
 
 Confirm the kiosk's physical placement with facility staff and relate it to the current drawing. Record the evidence with the semantic generation/review inputs, add the correct graph node, and set that kiosk's `nodeId` and status only after verification. Update the generation source as well as generated JSON so a subsequent pipeline run does not erase the configuration. A confirmed kiosk must reference a confirmed node on the same building/floor; the validator enforces this.
 

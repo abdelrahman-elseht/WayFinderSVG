@@ -2,9 +2,9 @@
 
 ## Content Studio (`/cms`)
 
-The authenticated `/cms` editor manages only B03 Ground Floor `RoomContent`.
+The authenticated `/cms` editor manages the `RoomContent` of B03 GF, 01 and 02.
 Draft and published overrides are atomically written to
-`WAYFINDING_CONTENT_STORE`, or `.data/content-overrides/B03-GF.json` by default.
+`WAYFINDING_CONTENT_STORE`, or `.data/content-overrides/B03-<floor>.json` by default.
 Draft saves do not affect visitors; publishing makes the override available to
 the public app on its next request. The content store and uploaded assets use
 local disk by default (`.data/content-overrides` and `.data/media`). Deployments
@@ -47,7 +47,7 @@ The complete source/semantic bundle is available as configured floor `01`; inter
 - Five schedule entries (F-10, F-18, F-28, F-29, F-45) have no usable source plan marker. The review accounts for all 59 entries; the runtime directory correctly contains 54.
 - F-17 has competing stair identities; F-49 lacks a mapped exterior walking surface; F-57 lacks a continuous supported corridor approach. These three endpoints remain null. F-30 now has a source-door landing connection. Other approaches are candidate drawing evidence; connectivity and physical access are separate.
 - No First Floor kiosk/default start, metre scale, photographs, confirmed accessibility or cross-floor connections are supplied. Accessible-only therefore rejects the unknown links. Shared-suite changing-room approaches retain bilingual qualifications.
-- Existing UI limitations carried to phase 3 include `Go here` retaining Browse mode and operational availability gating. The source-texture letterboxing/alignment defect is fixed: CAD pixels now span the canonical viewBox, and selection no longer lifts footprints off the plan. No facility approval is implied by the phase 2 bundle.
+- Existing UI limitations carried to phase 3 include `Go here` retaining Browse mode (availability gating is done: D092). The source-texture letterboxing/alignment defect is fixed: CAD pixels now span the canonical viewBox, and selection no longer lifts footprints off the plan. No facility approval is implied by the phase 2 bundle.
 - Browser sessions request an absent `favicon.ico` (404), inherited from GF. Model-driven tester-army exploration requires a provider key or saved e2e subscription login; this environment currently has neither. Deterministic e2e runs are reported separately.
 - AXI Chrome captures after route selection show black unselected room roofs (`axi-route-en.png`, `axi-mobile-ar.png`); its default capture and Playwright route captures show the expected shading. This observed renderer issue needs phase 3/4 browser diagnosis; it does not establish a geometry or routing failure. No shading fix or cross-browser visual approval is claimed in phase 2.
 
@@ -167,3 +167,10 @@ omit that connector.
 
 - `TransitionChoiceDialog`'s backdrop closes on `onMouseDown` (tap outside the dialog = cancel). The rest of that tap (click) can reach the map under the finger and select the block there; the floor-change notice had the same flaw and is fixed (D063). The dialog's cancel also clears the destination, so the visible effect is a stray card, not a wrong route. Not changed here (out of scope of the report); the same "stay the target until the click" rule would fix it.
 - Other overlays that remove themselves on pointer-down were not audited beyond these two.
+
+## Shops (D090 to D092)
+
+- **G-28 Clinic is not a destination now**, because `availability.json` marks it unavailable. If it is open, remove its entry there and regenerate, or give it a shop record in the CMS.
+- Notes and descriptions of **other** blocks can still name a former neighbour (for example "through Reception"): they are free text of the drawing data. Edit the text in the CMS room editor, or the drawing data.
+- A facility tag (`roomTags`) stays on a block when a shop is put on it, by design (D064). Remove the tag if the shop took the place of a toilet or prayer room.
+- Logos are not on roofs: no spare frame time could be shown without the real kiosk.
