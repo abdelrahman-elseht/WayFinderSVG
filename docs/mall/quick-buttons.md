@@ -48,7 +48,8 @@ The seed adds: ATMs (GF, 01), a second exit (GF), an information desk (02), two 
 
 Care:
 
-- The pictures are drawn at seed time (nothing binary is committed) into the media folder.
+- The pictures are drawn at seed time (nothing binary is committed) into the media folder. They stay there after `demo:remove`; nothing shows them.
+- A real shop on one of the four demo blocks (G-24, G-46, G-47, F-55) is covered by the demo shop until `demo:remove`.
 - `demo:remove` restores the file from before the first seed, so **anything saved in the CMS while the demo was on is lost with it**. Do not use it on a venue that is being edited.
 - The same environment variables as the server are honoured: `WAYFINDING_VENUE_STORE`, `WAYFINDING_MEDIA_STORE`. Without them both are under `.data/` in the repository folder.
 

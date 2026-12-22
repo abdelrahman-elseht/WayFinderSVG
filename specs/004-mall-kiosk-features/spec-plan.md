@@ -344,10 +344,10 @@ Counts are added up per **UTC** hour, type, item and source (screen or phone) in
 
 The endpoint is public, so the numbers are a guide for decisions, not proof for billing. The report says so.
 
-- [ ] **T601** `lib/analytics-store.ts`: hourly totals, atomic writes, month files. Tests: daylight saving, zone change, restart, failed write.
-- [ ] **T602** `POST /api/events`: accepts only the types and published ids above, in small batches. Generous limits, since all phones on the mall Wi-Fi can share one address, plus a total cap. The CMS shows how many events were dropped.
-- [ ] **T603** `lib/track.ts`: the only place in the client that sends events. It never delays the page.
-- [ ] **T604** `Reports` tab: "Most searched" and "Most visited" as two lists, top QR points, an hour-by-weekday grid, ranges of 7, 30 and 90 days, CSV.
+- [x] **T601** `lib/analytics-store.ts`: hourly totals, atomic writes, month files. Tests: daylight saving, zone change, restart, failed write.
+- [x] **T602** `POST /api/events`: accepts only the types and published ids above, in small batches. Generous limits, since all phones on the mall Wi-Fi can share one address, plus a total cap. The CMS shows how many events were dropped.
+- [x] **T603** `lib/track.ts`: the only place in the client that sends events. It never delays the page.
+- [x] **T604** `Reports` tab: "Most searched" and "Most visited" as two lists, top QR points, an hour-by-weekday grid, ranges of 7, 30 and 90 days, CSV.
 
 **Accepted when** a scripted day of known events gives exactly those totals; the stored files contain no address, text or identifier; turning the endpoint off changes nothing for visitors.
 

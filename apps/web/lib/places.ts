@@ -12,6 +12,8 @@ export type PointPlace = Room & { venuePoint: LinkedPoint };
 
 const PREFIX = 'point:';
 export const pointPlaceId = (pointId: string) => `${PREFIX}${pointId}`;
+/** The id a room or point has in the published data, from the id the page uses for the place. */
+export const publishedId = (placeId: string) => placeId.startsWith(PREFIX) ? placeId.slice(PREFIX.length) : placeId;
 export const isPointPlace = (place: object | null | undefined): place is PointPlace => !!place && 'venuePoint' in place;
 export const pointIcon = (point: VenuePoint): PointIcon => point.facility ?? 'place';
 

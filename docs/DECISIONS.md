@@ -489,3 +489,18 @@ T501 to T504. Code: `lib/nearest-place.ts`, `lib/quick-places.ts`, `components/q
 - **Low reach**: beside the section buttons, so every section has them.
 - **Demo places are a command, not data**: `npm run demo:seed` and `demo:remove` (`scripts/demo/`). This is the one exception to "never invent positions" in AGENTS.md, asked for by the product owner, for demo records only, each named DEMO.
 
+## D120 - Usage is counted by hour, never by person (2026-12-22)
+
+- Counts per UTC hour, type, item and source in month files (docs/mall/analytics.md). Numbers D120 to D129 are kept for this feature so parallel mall branches do not clash.
+- One limit for everybody, none per address: phones on one Wi-Fi share it, and no address is read.
+- Writes are synchronous, once a minute and on shutdown, so no lock is needed inside the one server process.
+
+## D121 - Reports read the hours in the venue's time zone (2026-12-22)
+
+- Stored in UTC and converted only in the report, so daylight saving or a corrected zone does not spoil old numbers.
+
+## D122 - What one visit and one route are (2026-12-22)
+
+- A screen counts a visit on the first input after it opened or was reset; a phone at most once in 2 hours.
+- A route counts once per chosen destination: replay, a new start or another lift is not a second count.
+- A quick button counts once per press, by type; the route it draws is counted as a route too.
