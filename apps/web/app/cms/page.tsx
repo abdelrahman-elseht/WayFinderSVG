@@ -1,6 +1,6 @@
 import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
-import { adminAuthorized } from '../../lib/admin-auth';
+import { adminSignIn } from '../../lib/admin-auth';
 import { cmsFloorSource, contentRevision, isCmsFloorId, readContentState } from '../../lib/content-store';
 import type { Floor, Room } from '@wayfinding/map-engine';
 import CmsEditor from '../../components/admin/CmsEditor';
@@ -12,7 +12,8 @@ import { readSettingsState, settingsRevision } from '../../lib/kiosk-settings-st
 export const dynamic = 'force-dynamic';
 
 export default async function CmsPage({ searchParams }: { searchParams: Promise<{ floorId?: string; tab?: string }> }) {
-  if (!adminAuthorized(await headers())) redirect('/admin');
+  // proxy.ts does not cover /cms, so the wait after wrong attempts happens here too.
+  if (await adminSignIn(await headers()) !== 'ok') redirect('/admin');
   const params = await searchParams;
   const requested = params.floorId ?? 'GF';
   const initialTab = isCmsTab(params.tab) ? params.tab : 'rooms';

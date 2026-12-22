@@ -2,7 +2,7 @@
 
 Client and server helpers for the kiosk app that are not React components. Components live in `../components`; data contracts in `../../../docs/DATA_CONTRACTS.md`.
 
-Boundaries: no JSX here. Files that touch the filesystem (`atomic-file`, `*-store`, `media-upload`, `admin-auth`, `low-reach-room-ids`) are server only. Everything else is client safe.
+Boundaries: no JSX here. Files that touch the filesystem (`atomic-file`, `*-store`, `media-upload`, `admin-auth`, `admin-request`, `low-reach-room-ids`, `published-floors`, `screen-presence`, `venue-admin`, `venue-response`) are server only. Everything else is client safe.
 
 Key files for the route and speed work:
 - `route-prep.ts`: route, smoothing and speculation caches; `route-worker/` runs them off the main thread.
@@ -14,3 +14,6 @@ Key files for the route and speed work:
 - `kiosk-settings-*`, `low-reach-curation.ts`, `room-stepping.ts`: CMS kiosk settings and Low reach stepping (D026, D036, D037).
 - `media-compress/`: in-browser compression of CMS image and video uploads (SSIM-gated AVIF worker ported from NexTapCodex, WebCodecs video); client only, lazy loaded (D059 and its amendment).
 - `listing-visibility.ts`: which rooms the lists, selects and keyboard search offer (corridors, stairs, lobbies, storage, IT, kitchen and service rooms are not; the map keeps every block). `display-name.ts`: the one formatter for room names on screen (D061).
+- `venue/`: types, rules, defaults and public view of the venue file (D064). Visitor code imports values from `venue/public`, `venue/ids` or `venue/defaults`; `venue/index` carries every validator. Server side: `venue-store` (file), `venue-response` (GET /api/venue), `venue-admin` (CMS state), `published-floors`, `screen-presence`, `admin-request`.
+- `page-role.ts`: screen or visitor page by address. `venue-updates.ts`: what a newer answer of /api/venue means (D065).
+- `admin-auth.ts`: sign-in and the wait after wrong attempts (D066). `atomic-file.ts`: locks and atomic writes.

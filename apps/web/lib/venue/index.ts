@@ -1,16 +1,18 @@
-// Owns: the venue file as a whole: the empty venue, validating all sections together, reading an older or newer file, and the public view.
-// Client safe. Section rules are in the sibling files; persistence is ../venue-store.ts.
-import type { PublicClosure, PublicVenue, VenueClosure, VenueData, VenueProblem } from './types';
+// Owns: the venue file as a whole: validating all sections together and reading an older or newer file.
+// Client safe, but it carries every validator: visitor components import types from here and values from ./public or ./ids. Section rules are in the sibling files; persistence is ../venue-store.ts.
+import type { VenueClosure, VenueData, VenueProblem } from './types';
+import { emptyVenue } from './public';
 import { Checker, type CheckContext } from './check';
-import { checkSettings, DEFAULT_VENUE_SETTINGS } from './settings';
+import { checkSettings } from './settings';
 import { checkPoints, checkRetiredPointIds } from './points';
 import { checkPlaces } from './places';
 import { checkAds } from './ads';
 import { checkOffers } from './offers';
-import { checkRoomTags, DEFAULT_ROOM_TAGS } from './room-tags';
+import { checkRoomTags } from './room-tags';
 import { checkClosures } from './closures';
 
 export * from './types';
+export { emptyVenue, EMPTY_PUBLIC_VENUE, publicVenue } from './public';
 export { newId, VENUE_FLOORS, FACILITIES, LIMITS, SCREEN_ID, isDay, type CheckContext } from './check';
 
 /** The same text for the same data whatever order the fields were written in, so a revision or an "unsaved" mark never depends on field order. */
@@ -18,9 +20,6 @@ export function stableText(value: unknown): string {
   return JSON.stringify(value, (_key, item: unknown) => item && typeof item === 'object' && !Array.isArray(item) ? Object.fromEntries(Object.entries(item).sort(([a], [b]) => a < b ? -1 : 1)) : item);
 }
 
-export function emptyVenue(): VenueData {
-  return { settings: { ...DEFAULT_VENUE_SETTINGS, offersLabel: { ...DEFAULT_VENUE_SETTINGS.offersLabel } }, points: [], retiredPointIds: [], places: [], roomTags: structuredClone(DEFAULT_ROOM_TAGS) as VenueData['roomTags'], ads: [], offers: [] };
-}
 export const VENUE_SECTIONS = ['settings', 'points', 'retiredPointIds', 'places', 'roomTags', 'ads', 'offers'] as const satisfies readonly (keyof VenueData)[];
 
 /** Checks every section and returns a clean copy with every problem found. The copy is safe to store only when there are no problems. */
@@ -56,15 +55,3 @@ export function withVenueDefaults(value: unknown): unknown {
   const settings = source.settings && typeof source.settings === 'object' ? { ...base.settings, ...source.settings } : base.settings;
   return { ...base, ...source, settings };
 }
-
-const NO_CLOSURES: PublicClosure[] = [];
-/** What visitors may see. Inactive points and ads never leave the server. */
-export function publicVenue(published: VenueData, closures: readonly VenueClosure[] = []): PublicVenue {
-  const { retiredPointIds: _retired, ...data } = published;
-  return {
-    ...data, points: data.points.filter(point => point.active && point.link), ads: data.ads.filter(ad => ad.active),
-    closures: closures.length ? closures.map(({ expectedEnd: _end, createdAt: _created, ...closure }) => closure as PublicClosure) : NO_CLOSURES,
-  };
-}
-/** The venue before anyone has published one: the app as it was. */
-export const EMPTY_PUBLIC_VENUE: PublicVenue = publicVenue(emptyVenue());

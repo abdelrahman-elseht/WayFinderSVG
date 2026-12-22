@@ -79,7 +79,7 @@ Shape: `{ "schemaVersion": 1, "draft": V, "published": V, "closures": [C] }`. `V
 - `/api/admin/venue`: GET `VenueAdminState`; POST `{ action: "save" | "publish", draft, revision }` -> the new state, or 422 `{ error, problems: [{ section, id?, field?, message }] }`. Same gate as the other CMS routes (`lib/admin-request.ts`).
 
 Adding a feature on top of it:
-- Read in the visitor app: `useVenue().venue` and `usePageRole()` from `components/venue/VenueProvider.tsx`. No props through `WayfindingApp`.
+- Read in the visitor app: `useVenue().venue` and `usePageRole()` from `components/venue/VenueProvider.tsx`. No props through `WayfindingApp`. Import values from `lib/venue/public`, `ids` or `defaults`, not from `lib/venue` itself: that one carries every validator and would be downloaded by visitors.
 - CMS tab: edit only its file in `components/admin/venue/tabs/`, set `ready: true`, use `useVenueCms()` (`draft`, `edit(section, update)`, `problems`, `rooms`).
 - Work the server must do on Publish (such as a point's `link`): one step in `lib/venue/publish-steps.ts`.
 - Closures: `updateClosures(current => next)` in `lib/venue-store.ts`.
