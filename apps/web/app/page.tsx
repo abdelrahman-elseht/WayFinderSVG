@@ -9,8 +9,9 @@ import secondFloor from '@data/buildings/B03/02.json';
 import secondGraph from '@data/buildings/B03/02.graph.json';
 import secondContent from '@content/B03/02.json';
 import { WayfindingApp } from '../components/WayfindingApp';
-import { publishedContent } from '../lib/content-store';
-import { publishedNavigation } from '../lib/navigation-store';
+import { VenueProvider } from '../components/venue/VenueProvider';
+import { publishedFloorBundles } from '../lib/published-floors';
+import { venueResponse } from '../lib/venue-response';
 import { publishedSettings } from '../lib/kiosk-settings-store';
 import { publicFloorDirectories, publicMapBundle } from '../lib/public-navigation-bundle';
 import type { FloorBundle } from '@wayfinding/map-engine';
@@ -46,13 +47,9 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ f
     const kiosk = registry.getKiosk(kioskId);
     if (!kiosk || kiosk.buildingId !== buildingId) throw new Error(`Kiosk ${kioskId} is not registered in building ${buildingId}`);
   }
-  const floorBundles: FloorBundle[] = await Promise.all((['GF', '01', '02'] as const).map(async id => {
-    if (id === '02') return publishedNavigation(id, secondFloor, secondGraph, secondContent);
-    const ground = id === 'GF';
-    const contents = await publishedContent(id).catch(() => ground ? content : firstContent);
-    if (ground && diagnosticMode) return { ...registry.getFloor(buildingId, id)!, contents };
-    return publishedNavigation(id, ground ? floor : firstFloor, ground ? graph : firstGraph, contents);
-  }));
+  const diagnosticGround = diagnosticMode ? (contents: FloorBundle['contents']): FloorBundle => ({ ...registry.getFloor(buildingId, 'GF')!, contents }) : undefined;
+  const [floorBundles, settings] = await Promise.all([publishedFloorBundles(diagnosticGround), publishedSettings()]);
+  const venue = await venueResponse({ bundles: floorBundles, settings });
   // Memoised on the identity of the validated bundles, so it is rebuilt only when a floor revision changes.
   const { publicFloorBundles, directories } = publicFloorDirectories(floorBundles);
   const initialBundle = publicMapBundle(floorBundles.find(item => item.floorData.floor.id === floorId) ?? bundle);
@@ -62,6 +59,6 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ f
       position: 'fixed', top: 8, left: 8, zIndex: 10000, padding: '8px 12px',
       background: '#fff3cd', color: '#422006', border: '2px solid #b45309', fontWeight: 700,
     }}>DEVELOPMENT TEST ONLY | Navigation V2 diagnostic candidate | G-39 and G-40 have no incident edges</aside>}
-    <WayfindingApp floorBundle={initialBundle} initialGraphLoaded={false} floorDirectories={directories} initialRevision={initialRevision} floorOptions={publicFloorBundles.map(item => item.floorData.floor)} configuredKioskId={kioskId} settings={await publishedSettings()} />
+    <VenueProvider initial={venue}><WayfindingApp floorBundle={initialBundle} initialGraphLoaded={false} floorDirectories={directories} initialRevision={initialRevision} floorOptions={publicFloorBundles.map(item => item.floorData.floor)} configuredKioskId={kioskId} settings={settings} /></VenueProvider>
   </>;
 }
