@@ -3,7 +3,7 @@
 // The quality model (SSIM floor, grid search, rescue cap, encoder settings) is ported from NexTapCodex release/staging (0268f0a)
 // workers/phase1-foundation/src/browser-media/{automatic-compression-worker.ts, quality-search.ts} and domain/media-slots.ts.
 
-export type MediaKind = 'image' | 'video' | 'poster';
+export type MediaKind = 'image' | 'video' | 'poster' | 'ad';
 
 /**
  * A stored image slot: the largest box the kiosk ever paints the picture in, plus the byte caps of the quality search.
@@ -32,7 +32,18 @@ export const IMAGE_SLOT: ImageSlot = { width: 1152, height: 705, longSide: 1152,
  * 1280 px wide), so 960 x 540 (16:9, 1.35x the box) is it: never cropped, never upscaled.
  */
 export const POSTER_SLOT: ImageSlot = { width: 960, height: 540, longSide: 960, cap: 36 * 1024, rescueCap: 52 * 1024 };
-export const slotFor = (kind: Exclude<MediaKind, 'video'>): ImageSlot => (kind === 'poster' ? POSTER_SLOT : IMAGE_SLOT);
+/**
+ * An ad picture fills a whole screen (spec 004 T412, D082). 1920 x 1080 covers a Full HD screen in either direction: fitSlot() keeps a 1080 x 1920 portrait picture whole.
+ * A 4K screen enlarges it, as it does an ad video (720p); raise both together once a 4K screen is measured to cope. The box is 2.55 times the room photo's, and an ad
+ * has small text and hard edges, so its caps are about 4 times larger: at most 200 KB (about 1 s at 1.6 Mbps), 320 KB when the quality floor needs it.
+ */
+export const AD_SLOT: ImageSlot = { width: 1920, height: 1080, longSide: 1920, cap: 200 * 1024, rescueCap: 320 * 1024 };
+const SLOTS: Record<Exclude<MediaKind, 'video'>, ImageSlot> = {
+  image: IMAGE_SLOT,
+  poster: POSTER_SLOT,
+  ad: AD_SLOT,
+};
+export const slotFor = (kind: Exclude<MediaKind, 'video'>): ImageSlot => SLOTS[kind];
 
 /**
  * The quality floor: the stored picture must reach this structural similarity to the resized original (NexTap SSIM_FLOOR is 0.95). WayFinder uses 0.96: the

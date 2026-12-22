@@ -1,5 +1,5 @@
 import { createHash, randomUUID } from 'node:crypto';
-import { mkdir, open, realpath, rename, rm } from 'node:fs/promises';
+import { mkdir, open, realpath, rename, rm, stat, type FileHandle } from 'node:fs/promises';
 import path from 'node:path';
 
 export const MAX_MEDIA_BYTES = 20 * 1024 * 1024;
@@ -57,14 +57,44 @@ export async function storeMedia(file: File) {
   return { url: `/api/media/${name}`, type: file.type };
 }
 
-export async function readStoredMedia(name: string) {
+/** A stored file by its public name, without opening it. Null for any name this store did not make. */
+export async function findStoredMedia(name: string): Promise<{ path: string; type: string; size: number } | null> {
   if (!/^[a-f0-9]{64}\.(?:jpg|png|webp|avif|mp4|webm)$/.test(name)) return null;
-  const base = root();
+  const type = [...allowed].find(([, extension]) => extension === path.extname(name))?.[0];
+  if (!type) return null;
   try {
-    const safeRoot = await realpath(base);
+    const safeRoot = await realpath(root());
     const target = path.resolve(safeRoot, name);
     if (path.dirname(target) !== safeRoot) return null;
-    const { readFile } = await import('node:fs/promises');
-    return { bytes: await readFile(target), type: [...allowed].find(([, ext]) => ext === path.extname(name))?.[0] };
+    const info = await stat(target);
+    return info.isFile() ? { path: target, type, size: info.size } : null;
   } catch { return null; }
+}
+
+const STREAM_CHUNK_BYTES = 64 * 1024;
+/** Bytes `start` to `end` (inclusive), read a chunk at a time as the client takes them. The file opens at the first read and closes at the end, on an error, or when the client leaves. */
+export function streamStoredMedia(target: string, start: number, end: number): ReadableStream<Uint8Array> {
+  let handle: FileHandle | undefined; let position = start;
+  const close = async () => { const open = handle; handle = undefined; await open?.close(); };
+  return new ReadableStream<Uint8Array>({
+    async pull(controller) {
+      try {
+        if (position > end) { await close(); controller.close(); return; }
+        handle ??= await open(target, 'r');
+        const chunk = new Uint8Array(Math.min(STREAM_CHUNK_BYTES, end - position + 1));
+        const { bytesRead } = await handle.read(chunk, 0, chunk.length, position);
+        if (bytesRead === 0) throw new Error('Media file ended early.');
+        position += bytesRead;
+        controller.enqueue(bytesRead === chunk.length ? chunk : chunk.subarray(0, bytesRead));
+        if (position > end) { await close(); controller.close(); }
+      } catch (error) { await close().catch(() => {}); throw error; }
+    },
+    cancel: close,
+  }, { highWaterMark: 0 });
+}
+
+export async function readStoredMedia(name: string) {
+  const media = await findStoredMedia(name);
+  if (!media) return null;
+  try { const { readFile } = await import('node:fs/promises'); return { bytes: await readFile(media.path), type: media.type }; } catch { return null; }
 }

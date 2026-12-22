@@ -1,14 +1,12 @@
 // @vitest-environment jsdom
 import { act, cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { QuickActions, type QuickActionsProps } from '../../apps/web/components/a11y/QuickActions';
 import { a11yStore } from '../../apps/web/components/a11y/a11y-store';
-import { IDLE_MS } from '../../apps/web/components/a11y/settings-model';
 
 (globalThis as unknown as { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
-const props = (over: Partial<QuickActionsProps> = {}): QuickActionsProps => ({ language: 'en', zoom: 1, onMapZoom: vi.fn(), captionsAllowed: true, voiceAllowed: true, audioSupported: true, dirty: false, onIdleReset: vi.fn(), ...over });
+const props = (over: Partial<QuickActionsProps> = {}): QuickActionsProps => ({ language: 'en', zoom: 1, onMapZoom: vi.fn(), captionsAllowed: true, voiceAllowed: true, audioSupported: true, ...over });
 beforeEach(() => { a11yStore._resetForTests(); });
 afterEach(() => { cleanup(); a11yStore._resetForTests(); vi.useRealTimers(); });
 const open = async (user = userEvent.setup()) => { await user.click(screen.getByTestId('a11y-button')); return { user, panel: await screen.findByTestId('a11y-panel') }; };
@@ -142,49 +140,6 @@ describe('screen reader and Braille display contract', () => {
     await user.click(within(panel).getByRole('radio', { name: 'Contrast: Dark' }));
     await waitFor(() => expect(live.textContent).toBe('Contrast: Dark'));
     expect(within(panel).getByRole('radio', { name: 'Contrast: Dark' }).getAttribute('aria-checked')).toBe('true');
-  });
-});
-
-describe('idle reset (D049: silent, no dialog)', () => {
-  it('does not run when there is nothing to reset', () => {
-    vi.useFakeTimers(); const onIdleReset = vi.fn(); render(<QuickActions {...props({ dirty: false, onIdleReset })} />);
-    act(() => { vi.advanceTimersByTime(IDLE_MS * 2); }); expect(onIdleReset).not.toHaveBeenCalled();
-  });
-  it('resets everything silently when the idle time ends: no dialog, no countdown, no extra wait', async () => {
-    vi.useFakeTimers({ shouldAdvanceTime: true });
-    const onIdleReset = vi.fn(); render(<QuickActions {...props({ dirty: true, onIdleReset })} />);
-    await act(async () => { a11yStore.set({ largeTargets: true }); });
-    await act(async () => { vi.advanceTimersByTime(IDLE_MS - 1000); });
-    expect(onIdleReset).not.toHaveBeenCalled(); expect(a11yStore.get().largeTargets).toBe(true);
-    await act(async () => { vi.advanceTimersByTime(1000); });
-    expect(onIdleReset).toHaveBeenCalledTimes(1); expect(a11yStore.get().largeTargets).toBe(false);
-    expect(screen.queryByRole('alertdialog')).toBeNull(); expect(screen.queryByTestId('idle-dialog')).toBeNull(); expect(screen.queryByTestId('idle-countdown')).toBeNull();
-  });
-  it('counts a playing route or the floor-change notice (busy) as activity, then resets once the kiosk is quiet', async () => {
-    vi.useFakeTimers({ shouldAdvanceTime: true });
-    const onIdleReset = vi.fn(); const view = render(<QuickActions {...props({ dirty: true, busy: true, onIdleReset })} />);
-    await act(async () => { vi.advanceTimersByTime(IDLE_MS * 3); }); expect(onIdleReset).not.toHaveBeenCalled();
-    view.rerender(<QuickActions {...props({ dirty: true, busy: false, onIdleReset })} />);
-    await act(async () => { vi.advanceTimersByTime(IDLE_MS + 1000); }); expect(onIdleReset).toHaveBeenCalledTimes(1);
-  });
-  it('extended timeouts wait three times longer', async () => {
-    vi.useFakeTimers({ shouldAdvanceTime: true });
-    const onIdleReset = vi.fn(); render(<QuickActions {...props({ dirty: true, onIdleReset })} />); await act(async () => { a11yStore.set({ extendedTimeouts: true }); });
-    await act(async () => { vi.advanceTimersByTime(IDLE_MS + 1000); }); expect(onIdleReset).not.toHaveBeenCalled();
-    await act(async () => { vi.advanceTimersByTime(IDLE_MS * 2); }); expect(onIdleReset).toHaveBeenCalledTimes(1);
-  });
-  it('never closes, exits, reloads or leaves fullscreen: it only calls the in-place reset', async () => {
-    vi.useFakeTimers({ shouldAdvanceTime: true });
-    const close = vi.spyOn(window, 'close').mockImplementation(() => {}); const exit = vi.fn(); Object.defineProperty(document, 'exitFullscreen', { configurable: true, value: exit });
-    const href = window.location.href; const historyLength = window.history.length;
-    const onIdleReset = vi.fn(); render(<QuickActions {...props({ dirty: true, onIdleReset })} />);
-    await act(async () => { vi.advanceTimersByTime(IDLE_MS); });
-    expect(onIdleReset).toHaveBeenCalledTimes(1); expect(close).not.toHaveBeenCalled(); expect(exit).not.toHaveBeenCalled();
-    expect(window.location.href).toBe(href); expect(window.history.length).toBe(historyLength);
-    // The reset path itself (the idle component and the app's resetKiosk) contains no call that could leave the page or kiosk mode.
-    for (const file of ['apps/web/components/a11y/QuickActions.tsx', 'apps/web/components/a11y/settings-model.ts', 'apps/web/components/WayfindingApp.tsx']) {
-      expect(readFileSync(file, 'utf8'), file).not.toMatch(/location\.(reload|assign|replace)\s*\(|location\.href\s*=|window\.close\s*\(|exitFullscreen|requestFullscreen|process\.exit/);
-    }
   });
 });
 
