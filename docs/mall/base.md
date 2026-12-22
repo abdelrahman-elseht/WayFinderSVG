@@ -4,7 +4,7 @@
 
 ## What it does
 - **Venue file** `.data/venue/B03.json`: shops, points, ads, offers, closures and venue settings. One draft, one Publish (closures have no draft). Shape and rules: `docs/DATA_CONTRACTS.md` "Venue file".
-- **CMS**: `/cms` has the tabs Shops, Points, Ads and Venue settings. Closures, Offers and Reports are registered but hidden (`ready: false`).
+- **CMS**: `/cms` has the tabs Shops, Points, Ads, Reports and Venue settings. Closures and Offers are registered but hidden (`ready: false`).
 - **Screen or visitor page**: `/?screen=<id>`, or `/` on localhost, is a screen. Everything else is a visitor page and never resets by itself.
 - **Updates**: a screen asks `GET /api/venue` shortly after it starts and every 5 minutes, and applies changes while nobody uses it. New code means a full reload.
 - **Sign-in**: repeated wrong passwords are slowed down, never locked out. A store lock left by a power cut is taken over after 30 s.

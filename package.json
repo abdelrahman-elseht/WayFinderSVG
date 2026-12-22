@@ -23,7 +23,8 @@
     "pipeline": "node scripts/integration/pipeline.mjs all",
     "prebuild": "node scripts/integration/pipeline.mjs prepare",
     "demo:seed": "node scripts/demo/demo-venue.mjs",
-    "demo:remove": "node scripts/demo/demo-venue.mjs remove"
+    "demo:remove": "node scripts/demo/demo-venue.mjs remove",
+    "demo:analytics": "node scripts/demo/analytics-demo.mjs"
   },
   "dependencies": {
     "@jsquash/avif": "^2.1.1",

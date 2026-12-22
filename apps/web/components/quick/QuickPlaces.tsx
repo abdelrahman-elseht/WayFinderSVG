@@ -8,6 +8,7 @@ import type { Language } from '@wayfinding/map-engine';
 import { getDirection } from '@wayfinding/i18n';
 import { POINT_ICON_PATHS, type PointIcon } from '../../lib/facility-icons';
 import { QUICK_KINDS, type QuickKind } from '../../lib/quick-places';
+import { track } from '../../lib/track';
 import type { FacilityType } from '../../lib/venue';
 import './quick.css';
 
@@ -42,7 +43,8 @@ export function QuickPlaces({ language, available, onChoose, onSpeak }: { langua
   }, [asking]);
   if (!kinds.length) return null;
   const back = () => { returnTo.current = asking; setAsking(null); };
-  const choose = (type: FacilityType) => { setAsking(null); onChoose(type); };
+  /** One usage count per chosen type (D122); the press that only opens the question is not one. */
+  const choose = (type: FacilityType) => { track('facility', type); setAsking(null); onChoose(type); };
   return <div ref={root} className="quick-places" role="group" aria-label={x.group} dir={getDirection(language)} data-asking={question ? '' : undefined} data-testid="quick-places" onKeyDown={event => { if (question && event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); back(); } }}>
     {question ? <>
       <p className="quick-ask" role="status">{x.ask[question.kind as keyof typeof x.ask]}</p>

@@ -177,7 +177,6 @@ What is built is described in `docs/mall/`. This list is what is missing, unprov
 - "Show a small ad on phones" is saved but no phone shows an ad (T309).
 - Temporary closures (phase 6) and offers (phase 7): data rules exist, the CMS tabs are hidden and visitors see nothing.
 - Release work: hosting guide, backup and restore, real points at NAID, accessibility pass, two-week run (T701 to T705).
-- Analytics is built on its own branch (`feat/mall-analytics`) and is not part of this list until merged.
 
 ### Not proven on real hardware
 - The 8-hour ad loop on the real kiosk has not run. Covered instead: 8 simulated hours hold at most three files and release every other one, and short real loops in Chrome.
@@ -215,6 +214,7 @@ What is built is described in `docs/mall/`. This list is what is missing, unprov
 - **`demo:remove` also throws away every CMS change saved while the demo was on**, real ones included: it puts back the venue file from before the first seed. Do not seed a venue that is being edited.
 - The demo pictures stay in the media folder after `demo:remove`. Nothing shows them.
 - "Exit" is a way out for visitors, not an evacuation route (P6).
+- A quick button pressed in the first seconds after opening waits for floor data and shows nothing meanwhile: about 2.5 s on a simulated 3G line (1.6 Mbit/s, 300 ms). It also waits for the other floors that have a candidate, although one on the same floor wins. Later presses answer at once.
 - Phones (390 px): the buttons are hidden while a route is open, for lack of room. The header, the floor switch and the captions are already cramped at this width; the phone layout is phase 3 (T302).
 - Nearest was checked by walk length against every candidate by test, not by hand on the printed plan from ten starts per floor (the acceptance line of feature 5).
 - Not proven on the real kiosk, a real phone or touch screen, or with a screen reader; the spoken question was not heard.
@@ -223,3 +223,12 @@ What is built is described in `docs/mall/`. This list is what is missing, unprov
 ### Tests that fail without these features
 - 30 Vitest cases and 2 files that cannot load failed before this work; the list is in `specs/004-mall-kiosk-features/baseline.md`. Some other tests pass the 5 s limit only on a faster machine.
 - The older browser suites `wayfinding.qa`, `floor-01.qa`, `floor-02.qa` and `floor-picker.qa` failed before this work and need rewriting. `wayfinding.qa` was partly updated with the shops: 12 of its 15 tests still fail, most on old expectations (a button inside the closed directory panel, labels without the floor name, no Linux reference pictures). The same 12 failed with the same errors before and after merging the shops with the ads.
+
+### Usage reports (D120 to D122)
+
+- `qr-scan` and `handoff` are not wired: the endpoint and the report accept them, but nothing sends them until the phone branch (phase 3) calls `track()`. Their numbers stay 0.
+- The endpoint is public: someone can send false counts within the limits. Do not bill from these numbers.
+- A crash or power cut can lose up to a minute. Whether the Windows kiosk writes on closing its window was not tested.
+- One server process is assumed. Two servers on one folder would overwrite each other's counts.
+- Month files are kept for ever; nothing deletes old ones.
+- A point deleted from the venue shows in reports by its id, not its name.
