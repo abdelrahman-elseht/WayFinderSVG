@@ -14,6 +14,8 @@ import { isPlaceholderVideo } from '../RoomContentPresentation';
 import { a11yStore, useA11y } from '../a11y/a11y-store';
 import { SignLabel } from '../a11y/AltText';
 import { roomName } from '../../lib/display-name';
+import { isPointPlace } from '../../lib/places';
+import { PointCard } from './PointCard';
 import { blockLabel, blockReason } from '../../lib/destination-block';
 import { PlaceLogo } from '../PlaceLogo';
 import { POPUP } from './popupModel';
@@ -125,7 +127,13 @@ function SpeechControls({ model, language, speech, playing, disabled, onSpeak }:
   </div>;
 }
 
-export function RoomPopupCard({ room, content: raw, floor, language, audioSupported = true, voiceAllowed = true, onClose, onDestination, onStart, onSignLanguage, bodyRef, speech: speechProp }: RoomPopupCardProps) {
+/** The card of the selected place: a room's, or the small card of a point without a block. */
+export function RoomPopupCard(props: RoomPopupCardProps) {
+  const { room, floor, language, onClose, onStart, onDestination, bodyRef } = props;
+  return isPointPlace(room) ? <PointCard place={room} floor={floor} language={language} onClose={onClose} onStart={onStart} onDestination={onDestination} bodyRef={bodyRef} /> : <RoomCard {...props} />;
+}
+
+function RoomCard({ room, content: raw, floor, language, audioSupported = true, voiceAllowed = true, onClose, onDestination, onStart, onSignLanguage, bodyRef, speech: speechProp }: RoomPopupCardProps) {
   // The same state as the header mute button and the accessibility panel (a11yStore.voiceMuted); the app mutes the speech service from it.
   const muted = useA11y(setting => setting.voiceMuted);
   const content = raw && isPlaceholderVideo(raw) ? { ...raw, signLanguageVideo: undefined } : raw;

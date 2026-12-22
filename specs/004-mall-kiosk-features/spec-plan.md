@@ -210,20 +210,20 @@ type VenuePoint = {
 
 - Points never enter `data/buildings/**` or the `/admin` graph. They are recorded as placed by an administrator, not as drawing evidence.
 - Publishing finds the nearest **corridor** edge whose straight link passes the wall check, and stores it. The check is strict on all floors, with a small clearance, against both the full walls and the rounded walls that visitors receive (`PUBLIC_WALL_DECIMALS`). Floor 02 rejects its whole graph if one edge fails, so an unchecked link would stop every route there.
-- The page splits that edge and adds the point as a `candidate` node with a `corridor` link of `unknown` accessibility. Door edges are not split, because that would remove the final "on your left / right" instruction for that room.
+- The page splits that edge, only in the graph of a route that uses the point (D070), and adds the point as a `candidate` node with a `corridor` link of `unknown` accessibility. Door edges are not split, because that would remove the final "on your left / right" instruction for that room.
 - The edge named `unverifiedLiftConnector` in `multi-floor-navigation.ts` is never split. Some lift routes remove it by id. The rule goes away if T808 removes that special case.
 - A route to a point ends with "You have arrived".
 - Publishing navigation from `/admin` checks all links again. A point that no longer links is hidden from visitors and reported in the CMS.
 
 **Tasks**
 
-- [ ] **T201** `packages/routing/src/attach-point.ts`: two pure functions, find a link and apply a link. Tests: straight edge, bend, on a node, blocked by a wall, passes full walls but not rounded ones, protected edge, two points on one edge.
-- [ ] **T202** Apply links in the page and in the route worker from the same function, for same-floor and cross-floor graphs.
-- [ ] **T203** A test in the normal suite that adding points leaves room-to-room routes unchanged in status, length, line **and instructions**. The existing parity harness is opt-in and compares neither instructions nor steps.
-- [ ] **T204** `lib/places.ts`: a start or destination is a room **or** a point. Today both are looked up in the room list only.
-- [ ] **T205** Points appear in search and in the destination list, except QR-only and screen points. Search covers all floors and shows the floor beside each result.
-- [ ] **T206** Marker and small card (name, floor, Start here, Go here) in both languages, by keyboard and in Low reach.
-- [ ] **T207** `Points` tab in the CMS on the floor drawing: click to place, drag to move, live "linked / cannot be reached", type, names, switches. Deleting a printed point retires its id.
+- [x] **T201** `packages/routing/src/attach-point.ts`: two pure functions, find a link and apply a link. Tests: straight edge, bend, on a node, blocked by a wall, passes full walls but not rounded ones, protected edge, two points on one edge.
+- [x] **T202** Apply links in the page and in the route worker from the same function, for same-floor and cross-floor graphs.
+- [x] **T203** A test in the normal suite that adding points leaves room-to-room routes unchanged in status, length, line **and instructions**. The existing parity harness is opt-in and compares neither instructions nor steps.
+- [x] **T204** `lib/places.ts`: a start or destination is a room **or** a point. Today both are looked up in the room list only.
+- [x] **T205** Points appear in search and in the destination list, except QR-only and screen points. Search covers all floors and shows the floor beside each result.
+- [x] **T206** Marker and small card (name, floor, Start here, Go here) in both languages, by keyboard and in Low reach.
+- [x] **T207** `Points` tab in the CMS on the floor drawing: click to place, drag to move, live "linked / cannot be reached", type, names, switches. Deleting a printed point retires its id.
 
 **Accepted when** a point in a corridor works as start and destination on all three floors and between floors; a spot that cannot be linked cannot be published; all current route tests still pass.
 

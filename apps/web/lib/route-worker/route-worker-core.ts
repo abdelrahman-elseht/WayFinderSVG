@@ -10,15 +10,16 @@ import { findRoute, graphFingerprint } from '@wayfinding/routing';
 import { routeProtectedPoints, type VisualRoute } from '../../../../packages/routing/src/visual-route';
 import { routePlaybackPlan } from '../../components/routePlayback';
 import { multiFloorNavigation, reviewedLiftPair, routeGraphForTransition } from '../multi-floor-navigation';
+import { routeEnds, type RouteEnds } from '../point-graph';
 import { partCacheKey, verticalTransitionOptions } from '../route-prep';
 import { routeSmootherFor } from '../route-smoother-cache';
 
-export interface RouteJob {
+/** Points travel with their stored links; the worker attaches them itself, from the same function as the page. */
+export interface RouteJob extends RouteEnds {
   id: number;
   /** Floors the route may use, in the main thread's bundle order (fixes merged-graph edge order). */
   floorIds: string[];
   startFloorId: string; destinationFloorId: string;
-  startNode: string; destinationNode: string;
   accessibleOnly: boolean;
 }
 export interface SpeculatedPart { floorId: string; key: string; visual: VisualRoute }
@@ -44,7 +45,7 @@ export const unsafeGeometryFor = (startFloorId: string, destinationFloorId: stri
  * Unit order and graph choices match speculationSteps.
  */
 export function* speculate(graphs: ReadonlyMap<string, NavigationGraph>, job: RouteJob, emit: (result: SpeculatedRoute) => void): Generator<void> {
-  const { startFloorId, destinationFloorId, startNode, destinationNode, accessibleOnly } = job;
+  const { startFloorId, destinationFloorId, accessibleOnly } = job;
   const options = { accessibleOnly, unsafeGeometry: unsafeGeometryFor(startFloorId, destinationFloorId) };
   const smoothParts = function* (graph: NavigationGraph, route: RouteResult, transitionId: string | null) {
     const parts: SpeculatedPart[] = [];
@@ -59,8 +60,9 @@ export function* speculate(graphs: ReadonlyMap<string, NavigationGraph>, job: Ro
     emit({ transitionId, route, parts });
   };
   if (startFloorId === destinationFloorId) {
-    const graph = graphs.get(startFloorId);
-    if (!graph) return;
+    const floorGraph = graphs.get(startFloorId);
+    if (!floorGraph) return;
+    const { graph, startNode, destinationNode } = routeEnds(floorGraph, job);
     const route = findRoute(graph, startNode, destinationNode, options);
     yield;
     yield* smoothParts(graph, route, null);
@@ -69,7 +71,7 @@ export function* speculate(graphs: ReadonlyMap<string, NavigationGraph>, job: Ro
   const liftPair = reviewedLiftPair(startFloorId, destinationFloorId);
   const routeBundles = job.floorIds.flatMap(id => graphs.has(id) ? [{ floorData: { floor: { id } }, graph: graphs.get(id)! } as unknown as FloorBundle] : []);
   if (routeBundles.length < 2) return;
-  const routeGraph = multiFloorNavigation(routeBundles);
+  const { graph: routeGraph, startNode, destinationNode } = routeEnds(multiFloorNavigation(routeBundles), job);
   yield;
   const ids = routeGraph.edges.filter(edge => edge.id.startsWith('vertical-')).map(edge => edge.id.slice('vertical-'.length));
   for (const id of new Set(ids)) routeGraphForTransition(routeGraph, id);

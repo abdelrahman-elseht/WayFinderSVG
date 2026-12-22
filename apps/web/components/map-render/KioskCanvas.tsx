@@ -8,12 +8,12 @@ import { Component, Suspense, useEffect, useLayoutEffect, useRef, useState, type
 import { createRoot, events, extend, unmountComponentAtNode, type RenderProps, type RootState } from '@react-three/fiber';
 import {
   AmbientLight, BoxGeometry, CircleGeometry, DirectionalLight, ExtrudeGeometry, Group, Mesh, MeshBasicMaterial,
-  MeshStandardMaterial, PlaneGeometry, ShapeGeometry, TorusGeometry,
+  MeshStandardMaterial, PlaneGeometry, ShapeGeometry, Sprite, SpriteMaterial, TorusGeometry,
 } from 'three';
 
 const CATALOGUE = {
   AmbientLight, BoxGeometry, CircleGeometry, DirectionalLight, ExtrudeGeometry, Group, Mesh, MeshBasicMaterial,
-  MeshStandardMaterial, PlaneGeometry, ShapeGeometry, TorusGeometry,
+  MeshStandardMaterial, PlaneGeometry, ShapeGeometry, Sprite, SpriteMaterial, TorusGeometry,
 };
 /** Class names registered for JSX use under the kiosk canvas (read by tests/unit/kiosk-catalogue.test.ts). */
 export const CATALOGUE_NAMES = Object.keys(CATALOGUE);

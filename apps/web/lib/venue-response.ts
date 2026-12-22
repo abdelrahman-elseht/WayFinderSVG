@@ -7,6 +7,7 @@ import type { FloorBundle } from '@wayfinding/map-engine';
 import { publishedSettings, type KioskSettings } from './kiosk-settings-store';
 import { publicFloorDirectories } from './public-navigation-bundle';
 import { publishedFloorBundles } from './published-floors';
+import { reachablePoints } from './venue-points';
 import { publishedVenue } from './venue-store';
 import type { VenueFloorId, VenueResponse } from './venue';
 
@@ -23,10 +24,10 @@ export function buildId(): string {
   return build = 'dev';
 }
 
-type Rest = Omit<VenueResponse, 'revision' | 'venue'>;
+type Rest = Omit<VenueResponse, 'revision' | 'venue'> & { bundles: FloorBundle[] };
 function describeRest(bundles: FloorBundle[], settings: KioskSettings): Rest {
   const floors = Object.fromEntries(publicFloorDirectories(bundles).directories.map(item => [item.floor.id, item.revision])) as Record<VenueFloorId, string>;
-  return { build: buildId(), floors, kioskSettings: createHash('sha256').update(JSON.stringify(settings)).digest('hex') };
+  return { bundles, build: buildId(), floors, kioskSettings: createHash('sha256').update(JSON.stringify(settings)).digest('hex') };
 }
 
 const REUSE_MS = 2000;
@@ -47,8 +48,10 @@ function revisions(): Promise<Rest> {
 
 /** The venue itself is never reused: a closure must show in the very next answer. The page passes the floors and settings it renders, so both agree. */
 export async function venueResponse(rendered?: { bundles: FloorBundle[]; settings: KioskSettings }): Promise<VenueResponse> {
-  const [published, rest] = await Promise.all([publishedVenue(), rendered ? describeRest(rendered.bundles, rendered.settings) : revisions()]);
-  return { revision: published.revision, ...rest, venue: published.venue };
+  const [published, { bundles, ...rest }] = await Promise.all([publishedVenue(), rendered ? describeRest(rendered.bundles, rendered.settings) : revisions()]);
+  // Points are checked against the paths published now; a change there is also a change of `floors`, so pages hear of it.
+  const points = reachablePoints(published.venue.points, bundles);
+  return { revision: published.revision, ...rest, venue: points === published.venue.points ? published.venue : { ...published.venue, points } };
 }
 export const venueEtag = (body: VenueResponse): string =>
   `"${createHash('sha256').update([body.revision, body.build, body.kioskSettings, ...Object.values(body.floors)].join('|')).digest('hex').slice(0, 32)}"`;

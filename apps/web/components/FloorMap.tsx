@@ -20,6 +20,8 @@ import type { VisualRoute } from '../../../packages/routing/src/visual-route';
 import { BorderLine } from './map-render/BorderLine';
 import { blocksAreTransparent } from './map-render/followFade';
 import { blockGeometryFor, retainBlockGeometry } from './map-render/blockGeometryCache';
+import { PointMarkers } from './map-render/PointMarkers';
+import type { PointPlace } from '../lib/places';
 import { RouteLine, type RouteTip } from './map-render/RouteLine';
 import { RoomPopupDriver } from './map-render/RoomPopupDriver';
 import type { PopupBridge } from './room-popup/popupBridge';
@@ -33,8 +35,9 @@ import { useA11y, useMapTheme } from './a11y/a11y-store';
 
 import { categoryColors, highContrastMapPalette, mapPalette } from './palette';
 export { categoryColors } from './palette';
-type Props = { /** D050: the route destination while a route plays or has arrived; its block pulses on its floor. */ pulseId?: string | null; reducedMotion?: boolean; floor: Floor; rooms: Room[]; contents?: RoomContent[]; mapFeatures?: MapFeature[]; language: Language; selectedId: string | null; onSelect: (id: string) => void; onDrawingReady?: (asset: string) => void; route: Point[]; frameRoute?: Point[]; /** Full smoothed route of the active floor part; the map reveals it itself. */ visualRoute?: VisualRoute; /** Reveal 0..1 while not playing. */ reveal?: number; /** Live reveal 0..1 read every frame while playing, so React does not render per frame. */ liveReveal?: MutableRefObject<number>; playbackPhase?: PlaybackPhase; followCamera?: boolean; /** Follow view: chase camera behind the route tip while playing (prototype). */ followView?: boolean; /** The scrubber is being dragged: the map renders every frame and follows the dragged position. */ scrubbing?: boolean; /** Covered by ads: draw nothing (T107). */ asleep?: boolean; zoom: number; /** Bumped by each press of the map's + and - buttons, with the step's factor (above 1 zooms in). Follow view uses it to move its own camera, also at the zoom limits. */ zoomNudge?: { n: number; factor: number }; reset: number; /** Room pop-up bridge (D034): the Scene projects the selected block and writes the pop-up's style from the render loop. */ popupBridge?: PopupBridge; /** Low reach (D036): the pad moves the existing camera through this bridge. Absent: no pad code runs. */ padBridge?: PadBridge; /** Low reach room stepping: this room is drawn with the hover colour without being selected. */ highlightId?: string | null };
+type Props = { /** D050: the route destination while a route plays or has arrived; its block pulses on its floor. */ pulseId?: string | null; reducedMotion?: boolean; floor: Floor; rooms: Room[]; /** Points without a block on this floor that get a marker (feature 2). */ points?: readonly PointPlace[]; contents?: RoomContent[]; mapFeatures?: MapFeature[]; language: Language; selectedId: string | null; onSelect: (id: string) => void; onDrawingReady?: (asset: string) => void; route: Point[]; frameRoute?: Point[]; /** Full smoothed route of the active floor part; the map reveals it itself. */ visualRoute?: VisualRoute; /** Reveal 0..1 while not playing. */ reveal?: number; /** Live reveal 0..1 read every frame while playing, so React does not render per frame. */ liveReveal?: MutableRefObject<number>; playbackPhase?: PlaybackPhase; followCamera?: boolean; /** Follow view: chase camera behind the route tip while playing (prototype). */ followView?: boolean; /** The scrubber is being dragged: the map renders every frame and follows the dragged position. */ scrubbing?: boolean; /** Covered by ads: draw nothing (T107). */ asleep?: boolean; zoom: number; /** Bumped by each press of the map's + and - buttons, with the step's factor (above 1 zooms in). Follow view uses it to move its own camera, also at the zoom limits. */ zoomNudge?: { n: number; factor: number }; reset: number; /** Room pop-up bridge (D034): the Scene projects the selected block and writes the pop-up's style from the render loop. */ popupBridge?: PopupBridge; /** Low reach (D036): the pad moves the existing camera through this bridge. Absent: no pad code runs. */ padBridge?: PadBridge; /** Low reach room stepping: this room is drawn with the hover colour without being selected. */ highlightId?: string | null };
 const SCALE = 100;
+const NO_POINTS: readonly PointPlace[] = [];
 /** Builds a floor's block geometry, roof names and textures in idle time and mounts it hidden (see map-render/floorWarmup.ts). `front` = the visitor is heading there. */
 export function warmFloorScene(floor: Floor, rooms: Room[], contents: RoomContent[] | undefined, mapFeatures: MapFeature[] | undefined, language: Language, front = false) {
   warmFloor({ floor, rooms, contents, mapFeatures, language, loadTexture: () => loadFloorTextures(floor.mapAsset) }, front);
@@ -163,7 +166,9 @@ function Scene(props: Props) {
     for (const id of [...map.keys()]) { if (map.size <= MAX_FLOOR_LAYERS) break; if (id !== layerInput.floor.id) map.delete(id); }
     return [...map.values()].sort((a, b) => a.floor.id < b.floor.id ? -1 : 1); // stable order keeps React from moving layers
   }, [layerInput, warmed]);
-  const selected = rooms.find(room => room.id === selectedId);
+  const points = props.points ?? NO_POINTS;
+  const popupPlaces = useMemo(() => points.length ? [...rooms, ...points] : rooms, [rooms, points]);
+  const selected = popupPlaces.find(place => place.id === selectedId);
   const blocks = useMemo(() => roomBlocksFor(rooms, props.contents), [rooms, props.contents]);
   // Dev/test only: camera state and the on-screen box of the building's roofs, for browser checks. Ships nothing in production.
   useEffect(() => {
@@ -246,8 +251,9 @@ function Scene(props: Props) {
   return <>
     <ambientLight intensity={1.4} /><directionalLight position={[-12, 24, -8]} intensity={1.7} />
     {layers.map(item => <FloorLayer key={item.floor.id} input={item} active={item.floor.id === floor.id} selectedId={selectedId} pulseId={props.pulseId ?? null} reducedMotion={props.reducedMotion ?? false} highlightId={props.highlightId ?? null} forcedColors={forcedColors} onSelect={onSelect} onDrawingReady={props.onDrawingReady} />)}
+    {points.length > 0 && <PointMarkers places={points} center={center} selectedId={selectedId} forcedColors={forcedColors} onSelect={onSelect} />}
     <RouteOverlay route={props.visualRoute?.points ?? route} fullRoute={route} visual={props.visualRoute} reveal={props.reveal ?? 1} liveReveal={props.liveReveal} playing={live} tip={routeTip} center={center} forcedColors={forcedColors} />
-    {props.popupBridge && <RoomPopupDriver bridge={props.popupBridge} rooms={rooms} blocks={blocks} center={center} />}
+    {props.popupBridge && <RoomPopupDriver bridge={props.popupBridge} rooms={popupPlaces} blocks={blocks} center={center} />}
     {followMounted && props.liveReveal && <Suspense fallback={null}><FollowCamera active={followActive} zoomScale={followZoom} visual={props.visualRoute} liveReveal={props.liveReveal} tip={routeTip} center={center} blocks={blocks} floorId={floor.id} popup={props.popupBridge} onSettled={settleFollow} /></Suspense>}
     {props.padBridge && <PadCamera bridge={props.padBridge} controls={controls} center={center} width={width} depth={depth} cameraOffset={CAMERA_OFFSET} disabled={followMounted} />}
     <OrbitControls ref={controls} enabled={!followMounted} enableRotate={false} enableDamping={false} minZoom={minZoom} maxZoom={MAP_MAX_ZOOM} mouseButtons={{ LEFT: THREE.MOUSE.PAN, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.PAN }} touches={{ ONE: THREE.TOUCH.PAN, TWO: THREE.TOUCH.DOLLY_PAN }} />

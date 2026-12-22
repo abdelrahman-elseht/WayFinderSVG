@@ -64,7 +64,7 @@ Shape: `{ "schemaVersion": 1, "draft": V, "published": V, "closures": [C] }`. `V
 | Section | Content | Rules |
 | --- | --- | --- |
 | `settings` | `idleSeconds`, `defaultLanguage`, `adsEnabled`, `adsOnPhones`, `publicBaseUrl`, `timeZone`, `offersLabel` | 10 to 120, `en`/`ar`, booleans, `https://` origin or null, IANA zone, both languages. Defaults: 20, `en`, true, false, null, `Africa/Cairo`, Offers / العروض |
-| `points` | `id, floorId, point, link, name, facility?, qr, screenId?, active` | `link` may be null in a draft or an inactive point, never in a published active one. `id` is permanent. One point per `screenId` |
+| `points` | `id, floorId, point, link, name, facility?, qr, screenId?, active` | `link` may be null in a draft or an inactive point, never in a published active one. `id` is permanent. One point per `screenId`. Publish always works `link` out again; `GET /api/venue` leaves out a point that the published paths no longer reach (D071) |
 | `retiredPointIds` | ids of deleted points | An id in this list can never be used again: it may be printed |
 | `places` | one shop per block: `roomId, floorId, name, category, logo, description, photo, status` | The block must exist on that floor. A name in one language is enough. `status`: `open`, `coming-soon`, `vacant` |
 | `roomTags` | `{ roomId: { facility?, offers? } }` | Kept apart from `places` because they must survive a change of shop. Starts with the B03 toilets, prayer rooms, Security, Reception and Main Entrance |

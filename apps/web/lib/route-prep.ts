@@ -9,6 +9,7 @@ import { findRoute } from '@wayfinding/routing';
 import { routeProtectedPoints, type VisualRoute } from '../../../packages/routing/src/visual-route';
 import { routePlaybackPlan, type RoutePlaybackPart } from '../components/routePlayback';
 import { multiFloorNavigation, reviewedLiftPair, routeGraphForTransition } from './multi-floor-navigation';
+import { routeEnds, type RouteEnds } from './point-graph';
 import { routeSmootherFor } from './route-smoother-cache';
 
 export interface RouteOptions { accessibleOnly: boolean; unsafeGeometry: boolean }
@@ -83,9 +84,9 @@ export function verticalTransitionOptions(routeGraph: NavigationGraph, startFloo
   return [...options.values()];
 }
 
-export interface SpeculationInput {
+export interface SpeculationInput extends RouteEnds {
   bundles: readonly FloorBundle[]; suppliedRouteGraph?: NavigationGraph;
-  startFloorId: string; startNode: string | null; destinationFloorId: string; destinationNode: string | null; accessibleOnly: boolean;
+  startFloorId: string; destinationFloorId: string; accessibleOnly: boolean;
 }
 
 /**
@@ -93,8 +94,7 @@ export interface SpeculationInput {
  * and each smoothed part. Pure: only fills the caches above. Cross-floor pieces use the same graph objects WayfindingApp derives.
  */
 export function* speculationSteps(input: SpeculationInput): Generator<void> {
-  const { bundles, startFloorId, startNode, destinationFloorId, destinationNode, accessibleOnly } = input;
-  if (!startNode || !destinationNode) return;
+  const { bundles, startFloorId, destinationFloorId, accessibleOnly } = input;
   const options: RouteOptions = { accessibleOnly, unsafeGeometry: startFloorId !== '02' && destinationFloorId !== '02' };
   const crossFloor = startFloorId !== destinationFloorId;
   const smoothParts = function* (graph: NavigationGraph, route: RouteResult) {
@@ -106,8 +106,10 @@ export function* speculationSteps(input: SpeculationInput): Generator<void> {
     }
   };
   if (!crossFloor) {
-    const graph = bundles.find(bundle => bundle.floorData.floor.id === startFloorId)?.graph;
-    if (!graph) return;
+    const floorGraph = bundles.find(bundle => bundle.floorData.floor.id === startFloorId)?.graph;
+    if (!floorGraph) return;
+    const { graph, startNode, destinationNode } = routeEnds(floorGraph, input);
+    if (!startNode || !destinationNode) return;
     const route = findRouteCached(graph, startNode, destinationNode, options);
     yield;
     yield* smoothParts(graph, route);
@@ -115,8 +117,10 @@ export function* speculationSteps(input: SpeculationInput): Generator<void> {
   }
   const liftPair = reviewedLiftPair(startFloorId, destinationFloorId);
   const routeBundles = liftPair ? bundles.filter(bundle => [startFloorId, destinationFloorId].includes(bundle.floorData.floor.id)) : [...bundles];
-  const routeGraph = input.suppliedRouteGraph ?? (routeBundles.length > 1 ? multiFloorNavigation(routeBundles as FloorBundle[]) : undefined);
-  if (!routeGraph) return;
+  const joinedFloors = input.suppliedRouteGraph ?? (routeBundles.length > 1 ? multiFloorNavigation(routeBundles as FloorBundle[]) : undefined);
+  if (!joinedFloors) return;
+  const { graph: routeGraph, startNode, destinationNode } = routeEnds(joinedFloors, input);
+  if (!startNode || !destinationNode) return;
   yield;
   const ids = routeGraph.edges.filter(edge => edge.id.startsWith('vertical-')).map(edge => edge.id.slice('vertical-'.length));
   for (const id of new Set(ids)) routeGraphForTransition(routeGraph, id);
