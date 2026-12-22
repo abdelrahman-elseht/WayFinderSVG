@@ -1,0 +1,400 @@
+# Mall kiosk features: spec and plan
+
+Status: plan only, nothing built. Base: `opt/optimisation01` at `c8b6e24`. Branch: `feat/mall-kiosk-features`. Date: 2026-12-22. Requested by the product owner.
+
+<div dir="rtl" lang="ar">
+
+## الملخص بالعربي
+
+**الهدف:** نحوّل الأبلكيشن لمنتج ينفع يتباع لأي مول، ونثبت إنه شغال على مبنى NAID الأول. المعامل والغرف بتتعامل كأنها محلات.
+
+| الفيتشر | الهدف | أهم القرارات |
+| --- | --- | --- |
+| **1. الريست وشاشة الإعلانات** | الشاشة تجهز للزائر اللي بعده وتعرض إعلانات | 20 ثانية بعد وصول المسار للوجهة، وأي لمسة تعيد العداد. في آخر 5 ثواني يظهر سطر "المس الشاشة عشان المسار يفضل". الإعلانات تلف في لوب، والمول يحدد مدة كل إعلان. الخريطة ترجع للبداية في الخلفية. |
+| **2. نقاط على الخريطة** | الـ ATM وبوابات الخروج والأمن وأماكن الـ QR من غير بلوك | كل حاجة ليها نقطة خاصة بيها، والسيستم يوصلها بأقرب ممر لوحده. |
+| **3. الموبايل والـ QR** | الخريطة تفتح من غير تطبيق، والمسار يتنقل للموبايل | QR على الشاشة بينقل المسار، وQR ثابت في الممرات بيعرّف "أنت هنا". الموبايل مفيهوش ريست. |
+| **4. لوحة التحكم** | المول يدير المحلات والإعلانات والـ QR بنفسه | المحل الجديد بيتحط على بلوك موجود، والاسم يظهر زي ما اتكتب، وزرار نشر واحد لكل ده. |
+| **5. أزرار المرافق** | لمسة واحدة لأقرب دورة مياه أو مصلى أو ATM أو أمن واستعلامات أو خروج | الزرار يختفي لو مكانه لسه متحددش. |
+| **6. الإحصائيات** | أكتر المحلات بحثًا، أكتر نقاط QR، وأوقات الذروة | أرقام بس، من غير بيانات شخصية. |
+
+**بره النسخة دي:** رسم البلوكات تلقائيًا من الـ CAD أو الـ SVG، وكاتيجوريز خاصة بكل مول، وبيع الإعلانات وفواتيرها.
+
+**مطلوب قبل التشغيل، مش قبل البرمجة:** أماكن الـ ATM وبوابات الخروج ومكان الشاشة نفسها في NAID، والدومين اللي هيتطبع في الـ QR. القايمة الكاملة في قسم 13.
+
+</div>
+
+## 1. Goal
+
+Turn the B03 (NAID) wayfinder into a product a mall can buy, and prove every feature on NAID first. Labs and rooms play the part of shops: they are the same thing in the code, blocks with a name and a category.
+
+The version succeeds when all six features below work in the NAID building, on the big screen and on a visitor's phone.
+
+### Decisions already made by the product owner (2026-12-22)
+
+| # | Decision |
+| --- | --- |
+| S1 | Build for NAID now; the mall product is sold later. Labs and rooms are treated as shops. |
+| S2 | All requested features are in this version. |
+| S3 | Each venue can be hosted on the internet or on a server inside the building, and switching must be easy. |
+| S4 | The idle count starts when the route display reaches the destination. After **20 seconds** ads start in a loop. Any movement or touch restarts the count. Meanwhile the wayfinder has gone back to its start view, so a touch begins from the start. |
+| S5 | The mall sets how long each ad shows. |
+| S6 | The mall chooses whether ads show on the screen only or on phones too. |
+| S7 | A new shop is placed on an existing block. Drawing blocks from CAD/SVG automatically is a later idea. |
+| S8 | With no route open, the 20 seconds count from the last touch. |
+| S9 | Phones have no indoor positioning: the visitor follows steps, and scanning any fixed QR updates the position. |
+| S10 | Analytics are counts only, with no personal data. |
+| S11 | Things without a block (ATM and similar) must not need a purpose-built block. |
+
+### Decisions made in this plan (change any of them before its phase starts)
+
+| # | Decision | Why |
+| --- | --- | --- |
+| P1 | ATMs, exits, desks and QR spots are **points of their own**, linked to the nearest walking path. | Tested on the real graphs, section 3. |
+| P2 | A page is a **screen** or a **visitor page** by its address, never by its size. | A phone must not reset while its owner is walking. |
+| P3 | On phones an ad is one small closable image at the bottom, never while a route is open. | Video costs the visitor data and hides the map. |
+| P4 | A "coming soon" block shows its name and badge but cannot be a destination. | There is nothing to arrive at yet. |
+| P5 | Nearest means the same floor first, then the reachable floor with the shortest walk. | Lift and escalator edges cost 0, so plain distance would send people to another floor. |
+| P6 | "Exit" is a way out for visitors, not an emergency evacuation route. | The app has no evacuation data. |
+| P7 | In the last 5 of the 20 seconds a small line beside the route says "Touch to keep your route". The timing does not change. | Someone lifting a phone to scan the route code is not touching the screen, and the ads would cover the code. |
+| P8 | Points, shops, ads and venue settings live in **one file with one Publish**. | Staff press one button, all screens update together, and the map data stays cached. |
+
+## 2. What exists today
+
+| Need | Today | Where |
+| --- | --- | --- |
+| Reset | Silent after 90 s (x3 with "more time"). Runs only with a destination, selection, custom start or an accessibility option. Leaves language, the accessible-only filter, Browse/Navigate mode, the side panel and a bare floor change as they were. | `components/a11y/settings-model.ts` (`IDLE_MS`), `QuickActions.tsx`, `resetKiosk` in `WayfindingApp.tsx`, D049 |
+| Ads, QR, handoff, analytics | Nothing. | |
+| Start position | All three kiosks have `nodeId: null`, `status: unknown`. The default start is Main Entrance (G-01) and the app makes no "you are here" claim. | `data/buildings/B03/*.json` |
+| Address | Only `?floor=`, which playback also writes. `WAYFINDING_KIOSK_ID` picks a kiosk record for the whole server. | `app/page.tsx`, `WayfindingApp.tsx` |
+| Search | Covers the floor on display only. | `listedFloorRooms` in `WayfindingApp.tsx` |
+| Phone layout | An older stacked layout under 800 px, not measured on phones. | `globals.css`, `kiosk.css` |
+| CMS | One studio at `/cms` with Rooms, Floor colours and Kiosk settings. GF and 01 only. Names are read-only. | `components/admin/*`, `lib/content-store.ts` |
+| Media | In-browser AVIF and 720p video compression, 20 MB server cap. The media route reads the whole file and ignores `Range`. | `lib/media-compress/*`, `lib/media-upload.ts`, `app/api/media/[name]` |
+| Availability | In the data contract, but no visitor component reads it. G-28 Clinic is marked unavailable and can still be a destination. | `Room.availability` |
+| Storage | JSON files under `.data/`, atomic writes, a revision and a lock file. A lock left by a power cut is never cleared, so that store can no longer be saved. | `lib/atomic-file.ts`, `lib/*-store.ts` |
+| Updates | A publish reaches tabs in the same browser at once. Another screen sees it on reload, or when it happens to fetch a floor with an old revision. | `WayfindingApp.tsx`, `KioskSettingsPanel.tsx` |
+| Admin access | One basic-auth user, password of 5 characters or more. `proxy.ts` covers `/admin` and `/api/admin`; `/cms` checks by itself. | `lib/admin-auth.ts`, `proxy.ts` |
+| Network | No outside services are called and the server listens on all interfaces, so the same build runs on the internet or inside a building. | `package.json` |
+
+Facilities in the data: toilets G-12, G-13, G-41, G-42, F-23, F-24, F-44, F-48, S-06, S-07; prayer rooms G-33, F-39; Security G-22; Reception G-27; Main Entrance G-01. There is **no ATM on any floor and no second exit**.
+
+## 3. Points without a block: what was tested
+
+Question: give an ATM its own node, or borrow the nearest block's node?
+
+Test (2026-12-22, repository `findRoute` and wall checks, scratch script, not committed): 60 random walkable spots per floor. Each was joined by a straight line to the nearest path edge that the wall check accepted, and that edge was split at the joining point. Cross-floor routes were not part of this test.
+
+| Floor | Linked | Routed from a room | Median distance to the path | Median distance to the nearest room's node |
+| --- | --- | --- | --- | --- |
+| GF | 56 / 60 | 55 / 60 | 21.3 | 84.8 |
+| 01 | 58 / 60 | 58 / 60 | 18.9 | 62.0 |
+| 02 | 57 / 60 | 57 / 60 | 13.0 | 64.0 |
+
+(Drawing units; the plans have no confirmed scale.)
+
+Result: a point of its own. Borrowing a shop's node would end the route three to five times further away, at that shop's door, and it would move or break when the shop changes. About 1 spot in 20 cannot be linked, so the CMS tests the link while placing a point and refuses a spot that fails.
+
+## 4. Shared foundations
+
+### 4.1 Page role (P2)
+
+- `/?screen=<screenId>` is a **screen**: reset, ads and handoff code are on.
+- An address on `localhost` is also a screen, so today's `kiosk.cmd` setup keeps working.
+- Everything else is a **visitor page**, always including `/q/…` and `/r`: no reset, no full-screen ads. There is no server-wide switch, because one server can serve both screens and phones.
+- A screen starts at the point that carries its `screenId`. If there is none, it uses `WAYFINDING_KIOSK_ID`, then the current default. Reset returns to that same start and floor.
+
+### 4.2 The venue file (P8)
+
+`.data/venue/B03.json` holds `settings`, `points`, `places` (shops) and `ads`, each validated, as one draft and one published version with one revision. The existing settings and content files are not changed, so going back to the previous release only means this file is ignored.
+
+| Setting | Default | Rule |
+| --- | --- | --- |
+| `idleSeconds` | 20 | whole number, 10 to 120 |
+| `defaultLanguage` | `en`, as today | `ar` or `en`; where a screen returns after reset |
+| `adsEnabled` | true | |
+| `adsOnPhones` | false | |
+| `publicBaseUrl` | `null` | `https://` origin with no path. While null, QR features are hidden and the CMS says why. |
+| `timeZone` | `Africa/Cairo` | valid IANA zone, used to display peak hours |
+
+`GET /api/venue` returns the published part as a small response with an `ETag`. The page and the route worker combine it with the map data themselves, using pure functions. Map data therefore keeps its long-term cache: renaming one shop does not make phones download a floor again (floor 01 is about 122 KB compressed).
+
+### 4.3 Updates reach every screen
+
+An idle screen asks for `/api/venue` every 5 minutes, with or without ads. The answer also carries the revisions of room content, settings and navigation, and the build id. The screen refreshes only when idle, and does a full reload when the build changed. A failed request changes nothing on screen.
+
+The request carries `screen=<id>`. The server keeps the last time each screen was seen, and the CMS shows "Not seen for 15 minutes".
+
+### 4.4 Hosting (S3)
+
+One build, two ways to run it. Switching a venue means copying `.data/`, setting the environment and pointing the venue's domain at the new server. Printed codes carry the domain, so they keep working **only if the venue uses a domain name, never an IP address**.
+
+An in-building server also needs HTTPS, because browsers give the CMS `crypto.randomUUID` and WebCodecs only on HTTPS or localhost. Its certificate must be issued and renewed through DNS, since the internet cannot reach the server, with a warning before it expires. The domain must resolve inside the building and visitors must be on its Wi-Fi.
+
+**Phase 0 tasks**
+
+- [ ] **T001** Read `AGENTS.md` and its linked documents. Record baseline results of typecheck, unit, data and browser tests, and the performance numbers used later.
+- [ ] **T002** Bring in the merged result of `opt/optimisation01`, which another task still changes.
+- [ ] **T003** `lib/venue-store.ts`, `GET /api/venue`, the admin route and a CMS panel for the settings above, with one Publish and an "unpublished changes" marker.
+- [ ] **T004** Page role and screen start (4.1). Tests: a phone on `/`, `/q/x` and `/r` never resets, also on a server that serves screens.
+- [ ] **T005** Polling, refresh and last-seen (4.3). Clear `?floor=` on reset and keep `screen`, otherwise the refresh returns to the last visitor's floor.
+- [ ] **T006** Stale lock: write a time into the lock file and take it over after 30 s. Test a kill during a write.
+- [ ] **T007** Sign-in protection in shared auth code, so `/cms` is covered too: slow down failed attempts rather than locking the account. Warn about passwords under 12 characters, and require 12 only when the server is marked public, so existing installs are not locked out.
+
+## 5. Feature 1: reset and ad screen
+
+**Goal.** A screen left alone is clean for the next visitor within 20 seconds, and earns money while nobody uses it.
+
+**In scope.** The count, a full reset, the ad loop, waking up, the "more time" option.
+**Out of scope.** Selling ads, prices, invoices, scheduling by date or hour, sound (ads are muted), motion or camera detection.
+
+**Behaviour**
+
+1. The count starts when route playback reaches the destination. A playing route and the floor-change notice never expire. With reduced motion the route appears complete at once, so the count starts then.
+2. With no route open, or with a paused route, it counts from the last input (S8).
+3. Pointer, touch, wheel and key input restart the count from zero (S4).
+4. In the last 5 seconds of an open route the line from P7 shows.
+5. "More time" in the accessibility panel multiplies the wait by 3 (60 s).
+6. When the count ends, everything resets: route, start, selection, search, category, Browse/Navigate mode, accessible-only, side panel, floor, zoom, accessibility options, and language to `defaultLanguage`. The Reset button a visitor presses keeps the language, as today.
+7. If ads are on and at least one is published and loaded, the ad layer covers the reset page. Otherwise the clean start page shows.
+8. Ads play in the CMS order, then repeat. An image stays for its set duration. A video plays muted for its set duration, repeating if it is shorter.
+9. The first touch only removes the ad layer. It must not also press what is under the finger (the same class of bug as D063).
+10. The next ad is loaded before the current one ends. An ad that fails to load is skipped, never shown as a blank screen. A lost network keeps the loaded ads playing.
+11. While ads show, the map does not render.
+
+**Tasks**
+
+- [ ] **T101** `lib/idle-controller.ts`: the idle logic as a pure state machine, moved out of `QuickActions.tsx`. Tests with a fake clock for rules 1 to 5.
+- [ ] **T102** Run it always on a screen and never on a visitor page.
+- [ ] **T103** Separate the idle reset from the manual reset, and cover every item in rule 6. `tests/e2e/floor-01.qa.spec.ts` expects Arabic to survive a manual reset.
+- [ ] **T104** `components/ads/AdLayer.tsx`, loaded lazily: loop, two preloaded slots, skip on error, no cross-fade with reduced motion.
+- [ ] **T105** Wake-up: hold the touch until its click has been swallowed, as `FloorChangeNotice.tsx` does. Test: a touch over a room does not select it.
+- [ ] **T106** Any key wakes the page, the layer has a bilingual label, and focus lands on the first control.
+- [ ] **T107** Stop the map canvas and route warm-up while ads show. Confirm there are no draw calls.
+- [ ] **T108** The last-5-seconds line (P7), also read by screen readers.
+
+**Accepted when** ads start 20 s (± 1 s) after arrival with no input; a touch at 19 s gives a new 20 s; the page after waking equals a fresh load; an 8-hour loop of mixed ads on the real kiosk does not grow memory steadily.
+
+## 6. Feature 2: points on the map
+
+**Goal.** Put an ATM, an exit, a desk, a QR sticker or the screen itself anywhere people can walk, without drawing a block.
+
+**In scope.** One kind of record for all of them, linking to the walking graph, a small marker, search, and use as a start or a destination.
+**Out of scope.** Editing corridors (that stays in `/admin`), blocks for points, measured distances.
+
+```ts
+type VenuePoint = {
+  id: string;                      // short, permanent, never reused: printed inside QR codes
+  floorId: 'GF' | '01' | '02';
+  point: [number, number];
+  link: { edgeId: string; at: [number, number] };  // worked out and checked when publishing
+  name: { en: string; ar: string };
+  facility?: FacilityType;         // atm | exit | security | info | toilet-men | toilet-women | prayer
+  qr: boolean;                     // may be printed as a "you are here" code
+  screenId?: string;               // the big screen that stands here
+  active: boolean;
+};
+```
+
+**Rules**
+
+- Points never enter `data/buildings/**` or the `/admin` graph. They are recorded as placed by an administrator, not as drawing evidence.
+- Publishing finds the nearest **corridor** edge whose straight link passes the wall check, and stores it. The check is strict on all floors, with a small clearance, against both the full walls and the rounded walls that visitors receive (`PUBLIC_WALL_DECIMALS`). Floor 02 rejects its whole graph if one edge fails, so an unchecked link would stop every route there.
+- The page splits that edge and adds the point as a `candidate` node with a `corridor` link of `unknown` accessibility. Door edges are not split, because that would remove the final "on your left / right" instruction for that room.
+- The edge named `unverifiedLiftConnector` in `multi-floor-navigation.ts` is never split. Some lift routes remove it by id.
+- A route to a point ends with "You have arrived".
+- Publishing navigation from `/admin` checks all links again. A point that no longer links is hidden from visitors and reported in the CMS.
+
+**Tasks**
+
+- [ ] **T201** `packages/routing/src/attach-point.ts`: two pure functions, find a link and apply a link. Tests: straight edge, bend, on a node, blocked by a wall, passes full walls but not rounded ones, protected edge, two points on one edge.
+- [ ] **T202** Apply links in the page and in the route worker from the same function, for same-floor and cross-floor graphs.
+- [ ] **T203** A test in the normal suite that adding points leaves room-to-room routes unchanged in status, length, line **and instructions**. The existing parity harness is opt-in and compares neither instructions nor steps.
+- [ ] **T204** `lib/places.ts`: a start or destination is a room **or** a point. Today both are looked up in the room list only.
+- [ ] **T205** Points appear in search and in the destination list, except QR-only and screen points. Search covers all floors and shows the floor beside each result.
+- [ ] **T206** Marker and small card (name, floor, Start here, Go here) in both languages, by keyboard and in Low reach.
+- [ ] **T207** `Points` tab in the CMS on the floor drawing: click to place, drag to move, live "linked / cannot be reached", type, names, switches. Deleting a printed point retires its id.
+
+**Accepted when** a point in a corridor works as start and destination on all three floors and between floors; a spot that cannot be linked cannot be published; all current route tests still pass.
+
+## 7. Feature 3: phone map and QR codes
+
+**Goal.** A visitor scans a code and has the map, or the route already drawn on the big screen, on their phone in seconds, with nothing to install.
+
+**In scope.** Phone layout, handoff code, fixed codes, resuming a route after another scan.
+**Out of scope.** An app, live positioning, offline use, a scanner inside the page (the phone's camera does it), notifications.
+
+| Code | Address | Meaning |
+| --- | --- | --- |
+| Handoff | `/r?f=<start>&t=<destination>&v=<lift or escalator>&a=<accessible only>&l=<language>` | The route itself. Nothing is stored on the server. |
+| Fixed point | `/q/<pointId>` | "You are here" at that point |
+
+**Behaviour**
+
+1. The handoff code shows beside the route on a screen once a route is ready. The phone calculates the same route from the same data and opens it ready to follow.
+2. A phone shows the current step large, with next and back, the map and the floor. It moves on when the visitor taps, not by itself.
+3. A fixed code opens the map with "You are here: <name>" and the start set, in the phone's own language.
+4. A camera scan opens a **new** browser page, so the unfinished destination is kept in `localStorage` for 2 hours, and the page offers "Continue to <destination> from here". Without that saved item (another browser, or private mode) the map simply opens at the point.
+5. Both addresses are pages, not redirects. The visit is counted by the page itself, so link previews are not counted.
+6. A retired or unknown code opens the map with a short notice, never an error page. Ids are checked against the published lists and anything else is ignored.
+7. If the phone cannot draw the 3D map, it shows the flat floor picture with the steps.
+8. "You are here" is said only for a published point, because a person placed it and checked the sticker. The Main Entrance default keeps its current wording.
+
+**Speed.** The product owner's standing request is a smooth page on 3G and weak phones. The app was tuned for the kiosk, so T301 measures first. Targets to confirm against that baseline, on a mid-range Android at 1.6 Mbps and 150 ms: first useful screen in 3 s, map in 5 s, route in 7 s, second visit in 2 s.
+
+**Tasks**
+
+- [ ] **T301** Measure the current page on that profile and on a real Android and iPhone. Correct the targets if the baseline shows they are wrong.
+- [ ] **T302** Phone shell: map first, search as a bottom sheet, large step card, one-hand controls, Arabic layout, 360 to 430 px.
+- [ ] **T303** Load less on phones: only the start and destination floors, no kiosk furniture, no Low reach, and ad code only when `adsOnPhones` is on.
+- [ ] **T304** `lib/route-link.ts`: write and read the handoff address. Tests: every field, unknown ids, tampered values, both languages.
+- [ ] **T305** `/r` and `/q/[id]` pages, including retired codes.
+- [ ] **T306** `lib/qr.ts`: SVG codes made locally with a small encoder (`qrcode-generator`; needs approval before install). No outside QR service.
+- [ ] **T307** Handoff panel on the screen and in Low reach, large enough to scan at arm's length.
+- [ ] **T308** Resume after a second scan (rule 4), with expiry and "Forget this route".
+- [ ] **T309** Phone ad banner (P3).
+- [ ] **T310** Flat fallback for phones without WebGL.
+- [ ] **T311** Before any code is printed: prove the chosen hosting on real phones, including the in-building certificate if that is NAID's choice.
+
+**Accepted when** an Android and an iPhone camera both open a cross-floor route from the screen that matches it step for step; scanning a second point continues to the same destination; leaving a phone untouched for 10 minutes loses nothing.
+
+## 8. Feature 4: shops, ads and QR in the CMS
+
+**Goal.** Mall staff run the content themselves, without a developer.
+
+### 8.1 Shops
+
+**In scope.** Give a block a shop name, logo, category and status, and clear it again, on all three floors.
+**Out of scope.** Drawing, splitting or merging blocks (S7), category lists for each mall (the nine existing categories are used), several staff accounts, shop owners signing in.
+
+- A `Place` record per block: `name`, `category`, `logo`, `description`, `photo`, `status: open | coming-soon | vacant`. No record means the block shows its drawing data, as today. The drawing data is never changed and the CMS always shows the original code and name.
+- A block with a record uses the record for **everything a visitor reads or hears**: search, lists, roof name, card, photo, description, speech and route steps. An empty field shows nothing; it never falls back to the previous occupant's text or photo.
+- The name shows exactly as typed. It skips the title-case rule (`ZARA` must not become `Zara`) and the hide rules in `listing-visibility.ts`, which would remove any shop with "store", "kitchen" or "lobby" in its English name. It also wins over an old sticker label.
+- Block height keeps following the drawing data, so a new category does not flatten a block.
+- "Coming soon / قريبًا" shows on the card, in lists and on the map, and cannot be a destination (P4). `vacant` blocks stay on the map without a name and leave the lists.
+- Clearing a shop lists what will be removed before it happens.
+
+- [ ] **T401** `applyPlaces()`: one pure function used by the page for lists, map and speech. Extend `PublicRoomSummary` and its copy `DirectoryRoom` with logo, status, availability and facility, which do not reach the client today.
+- [ ] **T402** Tests with "Adidas Store", "ZARA", an Arabic-only search, a previous sticker label, and clearing back to the original.
+- [ ] **T403** `Shops` tab: add to a block, rename, category, logo, photo, description, status, clear.
+- [ ] **T404** Logo slot in `media-compress` (square, transparency kept), on the card and in lists. Logos on roofs only if measured to cost nothing on the kiosk.
+- [ ] **T405** Block `coming-soon`, `vacant` and unavailable rooms everywhere a destination can be chosen: list, select, card, keyboard, Low reach, link. This also makes G-28 Clinic stop being a destination, so update the tests that route to it.
+- [ ] **T406** Floor 02 in the CMS: content store path (every floor except GF shares one `.01` file when `WAYFINDING_CONTENT_STORE` is set), content API, CMS page, `app/page.tsx` and the navigation API, which all assume GF or 01.
+
+### 8.2 Ads
+
+- [ ] **T411** `Ads` tab: upload, preview, `durationSeconds` (3 to 120), order, on/off, and the two switches (ads on, ads on phones). A video's duration starts as its own length.
+- [ ] **T412** An ad image slot sized for a full screen. Keep video at 720p unless the kiosk is measured to handle 1080p.
+- [ ] **T413** `Range` support and streaming in `/api/media/[name]`. Safari needs it to play video, and today the whole file is read into memory for each request.
+
+### 8.3 QR generator
+
+- [ ] **T421** In the Points tab: preview, download as SVG, and a print page (A4 and A6) with the code, "You are here / أنت هنا", the point's name and floor.
+- [ ] **T422** Block printing while `publicBaseUrl` is empty or the point is not published. Warn that changing the address stops printed codes.
+
+**Accepted when** a person who has never used the CMS can rename a block, add its logo, publish an ad and print a code using only the page; and a publish appears on a second idle screen within 5 minutes without touching it, with ads on or off.
+
+## 9. Feature 5: quick-access buttons
+
+**Goal.** One touch from the start page to the nearest toilet, prayer room, ATM, security or information desk, or exit.
+
+**In scope.** Five fixed buttons at the bottom beside the accessibility button, on screens, phones and Low reach.
+**Out of scope.** Opening hours, queues, emergency evacuation.
+
+1. The buttons are Toilets, Prayer room, ATM, Security / Information, and Exit. A button is hidden while nothing of its type is published.
+2. Toilets ask Men or Women, and Security / Information asks which one, with two large choices. If only one of the two exists, there is no question. The others go straight to the nearest.
+3. Nearest follows P5 and respects the accessible-only filter. If accessibility is unknown, the filter gives its current honest message.
+4. On the same floor the route starts at once. For another floor the usual lift or escalator choice opens first, as it does today.
+5. The type comes from a point, or from a tag on a room. Rooms tagged at the start: the toilets, prayer rooms, Security, Reception (information) and Main Entrance (exit) from section 2.
+
+- [ ] **T501** `lib/nearest-place.ts`: one search per floor pair, using the same graph and options that a real route uses. Routes to floor 02 use a different graph and stricter checks than GF to 01, so one combined search would give wrong answers.
+- [ ] **T502** Facility tags on rooms in the venue file, seeded for B03 and editable in the CMS.
+- [ ] **T503** The button row: icon and text, 64 px targets, both directions, no overlap with captions, scrubber, floor switch or legend at 1080p, 4K, portrait and 390 px.
+- [ ] **T504** Voice, keyboard and Low reach.
+
+**Accepted when** each button leads to the correct nearest place from ten chosen starts per floor, checked by hand on the plan; the chosen route equals the one "Go here" gives; the ATM button is absent until an ATM is placed.
+
+## 10. Feature 6: analytics
+
+**Goal.** Tell mall management what people look for, which codes are used, and when the building is busy.
+
+**In scope.** Most searched shops, most used QR points, use by hour and weekday, a date range, CSV download.
+**Out of scope.** Visitor identity, movement tracking, unique visitor counts, live view, ad billing.
+
+| Count | When |
+| --- | --- |
+| `place-from-search` | A result is opened after typing. The typed text is never sent. |
+| `route-start` | A route starts, by destination |
+| `qr-scan` | A `/q/<id>` page has opened |
+| `handoff` | An `/r` page has opened |
+| `facility` | A quick button is pressed, by type |
+| `session` | First input on a screen after a reset, or a phone opening the site when it has not in the last 2 hours. Drives peak hours. |
+
+Counts are added up per **UTC** hour, type, item and source (screen or phone) in `.data/analytics/<year-month>.json`, and turned into local time only in the report, so a clock change or a corrected time zone does not spoil old numbers. There is no row per person, address, device id or cookie. The two-hour check happens on the phone itself. The server writes once a minute and on shutdown, so a crash can lose up to a minute.
+
+The endpoint is public, so the numbers are a guide for decisions, not proof for billing. The report says so.
+
+- [ ] **T601** `lib/analytics-store.ts`: hourly totals, atomic writes, month files. Tests: daylight saving, zone change, restart, failed write.
+- [ ] **T602** `POST /api/events`: accepts only the types and published ids above, in small batches. Generous limits, since all phones on the mall Wi-Fi can share one address, plus a total cap. The CMS shows how many events were dropped.
+- [ ] **T603** `lib/track.ts`: the only place in the client that sends events. It never delays the page.
+- [ ] **T604** `Reports` tab: "Most searched" and "Most visited" as two lists, top QR points, an hour-by-weekday grid, ranges of 7, 30 and 90 days, CSV.
+
+**Accepted when** a scripted day of known events gives exactly those totals; the stored files contain no address, text or identifier; turning the endpoint off changes nothing for visitors.
+
+## 11. Order of work
+
+| Phase | Contents | Needs | Done when |
+| --- | --- | --- | --- |
+| 0. Base | T001 to T007 | | The venue file, page role and updates work; visitors see no change |
+| 1. Points | T201 to T207 | 0 | An ATM can be placed and routed to |
+| 2. Ad screen | T101 to T108, T411 to T413 | 0 | NAID's screen runs ads and resets |
+| 3. Phone and QR | T301 to T311, T421, T422 | 1, and a domain for real codes | A route moves to a phone |
+| 4. Shops | T401 to T406 | 0 | A block is renamed from the CMS |
+| 5. Quick buttons | T501 to T504 | 1 | All five types work |
+| 6. Analytics | T601 to T604 | 1, 3, 5 | The report matches a scripted day |
+| 7. Release | T701 to T705 | all | NAID runs it for real |
+
+Phases 1, 2 and 4 can run side by side after phase 0, but `WayfindingApp.tsx` is touched by phases 1 to 5, so those changes merge one at a time.
+
+**Phase 7 tasks**
+
+- [ ] **T701** Hosting guide for both ways, with a tested move of one venue from one to the other, and an address an outside uptime check can call.
+- [ ] **T702** Backup and restore of `.data/`, and going back one release, both tested.
+- [ ] **T703** Place NAID's real points, stand at each one and scan its printed code.
+- [ ] **T704** Accessibility pass: Arabic, keyboard, screen reader, forced colours, 200 % text, Low reach.
+- [ ] **T705** Two-week run at NAID. Compare the report with what staff saw, fix, and record in `docs/QA_REPORT.md`.
+
+Every phase ends with `npm run typecheck`, `npm test`, `npm run validate:data`, `npm run test:data`, the relevant Playwright tests, a new entry in `docs/DECISIONS.md` (from D064) and updates to `docs/DATA_CONTRACTS.md`.
+
+## 12. Risks
+
+| Risk | What we do |
+| --- | --- |
+| Someone reading the route loses it at 20 s | The last-5-seconds line, any touch gives 20 more, "more time" gives 60, the handoff code takes the route along, and the mall can raise `idleSeconds` |
+| The page is heavy for a phone on 3G | Measure first (T301), load only needed floors, flat fallback |
+| Printed codes die after a move | Domain name only, permanent ids, a warning before changing the address, hosting proven before printing (T311) |
+| A sticker is moved to another wall | On-site check (T703), and staff can move or retire a point |
+| A screen freezes and nobody notices | Last-seen in the CMS (T005) |
+| One file per venue limits growth | Enough for one venue on one server. Several servers for one venue would need a database, which is not in this version. |
+| Unsuitable or copied ads | The venue approves its own ads; nothing appears without Publish |
+
+## 13. Needed from the product owner or NAID
+
+None of these blocks phases 0 to 2.
+
+1. Real positions of ATMs, exits and the big screen in NAID (before T703).
+2. The domain name printed in the codes, and which hosting NAID starts with (before T311).
+3. A few real or sample ads (before phase 2 is shown to anyone).
+4. The real screen's size, direction and computer (before the 8-hour test in feature 1).
+5. Is G-28 Clinic still unavailable? If so, it stops being a destination in phase 4.
+6. Should a screen return to Arabic or English after reset? It is English today.
+
+## 14. Later ideas
+
+- Draw blocks automatically from the CAD or SVG plan (S7).
+- Category lists for each mall (fashion, food and so on), when the first mall signs.
+- Ad scheduling by date and hour, and reports for advertisers.
+- Several staff accounts with different rights.
+
+## 15. Review record
+
+The method follows the EGM skill the product owner chose (`google/elephant-goldfish-model`, used as a method, not installed): open questions one at a time, then a review by readers with no earlier context. Three independent AI reviewers read the first draft on 2026-12-22, one each for product and user experience, fit with the code, and operations and risk. Their main corrections are already in the text above: no server-wide screen role, one venue file, strict links on every floor, shop names that skip the hide rules, polling with or without ads, UTC hours, and the stale lock. People still need to review it before building starts.
