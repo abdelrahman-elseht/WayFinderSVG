@@ -78,7 +78,7 @@ function Panel() {
             {why && <em><Bi en={WHY[why].en} ar={WHY[why].ar} /></em>}
           </button></li>;
         })}</ul>}</div>)}
-      <p className="venue-help"><Bi en={`Today is ${today} in ${published.settings.timeZone}.`} ar={`اليوم ${today}`} /></p>
+      <p className="venue-help"><Bi en={`Today is ${today} in ${published.settings.timeZone}.`} ar={`اليوم \u2066${today}\u2069`} /></p>
     </section>
     <section className="offers-editor" aria-label="Edit the offer / تعديل العرض">
       {active ? <OfferEditor key={active.id} offer={active} today={today} blocks={blocks} group={groups[offerPhase(active, today)]} onDelete={() => { edit('offers', current => current.filter(offer => offer.id !== active.id)); setActiveId(''); }} />

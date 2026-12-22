@@ -443,11 +443,11 @@ Tested on 2026-12-22 (scratch script, not committed): one node in front of each 
 
 **Tasks**
 
-- [ ] **T901** Offers and the per-shop switch in the venue file, plus the tab name in venue settings. The server's time comes from the response's `Date` header, not its body, which would defeat the `ETag`.
-- [ ] **T902** `lib/live-offers.ts`: which offers show now. Tests: first and last day, daylight saving, wrong device clock, switch off, blocked shop status, a new tenant in the same block.
-- [ ] **T903** Offers tab on screen, phone and Low reach, with pictures loaded only when the tab opens.
-- [ ] **T904** Touch to route, through the same path as "Go here", including closures and the lift choice.
-- [ ] **T905** `Offers` tab in the CMS: list with live, coming and ended, order, picture, dates, preview.
+- [x] **T901** Offers and the per-shop switch in the venue file, plus the tab name in venue settings. The server's time comes from the response's `Date` header, not its body, which would defeat the `ETag`.
+- [x] **T902** `lib/live-offers.ts`: which offers show now. Tests: first and last day, daylight saving, wrong device clock, switch off, blocked shop status, a new tenant in the same block.
+- [x] **T903** Offers tab on screen, phone and Low reach, with pictures loaded only when the tab opens.
+- [x] **T904** Touch to route, through the same path as "Go here", including closures and the lift choice.
+- [x] **T905** `Offers` tab in the CMS: list with live, coming and ended, order, picture, dates, preview.
 
 **Accepted when** an offer appears and disappears on its dates with nobody touching the CMS; one touch gives the same route as "Go here"; with no live offers the section leaves no trace; a shop switched off shows none.
 
