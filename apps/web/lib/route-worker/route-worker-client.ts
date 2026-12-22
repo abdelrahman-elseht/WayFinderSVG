@@ -6,6 +6,7 @@
 import type { FloorBundle, NavigationGraph } from '@wayfinding/map-engine';
 import { graphFingerprint } from '@wayfinding/routing';
 import { multiFloorNavigation, routeGraphForTransition } from '../multi-floor-navigation';
+import { routeEnds, type RouteEnds } from '../point-graph';
 import { primeRoute, primeSmoothedPart, speculationFloorIds, type RouteOptions } from '../route-prep';
 import { unsafeGeometryFor, type RouteJob, type SpeculatedRoute, type WorkerRequest, type WorkerResponse } from './route-worker-core';
 
@@ -91,9 +92,9 @@ export function warmRouteWorkerGraphInBackground(floorId: string, url: string, g
   window.setTimeout(() => { void warmRouteWorkerGraph(floorId, url, graph); }, Math.max(0, backgroundWarmFrom + BACKGROUND_WARM_DELAY_MS - performance.now()));
 }
 
-export interface WorkerSpeculation {
+export interface WorkerSpeculation extends RouteEnds {
   bundles: readonly FloorBundle[];
-  startFloorId: string; startNode: string; destinationFloorId: string; destinationNode: string; accessibleOnly: boolean;
+  startFloorId: string; destinationFloorId: string; accessibleOnly: boolean;
   floorUrl(floorId: string): string;
 }
 
@@ -103,7 +104,7 @@ export interface WorkerSpeculation {
  */
 export function speculateInWorker(input: WorkerSpeculation, onUnavailable: () => void): (() => void) | null {
   if (!ensureWorker()) return null;
-  const { bundles, startFloorId, destinationFloorId, startNode, destinationNode, accessibleOnly } = input;
+  const { bundles, startFloorId, destinationFloorId, startNode, destinationNode, startPoint, destinationPoint, accessibleOnly } = input;
   const floorIds = speculationFloorIds(bundles.map(bundle => bundle.floorData.floor.id), startFloorId, destinationFloorId);
   const routeBundles = floorIds.flatMap(id => bundles.filter(bundle => bundle.floorData.floor.id === id));
   if (routeBundles.length !== floorIds.length || (startFloorId !== destinationFloorId && routeBundles.length < 2)) return null;
@@ -112,16 +113,12 @@ export function speculateInWorker(input: WorkerSpeculation, onUnavailable: () =>
   const unavailable = () => { if (!cancelled) { cancelled = true; onUnavailable(); } };
   const options: RouteOptions = { accessibleOnly, unsafeGeometry: unsafeGeometryFor(startFloorId, destinationFloorId) };
   const graphOf = (floorId: string) => routeBundles.find(bundle => bundle.floorData.floor.id === floorId)!.graph;
-  let mergedGraph: NavigationGraph | undefined;
+  let ends: ReturnType<typeof routeEnds> | undefined;
   const prime = (result: SpeculatedRoute) => {
     if (cancelled) return;
-    let routeGraph: NavigationGraph;
-    if (result.transitionId === null) routeGraph = graphOf(startFloorId);
-    else {
-      mergedGraph ??= multiFloorNavigation(routeBundles as FloorBundle[]);
-      routeGraph = routeGraphForTransition(mergedGraph, result.transitionId);
-    }
-    const route = primeRoute(routeGraph, startNode, destinationNode, options, result.route);
+    ends ??= routeEnds(result.transitionId === null ? graphOf(startFloorId) : multiFloorNavigation(routeBundles as FloorBundle[]), input);
+    const routeGraph = result.transitionId === null ? ends.graph : routeGraphForTransition(ends.graph, result.transitionId);
+    const route = primeRoute(routeGraph, ends.startNode, ends.destinationNode, options, result.route);
     if (route.status !== 'ok') return;
     for (const part of result.parts) primeSmoothedPart(graphOf(part.floorId), route, part.key, part.visual);
   };
@@ -129,7 +126,7 @@ export function speculateInWorker(input: WorkerSpeculation, onUnavailable: () =>
     if (cancelled) return;
     if (!loaded.every(Boolean) || !worker) { unavailable(); return; }
     id = ++nextJobId;
-    const job: RouteJob = { id, floorIds, startFloorId, destinationFloorId, startNode, destinationNode, accessibleOnly };
+    const job: RouteJob = { id, floorIds, startFloorId, destinationFloorId, startNode, destinationNode, startPoint, destinationPoint, accessibleOnly };
     jobs.set(id, { onRoute: prime, onDone: () => {}, onFail: unavailable });
     send({ type: 'job', job });
   });

@@ -1,5 +1,7 @@
 import { createHash } from 'node:crypto';
 import type { FloorBundle, Room } from '@wayfinding/map-engine';
+import { roundedWalls } from './public-walls';
+export { PUBLIC_WALL_DECIMALS } from './public-walls';
 
 const sourceMapRevision: Record<string, string> = {
   GF: '96108092be9fe309',
@@ -9,18 +11,6 @@ const sourceMapRevision: Record<string, string> = {
 
 const publicBundles = new WeakMap<FloorBundle, FloorBundle>();
 
-/** Wall points go to visitors at 0.1 drawing units (D058): the source keeps float32 noise such as 633.09009, about two thirds of the floor payload.
- * Every route between two rooms keeps the same status, nodes and smoothed line (tests/unit/public-navigation-bundle.test.ts). Navigable areas keep
- * full precision, because rounding can fold a thin polygon edge and the route validator then rejects the whole floor. */
-export const PUBLIC_WALL_DECIMALS = 1;
-const wallScale = 10 ** PUBLIC_WALL_DECIMALS;
-const roundCoordinate = (value: number) => Math.round(value * wallScale) / wallScale;
-function roundedWalls(walls: FloorBundle['graph']['walls']): FloorBundle['graph']['walls'] {
-  if (!Array.isArray(walls)) return walls;
-  return walls.map(wall => Array.isArray(wall)
-    ? wall.map(point => Array.isArray(point) && point.every(Number.isFinite) ? [roundCoordinate(point[0]), roundCoordinate(point[1])] : point)
-    : wall) as FloorBundle['graph']['walls'];
-}
 const publicRevisions = new WeakMap<FloorBundle, string>();
 
 export function publicNavigationBundle(bundle: FloorBundle): FloorBundle {

@@ -7,6 +7,8 @@ const b03LiftPairs = [
 ] as const;
 // This incident edge loses walkable coverage when the experimental Floor 01 strips are removed.
 const unverifiedLiftConnector = 'B03-01-admin-458e17948d95452dbe49cd785987fbf7';
+/** Edges that are looked up by id, so a point must never cut them in two (lib/point-linking.ts). */
+export const protectedLinkEdgeIds: ReadonlySet<string> = new Set([unverifiedLiftConnector]);
 
 export function reviewedLiftPair(start: string, destination: string): string | undefined {
   const otherFloor = start === '02' ? destination : destination === '02' ? start : undefined;
