@@ -212,8 +212,7 @@ What is built is described in `docs/mall/`. This list is what is missing, unprov
 - Left and right are said only for two lifts side by side. Three or more in a row are called by name, so they need a sign on the wall.
 - Not checked: a real screen, a real phone, a screen reader, spoken Arabic. The one-minute check was measured on a cloud machine only.
 
-### Offers (D110, D111)
-- **On a screen the tab is inside the room directory, which is closed until someone opens it.** Nothing on the first view says there are offers, so many visitors will miss them. Waits on a product decision, for example an "Offers" button in the bottom row.
+### Offers (D110 to D112)
 - A phone that stays open does not hear of a newly published offer until it is reloaded. Its days still start and end by themselves.
 - If an offer ends at midnight while someone is reading the tab, the panel goes back to Navigate without a word.
 - A screen without a network goes on counting from its own clock and the last answer of the server. Changing the device's clock in that time moves the day with it, until the next answer.

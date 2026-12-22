@@ -24,6 +24,27 @@ test('a screen: the tab, its pictures only when it opens, one touch to the shop'
   await page.getByTestId('offer').first().click(); await expect(page.getByTestId('route-status')).toHaveClass(/ok/); await shot(page, '3-route');
 });
 
+/** Every size and text scale the row supports: nothing cut off, nothing over another control. */
+test('the button in the bottom row fits every screen, in both languages', async ({ page }) => {
+  test.setTimeout(150_000);
+  for (const [width, height] of [[1920, 1080], [1080, 1920], [3840, 2160], [1366, 768], [1024, 768], [780, 1024]]) {
+    await page.setViewportSize({ width, height }); await page.goto('/?screen=demo'); await ready(page);
+    for (const language of ['en', 'ar']) {
+      if (language === 'ar') await page.getByTestId('language-toggle').click();
+      const row = page.locator('.quick-places:visible'); await expect(row.getByTestId('quick-offers')).toHaveText(language === 'ar' ? 'العروض' : 'Offers'); await page.waitForTimeout(300);
+      const bad = await row.evaluate(node => {
+        const buttons = [...node.querySelectorAll('button')]; const box = (item: Element) => item.getBoundingClientRect(); const out: string[] = [];
+        for (const button of buttons) { const b = box(button); const name = button.dataset.testid; if (b.left < 0 || b.right > innerWidth || b.bottom > innerHeight) out.push(`${name} off screen`); if (button.scrollWidth > button.clientWidth + 1) out.push(`${name} text cut`); if (b.height < 44 || b.width < 44) out.push(`${name} too small`);
+          for (const other of document.querySelectorAll('.lr-toggle,.qa-button,.map-floor-switch,.map-control-stack')) { const o = box(other); if (o.width && b.left < o.right && o.left < b.right && b.top < o.bottom && o.top < b.bottom) out.push(`${name} over ${other.className}`); }
+          const hit = document.elementFromPoint((b.left + b.right) / 2, (b.top + b.bottom) / 2); if (!button.contains(hit)) out.push(`${name} covered`); }
+        return out;
+      });
+      expect(bad, `${width}x${height} ${language}`).toEqual([]); await shot(page, `row-${width}-${language}`);
+    }
+    await page.locator('.quick-places:visible').getByTestId('quick-offers').click(); await expect(page.getByTestId('offer').first()).toBeVisible(); await loaded(page); await shot(page, `opened-${width}-ar`);
+  }
+});
+
 test('another floor asks for lift or escalator first', async ({ page }) => {
   await page.goto('/?screen=demo'); await ready(page); await page.locator('.directory-toggle').click(); await page.getByTestId('offers-tab').click();
   await page.getByTestId('offer').filter({ hasText: 'screen protector' }).click(); await page.getByTestId('transition-choice-elevator').click(); await expect(page.getByTestId('route-status')).toHaveClass(/ok/);
@@ -33,6 +54,13 @@ test('Low reach', async ({ page }) => {
   await page.goto('/?screen=demo'); await ready(page); await page.getByTestId('low-reach-toggle').click(); await page.getByTestId('lr-tab-offers').click(); await loaded(page); await shot(page, '6-low-reach');
   expect(await page.locator('.lr-pane').evaluate(pane => pane.scrollWidth - pane.clientWidth)).toBeLessThanOrEqual(1);
   await page.getByTestId('offer').first().click(); await expect(page.getByTestId('lr-tab-route')).toHaveAttribute('aria-pressed', 'true');
+  // One more section button must not squeeze the others, also on an upright screen and in Arabic.
+  for (const language of ['en', 'ar']) for (const [width, height] of [[1080, 1920], [1920, 1080], [3840, 2160]]) {
+    if (language === 'ar' && width === 1080) await page.getByTestId('lr-language').click();
+    await page.setViewportSize({ width, height }); await page.waitForTimeout(300);
+    expect(await page.locator('.lr-tabs button').evaluateAll(list => list.filter(item => item.scrollWidth > item.clientWidth + 1 || item.getBoundingClientRect().right > innerWidth || item.getBoundingClientRect().left < 0).map(item => item.textContent)), `${width} ${language}`).toEqual([]);
+    await shot(page, `lr-${width}-${language}`);
+  }
 });
 
 test('a phone, in Arabic', async ({ browser }) => {
