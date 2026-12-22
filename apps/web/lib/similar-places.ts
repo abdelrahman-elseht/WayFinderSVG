@@ -1,12 +1,35 @@
-// Owns: up to three places offered in place of one that a closure cut off (T804, S12): of the same facility type when it has one, else of the same
-// category; open, reachable now from the same start; the start's floor first, then the shortest walk. Reachable is asked on the journey's own graphs.
-// Does not own: which places visitors may see at all (the caller passes candidates) or how the offer looks (components/closures).
-// Tests: tests/integration/closures.test.ts
+// Owns: up to three places offered in place of one that a closure cut off (T804, S12): which are similar (D067), and of those the ones reachable now
+// from the same start; the start's floor first, then the shortest walk. Reachable is asked on the journey's own graphs.
+// Does not own: which places lists show (listing-visibility.ts, the caller passes them) or how the offer looks (components/closures).
+// Tests: tests/unit/similar-places.test.ts, tests/integration/closures.test.ts
+import type { Room, RoomCategory } from '@wayfinding/map-engine';
 import { walkDistances } from '@wayfinding/routing';
+import { destinationBlock } from './destination-block';
 import { journeyOf } from './journey';
 import { walkTo, type NearestCandidate, type NearestInput } from './nearest-place';
+import { isPointPlace, type PointPlace } from './places';
+import type { FacilityType } from './venue';
 
 export const MAX_SIMILAR = 3;
+
+type Place = Pick<Room, 'id' | 'floorId' | 'doorNodeId' | 'category' | 'place' | 'availability'>;
+/** Categories that say nothing about likeness: "other" is a mix, and toilets and changing rooms are for men or for women, which only their type tells. */
+const NOT_A_KIND: ReadonlySet<RoomCategory> = new Set(['other', 'restroom', 'changing']);
+/** On the drawings these are staff rooms, private offices and corridors. A shop that staff put in such a category is for visitors. */
+const STAFF_ROOMS: ReadonlySet<RoomCategory> = new Set(['service', 'office', 'circulation']);
+/** A point's category is only a stand-in (places.ts), so a point is similar by its type or not at all. */
+const hasKind = (place: Place | PointPlace) => !isPointPlace(place) && !NOT_A_KIND.has(place.category) && (!!place.place || !STAFF_ROOMS.has(place.category));
+
+/**
+ * The places like `place`, wherever they are: those of its own type (a men's toilet for a men's toilet) when it has one, else of its category.
+ * Often none, and then nothing is offered: a poor match sends a visitor on a walk for nothing.
+ */
+export function similarCandidates(place: Place | PointPlace, type: FacilityType | undefined, facilities: ReadonlyMap<FacilityType, readonly NearestCandidate[]>, listed: readonly (Place | PointPlace)[]): NearestCandidate[] {
+  const alike = type ? facilities.get(type) ?? []
+    : !hasKind(place) ? []
+    : listed.filter(item => item.category === place.category && hasKind(item) && !destinationBlock(item)).map(({ id, floorId, doorNodeId }) => ({ id, floorId, doorNodeId }));
+  return alike.filter(item => item.id !== place.id);
+}
 
 /** One step per floor, so it can run in idle slices; returns the ids, nearest first. */
 export function* similarPlaces(input: NearestInput): Generator<void, string[]> {

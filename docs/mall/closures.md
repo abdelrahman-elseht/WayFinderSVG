@@ -25,9 +25,21 @@ An area that touches no path is refused: it would look closed and change nothing
 | The closure lands on a route already on screen | A message, then the new route or the similar places when they ask. The route never changes by itself |
 | On the map | A no-entry sign on the closed lift or escalator, stripes on a closed area |
 
-The same on a phone, in Low reach, by keyboard and in both languages. Quick buttons use the same closed paths. Similar means the same facility type, else the same category; the start's floor first, then the shortest walk.
+The same on a phone, in Low reach, by keyboard and in both languages. Quick buttons use the same closed paths.
 
 A page in use hears of a closure within a minute. It also asks on the first touch after a pause, when a route starts, and when a phone comes back to the page.
+
+## What counts as similar
+
+Decided in `similarCandidates()` (`lib/similar-places.ts`, D067), then the start's floor first and the shortest walk.
+
+- The same facility type when the place has one: a men's toilet for a men's toilet, an ATM for an ATM.
+- Otherwise the same category, among places that lists show and that are open.
+- "Other" is not a kind, so nothing in it is similar to anything. The same goes for toilets and changing rooms without a type: the category does not say men or women.
+- Drawing rooms in "service", "office" and "circulation" are staff rooms, private offices and corridors: never offered. A shop that staff set up there is.
+- Fewer than three is fine. None means the message alone, and the card's button stays "Go here", not "Similar places".
+
+So give a shop a real category in the CMS: one left in "other" gets no suggestions.
 
 ## Lifts and escalators
 
@@ -81,4 +93,5 @@ Cloud machine, 2026-12-22. Not a real phone and not a real network.
 - `tests/unit/apply-closures.test.ts`: areas, split edges, reopening. `tests/unit/venue-closures.test.ts`: the API, days, an unpublished edit next to it.
 - `tests/integration/split-landings.test.ts`: same rooms reachable as before the split, old and mixed maps.
 - `tests/integration/closures.test.ts`: the published maps. Each lift on each pair of floors, both lifts, each escalator, rooms on GF and 01 around closed areas, similar places, a made-up mall with three escalators far apart.
+- `tests/unit/similar-places.test.ts`: what may be offered, for every place in the building.
 - `tests/integration/closures-visitor.test.tsx`, `cms-closures-tab.test.tsx`, `venue-updates.test.tsx`: visitor messages, the tab, the timing.

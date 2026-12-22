@@ -209,7 +209,6 @@ What is built is described in `docs/mall/`. This list is what is missing, unprov
 - **`npm run pipeline` writes the old shared landing of floor 02 again.** Run `split_vertical_landings.py` after it (docs/mall/closures.md).
 - A floor published in `/admin` before this keeps its shared landing: its two lifts close together, as "Lift 5", until it is published again. Its escalator is used both ways, so a visitor going up can be led to Escalator 1, which runs down. The steps then say "Take the escalator" without a direction. Publish such a floor again in `/admin`.
 - A phone code scanned from a screen that ran the older version names one lift. The phone then asks "lift or escalator" again.
-- **"Similar places" can be a poor match for a shop.** Similar is the same facility type, else the same category, and the category "other" also holds the Skylight, the recording rooms and the offices of floor 02. A closed-off demo phone shop in "other" offered the Skylight first and, on a phone, the Chairman's office. Waits on a product decision: offer other shops first, or finer categories.
 - Left and right are said only for two lifts side by side. Three or more in a row are called by name, so they need a sign on the wall.
 - Not checked: a real screen, a real phone, a screen reader, spoken Arabic. The one-minute check was measured on a cloud machine only.
 

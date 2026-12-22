@@ -11,12 +11,12 @@ const words = {
   en: {
     unavailable: 'Not available now because of {reason}', detour: 'Another way, because of {reason}', justClosed: 'Part of your route has just closed because of {reason}.',
     left: 'The left lift is closed, use the right one.', right: 'The right lift is closed, use the left one.', named: '{name} is closed.',
-    newRoute: 'Show the new route', instead: 'Similar places you can reach now', looking: 'Looking for similar places…', none: 'There is no similar place you can reach now.', seeSimilar: 'Similar places', cancel: 'Cancel', close: 'Close',
+    newRoute: 'Show the new route', instead: 'Similar places you can reach now', looking: 'Looking for similar places…', seeSimilar: 'Similar places', cancel: 'Cancel', close: 'Close',
   },
   ar: {
     unavailable: 'غير متاح دلوقتي بسبب {reason}', detour: 'طريق تاني بسبب {reason}', justClosed: 'جزء من طريقك اتقفل دلوقتي بسبب {reason}.',
     left: 'المصعد الأيسر مقفول، استخدم الأيمن.', right: 'المصعد الأيمن مقفول، استخدم الأيسر.', named: '{name} مقفول.',
-    newRoute: 'ورّيني الطريق الجديد', instead: 'أماكن شبهه تقدر توصلها دلوقتي', looking: 'بندوّر على أماكن شبهه…', none: 'مفيش مكان شبهه تقدر توصله دلوقتي.', seeSimilar: 'أماكن شبهه', cancel: 'إلغاء', close: 'إغلاق',
+    newRoute: 'ورّيني الطريق الجديد', instead: 'أماكن شبهه تقدر توصلها دلوقتي', looking: 'بندوّر على أماكن شبهه…', seeSimilar: 'أماكن شبهه', cancel: 'إلغاء', close: 'إغلاق',
   },
 } satisfies Record<Language, Record<string, string>>;
 

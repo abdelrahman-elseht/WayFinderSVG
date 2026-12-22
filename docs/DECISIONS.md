@@ -402,6 +402,14 @@ Sections 4.1 and 4.3 of `specs/004-mall-kiosk-features/spec-plan.md`.
 - **Password length:** 5 characters still work so existing installs are not locked out; the CMS warns under 12. With `WAYFINDING_PUBLIC_SERVER=1` 12 are required.
 - **Locks** (`lib/atomic-file.ts`): the lock file holds a token and a time. One older than 30 s (or from the future, after a clock change) is taken over, by one waiter at a time. Holders finish within milliseconds. A holder removes only its own lock.
 
+## D067 - Similar places: a real match or none (2026-12-22)
+
+T804, plan section 11 rule 7. Code: `similarCandidates()` in `lib/similar-places.ts`. Rules: `docs/mall/closures.md`.
+
+- **Type first, then category, but not every category is a kind.** "Other" mixes the skylight, recording rooms and the Chairman's office, so a closed phone shop in it led there. Now it leads nowhere and the message stands alone.
+- **Rooms drawn as service, office or circulation are never offered**: they are staff rooms and private offices, yet lists show some of them (HVAC cabinet, control room, D061), and a coffee shop in "service" would have led to one. The lists themselves are unchanged.
+- **No finer categories**: that would change the data format and every filter for this one message.
+
 ## D070 - A point without a block is linked to the nearest corridor, and only the points of a route join its graph (2026-12-22)
 
 Feature 2 of `specs/004-mall-kiosk-features/spec-plan.md` (T201 to T203).

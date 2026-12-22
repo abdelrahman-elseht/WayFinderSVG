@@ -13,8 +13,8 @@ import { closureWords } from '../closures/closure-text';
 import '../closures/closures.css';
 import './point-card.css';
 
-export function PointCard({ place, floor, language, onClose, onStart, onDestination, closureNote, bodyRef }: {
-  place: PointPlace; floor: Floor; language: Language; onClose?: () => void; onStart?: () => void; onDestination?: () => void; closureNote?: string; bodyRef?: Ref<HTMLDivElement>;
+export function PointCard({ place, floor, language, onClose, onStart, onDestination, closureNote, hasSimilar, bodyRef }: {
+  place: PointPlace; floor: Floor; language: Language; onClose?: () => void; onStart?: () => void; onDestination?: () => void; closureNote?: string; hasSimilar?: boolean; bodyRef?: Ref<HTMLDivElement>;
 }) {
   return <aside id="room-details" dir={language === 'ar' ? 'rtl' : 'ltr'} className="rp-card pc-card" aria-label={t(language, 'pointDetails')} data-testid="point-details">
     <div className="pc-head">
@@ -26,7 +26,7 @@ export function PointCard({ place, floor, language, onClose, onStart, onDestinat
       {closureNote && <p className="rp-closure" role="status" data-testid="room-closure">{closureNote}</p>}
       <div className="rp-actions">
         <button type="button" className="rp-btn rp-start" onClick={onStart}><SignLabel text={t(language, 'setStart')} language={language} /></button>
-        <button type="button" className="rp-btn rp-go" onClick={onDestination}><SignLabel text={closureNote ? closureWords(language).seeSimilar : t(language, 'setDestination')} language={language} /></button>
+        <button type="button" className="rp-btn rp-go" onClick={onDestination}><SignLabel text={closureNote && hasSimilar ? closureWords(language).seeSimilar : t(language, 'setDestination')} language={language} /></button>
       </div>
     </div>
   </aside>;

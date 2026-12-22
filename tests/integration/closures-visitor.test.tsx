@@ -6,6 +6,7 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-li
 import { afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest';
 import type { FloorBundle, RoomContent } from '@wayfinding/map-engine';
 import { WayfindingApp } from '../../apps/web/components/WayfindingApp';
+import { RoomPopupCard } from '../../apps/web/components/room-popup/RoomPopupCard';
 import { VenueProvider } from '../../apps/web/components/venue/VenueProvider';
 import { a11yStore } from '../../apps/web/components/a11y/a11y-store';
 import { publishedFloorBundles } from '../../apps/web/lib/published-floors';
@@ -48,6 +49,19 @@ it('says why a place cannot be reached, aloud too, and leads to a similar one', 
   expect([...(screen.getByTestId('destination-select') as HTMLSelectElement).options].find(item => item.value === S11)!.disabled).toBe(false);
   fireEvent.click(offered[0]); await waitFor(() => expect(screen.queryByTestId('closure-dialog')).toBeNull());
   expect(chosen()).not.toBe(S11); await waitFor(() => expect(screen.getByTestId('route-status').className).toContain('ok'));
+});
+
+it('a place with nothing like it gets the message alone, at once, and its card does not promise similar places', async () => {
+  mount([lift(4), lift(5)]); goTo('B03-02-S-18');
+  const dialog = await screen.findByTestId('closure-dialog'); expect(dialog.textContent).toContain('Not available now because of maintenance');
+  expect(dialog.textContent).not.toMatch(/similar/i); expect(within(dialog).queryAllByTestId('closure-place')).toHaveLength(0);
+  await waitFor(() => expect(speak.mock.calls.some(([words]) => words === 'Not available now because of maintenance')).toBe(true));
+  cleanup();
+  const room = bundles[2].floorData.rooms.find(item => item.id === 'B03-02-S-18')!;
+  for (const hasSimilar of [false, true]) {
+    render(<RoomPopupCard room={room} floor={bundles[2].floorData.floor} language="en" closureNote="Not available now" hasSimilar={hasSimilar} onDestination={() => {}} />);
+    expect(screen.getByTestId('room-closure').textContent).toBe('Not available now'); expect(!!screen.queryByRole('button', { name: 'Similar places' })).toBe(hasSimilar); cleanup();
+  }
 });
 
 it('is a dialog for the keyboard: focus goes in, Escape closes it', async () => {

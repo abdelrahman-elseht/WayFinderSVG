@@ -26,8 +26,10 @@ export function SourceThumbnail({ room, floor, language, hero }: { room: Room; f
 export type DestinationDetailsProps = {
   room: Room; content?: RoomContent | null; floor: Floor; language: Language;
   collapsed?: boolean; preview?: boolean; audioSupported?: boolean;
-  /** Why a closure leaves no way there now (feature 7). The place can still be asked for: the answer offers similar ones. */
+  /** Why a closure leaves no way there now (feature 7). The place can still be asked for. */
   closureNote?: string;
+  /** Whether asking then offers similar places, so the button can say so. */
+  hasSimilar?: boolean;
   onClose?: () => void; onDestination?: () => void; onStart?: () => void;
   onSpeak?: () => void; onStop?: () => void; onSignLanguage?: () => void;
 };
