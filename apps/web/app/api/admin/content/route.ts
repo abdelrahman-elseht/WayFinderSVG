@@ -1,13 +1,10 @@
 import { adminAuthorized, adminDenied } from '../../../../lib/admin-auth';
-import { contentRevision, isCmsFloorId, readContentState, StaleContentRevisionError, writeContentState } from '../../../../lib/content-store';
-import floor from '@data/buildings/B03/GF.json';
-import graph from '@data/buildings/B03/GF.graph.json';
-import firstFloor from '@data/buildings/B03/01.json';
-import firstGraph from '@data/buildings/B03/01.graph.json';
+import { CMS_FLOOR_IDS, cmsFloorSource, contentRevision, isCmsFloorId, readContentState, StaleContentRevisionError, writeContentState } from '../../../../lib/content-store';
 import { validateColorGroups, validateFloorBundle, type RoomContent } from '@wayfinding/map-engine';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
+const FLOOR_ERROR = `floorId must be one of ${CMS_FLOOR_IDS.join(', ')}`;
 
 const json = (value: unknown, status = 200) => Response.json(value, {
   status,
@@ -29,10 +26,10 @@ function sameOrigin(request: Request) {
 export async function GET(request: Request) {
   if (!adminAuthorized(request.headers)) return adminDenied();
   const floorId = new URL(request.url).searchParams.get('floorId');
-  if (!isCmsFloorId(floorId)) return json({ error: 'floorId must be GF or 01' }, 400);
+  if (!isCmsFloorId(floorId)) return json({ error: FLOOR_ERROR }, 400);
   try {
     const state = await readContentState(floorId);
-    const data = floorId === 'GF' ? floor : firstFloor;
+    const data = cmsFloorSource(floorId).floor;
     return json({ ...state, floorId, floor: data.floor, rooms: data.rooms, revision: contentRevision(state, floorId) });
   } catch (error) {
     return json({ error: error instanceof Error ? error.message : String(error) }, 503);
@@ -62,13 +59,12 @@ export async function POST(request: Request) {
     }
     const body = JSON.parse(Buffer.concat(chunks).toString('utf8')) as { action?: string; contents?: unknown; colorGroups?: unknown; revision?: string; floorId?: unknown };
     const floorId = body.floorId;
-    if (!isCmsFloorId(floorId)) return json({ error: 'floorId must be GF or 01' }, 400);
+    if (!isCmsFloorId(floorId)) return json({ error: FLOOR_ERROR }, 400);
     const contents = body.contents as RoomContent[] | undefined;
     if (!Array.isArray(contents)) return json({ error: 'contents must be an array' }, 400);
     if (typeof body.revision !== 'string' || !/^[a-f0-9]{64}$/.test(body.revision)) return json({ error: 'A valid content revision is required' }, 400);
-    const selectedFloor = floorId === 'GF' ? floor : firstFloor;
-    const selectedGraph = floorId === 'GF' ? graph : firstGraph;
-    validateFloorBundle(selectedFloor, selectedGraph, contents, { allowUnsafeGeometry: true });
+    const source = cmsFloorSource(floorId);
+    validateFloorBundle(source.floor, source.graph, contents, { allowUnsafeGeometry: true });
     const state = await readContentState(floorId);
     const colorGroups = validateColorGroups(body.colorGroups === undefined ? state.draftColorGroups : body.colorGroups, contents);
     if (body.action === 'save') {

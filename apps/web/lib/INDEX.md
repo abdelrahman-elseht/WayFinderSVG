@@ -15,6 +15,7 @@ Key files for the route and speed work:
 - `media-compress/`: in-browser compression of CMS image and video uploads (SSIM-gated AVIF worker ported from NexTapCodex, WebCodecs video); client only, lazy loaded (D059 and its amendment).
 - `listing-visibility.ts`: which rooms the lists, selects and keyboard search offer (corridors, stairs, lobbies, storage, IT, kitchen and service rooms are not; the map keeps every block). `display-name.ts`: the one formatter for room names on screen (D061).
 - `venue/`: types, rules, defaults and public view of the venue file (D064). Visitor code imports values from `venue/public`, `venue/ids` or `venue/defaults`; `venue/index` carries every validator. Server side: `venue-store` (file), `venue-response` (GET /api/venue), `venue-admin` (CMS state), `published-floors`, `screen-presence`, `admin-request`.
+- `apply-places.ts`: puts the CMS shops into a floor's rooms and content before anything reads them (D091). `destination-block.ts`: may a visitor be sent to this room (D092).
 - `page-role.ts`: screen or visitor page by address. `venue-updates.ts`: what a newer answer of /api/venue means (D065).
 - `admin-auth.ts`: sign-in and the wait after wrong attempts (D066). `atomic-file.ts`: locks and atomic writes.
 - `idle-controller.ts`: when a screen starts over (D080). `ad-loop.ts`: which ad shows when; `ad-cache.ts`: ad files kept on the screen (D081). `media-range.ts`: the `Range` header (D083).

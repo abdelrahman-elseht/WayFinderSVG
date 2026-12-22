@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { mkdtemp, rm } from 'node:fs/promises';
+import { mkdtemp, readdir, rm } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { GET, POST } from '../../apps/web/app/api/admin/content/route';
@@ -83,13 +83,28 @@ describe('content category API snapshots', () => {
     const state = await setup();
     const headers = { authorization: `Basic ${Buffer.from('test-admin:test-password').toString('base64')}` };
     expect((await GET(new Request('http://localhost:3666/api/admin/content', { headers }))).status).toBe(400);
-    expect((await GET(new Request('http://localhost:3666/api/admin/content?floorId=02', { headers }))).status).toBe(400);
+    expect((await GET(new Request('http://localhost:3666/api/admin/content?floorId=03', { headers }))).status).toBe(400);
     const firstFloorResponse = await GET(new Request('http://localhost:3666/api/admin/content?floorId=01', { headers }));
     expect(firstFloorResponse.status).toBe(200);
     expect((await firstFloorResponse.json()).floorId).toBe('01');
     expect((await POST(request({ action: 'save', contents: state.draft, revision: contentRevision(state) }))).status).toBe(400);
-    expect((await POST(request(withFloor({ action: 'save', contents: state.draft, revision: contentRevision(state) }, '02')))).status).toBe(400);
+    expect((await POST(request(withFloor({ action: 'save', contents: state.draft, revision: contentRevision(state) }, '03')))).status).toBe(400);
     const wrongFloor = await POST(request(withFloor({ action: 'save', contents: state.draft, revision: contentRevision(state) }, '01')));
     expect(wrongFloor.status).toBe(422);
+  });
+
+  it('edits and publishes the second floor in its own file, without touching the first floor', async () => {
+    await setup();
+    const headers = { authorization: `Basic ${Buffer.from('test-admin:test-password').toString('base64')}` };
+    const loaded = await (await GET(new Request('http://localhost:3666/api/admin/content?floorId=02', { headers }))).json();
+    expect(loaded.floor.id).toBe('02');
+    expect(loaded.rooms.every((room: { floorId: string }) => room.floorId === '02')).toBe(true);
+    const before = contentRevision(await readContentState('01'));
+    const contents = structuredClone(loaded.draft);
+    contents[0].description = { en: 'Second floor edit', ar: 'تعديل الطابق الثاني' };
+    expect((await POST(request(withFloor({ action: 'publish', contents, revision: loaded.revision }, '02')))).status).toBe(200);
+    expect((await publishedContent('02'))[0].description.en).toBe('Second floor edit');
+    expect(contentRevision(await readContentState('01'))).toBe(before);
+    expect((await readdir(directory)).sort()).toEqual(['store.json.02']);
   });
 });

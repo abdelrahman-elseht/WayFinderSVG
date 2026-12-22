@@ -1,0 +1,74 @@
+// @vitest-environment jsdom
+// Ownership: the CMS "Shops" tab (components/admin/venue/tabs/ShopsTab.tsx) on the shared venue draft: add, rename, status, clear with its list, problems.
+// The upload itself is mocked (its encoders need a browser). Names are samples.
+import React from 'react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { shopsTab } from '../../apps/web/components/admin/venue/tabs/ShopsTab';
+import { useVenueCms, VenueActions, VenueCmsProvider } from '../../apps/web/components/admin/venue/venue-cms';
+import { CURATION_ROOMS } from '../../apps/web/lib/low-reach-room-ids';
+import { checkVenue, emptyVenue, type VenueData } from '../../apps/web/lib/venue';
+import type { VenueAdminState } from '../../apps/web/lib/venue-admin';
+
+const LOGO = `/api/media/${'b'.repeat(64)}.webp`;
+const uploadMedia = vi.hoisted(() => vi.fn());
+vi.mock('../../apps/web/components/admin/venue/upload-media', () => ({ uploadMedia }));
+afterEach(() => { cleanup(); vi.unstubAllGlobals(); uploadMedia.mockReset(); });
+
+const LAB = 'B03-GF-G-43'; const S = 'B03-02-S-11';
+let draft: VenueData;
+function Probe() { draft = useVenueCms().draft; return null; }
+function mount(start: Partial<VenueData> = {}) {
+  const data = { ...emptyVenue(), ...start };
+  const initial: VenueAdminState = { draft: data, published: emptyVenue(), closures: [], revision: 'a'.repeat(64), closuresRevision: 'c', screens: [], now: 0, listeningSince: 0 } as unknown as VenueAdminState;
+  render(<VenueCmsProvider initial={initial} rooms={CURATION_ROOMS}><VenueActions /><shopsTab.Panel /><Probe /></VenueCmsProvider>);
+}
+const open = (id: string) => fireEvent.click(screen.getByTestId(`shop-block-${id}`));
+const type = (id: string, value: string) => fireEvent.change(screen.getByTestId(id), { target: { value } });
+const shop = { roomId: LAB, floorId: 'GF' as const, name: { en: 'Sample Shop', ar: '' }, category: 'public' as const, logo: LOGO, description: { en: 'Text', ar: '' }, photo: null, status: 'open' as const };
+
+describe('Shops tab', () => {
+  it('adds a shop to a block, and what it writes is valid to publish', () => {
+    mount(); open(LAB); fireEvent.click(screen.getByTestId('shop-add'));
+    type('shop-name-en', 'ZARA'); type('shop-category', 'public'); type('shop-status', 'coming-soon');
+    expect(draft.places).toEqual([{ roomId: LAB, floorId: 'GF', name: { en: 'ZARA', ar: '' }, category: 'public', logo: null, description: { en: '', ar: '' }, photo: null, status: 'coming-soon' }]);
+    expect(checkVenue(draft, { mode: 'published' }).problems).toEqual([]);
+    const row = screen.getByTestId(`shop-block-${LAB}`).textContent!;
+    expect(row).toContain('ZARA'); expect(row).toContain('Coming soon'); expect(row).toContain(CURATION_ROOMS.GF.find(room => room.id === LAB)!.name.en); // the drawing name always stays visible to staff
+  });
+  it('covers the second floor and leaves out corridors', () => {
+    mount(); expect(screen.queryByTestId('shop-block-B03-GF-G-02')).toBeNull();
+    type('shops-floor', '02'); open(S); fireEvent.click(screen.getByTestId('shop-add'));
+    expect(draft.places[0]).toMatchObject({ roomId: S, floorId: '02' });
+  });
+  it('finds a block by the shop name as well as by its drawing name and code', () => {
+    mount({ places: [shop] });
+    const search = screen.getByRole('searchbox'); const ids = () => screen.queryAllByTestId(/^shop-block-/).map(node => node.dataset.testid);
+    for (const query of ['sample', 'g-43']) { fireEvent.change(search, { target: { value: query } }); expect(ids(), query).toEqual([`shop-block-${LAB}`]); }
+    fireEvent.change(search, { target: { value: '' } }); fireEvent.click(screen.getByRole('switch', { name: /Only blocks/ })); expect(ids()).toEqual([`shop-block-${LAB}`]);
+  });
+  it('uploads a logo through the logo slot, and reports a failed upload without changing the shop', async () => {
+    mount({ places: [{ ...shop, logo: null }] }); open(LAB);
+    const input = screen.getByTestId('shop-logo').querySelector('input[type=file]')!; const file = new File(['x'], 'sample.png', { type: 'image/png' });
+    uploadMedia.mockResolvedValueOnce({ url: LOGO }); fireEvent.change(input, { target: { files: [file] } });
+    await waitFor(() => expect(draft.places[0].logo).toBe(LOGO)); expect(uploadMedia.mock.calls[0].slice(0, 2)).toEqual([file, 'logo']);
+    uploadMedia.mockRejectedValueOnce(new Error('File too large')); fireEvent.change(input, { target: { files: [file] } });
+    expect((await screen.findByRole('alert')).textContent).toBe('File too large'); expect(draft.places[0].logo).toBe(LOGO);
+  });
+  it('lists what clearing removes, clears only after that, ends its offers and keeps what the block is used for', () => {
+    const offer = { id: 'offer-one', roomId: LAB, title: { en: 'Sale', ar: '' }, details: { en: '', ar: '' }, image: null, firstDay: '2026-12-22', lastDay: '2026-12-30' };
+    mount({ places: [shop], offers: [offer, { ...offer, id: 'offer-two', roomId: S }], roomTags: { [LAB]: { facility: 'info', offers: true }, [S]: { offers: true } } });
+    open(LAB); fireEvent.click(screen.getByTestId('shop-clear')); expect(draft.places).toHaveLength(1);
+    const items = within(screen.getByTestId('shop-clear-list')).getAllByRole('listitem').map(node => node.textContent);
+    expect(items).toHaveLength(5); expect(items.join()).toContain('Sample Shop'); expect(items.join()).toContain('Offers: 1');
+    fireEvent.click(screen.getByTestId('shop-clear-confirm'));
+    expect(draft.places).toEqual([]); expect(draft.offers.map(item => item.id)).toEqual(['offer-two']); expect(draft.roomTags).toEqual({ [LAB]: { facility: 'info' }, [S]: { offers: true } });
+    expect(screen.getByTestId('shop-add')).toBeTruthy();
+  });
+  it('shows a publish problem on the block and beside the field', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => Response.json({ error: 'Fix 1 problem', problems: [{ section: 'places', id: LAB, field: 'name', message: 'name is needed' }] }, { status: 422 })));
+    mount({ places: [{ ...shop, name: { en: '', ar: '' } }] }); open(LAB); fireEvent.click(screen.getByTestId('venue-publish'));
+    expect((await screen.findByRole('alert')).textContent).toBe('name is needed');
+    expect(screen.getByTestId(`shop-block-${LAB}`).dataset.problem).toBe('true');
+  });
+});

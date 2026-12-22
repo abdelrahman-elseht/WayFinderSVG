@@ -14,6 +14,8 @@ import { isPlaceholderVideo } from '../RoomContentPresentation';
 import { a11yStore, useA11y } from '../a11y/a11y-store';
 import { SignLabel } from '../a11y/AltText';
 import { roomName } from '../../lib/display-name';
+import { blockLabel, blockReason } from '../../lib/destination-block';
+import { PlaceLogo } from '../PlaceLogo';
 import { POPUP } from './popupModel';
 import { NO_CARD_SPEECH, buildCardSpeech, rewindTarget, splitWords, type CardSpeech, type CardSpeechController, type SpeechPart } from './cardSpeech';
 
@@ -136,6 +138,7 @@ export function RoomPopupCard({ room, content: raw, floor, language, audioSuppor
   // Tap-to-seek and the buttons do nothing when voice is muted, unsupported or switched off in the CMS (no errors, no sound).
   const speechUsable = !!speechProp && voiceAllowed && audioSupported && !muted;
   const speakFrom = (offset: number) => { if (speechUsable) speech.speak(model.text, language, offset); };
+  const blocked = blockLabel(room, language); const reason = blockReason(room, language);
   return <aside id="room-details" dir={rtl ? 'rtl' : 'ltr'} className="rp-card" aria-label={t(language, 'roomDetails')} data-testid="room-details" data-tts-state={playing ? 'playing' : 'stopped'}>
     <div className="rp-hero" style={{ aspectRatio: `${POPUP.cardW} / ${POPUP.heroH}` }}>
       {content?.image ? <img className="rp-photo" src={content.image} alt={content.imageAlt[language]} decoding="async" /> : <SourceThumbnail room={room} floor={floor} language={language} hero={POPUP.cardW / POPUP.heroH} />}
@@ -143,8 +146,10 @@ export function RoomPopupCard({ room, content: raw, floor, language, audioSuppor
       {voiceAllowed && <button type="button" className="rp-round rp-mute" aria-label={t(language, muted ? 'unmuteVoice' : 'muteVoice')} aria-pressed={muted} disabled={!audioSupported} onClick={() => a11yStore.set({ voiceMuted: !muted })}>{muted ? <VolumeX size={20} strokeWidth={2.5} aria-hidden="true" /> : <Volume2 size={20} strokeWidth={2.5} aria-hidden="true" />}</button>}
       {speechProp && voiceAllowed && <SpeechControls model={model} language={language} speech={speech} playing={playing} disabled={!speechUsable} onSpeak={speakFrom} />}
       <div className="rp-over">
+        <PlaceLogo room={room} className="rp-logo" eager />
+        <div>{blocked && <p className="rp-mark"><span className="place-mark" data-testid="room-block-mark">{blocked}</span></p>}
         <h2 className="rp-title"><SignLabel text={roomName(room, language)} language={language} /></h2>
-        <p className="rp-meta"><bdi>{room.code}</bdi><span aria-hidden="true"> · </span>{floor.name[language]}</p>
+        <p className="rp-meta"><bdi>{room.code}</bdi><span aria-hidden="true"> · </span>{floor.name[language]}</p></div>
       </div>
     </div>
     <div ref={bodyRef} className="rp-body">
@@ -155,9 +160,10 @@ export function RoomPopupCard({ room, content: raw, floor, language, audioSuppor
           <span className="rp-play" aria-hidden="true" /><span className="rp-sign-caption">{t(language, 'signLanguageShort')}</span>
         </button>}
       </div>
+      {reason && <p className="rp-reason" data-testid="room-block-reason">{reason}</p>}
       <div className="rp-actions">
         <button type="button" className="rp-btn rp-start" onClick={onStart}><SignLabel text={t(language, 'setStart')} language={language} /></button>
-        <button type="button" className="rp-btn rp-go" onClick={onDestination}><SignLabel text={t(language, 'setDestination')} language={language} /></button>
+        <button type="button" className="rp-btn rp-go" disabled={!!blocked} onClick={onDestination}><SignLabel text={blocked || t(language, 'setDestination')} language={language} /></button>
       </div>
     </div>
   </aside>;

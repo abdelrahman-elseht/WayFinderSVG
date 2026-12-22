@@ -402,7 +402,6 @@ Sections 4.1 and 4.3 of `specs/004-mall-kiosk-features/spec-plan.md`.
 - **Password length:** 5 characters still work so existing installs are not locked out; the CMS warns under 12. With `WAYFINDING_PUBLIC_SERVER=1` 12 are required.
 - **Locks** (`lib/atomic-file.ts`): the lock file holds a token and a time. One older than 30 s (or from the future, after a clock change) is taken over, by one waiter at a time. Holders finish within milliseconds. A holder removes only its own lock.
 
-
 ## D080 - A screen left alone starts over after 20 s; replaces the 90 s timer of D049 (2026-12-22)
 
 Feature 1 of `specs/004-mall-kiosk-features/spec-plan.md` (T101 to T103, T108).
@@ -431,3 +430,33 @@ T412. At most 200 KB (320 KB when the quality floor needs it), same search as D0
 ## D083 - Media is streamed and answers `Range` (2026-12-22)
 
 T413. Safari plays no video without `206`. `/api/media/[name]` reads 64 KB at a time as the client takes them and closes the file when the client leaves. One range per request; several are answered with the whole file, as the standard allows. A name is never reused, so it is its own `ETag`.
+
+## D090 - A shop's logo has its own small slot: whole, transparent, 192 px (2026-12-22)
+
+T404 of `specs/004-mall-kiosk-features/spec-plan.md`. Code: `lib/media-compress/logo.ts`, `components/PlaceLogo.tsx`.
+
+- **Slot:** 192 px square, twice the largest size on screen. The logo is fitted whole, never cropped or enlarged, and its transparency is kept.
+- **Lossless first.** Most logos are flat, so a lossless WebP of at most 12 KB is taken when it fits. Otherwise AVIF 4:4:4 at the first of the qualities 85, 75, 65, 55, 45 that fits the cap. The photo search (smallest file over a similarity limit) is not used: on flat art it ended near quality 16, with ragged edges that the average score hid.
+- **Similarity is measured on white and on black, on blocks with detail only**, because an empty background would hide damage to the mark.
+- **A big flat original is always replaced**, also when its file is small: the screen pays for its pixels in memory.
+- Lists load a logo only when its row is near the screen; closed lists load none.
+- **Not on roofs.** The plan allows that only if it costs nothing on the kiosk, which cannot be measured here.
+
+## D091 - Shops are applied to the floor data once, so no reader knows about them (2026-12-22)
+
+T401 to T403. Code: `lib/apply-places.ts`.
+
+- `applyPlaces()` turns a block with a shop record into an ordinary room (name, category, aliases, text, photo) before the lists, search, roofs, card, speech and route steps read it. A new reader gets shops for free, and none can forget them.
+- **Nothing of the previous occupant is left**: an empty field stays empty; the old aliases, sticker label and availability go; the route note is renamed, or replaced by a plain one when it cannot be told without the old name. The drawing's name and category stay in `Room.place.drawing` for the CMS and the block height.
+- **A name shows exactly as typed**: no title case, no hiding rules. One language is enough; it then shows in both.
+- **Same input, same object.** Results are remembered by the bundle and the floor's shops, a floor without shops returns its own object, and the route graph is never copied. The map's and the router's caches keep working: map ready takes the same time with 0 and with 54 shops.
+- The CMS edits every floor, 02 included; each floor except GF has its own content file (`<store>.01`, `<store>.02`).
+
+## D092 - One function says whether a room may be a destination (2026-12-22)
+
+T405. Code: `lib/destination-block.ts`.
+
+- `destinationBlock(room)` answers `coming-soon`, `vacant`, `unavailable` or null. The destination select, the card (also in Low reach), the keyboard search and `goToRoom` all ask it. Links into the app must ask it too.
+- **Blocked rooms stay findable**: they are listed with a mark, the card says why, and the button is disabled. An empty block leaves the lists, has no name on its roof and does nothing when tapped.
+- **A blocked room can be a start**: a visitor may be standing at its door. This changes the older note in DEPLOYMENT.md.
+- Consequence: G-28 Clinic, marked unavailable since the drawing data was made, is no longer a destination.
