@@ -1,8 +1,9 @@
 import { NextResponse, type NextRequest } from 'next/server';
-import { adminAuthorized, adminDenied } from './lib/admin-auth';
+import { adminBusy, adminDenied, adminSignIn } from './lib/admin-auth';
 
-export function proxy(request: NextRequest) {
-  if (!adminAuthorized(request.headers)) return adminDenied();
+export async function proxy(request: NextRequest) {
+  const signIn = await adminSignIn(request.headers);
+  if (signIn !== 'ok') return signIn === 'busy' ? adminBusy() : adminDenied();
   const response = NextResponse.next();
   response.headers.set('Cache-Control', 'no-store');
   response.headers.set('X-Frame-Options', 'DENY');

@@ -2,7 +2,7 @@
 // A screen resets by itself, shows ads and shows the handoff code. A visitor page never does. The address decides, never the size of the window and never the server:
 // one server serves both. The host name is read in the browser, because behind a proxy the server can see "localhost" for everyone.
 import type { PublicVenue, VenuePoint } from './venue';
-import { SCREEN_ID } from './venue';
+import { SCREEN_ID } from './venue/ids';
 
 export type PageRole = { kind: 'screen'; /** null on localhost without `?screen=`. */ screenId: string | null } | { kind: 'visitor' };
 export const VISITOR: PageRole = { kind: 'visitor' };
