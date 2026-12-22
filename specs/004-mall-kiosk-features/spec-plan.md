@@ -143,13 +143,13 @@ An in-building server also needs HTTPS, because browsers give the CMS `crypto.ra
 
 **Phase 0 tasks**
 
-- [ ] **T001** Read `AGENTS.md` and its linked documents. Record baseline results of typecheck, unit, data and browser tests, and the performance numbers used later.
-- [ ] **T002** Bring in the merged result of `opt/optimisation01`, which another task still changes.
-- [ ] **T003** `lib/venue-store.ts`, `GET /api/venue`, the admin route and a CMS panel for the settings above, with one Publish and an "unpublished changes" marker.
-- [ ] **T004** Page role and screen start (4.1). Tests: a phone on `/`, `/q/x` and `/r` never resets, also on a server that serves screens.
-- [ ] **T005** Polling, refresh and last-seen (4.3). Clear `?floor=` on reset and keep `screen`, otherwise the refresh returns to the last visitor's floor.
-- [ ] **T006** Stale lock: write a time into the lock file and take it over after 30 s. Test a kill during a write.
-- [ ] **T007** Sign-in protection in shared auth code, so `/cms` is covered too: slow down failed attempts rather than locking the account. Warn about passwords under 12 characters, and require 12 only when the server is marked public, so existing installs are not locked out.
+- [x] **T001** Read `AGENTS.md` and its linked documents. Record baseline results of typecheck, unit, data and browser tests, and the performance numbers used later.
+- [x] **T002** Bring in the merged result of `opt/optimisation01`, which another task still changes.
+- [x] **T003** `lib/venue-store.ts`, `GET /api/venue`, the admin route and a CMS panel for the settings above, with one Publish and an "unpublished changes" marker.
+- [x] **T004** Page role and screen start (4.1). Tests: a phone on `/`, `/q/x` and `/r` never resets, also on a server that serves screens.
+- [x] **T005** Polling, refresh and last-seen (4.3). Clear `?floor=` on reset and keep `screen`, otherwise the refresh returns to the last visitor's floor.
+- [x] **T006** Stale lock: write a time into the lock file and take it over after 30 s. Test a kill during a write.
+- [x] **T007** Sign-in protection in shared auth code, so `/cms` is covered too: slow down failed attempts rather than locking the account. Warn about passwords under 12 characters, and require 12 only when the server is marked public, so existing installs are not locked out.
 
 ## 5. Feature 1: reset and ad screen
 
