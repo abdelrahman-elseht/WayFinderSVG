@@ -402,3 +402,19 @@ Sections 4.1 and 4.3 of `specs/004-mall-kiosk-features/spec-plan.md`.
 - **Password length:** 5 characters still work so existing installs are not locked out; the CMS warns under 12. With `WAYFINDING_PUBLIC_SERVER=1` 12 are required.
 - **Locks** (`lib/atomic-file.ts`): the lock file holds a token and a time. One older than 30 s (or from the future, after a clock change) is taken over, by one waiter at a time. Holders finish within milliseconds. A holder removes only its own lock.
 
+## D070 - A point without a block is linked to the nearest corridor, and only the points of a route join its graph (2026-12-22)
+
+Feature 2 of `specs/004-mall-kiosk-features/spec-plan.md` (T201 to T203).
+
+- **Link** (`packages/routing/src/attach-point.ts`, `apps/web/lib/point-linking.ts`): a straight line to the nearest corridor edge that keeps 1 drawing unit from every wall, in the full and in the rounded walls (D058), inside the walkable areas, on all floors. The edge itself must pass too. Door edges are never cut, nor the lift connector that lift routes remove by id. Only paths joined to a lift, an escalator or the default start count: the GF drawing holds 26 path pieces that lead nowhere.
+- **Room-to-room routes cannot change:** points are not added to the floor graph. `lib/point-graph.ts` attaches only the points that one route starts or ends at, to a copy; a route between two rooms gets the graph object it always had. Cutting edges for everybody would have added "Continue straight" lines to existing directions. The page and the route worker call the same function; a job carries the points with their links.
+- **No claims:** new nodes and edges are `candidate`, a link's accessibility is `unknown`, so "Verified accessible routes only" finds no route to a point.
+- Tests: `tests/unit/attach-point.test.ts`, `tests/unit/point-graph.test.ts`.
+
+## D071 - The server works out links on Publish and checks them again whenever it sends the venue (2026-12-22)
+
+`apps/web/lib/venue-points.ts`. A draft point has no trusted link; Publish computes it and refuses an active point without one. Paths can be redrawn in `/admin` later, so `GET /api/venue` and the page check every point against the paths published now: a point is linked again, or left out until staff move it. The venue file is not rewritten for that. The Points tab runs the same check in the browser and names the points visitors do not see.
+
+## D072 - A point is a place like a room (2026-12-22)
+
+`apps/web/lib/places.ts` gives a point the shape of a room (no polygon, its floor's name in place of a code), so selects, search, keyboard, Low reach, card and speech need no second path. Its name shows exactly as typed. A point with a type (ATM, exit, desk...) or with neither a QR sticker nor a screen is listed and has a marker; a bare QR or screen point is only a place to start from. A typed search in the directory now covers all floors and names the floor beside each result; the untyped list stays on the floor shown. A screen starts, and starts again after a reset, at the point that carries its `screenId`.

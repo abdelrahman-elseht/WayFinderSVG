@@ -6,5 +6,5 @@
 .pc-text .rp-meta{margin:4px 0 0;color:inherit}
 .pc-card .rp-close{background:var(--brand-soft)}
 .pc-card .rp-actions{margin-top:0}
-.lr-dock .rp-card.pc-card{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.lr-dock .rp-card.pc-card{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto;align-content:start}
 @media(forced-colors:active){.pc-sign{border:2px solid CanvasText;background:Canvas;color:CanvasText}}

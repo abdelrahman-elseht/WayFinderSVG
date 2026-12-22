@@ -17,3 +17,4 @@ Key files for the route and speed work:
 - `venue/`: types, rules, defaults and public view of the venue file (D064). Visitor code imports values from `venue/public`, `venue/ids` or `venue/defaults`; `venue/index` carries every validator. Server side: `venue-store` (file), `venue-response` (GET /api/venue), `venue-admin` (CMS state), `published-floors`, `screen-presence`, `admin-request`.
 - `page-role.ts`: screen or visitor page by address. `venue-updates.ts`: what a newer answer of /api/venue means (D065).
 - `admin-auth.ts`: sign-in and the wait after wrong attempts (D066). `atomic-file.ts`: locks and atomic writes.
+- `places.ts`, `point-graph.ts`, `point-linking.ts`, `venue-points.ts` (server), `facility-icons.ts`: points without a block (D070 to D072): a point as a place, the graph of a route that uses one, how it is linked, links on the server, its picture.

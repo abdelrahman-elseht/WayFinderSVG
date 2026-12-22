@@ -40,7 +40,7 @@ export function RoomsPane({ language, floors, floorId, onFloor, query, onQuery, 
     <div className="lr-list" role="group" aria-label={t(language, 'searchResults')} data-testid="lr-room-list">
       {rooms.map(room => <button key={room.id} type="button" data-room-id={room.id} className="lr-btn lr-room" aria-pressed={selectedId === room.id} data-highlight={highlightId === room.id ? '' : undefined} onClick={() => onSelectRoom(room.id)}>
         <MapPin className="lr-icon" aria-hidden="true" />
-        <span className="lr-room-text"><strong>{roomName(room, language)}</strong><small><bdi>{room.code}</bdi><span aria-hidden="true"> · </span>{categoryLabel(room)}</small></span>
+        <span className="lr-room-text"><strong>{roomName(room, language)}</strong><small><bdi>{room.code}</bdi>{categoryLabel(room) && <><span aria-hidden="true"> · </span>{categoryLabel(room)}</>}</small></span>
         {selectedId === room.id ? <Check className="lr-icon" aria-hidden="true" /> : <ArrowUpRight className="lr-icon lr-arrow" aria-hidden="true" />}
       </button>)}
       {!rooms.length && <p className="lr-empty">{t(language, 'noResults')}</p>}

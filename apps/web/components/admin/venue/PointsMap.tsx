@@ -79,9 +79,10 @@ export function PointsMap({ floor, points, links, linkOf, selectedId, placing, n
   return <div className="points-map">
     <div className="points-zoom" role="group" aria-label="Zoom / التكبير"><button type="button" aria-label="Zoom in / تكبير" disabled={zoom === ZOOMS.length - 1} onClick={() => setZoom(value => value + 1)}>+</button><button type="button" aria-label="Zoom out / تصغير" disabled={zoom === 0} onClick={() => setZoom(value => value - 1)}>−</button></div>
     <div className="points-frame" dir="ltr" tabIndex={0} role="region" aria-label="Floor drawing / رسم الطابق">
-      <svg ref={svg} viewBox={`${x} ${y} ${width} ${height}`} style={{ width: `${ZOOMS[zoom] * 100}%` }} data-placing={placing || undefined} data-testid="points-drawing"
+      {/* The drawing is its own layer: inside the svg it would be drawn again for every step of a drag, which is slow. */}
+      <div className="points-sheet" style={{ width: `${ZOOMS[zoom] * 100}%`, aspectRatio: `${width} / ${height}` }}><img src={floor.floorData.floor.mapAsset} alt="" draggable={false} />
+      <svg ref={svg} viewBox={`${x} ${y} ${width} ${height}`} data-placing={placing || undefined} data-testid="points-drawing"
         onClick={event => { if (!placing) return; const spot = at(event); if (spot) onPlace(inside(spot)); }}>
-        <image href={floor.floorData.floor.mapAsset} x={x} y={y} width={width} height={height} />
         <path d={paths} className="points-paths" strokeWidth={3 * unit} />
         {points.map(point => {
           const shown = drag?.id === point.id ? drag : { point: point.point, link: links.get(point.id) };
@@ -95,7 +96,7 @@ export function PointsMap({ floor, points, links, linkOf, selectedId, placing, n
             </g>
           </g>;
         })}
-      </svg>
+      </svg></div>
     </div>
   </div>;
 }
