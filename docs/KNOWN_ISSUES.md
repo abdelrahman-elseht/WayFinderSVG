@@ -207,7 +207,7 @@ What is built is described in `docs/mall/`. This list is what is missing, unprov
 - **A closed stretch on GF can cut floor 02 off from some starts even when another corridor is free.** Routes to floor 02 use the strict wall check, and some GF and 01 paths drawn in `/admin` do not pass it. The CMS lists the places before you close. To fix: redraw those paths in `/admin` clear of the walls.
 - A path closes as a whole, from junction to junction, also where the area only touches one end. A door on that path is closed with it.
 - **`npm run pipeline` writes the old shared landing of floor 02 again.** Run `split_vertical_landings.py` after it (docs/mall/closures.md).
-- A floor published in `/admin` before this keeps its shared landing: its two lifts close together, as "Lift 5", until it is published again.
+- A floor published in `/admin` before this keeps its shared landing: its two lifts close together, as "Lift 5", until it is published again. Its escalator is used both ways, so a visitor going up can be led to Escalator 1, which runs down. The steps then say "Take the escalator" without a direction. Publish such a floor again in `/admin`.
 - A phone code scanned from a screen that ran the older version names one lift. The phone then asks "lift or escalator" again.
 - Which lift is left and right, and which escalator goes up, come from the product owner (S15, S16), not from the drawings. Check them once at the building.
 - Left and right are said only for two lifts side by side. Three or more in a row are called by name, so they need a sign on the wall.

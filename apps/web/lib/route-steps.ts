@@ -249,7 +249,10 @@ export function buildRouteSteps(input: BuildStepsInput): RouteStep[] {
     } else if (VERTICAL.has(item.type)) {
       const target = toFloor.get(item.nodeId);
       const from = placed.nodes.get(item.nodeId);
-      push(item, 'vertical', { landing: input.landings?.get(item.nodeId), floorId: target && from && target !== from.floorId ? target : undefined });
+      // Beside a floor published before directions, the escalator is used both ways (T809): then its own direction may be the wrong word.
+      const named = input.landings?.get(item.nodeId), exit = placed.nodes.get(route.nodeIds[route.nodeIds.indexOf(item.nodeId) + 1]);
+      const landing = named?.direction && exit?.transitionDirection !== named.direction ? { ...named, direction: undefined } : named;
+      push(item, 'vertical', { landing, floorId: target && from && target !== from.floorId ? target : undefined });
     } else if (item.type === 'destination-left' || item.type === 'destination-right') push(item, 'destination');
     else if (item.type === 'arrival') push(item, 'arrival');
   }

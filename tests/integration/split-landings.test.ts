@@ -6,6 +6,9 @@ import type { NavigationGraph, NavigationNode, Point } from '@wayfinding/map-eng
 import { findRoute, walkDistances } from '@wayfinding/routing';
 import { createPolylineValidator } from '../../packages/routing/src/geometry-safety';
 import { journeyOf } from '../../apps/web/lib/journey';
+import { landingNames } from '../../apps/web/lib/landing-names';
+import { routeOfWay } from '../../apps/web/lib/route-prep';
+import { buildRouteSteps } from '../../apps/web/lib/route-steps';
 import { multiFloorNavigation, verticalLinks, type JoinableFloor } from '../../apps/web/lib/multi-floor-navigation';
 import { roundedWalls } from '../../apps/web/lib/public-walls';
 import floorGF from '../../data/buildings/B03/GF.json';
@@ -110,4 +113,20 @@ describe('maps published before the split (T809)', () => {
       for (const [key, rooms] of was) expect([...(after.get(key) ?? [])].sort(), `${from} to ${to}: ${key}`).toEqual([...rooms].sort());
     }
   }, 120_000);
+
+  it('says up or down only when both floors know which way the escalator runs', () => {
+    const ride = (floors: JoinableFloor[], from: FloorId, to: FloorId) => {
+      const landings = new Map(floors.flatMap(({ floorData, graph }) => [...landingNames({ nodes: graph.nodes, features: data[floorData.floor.id as FloorId].mapFeatures as never })]));
+      const journey = journeyOf({ bundles: floors, startFloorId: from, destinationFloorId: to, startNode: null, destinationNode: null })!;
+      const way = journey.ways.find(item => item.transitionId === 'escalator')!;
+      for (const startNode of doors(from)) for (const destinationNode of doors(to)) {
+        const route = routeOfWay({ ...journey, startNode, destinationNode }, way, false);
+        if (route.status === 'ok') return buildRouteSteps({ graph: way.graph, route, parts: [], landings }).find(step => step.kind === 'vertical')!.text.en;
+      }
+      throw new Error('no route');
+    };
+    expect([ride(now, 'GF', '01'), ride(now, '01', 'GF')]).toEqual(['Take the escalator up to floor 01.', 'Take the escalator down to floor GF.']);
+    const mixed = [now[0], old[1], now[2]];
+    expect([ride(mixed, 'GF', '01'), ride(mixed, '01', 'GF')]).toEqual(['Take the escalator to floor 01.', 'Take the escalator to floor GF.']);
+  }, 60_000);
 });
