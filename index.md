@@ -12,7 +12,7 @@ Where things are in this repository. One line each. Start here, then open only w
 | `docs/mall/ad-screen.md` | Idle reset and ads |
 | `docs/mall/phone-qr.md` | Phone page, QR codes, printing |
 | `docs/mall/points.md` | Places without a block (ATM, exit, desk, QR, screen) |
-| `docs/mall/shops.md` | Shops on blocks, logos, coming soon |
+| `docs/mall/shops.md` | Shops on blocks, logos (stored under 5 KB), coming soon |
 | `docs/mall/roof-logos.md` | Logos on the blocks of the map, and how they stay fast |
 | `docs/mall/quick-buttons.md` | Quick buttons (toilets, prayer room, ATM, security, exit) and the demo places command |
 | `docs/mall/closures.md` | Closing a lift, an escalator or part of a corridor; one landing per lift and escalator |
@@ -34,7 +34,7 @@ Where things are in this repository. One line each. Start here, then open only w
 | `content/B03/` | Room content (descriptions, photos) shipped with the app |
 | `maps/`, `B03_Ground_Floor/`, `B03_First_Floor/`, `B03_Second_Floor/`, `2761-SOD-*.pdf` | Source drawings and their exports; keep as evidence |
 | `scripts/` | Data pipeline, map extraction, setup, performance tools |
-| `tests/` | `unit/`, `integration/` (Vitest), `e2e/` (Playwright), `fixtures/`, `qa/`, `agentic/` |
+| `tests/` | `unit/`, `integration/` (Vitest), `e2e/` (Playwright; each file says which server it needs), `fixtures/`, `qa/`, `agentic/` |
 | `docs/` | Project documentation (list below) |
 | `specs/` | Feature specs and plans, one folder each |
 | `artifacts/` | Saved QA evidence and reports; large, not needed to run |

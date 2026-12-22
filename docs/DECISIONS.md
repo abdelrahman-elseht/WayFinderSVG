@@ -461,7 +461,7 @@ T413. Safari plays no video without `206`. `/api/media/[name]` reads 64 KB at a 
 T404 of `specs/004-mall-kiosk-features/spec-plan.md`. Code: `lib/media-compress/logo.ts`, `components/PlaceLogo.tsx`.
 
 - **Slot:** 192 px square, twice the largest size on screen. The logo is fitted whole, never cropped or enlarged, and its transparency is kept.
-- **Lossless first.** Most logos are flat, so a lossless WebP of at most 12 KB is taken when it fits. Otherwise AVIF 4:4:4 at the first of the qualities 85, 75, 65, 55, 45 that fits the cap. The photo search (smallest file over a similarity limit) is not used: on flat art it ended near quality 16, with ragged edges that the average score hid.
+- **Lossless first.** A lossless WebP is taken when it fits the cap. Otherwise AVIF 4:4:4 at the highest quality that fits. Cap and qualities were changed by D150: 5000 bytes, 85 down to 20. The photo search (smallest file over a similarity limit) is not used: on flat art it ended near quality 16, with ragged edges that the average score hid.
 - **Similarity is measured on white and on black, on blocks with detail only**, because an empty background would hide damage to the mark.
 - **A big flat original is always replaced**, also when its file is small: the screen pays for its pixels in memory.
 - Lists load a logo only when its row is near the screen; closed lists load none.
@@ -613,3 +613,24 @@ Asked for by the product owner. How it works and the numbers: `docs/mall/roof-lo
 - Walls between rooms are not drawn. Areas behind walls without a block get a darker tone, so that no closed room looks like a way through.
 - The garden is decoration, on GF only, and left out of phones (trees), high contrast and forced colours. No street map, cars or shop icons: the kiosk works without internet, and those were not taken as part of the request.
 - Replaces the ink plane, `floorTextures.ts` and `ink-invert.ts` (D027, D030, D031 mention them). The drawing files, their raster and every admin map stay.
+
+## D150 - A stored logo is under 5 KB: clean the soft edges, then take the highest quality that fits (2026-12-22)
+
+Asked for by the product owner. Code: `lib/media-compress/clean-edges.ts`, `logo.ts`. Replaces the 12 KB and 20 KB caps of D090.
+
+- **Why logos were large:** a canvas stores colours multiplied by their transparency. Read back, the soft edge pixels of a one-colour logo differ slightly from each other. Nobody sees it, but AVIF paid about half the file for it.
+- **The fix:** an edge pixel takes its neighbour's colour when that moves no visible colour by more than 2 of 255 levels; otherwise it keeps its own. Transparency is never changed. Similarity is still measured against the logo before cleaning.
+- **One cap, 5000 bytes, for every logo**, photo-like ones included: those lose quality instead of growing.
+- Measured at 192 px, best AVIF under the cap, before and after: one-colour script mark quality 40 to 85 (similarity 0.992 to 0.999), small text 75 to 85, several colours 3.0 to 2.4 KB. Photo-like and half-transparent logos are unchanged at quality 80.
+- The size stays 192 px (D130). Photos, posters and ads are not touched.
+- No logo of a real brand is kept in this public repository: tests draw their own.
+
+## D151 - The card's voice pauses and continues from the same word (2026-12-22)
+
+Asked for by the product owner: Stop forgot the place and Play began again. Code: `components/room-popup/cardSpeech.ts`, `RoomPopupCard.tsx`.
+
+- The button is Pause, then Continue. The highlighted word stays marked and speech goes on from the start of that word.
+- **Continue is a new utterance from that word**, not `speechSynthesis.resume()`, which is unreliable on Android and with network voices.
+- A pause belongs to its text: another room, another language, closing, muting or a route ends it. A paused card does not keep a screen from resetting.
+- Rewind shows a circular arrow instead of "previous track", the same way round in Arabic. It still goes one sentence back.
+- Route playback already paused and continued in place; it is now covered by tests. Stop in Low reach still ends the route's playback, beside its own Pause.

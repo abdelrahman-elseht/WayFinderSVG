@@ -1,11 +1,13 @@
 // Owns: browser compression of a shop logo (CMS upload kind "logo", docs/DECISIONS.md D090): decode, fit into the square slot on transparent pixels, then the
-// smallest file that keeps it sharp. A flat logo is stored as lossless WebP, which is both exact and a few KB; a logo that is really a photograph falls back
-// to the AVIF quality search of the photos, at full colour resolution and measured with its transparency. Lazy loaded by index.ts; never imported by the kiosk.
+// sharpest file under the 5000 byte cap (LOGO_SLOT). Lossless WebP, which is exact, is kept when it fits; otherwise AVIF at full colour resolution, of the pixels
+// with their edge noise removed (clean-edges.ts), at the highest level that fits, scored with its transparency against the uncleaned logo. No compressed logo is over
+// the cap; the original is uploaded as it is only when it is smaller and itself under the cap, or when this browser cannot re-encode it. Lazy loaded by index.ts; never imported by the kiosk.
 // Does not own: photos and posters (image.ts), the search itself (quality-search.ts, avif-worker.ts) or the size maths (plan.ts).
 import { AVIF_RESCUE_SPEED, AVIF_SPEED, LOGO_SLOT, SSIM_FLOOR, WEBP_LAST_RESORT_QUALITIES, WEBP_QUALITIES } from './constants';
 import { fitLogo, replacesLogo, selectRendition, type Candidate, type CompressionOutcome, type Stages } from './plan';
 import { COMPRESSIBLE_IMAGE_TYPES, contextOf, createSurface, drawScaled, formatLabel, safeBaseName, toBlob } from './image';
 import { transparentSimilarity } from './ssim';
+import { cleanEdges } from './clean-edges';
 import type { AvifSession } from './avif-client';
 
 type Output = { bytes: ArrayBuffer | Blob; type: 'image/avif' | 'image/webp' };
@@ -13,7 +15,7 @@ type Output = { bytes: ArrayBuffer | Blob; type: 'image/avif' | 'image/webp' };
 export async function compressLogo(file: File, onProgress: (percent: number) => void = () => {}): Promise<CompressionOutcome> {
   const started = performance.now();
   const elapsed = () => Math.round(performance.now() - started);
-  const keep = (notes: string[], width?: number, height?: number): CompressionOutcome => ({ file, compressed: false, originalBytes: file.size, outputBytes: file.size, format: formatLabel(file.type), width, height, notes, durationMs: elapsed() });
+  const keep = (notes: string[], width?: number, height?: number): CompressionOutcome => ({ file, compressed: false, originalBytes: file.size, outputBytes: file.size, format: formatLabel(file.type), width, height, notes: file.size > LOGO_SLOT.cap ? [...notes, `over the ${LOGO_SLOT.cap} byte logo limit`] : notes, durationMs: elapsed() });
   if (!COMPRESSIBLE_IMAGE_TYPES.includes(file.type)) return keep(['unsupported type for compression']);
   if (typeof createImageBitmap !== 'function') return keep(['this browser cannot decode images for compression']);
   onProgress(0);
@@ -50,7 +52,7 @@ export async function compressLogo(file: File, onProgress: (percent: number) => 
   };
   let session: Promise<AvifSession> | null = null;
   const avif = async (stage: 'primary' | 'rescue' | 'lastResort', cap: number): Promise<Candidate<Output> | undefined> => {
-    session ??= import('./avif-client').then(({ openAvifSession }) => openAvifSession({ width: box.side, height: box.side, pixels: reference.data.buffer.slice(0) as ArrayBuffer, profile: 'logo' }, onTrial));
+    session ??= import('./avif-client').then(({ openAvifSession }) => openAvifSession({ width: box.side, height: box.side, pixels: reference.data.buffer.slice(0) as ArrayBuffer, encodePixels: cleanEdges(reference.data, box.side, box.side).buffer, profile: 'logo' }, onTrial));
     const found = await (await session).run(stage, { cap, speed: AVIF_SPEED, rescueSpeed: AVIF_RESCUE_SPEED });
     return found ? { value: { bytes: found.bytes, type: 'image/avif' }, bytes: found.bytes.byteLength, quality: found.quality, ssim: found.ssim, format: 'AVIF', speed: found.speed, stage: stage === 'lastResort' ? 'last-resort' : stage, degraded: found.degraded } : undefined;
   };

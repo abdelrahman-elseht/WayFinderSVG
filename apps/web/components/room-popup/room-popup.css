@@ -44,13 +44,12 @@
 .rp-tts-btn{position:relative;min-width:0;min-height:0;display:grid;place-items:center;width:var(--rp-close);height:var(--rp-close);padding:0;border:0;border-radius:50%;background:var(--white);color:var(--rp-ink);cursor:pointer}
 .rp-tts-btn::before{content:"";position:absolute;inset:-5px}
 .rp-tts-btn:disabled{opacity:.6;cursor:default}
-.rp-card[dir=rtl] .rp-mirror{transform:scaleX(-1)}
 .rp-tts-btn:focus-visible{box-shadow:0 0 0 2px var(--white)}
 /* Karaoke highlight (F4): while speech plays, words already spoken (data-spoken=true) take the full ink colour and the rest fade; stopped text is plain. The spans sit in .rp-flow so the clamp's -webkit-box sees one child, not one box per word. */
 .rp-flow{display:block}
 .rp-word{transition:opacity var(--rp-word-ms) ease,color var(--rp-word-ms) ease}
-.rp-card[data-tts-state=playing] .rp-word[data-spoken=true]{color:var(--rp-ink)}
-.rp-card[data-tts-state=playing] .rp-word[data-spoken=false]{opacity:var(--rp-fade)}
+.rp-card:not([data-tts-state=stopped]) .rp-word[data-spoken=true]{color:var(--rp-ink)}
+.rp-card:not([data-tts-state=stopped]) .rp-word[data-spoken=false]{opacity:var(--rp-fade)}
 [data-seekable] .rp-word{cursor:pointer}
 [data-a11y-motion=reduced] .rp-word{transition:none}
 @media(prefers-reduced-motion:reduce){.rp-word{transition:none}}

@@ -41,16 +41,19 @@ export const AD_SLOT: ImageSlot = { width: 1920, height: 1080, longSide: 1920, c
 /**
  * Shop logo (`logo.ts`, D090). `side` is the square file it is stored in: the logo is scaled to fit inside it (never cropped, never upscaled) and centred on
  * transparent pixels. Largest box it is painted in: the 72 px card badge at the card's 2.4 maximum zoom = 173 px; list rows are 40 px (70 px on a 4K
- * low reach strip). `cap` is what the lossless file and the quality search may use, `rescueCap` the larger cap of a logo that is really a photograph.
+ * low reach strip). `cap` and `rescueCap` are the same: a hard promise that no re-encoded logo over 5000 bytes is stored, whatever it shows (a logo that is
+ * really a photograph drops quality instead).
  */
-export const LOGO_SLOT = { side: 192, cap: 12 * 1024, rescueCap: 20 * 1024 } as const;
+export const LOGO_SLOT = { side: 192, cap: 5000, rescueCap: 5000 } as const;
 /** AVIF settings of a logo: full colour resolution (4:4:4), because 4:2:0 leaves coloured fringes around flat shapes and small letters. */
 export const LOGO_AVIF_SUBSAMPLE = 3;
 /**
  * Highest first: the first level that fits the cap wins. The photo search looks for the SMALLEST file above SSIM_FLOOR, which for a logo is a 1 KB file with
- * visibly ragged letters (quality 16, SSIM 0.964 on the sample wordmark); at this size the bytes saved are worth less than clean edges.
+ * visibly ragged letters (quality 16, SSIM 0.964 on the sample wordmark); under a 5000 byte cap the bytes saved are worth less than clean edges. Removing the
+ * edge noise first (clean-edges.ts) is what makes the high levels fit: on a one-colour script mark at 192 px the best level under 5000 bytes went from
+ * q40 (4980 B, SSIM 0.9916) to q85 (4824 B, SSIM 0.9987).
  */
-export const LOGO_AVIF_QUALITIES = [85, 75, 65, 55, 45] as const;
+export const LOGO_AVIF_QUALITIES = [85, 80, 75, 70, 65, 60, 55, 50, 45, 40, 35, 30, 25, 20] as const;
 const SLOTS: Record<Exclude<MediaKind, 'video' | 'logo'>, ImageSlot> = {
   image: IMAGE_SLOT,
   poster: POSTER_SLOT,

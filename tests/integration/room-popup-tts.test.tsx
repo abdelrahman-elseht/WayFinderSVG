@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// Covers the card's speech features (F2 Rewind / Stop / Play, F3 80/20 action row, F4 karaoke highlight and tap-to-seek, F5 notes spoken):
+// Covers the card's speech features (F2 Rewind / Pause / Play, F3 80/20 action row, F4 karaoke highlight and tap-to-seek, F5 notes spoken):
 // apps/web/components/room-popup/RoomPopupCard.tsx, cardSpeech.ts, room-popup.css and low-reach.css.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -126,20 +126,87 @@ describe('F4: tap a word to seek', () => {
   });
 });
 
-describe('F2: Rewind, Stop and Play', () => {
-  it('Stop cancels the service and clears the highlight, then the button becomes Play and restarts from the beginning', () => {
-    const { speech, model, card, stop, speak } = setup('en');
+describe('F2: Rewind, Pause and Play', () => {
+  it('Pause cancels the voice and keeps the highlight; Play continues from the start of that word', () => {
+    const { speech, model, card, stop, speak, events, words } = setup('en');
     act(() => speech.speak(model.text, 'en', 0));
     const toggle = within(card).getByTestId('tts-toggle');
-    expect(toggle.getAttribute('aria-label')).toBe('Stop'); expect(toggle.dataset.action).toBe('stop');
+    expect(toggle.getAttribute('aria-label')).toBe('Pause'); expect(toggle.dataset.action).toBe('pause');
+    const second = words().find(word => word.textContent!.startsWith('Second'))!;
+    const old = events();
+    act(() => old.onBoundary?.({ charIndex: Number(second.dataset.start) + 3, estimated: true }));
     fireEvent.click(toggle);
     expect(stop).toHaveBeenCalledOnce();
-    expect(card.getAttribute('data-tts-state')).toBe('stopped');
-    expect(card.querySelector('[data-spoken]')).toBeNull();
-    expect(toggle.getAttribute('aria-label')).toBe('Play'); expect(toggle.dataset.action).toBe('play');
+    act(() => old.onEnd?.('stopped')); // the cancelled utterance reports late
+    expect(card.getAttribute('data-tts-state')).toBe('paused');
+    expect(second.hasAttribute('data-current')).toBe(true);
+    expect(words().at(-1)!.dataset.spoken).toBe('false');
+    expect(toggle.getAttribute('aria-label')).toBe('Continue'); expect(toggle.dataset.action).toBe('play');
+    fireEvent.click(toggle);
+    expect(speak).toHaveBeenLastCalledWith(model.text, 'en', expect.objectContaining({ startAt: Number(second.dataset.start) }));
+    expect(card.getAttribute('data-tts-state')).toBe('playing');
+    // After a natural end Play starts from the beginning.
+    act(() => events().onEnd?.('ended'));
+    expect(toggle.getAttribute('aria-label')).toBe('Play');
     fireEvent.click(toggle);
     expect(speak).toHaveBeenLastCalledWith(model.text, 'en', expect.objectContaining({ startAt: 0 }));
+  });
+
+  it('keeps More closed after Less through a pause and continue', () => {
+    const { speech, model, card, events } = setup('en');
+    act(() => speech.speak(model.text, 'en', 0));
+    act(() => events().onBoundary?.({ charIndex: model.notes[0].start }));
+    fireEvent.click(within(card).getByRole('button', { name: 'Less' }));
+    fireEvent.click(within(card).getByTestId('tts-toggle'));
+    fireEvent.click(within(card).getByTestId('tts-toggle'));
+    act(() => events().onBoundary?.({ charIndex: model.notes[1].start }));
+    expect(card.querySelector('#room-popup-notes')).toBeNull();
+  });
+
+  it('Rewind while paused goes to the sentence before the paused word and plays; a tapped word seeks and plays', () => {
+    const { speech, model, card, events, speak, words } = setup('en');
+    act(() => speech.speak(model.text, 'en', 0));
+    act(() => events().onBoundary?.({ charIndex: model.text.indexOf('Third sentence') }));
+    act(() => speech.pause());
+    fireEvent.click(within(card).getByTestId('tts-rewind'));
+    expect(speak).toHaveBeenLastCalledWith(model.text, 'en', expect.objectContaining({ startAt: model.text.indexOf('Second one') }));
     expect(card.getAttribute('data-tts-state')).toBe('playing');
+    act(() => speech.pause());
+    const target = words().find(word => word.textContent!.startsWith('ends'))!;
+    fireEvent.click(target);
+    expect(speak).toHaveBeenLastCalledWith(model.text, 'en', expect.objectContaining({ startAt: Number(target.dataset.start) }));
+    expect(card.getAttribute('data-tts-state')).toBe('playing');
+  });
+
+  it('a pause belongs to its text: another text shows Play and starts from the beginning', () => {
+    const { speech, model, card, speak } = setup('en');
+    act(() => speech.speak('Another room. Its own words.', 'en', 14));
+    act(() => speech.pause());
+    expect(card.getAttribute('data-tts-state')).toBe('stopped');
+    expect(card.querySelector('[data-spoken]')).toBeNull();
+    const toggle = within(card).getByTestId('tts-toggle');
+    expect(toggle.getAttribute('aria-label')).toBe('Play');
+    fireEvent.click(toggle);
+    expect(speak).toHaveBeenLastCalledWith(model.text, 'en', expect.objectContaining({ startAt: 0 }));
+  });
+
+  it('muting while paused (the app then stops the store) clears the pause', () => {
+    const { speech, model, card } = setup('en');
+    act(() => speech.speak(model.text, 'en', 5));
+    act(() => speech.pause());
+    act(() => { a11yStore.set({ voiceMuted: true }); speech.stop(); });
+    expect(card.getAttribute('data-tts-state')).toBe('stopped');
+    expect(card.querySelector('[data-spoken]')).toBeNull();
+    expect((within(card).getByTestId('tts-toggle') as HTMLButtonElement).disabled).toBe(true);
+  });
+
+  it('Rewind shows a circular arrow that is not mirrored in Arabic', () => {
+    for (const language of ['en', 'ar'] as const) {
+      const icon = within(setup(language).card).getByTestId('tts-rewind').querySelector('svg')!;
+      expect(icon.classList.contains('lucide-rotate-ccw')).toBe(true);
+      expect(icon.classList.contains('rp-mirror')).toBe(false);
+      cleanup();
+    }
   });
 
   it('Rewind jumps to the start of the previous sentence, and to the beginning from the first sentence or when stopped', () => {
@@ -175,7 +242,9 @@ describe('F2: Rewind, Stop and Play', () => {
     expect(within(arabic.card).getByTestId('tts-rewind').getAttribute('aria-label')).toBe('ترجيع');
     expect(within(arabic.card).getByTestId('tts-toggle').getAttribute('aria-label')).toBe('تشغيل');
     act(() => arabic.speech.speak(arabic.model.text, 'ar', 0));
-    expect(within(arabic.card).getByTestId('tts-toggle').getAttribute('aria-label')).toBe('إيقاف');
+    expect(within(arabic.card).getByTestId('tts-toggle').getAttribute('aria-label')).toBe('إيقاف مؤقت');
+    act(() => arabic.speech.pause());
+    expect(within(arabic.card).getByTestId('tts-toggle').getAttribute('aria-label')).toBe('متابعة');
     expect(within(arabic.card).getByRole('group').getAttribute('aria-label')).toBe('صوت وصف الغرفة');
   });
 

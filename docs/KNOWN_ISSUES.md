@@ -82,7 +82,7 @@ Drawing-based navigation is enabled. The source-constrained graph contains 149 n
 
 The public app currently supports GF and Floor 01 selection and routes between them only through matching, administrator-paired escalator or elevator landings. Candidate landings require source evidence and review notes on both floors. The runtime combines their published graphs with floor-scoped wall and walkable-area checks. Floor 02 is not registered in the public app, and no transition should be considered field-verified until its physical identity, access, and status are confirmed.
 
-Card speech highlight (word-by-word, tap-to-seek): real word positions come from the voice's `boundary` events, whose support varies by browser and voice (many network voices and some headless browsers send none). When no boundary arrives within about 600 ms of the start, `packages/audio` switches to a time estimate (about 14 characters per second, scaled by the visitor's speech rate), so the highlight can run ahead of or behind the real voice, and if the engine sends no events at all the estimate also decides when speech has ended. The estimate is an approximation, not a measurement; the Rewind and Stop buttons and tap-to-seek restart from character offsets, which a voice may honour only at word level.
+Card speech highlight (word-by-word, tap-to-seek): real word positions come from the voice's `boundary` events, whose support varies by browser and voice (many network voices and some headless browsers send none). When no boundary arrives within about 600 ms of the start, `packages/audio` switches to a time estimate (about 14 characters per second, scaled by the visitor's speech rate), so the highlight can run ahead of or behind the real voice, and if the engine sends no events at all the estimate also decides when speech has ended. The estimate is an approximation, not a measurement; the Rewind and Continue buttons and tap-to-seek restart from character offsets, which a voice may honour only at word level.
 
 Browser speech depends on installed voices and browser playback policy. The adapter cannot guarantee an Arabic voice on every kiosk; provision and test the chosen kiosk browser or substitute deterministic audio through TTSService.
 
@@ -212,6 +212,12 @@ What is built is described in `docs/mall/`. This list is what is missing, unprov
 - A very wide logo is small on its square plate. A square version of the brand's mark reads better.
 - **A white logo shows on the block but not on the card or in the lists.** The block picks a dark plate for it; `PlaceLogo.tsx` always uses white (D091). The demo coffee shop shows it. Until the card picks its plate too, upload a version with its own background.
 - A logo that could not load is tried again after 5 minutes, then less often, up to an hour. A reload tries at once.
+
+### Logo size and card voice (D150, D151)
+- **Logos uploaded before D150 keep their old size** (up to 20 KB). Upload them again to shrink them.
+- The 5 KB limit is applied in the browser, not by the server. A browser that cannot decode or re-encode the picture uploads the original, and the line under the upload says that it is over the limit.
+- SVG files are not accepted: export a PNG of about 1000 px or more first.
+- **Continue can be a few words off with a voice that does not report its words.** The place is then an estimate (see "Card speech highlight" above). Real voices, Arabic ones included, were not tested: the browser tests use a stand-in voice.
 
 ### Temporary closures (D094 to D096)
 - **A closed stretch on GF can cut floor 02 off from some starts even when another corridor is free.** Routes to floor 02 use the strict wall check, and some GF and 01 paths drawn in `/admin` do not pass it. The CMS lists the places before you close. To fix: redraw those paths in `/admin` clear of the walls.

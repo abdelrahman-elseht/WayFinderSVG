@@ -1,13 +1,13 @@
 'use client';
 // Owns: the room pop-up card's markup (D035, mockup popup-option-a-v5): photo hero with name, code and floor over a scrim, close button, description
-// with a 3-line More toggle (it also holds the route notes) beside the sign-language tile, the voice mute toggle on the hero, the Rewind / Stop-Play
+// with a 3-line More toggle (it also holds the route notes) beside the sign-language tile, the voice mute toggle on the hero, the Rewind / Pause-Play
 // buttons, the word-by-word speech highlight with tap-to-seek (F2, F4), and the Start here (20%) / Go here (80%) row (F3).
 // Does not own: placement, scale and fades (popupModel.ts, ../map-render/RoomPopupDriver.tsx), focus and Escape (RoomPopup.tsx), the look (room-popup.css),
 // the spoken text, word split and playback store (cardSpeech.ts), the speech engine (packages/audio), the CMS preview card (../DestinationDetails.tsx,
 // which also supplies the drawing crop used while a room has no photo).
 // Photo slot: `content.image` (the CMS photo field) fills the hero; without one the hero shows the source-drawing crop. Nothing else changes when a real photo arrives.
 import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type MouseEvent, type Ref } from 'react';
-import { Play, SkipBack, Square, Volume2, VolumeX, X } from 'lucide-react';
+import { Pause, Play, RotateCcw, Volume2, VolumeX, X } from 'lucide-react';
 import { t } from '@wayfinding/i18n';
 import { SourceThumbnail, type DestinationDetailsProps } from '../DestinationDetails';
 import { isPlaceholderVideo } from '../RoomContentPresentation';
@@ -22,27 +22,27 @@ import { blockLabel, blockReason } from '../../lib/destination-block';
 import { PlaceLogo } from '../PlaceLogo';
 import { OfferMark } from '../offers/OfferMark';
 import { POPUP } from './popupModel';
-import { NO_CARD_SPEECH, buildCardSpeech, rewindTarget, splitWords, type CardSpeech, type CardSpeechController, type SpeechPart } from './cardSpeech';
+import { NO_CARD_SPEECH, buildCardSpeech, rewindTarget, splitWords, type CardSpeech, type CardSpeechController, type CardSpeechState, type SpeechPart } from './cardSpeech';
 
 export type RoomPopupCardProps = Omit<DestinationDetailsProps, 'collapsed' | 'preview'> & {
   /** The body (everything under the hero): the render loop fades it in after the plate during the Follow morph. */
   bodyRef?: Ref<HTMLDivElement>;
   /** False when voice is turned off in the CMS: the mute toggle is then not shown. */
   voiceAllowed?: boolean;
-  /** The speech store and commands (cardSpeech.ts, created by WayfindingApp). Without it the card shows plain text and no Rewind / Stop buttons. */
+  /** The speech store and commands (cardSpeech.ts, created by WayfindingApp). Without it the card shows plain text and no Rewind / Pause buttons. */
   speech?: CardSpeechController;
 };
 
-/** Words of one speech part as spans (whole words, trailing whitespace inside). `spoken` is the highlight state, only meaningful while playing. */
+/** Words of one speech part as spans (whole words, trailing whitespace inside). `spoken` is the highlight state, only meaningful while playing or paused. */
 const Word = memo(function Word({ start, text, spoken, current }: { start: number; text: string; spoken: boolean | undefined; current: boolean }) {
   return <span className="rp-word" data-testid="tts-word" data-start={start} data-spoken={spoken === undefined ? undefined : String(spoken)} data-current={current ? '' : undefined}>{text}</span>;
 });
 
-/** The index (in `words`) of the word being spoken in this part, or -1 before it / -2 when this text is not playing. Primitive, so a part re-renders only when its own word changes. */
+/** The index (in `words`) of the word being spoken in this part, or -1 before it / -2 when this text is neither playing nor paused. Primitive, so a part re-renders only when its own word changes. */
 function useCurrentWord(speech: CardSpeechController, model: CardSpeech, part: SpeechPart, words: ReturnType<typeof splitWords>): number {
   return useSyncExternalStore(speech.subscribe, () => {
     const state = speech.getState();
-    if (state.state !== 'playing' || state.text !== model.text) return -2;
+    if (state.state === 'stopped' || state.text !== model.text) return -2;
     if (state.charIndex < part.start) return -1;
     if (state.charIndex >= part.start + part.text.length) return words.length; // past this part: every word is spoken, none is current
     let found = -1;
@@ -60,7 +60,7 @@ function Words({ speech, model, part }: { speech: CardSpeechController; model: C
 
 /** Opens More when speech reaches text that is still hidden (a word cut by the 3-line clamp, or a note), and keeps the spoken word inside the scrolling body. Renders nothing. */
 function FollowSpeech({ speech, model, paragraph, open, dismissed, hasNotes, onOpen }: { speech: CardSpeechController; model: CardSpeech; paragraph: React.RefObject<HTMLParagraphElement | null>; open: boolean; dismissed: React.MutableRefObject<boolean>; hasNotes: boolean; onOpen: () => void }) {
-  const charIndex = useSyncExternalStore(speech.subscribe, () => { const state = speech.getState(); return state.state === 'playing' && state.text === model.text ? state.charIndex : -1; }, () => -1);
+  const charIndex = useSyncExternalStore(speech.subscribe, () => { const state = speech.getState(); return state.state !== 'stopped' && state.text === model.text ? state.charIndex : -1; }, () => -1);
   const noteStart = model.notes[0]?.start ?? Infinity;
   useEffect(() => {
     if (charIndex < 0) { dismissed.current = false; return; }
@@ -121,12 +121,13 @@ function Description({ model, language, routeNote, speech, seekable, onSeek }: {
   </div>;
 }
 
-/** Rewind and Stop / Play. Rewind jumps to the start of the PREVIOUS sentence (the first sentence, or a stopped card, restarts from the beginning); Stop cancels and clears the highlight, then becomes Play. */
-function SpeechControls({ model, language, speech, playing, disabled, onSpeak }: { model: CardSpeech; language: DestinationDetailsProps['language']; speech: CardSpeechController; playing: boolean; disabled: boolean; onSpeak: (offset: number) => void }) {
-  const rewind = () => onSpeak(rewindTarget(model.sentenceStarts, playing ? speech.getState().charIndex : -1));
+/** Rewind and Pause / Play. Rewind jumps to the start of the PREVIOUS sentence (the first sentence, or a stopped card, restarts from the beginning); Pause keeps the word and its highlight, and Play continues from that word. */
+function SpeechControls({ model, language, speech, status, disabled, onSpeak }: { model: CardSpeech; language: DestinationDetailsProps['language']; speech: CardSpeechController; status: CardSpeechState['state']; disabled: boolean; onSpeak: (offset: number) => void }) {
+  const kept = () => status === 'stopped' ? -1 : speech.getState().charIndex;
+  const playing = status === 'playing';
   return <div className="rp-tts" role="group" aria-label={t(language, 'ttsControls')}>
-    <button type="button" className="rp-tts-btn" data-testid="tts-rewind" aria-label={t(language, 'ttsRewind')} disabled={disabled} onClick={rewind}><SkipBack className="rp-mirror" size={20} strokeWidth={2.5} aria-hidden="true" /></button>
-    <button type="button" className="rp-tts-btn" data-testid="tts-toggle" data-action={playing ? 'stop' : 'play'} aria-label={t(language, playing ? 'ttsStop' : 'ttsPlay')} disabled={disabled} onClick={() => { if (playing) speech.stop(); else onSpeak(0); }}>{playing ? <Square size={18} strokeWidth={2.5} aria-hidden="true" /> : <Play size={20} strokeWidth={2.5} aria-hidden="true" />}</button>
+    <button type="button" className="rp-tts-btn" data-testid="tts-rewind" aria-label={t(language, 'ttsRewind')} disabled={disabled} onClick={() => onSpeak(rewindTarget(model.sentenceStarts, kept()))}><RotateCcw size={20} strokeWidth={2.5} aria-hidden="true" /></button>
+    <button type="button" className="rp-tts-btn" data-testid="tts-toggle" data-action={playing ? 'pause' : 'play'} aria-label={t(language, playing ? 'ttsPause' : status === 'paused' ? 'ttsContinue' : 'ttsPlay')} disabled={disabled} onClick={() => { if (playing) speech.pause(); else onSpeak(Math.max(0, kept())); }}>{playing ? <Pause size={20} strokeWidth={2.5} aria-hidden="true" /> : <Play size={20} strokeWidth={2.5} aria-hidden="true" />}</button>
   </div>;
 }
 
@@ -145,17 +146,18 @@ function RoomCard({ room, content: raw, floor, language, audioSupported = true, 
   // Spoken text, description and notes come from one model (cardSpeech.ts): the highlighted words are exactly the spoken words.
   const model = useMemo(() => buildCardSpeech(room, content, language), [room, content?.description, language]); // eslint-disable-line react-hooks/exhaustive-deps
   const speech = speechProp ?? NO_CARD_SPEECH;
-  const playing = useSyncExternalStore(speech.subscribe, () => { const state = speech.getState(); return state.state === 'playing' && state.text === model.text; }, () => false);
+  // A pause (like the highlight) belongs to its own text: another room, language or description starts from the beginning.
+  const status = useSyncExternalStore(speech.subscribe, (): CardSpeechState['state'] => { const state = speech.getState(); return state.text === model.text ? state.state : 'stopped'; }, (): CardSpeechState['state'] => 'stopped');
   // Tap-to-seek and the buttons do nothing when voice is muted, unsupported or switched off in the CMS (no errors, no sound).
   const speechUsable = !!speechProp && voiceAllowed && audioSupported && !muted;
   const speakFrom = (offset: number) => { if (speechUsable) speech.speak(model.text, language, offset); };
   const blocked = blockLabel(room, language); const reason = blockReason(room, language);
-  return <aside id="room-details" dir={rtl ? 'rtl' : 'ltr'} className="rp-card" aria-label={t(language, 'roomDetails')} data-testid="room-details" data-tts-state={playing ? 'playing' : 'stopped'}>
+  return <aside id="room-details" dir={rtl ? 'rtl' : 'ltr'} className="rp-card" aria-label={t(language, 'roomDetails')} data-testid="room-details" data-tts-state={status}>
     <div className="rp-hero" style={{ aspectRatio: `${POPUP.cardW} / ${POPUP.heroH}` }}>
       {content?.image ? <img className="rp-photo" src={content.image} alt={content.imageAlt[language]} decoding="async" /> : <SourceThumbnail room={room} floor={floor} language={language} hero={POPUP.cardW / POPUP.heroH} />}
       <button type="button" className="rp-round rp-close" aria-label={t(language, 'close')} onClick={onClose}><X size={20} strokeWidth={2.5} aria-hidden="true" /></button>
       {voiceAllowed && <button type="button" className="rp-round rp-mute" aria-label={t(language, muted ? 'unmuteVoice' : 'muteVoice')} aria-pressed={muted} disabled={!audioSupported} onClick={() => a11yStore.set({ voiceMuted: !muted })}>{muted ? <VolumeX size={20} strokeWidth={2.5} aria-hidden="true" /> : <Volume2 size={20} strokeWidth={2.5} aria-hidden="true" />}</button>}
-      {speechProp && voiceAllowed && <SpeechControls model={model} language={language} speech={speech} playing={playing} disabled={!speechUsable} onSpeak={speakFrom} />}
+      {speechProp && voiceAllowed && <SpeechControls model={model} language={language} speech={speech} status={status} disabled={!speechUsable} onSpeak={speakFrom} />}
       <div className="rp-over">
         <PlaceLogo room={room} className="rp-logo" eager />
         <div>{blocked && <p className="rp-mark"><span className="place-mark" data-testid="room-block-mark">{blocked}</span></p>}

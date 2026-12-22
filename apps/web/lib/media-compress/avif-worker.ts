@@ -1,6 +1,6 @@
 // Owns: AVIF encoding and the SSIM quality search off the main thread (Web Worker). Uses @jsquash/avif's single-thread libavif build; the multi-thread
 // build needs cross-origin isolation (SharedArrayBuffer), which the kiosk does not send. Loaded only by avif-client.ts, only when a CMS upload happens.
-// The worker holds the resized reference picture and the files of the first search, so the rescue stage reuses them instead of encoding again.
+// The worker holds the resized reference picture, the pixels to encode (the same ones, except for a logo) and the files of the first search, so the rescue stage reuses them instead of encoding again.
 // Ported from NexTapCodex release/staging (0268f0a) workers/phase1-foundation/src/browser-media/automatic-compression-worker.ts (search, searchRescue,
 // searchDegraded, decodePixels, encodeAt). Does not own: decoding/resizing the upload (image.ts) or the constants (constants.ts).
 import avifModuleFactory from '@jsquash/avif/codec/enc/avif_enc.js';
@@ -23,13 +23,15 @@ const post = (message: AvifWorkerResponse, transfer: Transferable[] = []) => (se
 
 let profile: AvifProfile = 'photo';
 let reference: { width: number; height: number; data: Uint8ClampedArray<ArrayBuffer> } | null = null;
+/** What the encoder is given; every score is still against `reference`. */
+let source: Uint8ClampedArray<ArrayBuffer> | null = null;
 /** The files of the first search (search speed): the rescue stage reuses them. */
 let known: QualityTrial<Uint8Array>[] = [];
 
 async function encodeAt(quality: number, speed: number): Promise<Uint8Array> {
   const encoder = await loadModule();
-  const { width, height, data } = reference!;
-  const output = encoder.encode(data, width, height, { ...defaultOptions, ...AVIF_OPTIONS, ...(profile === 'logo' ? { subsample: LOGO_AVIF_SUBSAMPLE } : {}), speed, quality });
+  const { width, height } = reference!;
+  const output = encoder.encode(source!, width, height, { ...defaultOptions, ...AVIF_OPTIONS, ...(profile === 'logo' ? { subsample: LOGO_AVIF_SUBSAMPLE } : {}), speed, quality });
   if (!output) throw new Error('AVIF encoder returned no data.');
   const copy = new Uint8Array(output.byteLength); copy.set(output);
   // Yield so a pending terminate() and the progress messages are handled between the (synchronous) encodes.
@@ -113,6 +115,7 @@ self.onmessage = async (event: MessageEvent<AvifWorkerRequest>) => {
     try {
       await loadModule();
       reference = { width: request.width, height: request.height, data: new Uint8ClampedArray(request.pixels) as Uint8ClampedArray<ArrayBuffer> };
+      source = request.encodePixels ? new Uint8ClampedArray(request.encodePixels) as Uint8ClampedArray<ArrayBuffer> : reference.data;
       known = []; profile = request.profile ?? 'photo';
       post({ type: 'ready' });
     } catch (reason) { post({ type: 'error', id: 0, message: reason instanceof Error ? reason.message : String(reason) }); }

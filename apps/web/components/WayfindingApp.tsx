@@ -265,7 +265,7 @@ export function WayfindingApp({ entry, floorData, graph, contents, floorBundle, 
   useEffect(() => { if (isScreen) setLanguage(screenLanguage); }, [isScreen]); // eslint-disable-line react-hooks/exhaustive-deps
   const [directoryCollapsed, setDirectoryCollapsed] = useState(true); const [followPopupClosed, setFollowPopupClosed] = useState(false);
   const audio = useRef<TTSService | null>(null); const c = copy[language];
-  // Card speech (F2/F4): the store holds playing/stopped and the spoken char index for the highlight. Rewind, Play and tap-to-seek on the card go through
+  // Card speech (F2/F4): the store holds playing/paused/stopped and the spoken char index for the highlight. Rewind, Play (also after a pause) and tap-to-seek on the card go through
   // cardControls, which keeps the existing rule that card speech never runs over route narration (phase 'playing') or after the journey started.
   const cardSpeech = useMemo(() => createCardSpeech(() => audio.current), []);
   const cardGuard = useRef({ journeyStarted: false }); cardGuard.current.journeyStarted = journeyStarted;

@@ -27,7 +27,10 @@ export function fitLogo(width: number, height: number, side: number): { side: nu
   return { side: square, x: Math.floor((square - w) / 2), y: Math.floor((square - h) / 2), width: w, height: h };
 }
 
-/** Whether the re-encoded logo replaces the original. Fewer bytes is not enough to keep the original: a flat 4000 px logo can be a tiny file and still cost the kiosk 64 MB once decoded. */
+/**
+ * Whether the re-encoded logo replaces the original. Fewer bytes is not enough to keep the original: a flat 4000 px logo can be a tiny file and still cost the kiosk
+ * 64 MB once decoded. A re-encode is never over LOGO_SLOT.cap (logo.ts), so an original that is over it is always replaced.
+ */
 export const replacesLogo = (original: Size & { bytes: number }, encodedBytes: number, side: number) => Math.max(original.width, original.height) > side || keepCompressed(original.bytes, encodedBytes);
 
 const even = (value: number) => Math.max(2, Math.round(value / 2) * 2);
@@ -87,7 +90,7 @@ export async function encodeWithFallback<T>(attempts: EncoderAttempt<T>[]): Prom
 
 export function formatBytes(bytes: number) {
   if (bytes >= 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-  if (bytes >= 1024) return `${Math.round(bytes / 1024)} KB`;
+  if (bytes >= 1024) return `${(bytes / 1024).toFixed(bytes < 10 * 1024 ? 1 : 0)} KB`; // one decimal under 10 KB, so "4.9 KB" is not rounded up to the 5 KB logo limit
   return `${bytes} B`;
 }
 

@@ -68,6 +68,19 @@ it('shows "Going to First Floor" at the ride start, pauses, and continues by its
   act(() => { vi.advanceTimersByTime(FLOOR_NOTICE_FADE_MS); }); expect(notice()).toBeNull();
 });
 
+it('Pause and then Play continues the route from the same progress', async () => {
+  const { run, total } = await openFlow();
+  run(() => playback().progress() > 0.1, total);
+  fireEvent.click(screen.getByTestId('playback-toggle'));
+  expect(playback().phase()).toBe('paused');
+  const at = playback().progress();
+  expect(at).toBeGreaterThan(0.1);
+  fireEvent.click(screen.getByTestId('playback-toggle'));
+  expect(playback().phase()).toBe('playing'); expect(playback().progress()).toBeCloseTo(at, 5);
+  run(() => playback().progress() > at, 500);
+  expect(playback().progress()).toBeGreaterThan(at); expect(playback().progress()).toBeLessThan(at + 0.1);
+});
+
 it('shows once per floor change: playing on and scrubbing back across the mark do not show it again', async () => {
   const { run, total } = await openFlow();
   let shown = 0; let wasShown = false;

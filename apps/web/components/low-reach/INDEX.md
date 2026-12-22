@@ -4,7 +4,7 @@ Low reach mode (D036): every control a visitor needs sits in a strip along the b
 
 - `LowReachToggle.tsx`: the fixed corner button (inline-start side), always visible, `aria-pressed`.
 - `LowReachStrip.tsx`: the strip shell: rail (language, start over, slots for the toggle and the quick actions button), section buttons, the open section.
-- `RoomsPane.tsx`: the floor buttons (the one place that chooses floor and room in Low reach, D061), search, category, accessible-routes switch, room list. `MapPane.tsx`: pad, stepper. `RoutePane.tsx`: playback, steps, voice, captions, scrubber slot. `DockedRoomCard.tsx` (also gets the card's Rewind / Stop-Play buttons, word highlight and the 20/80 Start / Go row from the shared card): the selected room's `RoomPopupCard` docked in the strip.
+- `RoomsPane.tsx`: the floor buttons (the one place that chooses floor and room in Low reach, D061), search, category, accessible-routes switch, room list. `MapPane.tsx`: pad, stepper. `RoutePane.tsx`: playback, steps, voice, captions, scrubber slot. `DockedRoomCard.tsx` (also gets the card's Rewind / Pause-Play buttons, word highlight and the 20/80 Start / Go row from the shared card): the selected room's `RoomPopupCard` docked in the strip.
 - `MapPad.tsx`: the 3x3 pad (pan, zoom, turn, start view) with press-and-hold, and the Previous / Next / Select room stepper.
 - `useLowReach.ts`: active section, stepping highlight, announcement text.
 - `low-reach.css`: tokens (`:root` block) and layout. Hides the normal chrome while the mode is on (`.wayfinding-app[data-low-reach]`), docks the quick-actions panel, the route-choice dialog, the sign-language dialog, the idle dialog and the keyboard panel inside the strip. Checked by `tests/unit/a11y-css-tokens.test.ts`.

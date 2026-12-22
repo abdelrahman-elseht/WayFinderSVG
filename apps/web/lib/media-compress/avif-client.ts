@@ -8,8 +8,8 @@ export type AvifSession = {
   close(): void;
 };
 
-/** Starts a worker holding `pixels` (RGBA, transferred) as the reference every search measures against; resolves when the encoder is loaded. */
-export function openAvifSession(picture: { width: number; height: number; pixels: ArrayBuffer; profile?: AvifProfile }, onTrial: (trial: AvifTrial) => void = () => {}): Promise<AvifSession> {
+/** Starts a worker holding `pixels` (RGBA, transferred) as the reference every search measures against, and encoding `encodePixels` instead when given; resolves when the encoder is loaded. */
+export function openAvifSession(picture: { width: number; height: number; pixels: ArrayBuffer; encodePixels?: ArrayBuffer; profile?: AvifProfile }, onTrial: (trial: AvifTrial) => void = () => {}): Promise<AvifSession> {
   return new Promise((resolve, reject) => {
     if (typeof Worker === 'undefined') { reject(new Error('Web Workers are not available.')); return; }
     let worker: Worker;
@@ -31,7 +31,7 @@ export function openAvifSession(picture: { width: number; height: number; pixels
       run: (stage, options) => new Promise((done, fail) => { const id = nextId++; pending.set(id, { resolve: done, reject: fail }); worker.postMessage({ type: 'run', id, stage, ...options }); }),
       close: () => worker.terminate(),
     };
-    const { pixels, width, height, profile } = picture;
-    worker.postMessage({ type: 'init', width, height, pixels, profile }, [pixels]);
+    const { pixels, encodePixels, width, height, profile } = picture;
+    worker.postMessage({ type: 'init', width, height, pixels, encodePixels, profile }, encodePixels ? [pixels, encodePixels] : [pixels]);
   });
 }

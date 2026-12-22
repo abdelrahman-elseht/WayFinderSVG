@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type { Room, RoomContent } from '@wayfinding/map-engine';
 import type { TTSService, TTSSpeakOptions } from '@wayfinding/audio';
 import { t } from '@wayfinding/i18n';
-import { buildCardSpeech, createCardSpeech, rewindTarget, splitWords } from '../../apps/web/components/room-popup/cardSpeech';
+import { buildCardSpeech, createCardSpeech, rewindTarget, splitWords, wordStart } from '../../apps/web/components/room-popup/cardSpeech';
 import floor from '../../data/buildings/B03/GF.json';
 
 const base = floor.rooms.find(item => item.polygon || item.displayFootprint) as unknown as Room;
@@ -93,6 +93,35 @@ describe('card speech store', () => {
     store.speak('Some text.', 'en');
     store.stop();
     expect(stop).toHaveBeenCalledOnce();
+    expect(store.getState()).toMatchObject({ state: 'stopped', charIndex: -1 });
+  });
+
+  it('finds the start of the word at a position, for English and Arabic', () => {
+    const text = 'Hello big world. Bye';
+    expect([0, 3, 6, 8, 9, 12, 15].map(at => wordStart(text, at))).toEqual([0, 0, 6, 6, 6, 10, 10]);
+    expect(wordStart(text, -1)).toBe(0);
+    expect(wordStart(text, 99)).toBe(17);
+    expect(wordStart('', 0)).toBe(0);
+    const arabic = 'الجملة الأولى هنا';
+    expect(wordStart(arabic, arabic.indexOf('الأولى') + 3)).toBe(arabic.indexOf('الأولى'));
+    expect(wordStart(arabic, arabic.length - 1)).toBe(arabic.indexOf('هنا'));
+  });
+
+  it('pause() keeps the text and the word, ignores the cancelled utterance, and stop() then clears it', () => {
+    const { service, stop, events } = fakeService();
+    const store = createCardSpeech(() => service);
+    store.pause();
+    expect(stop).not.toHaveBeenCalled();
+    store.speak('Hello world. Bye now.', 'en');
+    const old = events();
+    old.onBoundary?.({ charIndex: 9, estimated: true }); // the middle of "world."
+    stop.mockImplementationOnce(() => old.onEnd?.('stopped')); // the adapter ends the call inside stop()
+    store.pause();
+    expect(stop).toHaveBeenCalledOnce();
+    expect(store.getState()).toEqual({ state: 'paused', charIndex: 6, text: 'Hello world. Bye now.' });
+    old.onBoundary?.({ charIndex: 17 }); old.onEnd?.('stopped'); // late events
+    expect(store.getState()).toMatchObject({ state: 'paused', charIndex: 6 });
+    store.stop();
     expect(store.getState()).toMatchObject({ state: 'stopped', charIndex: -1 });
   });
 
