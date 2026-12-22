@@ -1,12 +1,11 @@
-// Owns: defaults and rules of `settings` in the venue file. Client safe. Contract: docs/DATA_CONTRACTS.md "Venue file".
+// Owns: rules of `settings` in the venue file. Client safe. Contract: docs/DATA_CONTRACTS.md "Venue file".
 import type { VenueSettings } from './types';
 import type { Checker } from './check';
+import { DEFAULT_VENUE_SETTINGS } from './defaults';
+export { DEFAULT_VENUE_SETTINGS } from './defaults';
 
 export const IDLE_SECONDS_MIN = 10;
 export const IDLE_SECONDS_MAX = 120;
-export const DEFAULT_VENUE_SETTINGS: Readonly<VenueSettings> = Object.freeze({
-  idleSeconds: 20, defaultLanguage: 'en', adsEnabled: true, adsOnPhones: false, publicBaseUrl: null, timeZone: 'Africa/Cairo', offersLabel: Object.freeze({ en: 'Offers', ar: 'العروض' }),
-});
 const KEYS = Object.keys(DEFAULT_VENUE_SETTINGS);
 
 export function isTimeZone(value: unknown): value is string {

@@ -1,10 +1,10 @@
 // Owns: small shared checks for the venue validators: they collect problems instead of throwing, so the CMS can show all of them at once.
 // Client safe. Does not own: the rules of any section (settings.ts, points.ts, places.ts, ads.ts, offers.ts, closures.ts, room-tags.ts).
 import type { Localized, Point } from '@wayfinding/map-engine';
-import type { FacilityType, VenueFloorId, VenueProblem } from './types';
+import type { VenueFloorId, VenueProblem } from './types';
+import { VENUE_FLOORS } from './ids';
+export { FACILITIES, VENUE_FLOORS } from './ids';
 
-export const VENUE_FLOORS: readonly VenueFloorId[] = ['GF', '01', '02'];
-export const FACILITIES: readonly FacilityType[] = ['atm', 'exit', 'security', 'info', 'toilet-men', 'toilet-women', 'prayer'];
 export const LIMITS = { points: 300, retired: 2000, places: 400, ads: 60, offers: 200, closures: 60, name: 80, text: 1200 } as const;
 
 /** `published` is stricter: what visitors get must be complete, a draft may be half done. */
@@ -104,14 +104,4 @@ export function isDay(value: unknown): value is string {
   const time = Date.parse(`${value}T00:00:00Z`);
   return Number.isFinite(time) && new Date(time).toISOString().startsWith(value);
 }
-export const SCREEN_ID = /^[a-z0-9][a-z0-9-]{0,39}$/;
-/** Point, ad, offer and closure ids: made once in the CMS with newId(). */
-export const RECORD_ID = /^[a-z0-9][a-z0-9-]{2,39}$/;
-/** 8 characters without look-alikes (no 0, 1, i, l, o), so an id can be read from a sticker. */
-export function newId(taken: Iterable<string> = []): string {
-  const used = new Set(taken); const letters = 'abcdefghjkmnpqrstuvwxyz23456789';
-  for (;;) {
-    const id = [...crypto.getRandomValues(new Uint8Array(8))].map(byte => letters[byte % letters.length]).join('');
-    if (!used.has(id)) return id;
-  }
-}
+export { newId, RECORD_ID, SCREEN_ID } from './ids';
