@@ -10,6 +10,7 @@ Where things are in this repository. One line each. Start here, then open only w
 | `specs/004-mall-kiosk-features/baseline.md` | Test failures that existed before this work |
 | `docs/mall/base.md` | Venue file, screen or visitor page, screen updates, sign-in protection |
 | `docs/mall/ad-screen.md` | Idle reset and ads |
+| `docs/mall/phone-qr.md` | Phone page, QR codes, printing |
 | `docs/mall/points.md` | Places without a block (ATM, exit, desk, QR, screen) |
 | `docs/mall/shops.md` | Shops on blocks, logos, coming soon |
 | `docs/mall/quick-buttons.md` | Quick buttons (toilets, prayer room, ATM, security, exit) and the demo places command |
@@ -20,7 +21,7 @@ Where things are in this repository. One line each. Start here, then open only w
 
 | Path | What it is |
 | --- | --- |
-| `apps/web/app/` | Next.js pages (`/`, `/cms`, `/admin`) and API routes |
+| `apps/web/app/` | Next.js pages (`/`, `/q/<point>`, `/r`, `/cms`, `/cms/print`, `/admin`) and API routes |
 | `apps/web/components/` | UI: map, directory, accessibility, CMS (`admin/`, `admin/venue/`), ads, idle, venue |
 | `apps/web/lib/` | Logic without UI: stores, routing preparation, venue rules (`venue/`); see `INDEX.md` inside |
 | `apps/web/public/` | Static files served to the browser |

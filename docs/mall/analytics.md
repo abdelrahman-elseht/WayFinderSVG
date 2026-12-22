@@ -1,6 +1,6 @@
 # Usage counts and reports (feature 6, T601 to T604)
 
-What the mall learns: what people search for, where they ask to go, when the building is busy, and which quick buttons are used and (once built) which QR codes.
+What the mall learns: what people search for, where they ask to go, when the building is busy, and which quick buttons and QR codes are used.
 
 ## Flow
 
@@ -16,11 +16,11 @@ CMS Reports tab <- GET /api/admin/reports <- lib/analytics-report.ts <- the mont
 | `session` | First input on a screen after it opened or was reset; a phone at most once in 2 hours | none | yes |
 | `place-from-search` | A result is opened after typing (list, Low reach list, keyboard search) | room or point id | yes |
 | `route-start` | A route to a new destination is on the map | room or point id | yes |
-| `qr-scan` | A `/q/<id>` page opened | point id | no, needs phase 3 |
-| `handoff` | An `/r` page opened | destination id | no, needs phase 3 |
+| `qr-scan` | A `/q/<id>` page opened, reloads not counted | point id | yes |
+| `handoff` | An `/r` page opened, reloads not counted. It is not also a `route-start`: the screen counted that | destination id | yes |
 | `facility` | A quick button leads somewhere: once per press, at the choice of type for the buttons that ask | facility type | yes |
 
-To wire `qr-scan` and `handoff`, call `track(type, item)` from `lib/track.ts`. The endpoint, the store and the report already accept them. `track()` sends a point by its published id, not by the `point:` id the page uses.
+A retired or altered code counts nothing. `track()` sends a point by its published id, not by the `point:` id the page uses.
 
 ## Privacy
 

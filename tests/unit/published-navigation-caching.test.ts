@@ -44,7 +44,7 @@ describe('published navigation is computed once per revision', () => {
   });
 
   it('does not import the diagnostic graph on the public render path', () => {
-    const page = readFileSync(path.join(process.cwd(), 'apps/web/app/page.tsx'), 'utf8');
+    const page = readFileSync(path.join(process.cwd(), 'apps/web/components/AppPage.tsx'), 'utf8');
     expect(page).not.toMatch(/^import .*GF\.v2\.graph\.diagnostic/m);
     expect(page).toMatch(/await import\('[^']*GF\.v2\.graph\.diagnostic\.json'\)/);
     const dynamicIndex = page.indexOf("import('../../../artifacts");

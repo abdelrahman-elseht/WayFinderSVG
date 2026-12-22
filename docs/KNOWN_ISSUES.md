@@ -173,8 +173,6 @@ omit that connector.
 What is built is described in `docs/mall/`. This list is what is missing, unproven or waiting on a decision.
 
 ### Not built yet
-- Phone layout, QR codes, `/r` and `/q/<point>` pages and code printing (phase 3, T301 to T311, T421, T422). The "Has a QR sticker" switch, the public address and the picture for phones are saved but nothing uses them yet. A small local QR encoder (`qrcode-generator`) is proposed and not approved.
-- "Show a small ad on phones" is saved but no phone shows an ad (T309).
 - Temporary closures (phase 6) and offers (phase 7): data rules exist, the CMS tabs are hidden and visitors see nothing.
 - Release work: hosting guide, backup and restore, real points at NAID, accessibility pass, two-week run (T701 to T705).
 
@@ -214,8 +212,9 @@ What is built is described in `docs/mall/`. This list is what is missing, unprov
 - **`demo:remove` also throws away every CMS change saved while the demo was on**, real ones included: it puts back the venue file from before the first seed. Do not seed a venue that is being edited.
 - The demo pictures stay in the media folder after `demo:remove`. Nothing shows them.
 - "Exit" is a way out for visitors, not an evacuation route (P6).
+- Phones: the buttons are on the first sheet, so they are not there while a route is open.
+
 - A quick button pressed in the first seconds after opening waits for floor data and shows nothing meanwhile: about 2.5 s on a simulated 3G line (1.6 Mbit/s, 300 ms). It also waits for the other floors that have a candidate, although one on the same floor wins. Later presses answer at once.
-- Phones (390 px): the buttons are hidden while a route is open, for lack of room. The header, the floor switch and the captions are already cramped at this width; the phone layout is phase 3 (T302).
 - Nearest was checked by walk length against every candidate by test, not by hand on the printed plan from ten starts per floor (the acceptance line of feature 5).
 - Not proven on the real kiosk, a real phone or touch screen, or with a screen reader; the spoken question was not heard.
 - Block types are set in the Shops tab only; floor 02 blocks are tagged there too.
@@ -224,9 +223,20 @@ What is built is described in `docs/mall/`. This list is what is missing, unprov
 - 30 Vitest cases and 2 files that cannot load failed before this work; the list is in `specs/004-mall-kiosk-features/baseline.md`. Some other tests pass the 5 s limit only on a faster machine.
 - The older browser suites `wayfinding.qa`, `floor-01.qa`, `floor-02.qa` and `floor-picker.qa` failed before this work and need rewriting. `wayfinding.qa` was partly updated with the shops: 12 of its 15 tests still fail, most on old expectations (a button inside the closed directory panel, labels without the floor name, no Linux reference pictures). The same 12 failed with the same errors before and after merging the shops with the ads.
 
+### Phones and QR codes (D100 to D102)
+
+- **Do not print real codes yet.** There is no domain, and T311 (the chosen hosting proven on real phones) is open. A code printed with a trial address dies with that address.
+- **Not tested on a real phone.** No Android or iPhone camera, no Safari, no real mobile network. The acceptance test of feature 3 is therefore open. Covered: Chrome at phone sizes, and codes decoded from screenshots.
+- **Two speed targets are missed** on the slow test profile: map ready 5.4 to 6.6 s (target 5), second visit 2.5 to 3.9 s (target 2). The time is mostly the 3D code and starting it, which the page already had. Numbers: `docs/mall/phone-qr.md`.
+- **No code on a screen that starts from a confirmed kiosk record** without a point: the address needs a start that is a place. Put a point with that screen's id on the map.
+- A page left open on a phone does not hear of a later publish until it is reloaded.
+- A phone's browser may drop a page in the background. `/r` then opens at step 1 again, not at the last step.
+- A route to a place that can no longer be chosen (a shop now "coming soon", a point removed) opens the map with a notice, not the nearest match.
+- The flat map (no WebGL) cannot be dragged; it moves with the steps and the + and - buttons.
+- A route handed to a phone counts once on the screen (`route-start`) and once as `handoff`, not as a second `route-start`.
+
 ### Usage reports (D120 to D122)
 
-- `qr-scan` and `handoff` are not wired: the endpoint and the report accept them, but nothing sends them until the phone branch (phase 3) calls `track()`. Their numbers stay 0.
 - The endpoint is public: someone can send false counts within the limits. Do not bill from these numbers.
 - A crash or power cut can lose up to a minute. Whether the Windows kiosk writes on closing its window was not tested.
 - One server process is assumed. Two servers on one folder would overwrite each other's counts.

@@ -254,16 +254,16 @@ type VenuePoint = {
 
 **Tasks**
 
-- [ ] **T301** Measure the current page on that profile and on a real Android and iPhone. Correct the targets if the baseline shows they are wrong.
-- [ ] **T302** Phone shell: map first, search as a bottom sheet, large step card, one-hand controls, Arabic layout, 360 to 430 px.
-- [ ] **T303** Load less on phones: only the start and destination floors, no kiosk furniture, no Low reach, and ad code only when `adsOnPhones` is on.
-- [ ] **T304** `lib/route-link.ts`: write and read the handoff address. Tests: every field, unknown ids, tampered values, both languages.
-- [ ] **T305** `/r` and `/q/[id]` pages, including retired codes.
-- [ ] **T306** `lib/qr.ts`: SVG codes made locally with a small encoder (`qrcode-generator`; needs approval before install). No outside QR service.
-- [ ] **T307** Handoff panel on the screen and in Low reach, large enough to scan at arm's length.
-- [ ] **T308** Resume after a second scan (rule 4), with expiry and "Forget this route".
-- [ ] **T309** Phone ad banner (P3).
-- [ ] **T310** Flat fallback for phones without WebGL.
+- [ ] **T301** Measure the current page on that profile and on a real Android and iPhone. Correct the targets if the baseline shows they are wrong. (Measured in Chrome, `docs/mall/phone-qr.md`; real phones still open.)
+- [x] **T302** Phone shell: map first, search as a bottom sheet, large step card, one-hand controls, Arabic layout, 360 to 430 px.
+- [x] **T303** Load less on phones: only the start and destination floors, no kiosk furniture, no Low reach, and ad code only when `adsOnPhones` is on.
+- [x] **T304** `lib/route-link.ts`: write and read the handoff address. Tests: every field, unknown ids, tampered values, both languages.
+- [x] **T305** `/r` and `/q/[id]` pages, including retired codes.
+- [x] **T306** `lib/qr.ts`: SVG codes made locally with a small encoder (`qrcode-generator`; needs approval before install). No outside QR service.
+- [x] **T307** Handoff panel on the screen and in Low reach, large enough to scan at arm's length.
+- [x] **T308** Resume after a second scan (rule 4), with expiry and "Forget this route".
+- [x] **T309** Phone ad banner (P3).
+- [x] **T310** Flat fallback for phones without WebGL.
 - [ ] **T311** Before any code is printed: prove the chosen hosting on real phones, including the in-building certificate if that is NAID's choice.
 
 **Accepted when** an Android and an iPhone camera both open a cross-floor route from the screen that matches it step for step; scanning a second point continues to the same destination; leaving a phone untouched for 10 minutes loses nothing.
@@ -299,8 +299,8 @@ type VenuePoint = {
 
 ### 8.3 QR generator
 
-- [ ] **T421** In the Points tab: preview, download as SVG, and a print page (A4 and A6) with the code, "You are here / أنت هنا", the point's name and floor.
-- [ ] **T422** Block printing while `publicBaseUrl` is empty or the point is not published. Warn that changing the address stops printed codes.
+- [x] **T421** In the Points tab: preview, download as SVG, and a print page (A4 and A6) with the code, "You are here / أنت هنا", the point's name and floor.
+- [x] **T422** Block printing while `publicBaseUrl` is empty or the point is not published. Warn that changing the address stops printed codes.
 
 **Accepted when** a person who has never used the CMS can rename a block, add its logo, publish an ad and print a code using only the page; and a publish appears on a second idle screen within 5 minutes without touching it, with ads on or off.
 

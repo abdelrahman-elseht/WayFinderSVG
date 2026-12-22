@@ -10,7 +10,7 @@ Five buttons at the bottom of the map: Toilets, Prayer room, ATM, Security / Inf
 - A button with nothing published is hidden. The ATM button appears once staff place an ATM.
 - Nearest: the start's floor first, else the shortest walk on another floor. Across floors the usual lift or escalator choice opens.
 - With "Verified accessible routes only", nothing qualifies today, so the route panel says why.
-- Where: in the bottom row on wide screens, a row above the bottom controls on phones, beside the section buttons in Low reach. Hidden while a route is playing; on phones hidden while a route is open.
+- Where: in the bottom row on wide screens, on the first sheet of the phone page (`phone-qr.md`), beside the section buttons in Low reach. Hidden while a route is playing; on phones hidden while a route is open.
 
 ## Where the places come from
 

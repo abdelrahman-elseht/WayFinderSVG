@@ -25,7 +25,8 @@ import { buildingFit, equipmentBlocksFor, floorCenter, obstaclesFor, roofBlocksF
 
 const SCALE = 100;
 
-export const FloorLayer = memo(function FloorLayer({ input, active, selectedId, pulseId = null, reducedMotion = false, highlightId = null, forcedColors, onSelect, onDrawingReady }: {
+export const FloorLayer = memo(function FloorLayer({ input, active, selectedId, pulseId = null, reducedMotion = false, highlightId = null, forcedColors, onSelect, onDrawingReady, light = false }: {
+  /** Phones: leave out the sofas and the kiosk model (T303). */ light?: boolean;
   input: FloorLayerInput; active: boolean; selectedId: string | null; /** The route destination while a route plays or has arrived (D050): drawn selected and pulsing on its floor, unless another room is selected. */ pulseId?: string | null; reducedMotion?: boolean; /** Low reach room stepping: drawn with the hover colour (D036). */ highlightId?: string | null; forcedColors: boolean;
   /** Stable. Receives the room id a click selected. */
   onSelect: (id: string) => void; onDrawingReady?: (asset: string) => void;
@@ -80,8 +81,8 @@ export const FloorLayer = memo(function FloorLayer({ input, active, selectedId, 
     {/* Roofs are one plain colour. Outlines exist only in forced-colors mode, where colour alone cannot separate blocks. */}
     {forcedColors && <BlockOutlines blocks={batchBlocks} center={center} selectedIds={selectedIds} />}
     <DoorLeaves rooms={rooms as never} features={mapFeatures as never} center={center} forcedColors={forcedColors} selectedId={shownId} onSelect={onSelect} active={active} />
-    {floor.id === 'GF' && <Seating centre={center} ready={active && Boolean(inkTexture)} forcedColors={forcedColors} />}
-    {floor.id === 'GF' && <WayfindingKiosk centre={center} ready={active && Boolean(inkTexture)} forcedColors={forcedColors} />}
+    {!light && floor.id === 'GF' && <Seating centre={center} ready={active && Boolean(inkTexture)} forcedColors={forcedColors} />}
+    {!light && floor.id === 'GF' && <WayfindingKiosk centre={center} ready={active && Boolean(inkTexture)} forcedColors={forcedColors} />}
     <Columns floorId={floor.id} centre={center} ready={active && Boolean(inkTexture)} forcedColors={forcedColors} />
     <VoidRailing floorId={floor.id} centre={center} ready={active && Boolean(inkTexture)} forcedColors={forcedColors} />
     <Landmarks input={input} center={center} blocks={blocks} roofBlocks={roofBlocks} refPx={refPx} forcedColors={forcedColors} liftLobbyId={liftLobbyId} onSelect={onSelect} />

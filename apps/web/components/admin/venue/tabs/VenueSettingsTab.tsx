@@ -4,6 +4,7 @@
 import { useId, useState, type ReactNode } from 'react';
 import type { VenueSettings } from '../../../../lib/venue';
 import { IDLE_SECONDS_MAX, IDLE_SECONDS_MIN } from '../../../../lib/venue/settings';
+import { codesAtRisk } from '../../../../lib/print-code';
 import { Bi, BiNote } from '../../CmsFields';
 import type { VenueTab } from '../venue-tab';
 import { useVenueCms } from '../venue-cms';
@@ -18,7 +19,7 @@ function Field({ label, help, error, children }: { label: ReactNode; help?: Reac
 
 function Panel() {
   const { draft, published, edit, problems, screens, now, listeningSince, passwordIsShort } = useVenueCms();
-  const settings = draft.settings;
+  const settings = draft.settings; const atRisk = codesAtRisk(published, settings.publicBaseUrl);
   const set = <K extends keyof VenueSettings>(key: K, value: VenueSettings[K]) => edit('settings', current => ({ ...current, [key]: value }));
   const problem = (field: string) => problems.find(item => item.section === 'settings' && item.field === field)?.message;
   // Kept as typed, so a number being retyped is not forced to a valid one after each key.
@@ -42,7 +43,8 @@ function Panel() {
         {({ id }) => <select id={id} value={settings.defaultLanguage} data-testid="venue-language" onChange={event => set('defaultLanguage', event.target.value as VenueSettings['defaultLanguage'])}><option value="en">English</option><option value="ar">العربية</option></select>}
       </Field>
       <Field label={<Bi en="Public address of the map" ar="عنوان الخريطة على الإنترنت" />} error={problem('publicBaseUrl')}
-        help={<><BiNote en="Printed inside QR codes, for example https://maps.example.com. Use a domain name, never an IP address: printed codes stop working when the address changes." ar="يُطبع داخل أكواد QR، مثل https://maps.example.com. استخدم اسم نطاق وليس عنوان IP، لأن الأكواد المطبوعة تتوقف إذا تغيّر العنوان." />{!settings.publicBaseUrl && <BiNote className="venue-warn" en="While this is empty, QR codes are hidden." ar="أكواد QR مخفية ما دام هذا الحقل فارغًا." />}</>}>
+        help={<><BiNote en="Printed inside QR codes, for example https://maps.example.com. Use a domain name, never an IP address: printed codes stop working when the address changes." ar="يُطبع داخل أكواد QR، مثل https://maps.example.com. استخدم اسم نطاق وليس عنوان IP، لأن الأكواد المطبوعة تتوقف إذا تغيّر العنوان." />{!settings.publicBaseUrl && <BiNote className="venue-warn" en="While this is empty, QR codes are hidden." ar="أكواد QR مخفية ما دام هذا الحقل فارغًا." />}
+          {atRisk > 0 && <div role="alert" data-testid="venue-codes-at-risk"><BiNote className="venue-warn" en={`Publishing this change stops every code already printed (${atRisk} point(s) have one). They would have to be printed again.`} ar={`نشر هذا التغيير يوقف كل الأكواد المطبوعة (${atRisk} نقطة عليها كود)، ويلزم طباعتها من جديد.`} /></div>}</>}>
         {({ id, describedBy }) => <input id={id} aria-describedby={describedBy} type="url" dir="ltr" value={settings.publicBaseUrl ?? ''} placeholder="https://maps.example.com" data-testid="venue-public-url" onChange={event => set('publicBaseUrl', event.target.value.trim().replace(/\/+$/, '') || null)} />}
       </Field>
       <Field label={<Bi en="Time zone" ar="المنطقة الزمنية" />} error={problem('timeZone')} help={<BiNote en="Decides when an offer's day starts and ends, and the hours in reports." ar="تحدد بداية يوم العرض ونهايته وساعات التقارير." />}>

@@ -9,6 +9,7 @@ import { FACILITY_NAMES } from '../../../../lib/facility-icons';
 import { FACILITIES, newId, VENUE_FLOORS, type FacilityType, type VenueFloorId, type VenuePoint } from '../../../../lib/venue';
 import { Bi, BiNote } from '../../CmsFields';
 import { PointsMap } from '../PointsMap';
+import { PointCode } from '../PointCode';
 import type { VenueTab } from '../venue-tab';
 import { useVenueCms } from '../venue-cms';
 import '../points-tab.css';
@@ -101,6 +102,7 @@ function Panel() {
           <div className="venue-field"><label htmlFor="point-type"><Bi en="Type" ar="النوع" /></label><select id="point-type" value={selected.facility ?? ''} data-testid="point-type" onChange={event => setFacility(selected.id, event.target.value)}><option value="">No type / بدون نوع</option>{FACILITIES.map(id => <option key={id} value={id}>{FACILITY_NAMES[id].en} / {FACILITY_NAMES[id].ar}</option>)}</select></div>
           <label className="venue-switch"><input type="checkbox" role="switch" checked={selected.active} data-testid="point-active" onChange={event => change(selected.id, { active: event.target.checked })} /><Bi en="Show to visitors" ar="تظهر للزوار" /></label>
           <label className="venue-switch"><input type="checkbox" role="switch" checked={selected.qr} data-testid="point-qr" onChange={event => change(selected.id, { qr: event.target.checked })} /><Bi en="Has a QR sticker" ar="عليها ملصق QR" /></label>
+          {selected.qr && <PointCode pointId={selected.id} draft={draft} published={published} />}
           <div className="venue-field"><label htmlFor="point-screen"><Bi en="Screen standing here (optional)" ar="الشاشة الموجودة هنا (اختياري)" /></label><input id="point-screen" dir="ltr" maxLength={40} value={selected.screenId ?? ''} placeholder="entrance" aria-describedby="point-screen-help" data-testid="point-screen" onChange={event => setScreen(selected.id, event.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ''))} />
             <div className="venue-help" id="point-screen-help"><BiNote en="The name after ?screen= in the screen's address. That screen then starts its routes here." ar="الاسم بعد ?screen= في عنوان الشاشة. تبدأ مسارات هذه الشاشة من هنا." />{problem('screenId') && <p className="cms-field-error" role="alert">{problem('screenId')}</p>}</div></div>
           {!selected.facility && (selected.qr || selected.screenId) && <BiNote className="venue-help" en="Without a type, this point is only a starting place: it is not in search or on the map." ar="بدون نوع تكون النقطة مكان بداية فقط، ولا تظهر في البحث أو على الخريطة." />}
