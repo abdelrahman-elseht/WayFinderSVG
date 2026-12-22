@@ -247,7 +247,7 @@ describe('a language without an installed voice', () => {
     let card = within(screen.getByTestId('room-details'));
     expect((card.getByTestId('tts-toggle') as HTMLButtonElement).disabled).toBe(true);
     expect(card.getByTestId('tts-toggle').getAttribute('title')).toBe(HINT);
-    expect(card.getByTestId('tts-rewind').getAttribute('title')).toBe(HINT);
+    expect(card.queryByTestId('tts-restart')).toBeNull(); // was Rewind: Start again is only there while the card speaks, so the hint is on Listen
     expect(flow.run(() => playback().phase() === 'complete', playback().duration() + 8000)).toBe(true);
     expect(flow.voice.said).toEqual([]);
     flow.voice.install('ar');

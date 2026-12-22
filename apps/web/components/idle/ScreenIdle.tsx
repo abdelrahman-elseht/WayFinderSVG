@@ -11,6 +11,7 @@ import type { CardSpeechController } from '../room-popup/cardSpeech';
 import type { WokenBy } from '../ads/AdLayer';
 import { usePageRole, useVenue } from '../venue/VenueProvider';
 import { setIdlePhase, useIdleHeld } from './idleStore';
+import { pickVideo } from '../../lib/video-source';
 
 const loadAdLayer = () => import('../ads/AdLayer');
 const AdLayer = lazy(loadAdLayer);
@@ -85,7 +86,7 @@ function RunningScreen({ playing, routeOpen, speech, reducedMotion, settled, onR
   // Fetch the ad code and files ahead, in idle time, so the first ad shows as soon as the screen rests.
   useEffect(() => {
     if (!settled) return;
-    enqueueIdle({ key: 'ads:keep', step: () => { void import('../../lib/ad-cache').then(cache => cache.keepAdFiles(ads.map(ad => ad.url))); if (hasAds) void loadAdLayer().catch(() => {}); return true; } });
+    enqueueIdle({ key: 'ads:keep', step: () => { void Promise.all([import('../../lib/ad-cache'), Promise.all(ads.map(ad => pickVideo(ad.url, ad.sources)))]).then(([cache, urls]) => cache.keepAdFiles(urls)); if (hasAds) void loadAdLayer().catch(() => {}); return true; } });
     return () => cancelIdle('ads:keep');
   }, [settled, ads, hasAds]);
 

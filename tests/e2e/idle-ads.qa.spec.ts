@@ -76,7 +76,7 @@ test('ads start 20 s after arrival, loop, and a touch opens a clean map without 
   console.log('touch to map (ms):', await page.evaluate(() => Math.round((window as unknown as { __woke: number }).__woke)));
   await expect(page.getByTestId('ad-layer')).toHaveCount(0); await expect(page.getByTestId('room-details')).toHaveCount(0); await expect(page.locator('.room-popup')).toHaveCount(0);
   expect(await page.evaluate(() => (document.querySelector('[data-testid="destination-select"]') as HTMLSelectElement | null)?.value ?? '')).toBe(''); await shot(page, 'after-touch');
-  await page.touchscreen.tap(860, 470); await expect(page.getByRole('button', { name: 'Go here' })).toBeVisible({ timeout: 5000 }); // the same touch on the awake page does open a card
+  await page.touchscreen.tap(860, 470); await expect(page.getByRole('button', { name: 'Go there' })).toBeVisible({ timeout: 5000 }); // the same touch on the awake page does open a card
   expect(errors).toEqual([]);
 });
 

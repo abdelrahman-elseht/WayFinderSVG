@@ -1,6 +1,6 @@
 // Owns: the quick buttons' answer to "which place of this kind is nearest?" (T501, feature 5, D093). A place on the start's floor wins; otherwise the
 // reachable place on another floor with the shortest walk (P5: lifts and escalators cost 0, so plain distance would send people upstairs).
-// Every candidate is routed on the very graph, with the very options, that "Go here" uses (WayfindingApp.tsx, route-prep.ts), so the answer and the
+// Every candidate is routed on the very graph, with the very options, that "Go there" uses (WayfindingApp.tsx, route-prep.ts), so the answer and the
 // route that is then drawn agree, and the results are already cached.
 // Does not own: which places are candidates or blocked (quick-places.ts) or showing the route.
 import type { NavigationGraph } from '@wayfinding/map-engine';

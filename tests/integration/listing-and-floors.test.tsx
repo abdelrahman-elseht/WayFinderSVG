@@ -84,7 +84,7 @@ describe('hidden rooms are not offered in lists', () => {
     act(() => browser.map.onSelect('B03-GF-G-08')); // Stairs 3
     const details = await screen.findByTestId('room-details');
     expect(within(details).getByRole('heading', { name: 'Stairs 3' })).toBeTruthy();
-    fireEvent.click(within(details).getByRole('button', { name: 'Start here' }));
+    fireEvent.click(within(details).getByRole('button', { name: 'Start from there' }));
     const start = screen.getByTestId('start-select') as HTMLSelectElement;
     expect(start.value).toBe('B03-GF-G-08');
     expect(start.selectedOptions[0].textContent).toContain('Stairs 3');
@@ -95,11 +95,11 @@ describe('hidden rooms are not offered in lists', () => {
     expect(optionValues('start-select')).not.toContain('B03-GF-G-08');
   });
 
-  it('a hidden destination chosen by a block tap and Go here stays shown in the destination select', async () => {
+  it('a hidden destination chosen by a block tap and Go there stays shown in the destination select', async () => {
     mount();
     act(() => browser.map.onSelect('B03-GF-G-14')); // Lobby
     const details = await screen.findByTestId('room-details');
-    fireEvent.click(within(details).getByRole('button', { name: 'Go here' }));
+    fireEvent.click(within(details).getByRole('button', { name: 'Go there' }));
     const destination = await screen.findByTestId('destination-select') as HTMLSelectElement;
     expect(destination.value).toBe('B03-GF-G-14'); expect(destination.selectedOptions[0].textContent).toContain('Lobby');
   });

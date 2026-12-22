@@ -23,7 +23,10 @@ export interface SignLanguageCaption {
   label: Localized;
   default?: boolean;
 }
+/** The same video in a newer codec; `type` with its codecs string, e.g. video/webm; codecs="av01.0.08M.08". The video's `url` stays the H.264 file every reader can play. */
+export interface VideoSource { type: string; url: string }
 export interface SignLanguageVideo {
+  sources?: VideoSource[];
   /** A supplied recording URL; absent until a room-specific video is available. */
   url: string;
   language?: string;
@@ -145,7 +148,11 @@ export interface Room {
   geometryStatus: EvidenceStatus;
   provenance: Provenance[];
 }
+/** One picture or video of a room or a shop (media.ts). `poster`: a still picture of a video. */
+export interface MediaItem { kind: 'image' | 'video'; url: string; poster?: string; alt?: Localized; /** Videos only. */ sources?: VideoSource[] }
 export interface RoomContent {
+  /** Pictures and videos in order, the first is the cover; at most 8. Absent: `image` alone. When present, `image` repeats its first picture. */
+  media?: MediaItem[];
   id: string;
   description: Localized;
   placeholder: boolean;

@@ -10,7 +10,7 @@ import * as THREE from 'three';
 import type { Point, Room } from '@wayfinding/map-engine';
 import type { MapBlock } from '../mapBlocks';
 import type { PopupBridge, PopupTarget } from '../room-popup/popupBridge';
-import { POPUP, approachGrowth, cardRect, damperSettled, lerp, placeCard, placeFree, popupLook, smoothDamp, smoothstep, type Extents, type Rect } from '../room-popup/popupModel';
+import { POPUP, approachGrowth, cardRect, damperSettled, growDown, lerp, placeCard, placeFree, popupLook, smoothDamp, smoothstep, type Extents, type Rect } from '../room-popup/popupModel';
 import { BLOCK_BASE_Y } from './blockBatchModel';
 
 const SCALE = 100;
@@ -118,7 +118,8 @@ export function driveRoomPopup(bridge: PopupBridge, camera: THREE.Camera, size: 
   camera.updateMatrixWorld();
   if (!project(target, camera, size.width, size.height, bridge.canvasLeft, bridge.canvasTop, extents)) { hide(bridge); return false; }
   const { state } = bridge;
-  const box = { w: bridge.cardW, h: bridge.cardH };
+  // The side and the shift are always decided with the card's closed height; an opened description only grows it downwards (growDown).
+  const box = { w: bridge.cardW, h: bridge.baseH || bridge.cardH };
 
   // Growth: 1 (full card) unless Follow view is heading for this room; the chase blend fades the effect in with the camera.
   let growth = 1;
@@ -142,10 +143,12 @@ export function driveRoomPopup(bridge: PopupBridge, camera: THREE.Camera, size: 
   const cost = (rect: Rect) => overlapArea(rect, others) + AVOID_WEIGHT * overlapArea(rect, bridge.avoid);
   const unit = bridge.unit;
   const free = placeFree(extents, box, bridge.bounds, { rtl: bridge.rtl, unit, cost, previousKey: state.fullKey, keepTolerance: follow ? KEEP_TOLERANCE * unit * unit : 0 });
-  const full = bridge.probe?.useLegacy ? placeCard(extents, box, bridge.bounds, { rtl: bridge.rtl, unit }) : free ?? placeCard(extents, box, bridge.bounds, { rtl: bridge.rtl, unit, previous: state.fullSide });
+  const decided = bridge.probe?.useLegacy ? placeCard(extents, box, bridge.bounds, { rtl: bridge.rtl, unit }) : free ?? placeCard(extents, box, bridge.bounds, { rtl: bridge.rtl, unit, previous: state.fullSide });
+  const now = { w: bridge.cardW, h: bridge.cardH };
+  const { placement: full, tail } = growDown(decided, extents, now, box.h, bridge.bounds, unit);
   if (bridge.probe) {
     const legacy = placeCard(extents, box, bridge.bounds, { rtl: bridge.rtl, unit });
-    const rect = cardRect(full, box); const legacyRect = cardRect(legacy, box);
+    const rect = cardRect(full, now); const legacyRect = cardRect(legacy, box);
     Object.assign(bridge.probe, { side: full.side, key: full.key ?? null, covered: coverCount(rect, others), legacySide: legacy.side, legacyCovered: coverCount(legacyRect, others), coveredShare: coveredShare(rect, others), legacyShare: coveredShare(legacyRect, others), others: others.length, rect, block: { left: extents.minX, top: extents.minY, right: extents.maxX, bottom: extents.maxY } });
   }
   const { ax, ay, ox, oy, side } = full;
@@ -179,7 +182,7 @@ export function driveRoomPopup(bridge: PopupBridge, camera: THREE.Camera, size: 
   }
   const plate = round3(look.plateOpacity);
   if (bridge.plate) bridge.plate.style.opacity = plate;
-  if (bridge.tail) bridge.tail.style.opacity = plate;
+  if (bridge.tail) bridge.tail.style.opacity = tail ? plate : '0';
   const content = bridge.content;
   // A shop card's header (logo and name, RoomPopupCard.tsx) stands outside the body's scroll: it fades and rises with the content.
   const head = content?.previousElementSibling?.classList.contains('rp-head') ? content.previousElementSibling as HTMLElement : null;

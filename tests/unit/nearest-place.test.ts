@@ -1,4 +1,4 @@
-// The quick buttons (D093): the nearest place is routed exactly as "Go here" routes it, on the real B03 floors. Also: the demo data of
+// The quick buttons (D093): the nearest place is routed exactly as "Go there" routes it, on the real B03 floors. Also: the demo data of
 // scripts/demo passes the venue rules and every demo point is on the published paths.
 import { beforeAll, describe, expect, it } from 'vitest';
 import type { FloorBundle } from '@wayfinding/map-engine';
@@ -42,7 +42,7 @@ describe('quick buttons: nearest place', () => {
     expect(floorOfAnswer(from('S-11', 'prayer'))).toBeDefined();
   });
 
-  it('measures the very route that Go here draws', () => {
+  it('measures the very route that Go there draws', () => {
     const input = from('G-01', 'toilet-men');
     const target = input.candidates.find(item => item.id === nearestPlace(input))!;
     const floor = bundles.find(bundle => bundle.floorData.floor.id === 'GF')!.graph;

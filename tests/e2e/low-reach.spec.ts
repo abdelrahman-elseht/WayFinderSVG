@@ -82,7 +82,7 @@ async function tap(page: Page, locator: Locator, taps?: Taps) {
   expect(ok, 'tap target inside the strip').toBe(true);
   await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
 }
-const goHere = (page: Page) => page.getByTestId('lr-room-card').getByRole('button', { name: 'Go here', exact: true });
+const goHere = (page: Page) => page.getByTestId('lr-room-card').getByRole('button', { name: 'Go there', exact: true });
 async function selectRoomByStepping(page: Page, query: string, taps?: Taps) {
   await tap(page, page.getByTestId('lr-tab-rooms'), taps);
   const search = page.getByTestId('lr-search'); await tap(page, search, taps); await search.fill(query);
@@ -106,7 +106,7 @@ test('reach check: every visible focusable element is inside the strip (1920x108
     await page.locator('[data-testid="lr-room-list"] [data-room-id]').first().click();
     await expect(page.getByTestId('lr-room-card')).toBeVisible();
     await checkReach(page, `${tag} room selected`);
-    await page.getByTestId('lr-room-card').getByRole('button').filter({ hasText: /Go here|اذهب/ }).first().click();
+    await page.getByTestId('lr-room-card').getByRole('button').filter({ hasText: /Go there|اذهب/ }).first().click();
     await expect.poll(() => phase(page)).toMatch(/playing|complete/);
     await checkReach(page, `${tag} route playing`);
     await page.getByTestId('lr-tab-route').click();
@@ -163,7 +163,7 @@ test('room stepping reaches every room on GF, 01 and 02', async ({ browser }) =>
   await context.close();
 });
 
-test('pointer-only journey inside the strip: toggle, step, select, Go here, cross-floor stairs/lift, scrub, toggle off', async ({ browser }) => {
+test('pointer-only journey inside the strip: toggle, step, select, Go there, cross-floor stairs/lift, scrub, toggle off', async ({ browser }) => {
   const context = await browser.newContext({ viewport: { width: 1920, height: 1080 } });
   const page = await context.newPage(); const errors = await open(page); const taps: Taps = [];
   const dir = 'flow-pointer'; let n = 0; const step = async (name: string) => shot(page, `${dir}/${String(++n).padStart(2, '0')}-${name}.png`);
@@ -177,7 +177,7 @@ test('pointer-only journey inside the strip: toggle, step, select, Go here, cros
   await expect.poll(() => phase(page)).toMatch(/playing|complete/);
   await step('route-playing-same-floor');
   await tap(page, page.getByTestId('lr-stop'), taps);
-  // Cross floor: first floor, a room, Go here, choose how to cross.
+  // Cross floor: first floor, a room, Go there, choose how to cross.
   await tap(page, page.getByTestId('lr-tab-rooms'), taps); await tap(page, floorButton(page, 1), taps);
   await expect(floorButton(page, 1)).toHaveAttribute('aria-pressed', 'true');
   await tap(page, page.getByTestId('lr-tab-rooms'), taps);
@@ -309,7 +309,7 @@ test('screenshot set: 1920x1080 en and ar, plus 1080x1920 portrait', async ({ br
     await shot(page, `${dir}/03-room-stepped.png`);
     await page.getByTestId('step-select').click(); await page.waitForTimeout(900);
     await shot(page, `${dir}/04-card-docked.png`);
-    await page.getByTestId('lr-room-card').getByRole('button').filter({ hasText: /Go here|اذهب/ }).first().click();
+    await page.getByTestId('lr-room-card').getByRole('button').filter({ hasText: /Go there|اذهب/ }).first().click();
     await expect.poll(() => phase(page)).toMatch(/playing|complete/);
     await page.waitForTimeout(700); await shot(page, `${dir}/05-route-playing.png`);
     await page.getByTestId('a11y-button').click(); await expect(page.getByTestId('a11y-panel')).toBeVisible(); await page.waitForTimeout(500);

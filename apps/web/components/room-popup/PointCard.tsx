@@ -1,9 +1,9 @@
 'use client';
-// Owns: the small card of a point without a block (T206): its sign, name, floor, close, Start here and Go here. RoomPopupCard.tsx shows it in place of
+// Owns: the small card of a point without a block (T206): its sign, name, floor, close, Go there and Start from there. RoomPopupCard.tsx shows it in place of
 // the room card, so the floating pop-up and the Low reach strip both get it with their own placement, focus and Escape.
 // Does not own: the marker on the map (../map-render/PointMarkers.tsx) or what the buttons do (../WayfindingApp.tsx).
 import type { Ref } from 'react';
-import { X } from 'lucide-react';
+import { MapPin, X } from 'lucide-react';
 import type { Floor, Language } from '@wayfinding/map-engine';
 import { t } from '@wayfinding/i18n';
 import { POINT_ICON_PATHS } from '../../lib/facility-icons';
@@ -25,8 +25,10 @@ export function PointCard({ place, floor, language, onClose, onStart, onDestinat
     <div ref={bodyRef} className="rp-body">
       {closureNote && <p className="rp-closure" role="status" data-testid="room-closure">{closureNote}</p>}
       <div className="rp-actions">
-        <button type="button" className="rp-btn rp-start" onClick={onStart}><SignLabel text={t(language, 'setStart')} language={language} /></button>
         <button type="button" className="rp-btn rp-go" onClick={onDestination}><SignLabel text={closureNote && hasSimilar ? closureWords(language).seeSimilar : t(language, 'setDestination')} language={language} /></button>
+        <div className="rp-row">
+          <button type="button" className="rp-act rp-start" onClick={onStart}><MapPin aria-hidden="true" /><span><SignLabel text={t(language, 'setStart')} language={language} /></span></button>
+        </div>
       </div>
     </div>
   </aside>;

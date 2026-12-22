@@ -11,7 +11,7 @@ export const AD_LOAD_TIMEOUT_MS = 15_000;
 /** When every other ad failed, how long before they are tried again. */
 export const AD_RETRY_MS = 30_000;
 
-export type LoopAd = Pick<VenueAd, 'id' | 'kind' | 'url' | 'durationSeconds' | 'name'>;
+export type LoopAd = Pick<VenueAd, 'id' | 'kind' | 'url' | 'durationSeconds' | 'name' | 'sources'>;
 /** One showing of one ad. `src` is this showing's own address of the file and is released with it. */
 export interface AdItem { key: number; ad: LoopAd; src: string }
 /** What to draw. `next` is prepared out of sight; `leaving` is under `shown` until the fade is over. */

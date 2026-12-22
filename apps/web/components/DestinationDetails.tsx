@@ -1,7 +1,7 @@
 'use client';
 
 import { ArrowRight, Building2, Headphones, Info, MapPin, Navigation, Square, X } from 'lucide-react';
-import type { Floor, Language, Room, RoomContent } from '@wayfinding/map-engine';
+import { mediaList, type Floor, type Language, type Room, type RoomContent } from '@wayfinding/map-engine';
 import { t } from '@wayfinding/i18n';
 import { categorySwatchColors } from './palette';
 import { roomFootprint } from './mapBlocks';
@@ -44,6 +44,8 @@ export function DestinationDetails({ room, content: raw, floor, language, collap
   return <aside id={preview ? undefined : 'room-details'} dir={language === 'ar' ? 'rtl' : 'ltr'} className={`detail-card ${collapsed ? 'is-collapsed' : ''}`} aria-hidden={collapsed} aria-label={t(language, 'roomDetails')} data-testid={preview ? 'cms-detail-preview' : 'room-details'}>
     <div className="detail-top"><p className="eyebrow">{language === 'ar' ? 'تفاصيل الوجهة' : 'DESTINATION DETAILS'}</p><button className="icon-button" disabled={preview} aria-label={t(language, 'close')} onClick={onClose}><X size={18} /></button></div>
     {content?.image ? <img className="detail-media-image" src={content.image} alt={content.imageAlt[language]} decoding="async" /> : <SourceThumbnail room={room} floor={floor} language={language} />}
+    {/* The card shows every picture and video (room-popup); here the cover and how many there are. */}
+    {content?.media && content.media.length > 0 && <p className="detail-media-count">{language === 'ar' ? 'الصور والفيديوهات: ' : 'Pictures and videos: '}<bdi>{content.media.length}</bdi></p>}
     <div className="detail-body">
       <div className="detail-category"><span className={`category-dot ${room.category}`} />{t(language, categoryKeys[room.category])}<bdi>{room.code}</bdi></div>
       {content ? <RoomContentPresentation room={room} content={content} language={language} preview={preview} showImage={false} /> : <p>{t(language, 'descriptionUnavailable')}</p>}

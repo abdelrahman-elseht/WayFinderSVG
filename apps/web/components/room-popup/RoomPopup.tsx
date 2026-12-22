@@ -9,10 +9,23 @@ import type { DestinationDetailsProps } from '../DestinationDetails';
 import { t } from '@wayfinding/i18n';
 import { RoomPopupCard } from './RoomPopupCard';
 import { POPUP, fitZoom, floorBadge } from './popupModel';
+import { pauseCardMedia } from './media-playback';
 import type { PopupBridge } from './popupBridge';
 import type { CardSpeechController } from './cardSpeech';
 import { roomName } from '../../lib/display-name';
 import './room-popup.css';
+
+/** The card's height as it would be with the description closed. While More is open it is measured with the closed look switched on for a moment
+ *  (room-popup.css `[data-measure-closed]`): nothing is painted in between, and the body keeps its scroll. */
+function closedHeight(card: HTMLElement): number {
+  if (!card.querySelector('.rp-desc-text[data-open]')) return card.offsetHeight;
+  const body = card.querySelector<HTMLElement>('.rp-scroll'); const scroll = body?.scrollTop ?? 0;
+  card.setAttribute('data-measure-closed', '');
+  const height = card.offsetHeight;
+  card.removeAttribute('data-measure-closed');
+  if (body) body.scrollTop = scroll;
+  return height;
+}
 
 type Props = Omit<DestinationDetailsProps, 'collapsed' | 'preview'> & {
   bridge: PopupBridge;
@@ -28,9 +41,9 @@ type Props = Omit<DestinationDetailsProps, 'collapsed' | 'preview'> & {
   minimized?: boolean;
   onExpand?: () => void;
   reducedMotion: boolean;
-  /** False when voice is off in the CMS (settings.voiceEnabled): the card then has no mute toggle. */
+  /** False when voice is off in the CMS (settings.voiceEnabled): the card then has no Listen button. */
   voiceAllowed?: boolean;
-  /** Card speech store and commands (cardSpeech.ts): Rewind / Pause-Play, the word highlight and tap-to-seek. Passed through to the card. */
+  /** Card speech store and commands (cardSpeech.ts): Listen / Pause, the word highlight and tap-to-seek. Passed through to the card. */
   speech?: CardSpeechController;
   /** Changes when something that limits the card's room appears or goes (route strips); the layout is measured again. */
   layoutKey?: string;
@@ -51,7 +64,7 @@ export function RoomPopup({ bridge, takeFocus, destinationLabel, minimized = fal
   useLayoutEffect(() => {
     bridge.shell = shell.current; bridge.card = card.current; bridge.plate = plate.current; bridge.content = content.current; bridge.tail = tail.current; bridge.labelShell = label.current;
     bridge.targetId = room.id; bridge.growthId = destinationLabel ? room.id : null; bridge.minimized = minimized; bridge.rtl = rtl; bridge.reducedMotion = reducedMotion;
-    bridge.state.seeded = false; bridge.state.side = null; bridge.state.fullSide = null; bridge.state.fullKey = null;
+    bridge.baseH = 0; bridge.state.seeded = false; bridge.state.side = null; bridge.state.fullSide = null; bridge.state.fullKey = null;
     bridge.invalidate?.();
     return () => {
       bridge.shell = null; bridge.card = null; bridge.plate = null; bridge.content = null; bridge.tail = null; bridge.labelShell = null; bridge.targetId = null; bridge.growthId = null;
@@ -59,6 +72,8 @@ export function RoomPopup({ bridge, takeFocus, destinationLabel, minimized = fal
       bridge.invalidate?.();
     };
   }, [bridge, room.id, destinationLabel, minimized, rtl, reducedMotion]);
+  // A card shrunk to its label stays mounted: a video in it must not play on unseen.
+  useEffect(() => { if (minimized) pauseCardMedia(); }, [minimized]);
 
   // A drag of the route bar takes the card back to what the arrow says; a pause lets it finish opening.
   useLayoutEffect(() => {
@@ -93,6 +108,7 @@ export function RoomPopup({ bridge, takeFocus, destinationLabel, minimized = fal
       const maxHeight = Math.max(240, bridge.bounds.bottom - 2 * POPUP.margin);
       shell.current?.style.setProperty('--popup-max-h', `${maxHeight}px`);
       bridge.cardW = cardEl.offsetWidth || bridge.cardW; bridge.cardH = cardEl.offsetHeight || bridge.cardH;
+      bridge.baseH = closedHeight(cardEl) || bridge.cardH;
       bridge.unit = (cardEl.offsetWidth || POPUP.cardW) / POPUP.cardW;
       bridge.invalidate?.();
     };

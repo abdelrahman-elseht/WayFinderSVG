@@ -11,4 +11,6 @@ Browser-side compression of CMS uploads (docs/DECISIONS.md D059). Client only, l
 - `logo.ts`: shop logos (D090): fitted into a 192 px square, transparency kept, never stored over 5000 bytes; lossless WebP first, then AVIF at 4:4:4 at the highest level that fits, encoded from cleaned pixels and measured on white and on black against the uncleaned ones.
 - `clean-edges.ts`: pure; removes the colour rounding noise of semi-transparent edge pixels (no visible colour moves more than 2 levels, alpha untouched). Used by `logo.ts` only.
 - `avif-client.ts`, `avif-worker.ts`, `avif-protocol.ts`: single-thread `@jsquash/avif` encoder in a Web Worker that also decodes each candidate and scores it against the resized reference; the `.wasm` is a hashed static asset.
-- `video.ts`: `mediabunny` WebCodecs re-encode to at most 720p / 30 fps, MP4 H.264 else WebM, audio kept at 64 kbps when an encoder exists.
+- `video.ts`: the page side of a video upload: worker, progress and time left, cancel, the files to upload.
+- `video-worker.ts`, `video-engine.ts`, `video-types.ts`: in the worker, `mediabunny` WebCodecs: keeps H.264 that already plays everywhere at a modest bitrate, else searches the lowest bitrate that reaches the quality target for that video (the original stays when a new file is not 15% smaller), writes H.264 MP4 and an AV1/VP9 copy, checks the result.
+- `video-plan.ts`: pure decisions of the above (size box, keep-original rule, samples, search, limits); tests in `tests/unit/video-plan.test.ts`.

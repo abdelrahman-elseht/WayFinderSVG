@@ -9,7 +9,7 @@
 .shops-editor{display:grid;gap:18px}.shops-editor h3{margin:0}.shops-drawing{margin:-10px 0 0;color:#435766;font-size:14px}
 .shops-editor textarea{display:block;width:100%;margin-top:6px;padding:9px;border:1px solid #6f8b87;border-radius:4px;background:#fff;color:#17343b;font:inherit}
 .shops-editor>button{justify-self:start}
-.shops-media{display:grid;gap:10px;align-content:start}.shops-media>button{justify-self:start}
+.shops-media{display:grid;gap:10px;align-content:start}.shops-media h4{margin:0;font-size:14px}.shops-media>button{justify-self:start}
 .shops-picture{display:grid;place-items:center;height:112px;border:1px solid #c9d6d3;border-radius:8px;background:repeating-conic-gradient(#eef2f1 0 25%,#fff 0 50%) 0 0/16px 16px;overflow:hidden}
 .shops-picture img{max-width:100%;height:110px;object-fit:contain}
 .venue-panel .shops-danger{border-color:#a12525;color:#a12525}

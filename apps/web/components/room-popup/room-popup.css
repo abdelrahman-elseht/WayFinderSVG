@@ -3,74 +3,81 @@
    globals.css (--brand*, --white, --font-ui) and a11y-modes.css (--qa-scale, --a11y-text); tests/unit/a11y-css-tokens.test.ts checks that.
    Sizes are the mockup's 1080p design sizes: the card is zoomed by --rp-zoom (the screen fit set by RoomPopup.tsx, popupModel.ts fitZoom, times the text-size setting), so all sizes follow. */
 :root{
-  --rp-w:320px;--rp-hero-h:196px;--rp-r-card:24px;--rp-r-tile:16px;--rp-r-btn:14px;--rp-r-tail:3px;
-  --rp-btn-h:52px;--rp-tile:96px;--rp-close:36px;--rp-play:34px;--rp-badge:26px;
+  --rp-w:320px;--rp-hero-h:232px;--rp-hero-empty:72px;--rp-r-card:24px;--rp-r-btn:14px;--rp-r-tail:3px;
+  --rp-btn-h:52px;--rp-act-h:64px;--rp-act-icon:20px;--rp-close:36px;--rp-badge:26px;--rp-fade-h:44px;--rp-head-lift:10px;
   --rp-pad:16px;--rp-gap:12px;--rp-gap-s:10px;--rp-gap-m:14px;--rp-tail:18px;--rp-tail-lift:12px;--rp-pill-lift:8px;--rp-pill-tail:12px;
-  --rp-fs-title:22px;--rp-fs-meta:13px;--rp-fs-body:14px;--rp-fs-btn:16px;--rp-fs-start:13px;--rp-fs-cap:10px;--rp-fs-pill:14px;--rp-fs-code:12px;
-  --rp-ink:#1c2541;--rp-muted:#5d6785;--rp-scrim:rgba(11,23,60,.82);
-  --rp-fade:.38;--rp-word-ms:220ms;--rp-shadow:0 4px 12px rgba(28,37,65,.22);--rp-pill-shadow:0 4px 12px rgba(26,77,156,.3);--rp-open:160ms;
-  /* A shop card's profile header and the logos in lists (place-logo.css). The name is a step below a card title; English and Arabic share all of these. */
-  --rp-fs-name:16px;--rp-fw-bold:700;--rp-fw-regular:400;--rp-lh-name:1.3;--rp-lh-meta:1.35;--rp-lh-text:1.5;--rp-gap-xs:4px;--rp-mark-gap:6px;--rp-mark-pad:8px;--rp-r-round:999px;
-  --rp-logo-size:68px;--rp-logo-inset:.16;--rp-logo-line:#DBDBDB;--rp-logo-dark:#17212B;--rp-logo-edge:rgba(91,103,138,.75);--rp-logo-edge-step:.6px;--rp-logo-row:40px;--rp-logo-lr:44px;
-  --rp-line-w:1px;--rp-line-w-strong:2px;--rp-z-head:3;--rp-max-h:640px;--rp-dock-photo:38%;--rp-dock-hero:30%;--rp-phone-hero:34%;
+  --rp-fs-title:21px;--rp-fs-meta:13px;--rp-fs-body:14px;--rp-fs-btn:16px;--rp-fs-act:12px;--rp-fs-pill:14px;--rp-fs-code:12px;
+  --rp-ink:#1c2541;--rp-muted:#5d6785;
+  /* The card is dark navy: white text, a softer white for the running text. Every line of text stands on solid navy, also over a white picture. */
+  --rp-navy:#0B173C;--rp-navy-0:rgba(11,23,60,0);--rp-navy-scrim:rgba(11,23,60,.6);--rp-on:#FFFFFF;--rp-on-soft:#DCE4F5;--rp-off:rgba(255,255,255,.16);
+  --rp-fade:.6;--rp-word-ms:220ms;--rp-shadow:0 4px 12px rgba(28,37,65,.22);--rp-pill-shadow:0 4px 12px rgba(26,77,156,.3);--rp-open:160ms;
+  /* The identity row and the logos in lists (place-logo.css). English and Arabic share all of these. */
+  --rp-fw-bold:700;--rp-fw-regular:400;--rp-lh-name:1.3;--rp-lh-meta:1.35;--rp-lh-text:1.5;--rp-gap-xs:4px;--rp-mark-gap:6px;--rp-mark-pad:8px;--rp-r-round:999px;
+  --rp-logo-size:52px;--rp-logo-inset:.16;--rp-logo-line:#DBDBDB;--rp-logo-dark:#17212B;--rp-logo-edge:rgba(91,103,138,.75);--rp-logo-edge-step:.6px;--rp-logo-row:40px;--rp-logo-lr:44px;
+  --rp-line-w:1px;--rp-line-w-strong:2px;--rp-z-head:3;--rp-max-h:640px;--rp-dock-photo:38%;--rp-offer-max:40%;--rp-dock-hero:40%;--rp-phone-hero:34%;
   --rp-mark-bg:#EBCB7E;--rp-mark-ink:#5C4300;
 }
-.room-popup,.room-popup-label{position:absolute;left:0;top:0;width:0;height:0;z-index:38;pointer-events:none;transform-origin:0 0;will-change:transform,opacity;--popup-bg:var(--white);--popup-line:var(--brand-light);--popup-bw:1px;--rp-zoom:calc(var(--rp-fit,1) * var(--a11y-text,1));--rp-pill-bg:var(--brand)}
+.room-popup,.room-popup-label{position:absolute;left:0;top:0;width:0;height:0;z-index:38;pointer-events:none;transform-origin:0 0;will-change:transform,opacity;--popup-bg:var(--rp-navy);--popup-line:var(--rp-navy);--popup-bw:1px;--rp-zoom:calc(var(--rp-fit,1) * var(--a11y-text,1));--rp-pill-bg:var(--brand)}
 .room-popup-label{z-index:37}
 .room-popup[data-live] .room-popup-card{pointer-events:auto}
 .room-popup-card{position:absolute;left:0;top:0;width:calc(var(--rp-w) * var(--rp-zoom))}
-/* The plate is the card's white background, radius and shadow; the hero and body sit inside it. The loop fades it in; the body fades in later (popupModel.ts). */
+/* The plate is the card's navy background, radius and shadow; the hero, identity row and body sit inside it. The loop fades it in; the rest fades in later (popupModel.ts). */
 .room-popup-plate{position:relative;background:var(--popup-bg);border:var(--popup-bw) solid var(--popup-line);border-radius:var(--rp-r-card);box-shadow:var(--rp-shadow)}
-.rp-card{display:block;zoom:var(--rp-zoom);width:100%;border-radius:inherit;color:var(--rp-ink);font-family:var(--font-ui)}
-.rp-card:focus-visible{outline:3px solid var(--brand-navy);outline-offset:-3px}
+.rp-card{display:flex;flex-direction:column;zoom:var(--rp-zoom);width:100%;border-radius:inherit;background:var(--rp-navy);color:var(--rp-on);font-family:var(--font-ui)}
+.rp-card:focus-visible{outline:3px solid var(--rp-on);outline-offset:-3px}
 .rp-card :is(h2,p){font-family:var(--font-ui);letter-spacing:normal}
-.rp-hero{position:relative;width:100%;overflow:hidden;border-radius:var(--rp-r-card) var(--rp-r-card) 0 0;background:var(--brand-navy)}
+.rp-hero{position:relative;flex:none;width:100%;overflow:hidden;border-radius:var(--rp-r-card) var(--rp-r-card) 0 0;background:var(--rp-navy)}
+.rp-hero[data-empty]{height:var(--rp-hero-empty)}
 .rp-photo,.rp-drawing{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover;background:var(--brand-soft)}
 .rp-drawing svg{width:100%;height:100%;display:block}
-.rp-hero::after{content:"";position:absolute;inset:auto 0 0 0;height:51%;background:linear-gradient(transparent,var(--rp-scrim));pointer-events:none}
-.rp-over{position:absolute;inset-inline:var(--rp-pad);bottom:var(--rp-gap);z-index:1;color:var(--white)}
-.rp-title{margin:0;font-size:var(--rp-fs-title);font-weight:700;line-height:1.15;color:inherit}
-.rp-meta{margin:4px 0 0;font-size:var(--rp-fs-meta);font-weight:700;line-height:1.3;color:inherit;opacity:.88}
+/* The drawing crop is tinted; the picture's lower part fades into the card and its top is shaded behind the bars. */
+.rp-hero:has(>.rp-drawing)::before{content:"";position:absolute;inset:0;z-index:1;background:var(--rp-navy);opacity:.18;pointer-events:none}
+.rp-hero:has(>.rp-media)::before{content:"";position:absolute;inset:0 0 auto 0;height:calc(var(--rp-close) + var(--rp-gap) * 4);z-index:1;background:linear-gradient(var(--rp-navy-scrim),var(--rp-navy-0));pointer-events:none}
+.rp-hero:not([data-empty])::after{content:"";position:absolute;inset:auto 0 0 0;height:45%;z-index:1;background:linear-gradient(var(--rp-navy-0),var(--rp-navy));pointer-events:none}
 .rp-round{min-width:0;min-height:0;position:absolute;top:var(--rp-gap);z-index:2;display:grid;place-items:center;width:var(--rp-close);height:var(--rp-close);padding:0;border:0;border-radius:50%;background:var(--white);color:var(--rp-ink);cursor:pointer}
 .rp-close{inset-inline-end:var(--rp-gap)}
-.rp-mute{inset-inline-start:var(--rp-gap)}
-.rp-round:disabled{opacity:.6;cursor:default}
 .rp-round::before{content:"";position:absolute;inset:-6px}
-.room-popup :is(.rp-round,.rp-more,.rp-sign,.rp-btn,.rp-tts-btn):focus-visible{outline:3px solid var(--brand-navy);outline-offset:2px}
-.rp-round:focus-visible{box-shadow:0 0 0 2px var(--white)}
-.rp-body{padding:var(--rp-gap-m) var(--rp-pad) var(--rp-pad);max-height:calc(var(--popup-max-h,640px) / var(--rp-zoom) - var(--rp-hero-h));overflow:auto}
+/* A white ring on the navy card. */
+.room-popup :is(.rp-more,.rp-btn,.rp-act):focus-visible{outline:3px solid var(--rp-on);outline-offset:2px}
+.room-popup .rp-round:focus-visible{outline:3px solid var(--rp-on);outline-offset:2px;box-shadow:0 0 0 2px var(--rp-navy)}
+/* The text scrolls; the main button and the row under it always stay. */
+.rp-body{display:flex;flex-direction:column;flex:0 1 auto;min-height:0}
+.rp-scroll{flex:0 1 auto;min-height:0;overflow:auto;padding:0 var(--rp-pad)}
 .rp-sr{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.rp-info{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--rp-gap);align-items:start}
-.rp-info[data-sign]{grid-template-columns:minmax(0,1fr) var(--rp-tile)}
 .rp-desc{min-width:0}
-.rp-desc-text{margin:0;font-size:var(--rp-fs-body);line-height:1.45;color:var(--rp-muted);white-space:pre-wrap;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;line-clamp:3;overflow:hidden}
+.rp-desc-text{margin:0;font-size:var(--rp-fs-body);line-height:1.45;color:var(--rp-on-soft);white-space:pre-wrap;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;line-clamp:3;overflow:hidden}
 .rp-desc-text[data-open]{display:block;-webkit-line-clamp:unset;line-clamp:unset;overflow:visible}
-.rp-tts{position:absolute;top:var(--rp-gap);inset-inline-start:calc(var(--rp-gap) + var(--rp-close) + var(--rp-gap-s));z-index:2;display:flex;gap:var(--rp-gap-s)}
-.rp-tts-btn{position:relative;min-width:0;min-height:0;display:grid;place-items:center;width:var(--rp-close);height:var(--rp-close);padding:0;border:0;border-radius:50%;background:var(--white);color:var(--rp-ink);cursor:pointer}
-.rp-tts-btn::before{content:"";position:absolute;inset:-5px}
-.rp-tts-btn:disabled{opacity:.6;cursor:default}
-.rp-tts-btn:focus-visible{box-shadow:0 0 0 2px var(--white)}
 /* Karaoke highlight (F4): while speech plays, words already spoken (data-spoken=true) take the full ink colour and the rest fade; stopped text is plain. The spans sit in .rp-flow so the clamp's -webkit-box sees one child, not one box per word. */
 .rp-flow{display:block}
 .rp-word{transition:opacity var(--rp-word-ms) ease,color var(--rp-word-ms) ease}
-.rp-card:not([data-tts-state=stopped]) .rp-word[data-spoken=true]{color:var(--rp-ink)}
+.rp-card:not([data-tts-state=stopped]) .rp-word[data-spoken=true]{color:var(--rp-on)}
+.rp-card:not([data-tts-state=stopped]) .rp-word[data-current]{background:var(--rp-mark-bg);color:var(--rp-mark-ink);border-radius:var(--rp-r-tail)}
 .rp-card:not([data-tts-state=stopped]) .rp-word[data-spoken=false]{opacity:var(--rp-fade)}
 [data-seekable] .rp-word{cursor:pointer}
 [data-a11y-motion=reduced] .rp-word{transition:none}
 @media(prefers-reduced-motion:reduce){.rp-word{transition:none}}
-.rp-more{min-width:0;min-height:0;margin-top:2px;padding:8px 0;border:0;background:none;color:var(--brand);font-size:var(--rp-fs-body);font-weight:700;cursor:pointer}
-.rp-sign{min-width:0;min-height:0;position:relative;width:var(--rp-tile);height:var(--rp-tile);padding:0;border:0;border-radius:var(--rp-r-tile);background:var(--brand-navy);color:var(--white);overflow:hidden;cursor:pointer}
-.rp-play{position:absolute;left:50%;top:42%;width:var(--rp-play);height:var(--rp-play);margin:calc(var(--rp-play) / -2) 0 0 calc(var(--rp-play) / -2);border-radius:50%;background:var(--white)}
-.rp-play::before{content:"";position:absolute;left:13px;top:10px;border-left:11px solid var(--brand-navy);border-block:7px solid transparent}
-.rp-sign-caption{position:absolute;inset-inline:0;bottom:7px;text-align:center;font-size:var(--rp-fs-cap);font-weight:700;color:var(--white)}
+/* At least 44 px high. */
+.rp-more{min-width:0;min-height:44px;margin-block:-6px -4px;padding:8px 0;border:0;background:none;color:var(--rp-on);font-size:var(--rp-fs-body);font-weight:700;text-decoration:underline;cursor:pointer}
 .rp-notes{margin-top:var(--rp-gap-s)}
-.rp-note-hint{margin:6px 0 0}
-.rp-note{margin:0 0 4px;font-size:var(--rp-fs-meta);line-height:1.4;color:var(--rp-muted)}
-/* F3: Go here is the usual right choice, so it takes 80% of the row and Start here 20% (DOM order Start, Go; the card's dir mirrors it in Arabic). */
-.rp-actions{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,4fr);gap:var(--rp-gap-s);margin-top:var(--rp-gap-m)}
-.rp-btn{min-height:var(--rp-btn-h);height:auto;min-width:0;padding:0 8px;border:0;border-radius:var(--rp-r-btn);font-family:var(--font-ui);font-size:var(--rp-fs-btn);font-weight:700;cursor:pointer}
-.rp-start{padding:4px;font-size:var(--rp-fs-start);line-height:1.2;white-space:normal;overflow-wrap:break-word;text-align:center;background:var(--brand-soft);color:var(--brand)}
-.rp-go{background:var(--brand);color:var(--white)}
+.rp-note-hint,.rp-hint-kept{margin:6px 0 0}
+/* The closed look, switched on only while RoomPopup.tsx measures the closed height of an opened card. */
+[data-measure-closed] .rp-desc-text[data-open]{display:-webkit-box;-webkit-line-clamp:3;line-clamp:3;overflow:hidden}
+[data-measure-closed] .rp-notes{display:none}
+[data-measure-closed] .rp-hint-kept[hidden]{display:block}
+.rp-hint-kept::before{content:attr(data-hint)}
+/* The floating card ends inside its bounds however tall the name makes the identity row: the body takes what is left. */
+.room-popup .rp-card{max-height:calc(var(--popup-max-h,var(--rp-max-h)) / var(--rp-zoom))}
+.rp-note{margin:0 0 4px;font-size:var(--rp-fs-meta);line-height:1.4;color:var(--rp-on-soft)}
+/* One main button, and under it equal small actions with the icon above the label. Each has room for a label on two lines, so nothing moves when they change. */
+.rp-actions{flex:none;display:grid;gap:var(--rp-gap-xs);padding:var(--rp-gap) var(--rp-pad)}
+.rp-btn{min-height:var(--rp-btn-h);height:auto;min-width:0;padding:4px 8px;border:0;border-radius:var(--rp-r-btn);font-family:var(--font-ui);font-size:var(--rp-fs-btn);font-weight:700;cursor:pointer}
+.rp-go{background:var(--white);color:var(--brand)}
+.rp-row{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:var(--rp-gap-xs);margin-inline:calc(var(--rp-gap-xs) * -2)}
+.rp-act{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--rp-gap-xs);min-width:0;min-height:var(--rp-act-h);padding:4px 0;border:0;border-radius:var(--rp-r-btn);background:none;color:var(--rp-on);font-family:var(--font-ui);font-size:var(--rp-fs-act);font-weight:700;line-height:var(--rp-lh-name);text-align:center;overflow-wrap:break-word;cursor:pointer}
+.rp-act svg{flex:none;width:var(--rp-act-icon);height:var(--rp-act-icon)}
+.rp-act:hover:not(:disabled):not([data-on]){background:var(--rp-off)}
+.rp-act[data-on]{background:var(--white);color:var(--brand)}
+.rp-act:disabled{opacity:.55;cursor:default}
 /* The tail is an 18px diamond whose centre sits 1px outside the card edge, its tip on the block; only the two outer edges carry the (high contrast) border. */
 .room-popup-tail{position:absolute;left:calc(var(--rp-tail) * var(--rp-zoom) / -2);top:calc(var(--rp-tail) * var(--rp-zoom) / -2);width:calc(var(--rp-tail) * var(--rp-zoom));height:calc(var(--rp-tail) * var(--rp-zoom));background:var(--popup-bg);border:0 solid var(--popup-line)}
 .room-popup[data-pinned] .room-popup-tail{display:none}
@@ -102,9 +109,9 @@
 .room-popup[data-docked] .room-popup-card{pointer-events:auto}
 @media(forced-colors:active){
   .room-popup,.room-popup-label{--popup-bg:Canvas;--popup-line:CanvasText;--popup-bw:2px;forced-color-adjust:auto}
-  .rp-over{background:Canvas;color:CanvasText;padding:4px 8px;border-radius:var(--rp-r-tail)}
-  .rp-round,.rp-btn,.rp-sign,.rp-tts-btn{background:ButtonFace;color:ButtonText;border:2px solid ButtonText}
-  .rp-go{background:Highlight;color:HighlightText;border-color:Highlight}
-  .rp-play::before{border-left-color:ButtonText}.rp-play{background:ButtonFace;border:2px solid ButtonText}.rp-sign-caption{color:ButtonText}
+  .rp-card{background:Canvas;color:CanvasText}
+  .rp-hero::after,.rp-head{background:none}
+  .rp-round,.rp-btn,.rp-act{background:ButtonFace;color:ButtonText;border:2px solid ButtonText}
+  .rp-go,.rp-act[data-on]{background:Highlight;color:HighlightText;border-color:Highlight}
   .room-popup-pill{--rp-pill-bg:Canvas;color:CanvasText;border:2px solid CanvasText}.rp-badge{background:CanvasText;color:Canvas}
 }

@@ -2,7 +2,10 @@ import { createHash, randomUUID } from 'node:crypto';
 import { mkdir, open, realpath, rename, rm, stat, type FileHandle } from 'node:fs/promises';
 import path from 'node:path';
 
+/** Pictures. */
 export const MAX_MEDIA_BYTES = 20 * 1024 * 1024;
+/** One video file (media-compress VIDEO_MAX_BYTES). next.config.mjs must let a request this large through. */
+export const MAX_VIDEO_BYTES = 60 * 1024 * 1024;
 const allowed = new Map([
   ['image/jpeg', '.jpg'], ['image/png', '.png'], ['image/webp', '.webp'], ['image/avif', '.avif'],
   ['video/mp4', '.mp4'], ['video/webm', '.webm'],
@@ -25,7 +28,8 @@ export function isAvifBytes(bytes: Uint8Array) {
 export function validateMediaUpload(file: { name: string; type: string; size: number }) {
   const extension = allowed.get(file.type);
   if (!extension) throw new Error('Unsupported media type. Use JPEG, PNG, WebP, AVIF, MP4, or WebM.');
-  if (!Number.isSafeInteger(file.size) || file.size < 1 || file.size > MAX_MEDIA_BYTES) throw new Error('File must be between 1 byte and 20 MB.');
+  const max = file.type.startsWith('video/') ? MAX_VIDEO_BYTES : MAX_MEDIA_BYTES;
+  if (!Number.isSafeInteger(file.size) || file.size < 1 || file.size > max) throw new Error(`File must be between 1 byte and ${max / 1024 / 1024} MB.`);
   if (file.name.length > 180 || /[\\/\0-\x1f\x7f]/.test(file.name) || file.name === '.' || file.name === '..') throw new Error('Unsafe filename. Rename the file and try again.');
   if (path.extname(file.name).toLowerCase() !== extension) throw new Error('Filename extension does not match the declared media type.');
   return extension;

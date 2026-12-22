@@ -78,12 +78,12 @@ describe('strip sections', () => {
     expect(count).toBeGreaterThan(0); expect(count).toBeLessThan(30);
     expect(within(strip).getByTestId('lr-room-list').querySelectorAll('[data-room-id]').length).toBe(count);
   });
-  it('shows the selected room as the same card inside the strip, with Start here, Go here, More, mute and close, and no floating pop-up', () => {
+  it('shows the selected room as the same card inside the strip, with Start from there, Go there, More, Listen and close, and no floating pop-up', () => {
     mount(); const strip = turnOn();
     fireEvent.click(strip.querySelector('[data-room-id="B03-GF-G-24"]')!);
     const card = within(strip).getByTestId('lr-room-card');
-    expect(within(card).getByRole('button', { name: 'Start here' })).toBeTruthy(); expect(within(card).getByRole('button', { name: 'Go here' })).toBeTruthy();
-    expect(within(card).getByRole('button', { name: 'Close' })).toBeTruthy(); expect(within(card).getByRole('button', { name: /Mute voice/ })).toBeTruthy();
+    expect(within(card).getByRole('button', { name: 'Start from there' })).toBeTruthy(); expect(within(card).getByRole('button', { name: 'Go there' })).toBeTruthy();
+    expect(within(card).getByRole('button', { name: 'Close' })).toBeTruthy(); expect(within(card).getByTestId('tts-toggle')).toBeTruthy(); // the card's mute toggle is gone: the header mutes, Listen unmutes
     expect(document.querySelector('.room-popup')).toBeNull();
     expect(screen.getByTestId('lr-tab-room').getAttribute('aria-pressed')).toBe('true');
     expect(document.activeElement).toBe(within(card).getByTestId('room-details'));
@@ -91,10 +91,10 @@ describe('strip sections', () => {
     expect(screen.queryByTestId('lr-room-card')).toBeNull();
     expect(screen.getByTestId('lr-tab-rooms').getAttribute('aria-pressed')).toBe('true');
   });
-  it('Go here opens the Route section', () => {
+  it('Go there opens the Route section', () => {
     mount(); const strip = turnOn();
     fireEvent.click(strip.querySelector('[data-room-id="B03-GF-G-24"]')!);
-    fireEvent.click(within(screen.getByTestId('lr-room-card')).getByRole('button', { name: 'Go here' }));
+    fireEvent.click(within(screen.getByTestId('lr-room-card')).getByRole('button', { name: 'Go there' }));
     expect(screen.getByTestId('lr-tab-route').getAttribute('aria-pressed')).toBe('true');
   });
 });

@@ -263,13 +263,15 @@ describe('CMS media compression before upload', () => {
     vi.stubGlobal('fetch', vi.fn(async (_url: string, init: RequestInit) => { uploaded.push((init.body as FormData).get('file') as File); return Response.json({ url: `/api/media/${'a'.repeat(64)}.avif`, type: 'image/avif' }); }));
     mount();
     const original = new File([new Uint8Array(1024)], 'photo.jpg', { type: 'image/jpeg' });
-    const input = screen.getByLabelText(/Upload image/) as HTMLInputElement;
+    const input = screen.getByLabelText(/Add pictures or videos/) as HTMLInputElement;
     expect(input.accept).toContain('image/avif');
     fireEvent.change(input, { target: { files: [original] } });
     await waitFor(() => expect(screen.getByText(/Uploaded: 3\.4 MB → 96 KB \(AVIF, 1600×900\)/)).toBeTruthy());
     expect(uploaded).toHaveLength(1);
     expect(uploaded[0].name).toBe('photo.avif'); expect(uploaded[0].type).toBe('image/avif');
-    expect((screen.getByLabelText(/^Image URL\/reference/) as HTMLInputElement).value).toBe(`/api/media/${'a'.repeat(64)}.avif`);
+    // The upload is added after the picture the room has, which stays the cover.
+    expect(screen.getAllByTestId('media-item').map(item => item.querySelector('img')!.getAttribute('src'))).toEqual(['/media/room-1.webp', `/api/media/${'a'.repeat(64)}.avif`]);
+    expect((screen.getByLabelText(/^Image URL\/reference/) as HTMLInputElement).value).toBe('/media/room-1.webp');
     vi.doUnmock('../../apps/web/lib/media-compress');
   });
 });

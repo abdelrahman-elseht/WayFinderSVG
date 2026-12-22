@@ -6,6 +6,9 @@ export default {
   turbopack: { resolveAlias: { three: '../../node_modules/three/src/Three.js' } },
   outputFileTracingRoot: root,
   devIndicators: false,
+  // proxy.ts runs on /api/admin, and Next then buffers only the first 10 MB of a request body unless told otherwise: an upload over that arrived cut off.
+  // One video may be 60 MB (lib/media-upload.ts).
+  experimental: { proxyClientMaxBodySize: '61mb' },
   distDir: process.env.NEXT_DIST_DIR || '.next',
   async headers() {
     return [

@@ -6,6 +6,7 @@ import type { Language, Room, SignLanguageVideo } from '@wayfinding/map-engine';
 import { t } from '@wayfinding/i18n';
 import { roomName } from '../lib/display-name';
 import { useIdleHold } from './idle/idleStore';
+import { useVideoSource } from '../lib/video-source';
 
 type Props = {
   room: Room;
@@ -48,6 +49,7 @@ export function SignLanguageDialog({ room, video, language, onClose }: Props) {
   }, [onClose]);
 
   const transcript = video.transcript?.[language];
+  const videoSrc = useVideoSource(video.url, video.sources);
 
   return (
     <div
@@ -86,7 +88,7 @@ export function SignLanguageDialog({ room, video, language, onClose }: Props) {
             onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} onEnded={() => setPlaying(false)}
             onError={() => { setLoading(false); setFailed(true); setPlaying(false); }}
           >
-            <source src={video.url} />
+            {videoSrc && <source src={videoSrc} />}
             {video.captions?.map(caption => <track key={`${caption.language}-${caption.src}`} kind="captions" src={caption.src} srcLang={caption.language} label={caption.label[language]} default={caption.default} />)}
           </video>
         </div>

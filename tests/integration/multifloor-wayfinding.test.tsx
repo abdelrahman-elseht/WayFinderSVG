@@ -137,7 +137,7 @@ describe('public cross-floor route playback', () => {
     await waitFor(() => expect(visibleOf(browser.map as MapProps).at(-1)).toEqual(expect.arrayContaining([expect.any(Number)])));
   });
 
-  it('opens the transition chooser from Go here on a First Floor room with the default start', async () => {
+  it('opens the transition chooser from Go there on a First Floor room with the default start', async () => {
     const ground = floorBundle('GF');
     const first = floorBundle('01');
     const floorBundles = [ground, first];
@@ -153,7 +153,7 @@ describe('public cross-floor route playback', () => {
     fireEvent.change(screen.getByTestId('floor-select'), { target: { value: '01' } });
     fireEvent.click(screen.getByRole('button', { name: 'Browse' }));
     fireEvent.click(screen.getByRole('button', { name: /DEST/ }));
-    fireEvent.click(screen.getByRole('button', { name: 'Go here' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Go there' }));
 
     const dialog = await screen.findByRole('dialog');
     expect(dialog.textContent).toContain('Main Entrance');

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { AVIF_GRID, AVIF_OPTIONS, AVIF_RESCUE_SPEED, AVIF_SPEED, IMAGE_SLOT, POSTER_SLOT, SSIM_FLOOR, slotFor } from '../../apps/web/lib/media-compress/constants';
-import { compressingLine, encodeWithFallback, fitSlot, fitVideoSize, formatBytes, keepCompressed, outputFrameRate, selectRendition, uploadedLine, type Candidate, type CompressionOutcome, type Stages } from '../../apps/web/lib/media-compress/plan';
+import { compressingLine, encodeWithFallback, fitSlot, formatBytes, keepCompressed, selectRendition, uploadedLine, type Candidate, type CompressionOutcome, type Stages } from '../../apps/web/lib/media-compress/plan';
 import { structuralSimilarity } from '../../apps/web/lib/media-compress/ssim';
 
 describe('media compression constants', () => {
@@ -46,18 +46,6 @@ describe('slot size math', () => {
   });
   it('rejects an image without pixels', () => {
     expect(() => fitSlot(0, 10, slot)).toThrow();
-  });
-  it('fits video in 1280x720 (720x1280 portrait) with even sides and never upscales', () => {
-    expect(fitVideoSize(3840, 2160)).toEqual({ width: 1280, height: 720, scaled: true });
-    expect(fitVideoSize(1920, 1080)).toEqual({ width: 1280, height: 720, scaled: true });
-    expect(fitVideoSize(1080, 1920)).toEqual({ width: 720, height: 1280, scaled: true });
-    expect(fitVideoSize(640, 360)).toEqual({ width: 640, height: 360, scaled: false });
-    expect(fitVideoSize(641, 361)).toEqual({ width: 642, height: 362, scaled: false });
-    const odd = fitVideoSize(1921, 1081);
-    expect(odd.width % 2).toBe(0); expect(odd.height % 2).toBe(0); expect(odd.width).toBeLessThanOrEqual(1280); expect(odd.height).toBeLessThanOrEqual(720);
-  });
-  it('caps the frame rate at 30 and defaults to 30 when unknown', () => {
-    expect(outputFrameRate(60)).toBe(30); expect(outputFrameRate(24)).toBe(24); expect(outputFrameRate(null)).toBe(30); expect(outputFrameRate(Infinity)).toBe(30); expect(outputFrameRate(0)).toBe(30);
   });
 });
 

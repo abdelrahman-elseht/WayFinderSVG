@@ -30,6 +30,23 @@ const SHOPS = [
   ['B03-GF-G-46', 'GF', 'DEMO Sports', 'تجريبي رياضة', 'other', 'coming-soon'],
   ['B03-01-F-55', '01', 'DEMO Phones', 'تجريبي موبايلات', 'other', 'open'],
 ];
+/** Several pictures on one shop's card, and a picture with a video on another's. The clip (demo-clip.webm: a square moving on blue, with a quiet tone) was
+ * made for this demo with ffmpeg; it shows nothing real. */
+const GALLERIES = {
+  'B03-GF-G-24': [['#0b356f', '#087864', 'DEMO 1 of 3'], ['#65493d', '#765300', 'DEMO 2 of 3'], ['#5b2a86', '#19756f', 'DEMO 3 of 3']],
+  'B03-GF-G-47': [['#65493d', '#765300', 'DEMO coffee'], 'video'],
+};
+async function galleryMedia(sharp, entries) {
+  const list = [];
+  for (const entry of entries) {
+    if (entry !== 'video') { list.push({ kind: 'image', url: await picture(sharp, 960, 600, entry[0], entry[1], [entry[2], 'Not a real picture']) }); continue; }
+    const bytes = await readFile(path.join(import.meta.dirname, 'demo-clip.webm'));
+    const name = `${createHash('sha256').update(bytes).digest('hex')}.webm`;
+    await writeFile(path.join(media, name), bytes);
+    list.push({ kind: 'video', url: `/api/media/${name}`, poster: await picture(sharp, 640, 360, '#0b356f', '#0b356f', ['DEMO video', 'Not a real video']) });
+  }
+  return list;
+}
 /** Days from the day of the seed. One of each kind staff can meet: showing, coming, ended, switched off, and on a shop that is not open yet. */
 const OFFERS = [
   ['demo-offer-books', 'B03-GF-G-24', 'DEMO 20% off all books', 'تجريبي خصم 20% على كل الكتب', 'Sample offer. Not a real discount.', 'عرض تجريبي وليس خصمًا حقيقيًا.', 0, 30, ['#0b356f', '#087864', '20%']],
@@ -117,11 +134,14 @@ async function seed() {
   const state = existsSync(store) ? JSON.parse(await readFile(store, 'utf8')) : await emptyState();
   if (state.schemaVersion !== 1) throw new Error(`Unknown venue file format in ${store}`);
   const shops = [];
-  for (const [roomId, floorId, en, ar, category, status] of SHOPS) shops.push({
-    roomId, floorId, name: both(en, ar), category, status, photo: null,
+  for (const [roomId, floorId, en, ar, category, status] of SHOPS) {
+    const gallery = GALLERIES[roomId] ? await galleryMedia(sharp, GALLERIES[roomId]) : null;
+    shops.push({
+    roomId, floorId, name: both(en, ar), category, status, photo: gallery?.find(item => item.kind === 'image')?.url ?? null, ...(gallery ? { media: gallery } : {}),
     logo: await logoFile(sharp, LOGOS[roomId]),
     description: both('Sample shop for trying the app. Not a real shop.', 'محل تجريبي لتجربة التطبيق. ليس محلًا حقيقيًا.'),
-  });
+    });
+  }
   const ads = [];
   for (const [id, name, from, to] of ADS) ads.push({ id, name, kind: 'image', url: await picture(sharp, 1920, 1080, from, to, [name.toUpperCase(), 'Not a real advertisement']), poster: null, durationSeconds: 5, active: true });
   const zone = state.published.settings?.timeZone ?? 'Africa/Cairo'; const offers = [];

@@ -22,6 +22,7 @@ import { SignLanguageDialog } from './SignLanguageDialog';
 import { isPlaceholderVideo } from './RoomContentPresentation';
 import { RoomPopup } from './room-popup/RoomPopup';
 import { createPopupBridge } from './room-popup/popupBridge';
+import { pauseCardMedia } from './room-popup/media-playback';
 import { buildCardSpeech, createCardSpeech, type CardSpeechController } from './room-popup/cardSpeech';
 import { TransitionChoiceDialog, type TransitionChoice } from './TransitionChoiceDialog';
 import { RouteScrubber, type ScrubberHandle } from './RouteScrubber';
@@ -240,7 +241,7 @@ export function WayfindingApp({ entry, floorData, graph, contents, floorBundle, 
   const [journeyStarted, setJourneyStarted] = useState(false);
   const [playbackPhase, setPlaybackPhase] = useState<PlaybackPhase>('idle'); const [playbackProgress, setPlaybackProgress] = useState(0); const [followCamera, setFollowCamera] = useState(true); const [followView, setFollowView] = useState(true); const [cardExpanded, setCardExpanded] = useState(false);
   const [playbackRouteKey, setPlaybackRouteKey] = useState('');
-  /** Counts every Go here: asking again for the route already shown must restart it exactly like a new route (the key alone does not change then). */
+  /** Counts every Go there: asking again for the route already shown must restart it exactly like a new route (the key alone does not change then). */
   const [routeRequest, setRouteRequest] = useState(0);
   // Floor-change notice (D049): shown once per floor change per playback; playback is paused while it shows (noticePaused) and resumes when it ends.
   const [floorNotice, setFloorNotice] = useState<{ floorId: string } | null>(null); const noticePaused = useRef(false); const noticeShown = useRef(new Set<string>());
@@ -271,13 +272,13 @@ export function WayfindingApp({ entry, floorData, graph, contents, floorBundle, 
   // Card speech (F2/F4): the store holds playing/paused/stopped and the spoken char index for the highlight. Rewind, Play (also after a pause) and tap-to-seek on the card go through
   // cardControls, which keeps the existing rule that card speech never runs over route narration (phase 'playing') or after the journey started.
   const cardSpeech = useMemo(() => createCardSpeech(() => audio.current), []);
-  const routeVoice = useMemo(() => createRouteVoice(() => audio.current), []);
+  const routeVoice = useMemo(() => createRouteVoice(() => audio.current, pauseCardMedia), []);
   /** The installed voices have none for this language: nothing is spoken, and the arrow is neither slowed nor held. */
   const [voiceMissing, setVoiceMissing] = useState(false); const voiceActiveRef = useRef(true);
   /** The arrow is waiting where the next cue starts, for the cue before it. */
   const hold = useRef<{ cue: number; since: number; still: boolean }>({ cue: -2, since: 0, still: false });
   const cardGuard = useRef({ journeyStarted: false }); cardGuard.current.journeyStarted = journeyStarted;
-  const cardControls = useMemo<CardSpeechController>(() => ({ ...cardSpeech, speak: (text, lang, startAt) => { if (phaseRef.current !== 'playing' && !cardGuard.current.journeyStarted) cardSpeech.speak(text, lang, startAt); } }), [cardSpeech]);
+  const cardControls = useMemo<CardSpeechController>(() => ({ ...cardSpeech, speak: (text, lang, startAt) => { if (phaseRef.current !== 'playing' && !cardGuard.current.journeyStarted) { audio.current?.setMuted(a11yStore.get().voiceMuted); /* Listen unmutes and speaks in the same tap */ cardSpeech.speak(text, lang, startAt); } } }), [cardSpeech]);
   // The phone counts its own steps: two turns close together share one moment of the playback, and the caption would skip the first.
   const [phoneStep, setPhoneStep] = useState(0);
   const [captionIndex, setCaptionIndex] = useState(0); const captionIndexRef = useRef(0); const voicedIndexRef = useRef(-1); const [captionOnward, setCaptionOnward] = useState(false); const onwardRef = useRef(false); const arrivalCue = useRef<(() => void) | null>(null);
@@ -737,6 +738,7 @@ export function WayfindingApp({ entry, floorData, graph, contents, floorBundle, 
   function resetKiosk() { stopPlayback(); setOriginFloorId(homeOriginFloorId); clearFloorFromAddress(); const home = homeFloorId ?? defaultOriginDirectory.floor.id; void ensureFloorBundle(home).then(() => setFloorId(home)).catch(error => setBundleLoadError(String(error))); setCustomStartId(null); setDestinationId(null); setRouteArmed(false); setSelectedTransitionId(null); setSelectedId(null); setSignLanguageRoomId(null); setQuery(''); setCategory('all'); setJourneyStarted(false); setFollowView(true); setZoom(1); setReset(value => value + 1); setKioskResets(value => value + 1); setKbDriven(false); audio.current?.stop(); }
   /** The screen was left alone (D080): everything a visitor can change goes back, so the next one finds the page as after a fresh load. The Reset button keeps the language, the mode and the options. */
   function startOver() {
+    pauseCardMedia();
     resetKiosk(); setPlaybackPhase('idle'); a11yStore.reset();
     setLanguage(screenLanguage); setMode('navigate'); setAccessibleOnly(false); setDirectoryCollapsed(true); setFollowCamera(true); setBundleLoadError(null);
     // KeyboardNav takes the focus on a counted reset; here nobody pressed anything, so it and the accessibility panel are mounted afresh instead.
@@ -919,6 +921,7 @@ export function WayfindingApp({ entry, floorData, graph, contents, floorBundle, 
   // Dev/test only: the pop-up bridge, so browser checks can read where the card went and which blocks it covers (D042).
   useEffect(() => { if (process.env.NODE_ENV !== 'production') (window as unknown as { __popupBridge?: unknown }).__popupBridge = popupBridge; }, [popupBridge]);
   useEffect(() => { setFollowPopupClosed(false); setCardExpanded(false); }, [destinationId, playbackPhase]);
+  useEffect(() => { if (playbackPhase === 'playing') pauseCardMedia(); }, [playbackPhase]);
   // D039: while a route is in progress the destination card is a chip (normal view) or the small label (Follow view); it opens in full when the
   // visitor taps the room or the chip, and by itself when the route completes. The card of another room the visitor taps is always whole.
   // D050: the destination block pulses while a route plays, is paused or has arrived, until the route is cleared or another room is selected.

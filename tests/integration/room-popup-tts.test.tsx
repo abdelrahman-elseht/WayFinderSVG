@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// Covers the card's speech features (F2 Rewind / Pause / Play, F3 80/20 action row, F4 karaoke highlight and tap-to-seek, F5 notes spoken):
+// Covers the card's speech features (F2 Listen / Pause / Continue / Start again, F3 the main button and the row of actions, F4 karaoke highlight and tap-to-seek, F5 notes spoken):
 // apps/web/components/room-popup/RoomPopupCard.tsx, cardSpeech.ts, room-popup.css and low-reach.css.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -126,12 +126,12 @@ describe('F4: tap a word to seek', () => {
   });
 });
 
-describe('F2: Rewind, Pause and Play', () => {
-  it('Pause cancels the voice and keeps the highlight; Play continues from the start of that word', () => {
+describe('F2: Listen, Pause, Continue and Start again', () => {
+  it('Pause cancels the voice and keeps the highlight; Continue goes on from the start of that word', () => {
     const { speech, model, card, stop, speak, events, words } = setup('en');
     act(() => speech.speak(model.text, 'en', 0));
     const toggle = within(card).getByTestId('tts-toggle');
-    expect(toggle.getAttribute('aria-label')).toBe('Pause'); expect(toggle.dataset.action).toBe('pause');
+    expect(toggle.textContent).toBe('Pause'); expect(toggle.dataset.action).toBe('pause');
     const second = words().find(word => word.textContent!.startsWith('Second'))!;
     const old = events();
     act(() => old.onBoundary?.({ charIndex: Number(second.dataset.start) + 3, estimated: true }));
@@ -141,13 +141,13 @@ describe('F2: Rewind, Pause and Play', () => {
     expect(card.getAttribute('data-tts-state')).toBe('paused');
     expect(second.hasAttribute('data-current')).toBe(true);
     expect(words().at(-1)!.dataset.spoken).toBe('false');
-    expect(toggle.getAttribute('aria-label')).toBe('Continue'); expect(toggle.dataset.action).toBe('play');
+    expect(toggle.textContent).toBe('Continue'); expect(toggle.dataset.action).toBe('play');
     fireEvent.click(toggle);
     expect(speak).toHaveBeenLastCalledWith(model.text, 'en', expect.objectContaining({ startAt: Number(second.dataset.start) }));
     expect(card.getAttribute('data-tts-state')).toBe('playing');
-    // After a natural end Play starts from the beginning.
+    // After a natural end Listen starts from the beginning.
     act(() => events().onEnd?.('ended'));
-    expect(toggle.getAttribute('aria-label')).toBe('Play');
+    expect(toggle.textContent).toBe('Listen');
     fireEvent.click(toggle);
     expect(speak).toHaveBeenLastCalledWith(model.text, 'en', expect.objectContaining({ startAt: 0 }));
   });
@@ -163,13 +163,13 @@ describe('F2: Rewind, Pause and Play', () => {
     expect(card.querySelector('#room-popup-notes')).toBeNull();
   });
 
-  it('Rewind while paused goes to the sentence before the paused word and plays; a tapped word seeks and plays', () => {
+  it('Start again while paused plays from the beginning; a tapped word seeks and plays', () => {
     const { speech, model, card, events, speak, words } = setup('en');
     act(() => speech.speak(model.text, 'en', 0));
     act(() => events().onBoundary?.({ charIndex: model.text.indexOf('Third sentence') }));
     act(() => speech.pause());
-    fireEvent.click(within(card).getByTestId('tts-rewind'));
-    expect(speak).toHaveBeenLastCalledWith(model.text, 'en', expect.objectContaining({ startAt: model.text.indexOf('Second one') }));
+    fireEvent.click(within(card).getByTestId('tts-restart')); // was Rewind (previous sentence): the chosen design's button says "Start again"
+    expect(speak).toHaveBeenLastCalledWith(model.text, 'en', expect.objectContaining({ startAt: 0 }));
     expect(card.getAttribute('data-tts-state')).toBe('playing');
     act(() => speech.pause());
     const target = words().find(word => word.textContent!.startsWith('ends'))!;
@@ -178,104 +178,125 @@ describe('F2: Rewind, Pause and Play', () => {
     expect(card.getAttribute('data-tts-state')).toBe('playing');
   });
 
-  it('a pause belongs to its text: another text shows Play and starts from the beginning', () => {
+  it('a pause belongs to its text: another text shows Listen and starts from the beginning', () => {
     const { speech, model, card, speak } = setup('en');
     act(() => speech.speak('Another room. Its own words.', 'en', 14));
     act(() => speech.pause());
     expect(card.getAttribute('data-tts-state')).toBe('stopped');
     expect(card.querySelector('[data-spoken]')).toBeNull();
     const toggle = within(card).getByTestId('tts-toggle');
-    expect(toggle.getAttribute('aria-label')).toBe('Play');
+    expect(toggle.textContent).toBe('Listen');
     fireEvent.click(toggle);
     expect(speak).toHaveBeenLastCalledWith(model.text, 'en', expect.objectContaining({ startAt: 0 }));
   });
 
-  it('a muted card whose store was stopped shows no pause and has disabled controls', () => {
-    const { speech, model, card } = setup('en');
+  it('a muted card whose store was stopped shows no pause; Listen is there to unmute and speak', () => {
+    const { speech, model, card, speak } = setup('en');
     act(() => speech.speak(model.text, 'en', 5));
     act(() => speech.pause());
     act(() => { a11yStore.set({ voiceMuted: true }); speech.stop(); });
     expect(card.getAttribute('data-tts-state')).toBe('stopped');
     expect(card.querySelector('[data-spoken]')).toBeNull();
-    expect((within(card).getByTestId('tts-toggle') as HTMLButtonElement).disabled).toBe(true);
+    const toggle = within(card).getByTestId('tts-toggle') as HTMLButtonElement;
+    expect(toggle.disabled).toBe(false); expect(toggle.textContent).toBe('Listen'); // was disabled: the card's own unmute button is gone
+    fireEvent.click(toggle);
+    expect(a11yStore.get().voiceMuted).toBe(false);
+    expect(speak).toHaveBeenLastCalledWith(model.text, 'en', expect.objectContaining({ startAt: 0 }));
   });
 
-  it('Rewind shows a circular arrow that is not mirrored in Arabic', () => {
+  it('Start again shows a circular arrow that is not mirrored in Arabic', () => {
     for (const language of ['en', 'ar'] as const) {
-      const icon = within(setup(language).card).getByTestId('tts-rewind').querySelector('svg')!;
+      const view = setup(language);
+      act(() => view.speech.speak(view.model.text, language, 0));
+      const icon = within(view.card).getByTestId('tts-restart').querySelector('svg')!;
       expect(icon.classList.contains('lucide-rotate-ccw')).toBe(true);
       expect(icon.classList.contains('rp-mirror')).toBe(false);
       cleanup();
     }
   });
 
-  it('Rewind jumps to the start of the previous sentence, and to the beginning from the first sentence or when stopped', () => {
-    const { speech, model, card, events, speak } = setup('en');
-    const rewind = within(card).getByTestId('tts-rewind');
-    fireEvent.click(rewind); // stopped: from the start
-    expect(speak).toHaveBeenLastCalledWith(model.text, 'en', expect.objectContaining({ startAt: 0 }));
-    const thirdStart = model.text.indexOf('Third sentence');
-    act(() => events().onBoundary?.({ charIndex: thirdStart + 6 }));
-    fireEvent.click(rewind);
-    expect(speak).toHaveBeenLastCalledWith(model.text, 'en', expect.objectContaining({ startAt: model.text.indexOf('Second one') }));
-    act(() => events().onBoundary?.({ charIndex: 2 }));
-    fireEvent.click(rewind);
-    expect(speak).toHaveBeenLastCalledWith(model.text, 'en', expect.objectContaining({ startAt: 0 }));
-    expect(speech.getState().state).toBe('playing');
+  it('takes the Sign language slot while speaking or paused, keeping focus on each button through the swaps', () => {
+    const { speech, model, card, events } = setup('en', { content: { ...content, signLanguageVideo: { url: '/sign.mp4' } } } as never);
+    const row = () => [...card.querySelectorAll<HTMLButtonElement>('.rp-row button')];
+    expect(row().map(button => button.textContent)).toEqual(['Listen', 'Sign language', 'Start from there']);
+    const [first, second] = row();
+    first.focus(); fireEvent.click(first);
+    expect(row().map(button => button.textContent)).toEqual(['Pause', 'Start again', 'Start from there']);
+    expect(row()[0]).toBe(first); expect(row()[1]).toBe(second); expect(document.activeElement).toBe(first);
+    second.focus(); act(() => events().onEnd?.('ended'));
+    expect(row().map(button => button.textContent)).toEqual(['Listen', 'Sign language', 'Start from there']);
+    expect(document.activeElement).toBe(second);
+    act(() => speech.speak(model.text, 'en', 0)); act(() => speech.pause());
+    expect(row().map(button => button.textContent)).toEqual(['Continue', 'Start again', 'Start from there']);
   });
 
-  it('is hidden when voice is off in the CMS, disabled without audio support or while muted, and labelled in Arabic', () => {
+  it('without a sign video, focus on Start again goes to Listen when speech ends', () => {
+    const { card, events } = setup('en');
+    const row = () => [...card.querySelectorAll<HTMLButtonElement>('.rp-row button')];
+    expect(row().map(button => button.textContent)).toEqual(['Listen', 'Start from there']);
+    fireEvent.click(row()[0]);
+    row()[1].focus(); expect(row()[1].textContent).toBe('Start again');
+    act(() => events().onEnd?.('ended'));
+    expect(document.activeElement).toBe(row()[0]);
+  });
+
+  it('is absent when voice is off in the CMS, disabled without audio support or an installed voice, and labelled in Arabic', () => {
     const off = setup('en', { voiceAllowed: false });
-    expect(within(off.card).queryByTestId('tts-rewind')).toBeNull(); expect(within(off.card).queryByTestId('tts-toggle')).toBeNull();
+    expect(within(off.card).queryByTestId('tts-restart')).toBeNull(); expect(within(off.card).queryByTestId('tts-toggle')).toBeNull();
     cleanup();
     const unsupported = setup('en', { audioSupported: false });
-    expect((within(unsupported.card).getByTestId('tts-rewind') as HTMLButtonElement).disabled).toBe(true);
     expect((within(unsupported.card).getByTestId('tts-toggle') as HTMLButtonElement).disabled).toBe(true);
     cleanup();
-    a11yStore.set({ voiceMuted: true });
-    const muted = setup('en');
-    expect((within(muted.card).getByTestId('tts-toggle') as HTMLButtonElement).disabled).toBe(true);
-    fireEvent.click(within(muted.card).getByTestId('tts-toggle'));
-    expect(muted.speak).not.toHaveBeenCalled();
-    cleanup(); a11yStore.set({ voiceMuted: false });
+    const missing = setup('en', { voiceMissing: true });
+    const button = within(missing.card).getByTestId('tts-toggle') as HTMLButtonElement;
+    expect(button.disabled).toBe(true); expect(button.title).toBe(t('en', 'noInstalledVoice'));
+    cleanup();
     const arabic = setup('ar');
-    expect(within(arabic.card).getByTestId('tts-rewind').getAttribute('aria-label')).toBe('ترجيع');
-    expect(within(arabic.card).getByTestId('tts-toggle').getAttribute('aria-label')).toBe('تشغيل');
+    expect(within(arabic.card).getByTestId('tts-toggle').textContent).toBe('استمع');
     act(() => arabic.speech.speak(arabic.model.text, 'ar', 0));
-    expect(within(arabic.card).getByTestId('tts-toggle').getAttribute('aria-label')).toBe('إيقاف مؤقت');
+    expect(within(arabic.card).getByTestId('tts-toggle').textContent).toBe('إيقاف مؤقت');
+    expect(within(arabic.card).getByTestId('tts-restart').textContent).toBe('من البداية');
     act(() => arabic.speech.pause());
-    expect(within(arabic.card).getByTestId('tts-toggle').getAttribute('aria-label')).toBe('متابعة');
-    expect(within(arabic.card).getByRole('group').getAttribute('aria-label')).toBe('صوت وصف الغرفة');
+    expect(within(arabic.card).getByTestId('tts-toggle').textContent).toBe('متابعة');
+    expect(within(arabic.card).getByRole('group').getAttribute('aria-label')).toBe('إجراءات أخرى');
   });
 
-  it('sits in the hero next to the mute toggle without changing the close / mute buttons or the Start / Go order', () => {
+  it('keeps Close as the only button on the picture, with Go there above the row', () => {
     const { card } = setup('en');
-    expect(card.querySelectorAll('.rp-hero .rp-round').length).toBe(2);
-    expect(card.querySelectorAll('.rp-hero .rp-tts .rp-tts-btn').length).toBe(2);
-    expect([...card.querySelector('.rp-actions')!.children].map(button => button.textContent)).toEqual(['Start here', 'Go here']);
+    expect(card.querySelectorAll('.rp-hero button').length).toBe(1);
+    expect([...card.querySelectorAll('.rp-actions button')].map(button => button.textContent)).toEqual(['Go there', 'Listen', 'Start from there']);
   });
 });
 
-describe('F3: Start here 20% / Go here 80%', () => {
+describe('F3: one main button and equal actions under it', () => {
   const css = (file: string) => fs.readFileSync(path.resolve(file), 'utf8');
-  it('splits the floating card row 1fr : 4fr (20 : 80), keeps the gap and a readable wrapped Start label', () => {
+  it('gives the row equal columns and a height that does not change with its labels', () => {
     const popup = css('apps/web/components/room-popup/room-popup.css');
-    expect(popup).toMatch(/\.rp-actions\{display:grid;grid-template-columns:minmax\(0,1fr\) minmax\(0,4fr\);gap:var\(--rp-gap-s\)/);
-    const start = popup.match(/\.rp-start\{[^}]*\}/)![0];
-    expect(start).toContain('white-space:normal');
-    expect(start).not.toMatch(/text-overflow|overflow:hidden/);
+    expect(popup).toMatch(/\.rp-row\{display:grid;grid-auto-flow:column;grid-auto-columns:minmax\(0,1fr\)/);
+    const act_ = popup.match(/\.rp-act\{[^}]*\}/)![0];
+    expect(act_).toContain('min-height:var(--rp-act-h)');
+    expect(act_).not.toMatch(/text-overflow|overflow:hidden|white-space:nowrap/);
     expect(popup).toMatch(/\.rp-btn\{min-height:var\(--rp-btn-h\);height:auto/);
   });
-  it('applies the same split in the low reach dock', () => {
-    const dock = css('apps/web/components/low-reach/low-reach.css');
-    expect(dock).toMatch(/\.lr-dock \.rp-actions\{grid-template-columns:minmax\(0,1fr\) minmax\(0,4fr\)/);
-    expect(dock).toContain('.lr-dock .rp-btn{min-height:var(--lr-t)');
+  it('uses the strip\'s target size in the low reach dock', () => {
+    expect(css('apps/web/components/low-reach/low-reach.css')).toContain('--rp-act-h:max(64px,var(--lr-t))');
   });
   it('respects reduced motion for the word highlight and keeps the buttons at least 44px', () => {
     const popup = css('apps/web/components/room-popup/room-popup.css');
     expect(popup).toContain('[data-a11y-motion=reduced] .rp-word{transition:none}');
     expect(popup).toMatch(/@media\(prefers-reduced-motion:reduce\)\{\.rp-word\{transition:none\}\}/);
-    // 36px circle plus a 5px hit-area inset on every side = 46px
-    expect(Number(popup.match(/--rp-close:(\d+)px/)![1]) + 2 * Number(popup.match(/\.rp-tts-btn::before\{[^}]*inset:-(\d+)px/)![1])).toBeGreaterThanOrEqual(44);
+    for (const token of ['--rp-btn-h', '--rp-act-h']) expect(Number(popup.match(new RegExp(`${token}:(\\d+)px`))![1])).toBeGreaterThanOrEqual(44);
+    // 36px close circle plus a 6px hit-area inset on every side = 48px
+    expect(Number(popup.match(/--rp-close:(\d+)px/)![1]) + 2 * Number(popup.match(/\.rp-round::before\{[^}]*inset:-(\d+)px/)![1])).toBeGreaterThanOrEqual(44);
+    expect(popup).toMatch(/\.rp-more\{[^}]*min-height:44px/);
+  });
+  it('keeps every text of the card at 4.5:1 over an all-white picture: the identity row is solid card navy where its text begins', () => {
+    const popup = css('apps/web/components/room-popup/room-popup.css'); const head = css('apps/web/components/place-logo.css');
+    const token = (name: string) => popup.match(new RegExp(`${name}:(#[0-9A-Fa-f]{6})`))![1];
+    const light = (hex: string) => { const [r, g, b] = [1, 3, 5].map(at => parseInt(hex.slice(at, at + 2), 16) / 255).map(v => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * r! + .7152 * g! + .0722 * b!; };
+    const contrast = (a: string, b: string) => { const [hi, lo] = [light(a), light(b)].sort((x, y) => y - x); return (hi! + .05) / (lo! + .05); };
+    for (const ink of ['--rp-on', '--rp-on-soft']) expect(contrast(token(ink), token('--rp-navy'))).toBeGreaterThanOrEqual(4.5);
+    // The fade above the text is exactly as tall as the row's top padding, and ends in the solid colour.
+    expect(head).toMatch(/\.rp-head\{[^}]*padding:var\(--rp-fade-h\)[^;]*;background:linear-gradient\(var\(--rp-navy-0\),var\(--rp-navy\) var\(--rp-fade-h\)\)/);
   });
 });

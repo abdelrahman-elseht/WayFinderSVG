@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 // Pause in Follow view (apps/web/components/map-render/RoomPopupDriver.tsx): a destination card that has begun to grow finishes opening, one that
-// has not stays the small label, and Continue does not shrink it back.
+// has not stays the small label, and Continue does not shrink it back. Also the driver's half of "More opens in place": the side is decided with the closed height.
 import { describe, expect, it } from 'vitest';
 import * as THREE from 'three';
 import { driveRoomPopup, type FollowInput } from '../../apps/web/components/map-render/RoomPopupDriver';
@@ -48,5 +48,29 @@ describe('pause while the destination card grows', () => {
     const { frame, content } = setup();
     for (let i = 0; i < 30; i++) frame(HALF);
     expect(content()).toBe(0);
+  });
+});
+
+describe('More on the card', () => {
+  /** A card placed by the block alone (no Follow view), 320 x 400 closed. */
+  function placed(rtl = false) {
+    const page = setup(); const { bridge } = page;
+    Object.assign(bridge, { minimized: false, growthId: null, rtl, cardW: 320, cardH: 400, baseH: 400 });
+    const draw = () => driveRoomPopup(bridge, new THREE.OrthographicCamera(), { width: 1000, height: 800 });
+    const at = () => {
+      const [ax, ay] = bridge.shell!.style.transform.match(/-?[\d.]+(?=px)/g)!.map(Number);
+      const [ox, oy] = bridge.card!.style.transform.match(/-?[\d.]+(?=px)/g)!.map(Number);
+      return { x: ax + ox, y: ay + oy, side: bridge.shell!.dataset.side, tail: Number(bridge.tail!.style.opacity) };
+    };
+    const camera = new THREE.OrthographicCamera(-10, 10, 8, -8, .1, 100); camera.position.set(0, 20, 0); camera.lookAt(0, 0, 0);
+    return { bridge, at, draw: () => { void draw; driveRoomPopup(bridge, camera, { width: 1000, height: 800 }); } };
+  }
+  it.each([false, true])('does not send the card to another side; Less returns it exactly (rtl %s)', rtl => {
+    const { bridge, at, draw } = placed(rtl);
+    draw(); const closed = at();
+    bridge.cardH = 760; draw(); const open = at();
+    expect(open.side).toBe(closed.side); expect(open.x).toBeCloseTo(closed.x, 2);
+    expect(open.y).toBeCloseTo(Math.min(closed.y, Math.max(12, 800 - 12 - 760)), 2);
+    bridge.cardH = 400; draw(); expect(at()).toEqual(closed);
   });
 });

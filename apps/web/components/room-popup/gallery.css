@@ -1,0 +1,64 @@
+/* The pictures and videos of the room card (CardGallery.tsx) and their large view (MediaViewer.tsx). Every colour, size, duration and layer comes from
+   the tokens below, room-popup.css :root, globals.css or a11y-modes.css; tests/unit/a11y-css-tokens.test.ts checks that. */
+:root{
+  --rp-snap:220ms ease-out;--rp-dot:6px;--rp-dot-gap:6px;--rp-dot-off:.55;--rp-play-big:60px;--rp-z-media:2;
+  --rp-bar:4px;--rp-bar-gap:4px;--rp-bar-off:rgba(255,255,255,.55);--rp-bar-hit:44px;--rp-bar-min:24px;
+  --mv-open:280ms;--mv-close:220ms;--mv-w:60vw;--mv-h:70vh;--mv-z:120;--mv-dim:rgba(8,14,32,.84);--mv-target:56px;--mv-gap:16px;--mv-pad:24px;--mv-r:16px;
+  --mv-btn:#fff;--mv-ink:#1c2541;--mv-light:#fff;--mv-shade:#0b173c;
+}
+.rp-media{position:absolute;inset:0;overflow:hidden;touch-action:pan-y}
+.rp-media-track,.rp-slide{position:absolute;inset:0}
+.rp-media-track{transition:transform var(--rp-snap)}
+.rp-media-track[data-dragging]{transition:none}
+.rp-slide{transform:translateX(calc(var(--rp-slide) * 100%))}
+.rp-media-tap{position:absolute;inset:0;width:100%;height:100%;min-width:0;min-height:0;display:grid;place-items:center;padding:0;border:0;background:none;cursor:pointer}
+.room-popup .rp-media-tap:focus-visible,.lr-dock .rp-media-tap:focus-visible{outline:3px solid var(--brand-navy);outline-offset:-3px}
+/* In the middle of what the fade leaves of the picture. */
+.rp-media-play{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);z-index:var(--rp-z-media);display:grid;place-items:center;width:var(--rp-play-big);height:var(--rp-play-big);border-radius:50%;background:var(--white);color:var(--brand)}
+/* One bar per item across the top, up to the close button: each a button as tall as a finger. */
+.rp-bars{position:absolute;z-index:var(--rp-z-media);top:calc(var(--rp-gap) + (var(--rp-close) - var(--rp-bar-hit)) / 2);inset-inline-start:var(--rp-pad);inset-inline-end:calc(var(--rp-close) + var(--rp-gap) * 2);display:flex;gap:var(--rp-bar-gap)}
+.rp-bars button{position:relative;flex:1 1 0;min-width:var(--rp-bar-min);min-height:0;height:var(--rp-bar-hit);padding:0;border:0;background:none;cursor:pointer}
+.rp-bars button::before{content:"";position:absolute;inset-inline:0;top:50%;height:var(--rp-bar);margin-top:calc(var(--rp-bar) / -2);border-radius:var(--rp-bar);background:var(--rp-bar-off);box-shadow:0 0 3px var(--rp-navy-scrim)}
+.rp-bars button[aria-current]::before{background:var(--white)}
+.rp-bars button:focus-visible{outline:3px solid var(--white);outline-offset:-3px}
+/* A low picture (the phone sheet) stays tall enough for the bars, and its play button. */
+.lr-dock .rp-card:has(.rp-media){--rp-hero-min:calc(var(--rp-close) + var(--rp-gap) * 2 + var(--rp-play-big))}
+.mv-dots i{width:var(--rp-dot);height:var(--rp-dot);border-radius:50%;background:var(--mv-light);opacity:var(--rp-dot-off);box-shadow:0 0 2px var(--mv-shade)}
+.mv-dots i[data-on]{opacity:1}
+[data-a11y-motion=reduced] .rp-media-track{transition:none}
+
+.mv{position:fixed;inset:0;z-index:var(--mv-z);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--mv-gap);padding:var(--mv-pad);background:var(--mv-dim);overflow:hidden;touch-action:none;user-select:none;font-family:var(--font-ui);animation:mv-in var(--mv-open) ease-out}
+@keyframes mv-in{from{background-color:transparent}}
+.mv-stage{position:relative;width:var(--mv-w);height:var(--mv-h);flex:0 1 auto;min-height:0}
+.mv-track,.mv-slide{position:absolute;inset:0}
+.mv-track{transition:transform var(--rp-snap)}
+.mv-track[data-dragging]{transition:none}
+.mv-slide{display:flex;align-items:center;justify-content:center;pointer-events:none}
+.mv-frame{position:relative;width:100%;height:100%;border-radius:var(--mv-r);overflow:hidden;pointer-events:auto}
+.mv-slide[aria-hidden] .mv-frame{pointer-events:none}
+.mv-frame :is(img,video){display:block;width:100%;height:100%;object-fit:contain}
+.mv-play{position:absolute;inset:0;width:100%;height:100%;display:grid;place-items:center;padding:0;border:0;background:none;cursor:pointer}
+.mv-play>span{display:grid;place-items:center;width:calc(var(--mv-target) * 1.25);height:calc(var(--mv-target) * 1.25);border-radius:50%;background:var(--mv-btn);color:var(--mv-ink)}
+.mv-bar{display:flex;align-items:center;gap:var(--mv-gap);min-height:var(--mv-target)}
+.mv-control{display:grid;place-items:center;width:calc(var(--mv-target) * var(--qa-scale,1));height:calc(var(--mv-target) * var(--qa-scale,1));padding:0;border:0;border-radius:50%;background:var(--mv-btn);color:var(--mv-ink);cursor:pointer}
+/* Icons and dots grow with their buttons on a 4K screen. */
+.mv-control svg,.mv-play>span svg{width:44%;height:44%}
+.mv-dots i{width:calc(var(--rp-dot) * var(--qa-scale,1));height:calc(var(--rp-dot) * var(--qa-scale,1))}
+.mv-control[aria-disabled=true]{opacity:.45;cursor:default}
+.mv :is(.mv-control,.mv-play):focus-visible{outline:3px solid var(--mv-light);outline-offset:2px}
+.mv-dots{display:flex;gap:var(--rp-dot-gap)}
+.mv-close{position:absolute;top:var(--mv-pad);inset-inline-end:var(--mv-pad)}
+.mv[data-closing] .mv-bar{pointer-events:none}
+/* Low reach: every control sits at the bottom, within reach, the close button among them. */
+body:has(.wayfinding-app[data-low-reach]) .mv{justify-content:flex-end}
+body:has(.wayfinding-app[data-low-reach]) .mv-close{position:static}
+@media(max-width:700px){:root{--mv-w:calc(100vw - var(--mv-pad) * 2);--mv-pad:12px}}
+[data-a11y-motion=reduced] .mv{animation-duration:var(--mv-close)}
+[data-a11y-motion=reduced] .mv-track{transition:none}
+@media(prefers-reduced-motion:reduce){.rp-media-track,.mv-track{transition:none}.mv{animation-duration:var(--mv-close)}}
+@media(forced-colors:active){
+  .mv{background:Canvas;forced-color-adjust:auto}
+  .mv-control,.mv-play>span,.rp-media-play{background:ButtonFace;color:ButtonText;border:2px solid ButtonText}
+  .mv-dots i{background:CanvasText}
+  .rp-bars button::before{background:GrayText}.rp-bars button[aria-current]::before{background:Highlight}
+}

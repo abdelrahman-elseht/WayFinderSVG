@@ -1,6 +1,6 @@
 // Owns: the route results and smoothed route parts the kiosk shares between the real route path (WayfindingApp.tsx) and speculative
-// preparation, plus the speculative job itself: once a destination room is selected (not yet "Go here"), route it from the current start in
-// small steps, smooth its parts and warm the other floor, so pressing "Go here" only finds results in these caches.
+// preparation, plus the speculative job itself: once a destination room is selected (not yet "Go there"), route it from the current start in
+// small steps, smooth its parts and warm the other floor, so pressing "Go there" only finds results in these caches.
 // Does not own: routing and smoothing maths (packages/routing), what is shown (WayfindingApp.tsx never reads speculation, only the same caches),
 // idle scheduling (idle-queue.ts) or the floor warm-up (components/map-render/floorWarmup.ts).
 // Both paths call the same functions with the same graph objects, so a speculative result IS the real result (same object), never a second computation.

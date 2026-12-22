@@ -4,7 +4,7 @@
 // Does not own: which rooms are listed (listing-visibility.ts), which may be a destination (destination-block.ts), how names are written (display-name.ts)
 // or the records and their rules (venue/places.ts). Geometry, doors and the route graph are never changed.
 // Results are memoised on the input object and the floor's shops, because the map's caches key on the identity of `rooms` and `contents`.
-import type { FloorBundle, Localized, Room, RoomContent } from '@wayfinding/map-engine';
+import { coverImage, type FloorBundle, type Localized, type Room, type RoomContent } from '@wayfinding/map-engine';
 import type { RoomTag, VenueFloorId, VenuePlace } from './venue';
 
 type PlaceableRoom = Pick<Room, 'id' | 'code' | 'floorId' | 'name' | 'category' | 'aliases'> & Partial<Pick<Room, 'availability' | 'navigationNote' | 'place'>>;
@@ -43,14 +43,17 @@ export function placeRoom<T extends PlaceableRoom>(room: T, place: VenuePlace): 
 }
 
 const NOTHING: Localized = { en: '', ar: '' };
+const mediaAlt = (kind: 'image' | 'video', name: Localized): Localized => kind === 'image' ? { en: `Photo of ${name.en}`, ar: `صورة ${name.ar}` } : { en: `Video of ${name.en}`, ar: `فيديو ${name.ar}` };
 /** The block's content with the shop's text and photo. The staff's choices about the block itself (colour, colour group, ink and text size) stay. */
 export function placeContent(content: RoomContent, place: VenuePlace): RoomContent {
   const vacant = place.status === 'vacant'; const name = inBoth(place.name); const { presentation } = content;
   const roofText = { ...(presentation?.roofText?.color ? { color: presentation.roofText.color } : {}), ...(presentation?.roofText?.size ? { size: presentation.roofText.size } : {}), ...(vacant ? { hidden: true } : {}) };
-  const photo = vacant ? null : place.photo;
+  const media = vacant ? undefined : place.media?.map(item => ({ ...item, alt: mediaAlt(item.kind, name) }));
+  const photo = vacant ? null : media ? coverImage(media) : place.photo;
   return {
     id: content.id, placeholder: false, description: vacant ? NOTHING : place.description,
-    image: photo, imageAlt: photo ? { en: `Photo of ${name.en}`, ar: `صورة ${name.ar}` } : NOTHING,
+    image: photo, imageAlt: photo ? mediaAlt('image', name) : NOTHING,
+    ...(media ? { media } : {}),
     presentation: {
       ...(presentation?.blockColor ? { blockColor: presentation.blockColor } : {}), ...(presentation?.colorGroupId ? { colorGroupId: presentation.colorGroupId } : {}),
       ...(Object.keys(roofText).length ? { roofText } : {}),

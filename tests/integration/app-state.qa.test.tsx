@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
+import { a11yStore } from '../../apps/web/components/a11y/a11y-store';
 import React from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import type { FloorData, NavigationGraph, RoomContent } from '@wayfinding/map-engine';
 import { WayfindingApp } from '../../apps/web/components/WayfindingApp';
 import floorJson from '../../data/buildings/B03/GF.json';
@@ -10,11 +11,12 @@ import contentJson from '../../content/B03/GF.json';
 import { syntheticCorner } from '../fixtures/routing';
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn(), replace: vi.fn() }) }));
 vi.mock('next/dynamic', () => ({default:()=>()=> <div data-testid="isolated-map-stub"/>}));
-afterEach(cleanup);
+afterEach(() => { cleanup(); a11yStore.set({ voiceMuted: false }); });
 const floor=floorJson as unknown as FloorData, graph=graphJson as unknown as NavigationGraph;
 const contents=contentJson as RoomContent[];
 function mount(data=floor, navigation=graph, dataContents=contents) {
- const audio={speak:vi.fn(), stop:vi.fn(), setMuted:vi.fn(), isSupported:()=>true};
+ // Like the real adapter, a muted voice ends at once ('unavailable').
+ const audio={speak:vi.fn((_text:string,_language:string,options?:{onEnd?:(how:'unavailable')=>void})=>{ if(a11yStore.get().voiceMuted) options?.onEnd?.('unavailable'); }), stop:vi.fn(), setMuted:vi.fn(), isSupported:()=>true};
  render(<WayfindingApp floorData={data} graph={navigation} contents={dataContents} audioService={audio}/>);
  return audio;
 }
@@ -24,16 +26,14 @@ describe('independent React UI state with real data and isolated map rendering',
   fireEvent.click(screen.getByText('Browse'));
   fireEvent.click(screen.getByTestId('room-directory').querySelector('[data-room-id="B03-GF-G-28"]')!);
   expect(audio.speak).toHaveBeenLastCalledWith(expect.stringContaining('Clinic'), 'en', expect.objectContaining({ startAt: 0 }));
-  // The card's mute toggle and the header button share one state (a11yStore.voiceMuted) and both drive the speech service.
-  fireEvent.click(screen.getByLabelText('Mute voice'));
-  expect(audio.setMuted).toHaveBeenLastCalledWith(true);
-  expect(screen.getByLabelText('Unmute audio')).toBeTruthy();
-  fireEvent.click(screen.getByLabelText('Unmute audio'));
-  expect(audio.setMuted).toHaveBeenLastCalledWith(false);
-  expect(screen.getByLabelText('Mute voice').getAttribute('aria-pressed')).toBe('false');
+  // The card has no mute toggle of its own any more: the header button mutes, and the card's Listen unmutes the same state (a11yStore.voiceMuted).
   fireEvent.click(screen.getByLabelText('Mute audio'));
   expect(audio.setMuted).toHaveBeenLastCalledWith(true);
-  expect(screen.getByLabelText('Unmute voice').getAttribute('aria-pressed')).toBe('true');
+  fireEvent.click(screen.getByTestId('tts-toggle'));
+  expect(audio.setMuted).toHaveBeenLastCalledWith(false);
+  expect(screen.getByLabelText('Mute audio')).toBeTruthy();
+  fireEvent.click(screen.getByLabelText('Mute audio'));
+  expect(audio.setMuted).toHaveBeenLastCalledWith(true);
   fireEvent.click(screen.getByTestId('language-toggle'));
   expect(document.documentElement.dir).toBe('rtl');
   expect(audio.speak).toHaveBeenLastCalledWith(expect.stringContaining('العيادة'),'ar', expect.objectContaining({ startAt: 0 }));
@@ -54,7 +54,7 @@ describe('independent React UI state with real data and isolated map rendering',
   mount();
   fireEvent.click(screen.getByText('Browse'));
   fireEvent.click(screen.getByTestId('room-directory').querySelector('[data-room-id="B03-GF-G-45"]')!);
-  fireEvent.click(screen.getByText('Start here'));
+  fireEvent.click(screen.getByText('Start from there'));
   expect((screen.getByTestId('start-select') as HTMLSelectElement).value).toBe('B03-GF-G-45');
   fireEvent.change(screen.getByTestId('destination-select'),{target:{value:'B03-GF-G-46'}});
   expect(screen.getByTestId('route-status').className).toContain('ok');
@@ -72,10 +72,10 @@ describe('independent React UI state with real data and isolated map rendering',
   fireEvent.click(screen.getByText('Browse'));
   fireEvent.click(screen.getByTestId('room-directory').querySelector('[data-room-id="B03-GF-G-28"]')!);
   expect((screen.getByRole('button',{name:'Not available now'}) as HTMLButtonElement).disabled).toBe(true);
-  expect(screen.queryByRole('button',{name:'Go here'})).toBeNull();
+  expect(screen.queryByRole('button',{name:'Go there'})).toBeNull();
   expect(screen.getByTestId('room-block-reason').textContent).toContain('Temporarily unavailable');
   expect(audio.speak).toHaveBeenLastCalledWith(expect.stringContaining('Temporarily unavailable'),'en',expect.anything());
-  expect((screen.getByRole('button',{name:'Start here'}) as HTMLButtonElement).disabled).toBe(false);
+  expect((screen.getByRole('button',{name:'Start from there'}) as HTMLButtonElement).disabled).toBe(false);
  });
  it('qualifies clinic arrival at the mapped reception approach in both languages, once it is available',()=>{
   const open=structuredClone(floor);delete open.rooms.find(room=>room.id==='B03-GF-G-28')!.availability;
@@ -109,6 +109,8 @@ describe('independent React UI state with real data and isolated map rendering',
   fireEvent.click(screen.getByText('Browse'));
   const roomButton=screen.getByTestId('room-directory').querySelector('[data-room-id="B03-GF-G-28"]')!;
   fireEvent.click(roomButton);
+  expect(screen.queryByTestId('sign-language-action')).toBeNull(); // its place is Start again while the description is spoken
+  act(() => { a11yStore.set({ voiceMuted: true }); }); // muting ends the description
   expect(screen.getByTestId('sign-language-action').textContent).toBe('Sign language');
   expect(screen.getByTestId('sign-language-action').getAttribute('aria-label')).toBe('Sign language description');
   const actionButton=screen.getByTestId('sign-language-action');
@@ -126,6 +128,7 @@ describe('independent React UI state with real data and isolated map rendering',
   mount(floor,graph,videoContents);
   fireEvent.click(screen.getByText('Browse'));
   fireEvent.click(screen.getByTestId('room-directory').querySelector('[data-room-id="B03-GF-G-28"]')!);
+  act(() => { a11yStore.set({ voiceMuted: true }); }); // ends the automatic description, so Sign language is back in its place
   fireEvent.click(screen.getByTestId('sign-language-action'));
   const video=screen.getByRole('dialog').querySelector('video')!;
   expect(video.autoplay).toBe(false);

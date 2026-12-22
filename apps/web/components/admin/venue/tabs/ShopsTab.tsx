@@ -2,7 +2,7 @@
 // Owns: the "Shops" tab of the CMS (feature 4, T403): the blocks of every floor, adding a shop to a block, editing it, and clearing it after showing what goes with it.
 // Draft, saving and publishing come from useVenueCms() (../venue-cms.tsx); rules of the data are in lib/venue/places.ts; what visitors then see is lib/apply-places.ts.
 import { useId, useState, type ReactNode } from 'react';
-import type { RoomCategory } from '@wayfinding/map-engine';
+import { mediaList, storeMedia, type RoomCategory } from '@wayfinding/map-engine';
 import { t } from '@wayfinding/i18n';
 import type { PlaceStatus, VenueFloorId, VenuePlace } from '../../../../lib/venue';
 import { FACILITIES, LIMITS, VENUE_FLOORS, type FacilityType } from '../../../../lib/venue';
@@ -10,6 +10,7 @@ import { FACILITY_NAMES } from '../../../../lib/facility-icons';
 import { PLACE_CATEGORIES, PLACE_STATUSES } from '../../../../lib/venue/places';
 import type { CurationRoomInfo } from '../../../../lib/low-reach-room-ids';
 import { uploadMedia } from '../upload-media';
+import { MediaListEditor, type MediaChange } from '../../media-list/MediaListEditor';
 import { shouldDisplayMapLabel } from '../../../map-label-policy';
 import { Bi, BiNote, UploadField } from '../../CmsFields';
 import type { VenueTab } from '../venue-tab';
@@ -70,7 +71,7 @@ function Panel() {
 function ShopEditor({ room, floorId, place }: { room: CurationRoomInfo; floorId: VenueFloorId; place?: VenuePlace }) {
   const { draft, edit, problems } = useVenueCms();
   const [clearing, setClearing] = useState(false);
-  const [upload, setUpload] = useState<{ logo?: string; photo?: string }>({}); const [busy, setBusy] = useState(false); const [failed, setFailed] = useState('');
+  const [upload, setUpload] = useState<string>(); const [busy, setBusy] = useState(false); const [failed, setFailed] = useState('');
   const set = (patch: Partial<VenuePlace>) => edit('places', current => current.map(item => item.roomId === room.id ? { ...item, ...patch } : item));
   const problem = (field: string) => problems.find(item => item.section === 'places' && item.id === room.id && item.field === field)?.message;
   const drawing = <><p className="shops-drawing"><Bi en="On the drawing" ar="على الرسم" />: <b dir="ltr">{room.code}</b> · <Bi en={room.name.en} ar={room.name.ar} /></p>
@@ -91,12 +92,19 @@ function ShopEditor({ room, floorId, place }: { room: CurationRoomInfo; floorId:
   </>;
 
   const offers = draft.offers.filter(offer => offer.roomId === room.id); const offersOn = !!draft.roomTags[room.id]?.offers;
-  async function send(file: File, field: 'logo' | 'photo') {
+  async function send(file: File) {
     setBusy(true); setFailed('');
-    try { const { url } = await uploadMedia(file, field === 'logo' ? 'logo' : 'image', line => setUpload(current => ({ ...current, [field]: line }))); set({ [field]: url }); }
-    catch (reason) { setUpload(current => ({ ...current, [field]: 'Upload failed / فشل الرفع' })); setFailed(reason instanceof Error ? reason.message : String(reason)); }
+    try { const { url } = await uploadMedia(file, 'logo', setUpload); set({ logo: url }); }
+    catch (reason) { setUpload('Upload failed / فشل الرفع'); setFailed(reason instanceof Error ? reason.message : String(reason)); }
     finally { setBusy(false); }
   }
+  const media = mediaList(place.media, place.photo);
+  // A shop's alt text is made from its name (lib/apply-places.ts), so only the files and their order are kept.
+  const setMedia = (change: MediaChange) => edit('places', current => current.map(item => {
+    if (item.roomId !== room.id) return item;
+    const { media: _old, ...rest } = item; const stored = storeMedia(change(mediaList(item.media, item.photo)));
+    return { ...rest, photo: stored.image, ...(stored.media ? { media: stored.media } : {}) };
+  }));
   function clear() {
     edit('places', current => current.filter(item => item.roomId !== room.id));
     // The next tenant must never show this one's discount: its offers end and its switch goes off. What the block is used for (a toilet) stays.
@@ -104,7 +112,7 @@ function ShopEditor({ room, floorId, place }: { room: CurationRoomInfo; floorId:
     edit('roomTags', current => withRoofLogo(withOffersAllowed(current, room.id, false), room.id, { shown: true })); // and the next logo is not hidden because this one was
   }
   const removed = [
-    shopName(place) && { en: `Name: ${shopName(place)}`, ar: `الاسم: ${shopName(place)}` }, place.logo && { en: 'Logo', ar: 'اللوجو' }, place.photo && { en: 'Photo', ar: 'الصورة' },
+    shopName(place) && { en: `Name: ${shopName(place)}`, ar: `الاسم: ${shopName(place)}` }, place.logo && { en: 'Logo', ar: 'اللوجو' }, media.length > 0 && { en: `Pictures and videos: ${media.length}`, ar: `الصور والفيديوهات: ${media.length}` },
     (place.description.en || place.description.ar) && { en: 'Description', ar: 'الوصف' }, offers.length > 0 && { en: `Offers: ${offers.length}`, ar: `العروض: ${offers.length}` }, offersOn && { en: 'Its permission to show offers', ar: 'السماح له بعرض العروض' },
   ].filter((item): item is { en: string; ar: string } => !!item);
   const vacant = place.status === 'vacant';
@@ -119,12 +127,17 @@ function ShopEditor({ room, floorId, place }: { room: CurationRoomInfo; floorId:
     </div>
     <BiNote en="One language is enough: the other one then shows the same name." ar="لغة واحدة تكفي: ستعرض اللغة الأخرى الاسم نفسه." />
     <Field label={<Bi en="Category" ar="الفئة" />} error={problem('category')}>{id => <select id={id} value={place.category} data-testid="shop-category" onChange={event => set({ category: event.target.value as RoomCategory })}>{PLACE_CATEGORIES.map(category => <option key={category} value={category}>{categoryName(category)}</option>)}</select>}</Field>
-    <div className="venue-fields">{(['logo', 'photo'] as const).map(field => <div className="shops-media" key={field} data-testid={`shop-${field}`}>
-      <div className="shops-picture" data-kind={field}>{place[field] ? <img src={place[field]} alt="" /> : <span>—</span>}</div>
-      <UploadField label={field === 'logo' ? 'Upload logo / رفع اللوجو' : 'Upload photo / رفع صورة'} accept={IMAGES} disabled={busy} status={upload[field]} onFile={file => void send(file, field)} />
-      {place[field] && <button type="button" onClick={() => { set({ [field]: null }); setUpload(current => ({ ...current, [field]: undefined })); }}>{field === 'logo' ? <Bi en="Remove logo" ar="إزالة اللوجو" /> : <Bi en="Remove photo" ar="إزالة الصورة" />}</button>}
-      {problem(field) && <p className="cms-field-error" role="alert">{problem(field)}</p>}
-    </div>)}</div>
+    <div className="shops-media" data-testid="shop-logo">
+      <div className="shops-picture" data-kind="logo">{place.logo ? <img src={place.logo} alt="" /> : <span>—</span>}</div>
+      <UploadField label="Upload logo / رفع اللوجو" accept={IMAGES} disabled={busy} status={upload} onFile={file => void send(file)} />
+      {place.logo && <button type="button" onClick={() => { set({ logo: null }); setUpload(undefined); }}><Bi en="Remove logo" ar="إزالة اللوجو" /></button>}
+      {problem('logo') && <p className="cms-field-error" role="alert">{problem('logo')}</p>}
+    </div>
+    <div className="shops-media" data-testid="shop-photo">
+      <h4><Bi en="Pictures and videos" ar="الصور والفيديوهات" /></h4>
+      <MediaListEditor items={media} onChange={setMedia} disabled={busy} />
+      {(problem('photo') || problem('media')) && <p className="cms-field-error" role="alert">{problem('photo') || problem('media')}</p>}
+    </div>
     {failed && <p className="cms-field-error" role="alert">{failed}</p>}
     <div className="venue-fields">
       <Field label={<Bi en="Description in English" ar="الوصف بالإنجليزية" />} error={problem('description')}>{id => <textarea id={id} dir="ltr" rows={4} maxLength={LIMITS.text} value={place.description.en} onChange={event => set({ description: { ...place.description, en: event.target.value } })} />}</Field>

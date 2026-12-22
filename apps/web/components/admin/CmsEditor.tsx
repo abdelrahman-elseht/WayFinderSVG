@@ -2,12 +2,13 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
-import { presentationColor, validateColorGroups, type ColorGroup, type Floor, type Language, type Localized, type Room, type RoomContent } from '@wayfinding/map-engine';
+import { presentationColor, validateColorGroups, type ColorGroup, type Floor, type Language, type Localized, type Room, type RoomContent, mediaList, storeMedia } from '@wayfinding/map-engine';
 import { DestinationDetails } from '../DestinationDetails';
 import { categoryColors } from '../palette';
 import { RoofTextControls, patchRoofText } from './RoofTextControls';
 import { Bi, BiNote, LocalizedFields, UploadField } from './CmsFields';
 import { CmsTabs } from './CmsTabs';
+import { MediaListEditor, type MediaChange } from './media-list/MediaListEditor';
 import { isVenueTab, tabButtonId, tabPanelId, type CmsTabId } from './cms-tab-ids';
 import { useOptionalVenueCms, VenueActions, VenueCmsProvider, VenueStatus, type VenueRooms } from './venue/venue-cms';
 import { VENUE_CMS_TABS } from './venue/venue-tabs';
@@ -17,8 +18,10 @@ import KioskSettingsPanel from './KioskSettingsPanel';
 import type { SettingsStoreState } from '../../lib/kiosk-settings-store';
 import type { CurationFloor } from '../../lib/low-reach-curation';
 import type { CurationRoomInfo } from '../../lib/low-reach-room-ids';
-import { compressingLine, uploadedLine } from '../../lib/media-compress/plan';
+import { compressingLine } from '../../lib/media-compress/plan';
 import type { MediaKind } from '../../lib/media-compress/constants';
+import { uploadMedia } from './venue/upload-media';
+import { CancelUpload, useCancel } from './venue/CancelUpload';
 import './cms.css';
 import './cms-media.css';
 import './cms-studio.css';
@@ -37,7 +40,7 @@ function validate(contents: RoomContent[]) {
   const errors: string[] = [];
   contents.forEach((item, index) => {
     if (!item.description.en.trim() || !item.description.ar.trim()) errors.push(`${item.id}: both descriptions are required`);
-    if (item.image && (!item.imageAlt.en.trim() || !item.imageAlt.ar.trim())) errors.push(`${item.id}: image alt text is required`);
+    if (mediaList(item.media, item.image, item.imageAlt).some(entry => entry.kind === 'image' && !(entry.alt?.en.trim() && entry.alt.ar.trim()))) errors.push(`${item.id}: image alt text is required`);
     if (item.signLanguageVideo?.url && !/^https?:\/\//i.test(item.signLanguageVideo.url) && !item.signLanguageVideo.url.startsWith('/')) errors.push(`${item.id}: video URL must be local or HTTP(S)`);
   });
   return errors;
@@ -74,6 +77,7 @@ function ContentStudio({ floorId, rooms, floor, contents: initial, revision: ini
   const barRef = useRef<HTMLElement>(null);
   const shellRef = useRef<HTMLElement>(null);
   const [uploadStatus, setUploadStatus] = useState<Partial<Record<MediaKind, string>>>({});
+  const cancel = useCancel();
   const activeRoom = rooms.find(room => room.id === activeId);
   const active = contents.find(item => item.id === activeRoom?.contentRef);
   const roomMap = useMemo(() => new Map(rooms.map(room => [room.contentRef, room])), [rooms]);
@@ -87,13 +91,35 @@ function ContentStudio({ floorId, rooms, floor, contents: initial, revision: ini
   function update(ids: string[], patch: Partial<RoomContent>) {
     setContents(items => items.map(item => ids.includes(item.id) ? { ...item, ...patch } : item));
   }
+  /** A change of the pictures and videos: made on the list shown, then stored on every room in `ids` (media.ts keeps the old `image` in step). */
+  function updateMedia(ids: string[], change: MediaChange) {
+    setContents(items => {
+      const shown = items.find(item => item.id === ids[0]);
+      if (!shown) return items;
+      const next = change(mediaList(shown.media, shown.image, shown.imageAlt));
+      const { media, image } = storeMedia(next); const alt = next.find(entry => entry.kind === 'image')?.alt;
+      return items.map(item => {
+        if (!ids.includes(item.id)) return item;
+        const { media: _old, ...rest } = item;
+        return { ...rest, image, imageAlt: alt ? { en: alt.en, ar: alt.ar } : item.imageAlt, ...(media ? { media } : {}) };
+      });
+    });
+  }
+  /** The "Image URL/reference" field is the cover picture: typing replaces it, adds it, or (emptied) removes it. */
+  function setCover(ids: string[], url: string) {
+    updateMedia(ids, list => {
+      const at = list.findIndex(entry => entry.kind === 'image');
+      if (at < 0) return url ? [{ kind: 'image', url, alt: edit!.imageAlt }, ...list] : [...list];
+      return url ? list.map((entry, index) => index === at ? { ...entry, url } : entry) : list.filter((_, index) => index !== at);
+    });
+  }
   function updatePresentation(ids: string[], editField: (item: RoomContent) => RoomContent['presentation']) {
     setContents(items => items.map(item => ids.includes(item.id) ? { ...item, presentation: editField(item) } : item));
   }
   function updateVideo(ids: string[], editField: (item: RoomContent) => RoomContent['signLanguageVideo']) {
     setContents(items => items.map(item => ids.includes(item.id) ? { ...item, signLanguageVideo: editField(item) } : item));
   }
-  function updateLocalized(ids: string[], field: 'description' | 'imageAlt', language: 'en' | 'ar', value: string) {
+  function updateLocalized(ids: string[], field: 'description', language: 'en' | 'ar', value: string) {
     setContents(items => items.map(item => ids.includes(item.id) ? { ...item, [field]: { ...item[field], [language]: value } } : item));
   }
   function toggle(id: string, checked: boolean) {
@@ -157,24 +183,21 @@ function ContentStudio({ floorId, rooms, floor, contents: initial, revision: ini
     setColorGroups(groups => groups.filter(group => group.id !== id)); setError('');
   }
 
-  async function upload(file: File, kind: MediaKind) {
+  async function upload(file: File, kind: 'video' | 'poster') {
     const status = (text: string) => setUploadStatus(current => ({ ...current, [kind]: text }));
     setUploading(true); status(compressingLine(0)); setError('');
     try {
       // The encoders (AVIF WASM worker, WebCodecs video) load here, on the first upload, not with the CMS page.
-      const { compressForUpload } = await import('../../lib/media-compress');
-      const outcome = await compressForUpload(file, kind, percent => status(compressingLine(percent)));
-      status('Uploading / جارٍ الرفع...');
-      const form = new FormData(); form.set('file', outcome.file);
-      const response = await fetch('/api/admin/content/upload', { method: 'POST', headers: { 'X-CMS-Editor': '1' }, body: form });
-      const result = await response.json();
-      if (!response.ok) throw new Error(result.error || `Upload failed (${response.status})`);
-      if (kind === 'image') update(ids, { image: result.url });
-      if (kind === 'video') updateVideo(ids, item => ({ ...item.signLanguageVideo, url: result.url }));
+      let last = '';
+      const result = await uploadMedia(file, kind, text => { last = text; status(text); }, kind === 'video' ? { box: 'sign', signal: cancel.start() } : {});
+      if (kind === 'video') updateVideo(ids, item => ({ ...item.signLanguageVideo, url: result.url, sources: result.sources }));
       if (kind === 'poster') updateVideo(ids, item => item.signLanguageVideo ? { ...item.signLanguageVideo, poster: result.url } : item.signLanguageVideo);
-      status(`${uploadedLine(outcome)} ${result.url}`);
-    } catch (reason) { status('Upload failed / فشل الرفع'); setError(reason instanceof Error ? reason.message : String(reason)); }
-    finally { setUploading(false); }
+      status(`${last} ${result.url}`);
+    } catch (reason) {
+      if (reason instanceof DOMException && reason.name === 'AbortError') status('Cancelled / أُلغي');
+      else { status('Upload failed / فشل الرفع'); setError(reason instanceof Error ? reason.message : String(reason)); }
+    }
+    finally { cancel.end(); setUploading(false); }
   }
 
   const ids = bulk ? selectedContentIds : active ? [active.id] : [];
@@ -241,22 +264,23 @@ function ContentStudio({ floorId, rooms, floor, contents: initial, revision: ini
           </fieldset>
 
           <fieldset className="cms-section" id="cms-section-media"><legend><Bi en="Media" ar="الوسائط" /></legend>
-            <fieldset className="cms-subsection" data-testid="cms-media-image"><legend><Bi en="Image" ar="الصورة" /></legend>
-              <UploadField label="Upload image / رفع صورة" accept="image/jpeg,image/png,image/webp,image/avif" status={uploadStatus.image} disabled={uploading} onFile={file => upload(file, 'image')} />
-              <label><Bi en="Image URL/reference" ar="رابط الصورة أو مرجعها" /><input value={text(edit.image)} onChange={event => update(ids, { image: event.target.value || null })} placeholder="/media/rooms/g-01.webp or https://…" /></label>
-              <LocalizedFields label={<Bi en="Image alt text" ar="النص البديل للصورة" />} value={edit.imageAlt} onChange={(language, value) => updateLocalized(ids, 'imageAlt', language, value)} />
+            <fieldset className="cms-subsection" data-testid="cms-media-image"><legend><Bi en="Pictures and videos" ar="الصور والفيديوهات" /></legend>
+              {ids.length > 1 && <BiNote className="cms-callout" en="A change here gives every selected room this same list, in place of its own." ar="أي تغيير هنا يمنح كل غرفة محددة هذه القائمة نفسها بدلًا من قائمتها." />}
+              <MediaListEditor key={ids.join()} items={mediaList(edit.media, edit.image, edit.imageAlt)} onChange={change => updateMedia(ids, change)} altText disabled={uploading || ids.length === 0} onBusy={setUploading} />
+              <label><Bi en="Image URL/reference" ar="رابط الصورة أو مرجعها" /><input value={text(edit.image)} onChange={event => setCover(ids, event.target.value)} placeholder="/media/rooms/g-01.webp or https://…" /></label>
             </fieldset>
             <fieldset className="cms-subsection" data-testid="cms-media-video"><legend><Bi en="Sign-language video" ar="فيديو لغة الإشارة" /></legend>
               <UploadField label="Upload sign-language video / رفع فيديو لغة الإشارة" accept="video/mp4,video/webm" status={uploadStatus.video} disabled={uploading} onFile={file => upload(file, 'video')} />
-              <label><Bi en="Video URL" ar="رابط الفيديو" /><input value={text(edit.signLanguageVideo?.url)} onChange={event => updateVideo(ids, item => event.target.value ? { ...item.signLanguageVideo, url: event.target.value } : undefined)} placeholder="/api/media/video.mp4 or https://example.com/video.webm" /></label>
+              <CancelUpload cancel={cancel} />
+              <label><Bi en="Video URL" ar="رابط الفيديو" /><input value={text(edit.signLanguageVideo?.url)} onChange={event => updateVideo(ids, item => event.target.value ? { ...item.signLanguageVideo, url: event.target.value, sources: undefined } : undefined)} placeholder="/api/media/video.mp4 or https://example.com/video.webm" /></label>
               <UploadField label="Upload video poster / رفع صورة الغلاف" accept="image/jpeg,image/png,image/webp,image/avif" status={uploadStatus.poster} disabled={uploading} onFile={file => upload(file, 'poster')} />
               <label><Bi en="Poster URL/reference" ar="رابط صورة الغلاف أو مرجعها" /><input value={text(edit.signLanguageVideo?.poster)} onChange={event => updateVideo(ids, item => item.signLanguageVideo ? { ...item.signLanguageVideo, poster: event.target.value || undefined } : undefined)} /></label>
               <label><Bi en="Caption tracks JSON" ar="مسارات الترجمة النصية (JSON)" /><textarea className="cms-code" value={JSON.stringify(edit.signLanguageVideo?.captions || [], null, 2)} onChange={event => { try { const captions = JSON.parse(event.target.value); if (!Array.isArray(captions)) throw new Error('Caption tracks must be an array'); setCaptionError(''); updateVideo(ids, item => item.signLanguageVideo ? { ...item.signLanguageVideo, captions } : undefined); } catch (reason) { setCaptionError(reason instanceof Error ? reason.message : 'Invalid caption JSON'); } }} aria-describedby={captionError ? 'cms-caption-error' : undefined} />{captionError && <span id="cms-caption-error" className="cms-field-error" role="alert">{captionError}</span>}</label>
               <LocalizedFields label={<Bi en="Transcript" ar="النص المكتوب للفيديو" />} value={edit.signLanguageVideo?.transcript || emptyLocalized()} onChange={(language, value) => edit.signLanguageVideo && updateVideo(ids, item => item.signLanguageVideo ? { ...item.signLanguageVideo, transcript: { ...(item.signLanguageVideo.transcript || emptyLocalized()), [language]: value } } : undefined)} />
             </fieldset>
             <div className="cms-note">
-              <p>Upload JPEG, PNG, WebP or AVIF images or posters and MP4 or WebM videos, up to 20 MB per file after compression. Images are resized to at most 1600 px (posters 1280 px) and saved as AVIF (WebP if AVIF is unavailable); videos are re-encoded to at most 720p, 30 fps in this browser, or uploaded unchanged if it cannot. Uploads fill the matching reference field, or paste an existing local file reference or HTTP(S) URL. Published changes are read by the public app on the next request.</p>
-              <p lang="ar" dir="rtl">يمكنك رفع صور أو أغلفة بصيغة JPEG أو PNG أو WebP أو AVIF، وفيديوهات بصيغة MP4 أو WebM، بحجم أقصى 20 ميغابايت للملف بعد الضغط. تُصغَّر الصور إلى 1600 بكسل كحد أقصى (1280 للأغلفة) وتُحفظ بصيغة AVIF (أو WebP إن لم يتوفر AVIF)، وتُعاد ترميز الفيديوهات داخل هذا المتصفح إلى 720p و30 إطارًا في الثانية كحد أقصى، أو تُرفع دون تغيير إن تعذر ذلك. يملأ الرفع حقل المرجع المطابق، أو الصق مرجع ملف محلي موجود أو رابط HTTP(S). تقرأ التطبيقات العامة التغييرات المنشورة عند الطلب التالي.</p>
+              <p>Upload JPEG, PNG, WebP or AVIF images or posters and MP4 or WebM videos, up to 20 MB per picture and 60 MB per video file after compression. Images are resized to at most 1600 px (posters 1280 px) and saved as AVIF (WebP if AVIF is unavailable); videos keep up to 1920×1080 and 60 fps (sign language 720p) and are compressed in this browser as far as they stay looking like the original, or uploaded unchanged if it cannot. A room has up to 8 pictures and videos, the first one the cover. Uploads add to that list or fill the matching reference field; or paste an existing local file reference or HTTP(S) URL. Published changes are read by the public app on the next request.</p>
+              <p lang="ar" dir="rtl">يمكنك رفع صور أو أغلفة بصيغة JPEG أو PNG أو WebP أو AVIF، وفيديوهات بصيغة MP4 أو WebM، بحجم أقصى 20 ميغابايت للصورة و60 ميغابايت لملف الفيديو بعد الضغط. تُصغَّر الصور إلى 1600 بكسل كحد أقصى (1280 للأغلفة) وتُحفظ بصيغة AVIF (أو WebP إن لم يتوفر AVIF)، وتحتفظ الفيديوهات بحتى 1920×1080 و60 إطارًا في الثانية (لغة الإشارة 720p) وتُضغط داخل هذا المتصفح بقدر ما تبقى مطابقة في الشكل للأصل، أو تُرفع دون تغيير إن تعذر ذلك. لكل غرفة حتى 8 صور وفيديوهات، أولها الغلاف. يضيف الرفع إلى تلك القائمة أو يملأ حقل المرجع المطابق؛ أو الصق مرجع ملف محلي موجود أو رابط HTTP(S). تقرأ التطبيقات العامة التغييرات المنشورة عند الطلب التالي.</p>
             </div>
           </fieldset>
         </article>

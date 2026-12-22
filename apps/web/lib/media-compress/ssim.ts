@@ -29,6 +29,23 @@ export function structuralSimilarity(a: Pixels, b: Pixels, detailOnly = false): 
   return windows ? total / windows : 1;
 }
 
+/** The same score on two planes of luma, one byte a pixel: what the video search compares, thousands of times. */
+export function lumaSimilarity(a: ArrayLike<number>, b: ArrayLike<number>, width: number, height: number): number {
+  let total = 0; let windows = 0;
+  for (let top = 0; top < height; top += 8) for (let left = 0; left < width; left += 8) {
+    const w = Math.min(8, width - left); const h = Math.min(8, height - top); const count = w * h;
+    let sumA = 0; let sumB = 0; let squareA = 0; let squareB = 0; let product = 0;
+    for (let y = top; y < top + h; y += 1) for (let index = y * width + left, end = index + w; index < end; index += 1) {
+      const x = a[index]!; const z = b[index]!;
+      sumA += x; sumB += z; squareA += x * x; squareB += z * z; product += x * z;
+    }
+    const meanA = sumA / count; const meanB = sumB / count; const divisor = Math.max(1, count - 1);
+    const varianceA = (squareA - sumA * meanA) / divisor; const varianceB = (squareB - sumB * meanB) / divisor; const covariance = (product - sumA * meanB) / divisor;
+    total += ((2 * meanA * meanB + 6.5025) * (2 * covariance + 58.5225)) / ((meanA ** 2 + meanB ** 2 + 6.5025) * (varianceA + varianceB + 58.5225)); windows += 1;
+  }
+  return windows ? total / windows : 1;
+}
+
 /** The picture as it looks on a flat background of one grey level: colour x alpha + shade x (1 - alpha). */
 function flatten(picture: Pixels, shade: number): Pixels {
   const { data, width, height } = picture; const flat = new Uint8ClampedArray(width * height * 4);

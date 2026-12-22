@@ -6,6 +6,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { t } from '@wayfinding/i18n';
 import { adFile } from '../../lib/ad-cache';
+import { pickVideo } from '../../lib/video-source';
 import { createAdLoop, NO_ADS, type AdFrame, type AdItem, type LoopAd } from '../../lib/ad-loop';
 import './ads.css';
 
@@ -15,7 +16,7 @@ export const WAKE_CLICK_GRACE_MS = 400;
 export const WAKE_MAX_MS = 10_000;
 export type WokenBy = 'pointer' | 'key' | null;
 type Files = { load: (ad: LoopAd) => Promise<string>; release: (src: string) => void };
-const FILES: Files = { load: async ad => URL.createObjectURL(await adFile(ad.url)), release: src => URL.revokeObjectURL(src) };
+const FILES: Files = { load: async ad => URL.createObjectURL(await adFile(await pickVideo(ad.url, ad.sources))), release: src => URL.revokeObjectURL(src) };
 
 export default function AdLayer({ ads, open, wokenBy = null, reducedMotion, onCovered, files = FILES }: { ads: readonly LoopAd[]; open: boolean; /** What closed it, given in the same render as `open` turning false. */ wokenBy?: WokenBy; reducedMotion: boolean; /** True while an ad covers the whole page. */ onCovered: (covered: boolean) => void; files?: Files }) {
   const [frame, setFrame] = useState<AdFrame>(NO_ADS);

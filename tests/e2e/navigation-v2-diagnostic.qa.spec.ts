@@ -6,7 +6,7 @@ import { cardAction } from './helpers/tap-room';
 async function chooseRoom(page: Page, role: 'start' | 'destination', id: string) {
   const select = page.getByTestId(`${role}-select`);
   if (await select.locator(`option[value="${id}"]`).count()) await select.selectOption(id);
-  else await cardAction(page, id, role === 'start' ? 'Start here' : 'Go here');
+  else await cardAction(page, id, role === 'start' ? 'Start from there' : 'Go there');
 }
 
 const artifactDirectory = 'artifacts/navigation-v2/port-5250-e2e';

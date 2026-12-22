@@ -35,6 +35,8 @@ export interface PopupBridge {
   /** Rectangles (workspace pixels) the card keeps off: edge controls and the directory drawer, measured with the layout. */
   avoid: { left: number; top: number; right: number; bottom: number }[];
   bounds: Bounds; canvasLeft: number; canvasTop: number; cardW: number; cardH: number;
+  /** The card's height with its description closed: what its side and shift are decided with. 0 until measured (cardH is used). */
+  baseH: number;
   /** The card's CSS zoom (4K scale times text size): measured card width over the 320 px design width. The tail gap follows it. */
   unit: number;
   /** True from the moment RoomPopup defers its measurement to the next frame until it has run (D038): the loop waits instead of placing the card with stale bounds. */
@@ -63,7 +65,7 @@ const damper = (): Damper => ({ value: 0, velocity: 0 });
 export function createPopupBridge(): PopupBridge {
   return {
     shell: null, card: null, plate: null, content: null, tail: null, labelShell: null, targetId: null, growthId: null, minimized: false, rtl: false, reducedMotion: false, paused: false,
-    avoid: [], bounds: { left: 0, top: 0, right: 0, bottom: 0 }, canvasLeft: 0, canvasTop: 0, cardW: 320, cardH: 410, unit: 1,
+    avoid: [], bounds: { left: 0, top: 0, right: 0, bottom: 0 }, canvasLeft: 0, canvasTop: 0, cardW: 320, cardH: 500, baseH: 0, unit: 1,
     resolve: null, all: null, invalidate: null, followMounted: false,
     state: { held: 0, side: null, fullSide: null, fullKey: null, fits: true, targetId: null, live: false, labelVisible: false, cardVisible: false, ax: damper(), ay: damper(), ox: damper(), oy: damper(), lx: damper(), ly: damper(), seeded: false },
   };

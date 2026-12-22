@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// Ownership: asking again for the route that is already shown (Go here on the same room, normal and Low reach mode) behaves like a first Go:
+// Ownership: asking again for the route that is already shown (Go there on the same room, normal and Low reach mode) behaves like a first Go:
 // the route restarts (or completes under reduced motion) instead of stalling in 'idle' with the drawn line hidden until Play is pressed.
 import React from 'react';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
@@ -26,14 +26,14 @@ const mount = () => render(<WayfindingApp floorData={floorJson as unknown as Flo
 const phase = () => (window as unknown as { __playback: { phase: () => string } }).__playback.phase();
 const routeOk = () => waitFor(() => expect(screen.getByTestId('route-status').className).toContain('ok'));
 
-describe('Go here on the route that is already shown', () => {
-  it('normal mode: restarts playback like the first Go here (the line is not left hidden)', async () => {
+describe('Go there on the route that is already shown', () => {
+  it('normal mode: restarts playback like the first Go there (the line is not left hidden)', async () => {
     mount();
     fireEvent.click(screen.getByRole('button', { name: 'Browse' }));
     const goHere = async (id: string) => {
       if (!screen.queryByTestId('room-directory')) fireEvent.click(screen.getByRole('button', { name: 'Browse' }));
       fireEvent.click(screen.getByTestId('room-directory').querySelector(`[data-room-id="${id}"]`)!);
-      fireEvent.click(within(await screen.findByTestId('room-details')).getByRole('button', { name: 'Go here' }));
+      fireEvent.click(within(await screen.findByTestId('room-details')).getByRole('button', { name: 'Go there' }));
     };
     await goHere(ROOM); await routeOk(); await waitFor(() => expect(phase()).toBe('playing'));
     await goHere(ROOM); await routeOk(); await waitFor(() => expect(phase()).toBe('playing'));
@@ -46,13 +46,13 @@ describe('Go here on the route that is already shown', () => {
     const goHere = async (id: string) => {
       if (!screen.queryByTestId('room-directory')) fireEvent.click(screen.getByRole('button', { name: 'Browse' }));
       fireEvent.click(screen.getByTestId('room-directory').querySelector(`[data-room-id="${id}"]`)!);
-      fireEvent.click(within(await screen.findByTestId('room-details')).getByRole('button', { name: 'Go here' }));
+      fireEvent.click(within(await screen.findByTestId('room-details')).getByRole('button', { name: 'Go there' }));
     };
     await goHere(ROOM); await routeOk(); await waitFor(() => expect(phase()).toBe('complete'));
     await goHere(ROOM); await routeOk(); await waitFor(() => expect(phase()).toBe('complete'));
   });
 
-  it('Low reach mode: Go here again on the same room restarts playback instead of leaving it idle', async () => {
+  it('Low reach mode: Go there again on the same room restarts playback instead of leaving it idle', async () => {
     mount();
     fireEvent.click(screen.getByTestId('low-reach-toggle'));
     const strip = screen.getByTestId('low-reach-strip');
@@ -61,7 +61,7 @@ describe('Go here on the route that is already shown', () => {
       fireEvent.click(strip.querySelector(`[data-room-id="${id}"]`)!);
       // Choosing the room that is already selected keeps the Rooms section open: the card is one tap away on the Room tab.
       if (!screen.queryByTestId('lr-room-card')) fireEvent.click(within(strip).getByTestId('lr-tab-room'));
-      fireEvent.click(within(screen.getByTestId('lr-room-card')).getByRole('button', { name: 'Go here' }));
+      fireEvent.click(within(screen.getByTestId('lr-room-card')).getByRole('button', { name: 'Go there' }));
     };
     goHere(ROOM); await routeOk(); await waitFor(() => expect(phase()).toBe('playing'));
     goHere(ROOM); await routeOk(); await waitFor(() => expect(phase()).toBe('playing'));

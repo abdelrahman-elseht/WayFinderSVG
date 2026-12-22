@@ -87,7 +87,7 @@ describe('CMS tabs', () => {
     vi.stubGlobal('fetch', vi.fn(async () => Response.json({ url: `/api/media/${'b'.repeat(64)}.avif`, type: 'image/avif' })));
     mount();
     fireEvent.change(descriptionFields()[0], { target: { value: 'Edited but not saved' } });
-    fireEvent.change(screen.getByLabelText(/Upload image/), { target: { files: [new File([new Uint8Array(10)], 'p.jpg', { type: 'image/jpeg' })] } });
+    fireEvent.change(screen.getByLabelText(/Add pictures or videos/), { target: { files: [new File([new Uint8Array(10)], 'p.jpg', { type: 'image/jpeg' })] } });
     await waitFor(() => expect(screen.getByText(/Uploaded: /)).toBeTruthy());
     const uploadLine = screen.getByText(/Uploaded: /).textContent;
     open(/^Kiosk settings/);
@@ -96,7 +96,9 @@ describe('CMS tabs', () => {
     open(/^Floor colours/); open(/^Rooms/);
     expect(descriptionFields()[0].value).toBe('Edited but not saved');
     expect(screen.getByText(/Uploaded: /).textContent).toBe(uploadLine);
-    expect((screen.getByLabelText(/^Image URL/) as HTMLInputElement).value).toBe(`/api/media/${'b'.repeat(64)}.avif`);
+    // The upload is added after the picture the room has, which stays the cover.
+    expect(screen.getAllByTestId('media-item').map(item => item.querySelector('img')!.getAttribute('src'))).toEqual(['/media/room-1.webp', `/api/media/${'b'.repeat(64)}.avif`]);
+    expect((screen.getByLabelText(/^Image URL/) as HTMLInputElement).value).toBe('/media/room-1.webp');
     open(/^Kiosk settings/);
     expect((screen.getByTestId('setting-braille') as HTMLInputElement).checked).toBe(true);
     vi.doUnmock('../../apps/web/lib/media-compress');
@@ -177,7 +179,7 @@ describe('CMS Rooms tab layout', () => {
     expect(sticker.nextElementSibling!.textContent).toMatch(/^Use source name/);
 
     const image = within(screen.getByTestId('cms-media-image')); const video = within(screen.getByTestId('cms-media-video'));
-    expect(image.getByLabelText(/Upload image/)).toBeTruthy();
+    expect(image.getByLabelText(/Add pictures or videos/)).toBeTruthy();
     expect(image.getByLabelText(/^Image URL/)).toBeTruthy();
     expect(image.getByText(/Image alt text/)).toBeTruthy();
     for (const label of [/Upload sign-language video/, /^Video URL/, /Upload video poster/, /^Poster URL/, /^Caption tracks JSON/]) expect(video.getByLabelText(label)).toBeTruthy();

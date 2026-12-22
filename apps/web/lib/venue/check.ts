@@ -1,6 +1,6 @@
 // Owns: small shared checks for the venue validators: they collect problems instead of throwing, so the CMS can show all of them at once.
 // Client safe. Does not own: the rules of any section (settings.ts, points.ts, places.ts, ads.ts, offers.ts, closures.ts, room-tags.ts).
-import type { Localized, Point } from '@wayfinding/map-engine';
+import type { Localized, Point, VideoSource } from '@wayfinding/map-engine';
 import type { VenueFloorId, VenueProblem } from './types';
 import { VENUE_FLOORS } from './ids';
 export { FACILITIES, VENUE_FLOORS } from './ids';
@@ -82,6 +82,21 @@ export class Checker {
     if (typeof value === 'string' && pattern.test(value) && !value.includes('..')) return value;
     this.fail(`${field} must be a file uploaded in the CMS`, id, field);
     return null;
+  }
+  /** The newer-codec copies of an uploaded video. Undefined when there are none. */
+  videoSources(value: unknown, id: string | undefined, field: string): VideoSource[] | undefined {
+    if (value === undefined || value === null) return undefined;
+    const list = Array.isArray(value) && value.length <= 3 ? value : null;
+    if (!list) { this.fail(`${field} must be a list of at most 3 video files`, id, field); return undefined; }
+    const out = list.flatMap(entry => {
+      const item = this.record(entry, ['type', 'url'], id);
+      if (!item) return [];
+      const type = typeof item.type === 'string' && /^video\/(mp4|webm)(; codecs="[A-Za-z0-9., ]{1,80}")?$/.test(item.type) ? item.type : null;
+      if (!type) this.fail(`${field} has no video type`, id, field);
+      const url = this.media(item.url, 'video', id, field);
+      return type && url ? [{ type, url }] : [];
+    });
+    return out.length ? out : undefined;
   }
   floor(value: unknown, id: string | undefined): VenueFloorId { return this.oneOf(value, VENUE_FLOORS, 'GF', id, 'floorId'); }
   /** Checks the room exists (on `floorId` when given). */

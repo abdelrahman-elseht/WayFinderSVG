@@ -43,7 +43,7 @@ describe('a CMS shop in the visitor app', () => {
     const card = await screen.findByTestId('room-details');
     expect(within(card).getByRole('heading').textContent).toBe('SAMPLE Store'); expect(within(card).getByTestId('place-logo')).toBeTruthy();
     expect(card.textContent).not.toMatch(/verified description/i); expect(speak.mock.lastCall![0]).toMatch(/^SAMPLE Store/);
-    fireEvent.click(within(card).getByRole('button', { name: 'Go here' }));
+    fireEvent.click(within(card).getByRole('button', { name: 'Go there' }));
     expect((screen.getByTestId('destination-select') as HTMLSelectElement).value).toBe(LAB);
   });
   it('puts the room icon back when the logo file does not load', () => {

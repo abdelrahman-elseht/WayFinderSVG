@@ -77,7 +77,7 @@ describe('points in lists and search', () => {
 describe('routes with a point', () => {
   it('goes to a point from its card, on the same floor', async () => {
     mount(); act(() => browser.map.onSelect('point:atm'));
-    fireEvent.click(await within(await screen.findByTestId('point-details')).findByRole('button', { name: 'Go here' }));
+    fireEvent.click(await within(await screen.findByTestId('point-details')).findByRole('button', { name: 'Go there' }));
     await waitFor(() => expect(screen.getByTestId('route-status').className).toContain('ok'));
     expect(last(browser.map.route)).toEqual(points[0].point);
   });

@@ -1,6 +1,6 @@
 // Owns: the pure decisions of CMS media compression (size math, the fallback ladder, encoder fallback, "keep the original", status text). The quality search is in quality-search.ts.
 // No DOM, no WASM: everything here is unit tested with fake encoders (tests/unit/media-compress.test.ts).
-import { VIDEO_MAX_FPS, VIDEO_MAX_LONG_SIDE, VIDEO_MAX_SHORT_SIDE, type ImageSlot } from './constants';
+import type { ImageSlot } from './constants';
 
 export type Size = { width: number; height: number };
 
@@ -32,20 +32,6 @@ export function fitLogo(width: number, height: number, side: number): { side: nu
  * 64 MB once decoded. A re-encode is never over LOGO_SLOT.cap (logo.ts), so an original that is over it is always replaced.
  */
 export const replacesLogo = (original: Size & { bytes: number }, encodedBytes: number, side: number) => Math.max(original.width, original.height) > side || keepCompressed(original.bytes, encodedBytes);
-
-const even = (value: number) => Math.max(2, Math.round(value / 2) * 2);
-
-/** Video output size: inside 1280x720 (or 720x1280 portrait), aspect kept, never upscaled, even sides (H.264 needs them). */
-export function fitVideoSize(width: number, height: number): Size & { scaled: boolean } {
-  if (!(width > 0) || !(height > 0)) throw new Error('Video has no pixels.');
-  const long = Math.max(width, height); const short = Math.min(width, height);
-  const scale = Math.min(1, VIDEO_MAX_LONG_SIDE / long, VIDEO_MAX_SHORT_SIDE / short);
-  if (scale === 1) return { width: even(width), height: even(height), scaled: false };
-  return { width: even(width * scale), height: even(height * scale), scaled: true };
-}
-
-/** Output frame rate: the source rate capped at 30; an unknown rate means 30. */
-export const outputFrameRate = (sourceFps: number | null | undefined) => (sourceFps && sourceFps > 0 ? Math.min(sourceFps, VIDEO_MAX_FPS) : VIDEO_MAX_FPS);
 
 export type Stage = 'primary' | 'webp' | 'rescue' | 'last-resort' | 'webp-last-resort';
 /** One finished encode: the file (`value`), its measured similarity and how it was chosen. `degraded` = below SSIM_FLOOR (rescue or last resort). */
@@ -109,14 +95,31 @@ export type CompressionOutcome = {
   durationMs: number;
   /** Images only, when re-encoded: the chosen quality level, its SSIM against the resized original, the encoder speed, the stage that produced it, and whether it is below the SSIM floor. */
   quality?: number; ssim?: number; speed?: number; stage?: Stage; degraded?: boolean; encodes?: number;
+  /** Videos, when re-encoded or remuxed (video.ts): `kept` = the picture data is the source's; `modern` = the second file in a newer codec. */
+  video?: { kept: boolean; reduced: string | null; score: { mean: number; p5: number } | null; modern: { file: File; type: string; label: string; score: { mean: number; p5: number } | null } | null };
 };
 
+const clock = (seconds: number) => seconds >= 90 ? `${Math.round(seconds / 60)} min` : `${seconds} s`;
+/** "Analysing… 24% (about 30 s left)" for a video. */
+export const videoLine = (phase: 'analysing' | 'encoding', percent: number, secondsLeft: number | null) => {
+  const left = secondsLeft === null ? '' : ` (about ${clock(secondsLeft)} left)`;
+  return `${phase === 'analysing' ? 'Analysing' : 'Encoding'}… ${Math.round(percent)}%${left} / ${phase === 'analysing' ? 'جارٍ التحليل' : 'جارٍ الترميز'}… ${Math.round(percent)}٪`;
+};
 export const compressingLine = (percent: number) => `Compressing… ${Math.max(0, Math.min(100, Math.round(percent)))}% / جارٍ الضغط… ${Math.max(0, Math.min(100, Math.round(percent)))}٪`;
 
 /** "Uploaded: 3.4 MB → 96 KB (AVIF, 1600×900)", or the original-upload variants with the reason. */
 export function uploadedLine(outcome: CompressionOutcome) {
   const from = formatBytes(outcome.originalBytes); const to = formatBytes(outcome.outputBytes);
   const dims = outcome.width && outcome.height ? `, ${outcome.width}×${outcome.height}` : '';
+  const video = outcome.video;
+  if (video) {
+    const second = video.modern ? ` + ${formatBytes(video.modern.file.size)} ${video.modern.label}` : '';
+    const quality = video.kept ? 'picture unchanged' : video.score ? `quality SSIM ${video.score.mean.toFixed(3)}, worst ${video.score.p5.toFixed(3)}` : '';
+    const notes = outcome.notes.length ? ` — ${outcome.notes.join('; ')}` : '';
+    // Cut to fit the limit is said as such; a measured miss asks the editor to look.
+    const reduced = video.reduced ? ` — ${video.reduced} / ${/^(QUALITY REDUCED|stored at)/.test(video.reduced) ? 'تم خفض الجودة' : 'راجع جودة الفيديو'}` : '';
+    return `Uploaded: ${from} → ${to}${second} (${outcome.format}${dims}; ${quality})${notes}${reduced} / تم الرفع`;
+  }
   if (outcome.compressed) return `Uploaded: ${from} → ${to} (${outcome.format}${dims}) / تم الرفع`;
   const why = outcome.notes.length ? ` — ${outcome.notes.join('; ')}` : '';
   return `Uploaded original: ${to} (${outcome.format}${dims}, not compressed${why}) / تم رفع الأصل دون ضغط`;

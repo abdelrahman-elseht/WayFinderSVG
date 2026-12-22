@@ -39,14 +39,14 @@ const chosen = () => (screen.getByTestId('destination-select') as HTMLSelectElem
 const routeText = async () => { await waitFor(() => expect(screen.getByTestId('route-status').className).toContain('ok')); return screen.getByTestId('route-steps').textContent; };
 const openTab = () => fireEvent.click(screen.getByTestId('offers-tab'));
 
-it('asks for no picture before the tab opens, and one touch gives the same route as "Go here"', async () => {
+it('asks for no picture before the tab opens, and one touch gives the same route as "Go there"', async () => {
   mount({ offers: [offer('one', LAB, { image: PICTURE, details: { en: 'Until noon', ar: '' } })], roomTags: allow(LAB) });
   expect(document.querySelector(`img[src="${PICTURE}"]`)).toBeNull(); openTab();
   const card = screen.getByTestId('offer'); expect(card.querySelector('img')!.getAttribute('src')).toBe(PICTURE); expect(card.textContent).toContain('SAMPLE one'); expect(card.textContent).toContain('Until noon'); expect(card.textContent).toContain('G-43 · Ground Floor');
   fireEvent.click(card); expect(chosen()).toBe(LAB); const fromOffer = await routeText();
   fireEvent.click(screen.getByTestId('reset-kiosk')); expect(chosen()).toBe('');
   fireEvent.click(screen.getByText('Browse')); fireEvent.click(document.querySelector(`[data-testid="room-directory"] [data-room-id="${LAB}"]`)!);
-  fireEvent.click(within(await screen.findByTestId('room-details')).getByRole('button', { name: 'Go here' }));
+  fireEvent.click(within(await screen.findByTestId('room-details')).getByRole('button', { name: 'Go there' }));
   expect(await routeText()).toBe(fromOffer);
 });
 

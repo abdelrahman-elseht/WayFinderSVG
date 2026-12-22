@@ -8,7 +8,8 @@ import type { Language } from '@wayfinding/map-engine';
 /** The longest anything waits for an utterance to end: an engine that never reports it must not freeze the route. */
 export const HOLD_CAP_MS = 4000;
 
-export function createRouteVoice(service: () => TTSService | null) {
+/** `onSpeak`: told when the route is about to speak (the card's videos give way). */
+export function createRouteVoice(service: () => TTSService | null, onSpeak?: () => void) {
   /** `started`: the engine said it began. Nothing waits for an utterance that never did. */
   let speaking: { started: boolean; cue: boolean } | null = null;
   let lastCue: { index: number; cut: boolean } | null = null;
@@ -23,6 +24,7 @@ export function createRouteVoice(service: () => TTSService | null) {
     // A cue takes the voice: what still waits to be said is late by now.
     if (cue !== undefined) cancel();
     const tts = service(); if (!tts) return;
+    onSpeak?.();
     const call = { started: false, cue: cue !== undefined };
     const record = cue === undefined ? null : { index: cue, cut: false };
     if (record) lastCue = record;

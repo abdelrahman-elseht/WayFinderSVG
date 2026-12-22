@@ -142,7 +142,7 @@ test('unavailable destination remains discoverable but blocks route start (US2)'
  await room.click();
  await expect(page.getByTestId('room-details')).toContainText('Clinic');
  await expect(page.getByTestId('room-details')).toContainText('Temporarily unavailable');
- await expect(page.getByRole('button',{name:'Go here',exact:true})).toHaveCount(0);
+ await expect(page.getByRole('button',{name:'Go there',exact:true})).toHaveCount(0);
  await expect(page.getByRole('button',{name:'Not available now',exact:true})).toBeDisabled(); // D092
 });
 test('English actual entrance and cross-wing routes, keyboard, planning reset and map controls',async({page})=>{
@@ -155,7 +155,7 @@ test('English actual entrance and cross-wing routes, keyboard, planning reset an
  await expect(service).toHaveCSS('outline-style','solid');
  await page.keyboard.press('Enter');
  await expect(page.getByTestId('room-details')).toContainText('Service');
- await page.getByRole('button',{name:'Go here',exact:true}).click();
+ await page.getByRole('button',{name:'Go there',exact:true}).click();
  await showNavigation(page);
  await expect(page.getByTestId('route-status')).toContainText('Route on floor plan');
  await expect(page.getByTestId('arrival-note')).toContainText('Cafeteria');
@@ -166,8 +166,8 @@ test('English actual entrance and cross-wing routes, keyboard, planning reset an
  await page.getByTestId('start-select').selectOption('B03-GF-G-45');
  await page.getByTestId('destination-select').selectOption('B03-GF-G-05');
  await expect(page.getByTestId('route-status')).toHaveClass(/\bok\b/);
- await cardAction(page,'B03-GF-G-54','Start here'); // Stairs 5 and Corridor 1 are not in the selects (D061): chosen from their blocks
- await cardAction(page,'B03-GF-G-02','Go here');
+ await cardAction(page,'B03-GF-G-54','Start from there'); // Stairs 5 and Corridor 1 are not in the selects (D061): chosen from their blocks
+ await cardAction(page,'B03-GF-G-02','Go there');
  await expect(page.getByTestId('route-status')).toHaveClass(/\bok\b/);
  await page.getByRole('button',{name:'Use default starting point',exact:true}).click();
  await expect(page.getByTestId('start-select')).toHaveValue('');
@@ -195,7 +195,7 @@ test('Arabic actual route, popup and language switch preserve selected endpoints
  await page.getByRole('searchbox').fill('الْعِيَادَة');
  await page.getByTestId('room-directory').locator('[data-room-id="B03-GF-G-43"]').click();
  await expect(page.getByTestId('room-details')).toContainText('معمل التصنيع');
- await page.getByRole('button',{name:'اذهب إلى هنا',exact:true}).click();
+ await page.getByRole('button',{name:'اذهب إلى هناك',exact:true}).click();
  await showNavigation(page);
  await expect(page.getByTestId('route-status')).toHaveClass(/\bok\b/);
  await expect(page.getByTestId('route-status')).toHaveClass(/\bok\b/);
@@ -252,7 +252,7 @@ test('WCAG AA contrast and semantics on English/Arabic default and popup states'
  for(const state of ['en-default','en-popup','en-route','ar-popup','ar-mobile']) {
   if(state==='en-popup') {await page.getByRole('searchbox').fill('G-43');await page.getByTestId('room-directory').locator('[data-room-id="B03-GF-G-43"]').click();}
   if(state==='ar-popup') await page.getByTestId('language-toggle').click();
-  if(state==='en-route') { await page.getByRole('button',{name:'Go here',exact:true}).click(); await showNavigation(page); }
+  if(state==='en-route') { await page.getByRole('button',{name:'Go there',exact:true}).click(); await showNavigation(page); }
   if(state==='ar-mobile') await page.setViewportSize({width:390,height:844});
   await page.evaluate(()=>document.fonts.ready);
   const result=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21aa']).analyze();
@@ -266,7 +266,7 @@ test('mobile and 200 percent text retain usable controls without horizontal over
  await page.setViewportSize({width:390,height:844}); await ready(page);
  await page.getByRole('searchbox').fill('G-43');
  await page.getByTestId('room-directory').locator('[data-room-id="B03-GF-G-43"]').click();
- await page.getByRole('button',{name:'Go here',exact:true}).click();
+ await page.getByRole('button',{name:'Go there',exact:true}).click();
  await showNavigation(page);
  await expect(page.getByTestId('route-status')).toBeVisible();
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
@@ -281,7 +281,7 @@ test('mobile and 200 percent text retain usable controls without horizontal over
  await page.getByTestId('room-directory').locator('[data-room-id="B03-GF-G-43"]').click();
  await page.getByTestId('language-toggle').click();
  await page.evaluate(()=>{const sizes=[...document.querySelectorAll<HTMLElement>('body *')].map(e=>({e,size:parseFloat(getComputedStyle(e).fontSize)}));for(const {e,size} of sizes)e.style.fontSize=`${size*2}px`;});
- await page.getByRole('button',{name:'اذهب إلى هنا',exact:true}).click();
+ await page.getByRole('button',{name:'اذهب إلى هناك',exact:true}).click();
  await showNavigation(page);
  await expect(page.getByTestId('route-status')).toHaveClass(/\bok\b/);
  await expect(page.getByTestId('floor-map')).toBeVisible();
@@ -299,7 +299,7 @@ test('reviewed raised-scene visual baselines: default, popup, successful route, 
  await snapshot('r2-default-en.png');
  await page.getByRole('searchbox').fill('G-43');await page.getByTestId('room-directory').locator('[data-room-id="B03-GF-G-43"]').click();
  await snapshot('r2-popup-en.png');
- await page.getByRole('button',{name:'Go here',exact:true}).click();
+ await page.getByRole('button',{name:'Go there',exact:true}).click();
  await showNavigation(page);
  await expect(page.getByTestId('route-status')).toHaveClass(/\bok\b/);
  await snapshot('r2-route-success-en.png');
@@ -334,8 +334,8 @@ test('forced colors and reduced motion preserve accessible directory and selecti
  const room=page.getByTestId('room-directory').locator('[data-room-id="B03-GF-G-43"]');
  await room.focus();await page.keyboard.press('Enter');
  await expect(page.getByTestId('room-details')).toContainText('Mechanical Lab');
- await expect(page.getByRole('button',{name:'Go here',exact:true})).toHaveCSS('transition-duration','0s');
- await page.getByRole('button',{name:'Go here',exact:true}).click();
+ await expect(page.getByRole('button',{name:'Go there',exact:true})).toHaveCSS('transition-duration','0s');
+ await page.getByRole('button',{name:'Go there',exact:true}).click();
  await showNavigation(page);
  await expect(page.getByTestId('route-status')).toHaveClass(/\bok\b/);
  await page.screenshot({path:`${artifactDirectory}/forced-colors-reduced-motion.png`,fullPage:true});
@@ -348,13 +348,13 @@ test('forced colors and reduced motion preserve accessible directory and selecti
 test('three exterior destinations and reversed starts clearly retain partial source coverage',async({page})=>{
  await ready(page);await page.getByRole('button',{name:'Navigate',exact:true}).click();
  for(const code of ['06','17','23']) {
-  await cardAction(page,`B03-GF-G-${code}`,'Go here'); // storage and stairs blocks (D061)
+  await cardAction(page,`B03-GF-G-${code}`,'Go there'); // storage and stairs blocks (D061)
   await expect(page.getByTestId('route-status')).toHaveClass(/\bok\b/);
   await expect(page.getByTestId('route-status')).toContainText('Partial route');
   await expect(page.getByTestId('route-status')).not.toContainText('You have arrived at your destination.');
   await expect(page.getByTestId('room-details')).toContainText('Partial route');
  }
- await cardAction(page,'B03-GF-G-06','Start here');
+ await cardAction(page,'B03-GF-G-06','Start from there');
  await page.getByTestId('destination-select').selectOption('B03-GF-G-05');
  await expect(page.getByTestId('route-status')).toContainText('Partial route');
  await page.getByTestId('language-toggle').click();

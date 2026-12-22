@@ -58,14 +58,11 @@
 [data-a11y-contrast=high] .wayfinding-app :is(button,a,select,input):focus-visible{outline:4px solid var(--qa-hc-accent);outline-offset:2px}
 [data-a11y-contrast=high] .route-scrubber .scrubber-fill{background:var(--qa-hc-fg)}[data-a11y-contrast=high] .scrubber-thumb{border-color:var(--qa-hc-fg)}
 [data-a11y-contrast=high] .map-control-stack>span{background:var(--qa-hc-fg)}
-[data-a11y-contrast=high] .room-popup,[data-a11y-contrast=high] .room-popup-label{--popup-bg:var(--qa-hc-bg);--popup-line:var(--qa-hc-fg);--popup-bw:2px;--rp-pill-bg:var(--qa-hc-accent);--rp-scrim:var(--qa-hc-fg)}
-[data-a11y-contrast=high] .room-popup .rp-over :is(h2,p,bdi,span){color:var(--qa-on-ink)}
-[data-a11y-contrast=high] .room-popup .rp-hero::after{height:70%}
-[data-a11y-contrast=high] .room-popup .rp-go{background:var(--qa-hc-accent);color:var(--qa-on-ink);border:2px solid var(--qa-hc-accent)}
-[data-a11y-contrast=high] .room-popup :is(.rp-start,.rp-more,.rp-tts-btn){background:var(--qa-hc-bg);color:var(--qa-hc-fg);border:2px solid var(--qa-hc-fg)}
-[data-a11y-contrast=high] .room-popup .rp-more{border-color:transparent;text-decoration:underline}
-[data-a11y-contrast=high] .room-popup .rp-sign{background:var(--qa-hc-accent)}
-[data-a11y-contrast=high] .room-popup .rp-sign-caption{color:var(--qa-on-ink)}
+[data-a11y-contrast=high] .room-popup,[data-a11y-contrast=high] .room-popup-label{--popup-bg:var(--qa-hc-bg);--popup-line:var(--qa-hc-fg);--popup-bw:2px;--rp-pill-bg:var(--qa-hc-accent)}
+[data-a11y-contrast=high] :is(.room-popup,.lr-dock) .rp-card{--rp-navy:var(--qa-hc-bg);--rp-navy-0:transparent;--rp-navy-scrim:var(--qa-hc-bg);--rp-on:var(--qa-hc-fg);--rp-on-soft:var(--qa-hc-fg);background:var(--qa-hc-bg)}
+[data-a11y-contrast=high] :is(.room-popup,.lr-dock) .rp-card :is(.rp-go,.rp-act[data-on]){background:var(--qa-hc-accent);color:var(--qa-on-ink);border:2px solid var(--qa-hc-accent)}
+[data-a11y-contrast=high] :is(.room-popup,.lr-dock) .rp-card :is(.rp-go,.rp-act[data-on]) :is(span,svg){color:var(--qa-on-ink)}
+[data-a11y-contrast=high] :is(.room-popup,.lr-dock) .rp-card :is(.rp-act:not([data-on]),.rp-round){background:var(--qa-hc-bg);color:var(--qa-hc-fg);border:2px solid var(--qa-hc-fg)}
 [data-a11y-contrast=high] .room-popup-label :is(strong,bdi){color:var(--qa-on-ink)}
 [data-a11y-contrast=high] .room-popup-label .rp-badge{background:var(--qa-on-ink);color:var(--qa-hc-accent)}
 

@@ -46,8 +46,8 @@ describe('shared full destination card', () => {
     expect(card.querySelector('.geometry-note')?.textContent).toBeTruthy();
     expect(card.querySelector('svg image')?.getAttribute('href')).toBe(mapRasterFor(floor.floor.mapAsset)?.url ?? floor.floor.mapAsset);
     expect(card.querySelector('svg polygon')?.getAttribute('points')).toBe((room.polygon ?? room.displayFootprint!.polygon).map(point => point.join(',')).join(' '));
-    fireEvent.click(within(card).getByRole('button', { name: 'Go here' }));
-    fireEvent.click(within(card).getByRole('button', { name: 'Start here' }));
+    fireEvent.click(within(card).getByRole('button', { name: 'Go there' }));
+    fireEvent.click(within(card).getByRole('button', { name: 'Start from there' }));
     fireEvent.click(within(card).getByRole('button', { name: 'Replay description' }));
     fireEvent.click(within(card).getByRole('button', { name: 'Stop audio' }));
     fireEvent.click(within(card).getByTestId('sign-language-action'));

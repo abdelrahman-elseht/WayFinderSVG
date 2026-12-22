@@ -3,7 +3,7 @@ import { mkdir, readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { acquireLock, writeFileAtomic } from './atomic-file';
 import type { ColorGroup, RoomContent } from '@wayfinding/map-engine';
-import { presentationColor, validateColorGroups, validateFloorBundle } from '@wayfinding/map-engine';
+import { presentationColor, validateColorGroups, validateFloorBundle, withCover } from '@wayfinding/map-engine';
 import floor from '@data/buildings/B03/GF.json';
 import graph from '@data/buildings/B03/GF.graph.json';
 import firstFloor from '@data/buildings/B03/01.json';
@@ -96,8 +96,9 @@ export function contentRevision(state: ContentStoreState, floorId: CmsFloorId = 
 function normalizeState(value: ContentStoreState, floorId: CmsFloorId): Required<ContentStoreState> {
   if (value.floorId !== undefined && value.floorId !== floorId) throw new Error('Content store floor does not match requested floor');
   if (!value || !Array.isArray(value.draft) || !Array.isArray(value.published)) throw new Error('Content store must contain draft and published arrays');
-  const draft = assertContent(value.draft, floorId);
-  const published = assertContent(value.published, floorId);
+  // A list of pictures keeps the old single `image` as its first picture (media.ts); content without a list is untouched.
+  const draft = assertContent(value.draft, floorId).map(withCover);
+  const published = assertContent(value.published, floorId).map(withCover);
   return {
     floorId,
     draft, published,

@@ -53,7 +53,7 @@ describe('a paused card and mute', () => {
   it('keeps its place through mute and unmute, and Continue goes on from the word', () => {
     const page = app(); const at = page.pausedCard();
     page.mute(true); expect(page.state()).toBe('paused');
-    page.mute(false); expect(page.state()).toBe('paused'); expect(page.button().getAttribute('aria-label')).toBe('Continue'); expect(page.speak).not.toHaveBeenCalled();
+    page.mute(false); expect(page.state()).toBe('paused'); expect(page.button().textContent).toBe('Continue'); expect(page.speak).not.toHaveBeenCalled();
     page.press(); expect(page.speak.mock.lastCall![2]?.startAt).toBe(at); expect(page.state()).toBe('playing');
   });
   it('a playing card that is muted stops, as before', () => {

@@ -95,7 +95,7 @@ function fakeSpeech() {
 const spokenList = (page: Page) => page.evaluate(() => (window as unknown as { __spoken: Spoken[] }).__spoken);
 const lastSpoken = async (page: Page) => (await spokenList(page)).at(-1)?.text ?? '';
 
-test('the card: Pause keeps the word, Continue speaks from it, Rewind goes a sentence back, Arabic labels and icon', async ({ page }) => {
+test('the card: Pause keeps the word, Continue speaks from it, Start again speaks from the beginning, Arabic labels and icon', async ({ page }) => {
   await page.addInitScript(fakeSpeech); await page.goto('/?screen=demo'); await ready(page); await openDirectory(page); await choose(page, BOOKS);
   const card = page.locator('.room-popup [data-testid="room-details"]'); const toggle = card.getByTestId('tts-toggle'); const current = card.locator('[data-testid="tts-word"][data-current]');
   await expect.poll(() => lastSpoken(page)).toContain('DEMO Book Shop'); const full = await lastSpoken(page);
@@ -103,20 +103,17 @@ test('the card: Pause keeps the word, Continue speaks from it, Rewind goes a sen
   const offset = async () => await current.count() ? Number(await current.first().getAttribute('data-start')) : -1;
   await expect.poll(offset, { timeout: 30_000, intervals: [100] }).toBeGreaterThanOrEqual(later);
 
-  await expect(toggle).toHaveAttribute('aria-label', 'Pause'); await toggle.click();
+  await expect(toggle).toHaveText('Pause'); await toggle.click();
   await expect(card).toHaveAttribute('data-tts-state', 'paused'); const kept = await offset(); const count = (await spokenList(page)).length;
   await page.waitForTimeout(1200); // past the late end of the cancelled utterance
   await expect(card).toHaveAttribute('data-tts-state', 'paused'); expect(await offset()).toBe(kept); expect((await spokenList(page)).length).toBe(count); await shot(page, '2-paused');
 
-  await expect(toggle).toHaveAttribute('aria-label', 'Continue'); await toggle.click();
+  await expect(toggle).toHaveText('Continue'); await toggle.click();
   await expect.poll(async () => (await spokenList(page)).length).toBe(count + 1); expect(await lastSpoken(page)).toBe(full.slice(kept)); await expect(card).toHaveAttribute('data-tts-state', 'playing');
 
   await toggle.click(); await expect(card).toHaveAttribute('data-tts-state', 'paused'); const at = await offset();
-  await card.getByTestId('tts-rewind').click();
-  await expect.poll(async () => (await spokenList(page)).length).toBe(count + 2); const rewound = await lastSpoken(page); const from = full.length - rewound.length;
-  expect(full.endsWith(rewound)).toBe(true); expect(from).toBeLessThan(at);
-  if (from > 0) expect(full.slice(0, from), 'starts a sentence').toMatch(/[.!?؟۔…]["')\]»”’]*\s+$/);
-  expect(full.slice(from, at), 'an earlier sentence, not the current one').toMatch(/[.!?؟۔…]["')\]»”’]*\s+/);
+  await card.getByTestId('tts-restart').click(); // was Rewind (a sentence back): the card's button is now "Start again"
+  await expect.poll(async () => (await spokenList(page)).length).toBe(count + 2); expect(await lastSpoken(page)).toBe(full);
   await expect(card).toHaveAttribute('data-tts-state', 'playing');
 
   await toggle.click(); await expect(card).toHaveAttribute('data-tts-state', 'paused');
@@ -125,8 +122,8 @@ test('the card: Pause keeps the word, Continue speaks from it, Rewind goes a sen
 
   await page.getByTestId('language-toggle').click();
   await expect.poll(async () => (await spokenList(page)).at(-1)?.lang).toBe('ar');
-  await expect(toggle).toHaveAttribute('aria-label', 'إيقاف مؤقت'); await expect(card.getByTestId('tts-rewind')).toHaveAttribute('aria-label', 'ترجيع');
-  const icon = card.getByTestId('tts-rewind').locator('svg'); await expect(icon).toHaveClass(/lucide-rotate-ccw/); await expect(icon).toHaveCSS('transform', 'none');
+  await expect(toggle).toHaveText('إيقاف مؤقت'); await expect(card.getByTestId('tts-restart')).toHaveText('من البداية');
+  const icon = card.getByTestId('tts-restart').locator('svg'); await expect(icon).toHaveClass(/lucide-rotate-ccw/); await expect(icon).toHaveCSS('transform', 'none');
   const mirrored = await icon.evaluate(svg => {
     for (let element: Element | null = svg; element; element = element.parentElement) {
       const style = getComputedStyle(element); const m = new DOMMatrixReadOnly(style.transform === 'none' ? undefined : style.transform);
@@ -135,7 +132,7 @@ test('the card: Pause keeps the word, Continue speaks from it, Rewind goes a sen
     return null;
   });
   expect(mirrored).toBeNull();
-  await toggle.click(); await expect(toggle).toHaveAttribute('aria-label', 'متابعة'); await shot(page, '3-arabic');
+  await toggle.click(); await expect(toggle).toHaveText('متابعة'); await shot(page, '3-arabic');
 });
 
 type Playback = { progress(): number; phase(): string; duration(): number };

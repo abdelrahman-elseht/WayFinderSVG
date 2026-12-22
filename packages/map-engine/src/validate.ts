@@ -68,6 +68,29 @@ function mediaUrl(value: unknown, path: string) {
     } catch { fail(path, 'expected a safe local or http(s) media URL'); }
   }
 }
+/** Pictures and videos of one room or shop. Here, not in media.ts: scripts/integration loads this file alone. */
+export const MAX_MEDIA_ITEMS = 8;
+function videoSources(value: unknown, path: string) {
+  const list = array(value, path);
+  if (!list.length || list.length > 3) fail(path, 'expected 1 to 3 sources');
+  list.forEach((entry, index) => {
+    const source = object(entry, `${path}[${index}]`);
+    if (typeof source.type !== 'string' || !/^video\/(mp4|webm)(; codecs="[A-Za-z0-9., ]{1,80}")?$/.test(source.type)) fail(`${path}[${index}].type`, 'expected a video type');
+    mediaUrl(source.url, `${path}[${index}].url`);
+  });
+}
+function mediaItems(value: unknown, path: string) {
+  const list = array(value, path);
+  if (list.length > MAX_MEDIA_ITEMS) fail(path, `expected at most ${MAX_MEDIA_ITEMS} items`);
+  list.forEach((entry, index) => {
+    const at = `${path}[${index}]`; const item = object(entry, at);
+    choice(item.kind, ['image', 'video'], `${at}.kind`);
+    mediaUrl(item.url, `${at}.url`);
+    if (item.poster !== undefined) mediaUrl(item.poster, `${at}.poster`);
+    if (item.alt !== undefined) localized(item.alt, `${at}.alt`);
+    if (item.sources !== undefined) { choice(item.kind, ['video'], `${at}.kind`); videoSources(item.sources, `${at}.sources`); }
+  });
+}
 const statuses = ['confirmed', 'candidate', 'unknown'];
 function point(value: unknown, path: string): Point {
   const v = array(value, path); if (v.length !== 2) fail(path, 'expected [x, y]');
@@ -220,6 +243,7 @@ export function validateFloorBundle(floorInput: unknown, graphInput: unknown, co
     const p=`contents[${i}]`;
     localized(c.description,`${p}.description`); localized(c.imageAlt,`${p}.imageAlt`); bool(c.placeholder,`${p}.placeholder`); nullableText(c.image,`${p}.image`);
     if (c.image !== null) mediaUrl(c.image, `${p}.image`);
+    if (c.media !== undefined) mediaItems(c.media, `${p}.media`);
     if (c.presentation !== undefined) {
       const presentation = object(c.presentation, `${p}.presentation`);
       if (presentation.blockColor !== undefined && (typeof presentation.blockColor !== 'string' || !/^#[0-9a-f]{6}$/i.test(presentation.blockColor))) fail(`${p}.presentation.blockColor`, 'expected a six-digit hex color');
@@ -244,6 +268,7 @@ export function validateFloorBundle(floorInput: unknown, graphInput: unknown, co
       mediaUrl(video.url, `${p}.signLanguageVideo.url`);
       if (video.language !== undefined) text(video.language, `${p}.signLanguageVideo.language`);
       if (video.poster !== undefined) mediaUrl(video.poster, `${p}.signLanguageVideo.poster`);
+      if (video.sources !== undefined) videoSources(video.sources, `${p}.signLanguageVideo.sources`);
       if (video.transcript !== undefined) localized(video.transcript, `${p}.signLanguageVideo.transcript`);
       if (video.captions !== undefined) {
         array(video.captions, `${p}.signLanguageVideo.captions`).forEach((caption, j) => {

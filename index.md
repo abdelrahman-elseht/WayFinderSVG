@@ -29,11 +29,11 @@ Where things are in this repository. One line each. Start here, then open only w
 | `apps/web/components/` | UI: map, directory, accessibility, CMS (`admin/`, `admin/venue/`), ads, idle, venue |
 | `apps/web/lib/` | Logic without UI: stores, routing preparation, venue rules (`venue/`); see `INDEX.md` inside |
 | `apps/web/public/` | Static files served to the browser |
-| `packages/` | Shared packages: `map-engine` (types), `routing`, `search`, `i18n`, `audio` |
+| `packages/` | Shared packages: `map-engine` (types; `media.ts`: the pictures and videos of a room or shop), `routing`, `search`, `i18n`, `audio` |
 | `data/buildings/B03/` | Rooms, graphs and review records per floor (mostly generated) |
 | `content/B03/` | Room content (descriptions, photos) shipped with the app |
 | `maps/`, `B03_Ground_Floor/`, `B03_First_Floor/`, `B03_Second_Floor/`, `2761-SOD-*.pdf` | Source drawings and their exports; keep as evidence |
-| `scripts/` | Data pipeline, map extraction, setup, performance tools |
+| `scripts/` | Data pipeline, map extraction, setup, performance tools; `demo/` holds the demo venue and its invented clip (`demo-clip.webm`) |
 | `tests/` | `unit/`, `integration/` (Vitest), `e2e/` (Playwright; each file says which server it needs), `fixtures/`, `qa/`, `agentic/` |
 | `docs/` | Project documentation (list below) |
 | `specs/` | Feature specs and plans, one folder each |

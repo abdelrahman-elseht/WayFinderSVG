@@ -96,12 +96,64 @@ export const WEBP_QUALITIES = [40, 45, 50, 55, 60, 65, 70, 75, 80, 85] as const;
 /** WebP last resort, only when AVIF is unavailable: highest first, the first file that fits the rescue cap wins, whatever its SSIM. */
 export const WEBP_LAST_RESORT_QUALITIES = [35, 30, 25, 20, 15, 10, 5, 0] as const;
 
-/** Video target: fits in 1280x720 (720x1280 portrait), at most 30 fps, about 1.2 Mbps video and 64 kbps audio. */
-export const VIDEO_MAX_LONG_SIDE = 1280;
-export const VIDEO_MAX_SHORT_SIDE = 720;
-export const VIDEO_MAX_FPS = 30;
-export const VIDEO_BITRATE = 1_200_000;
-export const AUDIO_BITRATE = 64_000;
+// Videos (video-engine.ts): each video gets the lowest bitrate that still looks like its source, instead of one fixed bitrate for every video.
+/** The size box: inside 1920x1080 (portrait likewise), never upscaled. The card's large view is at most 60% of a 4K screen and ads fill a 1080p one. */
+export const VIDEO_BOX = { long: 1920, short: 1080 } as const;
+/** Sign language: its dialog is 712 px wide, so 720p. Also the step down when a video cannot reach the target under the size limit. */
+export const VIDEO_BOX_SMALL = { long: 1280, short: 720 } as const;
+/** The source frame rate is kept up to this. */
+export const VIDEO_MAX_FPS = 60;
+/** H.264 that already plays everywhere is stored without a search only when its average video bitrate is at most this many bits per pixel per frame
+ * (about 5 Mbps at 1080p30, 4 at 1080p24): there is little left to save there. Phones record at 16 to 20 Mbps, which the search does lower. */
+export const VIDEO_KEEP_BPP = .08;
+/** A new H.264 file replaces original H.264 data only when it is at least this much smaller: else the original, which loses nothing, is stored. */
+export const VIDEO_REENCODE_SAVING = .15;
+/**
+ * The quality target, SSIM of luma against the source resized to the stored size: the mean over the sampled frames and the worst 5% of them.
+ * Measured on 1080p film footage with Chromium's encoders: the former 720p 1.2 Mbps H.264 scored .945/.923 on a busy scene (visibly soft),
+ * .985/.981 is where H.264 at 8 Mbps and AV1 at 4 to 5 Mbps sit, with no visible loss.
+ */
+export const VIDEO_TARGET = { mean: .985, p5: .98 } as const;
+/** How far under the target a finished file may measure before the editor is told. */
+export const VIDEO_SCORE_NOISE = .001;
+/** Seconds of each sample the bitrate search encodes, and where in the video they start (shares of its length). The busiest stretch is added. */
+export const VIDEO_SAMPLE_SECONDS = 1.5;
+export const VIDEO_SEARCH_AT = [.12, .5, .82] as const;
+/** The finished file is checked elsewhere than the search looked. */
+export const VIDEO_CHECK_AT = [.3, .68] as const;
+/** Frames encoded ahead of each sample and not scored: an encoder starting cold spends its first frames finding its rate (they scored .03 under the
+ * rest), which a whole video does only once. Scoring them made every search overshoot: a busy film got 20 Mbps where 10 passes. */
+export const VIDEO_WARMUP_SECONDS = .5;
+/** Samples tried side by side at most (and never more than half the processor's threads): each holds its own decoder and encoder. */
+export const VIDEO_PARALLEL_SAMPLES = 4;
+/** The most memory the sample pictures of the search take, kept so that each try does not decode and resize them again (about two thirds of a try's
+ * time): every frame of four samples at 720p, about half of them at 1080p. Halved on a computer that reports under 8 GB. */
+export const VIDEO_FRAME_CACHE_BYTES = 768 * 1024 * 1024;
+/** Frames scored per sample: full-size SSIM of every frame would cost more time than the encode. */
+export const VIDEO_FRAMES_PER_SAMPLE = 10;
+/** Where the search starts, in bits per pixel per second of video (1080p24: H.264 about 5 Mbps, AV1 about 2.5), and how far it may go from there. */
+export const VIDEO_START_BPP = { avc: .1, av1: .05, vp9: .06 } as const;
+export const VIDEO_SEARCH_RANGE = { down: 16, up: 6 } as const;
+/** The search stops once the passing and failing bitrates are this close, or after this many encodes. */
+export const VIDEO_SEARCH_PRECISION = 1.15;
+export const VIDEO_SEARCH_STEPS = 7;
+/** The next bitrate is read off a straight line through log(distortion, 1 - SSIM) against log(bitrate). With one point this slope is assumed (measured
+ * on film: -.3 to -.6); a passing point whose distortion is this share of the allowed one or more is close enough to stop; each guess aims a little
+ * under the allowed distortion so that it lands on the passing side. */
+export const VIDEO_SEARCH_SLOPE = -.6;
+export const VIDEO_SEARCH_CLOSE = .93;
+export const VIDEO_SEARCH_AIM = .96;
+/** AV1 and VP9 need about this share of the H.264 bitrate: where the second codec's search starts. */
+export const VIDEO_MODERN_START = { av1: .5, vp9: .65 } as const;
+/** The one step up when the finished file misses the target on the check samples. */
+export const VIDEO_STEP_UP = 1.25;
+export const VIDEO_KEYFRAME_SECONDS = 5;
+export const AUDIO_BITRATE = 128_000;
+/** A second file in a newer codec (AV1, else VP9) is stored only when it is at least this much smaller than the H.264 one. */
+export const VIDEO_MODERN_SAVING = .15;
+/** The server's limit for one video file (../media-upload.ts, MAX_VIDEO_BYTES). The search aims a little under it: a bitrate is a target, not a promise. */
+export const VIDEO_MAX_BYTES = 60 * 1024 * 1024;
+export const VIDEO_SIZE_MARGIN = .95;
 
 /** Inputs larger than this are refused before decoding (the browser would run out of memory long before the server cap matters). */
 export const MAX_INPUT_BYTES = 500 * 1024 * 1024;

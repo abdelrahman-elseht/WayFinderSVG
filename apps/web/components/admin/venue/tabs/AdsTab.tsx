@@ -8,6 +8,7 @@ import { AD_SECONDS_MAX, AD_SECONDS_MIN } from '../../../../lib/venue/ads';
 import { Bi, BiNote, UploadField } from '../../CmsFields';
 import type { VenueTab } from '../venue-tab';
 import { uploadMedia, videoSeconds } from '../upload-media';
+import { CancelUpload, useCancel } from '../CancelUpload';
 import { useVenueCms } from '../venue-cms';
 import { IMAGE_SECONDS, moveAd, nameFromFile, roundSeconds, secondsForVideo } from './ads-model';
 import './ads-tab.css';
@@ -20,15 +21,19 @@ function Panel() {
   const list = useRef<HTMLOListElement>(null);
   const change = (id: string, patch: Partial<VenueAd>) => edit('ads', current => current.map(ad => ad.id === id ? { ...ad, ...patch } : ad));
 
+  const cancel = useCancel();
   async function run(target: string, work: () => Promise<void>) {
     setBusy(target); setError('');
-    try { await work(); } catch (reason) { setStatus('Upload failed / فشل الرفع'); setError(reason instanceof Error ? reason.message : String(reason)); } finally { setBusy(''); }
+    try { await work(); } catch (reason) {
+      if (reason instanceof DOMException && reason.name === 'AbortError') setStatus('Cancelled / أُلغي');
+      else { setStatus('Upload failed / فشل الرفع'); setError(reason instanceof Error ? reason.message : String(reason)); }
+    } finally { cancel.end(); setBusy(''); }
   }
   const add = (file: File) => run('new', async () => {
     const kind = file.type.startsWith('video/') ? 'video' : 'image';
-    const stored = await uploadMedia(file, kind === 'video' ? 'video' : 'ad', setStatus);
+    const stored = await uploadMedia(file, kind === 'video' ? 'video' : 'ad', setStatus, kind === 'video' ? { signal: cancel.start() } : {});
     const durationSeconds = kind === 'video' ? secondsForVideo(await videoSeconds(stored.file)) : IMAGE_SECONDS;
-    edit('ads', current => [...current, { id: newId(current.map(ad => ad.id)), name: nameFromFile(file.name), kind, url: stored.url, poster: null, durationSeconds, active: true }]);
+    edit('ads', current => [...current, { id: newId(current.map(ad => ad.id)), name: nameFromFile(file.name), kind, url: stored.url, ...(stored.sources ? { sources: stored.sources } : {}), poster: null, durationSeconds, active: true }]);
   });
   const addPoster = (id: string, file: File) => run(id, async () => { const stored = await uploadMedia(file, 'poster', setStatus); change(id, { poster: stored.url }); });
   function move(id: string, by: -1 | 1) {
@@ -46,7 +51,8 @@ function Panel() {
     <label className="venue-switch"><input type="checkbox" role="switch" checked={settings.adsOnPhones} data-testid="ads-phones" onChange={event => edit('settings', current => ({ ...current, adsOnPhones: event.target.checked }))} /><Bi en="Show a small ad on phones" ar="عرض إعلان صغير على الهواتف" /></label>
 
     <div className="ads-upload"><UploadField label="Add a picture or a video / إضافة صورة أو فيديو" accept={`${IMAGES},video/mp4,video/webm`} status={status} disabled={!!busy || full} onFile={file => void add(file)} />
-      <BiNote en="Best size: the same shape as the screen, 1920 × 1080 or 1080 × 1920. Another shape shows whole, with black bars. Videos are reduced to 720p." ar="أفضل مقاس: نفس شكل الشاشة، 1920 × 1080 أو 1080 × 1920. أي شكل آخر يظهر كاملًا مع حواف سوداء. تُصغَّر الفيديوهات إلى 720p." /></div>
+      <BiNote en="Best size: the same shape as the screen, 1920 × 1080 or 1080 × 1920. Another shape shows whole, with black bars. Videos keep their picture up to 1920 × 1080." ar="أفضل مقاس: نفس شكل الشاشة، 1920 × 1080 أو 1080 × 1920. أي شكل آخر يظهر كاملًا مع حواف سوداء. تحتفظ الفيديوهات بصورتها حتى 1920 × 1080." />
+      <CancelUpload cancel={cancel} /></div>
     {full && <p className="venue-warn"><Bi en={`At most ${LIMITS.ads} ads`} ar={`${LIMITS.ads} إعلانًا كحد أقصى`} /></p>}
     {error && <p className="cms-field-error" role="alert">{error}</p>}
 

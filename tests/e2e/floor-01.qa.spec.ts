@@ -148,7 +148,7 @@ test('missing start, unsupported destinations and unknown accessibility fail clo
   await expect(page.getByTestId('playback-toggle')).toHaveCount(0);
   await page.getByRole('checkbox').uncheck();
   for (const [code, note] of [['F-17', 'Navigation is unavailable'], ['F-49', 'do not establish its walking surface'], ['F-57', 'Navigation remains unavailable']]) {
-    await cardAction(page, `B03-01-${code}`, 'Go here'); // these blocks are not in the destination select (D061)
+    await cardAction(page, `B03-01-${code}`, 'Go there'); // these blocks are not in the destination select (D061)
     await expect(page.getByTestId('route-status')).toHaveClass(/\bunavailable\b/);
     await expect(page.getByTestId('destination-select').locator(`option[value="B03-01-${code}"]`)).toHaveCount(1); // the chosen room is still shown in the select
     await expect(page.getByTestId('room-details').locator('.room-navigation-note')).toContainText(note);

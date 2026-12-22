@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 // Start point behaviour with the real GF and 01 data, driven through the UI the way a visitor does it.
-// Bug 1: changing the start must stop the playing route and wait for an explicit Go. Bug 2: an explicit start survives floor changes and Go here.
+// Bug 1: changing the start must stop the playing route and wait for an explicit Go. Bug 2: an explicit start survives floor changes and Go there.
 import React from 'react';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -36,7 +36,7 @@ const setStart = (id: string) => fireEvent.change(screen.getByTestId('start-sele
 const setDestination = (id: string) => fireEvent.change(screen.getByTestId('destination-select'), { target: { value: id } });
 const goFloor = async (id: string) => { fireEvent.change(screen.getByTestId('floor-select'), { target: { value: id } }); await waitFor(() => expect((screen.getByTestId('floor-select') as HTMLSelectElement).value).toBe(id)); await waitFor(() => expect(screen.getByTestId('floor-name').textContent).toContain(id === '01' ? 'First' : 'Ground')); };
 const openCard = (roomId: string) => { fireEvent.click(screen.getByRole('button', { name: 'Browse' })); fireEvent.click(screen.getByTestId('room-directory').querySelector(`[data-room-id="${roomId}"]`)!); return screen.findByTestId('room-details'); };
-const card = async (roomId: string, action: 'Start here' | 'Go here') => { const details = await openCard(roomId); fireEvent.click(within(details).getByRole('button', { name: action })); };
+const card = async (roomId: string, action: 'Start from there' | 'Go there') => { const details = await openCard(roomId); fireEvent.click(within(details).getByRole('button', { name: action })); };
 const playingSameFloorRoute = async () => { setDestination(GF.exhibition); await waitFor(() => expect(screen.getByTestId('route-status').className).toContain('ok')); await waitFor(() => expect(phase()).toBe('playing')); };
 const expectNoRoute = async () => {
   await act(async () => { await new Promise(resolve => setTimeout(resolve, 50)); });
@@ -51,9 +51,9 @@ describe('Bug 1: changing the start does not start a route by itself', () => {
     fireEvent.click(screen.getByTestId('route-go'));
     await waitFor(() => expect(screen.getByTestId('route-status').className).toContain('ok')); await waitFor(() => expect(phase()).toBe('playing'));
   });
-  it('room card Start here stops the route and waits for Go', async () => {
+  it('room card Start from there stops the route and waits for Go', async () => {
     mount(); await playingSameFloorRoute();
-    await card(GF.other, 'Start here'); expect(value('start-select')).toBe(GF.other); await expectNoRoute();
+    await card(GF.other, 'Start from there'); expect(value('start-select')).toBe(GF.other); await expectNoRoute();
     fireEvent.click(screen.getByTestId('route-go')); await waitFor(() => expect(screen.getByTestId('route-status').className).toContain('ok'));
   });
   it('Use default starting point stops the route and waits for Go', async () => {
@@ -67,17 +67,17 @@ describe('Bug 1: changing the start does not start a route by itself', () => {
     fireEvent.click(screen.getByTestId('route-go'));
     const dialog = await screen.findByRole('dialog'); expect(dialog.textContent).toContain('Library');
   });
-  it('Go here on the already chosen destination also computes the route', async () => {
+  it('Go there on the already chosen destination also computes the route', async () => {
     mount(); await playingSameFloorRoute(); setStart(GF.lobbyless); await expectNoRoute();
-    await card(GF.exhibition, 'Go here'); await waitFor(() => expect(screen.getByTestId('route-status').className).toContain('ok'));
+    await card(GF.exhibition, 'Go there'); await waitFor(() => expect(screen.getByTestId('route-status').className).toContain('ok'));
   });
 });
 
-describe('Bug 2: an explicit start is kept across floors and Go here', () => {
+describe('Bug 2: an explicit start is kept across floors and Go there', () => {
   const dialogStart = async (name: string) => { const dialog = await screen.findByRole('dialog'); expect(dialog.textContent).toContain(name); return dialog; };
-  it('01 Start here, switch to GF, Go here on a GF room: starts at the 01 room (down)', async () => {
-    mount(); await goFloor('01'); await card(L1.lobby, 'Start here'); await goFloor('GF');
-    expect(value('start-select')).toBe(L1.lobby); await card(GF.exhibition, 'Go here');
+  it('01 Start from there, switch to GF, Go there on a GF room: starts at the 01 room (down)', async () => {
+    mount(); await goFloor('01'); await card(L1.lobby, 'Start from there'); await goFloor('GF');
+    expect(value('start-select')).toBe(L1.lobby); await card(GF.exhibition, 'Go there');
     expect(value('start-select')).toBe(L1.lobby); await dialogStart('Library');
     fireEvent.click(screen.getByRole('button', { name: /Escalator route/ })); await waitFor(() => expect(screen.getByTestId('route-status').className).toContain('ok'));
     await waitFor(() => expect((window as unknown as { __playback: { floor: () => string } }).__playback.floor()).toBe('01'));
@@ -86,13 +86,13 @@ describe('Bug 2: an explicit start is kept across floors and Go here', () => {
     mount(); setStart(L1.lobby); await goFloor('01'); await goFloor('GF'); expect(value('start-select')).toBe(L1.lobby);
     setDestination(GF.exhibition); expect(value('start-select')).toBe(L1.lobby); await dialogStart('Library');
   });
-  it('GF Start here, switch to 01, Go here on a 01 room: starts at the GF room (up)', async () => {
-    mount(); await card(GF.lobbyless, 'Start here'); await goFloor('01');
-    expect(value('start-select')).toBe(GF.lobbyless); await card(L1.lobby, 'Go here');
+  it('GF Start from there, switch to 01, Go there on a 01 room: starts at the GF room (up)', async () => {
+    mount(); await card(GF.lobbyless, 'Start from there'); await goFloor('01');
+    expect(value('start-select')).toBe(GF.lobbyless); await card(L1.lobby, 'Go there');
     expect(value('start-select')).toBe(GF.lobbyless); await dialogStart('Clinic');
   });
   it('the explicit start is replaced only by the visitor: Use default starting point still resets it', async () => {
-    mount(); await goFloor('01'); await card(L1.lobby, 'Start here'); await goFloor('GF');
+    mount(); await goFloor('01'); await card(L1.lobby, 'Start from there'); await goFloor('GF');
     fireEvent.click(screen.getByRole('button', { name: 'Navigate' })); fireEvent.click(screen.getByText('Use default starting point')); expect(value('start-select')).toBe('');
   });
 });

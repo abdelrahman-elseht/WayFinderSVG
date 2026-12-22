@@ -3,7 +3,8 @@
 .wayfinding-app[data-phone]{--ph-gap:12px;--ph-target:52px;height:100dvh;min-height:0;overflow:hidden}
 .wayfinding-app[data-phone] .app-header{min-height:52px;padding:4px max(12px,env(safe-area-inset-right)) 4px max(12px,env(safe-area-inset-left));gap:8px}
 .wayfinding-app[data-phone] .app-header .brand-icon{width:34px;height:38px}
-.wayfinding-app[data-phone] :is(.reset-kiosk,.building-heading,.header-divider,.header-audio,.brand small){display:none}
+.wayfinding-app[data-phone] :is(.reset-kiosk,.building-heading,.header-divider,.brand small){display:none}
+.wayfinding-app[data-phone] .header-audio{flex:none;width:44px;height:44px}
 .wayfinding-app[data-phone] .main-layout{flex:1;min-height:0;flex-direction:column}
 .wayfinding-app[data-phone] .map-workspace{flex:1;min-height:0}
 .wayfinding-app[data-phone] .map-canvas{inset:0}
@@ -75,10 +76,11 @@
 .ph-list>button>svg{color:var(--brand)}.ph-logo{width:36px;height:36px;flex:none}
 /* The room card is the Low reach strip's, with that strip's tokens at phone size. */
 .ph-card{--lr-t:48px;--lr-g:10px;--lr-r:14px;--lr-body:16px;--lr-small:14px;--lr-head:20px;height:min(56dvh,440px);min-height:0}
-.wayfinding-app[data-phone] .ph-card .lr-dock .rp-card{border:0;border-radius:12px;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,34%) minmax(0,1fr)}
+.wayfinding-app[data-phone] .ph-card .lr-dock .rp-card{border:0;border-radius:12px}
 .wayfinding-app[data-phone] .ph-card .lr-dock .pc-card{display:block;height:auto}
 .ph-card:has(.pc-card){height:auto}
-.wayfinding-app[data-phone] .ph-card .rp-actions{grid-template-columns:minmax(0,1fr) minmax(0,2fr)}
+/* A short phone: more of the screen for the sheet and less of it for the picture, so that some text stays in view. */
+@media(max-height:700px){.ph-card{height:68dvh}.wayfinding-app[data-phone] .ph-card{--rp-phone-hero:22%;--rp-play-big:44px}}
 /* The quick buttons (feature 5) as one even row of the first sheet. */
 .ph-sheet .quick-places{flex-wrap:nowrap;gap:6px}
 .ph-sheet .quick-places[data-asking]{flex-wrap:wrap}
