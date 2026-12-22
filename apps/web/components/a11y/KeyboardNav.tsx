@@ -11,13 +11,14 @@ import type { Language, Room } from '@wayfinding/map-engine';
 import { getDirection, t } from '@wayfinding/i18n';
 import { searchRooms } from '@wayfinding/search';
 import { roomName } from '../../lib/display-name';
+import { blockLabel, blockReason } from '../../lib/destination-block';
 import './kb-nav.css';
 
 export type KbRouteState = 'none' | 'finding' | 'choose' | 'ready' | 'failed';
 export interface KeyboardNavProps {
   language: Language;
   /** Public rooms of every floor the visitor may choose from. */
-  rooms: readonly Pick<Room, 'id' | 'code' | 'name' | 'aliases'>[];
+  rooms: readonly Pick<Room, 'id' | 'code' | 'name' | 'aliases' | 'place' | 'availability'>[];
   destination: { name: string; code: string } | null;
   route: KbRouteState;
   /** Step texts in the current language. */
@@ -50,7 +51,12 @@ export function KeyboardNav({ language, rooms, destination, route, steps, stepIn
   const countText = !query.trim() ? '' : !matches.length ? t(language, 'kbNoMatches') : matches.length === 1 ? t(language, 'kbMatch1') : fill(t(language, 'kbMatch2'), { n: matches.length });
   const stepLine = (index: number) => fill(t(language, 'kbStepOf'), { n: index + 1, total: steps.length, text: steps[index] ?? '' });
 
-  function choose(id: string) { setQuery(''); pendingFocus.current = true; onChoose(id); }
+  function choose(id: string) {
+    // A blocked room stays in the results, so a visitor who looks for it hears why instead of "no matches".
+    const room = shown.find(item => item.id === id);
+    if (blockLabel(room, language)) { say(`${roomName(room!, language)}. ${blockReason(room, language) || blockLabel(room, language)}`); return; }
+    setQuery(''); pendingFocus.current = true; onChoose(id);
+  }
   function go(index: number, prefix = '') {
     const clamped = Math.min(steps.length - 1, Math.max(0, index));
     const edge = index < 0 ? 'kbFirst' : index > steps.length - 1 ? 'kbLast' : '';
@@ -108,7 +114,7 @@ export function KeyboardNav({ language, rooms, destination, route, steps, stepIn
         <p id="kb-search-hint" className="kb-hint">{t(language, 'kbSearchHint')}</p>
         <p id="kb-count" role="status" aria-live="polite">{countText}</p>
         {shown.length > 0 && <ul ref={list} aria-label={t(language, 'kbMatchList')}>
-          {shown.map(room => <li key={room.id}><button type="button" className="kb-match" onClick={() => choose(room.id)}>{`${roomName(room, language)}, ${room.code}`}</button></li>)}
+          {shown.map(room => <li key={room.id}><button type="button" className="kb-match" onClick={() => choose(room.id)}>{[roomName(room, language), room.code, blockLabel(room, language)].filter(Boolean).join(', ')}</button></li>)}
         </ul>}
       </div>
       {destination && <div className="kb-summary">

@@ -64,7 +64,7 @@ export function displayName(name: string, language: Language): string {
   return result;
 }
 
-/** The name of a room in `language`, formatted for display. */
-export function roomName(room: Pick<Room, 'name'>, language: Language): string {
-  return displayName(room.name[language], language);
+/** The name of a room in `language`, formatted for display. A shop's name is a brand and shows exactly as staff typed it (ZARA stays ZARA). */
+export function roomName(room: Pick<Room, 'name' | 'place'>, language: Language): string {
+  return room.place ? room.name[language] : displayName(room.name[language], language);
 }
