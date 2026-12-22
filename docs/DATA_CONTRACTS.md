@@ -83,6 +83,7 @@ Adding a feature on top of it:
 - CMS tab: edit only its file in `components/admin/venue/tabs/`, set `ready: true`, use `useVenueCms()` (`draft`, `edit(section, update)`, `problems`, `rooms`).
 - Work the server must do on Publish (such as a point's `link`): one step in `lib/venue/publish-steps.ts`.
 - Closures: `updateClosures(current => next)` in `lib/venue-store.ts`.
+- Quick buttons (D093): `facilityPlaces()` in `lib/quick-places.ts` lists the tagged rooms and typed points; `nearestPlace()` in `lib/nearest-place.ts` picks one.
 - Shops (D091): `lib/apply-places.ts` puts `places` into the rooms before the app reads them. Such a room carries `Room.place = { status, logo, drawing: { name, category } }`; its `name`, `category`, `aliases` and content are already the shop's. Ask `destinationBlock(room)` (`lib/destination-block.ts`, D092) before sending a visitor anywhere.
 - New field: `types.ts`, the section's file, and this table. New ids come from `newId()`.
 

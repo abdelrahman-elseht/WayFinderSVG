@@ -5,7 +5,8 @@ import { useId, useState, type ReactNode } from 'react';
 import type { RoomCategory } from '@wayfinding/map-engine';
 import { t } from '@wayfinding/i18n';
 import type { PlaceStatus, VenueFloorId, VenuePlace } from '../../../../lib/venue';
-import { LIMITS, VENUE_FLOORS } from '../../../../lib/venue';
+import { FACILITIES, LIMITS, VENUE_FLOORS, type FacilityType } from '../../../../lib/venue';
+import { FACILITY_NAMES } from '../../../../lib/facility-icons';
 import { PLACE_CATEGORIES, PLACE_STATUSES } from '../../../../lib/venue/places';
 import type { CurationRoomInfo } from '../../../../lib/low-reach-room-ids';
 import { uploadMedia } from '../upload-media';
@@ -68,7 +69,17 @@ function ShopEditor({ room, floorId, place }: { room: CurationRoomInfo; floorId:
   const [upload, setUpload] = useState<{ logo?: string; photo?: string }>({}); const [busy, setBusy] = useState(false); const [failed, setFailed] = useState('');
   const set = (patch: Partial<VenuePlace>) => edit('places', current => current.map(item => item.roomId === room.id ? { ...item, ...patch } : item));
   const problem = (field: string) => problems.find(item => item.section === 'places' && item.id === room.id && item.field === field)?.message;
-  const drawing = <p className="shops-drawing"><Bi en="On the drawing" ar="على الرسم" />: <b dir="ltr">{room.code}</b> · <Bi en={room.name.en} ar={room.name.ar} /></p>;
+  const drawing = <><p className="shops-drawing"><Bi en="On the drawing" ar="على الرسم" />: <b dir="ltr">{room.code}</b> · <Bi en={room.name.en} ar={room.name.ar} /></p>
+    <Field label={<Bi en="Quick button leads here" ar="زر سريع يوصّل إلى هنا" />}>{id => <select id={id} value={draft.roomTags[room.id]?.facility ?? ''} data-testid="shop-facility" onChange={event => setFacility(event.target.value as FacilityType | '')}><option value="">None / لا شيء</option>{FACILITIES.map(type => <option key={type} value={type}>{FACILITY_NAMES[type].en} / {FACILITY_NAMES[type].ar}</option>)}</select>}</Field></>;
+  /** What the block is used for stays when its shop changes, so it lives in the room tags, not in the shop (D093). */
+  function setFacility(facility: FacilityType | '') {
+    edit('roomTags', current => {
+      const { [room.id]: old, ...rest } = current;
+      const { facility: _old, ...tag } = old ?? {};
+      const next = facility ? { ...tag, facility } : tag;
+      return Object.keys(next).length ? { ...rest, [room.id]: next } : rest;
+    });
+  }
   if (!place) return <>
     <h3><bdi>{room.code}</bdi></h3>{drawing}
     <BiNote en="This block shows its name from the drawing. A shop takes the place of that name, its description and its photo." ar="يعرض هذا البلوك اسمه من الرسم. المحل يأخذ مكان الاسم والوصف والصورة." />

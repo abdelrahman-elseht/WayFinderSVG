@@ -180,3 +180,15 @@ omit that connector.
 - Notes and descriptions of **other** blocks can still name a former neighbour (for example "through Reception"): they are free text of the drawing data. Edit the text in the CMS room editor, or the drawing data.
 - A facility tag (`roomTags`) stays on a block when a shop is put on it, by design (D064). Remove the tag if the shop took the place of a toilet or prayer room.
 - Logos are not on roofs: no spare frame time could be shown without the real kiosk.
+
+## Quick buttons and demo places (D093)
+
+- **No real ATM, second exit or screen position exists yet.** Until staff place them the ATM button is hidden and Exit leads to the Main Entrance only.
+- A screen with no position starts at the Main Entrance, which is also the only exit: Exit then draws a route of no length that says you have arrived.
+- **The demo positions are invented** (`npm run demo:seed`). Never leave them on a real screen: run `npm run demo:remove`, which also discards CMS edits made while the demo was on.
+- "Exit" is a way out for visitors, not an evacuation route (P6).
+- Phones (390 px): the buttons are hidden while a route is open, for lack of room. The header, the floor switch and the captions are already cramped at this width; the phone layout is phase 3 (T302).
+- Nearest was checked by walk length against every candidate by test, not by hand on the printed plan from ten starts per floor (the acceptance line of feature 5).
+- Not proven on the real kiosk, a real phone or touch screen, or with a screen reader; the spoken question was not heard.
+- Block types are set in the Shops tab only; floor 02 blocks are tagged there too.
+
