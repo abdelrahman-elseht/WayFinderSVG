@@ -7,7 +7,7 @@ import type { Language, Room } from '@wayfinding/map-engine';
 import { t } from '@wayfinding/i18n';
 import { roomName } from '../../lib/display-name';
 
-type ListRoom = Pick<Room, 'id' | 'code' | 'name' | 'category'>;
+type ListRoom = Pick<Room, 'id' | 'code' | 'name' | 'category' | 'floorId'>;
 export interface CategoryOption { id: string; label: string }
 export interface FloorOption { id: string; name: string }
 

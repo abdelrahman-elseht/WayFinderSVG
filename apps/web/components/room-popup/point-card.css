@@ -1,0 +1,10 @@
+/* The card of a point (PointCard.tsx). Sizes and colours come from room-popup.css; the card has no photo, so its head replaces the hero. */
+.pc-head{position:relative;display:flex;align-items:center;gap:var(--rp-gap-m);padding:var(--rp-gap-m) var(--rp-pad) 0;padding-inline-end:calc(var(--rp-close) + 2 * var(--rp-gap) + 6px);min-height:calc(var(--rp-close) + 2 * var(--rp-gap))}
+.pc-sign{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--brand-navy);color:var(--white)}
+.pc-sign svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pc-text{min-width:0}.pc-text .rp-title{overflow-wrap:anywhere}
+.pc-text .rp-meta{margin:4px 0 0;color:inherit}
+.pc-card .rp-close{background:var(--brand-soft)}
+.pc-card .rp-actions{margin-top:0}
+.lr-dock .rp-card.pc-card{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+@media(forced-colors:active){.pc-sign{border:2px solid CanvasText;background:Canvas;color:CanvasText}}

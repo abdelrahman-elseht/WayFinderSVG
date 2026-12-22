@@ -1,0 +1,30 @@
+'use client';
+// Owns: the small card of a point without a block (T206): its sign, name, floor, close, Start here and Go here. RoomPopupCard.tsx shows it in place of
+// the room card, so the floating pop-up and the Low reach strip both get it with their own placement, focus and Escape.
+// Does not own: the marker on the map (../map-render/PointMarkers.tsx) or what the buttons do (../WayfindingApp.tsx).
+import type { Ref } from 'react';
+import { X } from 'lucide-react';
+import type { Floor, Language } from '@wayfinding/map-engine';
+import { t } from '@wayfinding/i18n';
+import { POINT_ICON_PATHS } from '../../lib/facility-icons';
+import { pointIcon, type PointPlace } from '../../lib/places';
+import { SignLabel } from '../a11y/AltText';
+import './point-card.css';
+
+export function PointCard({ place, floor, language, onClose, onStart, onDestination, bodyRef }: {
+  place: PointPlace; floor: Floor; language: Language; onClose?: () => void; onStart?: () => void; onDestination?: () => void; bodyRef?: Ref<HTMLDivElement>;
+}) {
+  return <aside id="room-details" dir={language === 'ar' ? 'rtl' : 'ltr'} className="rp-card pc-card" aria-label={t(language, 'pointDetails')} data-testid="point-details">
+    <div className="pc-head">
+      <span className="pc-sign" aria-hidden="true"><svg viewBox="0 0 24 24"><path d={POINT_ICON_PATHS[pointIcon(place.venuePoint)]} /></svg></span>
+      <div className="pc-text"><h2 className="rp-title"><SignLabel text={place.name[language]} language={language} /></h2><p className="rp-meta">{floor.name[language]}</p></div>
+      <button type="button" className="rp-round rp-close" aria-label={t(language, 'close')} onClick={onClose}><X size={20} strokeWidth={2.5} aria-hidden="true" /></button>
+    </div>
+    <div ref={bodyRef} className="rp-body">
+      <div className="rp-actions">
+        <button type="button" className="rp-btn rp-start" onClick={onStart}><SignLabel text={t(language, 'setStart')} language={language} /></button>
+        <button type="button" className="rp-btn rp-go" onClick={onDestination}><SignLabel text={t(language, 'setDestination')} language={language} /></button>
+      </div>
+    </div>
+  </aside>;
+}
