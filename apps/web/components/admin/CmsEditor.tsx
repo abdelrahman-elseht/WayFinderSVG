@@ -21,12 +21,12 @@ import './cms-studio.css';
 
 const RoomBlockPreview = dynamic(() => import('../RoomBlockPreview'), { ssr: false });
 type KioskProps = { initial: SettingsStoreState; revision: string; curationRooms: Record<CurationFloor, CurationRoomInfo[]> };
-type Props = { floorId: 'GF' | '01'; rooms: Room[]; floor: Floor; contents: RoomContent[]; published: RoomContent[]; revision: string; colorGroups?: ColorGroup[]; initialTab?: CmsTabId; kiosk?: KioskProps };
+type Props = { floorId: 'GF' | '01' | '02'; rooms: Room[]; floor: Floor; contents: RoomContent[]; published: RoomContent[]; revision: string; colorGroups?: ColorGroup[]; initialTab?: CmsTabId; kiosk?: KioskProps };
 const CATEGORY_AR: Record<string, string> = { laboratory: 'مختبرات', restroom: 'دورات المياه', office: 'مكاتب', circulation: 'ممرات', service: 'خدمات', public: 'أماكن عامة', other: 'أخرى' };
 const categoryLabel = (value: string) => CATEGORY_AR[value] ? `${value} / ${CATEGORY_AR[value]}` : value;
 const emptyLocalized = (): Localized => ({ en: '', ar: '' });
 const text = (value: string | null | undefined) => value || '';
-const FLOOR_OPTIONS = [['GF', 'Ground Floor / الطابق الأرضي'], ['01', 'First Floor / الطابق الأول']] as const;
+const FLOOR_OPTIONS = [['GF', 'Ground Floor / الطابق الأرضي'], ['01', 'First Floor / الطابق الأول'], ['02', 'Second Floor / الطابق الثاني']] as const;
 
 function validate(contents: RoomContent[]) {
   const errors: string[] = [];

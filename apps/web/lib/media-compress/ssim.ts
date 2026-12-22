@@ -26,3 +26,19 @@ export function structuralSimilarity(a: Pixels, b: Pixels): number {
   }
   return total / windows;
 }
+
+/** The picture as it looks on a flat background of one grey level: colour x alpha + shade x (1 - alpha). */
+function flatten(picture: Pixels, shade: number): Pixels {
+  const { data, width, height } = picture; const flat = new Uint8ClampedArray(width * height * 4);
+  for (let index = 0; index < flat.length; index += 4) {
+    const alpha = data[index + 3]! / 255; const rest = shade * (1 - alpha);
+    flat[index] = data[index]! * alpha + rest; flat[index + 1] = data[index + 1]! * alpha + rest; flat[index + 2] = data[index + 2]! * alpha + rest; flat[index + 3] = 255;
+  }
+  return { width, height, data: flat };
+}
+
+/**
+ * The score of a picture with transparency: the worse of its scores on white and on black. The plain score reads colour only, so a black logo on a
+ * transparent background would score 1 even if its shape were lost.
+ */
+export const transparentSimilarity = (a: Pixels, b: Pixels): number => Math.min(...[255, 0].map(shade => structuralSimilarity(flatten(a, shade), flatten(b, shade))));

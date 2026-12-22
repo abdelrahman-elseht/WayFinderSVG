@@ -1,8 +1,11 @@
 // Owns: the message shapes between avif-client.ts (main thread) and avif-worker.ts. Types only.
 export type AvifStageName = 'primary' | 'rescue' | 'lastResort';
 
+/** `logo` encodes at full colour resolution and measures transparency too (D090); `photo` is the default. */
+export type AvifProfile = 'photo' | 'logo';
+
 /** Hands the worker the resized reference picture (RGBA, transferred) every later stage measures against. Answered with `ready` once the encoder is loaded. */
-export type AvifInitRequest = { type: 'init'; width: number; height: number; pixels: ArrayBuffer };
+export type AvifInitRequest = { type: 'init'; width: number; height: number; pixels: ArrayBuffer; profile?: AvifProfile };
 /** Runs one stage of the search under `cap` bytes; `speed` is the search speed, `rescueSpeed` the speed of the rescue stage's single re-encode. */
 export type AvifRunRequest = { type: 'run'; id: number; stage: AvifStageName; cap: number; speed: number; rescueSpeed: number };
 export type AvifWorkerRequest = AvifInitRequest | AvifRunRequest;

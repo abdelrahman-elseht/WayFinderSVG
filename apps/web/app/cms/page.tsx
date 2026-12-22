@@ -1,10 +1,8 @@
 import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { adminAuthorized } from '../../lib/admin-auth';
-import { contentRevision, isCmsFloorId, readContentState } from '../../lib/content-store';
+import { cmsFloorSource, contentRevision, isCmsFloorId, readContentState } from '../../lib/content-store';
 import type { Floor, Room } from '@wayfinding/map-engine';
-import floor from '@data/buildings/B03/GF.json';
-import firstFloor from '@data/buildings/B03/01.json';
 import CmsEditor from '../../components/admin/CmsEditor';
 import { isCmsTab } from '../../components/admin/cms-tab-ids';
 import { CURATION_ROOMS } from '../../lib/low-reach-room-ids';
@@ -18,7 +16,7 @@ export default async function CmsPage({ searchParams }: { searchParams: Promise<
   const requested = params.floorId ?? 'GF';
   const initialTab = isCmsTab(params.tab) ? params.tab : 'rooms';
   const floorId = isCmsFloorId(requested) ? requested : 'GF';
-  const data = floorId === 'GF' ? floor : firstFloor;
+  const data = cmsFloorSource(floorId).floor;
   const state = await readContentState(floorId);
   const settings = await readSettingsState();
   return <CmsEditor floorId={floorId} rooms={data.rooms as Room[]} floor={data.floor as Floor} contents={state.draft} published={state.published} colorGroups={state.draftColorGroups} revision={contentRevision(state, floorId)} initialTab={initialTab} kiosk={{ initial: settings, revision: settingsRevision(settings), curationRooms: CURATION_ROOMS }} />;

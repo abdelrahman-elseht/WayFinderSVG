@@ -3,7 +3,7 @@
 // The quality model (SSIM floor, grid search, rescue cap, encoder settings) is ported from NexTapCodex release/staging (0268f0a)
 // workers/phase1-foundation/src/browser-media/{automatic-compression-worker.ts, quality-search.ts} and domain/media-slots.ts.
 
-export type MediaKind = 'image' | 'video' | 'poster';
+export type MediaKind = 'image' | 'video' | 'poster' | 'logo';
 
 /**
  * A stored image slot: the largest box the kiosk ever paints the picture in, plus the byte caps of the quality search.
@@ -32,7 +32,15 @@ export const IMAGE_SLOT: ImageSlot = { width: 1152, height: 705, longSide: 1152,
  * 1280 px wide), so 960 x 540 (16:9, 1.35x the box) is it: never cropped, never upscaled.
  */
 export const POSTER_SLOT: ImageSlot = { width: 960, height: 540, longSide: 960, cap: 36 * 1024, rescueCap: 52 * 1024 };
-export const slotFor = (kind: Exclude<MediaKind, 'video'>): ImageSlot => (kind === 'poster' ? POSTER_SLOT : IMAGE_SLOT);
+/**
+ * Shop logo (`logo.ts`, D090). `side` is the square file it is stored in: the logo is scaled to fit inside it (never cropped, never upscaled) and centred on
+ * transparent pixels. Largest box it is painted in: the 72 px card badge at the card's 2.4 maximum zoom = 173 px; list rows are 40 px (70 px on a 4K
+ * low reach strip). `cap` is what the lossless file and the quality search may use, `rescueCap` the larger cap of a logo that is really a photograph.
+ */
+export const LOGO_SLOT = { side: 192, cap: 12 * 1024, rescueCap: 20 * 1024 } as const;
+/** AVIF settings of a logo: full colour resolution (4:4:4), because 4:2:0 leaves coloured fringes around flat shapes and small letters. */
+export const LOGO_AVIF_SUBSAMPLE = 3;
+export const slotFor = (kind: Exclude<MediaKind, 'video' | 'logo'>): ImageSlot => (kind === 'poster' ? POSTER_SLOT : IMAGE_SLOT);
 
 /**
  * The quality floor: the stored picture must reach this structural similarity to the resized original (NexTap SSIM_FLOOR is 0.95). WayFinder uses 0.96: the

@@ -1,6 +1,6 @@
 // Owns: starting the AVIF worker for one picture, running its search stages one at a time, and tearing it down afterwards (the WASM heap is freed with
 // the worker). Rejects when Worker/WASM is unavailable or the encoder fails, so image.ts can fall back to WebP.
-import type { AvifFound, AvifStageName, AvifWorkerResponse } from './avif-protocol';
+import type { AvifFound, AvifProfile, AvifStageName, AvifWorkerResponse } from './avif-protocol';
 
 export type AvifTrial = { quality: number; bytes: number; ssim: number; speed: number };
 export type AvifSession = {
@@ -9,7 +9,7 @@ export type AvifSession = {
 };
 
 /** Starts a worker holding `pixels` (RGBA, transferred) as the reference every search measures against; resolves when the encoder is loaded. */
-export function openAvifSession(picture: { width: number; height: number; pixels: ArrayBuffer }, onTrial: (trial: AvifTrial) => void = () => {}): Promise<AvifSession> {
+export function openAvifSession(picture: { width: number; height: number; pixels: ArrayBuffer; profile?: AvifProfile }, onTrial: (trial: AvifTrial) => void = () => {}): Promise<AvifSession> {
   return new Promise((resolve, reject) => {
     if (typeof Worker === 'undefined') { reject(new Error('Web Workers are not available.')); return; }
     let worker: Worker;
@@ -31,7 +31,7 @@ export function openAvifSession(picture: { width: number; height: number; pixels
       run: (stage, options) => new Promise((done, fail) => { const id = nextId++; pending.set(id, { resolve: done, reject: fail }); worker.postMessage({ type: 'run', id, stage, ...options }); }),
       close: () => worker.terminate(),
     };
-    const { pixels, width, height } = picture;
-    worker.postMessage({ type: 'init', width, height, pixels }, [pixels]);
+    const { pixels, width, height, profile } = picture;
+    worker.postMessage({ type: 'init', width, height, pixels, profile }, [pixels]);
   });
 }

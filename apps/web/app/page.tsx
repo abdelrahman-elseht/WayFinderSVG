@@ -47,7 +47,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ f
     if (!kiosk || kiosk.buildingId !== buildingId) throw new Error(`Kiosk ${kioskId} is not registered in building ${buildingId}`);
   }
   const floorBundles: FloorBundle[] = await Promise.all((['GF', '01', '02'] as const).map(async id => {
-    if (id === '02') return publishedNavigation(id, secondFloor, secondGraph, secondContent);
+    if (id === '02') return publishedNavigation(id, secondFloor, secondGraph, await publishedContent(id).catch(() => secondContent));
     const ground = id === 'GF';
     const contents = await publishedContent(id).catch(() => ground ? content : firstContent);
     if (ground && diagnosticMode) return { ...registry.getFloor(buildingId, id)!, contents };
