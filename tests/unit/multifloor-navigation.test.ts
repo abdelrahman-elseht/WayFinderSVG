@@ -41,7 +41,7 @@ describe('paired vertical navigation', () => {
     expect(findRoute(unpaired, start.id, destination.id).status).toBe('unconfirmed');
 
     const combined = multiFloorNavigation([ground, first]);
-    expect(combined.edges.find(item => item.id === 'vertical-B03-transition-synthetic')).toMatchObject({
+    expect(combined.edges.find(item => item.id === 'vertical-B03-transition-synthetic-GF-01')).toMatchObject({
       pathType: 'elevator', from: groundLanding.id, to: firstLanding.id, accessibility: 'confirmed',
       restriction: 'open', distance: 0, bidirectional: true,
     });
@@ -53,7 +53,7 @@ describe('paired vertical navigation', () => {
       ground,
       bundle('01', [mismatchedLanding, destination], [edge(mismatchedLanding, destination)]),
     ]);
-    expect(mismatched.edges.some(item => item.id === 'vertical-B03-transition-synthetic')).toBe(false);
+    expect(mismatched.edges.some(item => item.id === 'vertical-B03-transition-synthetic-GF-01')).toBe(false);
     expect(findRoute(mismatched, start.id, destination.id).status).toBe('unavailable');
   });
 

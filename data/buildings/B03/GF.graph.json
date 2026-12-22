@@ -95663,12 +95663,34 @@
       "status": "candidate"
     },
     {
-      "id": "B03-GF-admin-node-lift-transition",
+      "id": "B03-GF-admin-node-lift-4",
       "buildingId": "B03",
       "floorId": "GF",
       "point": [
-        2682.6442579209856,
-        1525.9309489996467
+        2693.1,
+        1477.05
+      ],
+      "type": "elevator",
+      "status": "candidate",
+      "transitionId": "B03-transition-lift-4",
+      "transitionName": "Lift 4",
+      "transitionAccessibility": "unknown",
+      "transitionRestriction": "unknown",
+      "adminReview": {
+        "kind": "admin-drawing-review",
+        "sourceReference": "maps/B03/GF/source/0002.json#0002-path-10443",
+        "note": "Placed in front of the source-marked casing of Lift 4 (B03-GF-elevator-4). Which car is which on each floor comes from the product owner. Public access and step-free suitability remain unverified.",
+        "status": "candidate",
+        "accessibility": "unknown"
+      }
+    },
+    {
+      "id": "B03-GF-admin-node-lift-5",
+      "buildingId": "B03",
+      "floorId": "GF",
+      "point": [
+        2683.41,
+        1524.24
       ],
       "type": "elevator",
       "status": "candidate",
@@ -95679,29 +95701,53 @@
       "adminReview": {
         "kind": "admin-drawing-review",
         "sourceReference": "maps/B03/GF/source/0002.json#0002-path-10475",
-        "note": "Placed at the source-marked Lift 5 landing closest to Valve Room G-10. A reviewed corridor approach joins the G-10-side route network. Inter-floor continuity, public access, and step-free suitability remain unverified.",
+        "note": "Placed in front of the source-marked casing of Lift 5 (B03-GF-elevator-5). Which car is which on each floor comes from the product owner. Public access and step-free suitability remain unverified.",
         "status": "candidate",
         "accessibility": "unknown"
       }
     },
     {
-      "id": "B03-GF-admin-node-escalator-transition",
+      "id": "B03-GF-admin-node-escalator-1",
       "buildingId": "B03",
       "floorId": "GF",
       "point": [
-        2197.7668709815625,
-        1426.5438294175476
+        2165.36,
+        1449.5
       ],
       "type": "escalator",
       "status": "candidate",
       "transitionId": "B03-transition-escalator-west",
-      "transitionName": "West Escalator",
+      "transitionName": "Escalator 1",
       "transitionAccessibility": "unknown",
       "transitionRestriction": "unknown",
+      "transitionDirection": "down",
       "adminReview": {
         "kind": "admin-drawing-review",
         "sourceReference": "maps/B03/GF/source/0001.json#0001-path-08616",
-        "note": "Placed just beyond the south landing of the source-marked west escalator, opposite the First Floor landing and facing the corridor approach to Security Room G-22. The candidate approach follows open drawing area. Inter-floor continuity, public access, and step-free suitability remain unverified.",
+        "note": "Placed in front of the source-marked casing of Escalator 1 (B03-GF-escalator-west). The direction comes from the product owner, not from the drawing. Public access and step-free suitability remain unverified.",
+        "status": "candidate",
+        "accessibility": "unknown"
+      }
+    },
+    {
+      "id": "B03-GF-admin-node-escalator-2",
+      "buildingId": "B03",
+      "floorId": "GF",
+      "point": [
+        2209.32,
+        1449.54
+      ],
+      "type": "escalator",
+      "status": "candidate",
+      "transitionId": "B03-transition-escalator-east",
+      "transitionName": "Escalator 2",
+      "transitionAccessibility": "unknown",
+      "transitionRestriction": "unknown",
+      "transitionDirection": "up",
+      "adminReview": {
+        "kind": "admin-drawing-review",
+        "sourceReference": "maps/B03/GF/source/0001.json#0001-path-08684",
+        "note": "Placed in front of the source-marked casing of Escalator 2 (B03-GF-escalator-east). The direction comes from the product owner, not from the drawing. Public access and step-free suitability remain unverified.",
         "status": "candidate",
         "accessibility": "unknown"
       }
@@ -98990,52 +99036,6 @@
       ]
     },
     {
-      "id": "B03-GF-admin-escalator-approach",
-      "from": "B03-GF-admin-node-escalator-transition",
-      "to": "B03-GF-v2-j-aafca631b91d",
-      "floorId": "GF",
-      "pathType": "corridor",
-      "distance": 42.76673716632708,
-      "distanceUnit": "map-unit",
-      "accessibility": "unknown",
-      "restriction": "unknown",
-      "status": "candidate",
-      "bidirectional": true,
-      "geometry": [
-        [
-          2197.7668709815625,
-          1426.5438294175476
-        ],
-        [
-          2232.928572699911,
-          1450.888203308112
-        ]
-      ]
-    },
-    {
-      "id": "B03-GF-admin-ede7dd6f37ed4c97875aaeef07ea7c06",
-      "from": "B03-GF-admin-node-lift-transition",
-      "to": "B03-GF-v2-j-9b013a41491c",
-      "floorId": "GF",
-      "pathType": "corridor",
-      "distance": 19.444621908783564,
-      "distanceUnit": "map-unit",
-      "accessibility": "unknown",
-      "restriction": "unknown",
-      "status": "candidate",
-      "bidirectional": true,
-      "geometry": [
-        [
-          2682.6442579209856,
-          1525.9309489996467
-        ],
-        [
-          2664.7082949759597,
-          1518.4213182224246
-        ]
-      ]
-    },
-    {
       "id": "B03-GF-admin-7f222d7f6602422a93aef8099d3630d5",
       "from": "B03-GF-v2-j-9b013a41491c",
       "to": "B03-GF-v2-j-9e511ecb3437",
@@ -99055,6 +99055,190 @@
         [
           2653.8211375640544,
           1571.275157514887
+        ]
+      ]
+    },
+    {
+      "id": "B03-GF-admin-lift-4-approach-1",
+      "from": "B03-GF-admin-node-lift-4",
+      "to": "B03-GF-v2-j-de925df8482a",
+      "floorId": "GF",
+      "pathType": "corridor",
+      "distance": 26.565480031110322,
+      "distanceUnit": "map-unit",
+      "accessibility": "unknown",
+      "restriction": "unknown",
+      "status": "candidate",
+      "bidirectional": true,
+      "geometry": [
+        [
+          2693.1,
+          1477.05
+        ],
+        [
+          2675.6091491756747,
+          1457.0551289895502
+        ]
+      ]
+    },
+    {
+      "id": "B03-GF-admin-lift-4-approach-2",
+      "from": "B03-GF-admin-node-lift-4",
+      "to": "B03-GF-v2-j-9b013a41491c",
+      "floorId": "GF",
+      "pathType": "corridor",
+      "distance": 50.176437554226936,
+      "distanceUnit": "map-unit",
+      "accessibility": "unknown",
+      "restriction": "unknown",
+      "status": "candidate",
+      "bidirectional": true,
+      "geometry": [
+        [
+          2693.1,
+          1477.05
+        ],
+        [
+          2664.7082949759597,
+          1518.4213182224246
+        ]
+      ]
+    },
+    {
+      "id": "B03-GF-admin-lift-5-approach-1",
+      "from": "B03-GF-admin-node-lift-5",
+      "to": "B03-GF-v2-j-9b013a41491c",
+      "floorId": "GF",
+      "pathType": "corridor",
+      "distance": 19.585985510943722,
+      "distanceUnit": "map-unit",
+      "accessibility": "unknown",
+      "restriction": "unknown",
+      "status": "candidate",
+      "bidirectional": true,
+      "geometry": [
+        [
+          2683.41,
+          1524.24
+        ],
+        [
+          2664.7082949759597,
+          1518.4213182224246
+        ]
+      ]
+    },
+    {
+      "id": "B03-GF-admin-lift-5-approach-2",
+      "from": "B03-GF-admin-node-lift-5",
+      "to": "B03-GF-v2-j-9e511ecb3437",
+      "floorId": "GF",
+      "pathType": "corridor",
+      "distance": 55.5680377798563,
+      "distanceUnit": "map-unit",
+      "accessibility": "unknown",
+      "restriction": "unknown",
+      "status": "candidate",
+      "bidirectional": true,
+      "geometry": [
+        [
+          2683.41,
+          1524.24
+        ],
+        [
+          2653.8211375640544,
+          1571.275157514887
+        ]
+      ]
+    },
+    {
+      "id": "B03-GF-admin-escalator-1-approach-1",
+      "from": "B03-GF-admin-node-escalator-1",
+      "to": "B03-GF-v2-j-d943b6812169",
+      "floorId": "GF",
+      "pathType": "corridor",
+      "distance": 54.86652696161478,
+      "distanceUnit": "map-unit",
+      "accessibility": "unknown",
+      "restriction": "unknown",
+      "status": "candidate",
+      "bidirectional": true,
+      "geometry": [
+        [
+          2165.36,
+          1449.5
+        ],
+        [
+          2110.49394495989,
+          1449.272436458946
+        ]
+      ]
+    },
+    {
+      "id": "B03-GF-admin-escalator-1-approach-2",
+      "from": "B03-GF-admin-node-escalator-1",
+      "to": "B03-GF-v2-j-aafca631b91d",
+      "floorId": "GF",
+      "pathType": "corridor",
+      "distance": 67.58283158560164,
+      "distanceUnit": "map-unit",
+      "accessibility": "unknown",
+      "restriction": "unknown",
+      "status": "candidate",
+      "bidirectional": true,
+      "geometry": [
+        [
+          2165.36,
+          1449.5
+        ],
+        [
+          2232.928572699911,
+          1450.888203308112
+        ]
+      ]
+    },
+    {
+      "id": "B03-GF-admin-escalator-2-approach-1",
+      "from": "B03-GF-admin-node-escalator-2",
+      "to": "B03-GF-v2-j-d943b6812169",
+      "floorId": "GF",
+      "pathType": "corridor",
+      "distance": 98.82641724275634,
+      "distanceUnit": "map-unit",
+      "accessibility": "unknown",
+      "restriction": "unknown",
+      "status": "candidate",
+      "bidirectional": true,
+      "geometry": [
+        [
+          2209.32,
+          1449.54
+        ],
+        [
+          2110.49394495989,
+          1449.272436458946
+        ]
+      ]
+    },
+    {
+      "id": "B03-GF-admin-escalator-2-approach-2",
+      "from": "B03-GF-admin-node-escalator-2",
+      "to": "B03-GF-v2-j-aafca631b91d",
+      "floorId": "GF",
+      "pathType": "corridor",
+      "distance": 23.647036962101183,
+      "distanceUnit": "map-unit",
+      "accessibility": "unknown",
+      "restriction": "unknown",
+      "status": "candidate",
+      "bidirectional": true,
+      "geometry": [
+        [
+          2209.32,
+          1449.54
+        ],
+        [
+          2232.928572699911,
+          1450.888203308112
         ]
       ]
     }
@@ -124157,12 +124341,34 @@
     ],
     "addedNodes": [
       {
-        "id": "B03-GF-admin-node-lift-transition",
+        "id": "B03-GF-admin-node-lift-4",
         "buildingId": "B03",
         "floorId": "GF",
         "point": [
-          2692,
-          1538
+          2693.1,
+          1477.05
+        ],
+        "type": "elevator",
+        "status": "candidate",
+        "transitionId": "B03-transition-lift-4",
+        "transitionName": "Lift 4",
+        "transitionAccessibility": "unknown",
+        "transitionRestriction": "unknown",
+        "adminReview": {
+          "kind": "admin-drawing-review",
+          "sourceReference": "maps/B03/GF/source/0002.json#0002-path-10443",
+          "note": "Placed in front of the source-marked casing of Lift 4 (B03-GF-elevator-4). Which car is which on each floor comes from the product owner. Public access and step-free suitability remain unverified.",
+          "status": "candidate",
+          "accessibility": "unknown"
+        }
+      },
+      {
+        "id": "B03-GF-admin-node-lift-5",
+        "buildingId": "B03",
+        "floorId": "GF",
+        "point": [
+          2683.41,
+          1524.24
         ],
         "type": "elevator",
         "status": "candidate",
@@ -124173,29 +124379,53 @@
         "adminReview": {
           "kind": "admin-drawing-review",
           "sourceReference": "maps/B03/GF/source/0002.json#0002-path-10475",
-          "note": "Placed at the source-marked Lift 5 landing closest to Valve Room G-10. A reviewed corridor approach joins the G-10-side route network. Inter-floor continuity, public access, and step-free suitability remain unverified.",
+          "note": "Placed in front of the source-marked casing of Lift 5 (B03-GF-elevator-5). Which car is which on each floor comes from the product owner. Public access and step-free suitability remain unverified.",
           "status": "candidate",
           "accessibility": "unknown"
         }
       },
       {
-        "id": "B03-GF-admin-node-escalator-transition",
+        "id": "B03-GF-admin-node-escalator-1",
         "buildingId": "B03",
         "floorId": "GF",
         "point": [
-          2165.7,
-          1405.5
+          2165.36,
+          1449.5
         ],
         "type": "escalator",
         "status": "candidate",
         "transitionId": "B03-transition-escalator-west",
-        "transitionName": "West Escalator",
+        "transitionName": "Escalator 1",
         "transitionAccessibility": "unknown",
         "transitionRestriction": "unknown",
+        "transitionDirection": "down",
         "adminReview": {
           "kind": "admin-drawing-review",
           "sourceReference": "maps/B03/GF/source/0001.json#0001-path-08616",
-          "note": "Placed just beyond the south landing of the source-marked west escalator, opposite the First Floor landing and facing the corridor approach to Security Room G-22. The candidate approach follows open drawing area. Inter-floor continuity, public access, and step-free suitability remain unverified.",
+          "note": "Placed in front of the source-marked casing of Escalator 1 (B03-GF-escalator-west). The direction comes from the product owner, not from the drawing. Public access and step-free suitability remain unverified.",
+          "status": "candidate",
+          "accessibility": "unknown"
+        }
+      },
+      {
+        "id": "B03-GF-admin-node-escalator-2",
+        "buildingId": "B03",
+        "floorId": "GF",
+        "point": [
+          2209.32,
+          1449.54
+        ],
+        "type": "escalator",
+        "status": "candidate",
+        "transitionId": "B03-transition-escalator-east",
+        "transitionName": "Escalator 2",
+        "transitionAccessibility": "unknown",
+        "transitionRestriction": "unknown",
+        "transitionDirection": "up",
+        "adminReview": {
+          "kind": "admin-drawing-review",
+          "sourceReference": "maps/B03/GF/source/0001.json#0001-path-08684",
+          "note": "Placed in front of the source-marked casing of Escalator 2 (B03-GF-escalator-east). The direction comes from the product owner, not from the drawing. Public access and step-free suitability remain unverified.",
           "status": "candidate",
           "accessibility": "unknown"
         }

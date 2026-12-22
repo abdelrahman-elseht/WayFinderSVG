@@ -157,6 +157,7 @@ export default function NavigationEditor({ floorId = 'GF' }: { floorId?: 'GF' | 
   const [transitionName, setTransitionName] = useState('');
   const [transitionAccessibility, setTransitionAccessibility] = useState<'confirmed' | 'inaccessible' | 'unknown'>('unknown');
   const [transitionRestriction, setTransitionRestriction] = useState<'open' | 'closed' | 'unknown'>('unknown');
+  const [transitionDirection, setTransitionDirection] = useState<'up' | 'down' | ''>('');
   const [bendPoints, setBendPoints] = useState<Point[] | null>(null);
   const [bendEdgeId, setBendEdgeId] = useState('');
   const upperFloor = floorId !== 'GF';
@@ -490,6 +491,10 @@ export default function NavigationEditor({ floorId = 'GF' }: { floorId?: 'GF' | 
       setMessage('Name this escalator or lift before placing it.');
       return;
     }
+    if (transitionType === 'escalator' && !transitionDirection && !selectedTransition) {
+      setMessage('Choose whether this escalator goes up or down before placing it.');
+      return;
+    }
     if (!authorNote.trim()) {
       setAuthorNote('Position selected in the admin editor; physical access and step-free suitability are unverified.');
     }
@@ -517,6 +522,7 @@ export default function NavigationEditor({ floorId = 'GF' }: { floorId?: 'GF' | 
           transitionName: selectedTransition?.transitionName || transitionName.trim(),
           transitionAccessibility: selectedTransition?.transitionAccessibility || transitionAccessibility,
           transitionRestriction: selectedTransition?.transitionRestriction || transitionRestriction,
+          ...(transitionType === 'escalator' && transitionDirection ? { transitionDirection } : {}),
         }
       : createCandidateNode(floorId, point, roomId ? 'entrance' : 'junction', roomId, authorSource, note);
     const binding = roomId ? { roomId, nodeId: created.id, sourceReference: authorSource, note } : null;
@@ -788,8 +794,9 @@ export default function NavigationEditor({ floorId = 'GF' }: { floorId?: 'GF' | 
           <h2>Add an escalator or lift landing</h2>
           <p className="muted">The visible floor drawing is selected as evidence. Place this landing, then pair it on the other floor.</p>
           <label>Transition kind<select data-transition-kind value={transitionType} disabled={busy || mode === 'Add transition landing'} onChange={event => { setTransitionType(event.target.value as 'escalator' | 'elevator'); setTransitionId(''); setTransitionName(''); }}>{floorId !== '02' && <option value="escalator">Escalator</option>}<option value="elevator">Lift</option></select></label>
-          <label>Pair with landing<select value={transitionId} disabled={busy} onChange={event => { const candidate = transitionOptions.find(item => item.transitionId === event.target.value); setTransitionId(event.target.value); setTransitionName(candidate?.transitionName || ''); if (candidate) { setTransitionType(candidate.type); setTransitionAccessibility(candidate.transitionAccessibility); setTransitionRestriction(candidate.transitionRestriction); } }}><option value="">Start a new pair</option>{transitionOptions.map(candidate => <option key={candidate.transitionId} value={candidate.transitionId}>{candidate.transitionName} · floor {candidate.floorId} · {candidate.type}</option>)}</select></label>
+          <label>Pair with landing<select value={transitionId} disabled={busy} onChange={event => { const candidate = transitionOptions.find(item => item.transitionId === event.target.value); setTransitionId(event.target.value); setTransitionName(candidate?.transitionName || ''); if (candidate) { setTransitionType(candidate.type); setTransitionAccessibility(candidate.transitionAccessibility); setTransitionRestriction(candidate.transitionRestriction); setTransitionDirection(candidate.transitionDirection ?? ''); } }}><option value="">Start a new pair</option>{transitionOptions.map(candidate => <option key={candidate.transitionId} value={candidate.transitionId}>{candidate.transitionName} · floor {candidate.floorId} · {candidate.type}</option>)}</select></label>
           <label>Transition name<input data-transition-name value={transitionName} disabled={busy || !!selectedTransition} maxLength={80} onChange={event => setTransitionName(event.target.value)} /></label>
+          {transitionType === 'escalator' && <label>Direction<select data-transition-direction value={transitionDirection} disabled={busy || !!selectedTransition} onChange={event => setTransitionDirection(event.target.value as 'up' | 'down' | '')}><option value="">Choose up or down</option><option value="up">Goes up</option><option value="down">Goes down</option></select></label>}
           <button className="primary transition-place-button" disabled={busy} onClick={beginTransitionPlacement}>Place landing on drawing</button>
           <details className="transition-advanced"><summary>Access and status</summary>
             <label>Step-free access<select value={transitionAccessibility} disabled={busy || !!selectedTransition} onChange={event => setTransitionAccessibility(event.target.value as 'confirmed' | 'inaccessible' | 'unknown')}><option value="unknown">Unknown</option><option value="confirmed">Confirmed step-free</option><option value="inaccessible">Not step-free</option></select></label>

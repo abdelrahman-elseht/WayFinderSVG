@@ -9,10 +9,12 @@ import { t } from '@wayfinding/i18n';
 import { POINT_ICON_PATHS } from '../../lib/facility-icons';
 import { pointIcon, type PointPlace } from '../../lib/places';
 import { SignLabel } from '../a11y/AltText';
+import { closureWords } from '../closures/closure-text';
+import '../closures/closures.css';
 import './point-card.css';
 
-export function PointCard({ place, floor, language, onClose, onStart, onDestination, bodyRef }: {
-  place: PointPlace; floor: Floor; language: Language; onClose?: () => void; onStart?: () => void; onDestination?: () => void; bodyRef?: Ref<HTMLDivElement>;
+export function PointCard({ place, floor, language, onClose, onStart, onDestination, closureNote, bodyRef }: {
+  place: PointPlace; floor: Floor; language: Language; onClose?: () => void; onStart?: () => void; onDestination?: () => void; closureNote?: string; bodyRef?: Ref<HTMLDivElement>;
 }) {
   return <aside id="room-details" dir={language === 'ar' ? 'rtl' : 'ltr'} className="rp-card pc-card" aria-label={t(language, 'pointDetails')} data-testid="point-details">
     <div className="pc-head">
@@ -21,9 +23,10 @@ export function PointCard({ place, floor, language, onClose, onStart, onDestinat
       <button type="button" className="rp-round rp-close" aria-label={t(language, 'close')} onClick={onClose}><X size={20} strokeWidth={2.5} aria-hidden="true" /></button>
     </div>
     <div ref={bodyRef} className="rp-body">
+      {closureNote && <p className="rp-closure" role="status" data-testid="room-closure">{closureNote}</p>}
       <div className="rp-actions">
         <button type="button" className="rp-btn rp-start" onClick={onStart}><SignLabel text={t(language, 'setStart')} language={language} /></button>
-        <button type="button" className="rp-btn rp-go" onClick={onDestination}><SignLabel text={t(language, 'setDestination')} language={language} /></button>
+        <button type="button" className="rp-btn rp-go" onClick={onDestination}><SignLabel text={closureNote ? closureWords(language).seeSimilar : t(language, 'setDestination')} language={language} /></button>
       </div>
     </div>
   </aside>;

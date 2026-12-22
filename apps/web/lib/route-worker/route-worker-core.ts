@@ -5,26 +5,29 @@
 // the cache that main-thread code reads (../route-prep.ts).
 // The job mirrors speculationSteps in ../route-prep.ts step for step, with the same graph construction and cache keys, so a worker result is
 // the result the main thread would have computed.
-import type { FloorBundle, NavigationGraph, RouteResult } from '@wayfinding/map-engine';
+import type { NavigationGraph, RouteResult } from '@wayfinding/map-engine';
 import { findRoute, graphFingerprint } from '@wayfinding/routing';
 import { routeProtectedPoints, type VisualRoute } from '../../../../packages/routing/src/visual-route';
 import { routePlaybackPlan } from '../../components/routePlayback';
-import { multiFloorNavigation, reviewedLiftPair, routeGraphForTransition } from '../multi-floor-navigation';
-import { routeEnds, type RouteEnds } from '../point-graph';
-import { partCacheKey, verticalTransitionOptions } from '../route-prep';
+import type { RoutingClosure } from '../../../../packages/routing/src/apply-closures';
+import { closedAreasOn, journeyOf } from '../journey';
+import type { VerticalType } from '../multi-floor-navigation';
+import type { RouteEnds } from '../point-graph';
+import { partCacheKey } from '../route-prep';
 import { routeSmootherFor } from '../route-smoother-cache';
 
-/** Points travel with their stored links; the worker attaches them itself, from the same function as the page. */
+/** Points travel with their stored links and closures as published; the worker applies both itself, on its raw floor graphs, with the page's function. */
 export interface RouteJob extends RouteEnds {
   id: number;
-  /** Floors the route may use, in the main thread's bundle order (fixes merged-graph edge order). */
-  floorIds: string[];
+  /** Floors the route may use, in the main thread's bundle order (fixes merged-graph edge order), with the level that orders escalator directions. */
+  floors: { id: string; level: number }[];
+  closures?: readonly RoutingClosure[];
   startFloorId: string; destinationFloorId: string;
   accessibleOnly: boolean;
 }
 export interface SpeculatedPart { floorId: string; key: string; visual: VisualRoute }
-/** One routed graph: `transitionId` is null for a same-floor route. */
-export interface SpeculatedRoute { transitionId: string | null; route: RouteResult; parts: SpeculatedPart[] }
+/** One routed way of the journey: `transitionId` is null for a same-floor route. */
+export interface SpeculatedRoute { transitionId: VerticalType | null; route: RouteResult; parts: SpeculatedPart[] }
 
 export type WorkerRequest =
   | { type: 'load'; floorId: string; url: string }
@@ -37,50 +40,29 @@ export type WorkerResponse =
   | { type: 'job-done'; id: number }
   | { type: 'job-failed'; id: number };
 
-/** The unsafe-geometry flag the app passes to findRoute for this floor pair. */
-export const unsafeGeometryFor = (startFloorId: string, destinationFloorId: string) => startFloorId !== '02' && destinationFloorId !== '02';
-
 /**
  * The speculative work as small units (one per yield). `emit` receives each finished route with its smoothed parts.
  * Unit order and graph choices match speculationSteps.
  */
 export function* speculate(graphs: ReadonlyMap<string, NavigationGraph>, job: RouteJob, emit: (result: SpeculatedRoute) => void): Generator<void> {
-  const { startFloorId, destinationFloorId, accessibleOnly } = job;
-  const options = { accessibleOnly, unsafeGeometry: unsafeGeometryFor(startFloorId, destinationFloorId) };
-  const smoothParts = function* (graph: NavigationGraph, route: RouteResult, transitionId: string | null) {
+  const bundles = job.floors.flatMap(floor => graphs.has(floor.id) ? [{ floorData: { floor }, graph: graphs.get(floor.id)! }] : []);
+  const journey = journeyOf({ ...job, bundles });
+  if (!journey) return;
+  yield;
+  for (const { transitionId, graph } of journey.ways) {
+    const route = findRoute(graph, journey.startNode, journey.destinationNode, { accessibleOnly: job.accessibleOnly, unsafeGeometry: journey.unsafeGeometry });
+    yield;
     const parts: SpeculatedPart[] = [];
     for (const part of route.status === 'ok' ? routePlaybackPlan(graph, route) : []) {
       const floorGraph = graphs.get(part.floorId);
       if (floorGraph) {
-        const visual = routeSmootherFor(floorGraph, part.floorId)(part.points, { protectedPoints: routeProtectedPoints(floorGraph, route) });
-        parts.push({ floorId: part.floorId, key: partCacheKey(part), visual });
+        const blockedAreas = closedAreasOn(job.closures, part.floorId);
+        const visual = routeSmootherFor(floorGraph, part.floorId)(part.points, { protectedPoints: routeProtectedPoints(floorGraph, route), blockedAreas });
+        parts.push({ floorId: part.floorId, key: partCacheKey(part, blockedAreas), visual });
       }
       yield;
     }
     emit({ transitionId, route, parts });
-  };
-  if (startFloorId === destinationFloorId) {
-    const floorGraph = graphs.get(startFloorId);
-    if (!floorGraph) return;
-    const { graph, startNode, destinationNode } = routeEnds(floorGraph, job);
-    const route = findRoute(graph, startNode, destinationNode, options);
-    yield;
-    yield* smoothParts(graph, route, null);
-    return;
-  }
-  const liftPair = reviewedLiftPair(startFloorId, destinationFloorId);
-  const routeBundles = job.floorIds.flatMap(id => graphs.has(id) ? [{ floorData: { floor: { id } }, graph: graphs.get(id)! } as unknown as FloorBundle] : []);
-  if (routeBundles.length < 2) return;
-  const { graph: routeGraph, startNode, destinationNode } = routeEnds(multiFloorNavigation(routeBundles), job);
-  yield;
-  const ids = routeGraph.edges.filter(edge => edge.id.startsWith('vertical-')).map(edge => edge.id.slice('vertical-'.length));
-  for (const id of new Set(ids)) routeGraphForTransition(routeGraph, id);
-  yield;
-  for (const option of verticalTransitionOptions(routeGraph, startFloorId, destinationFloorId, liftPair)) {
-    const graph = routeGraphForTransition(routeGraph, option.transitionId);
-    const route = findRoute(graph, startNode, destinationNode, options);
-    yield;
-    yield* smoothParts(graph, route, option.transitionId);
   }
 }
 

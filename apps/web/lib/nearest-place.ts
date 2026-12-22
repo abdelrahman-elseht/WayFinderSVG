@@ -3,40 +3,26 @@
 // Every candidate is routed on the very graph, with the very options, that "Go here" uses (WayfindingApp.tsx, route-prep.ts), so the answer and the
 // route that is then drawn agree, and the results are already cached.
 // Does not own: which places are candidates or blocked (quick-places.ts) or showing the route.
-import type { FloorBundle, NavigationGraph } from '@wayfinding/map-engine';
-import { multiFloorNavigation, reviewedLiftPair, routeGraphForTransition } from './multi-floor-navigation';
-import { routeEnds, type RouteEnds } from './point-graph';
-import { findRouteCached, verticalTransitionOptions } from './route-prep';
+import type { NavigationGraph } from '@wayfinding/map-engine';
+import type { RoutingClosure } from '../../../packages/routing/src/apply-closures';
+import { journeyOf } from './journey';
+import type { JoinableFloor } from './multi-floor-navigation';
+import type { RouteEnds } from './point-graph';
+import { routeOfWay } from './route-prep';
 
 export interface NearestCandidate { id: string; floorId: string; doorNodeId: string | null; point?: RouteEnds['destinationPoint'] }
 export interface NearestInput {
-  candidates: readonly NearestCandidate[]; bundles: readonly FloorBundle[]; suppliedRouteGraph?: NavigationGraph;
+  candidates: readonly NearestCandidate[]; bundles: readonly JoinableFloor[]; suppliedRouteGraph?: NavigationGraph;
   startFloorId: string; startNode: string | null; startPoint?: RouteEnds['startPoint']; accessibleOnly: boolean;
+  /** Closures in force: a place behind one is not reachable, and a detour counts at its real length. */
+  closures?: readonly RoutingClosure[];
 }
 
 /** The walk to one candidate, or null when no route reaches it. Across floors: the shortest of the lifts and escalators the visitor could choose. */
 export function walkTo(input: NearestInput, candidate: NearestCandidate): number | null {
-  const { bundles, startFloorId, startNode, startPoint, accessibleOnly } = input;
-  const ends: RouteEnds = { startNode, startPoint, destinationNode: candidate.doorNodeId, destinationPoint: candidate.point };
-  const options = { accessibleOnly, unsafeGeometry: startFloorId !== '02' && candidate.floorId !== '02' };
-  const walk = (graph: NavigationGraph, from: string | null, to: string | null) => {
-    const route = findRouteCached(graph, from, to, options);
-    return route.status === 'ok' ? route.distance : null;
-  };
-  if (candidate.floorId === startFloorId) {
-    const floor = bundles.find(bundle => bundle.floorData.floor.id === startFloorId)?.graph;
-    if (!floor) return null;
-    const { graph, startNode: from, destinationNode: to } = routeEnds(floor, ends);
-    return from && to ? walk(graph, from, to) : null;
-  }
-  const liftPair = reviewedLiftPair(startFloorId, candidate.floorId);
-  const routeBundles = liftPair ? bundles.filter(bundle => [startFloorId, candidate.floorId].includes(bundle.floorData.floor.id)) : bundles;
-  const joined = input.suppliedRouteGraph ?? (routeBundles.length > 1 ? multiFloorNavigation(routeBundles as FloorBundle[]) : undefined);
-  if (!joined) return null;
-  const { graph, startNode: from, destinationNode: to } = routeEnds(joined, ends);
-  if (!from || !to) return null;
-  const walks = verticalTransitionOptions(graph, startFloorId, candidate.floorId, liftPair)
-    .map(option => walk(routeGraphForTransition(graph, option.transitionId), from, to)).filter(length => length !== null);
+  const journey = journeyOf({ ...input, destinationFloorId: candidate.floorId, destinationNode: candidate.doorNodeId, destinationPoint: candidate.point });
+  if (!journey?.startNode || !journey.destinationNode) return null;
+  const walks = journey.ways.flatMap(way => { const route = routeOfWay(journey, way, input.accessibleOnly); return route.status === 'ok' ? [route.distance] : []; });
   return walks.length ? Math.min(...walks) : null;
 }
 

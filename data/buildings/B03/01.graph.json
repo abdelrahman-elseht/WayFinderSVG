@@ -547,28 +547,6 @@
       "status": "candidate"
     },
     {
-      "id": "B03-01-admin-node-escalator-transition",
-      "buildingId": "B03",
-      "floorId": "01",
-      "point": [
-        2031.26,
-        777.1
-      ],
-      "type": "escalator",
-      "status": "candidate",
-      "transitionId": "B03-transition-escalator-west",
-      "transitionName": "West Escalator",
-      "transitionAccessibility": "unknown",
-      "transitionRestriction": "unknown",
-      "adminReview": {
-        "kind": "admin-drawing-review",
-        "sourceReference": "maps/B03/01/source/0001.json#0001-path-11977",
-        "note": "Placed at the source-marked west escalator landing approach and paired to the corresponding source-marked approach on the other floor. Inter-floor continuity, public access, and step-free suitability remain unverified.",
-        "status": "candidate",
-        "accessibility": "unknown"
-      }
-    },
-    {
       "id": "B03-01-j101411",
       "buildingId": "B03",
       "floorId": "01",
@@ -3434,12 +3412,34 @@
       "status": "candidate"
     },
     {
-      "id": "B03-01-admin-node-lift-transition",
+      "id": "B03-01-admin-node-lift-4",
       "buildingId": "B03",
       "floorId": "01",
       "point": [
-        2511.0925630214733,
-        1311.2589702960172
+        2547.61,
+        1267.2
+      ],
+      "type": "elevator",
+      "status": "candidate",
+      "transitionId": "B03-transition-lift-4",
+      "transitionName": "Lift 4",
+      "transitionAccessibility": "unknown",
+      "transitionRestriction": "unknown",
+      "adminReview": {
+        "kind": "admin-drawing-review",
+        "sourceReference": "maps/B03/01/source/0002.json#0002-path-10033",
+        "note": "Placed in front of the source-marked casing of Lift 4 (B03-01-elevator-4). Which car is which on each floor comes from the product owner. Public access and step-free suitability remain unverified.",
+        "status": "candidate",
+        "accessibility": "unknown"
+      }
+    },
+    {
+      "id": "B03-01-admin-node-lift-5",
+      "buildingId": "B03",
+      "floorId": "01",
+      "point": [
+        2538.09,
+        1313.59
       ],
       "type": "elevator",
       "status": "candidate",
@@ -3449,8 +3449,54 @@
       "transitionRestriction": "unknown",
       "adminReview": {
         "kind": "admin-drawing-review",
-        "sourceReference": "maps/B03/01/master.svg",
-        "note": "Candidate Floor 01 lift landing placed beside B03-01-F-19-approach and paired with the existing Ground Floor Lift 5 landing.",
+        "sourceReference": "maps/B03/01/source/0002.json#0002-path-10069",
+        "note": "Placed in front of the source-marked casing of Lift 5 (B03-01-elevator-5). Which car is which on each floor comes from the product owner. Public access and step-free suitability remain unverified.",
+        "status": "candidate",
+        "accessibility": "unknown"
+      }
+    },
+    {
+      "id": "B03-01-admin-node-escalator-1",
+      "buildingId": "B03",
+      "floorId": "01",
+      "point": [
+        2029.52,
+        762.34
+      ],
+      "type": "escalator",
+      "status": "candidate",
+      "transitionId": "B03-transition-escalator-west",
+      "transitionName": "Escalator 1",
+      "transitionAccessibility": "unknown",
+      "transitionRestriction": "unknown",
+      "transitionDirection": "down",
+      "adminReview": {
+        "kind": "admin-drawing-review",
+        "sourceReference": "maps/B03/01/source/0001.json#0001-path-11977",
+        "note": "Placed in front of the source-marked casing of Escalator 1 (B03-01-escalator-west). The direction comes from the product owner, not from the drawing. Public access and step-free suitability remain unverified.",
+        "status": "candidate",
+        "accessibility": "unknown"
+      }
+    },
+    {
+      "id": "B03-01-admin-node-escalator-2",
+      "buildingId": "B03",
+      "floorId": "01",
+      "point": [
+        2072.72,
+        762.38
+      ],
+      "type": "escalator",
+      "status": "candidate",
+      "transitionId": "B03-transition-escalator-east",
+      "transitionName": "Escalator 2",
+      "transitionAccessibility": "unknown",
+      "transitionRestriction": "unknown",
+      "transitionDirection": "up",
+      "adminReview": {
+        "kind": "admin-drawing-review",
+        "sourceReference": "maps/B03/01/source/0001.json#0001-path-12045",
+        "note": "Placed in front of the source-marked casing of Escalator 2 (B03-01-escalator-east). The direction comes from the product owner, not from the drawing. Public access and step-free suitability remain unverified.",
         "status": "candidate",
         "accessibility": "unknown"
       }
@@ -3592,29 +3638,6 @@
         [
           2189.5120148121664,
           1244.9786108632256
-        ]
-      ]
-    },
-    {
-      "id": "B03-01-admin-escalator-approach",
-      "from": "B03-01-admin-node-escalator-transition",
-      "to": "B03-01-j48320",
-      "floorId": "01",
-      "pathType": "corridor",
-      "distance": 56.66979391032136,
-      "distanceUnit": "map-unit",
-      "accessibility": "unknown",
-      "restriction": "unknown",
-      "status": "candidate",
-      "bidirectional": true,
-      "geometry": [
-        [
-          2031.26,
-          777.1
-        ],
-        [
-          2032.5624186465566,
-          720.4451745434919
         ]
       ]
     },
@@ -12816,35 +12839,12 @@
       "distance": 58.333784981314565
     },
     {
-      "id": "B03-01-admin-458e17948d95452dbe49cd785987fbf7",
-      "from": "B03-01-F-19-approach",
-      "to": "B03-01-admin-node-lift-transition",
-      "floorId": "01",
-      "pathType": "corridor",
-      "distance": 24.452520729873058,
-      "distanceUnit": "map-unit",
-      "accessibility": "unknown",
-      "restriction": "unknown",
-      "status": "candidate",
-      "bidirectional": true,
-      "geometry": [
-        [
-          2486.651309966478,
-          1310.5167310175125
-        ],
-        [
-          2511.0925630214733,
-          1311.2589702960172
-        ]
-      ]
-    },
-    {
-      "id": "B03-01-admin-9ecf46ead22b4024b3087bb5c94aa372",
-      "from": "B03-01-admin-node-lift-transition",
+      "id": "B03-01-admin-lift-4-approach-1",
+      "from": "B03-01-admin-node-lift-4",
       "to": "B03-01-j143585",
       "floorId": "01",
       "pathType": "corridor",
-      "distance": 67.57811863579637,
+      "distance": 34.93985125539343,
       "distanceUnit": "map-unit",
       "accessibility": "unknown",
       "restriction": "unknown",
@@ -12852,12 +12852,150 @@
       "bidirectional": true,
       "geometry": [
         [
-          2511.0925630214733,
-          1311.2589702960172
+          2547.61,
+          1267.2
         ],
         [
           2521.1107715365583,
           1244.427558396357
+        ]
+      ]
+    },
+    {
+      "id": "B03-01-admin-lift-5-approach-1",
+      "from": "B03-01-admin-node-lift-5",
+      "to": "B03-01-j143585",
+      "floorId": "01",
+      "pathType": "corridor",
+      "distance": 71.21613249672488,
+      "distanceUnit": "map-unit",
+      "accessibility": "unknown",
+      "restriction": "unknown",
+      "status": "candidate",
+      "bidirectional": true,
+      "geometry": [
+        [
+          2538.09,
+          1313.59
+        ],
+        [
+          2521.1107715365583,
+          1244.427558396357
+        ]
+      ]
+    },
+    {
+      "id": "B03-01-admin-lift-5-approach-2",
+      "from": "B03-01-admin-node-lift-5",
+      "to": "B03-01-F-19-approach",
+      "floorId": "01",
+      "pathType": "corridor",
+      "distance": 51.53041640238788,
+      "distanceUnit": "map-unit",
+      "accessibility": "unknown",
+      "restriction": "unknown",
+      "status": "candidate",
+      "bidirectional": true,
+      "geometry": [
+        [
+          2538.09,
+          1313.59
+        ],
+        [
+          2486.651309966478,
+          1310.5167310175125
+        ]
+      ]
+    },
+    {
+      "id": "B03-01-admin-escalator-1-approach-1",
+      "from": "B03-01-admin-node-escalator-1",
+      "to": "B03-01-j49764",
+      "floorId": "01",
+      "pathType": "corridor",
+      "distance": 72.95145403668045,
+      "distanceUnit": "map-unit",
+      "accessibility": "unknown",
+      "restriction": "unknown",
+      "status": "candidate",
+      "bidirectional": true,
+      "geometry": [
+        [
+          2029.52,
+          762.34
+        ],
+        [
+          2090.1371665291044,
+          721.7509156539752
+        ]
+      ]
+    },
+    {
+      "id": "B03-01-admin-escalator-1-approach-2",
+      "from": "B03-01-admin-node-escalator-1",
+      "to": "B03-01-j56870",
+      "floorId": "01",
+      "pathType": "corridor",
+      "distance": 84.32144262462893,
+      "distanceUnit": "map-unit",
+      "accessibility": "unknown",
+      "restriction": "unknown",
+      "status": "candidate",
+      "bidirectional": true,
+      "geometry": [
+        [
+          2029.52,
+          762.34
+        ],
+        [
+          1956.0490060598613,
+          720.9622434664868
+        ]
+      ]
+    },
+    {
+      "id": "B03-01-admin-escalator-2-approach-1",
+      "from": "B03-01-admin-node-escalator-2",
+      "to": "B03-01-j49764",
+      "floorId": "01",
+      "pathType": "corridor",
+      "distance": 44.204979184464726,
+      "distanceUnit": "map-unit",
+      "accessibility": "unknown",
+      "restriction": "unknown",
+      "status": "candidate",
+      "bidirectional": true,
+      "geometry": [
+        [
+          2072.72,
+          762.38
+        ],
+        [
+          2090.1371665291044,
+          721.7509156539752
+        ]
+      ]
+    },
+    {
+      "id": "B03-01-admin-escalator-2-approach-2",
+      "from": "B03-01-admin-node-escalator-2",
+      "to": "B03-01-j56870",
+      "floorId": "01",
+      "pathType": "corridor",
+      "distance": 123.80448854241595,
+      "distanceUnit": "map-unit",
+      "accessibility": "unknown",
+      "restriction": "unknown",
+      "status": "candidate",
+      "bidirectional": true,
+      "geometry": [
+        [
+          2072.72,
+          762.38
+        ],
+        [
+          1956.0490060598613,
+          720.9622434664868
         ]
       ]
     }
@@ -282481,12 +282619,34 @@
     ],
     "addedNodes": [
       {
-        "id": "B03-01-admin-node-lift-transition",
+        "id": "B03-01-admin-node-lift-4",
         "buildingId": "B03",
         "floorId": "01",
         "point": [
-          2490.747070187923,
-          1313.3846131992677
+          2547.61,
+          1267.2
+        ],
+        "type": "elevator",
+        "status": "candidate",
+        "transitionId": "B03-transition-lift-4",
+        "transitionName": "Lift 4",
+        "transitionAccessibility": "unknown",
+        "transitionRestriction": "unknown",
+        "adminReview": {
+          "kind": "admin-drawing-review",
+          "sourceReference": "maps/B03/01/source/0002.json#0002-path-10033",
+          "note": "Placed in front of the source-marked casing of Lift 4 (B03-01-elevator-4). Which car is which on each floor comes from the product owner. Public access and step-free suitability remain unverified.",
+          "status": "candidate",
+          "accessibility": "unknown"
+        }
+      },
+      {
+        "id": "B03-01-admin-node-lift-5",
+        "buildingId": "B03",
+        "floorId": "01",
+        "point": [
+          2538.09,
+          1313.59
         ],
         "type": "elevator",
         "status": "candidate",
@@ -282496,30 +282656,54 @@
         "transitionRestriction": "unknown",
         "adminReview": {
           "kind": "admin-drawing-review",
-          "sourceReference": "maps/B03/01/master.svg",
-          "note": "Candidate Floor 01 lift landing placed beside B03-01-F-19-approach and paired with the existing Ground Floor Lift 5 landing.",
+          "sourceReference": "maps/B03/01/source/0002.json#0002-path-10069",
+          "note": "Placed in front of the source-marked casing of Lift 5 (B03-01-elevator-5). Which car is which on each floor comes from the product owner. Public access and step-free suitability remain unverified.",
           "status": "candidate",
           "accessibility": "unknown"
         }
       },
       {
-        "id": "B03-01-admin-node-escalator-transition",
+        "id": "B03-01-admin-node-escalator-1",
         "buildingId": "B03",
         "floorId": "01",
         "point": [
-          2031.26,
-          777.1
+          2029.52,
+          762.34
         ],
         "type": "escalator",
         "status": "candidate",
         "transitionId": "B03-transition-escalator-west",
-        "transitionName": "West Escalator",
+        "transitionName": "Escalator 1",
         "transitionAccessibility": "unknown",
         "transitionRestriction": "unknown",
+        "transitionDirection": "down",
         "adminReview": {
           "kind": "admin-drawing-review",
           "sourceReference": "maps/B03/01/source/0001.json#0001-path-11977",
-          "note": "Placed at the source-marked west escalator landing approach and paired to the corresponding source-marked approach on the other floor. Inter-floor continuity, public access, and step-free suitability remain unverified.",
+          "note": "Placed in front of the source-marked casing of Escalator 1 (B03-01-escalator-west). The direction comes from the product owner, not from the drawing. Public access and step-free suitability remain unverified.",
+          "status": "candidate",
+          "accessibility": "unknown"
+        }
+      },
+      {
+        "id": "B03-01-admin-node-escalator-2",
+        "buildingId": "B03",
+        "floorId": "01",
+        "point": [
+          2072.72,
+          762.38
+        ],
+        "type": "escalator",
+        "status": "candidate",
+        "transitionId": "B03-transition-escalator-east",
+        "transitionName": "Escalator 2",
+        "transitionAccessibility": "unknown",
+        "transitionRestriction": "unknown",
+        "transitionDirection": "up",
+        "adminReview": {
+          "kind": "admin-drawing-review",
+          "sourceReference": "maps/B03/01/source/0001.json#0001-path-12045",
+          "note": "Placed in front of the source-marked casing of Escalator 2 (B03-01-escalator-east). The direction comes from the product owner, not from the drawing. Public access and step-free suitability remain unverified.",
           "status": "candidate",
           "accessibility": "unknown"
         }

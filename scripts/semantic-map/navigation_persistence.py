@@ -68,19 +68,19 @@ def transition_nodes(root, floor_id):
 
 def transition_candidates(root, floor_id, graph):
     other_nodes = transition_nodes(root, floor_id)
-    all_nodes = [*graph.get('nodes', []), *other_nodes]
+    here = {node.get('transitionId') for node in graph.get('nodes', [])}
     counts = {}
-    for node in all_nodes:
-        transition_id = node.get('transitionId')
-        if transition_id:
-            counts[transition_id] = counts.get(transition_id, 0) + 1
+    for node in other_nodes:
+        counts[node.get('transitionId')] = counts.get(node.get('transitionId'), 0) + 1
     required = ('transitionId', 'transitionName', 'type', 'transitionAccessibility', 'transitionRestriction', 'floorId', 'id')
-    return [{key: node[key] for key in required}
-            for node in other_nodes
-            if node.get('transitionId')
-            and not node['transitionId'].endswith('-unpaired')
-            and all(key in node for key in required)
-            and counts.get(node['transitionId']) == 1]
+    found = {}
+    for node in other_nodes:
+        transition_id = node.get('transitionId')
+        # A lift can serve any number of floors, an escalator joins two.
+        if (transition_id and not transition_id.endswith('-unpaired') and transition_id not in here and transition_id not in found
+                and all(key in node for key in required) and (node['type'] == 'elevator' or counts[transition_id] == 1)):
+            found[transition_id] = {key: node[key] for key in (*required, 'transitionDirection') if key in node}
+    return list(found.values())
 
 
 def _review(item, context):
@@ -676,18 +676,22 @@ def add_graph_nodes(graph, additions, *, context=None):
                     or node.get('transitionRestriction') not in ('open', 'closed', 'unknown')
                     or room_id is not None):
                 raise ValueError('Escalator and elevator landings require a transition identity, name, access and restriction status')
+            direction = node.get('transitionDirection')
+            if direction is not None and (kind != 'escalator' or direction not in ('up', 'down')):
+                raise ValueError('Only an escalator has a direction, up or down')
             linked = [existing for existing in [*result['nodes'], *(context or {}).get('transitionNodes', [])]
                       if existing.get('transitionId') == node['transitionId']]
-            if len(linked) > 1:
+            if any(other.get('floorId') == node['floorId'] for other in linked):
                 raise ValueError('A vertical transition can have only one landing per floor')
-            if linked:
-                other = linked[0]
-                if (other.get('floorId') == node['floorId'] or other.get('type') != kind
+            if kind == 'escalator' and len(linked) > 1:
+                raise ValueError('An escalator joins two floors')
+            for other in linked:
+                if (other.get('type') != kind or other.get('transitionDirection') != direction
                         or other.get('transitionName') != node['transitionName']
                         or other.get('transitionAccessibility') != node['transitionAccessibility']
                         or other.get('transitionRestriction') != node['transitionRestriction']):
-                    raise ValueError('The paired vertical landing must match its opposite-floor type, name, access and status')
-        elif any(node.get(key) is not None for key in ('transitionId', 'transitionName', 'transitionAccessibility', 'transitionRestriction')):
+                    raise ValueError('The paired vertical landing must match its opposite-floor type, name, direction, access and status')
+        elif any(node.get(key) is not None for key in ('transitionId', 'transitionName', 'transitionAccessibility', 'transitionRestriction', 'transitionDirection')):
             raise ValueError('Transition metadata requires an escalator or elevator node')
         if context is None or node['floorId'] != context['floor']['floor']['id']:
             raise ValueError('Added graph nodes must belong to the loaded floor')
@@ -710,7 +714,7 @@ def add_graph_nodes(graph, additions, *, context=None):
         ids.add(node_id)
         persisted = {key: node[key] for key in ('id', 'buildingId', 'floorId', 'point', 'type', 'status')}
         if transition:
-            persisted.update({key: node[key] for key in ('transitionId', 'transitionName', 'transitionAccessibility', 'transitionRestriction')})
+            persisted.update({key: node[key] for key in ('transitionId', 'transitionName', 'transitionAccessibility', 'transitionRestriction', 'transitionDirection') if node.get(key) is not None})
         if room_id is not None:
             persisted['roomId'] = room_id
         persisted['adminReview'] = review

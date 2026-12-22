@@ -146,7 +146,10 @@ export function createRideResolver(floors: ReadonlyMap<string, { level: number; 
     const here = floors.get(from.floorId), there = floors.get(to.floorId);
     if (!here || !there || here.level === there.level) return null;
     const casing = matchEscalator(there.features, to), old = matchEscalator(here.features, from);
-    return casing ? escalatorRideFor(casing, to.point, there.level > here.level ? 'up' : 'down', there.features, old ? { feature: old, casings: here.features } : undefined) : null;
+    // An escalator with its own direction is ridden itself (T811). Without one (maps published before) the landing stands for a pair, and the lane is picked by the right-side rule.
+    const own = !!(from.transitionDirection && to.transitionDirection);
+    const lanes = (features: readonly MapFeature[]) => own ? [] : features;
+    return casing ? escalatorRideFor(casing, to.point, there.level > here.level ? 'up' : 'down', lanes(there.features), old ? { feature: old, casings: lanes(here.features) } : undefined) : null;
   };
 }
 

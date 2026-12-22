@@ -1,5 +1,5 @@
 'use client';
-// Owns: the published venue (settings, points, shops, ads, offers, closures) for every component of the visitor app, and keeping it current on a screen.
+// Owns: the published venue (settings, points, shops, ads, offers, closures) for every component of the visitor app, and keeping it current: all of it on a screen, closures on every page.
 // Use it: `const { venue } = useVenue()` anywhere below; `usePageRole()` for screen or visitor. Without a provider (component tests) the venue is empty.
 // Does not own: the rules of an update (lib/venue-updates.ts), the role rules (lib/page-role.ts) or the idle reset.
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
@@ -7,13 +7,13 @@ import { useRouter } from 'next/navigation';
 import type { PublicVenue, VenueResponse } from '../../lib/venue';
 import { EMPTY_PUBLIC_VENUE } from '../../lib/venue/public';
 import { pageRole, startAddress, type PageRole } from '../../lib/page-role';
-import { askVenue, QUIET_BEFORE_UPDATE_MS, RETRY_WHILE_USED_MS, SCREEN_CHECK_MS, updateKind } from '../../lib/venue-updates';
+import { askVenue, IN_USE_CHECK_MS, MIN_GAP_MS, QUIET_BEFORE_UPDATE_MS, RETRY_WHILE_USED_MS, SCREEN_CHECK_MS, updateKind, withClosures } from '../../lib/venue-updates';
 
 type VenueContextValue = {
   venue: PublicVenue;
   /** Changes whenever `venue` does. */
   revision: string;
-  /** Asks the server now. The answer is applied when nobody is using the page, or at once with `force`. */
+  /** Asks the server now. Closures in the answer apply at once; the rest when nobody is using the page, or at once with `force`. */
   checkNow: (force?: boolean) => Promise<void>;
   /** The app says while a visitor's choices are on screen (a destination, an open card, an option that is on). */
   setInUse: (inUse: boolean) => void;
@@ -57,23 +57,38 @@ export function VenueProvider({ initial, children }: { initial: VenueResponse; c
     setState(previous => ({ ...previous, current: { ...previous.current, revision: next.revision, venue: next.venue } }));
     if (kind === 'refresh') router.refresh();
   }, [router]);
+  const lastAsk = useRef(0); const isScreen = role?.kind === 'screen';
   const checkNow = useCallback(async (force = false) => {
+    if (!force && Date.now() - lastAsk.current < MIN_GAP_MS) return;
+    lastAsk.current = Date.now();
     const next = await askVenue(screenId);
-    if (next) { waiting.current = next; applyWaiting(force); }
-  }, [screenId, applyWaiting]);
+    if (!next) return;
+    const closed = withClosures(current.current, next);
+    if (closed !== current.current) { current.current = closed; setState(value => ({ ...value, current: closed })); }
+    // A phone only takes the closures: its visitor reloads the page themselves, so nothing else is brought in behind their back.
+    if (isScreen || force) { waiting.current = next; applyWaiting(force); }
+  }, [screenId, isScreen, applyWaiting]);
   const setInUse = useCallback((value: boolean) => { inUse.current = value; }, []);
 
   useEffect(() => () => clearTimeout(retry.current), []);
+  // Every page asks on the first touch after a pause and once a minute while it is in use, so nobody is led through a new closure (T807).
   useEffect(() => {
-    if (role?.kind !== 'screen') return;
-    const input = () => { lastInput.current = Date.now(); };
+    if (!role) return;
+    const input = () => { const now = Date.now(); const rested = now - lastInput.current >= QUIET_BEFORE_UPDATE_MS; lastInput.current = now; if (rested) void checkNow(); };
     const events = ['pointerdown', 'keydown', 'wheel', 'touchstart'] as const;
     for (const name of events) window.addEventListener(name, input, { passive: true, capture: true });
+    const timer = setInterval(() => { if (document.visibilityState === 'visible' && (inUse.current || Date.now() - lastInput.current < IN_USE_CHECK_MS)) void checkNow(); }, IN_USE_CHECK_MS);
+    const back = () => { if (document.visibilityState === 'visible') void checkNow(); };
+    document.addEventListener('visibilitychange', back);
+    return () => { clearInterval(timer); document.removeEventListener('visibilitychange', back); for (const name of events) window.removeEventListener(name, input, { capture: true }); };
+  }, [role, checkNow]);
+  useEffect(() => {
+    if (!isScreen) return;
     // The first check comes soon, so the CMS lists a screen as soon as it is switched on.
     const first = setTimeout(() => void checkNow(), 5000);
     const timer = setInterval(() => void checkNow(), SCREEN_CHECK_MS);
-    return () => { clearTimeout(first); clearInterval(timer); for (const name of events) window.removeEventListener(name, input, { capture: true }); };
-  }, [role, checkNow]);
+    return () => { clearTimeout(first); clearInterval(timer); };
+  }, [isScreen, checkNow]);
   // A publish in another tab of the same browser shows at once, as room content does.
   useEffect(() => {
     if (typeof BroadcastChannel === 'undefined') return;

@@ -12,6 +12,7 @@
 import type { InstructionType, Language, Localized, NavigationGraph, Point, RouteResult } from '@wayfinding/map-engine';
 import { t } from '@wayfinding/i18n';
 import { routeArcLength, type RoutePlaybackPart } from '../components/routePlayback';
+import type { LandingName } from './landing-names';
 
 /** 38% of source legs are under 20 map units but only 3% fall between 5 and 20: 20 separates drawing micro-segments from real legs. */
 export const MERGE_GAP_UNITS = 20;
@@ -73,6 +74,8 @@ export interface BuildStepsInput {
   route: RouteResult;
   parts: readonly RoutePlaybackPart[];
   floorName?: (floorId: string) => Localized | undefined;
+  /** Which lift or escalator to take, by landing node id: "the right lift", "the escalator up". Without it the step names only the kind. */
+  landings?: ReadonlyMap<string, LandingName>;
   /** Route ends at the mapped end of a partial route (arrival says so). */
   partialRoute?: boolean;
   /** Destination room has a navigation note (the destination and arrival wording says so). */
@@ -169,7 +172,7 @@ function alignInstructions(route: RouteResult, events: Event[]) {
 
 /** 'slight-left' -> 'SlightLeft': the suffix of the `step*` / `voice*` message keys. */
 const camel = (type: string) => type.replace(/(^|-)(\w)/g, (_, __, c: string) => c.toUpperCase());
-interface TextContext { floorId?: string; floorName?: (id: string) => Localized | undefined; partial?: boolean; note?: boolean }
+interface TextContext { floorId?: string; landing?: LandingName; floorName?: (id: string) => Localized | undefined; partial?: boolean; note?: boolean }
 
 /** Caption text (`step*` keys, fuller) or voice text (`voice*` keys, concise) of one step in both languages. */
 function stepTexts(type: StepType, ctx: TextContext, voice: boolean): Localized {
@@ -182,7 +185,9 @@ function stepTexts(type: StepType, ctx: TextContext, voice: boolean): Localized 
     const floor = ctx.floorId ? (named && named !== ctx.floorId ? named : `${t(language, 'floor').toLowerCase()} ${ctx.floorId}`) : '';
     let key = `${prefix}${camel(type)}`;
     if (VERTICAL.has(type)) {
-      const full = t(language, `${key}To`);
+      const { side, direction, needsName, name } = ctx.landing ?? {};
+      const which = needsName ? 'Named' : side ? camel(side) : direction ? camel(direction) : '';
+      const full = t(language, `${key}${which}To`).replace('{name}', name?.[language] ?? '');
       out[language] = ctx.floorId ? full.replace('{floor}', floor) : full.replace(/ (to|إلى) \{floor\}/, '');
       continue;
     }
@@ -203,7 +208,7 @@ export function buildRouteSteps(input: BuildStepsInput): RouteStep[] {
   const placed = placeEvents(graph, route);
   if (!placed) return [];
   const items = alignInstructions(route, placed.events);
-  const texts = (type: StepType, extra: { floorId?: string } = {}) => {
+  const texts = (type: StepType, extra: Pick<TextContext, 'floorId' | 'landing'> = {}) => {
     const ctx = { ...extra, floorName: input.floorName, partial: input.partialRoute, note: input.destinationNote };
     return { text: stepTexts(type, ctx, false), voice: stepTexts(type, ctx, true) };
   };
@@ -225,7 +230,7 @@ export function buildRouteSteps(input: BuildStepsInput): RouteStep[] {
     const rep = members[best];
     drafts.push({ kind: 'turn', type, side, ...texts(type), nodeId: rep.nodeId, representative: rep.index, run: rep.run, arc: rep.arc, value: VALUE.turn });
   };
-  const push = (item: Item, kind: StepKind, extra: { floorId?: string } = {}) => {
+  const push = (item: Item, kind: StepKind, extra: Pick<TextContext, 'floorId' | 'landing'> = {}) => {
     drafts.push({ kind, type: item.type, side: typeSide(item.type), ...texts(item.type, extra), nodeId: item.nodeId, representative: item.index, run: item.run, arc: item.arc, value: VALUE[kind] });
   };
   for (const item of items) {
@@ -244,7 +249,7 @@ export function buildRouteSteps(input: BuildStepsInput): RouteStep[] {
     } else if (VERTICAL.has(item.type)) {
       const target = toFloor.get(item.nodeId);
       const from = placed.nodes.get(item.nodeId);
-      push(item, 'vertical', { floorId: target && from && target !== from.floorId ? target : undefined });
+      push(item, 'vertical', { landing: input.landings?.get(item.nodeId), floorId: target && from && target !== from.floorId ? target : undefined });
     } else if (item.type === 'destination-left' || item.type === 'destination-right') push(item, 'destination');
     else if (item.type === 'arrival') push(item, 'arrival');
   }

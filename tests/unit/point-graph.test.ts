@@ -4,12 +4,13 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { createMapRegistry, type FloorBundle, type Point, type RouteResult } from '@wayfinding/map-engine';
 import { findRoute, graphFingerprint } from '@wayfinding/routing';
 import type { LinkablePoint } from '../../packages/routing/src/attach-point';
-import { multiFloorNavigation, protectedLinkEdgeIds, reviewedLiftPair, routeGraphForTransition } from '../../apps/web/lib/multi-floor-navigation';
+import { journeyFloors, journeyOf, unsafeGeometryFor } from '../../apps/web/lib/journey';
+import { multiFloorNavigation } from '../../apps/web/lib/multi-floor-navigation';
 import { routeEnds } from '../../apps/web/lib/point-graph';
 import { pointLinkerFor } from '../../apps/web/lib/point-linking';
 import { publicNavigationBundle } from '../../apps/web/lib/public-navigation-bundle';
-import { findRouteCached, hasCachedRoute, speculationFloorIds, speculationSteps, verticalTransitionOptions } from '../../apps/web/lib/route-prep';
-import { speculate, unsafeGeometryFor, type RouteJob, type SpeculatedRoute } from '../../apps/web/lib/route-worker/route-worker-core';
+import { hasCachedRoute, routeOfWay, speculationSteps } from '../../apps/web/lib/route-prep';
+import { speculate, type RouteJob, type SpeculatedRoute } from '../../apps/web/lib/route-worker/route-worker-core';
 import floor from '../../data/buildings/B03/GF.json';
 import graph from '../../data/buildings/B03/GF.graph.json';
 import content from '../../content/B03/GF.json';
@@ -49,14 +50,8 @@ beforeAll(() => {
 
 /** Each lift or escalator option's route, or the one same-floor route, as WayfindingApp computes it. */
 function routes(startFloorId: string, destinationFloorId: string, ends: Parameters<typeof routeEnds>[1]): RouteResult[] {
-  const options = { accessibleOnly: false, unsafeGeometry: unsafeGeometryFor(startFloorId, destinationFloorId) };
-  if (startFloorId === destinationFloorId) {
-    const on = routeEnds(bundleOf(startFloorId).graph, ends);
-    return [findRouteCached(on.graph, on.startNode, on.destinationNode, options)];
-  }
-  const on = routeEnds(multiFloorNavigation(speculationFloorIds(IDS, startFloorId, destinationFloorId).map(bundleOf)), ends);
-  return verticalTransitionOptions(on.graph, startFloorId, destinationFloorId, reviewedLiftPair(startFloorId, destinationFloorId))
-    .map(option => findRouteCached(routeGraphForTransition(on.graph, option.transitionId), on.startNode, on.destinationNode, options));
+  const journey = journeyOf({ bundles, startFloorId, destinationFloorId, ...ends })!;
+  return journey.ways.map(way => routeOfWay(journey, way, false));
 }
 const rooms = (startNode: string | null, destinationNode: string | null) => ({ startNode, destinationNode });
 
@@ -72,13 +67,13 @@ describe('routes between two rooms', () => {
     const pairs = [...sample('GF', 'GF', 53), ...sample('01', '01', 53), ...sample('02', '02', 13), ...sample('GF', '01', 149), ...sample('01', '02', 97), ...sample('02', 'GF', 97)];
     const options = (from: string, to: string) => ({ accessibleOnly: false, unsafeGeometry: unsafeGeometryFor(from, to) });
     // Straight from the source graphs, without point-graph.ts.
-    const before = pairs.map(([from, to, start, end]) => findRoute(from === to ? bundleOf(from).graph : multiFloorNavigation(speculationFloorIds(IDS, from, to).map(bundleOf)), start, end, options(from, to)));
+    const before = pairs.map(([from, to, start, end]) => findRoute(from === to ? bundleOf(from).graph : multiFloorNavigation(journeyFloors(bundles, from, to)), start, end, options(from, to)));
     const prints = bundles.map(bundle => graphFingerprint(bundle.graph));
     for (const id of IDS) for (const point of spots.get(id)!) routes(id, id, { ...rooms(doorsOf(id)[0], null), destinationPoint: point });
     expect(bundles.map(bundle => graphFingerprint(bundle.graph))).toEqual(prints);
     let ok = 0;
     pairs.forEach(([from, to, start, end], i) => {
-      const base = from === to ? bundleOf(from).graph : multiFloorNavigation(speculationFloorIds(IDS, from, to).map(bundleOf));
+      const base = from === to ? bundleOf(from).graph : multiFloorNavigation(journeyFloors(bundles, from, to));
       const on = routeEnds(base, rooms(start, end));
       const after = findRoute(on.graph, on.startNode, on.destinationNode, options(from, to));
       if (after.status === 'ok') ok++;
@@ -117,7 +112,7 @@ describe('routes that start or end at a point', () => {
   });
 
   it('are the same from the route worker and from the page, and the page finds them prepared', () => {
-    const jobs: Omit<RouteJob, 'id' | 'floorIds'>[] = [
+    const jobs: Omit<RouteJob, 'id' | 'floors'>[] = [
       { startFloorId: 'GF', destinationFloorId: 'GF', ...rooms(doorsOf('GF')[0], null), destinationPoint: spots.get('GF')![1], accessibleOnly: false },
       { startFloorId: '02', destinationFloorId: '02', ...rooms(null, doorsOf('02')[4]), startPoint: spots.get('02')![0], accessibleOnly: false },
       { startFloorId: 'GF', destinationFloorId: '01', ...rooms(null, null), startPoint: spots.get('GF')![0], destinationPoint: spots.get('01')![1], accessibleOnly: false },
@@ -125,7 +120,7 @@ describe('routes that start or end at a point', () => {
     ];
     jobs.forEach((job, id) => {
       const fromWorker: SpeculatedRoute[] = [];
-      const message = structuredClone({ ...job, id, floorIds: speculationFloorIds(IDS, job.startFloorId, job.destinationFloorId) });
+      const message = structuredClone({ ...job, id, floors: journeyFloors(bundles, job.startFloorId, job.destinationFloorId).map(item => ({ id: item.floorData.floor.id, level: item.floorData.floor.level })) });
       for (const _ of speculate(graphs, message, result => fromWorker.push(result)));
       const expected = routes(job.startFloorId, job.destinationFloorId, job);
       expect(fromWorker.map(result => result.route)).toEqual(expected);
@@ -137,15 +132,4 @@ describe('routes that start or end at a point', () => {
     const on = routeEnds(fresh[0].graph, input);
     expect(hasCachedRoute(on.graph, on.startNode, on.destinationNode, { accessibleOnly: false, unsafeGeometry: true })).toBe(true);
   }, 60_000);
-});
-
-describe('linking in this building', () => {
-  it('never cuts the lift connector that lift routes remove by its id', () => {
-    const [id] = protectedLinkEdgeIds, source = sources[1];
-    const edge = source.graph.edges.find(item => item.id === id)!;
-    expect(edge).toBeDefined();
-    const [a, b] = edge.geometry;
-    const middle: Point = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
-    expect(pointLinkerFor(source)(middle)?.edgeId).not.toBe(id);
-  });
 });

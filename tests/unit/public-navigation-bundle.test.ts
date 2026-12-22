@@ -46,17 +46,19 @@ describe('public navigation bundle', () => {
     expect(mapBundle.floorData.rooms).toHaveLength(floor.rooms.length);
   });
 
-  it('preserves both First Floor transition markers, including the lift landing', () => {
+  it('keeps the own landing of each lift and escalator of the First Floor', () => {
     const firstFloorBundle = publicMapBundle({ floorData: firstFloor, graph: firstGraph, contents: [] } as unknown as FloorBundle);
     expect(firstFloorBundle.graph.nodes.filter(node => node.type === 'elevator' || node.type === 'escalator').map(node => node.id)).toEqual([
-      'B03-01-admin-node-escalator-transition',
-      'B03-01-admin-node-lift-transition',
+      'B03-01-admin-node-lift-4',
+      'B03-01-admin-node-lift-5',
+      'B03-01-admin-node-escalator-1',
+      'B03-01-admin-node-escalator-2',
     ]);
-    expect(firstFloorBundle.graph.nodes.find(node => node.id === 'B03-01-admin-node-lift-transition')).toMatchObject({
+    expect(firstFloorBundle.graph.nodes.find(node => node.id === 'B03-01-admin-node-lift-5')).toMatchObject({
       floorId: '01',
       type: 'elevator',
       transitionId: 'B03-transition-lift-5',
-      point: [2487.0308540860856, 1310.4467264612229],
+      point: [2538.09, 1313.59],
     });
   });
 

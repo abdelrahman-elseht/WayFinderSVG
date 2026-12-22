@@ -5,8 +5,8 @@ import type { FloorBundle, NavigationEdge, NavigationGraph, NavigationNode, Poin
 import { findRoute } from '@wayfinding/routing';
 import { createRouteSmoother, routeProtectedPoints } from '../../packages/routing/src/visual-route';
 import { routePlaybackPlan } from '../../apps/web/components/routePlayback';
-import { multiFloorNavigation, routeGraphForTransition } from '../../apps/web/lib/multi-floor-navigation';
-import { findRouteCached, hasCachedRoute, hasSmoothedPart, smoothPartCached, speculationSteps, verticalTransitionOptions } from '../../apps/web/lib/route-prep';
+import { journeyOf } from '../../apps/web/lib/journey';
+import { findRouteCached, hasCachedRoute, hasSmoothedPart, smoothPartCached, speculationSteps } from '../../apps/web/lib/route-prep';
 
 const area = (left: number, right: number): Point[] => [[left, -2], [right, -2], [right, 2], [left, 2]];
 function node(id: string, floorId: 'GF' | '01', point: Point, type: NavigationNode['type'] = 'junction'): NavigationNode {
@@ -50,10 +50,9 @@ describe('speculative route preparation', () => {
     const bundles = [ground, first];
     const units = drain(speculationSteps({ bundles, startFloorId: 'GF', startNode: start.id, destinationFloorId: '01', destinationNode: upRoom.id, accessibleOnly: false }));
     expect(units).toBeGreaterThan(3);
-    const merged = multiFloorNavigation(bundles);
-    const choices = verticalTransitionOptions(merged, 'GF', '01', undefined);
-    expect(choices.map(choice => choice.transitionId)).toEqual(['B03-transition-synthetic']);
-    const graph = routeGraphForTransition(merged, choices[0].transitionId);
+    const { ways } = journeyOf({ bundles, startFloorId: 'GF', destinationFloorId: '01', startNode: start.id, destinationNode: upRoom.id })!;
+    expect(ways.map(way => way.transitionId)).toEqual(['elevator']);
+    const { graph } = ways[0];
     expect(hasCachedRoute(graph, start.id, upRoom.id, options)).toBe(true);
     const cached = findRouteCached(graph, start.id, upRoom.id, options);
     expect(cached.status).toBe('ok');

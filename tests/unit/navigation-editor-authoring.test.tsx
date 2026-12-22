@@ -86,6 +86,7 @@ describe.each(['GF', '01'] as const)('admin-authoring interactions on %s', floor
     const { clickMap, requests } = await setup(floorId);
     expect(screen.getByText('Use different source evidence').closest('details')!.open).toBe(false);
     fireEvent.change(screen.getByLabelText('Transition name'), { target: { value: 'Main escalator' } });
+    fireEvent.change(screen.getByLabelText('Direction'), { target: { value: 'up' } });
     fireEvent.click(screen.getByRole('button', { name: 'Place landing on drawing' }));
     expect((screen.getByLabelText('Walkable areas visibility') as HTMLInputElement).checked).toBe(true);
     expect(screen.getByText(/Click inside the green walkable area/).textContent).toContain('inside the green walkable area');
@@ -103,6 +104,7 @@ describe.each(['GF', '01'] as const)('admin-authoring interactions on %s', floor
   it('rejects transition landings outside supported walkable areas before saving', async () => {
     const { clickMap, requests } = await setup(floorId);
     fireEvent.change(screen.getByLabelText('Transition name'), { target: { value: 'Main escalator' } });
+    fireEvent.change(screen.getByLabelText('Direction'), { target: { value: 'up' } });
     fireEvent.click(screen.getByRole('button', { name: 'Place landing on drawing' }));
     clickMap(2, 50);
     expect(screen.queryByRole('button', { name: /Graph node B03-.*admin-node-/ })).toBeNull();
@@ -186,6 +188,7 @@ describe.each(['GF', '01'] as const)('admin-authoring interactions on %s', floor
     const { clickMap, setReview, requests } = await setup('GF');
     setReview();
     fireEvent.change(screen.getByLabelText('Transition name'), { target: { value: 'Main escalator' } });
+    fireEvent.change(screen.getByLabelText('Direction'), { target: { value: 'up' } });
     fireEvent.click(screen.getByRole('button', { name: 'Place landing on drawing' }));
     clickMap(70, 50);
     const landing = screen.getByRole('button', { name: /Graph node B03-GF-admin-node-/ });
@@ -197,7 +200,7 @@ describe.each(['GF', '01'] as const)('admin-authoring interactions on %s', floor
     await waitFor(() => expect(requests).toHaveLength(1));
     expect(requests[0].addedNodes).toEqual(expect.arrayContaining([
       expect.objectContaining({
-        type: 'escalator', transitionName: 'Main escalator', transitionAccessibility: 'unknown',
+        type: 'escalator', transitionName: 'Main escalator', transitionDirection: 'up', transitionAccessibility: 'unknown',
         transitionRestriction: 'unknown', transitionId: expect.stringMatching(/^B03-transition-/),
       }),
     ]));
