@@ -5,6 +5,8 @@
 .quick-button:focus-visible{outline:4px solid var(--brand-blue);outline-offset:3px}
 .quick-choice{min-width:calc(160px * min(var(--k,1),1.6));background:var(--brand);color:var(--white);font-size:calc(18px * min(var(--k,1),1.6) * var(--a11y-text,1))}
 .quick-back{min-width:64px}
+/* The mall names this one, up to 30 characters: it wraps instead of pushing the others out. */
+.quick-offers{max-width:calc(150px * min(var(--k,1),1.6) * var(--a11y-text,1));overflow-wrap:anywhere}
 .quick-ask{align-self:center;margin:0;padding:8px 14px;border-radius:var(--radius);background:var(--white);color:var(--ink);font-weight:700;font-size:calc(17px * min(var(--k,1),1.6) * var(--a11y-text,1))}
 .quick-phone{display:none}
 /* A phone has no room beside the accessibility button: one even row above the map's bottom controls. */
@@ -12,6 +14,7 @@
   .quick-wide{display:none}
   .quick-phone{display:flex;position:absolute;inset-inline:8px;bottom:calc(var(--lr-g,12px) * 2 + var(--lr-t,72px));z-index:36}
   .quick-phone .quick-button{flex:1 1 0;min-width:0;padding:4px 2px;font-size:11px;overflow-wrap:anywhere}
+  .quick-phone .quick-offers{max-width:none}
   .quick-phone .quick-back{flex:0 0 64px}
   .quick-phone .quick-places{flex:1;flex-wrap:nowrap;gap:4px}
   .quick-phone .quick-places[data-asking]{flex-wrap:wrap}

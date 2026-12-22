@@ -56,10 +56,18 @@ it('leaves no trace without a live offer: no tab, no mark, no Low reach section'
     { offers: [offer('shut', LAB)], roomTags: allow(LAB), places: [{ roomId: LAB, floorId: 'GF', name: { en: 'SAMPLE', ar: '' }, category: 'public', logo: null, photo: null, description: { en: '', ar: '' }, status: 'coming-soon' }] },
   ];
   for (const state of states) {
-    mount(state); expect(screen.queryByTestId('offers-tab')).toBeNull(); expect(document.querySelectorAll('.mode-tabs button')).toHaveLength(2);
+    mount(state); expect(screen.queryByTestId('offers-tab')).toBeNull(); expect(screen.queryAllByTestId('quick-offers')).toHaveLength(0); expect(document.querySelectorAll('.mode-tabs button')).toHaveLength(2);
     fireEvent.click(screen.getByText('Browse')); expect(screen.queryAllByTestId('offer-mark')).toHaveLength(0);
     fireEvent.click(screen.getByTestId('low-reach-toggle')); expect(screen.queryByTestId('lr-tab-offers')).toBeNull(); cleanup(); a11yStore._resetForTests();
   }
+});
+
+it('has a button in the bottom row that opens the list at once, and none in Low reach, whose own section button is in that row', async () => {
+  mount({ offers: [offer('one', LAB)], roomTags: allow(LAB) }); const button = screen.getAllByTestId('quick-offers')[0]; expect(button.textContent).toBe('Offers');
+  expect(document.querySelector('.directory-shell')!.className).toContain('is-collapsed'); fireEvent.click(button);
+  expect(document.querySelector('.directory-shell')!.className).not.toContain('is-collapsed'); expect(screen.getByTestId('offers-tab').getAttribute('aria-pressed')).toBe('true'); expect(document.activeElement).toBe(screen.getByTestId('offers-tab'));
+  fireEvent.click(screen.getByTestId('offer')); expect(chosen()).toBe(LAB); await routeText();
+  fireEvent.click(screen.getByTestId('low-reach-toggle')); expect(screen.queryByTestId('quick-offers')).toBeNull(); expect(screen.getByTestId('lr-tab-offers')).toBeTruthy();
 });
 
 it('marks the shop in the list, the keyboard search and on its card, with the name the mall gave the tab', async () => {

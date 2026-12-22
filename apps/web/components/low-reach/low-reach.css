@@ -41,7 +41,7 @@
 .lr-rail .lr-btn{flex-direction:column;gap:2px;padding:4px 8px;font-size:var(--lr-small);width:calc(var(--lr-rail-w) - var(--lr-g))}
 .lr-main{display:flex;flex-direction:column;gap:var(--lr-g);min-width:0;min-height:0;padding:var(--lr-g)}
 .lr-tabs{display:flex;flex-wrap:wrap;gap:var(--lr-g);flex:none}
-.lr-tab{flex:1 1 0;max-width:calc(var(--lr-rail-w) * 2)}
+.lr-tabs .lr-tab{flex:1 1 0;min-width:min-content;max-width:calc(var(--lr-rail-w) * 2)}
 .lr-pane{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:calc(var(--lr-ring) + 2px)}
 .lr-icon{flex:none;width:calc(28px * var(--qa-scale,1));height:calc(28px * var(--qa-scale,1))}
 .lr-empty{margin:0;font-size:var(--lr-body);color:var(--muted)}

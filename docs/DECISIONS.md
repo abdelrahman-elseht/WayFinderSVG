@@ -564,6 +564,14 @@ T903 to T905. Code: `components/offers/`, `components/admin/venue/tabs/OffersTab
 - Order is changed within Now, Coming or Ended: visitors only ever see one group.
 - The building's default room tags moved to `lib/venue/default-room-tags.json`, so the demo command can add its switches without losing them.
 
+## D112 - An offers button in the bottom row of a big screen (2026-12-22)
+
+Asked for by the product owner: the directory is closed at first, so nobody saw that there are offers. Code: `components/quick/QuickPlaces.tsx`.
+
+- It opens the directory on the offers tab instead of a second list, and moves the keyboard focus there.
+- It stands before Toilets, has the mall's own name for the section, and is there only while an offer is live, also when no quick place is published.
+- Low reach and the phone already show their way to the offers next to the quick buttons, so they get no second one.
+
 ## D120 - Usage is counted by hour, never by person (2026-12-22)
 
 - Counts per UTC hour, type, item and source in month files (docs/mall/analytics.md). Numbers D120 to D129 are kept for this feature so parallel mall branches do not clash.

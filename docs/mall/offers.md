@@ -1,6 +1,6 @@
 # Offers
 
-Phase 7 of [the spec](../../specs/004-mall-kiosk-features/spec-plan.md) (feature 8, section 12, T901 to T905). Decisions D110, D111. Open points: [KNOWN_ISSUES](../KNOWN_ISSUES.md) "Offers".
+Phase 7 of [the spec](../../specs/004-mall-kiosk-features/spec-plan.md) (feature 8, section 12, T901 to T905). Decisions D110 to D112. Open points: [KNOWN_ISSUES](../KNOWN_ISSUES.md) "Offers".
 
 ## What staff do
 
@@ -19,8 +19,9 @@ The section's name is in Venue settings ("Name of the offers tab"), so NAID can 
 
 | Where | What |
 | --- | --- |
+| Screen, bottom row | A button before Toilets. It opens the directory on the offers at once (D112). Hidden while a route plays, like the rest of that row |
 | Screen, room directory | A third tab beside Browse and Navigate |
-| Low reach | A section beside Rooms |
+| Low reach | A section beside Rooms, in the row that also holds the quick buttons, so there is no second button |
 | Phone | A button under "Where to?", which opens the list in the sheet |
 | Lists, keyboard search, the shop's card | A small mark with the section's name |
 
@@ -38,6 +39,7 @@ An offer starts at the first minute of its first day and ends after its last day
 | `lib/venue/public.ts` | Offers of a shop that is switched off never leave the server |
 | `components/offers/OfferList.tsx`, `OfferMark.tsx`, `offers.css` | The list (screen, Low reach, phone, CMS preview) and the mark |
 | `components/WayfindingApp.tsx` (`goToOffer`) | Calls the same `goToRoom` as "Go here" |
+| `components/quick/QuickPlaces.tsx` (`offers`) | The button in the bottom row |
 | `components/admin/venue/tabs/OffersTab.tsx`, `../offers/` | The CMS tab, its pure edits, the switch |
 | `lib/venue/offers.ts`, `room-tags.ts` | Rules of the records (made in phase 0) |
 
@@ -47,7 +49,7 @@ Pictures use the room photo slot (about 30 KB each). The list is mounted only wh
 
 `npm run demo:seed`, then:
 
-- `/?screen=demo`, open the room directory, **Offers**: three demo offers. "Free screen protector" is on another floor.
+- `/?screen=demo`, press **Offers** in the bottom row: three demo offers. "Free screen protector" is on another floor.
 - `/cms?tab=offers`: seven, with one coming, one ended, one on a shop that is not open yet and one on a shop that is not allowed.
 
 `npm run demo:remove` takes them out. Everything is named DEMO. The days count from the day of the seed.
@@ -57,4 +59,4 @@ Pictures use the room photo slot (about 30 KB each). The list is mounted only wh
 - `tests/unit/live-offers.test.ts`: days, midnight, summer time, switch, shop status, the clock from the header, order, the demo data.
 - `tests/integration/offers-visitor.test.tsx`: same route as "Go here", another floor, closures, Low reach, marks, no trace, the end of a day with a device clock years off.
 - `tests/integration/cms-offers-tab.test.tsx`: the tab, and the switch in the Shops tab.
-- `tests/e2e/offers.qa.spec.ts`: Chrome, screen, Low reach, phone in Arabic, CMS, switching a shop off. How to run: its header.
+- `tests/e2e/offers.qa.spec.ts`: Chrome, screen, the bottom row at six screen sizes in both languages, Low reach, phone in Arabic, CMS, switching a shop off. How to run: its header.
