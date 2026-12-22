@@ -1,6 +1,10 @@
 // Owns: the ids of the CMS tabs and the check for a `?tab=` value. Plain module (no 'use client') so the server page can call it too.
-export type CmsTabId = 'rooms' | 'colours' | 'kiosk';
-export const CMS_TABS: CmsTabId[] = ['rooms', 'colours', 'kiosk'];
+// The first three are the Content studio's own (CmsEditor.tsx). The venue tabs (D064) each have one file in venue/tabs and show only once that file says `ready`.
+export type VenueTabId = 'venue' | 'points' | 'shops' | 'ads' | 'closures' | 'offers' | 'reports';
+export type CmsTabId = 'rooms' | 'colours' | 'kiosk' | VenueTabId;
+export const VENUE_TABS: VenueTabId[] = ['shops', 'points', 'ads', 'closures', 'offers', 'reports', 'venue'];
+export const CMS_TABS: CmsTabId[] = ['rooms', 'colours', 'kiosk', ...VENUE_TABS];
 export const isCmsTab = (value: unknown): value is CmsTabId => typeof value === 'string' && (CMS_TABS as string[]).includes(value);
+export const isVenueTab = (value: CmsTabId): value is VenueTabId => (VENUE_TABS as string[]).includes(value);
 export const tabButtonId = (id: CmsTabId) => `cms-tab-${id}`;
 export const tabPanelId = (id: CmsTabId) => `cms-panel-${id}`;

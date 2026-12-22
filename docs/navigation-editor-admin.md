@@ -4,6 +4,9 @@
 `WAYFINDING_ADMIN_PASSWORD`. Set both values in the deployment secret store or
 untracked `apps/web/.env.local` before starting/restarting the Next.js server.
 Never commit credentials. Passwords shorter than five characters fail closed.
+Use 12 characters or more; they are required when `WAYFINDING_PUBLIC_SERVER=1`.
+Repeated wrong sign-ins are answered more slowly, up to 10 seconds; the account
+is never locked (D066).
 
 For local development, `apps/web/.env.local` may contain
 `WAYFINDING_ADMIN_USER=admin` and `WAYFINDING_ADMIN_PASSWORD=admin`. Use a

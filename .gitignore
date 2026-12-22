@@ -12,6 +12,7 @@ tmp/
 .env*.local
 artifacts/navigation-editor/
 .data/settings/
+.data/venue/
 
 # Private Node.js downloaded by setup.cmd
 .tools/

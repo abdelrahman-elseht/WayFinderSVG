@@ -30,16 +30,18 @@ export interface QuickActionsProps {
   busy?: boolean;
   /** Called silently when the idle time ends (no dialog, D049). The a11y settings are reset by this component first. */
   onIdleReset: () => void;
+  /** Only a big screen resets by itself (lib/page-role.ts); a visitor's own phone keeps everything. Default true. */
+  idleReset?: boolean;
 }
 
-export function QuickActions({ language, zoom, onMapZoom, captionsAllowed, voiceAllowed, brailleAllowed = true, signsAllowed = true, audioSupported, dirty, busy = false, onIdleReset }: QuickActionsProps) {
+export function QuickActions({ language, zoom, onMapZoom, captionsAllowed, voiceAllowed, brailleAllowed = true, signsAllowed = true, audioSupported, dirty, busy = false, onIdleReset, idleReset = true }: QuickActionsProps) {
   const settings = useA11ySettings();
   const filter = useDomFilter();
   const [open, setOpen] = useState(false);
   const [epoch, setEpoch] = useState(0);
   const button = useRef<HTMLButtonElement>(null);
   const count = activeCount(settings);
-  const idleOn = dirty || count > 0;
+  const idleOn = idleReset && (dirty || count > 0);
   const extended = settings.extendedTimeouts;
 
   useEffect(() => { a11yStore.hydrate(); }, []);

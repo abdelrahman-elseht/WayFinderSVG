@@ -374,3 +374,31 @@ User report (real kiosk): GF start, Bionics and Rehabilitation Lab (F-11, 01), G
 - **Fix.** The notice still ends at pointer-down (route continues, fade starts), but now stays the target of that tap until its click arrives (`is-held` keeps `pointer-events: auto`; `onClick` is swallowed; a finger held past the fade keeps it mounted; `FLOOR_NOTICE_CLICK_GRACE_MS` bounds a tap that sends no click). Only the tap that ends the notice is held; a press during the fade, the 4 s timer and keys behave as before. No change to selection, destination, floor-change (D051) or routing code.
 - **Not a regression of 2026-12-21:** the notice dates from D049; the same repro gives the Library card at 7fe3031.
 - Tests: `tests/integration/transition-keeps-destination.test.tsx` (GF to F-11 by escalator and lift, F-55, 01 to GF; wait, quick tap, long press; the notice's click hold). Related, not changed: `TransitionChoiceDialog` closes on backdrop `onMouseDown` (tap outside = cancel), which can send the rest of that tap to the map in the same way (logged in KNOWN_ISSUES).
+
+## D064 - Shops, points, ads, offers, closures and venue settings live in one venue file (2026-12-22)
+
+Phase 0 of `specs/004-mall-kiosk-features/spec-plan.md` (P8). The shape is in docs/DATA_CONTRACTS.md "Venue file".
+
+- **One file, one draft, one Publish**, beside the existing room content and kiosk settings files, which are unchanged.
+- **Closures sit next to draft and published, not inside them.** They must take effect at once and must not send out, or make stale, a colleague's half-finished shop. So they have no draft and are outside the revision.
+- **One file per section** (`lib/venue/*.ts`, `components/admin/venue/tabs/*.tsx`), so the features can be built side by side. All tabs are registered already; `ready: false` hides those not built.
+- **Problems are collected, not thrown**, and carry their section and record, so the CMS can mark the tab and the field.
+- **The studio bar follows the open tab**: on a venue tab its Save draft / Publish belong to the venue file. One pair of buttons at a time (D060).
+- **Media must be uploaded files**, never another site: a screen has to work without the internet.
+
+## D065 - The address decides whether a page is a screen, and a screen updates itself while nobody uses it (2026-12-22)
+
+Sections 4.1 and 4.3 of `specs/004-mall-kiosk-features/spec-plan.md`.
+
+- **Screen:** `/?screen=<id>`, or `/` on localhost (the current `kiosk.cmd` setup). Everything else is a visitor page, always including `/q/...` and `/r`. A visitor page never resets by itself. The host name is read in the browser (`usePageRole()`), because behind a proxy the server can see `localhost` for every visitor.
+- **Consequence:** a big screen that opens the map by an IP address or a host name must add `?screen=<id>`, or it no longer resets by itself.
+- **Reset returns to what a fresh load shows** (`homeFloorId`: the floor of the screen's point, then `WAYFINDING_FLOOR_ID`, then GF) and removes `?floor=` from the address, keeping `screen`. Otherwise the next refresh would bring back the last visitor's floor.
+- **Updates:** a screen asks `GET /api/venue` 5 s after it starts and then every 5 minutes. New code: full reload. Floors, room content or kiosk settings: `router.refresh()`. Only the venue file: the data in the answer is used, no refresh. It waits until no choice of a visitor is on screen and 20 s have passed since the last touch. A failed or odd answer changes nothing.
+- **Last seen is kept in memory.** Every running screen reports again within 5 minutes of a server restart, and the CMS says since when the server has been listening.
+
+## D066 - Wrong sign-ins wait, the account is never locked; stale store locks clear themselves (2026-12-22)
+
+- **Sign-in** (`lib/admin-auth.ts`, used by `proxy.ts` and `/cms`): 5 wrong attempts in 15 minutes are answered at once, then each waits 0.5 s, 1 s, 2 s, up to 10 s. Counted for the whole server, because an address can be faked and a building can share one. A right password does not clear the count. While 20 wrong attempts wait, no password is looked at (429), so guessing in parallel gains nothing: about 2 guesses a second at most. The cost: during such a flood staff see 429 too, until it stops.
+- **Password length:** 5 characters still work so existing installs are not locked out; the CMS warns under 12. With `WAYFINDING_PUBLIC_SERVER=1` 12 are required.
+- **Locks** (`lib/atomic-file.ts`): the lock file holds a token and a time. One older than 30 s (or from the future, after a clock change) is taken over, by one waiter at a time. Holders finish within milliseconds. A holder removes only its own lock.
+
