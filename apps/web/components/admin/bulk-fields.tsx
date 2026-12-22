@@ -1,6 +1,6 @@
 'use client';
 // Owns: how one CMS room field behaves for several rooms at once: it shows a value only when they all share it, holds what is typed, writes it only
-// on "Apply to N rooms", and can take that back with Undo.
+// on "Apply to N rooms" (to the rooms selected then), and can take that back with Undo. Unapplied values survive a change of selection or of mode.
 // Does not own: which fields exist or how each is stored (CmsEditor.tsx). A single room's field is written as it is typed.
 // Tests: tests/integration/cms-bulk.test.tsx
 import { useState, type ReactNode, type SetStateAction } from 'react';
@@ -41,15 +41,16 @@ export function shared<T>(values: T[]): { value: T | undefined; mixed: boolean }
 type Props = { bulk: boolean; ids: string[]; contents: RoomContent[]; setContents: (update: (items: RoomContent[]) => RoomContent[]) => void };
 
 export function useBulkFields({ bulk, ids, contents, setContents }: Props) {
-  // What is typed and what can be undone belong to this selection; another one starts clean.
+  // What is typed stays until Apply or Cancel, whatever is selected and also outside bulk mode. Undo belongs to the rooms it was applied to, so another selection drops it.
   const selection = bulk ? ids.join() : '';
   const [state, setState] = useState<{ selection: string; pending: Record<string, unknown>; undo: Record<string, RoomContent[]> }>({ selection, pending: {}, undo: {} });
-  const own = state.selection === selection ? state : { selection, pending: {}, undo: {} };
+  const own = state.selection === selection ? state : { selection, pending: state.pending, undo: {} };
   if (state !== own) setState(own);
   const items = contents.filter(item => ids.includes(item.id));
   const write = (targets: Set<string>, change: (item: RoomContent) => RoomContent) => setContents(all => all.map(item => targets.has(item.id) ? change(item) : item));
 
-  return function bind<T, P = T>(field: Field<T, P>, current: RoomContent): Bound<T, P> {
+  const cancel = () => setState(previous => ({ ...previous, pending: {} }));
+  function bind<T, P = T>(field: Field<T, P>, current: RoomContent): Bound<T, P> {
     if (!bulk) {
       return { value: field.get(current), mixed: false, pending: undefined, bar: null, change: next => write(new Set(ids), item => field.apply(item, typeof next === 'function' ? (next as (value: P | undefined) => P)(field.get(item) as unknown as P) : next as P)) };
     }
@@ -57,7 +58,7 @@ export function useBulkFields({ bulk, ids, contents, setContents }: Props) {
     const both = shared(items.map(field.get));
     const pending = own.pending[field.name] as P | undefined;
     const before = own.undo[field.name];
-    const set = (patch: (previous: typeof own) => Partial<typeof own>) => setState(previous => previous.selection === selection ? { ...previous, ...patch(previous) } : previous);
+    const set = (patch: (previous: typeof own) => Partial<typeof own>) => setState(previous => ({ ...previous, ...patch(previous) }));
     const without = <V,>(record: Record<string, V>) => { const { [field.name]: _gone, ...rest } = record; return rest; };
     const change = (next: SetStateAction<P | undefined>) => set(previous => {
       const value = typeof next === 'function' ? (next as (value: P | undefined) => P | undefined)(previous.pending[field.name] as P | undefined) : next;
@@ -87,4 +88,5 @@ export function useBulkFields({ bulk, ids, contents, setContents }: Props) {
     const value = pending === undefined ? both.value : pending as unknown as T;
     return { value, mixed: pending === undefined && both.mixed, pending, change, bar };
   };
+  return { bind, pending: Object.keys(own.pending).length > 0, cancel };
 }

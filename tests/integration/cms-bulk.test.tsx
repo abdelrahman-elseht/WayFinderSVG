@@ -26,7 +26,9 @@ const select = (count = 2) => rooms.slice(0, count).forEach(room => fireEvent.cl
 const single = (index: number) => fireEvent.click(screen.getByRole('button', { name: `Edit ${rooms[index].code}` }));
 const mount = () => render(<CmsEditor floorId="GF" rooms={rooms} floor={floor.floor as Floor} contents={contents} published={contents} revision={'a'.repeat(64)} />);
 const open = () => { mount(); select(); bulk(); };
+/** Something has been written to a room and is not saved. Typed but unapplied values also count as unsaved, but not as written. */
 const dirty = () => screen.queryByTestId('cms-dirty');
+const written = () => dirty()?.hasAttribute('data-written') ?? false;
 const field = (name: RegExp) => within(article()).getByLabelText(name) as HTMLInputElement;
 
 describe('CMS bulk edit', () => {
@@ -45,10 +47,10 @@ describe('CMS bulk edit', () => {
     open();
     fireEvent.change(description()[0], { target: { value: 'S' } });
     fireEvent.change(description()[0], { target: { value: 'Shared' } });
-    expect(dirty()).toBeNull();
+    expect(written()).toBe(false); expect(dirty()).toBeTruthy();
     expect(applyButtons().map(button => button.textContent)).toEqual([expect.stringMatching(/^Apply to 2 rooms/)]);
     apply();
-    expect(dirty()).toBeTruthy();
+    expect(written()).toBe(true);
     expect(description()[0].value).toBe('Shared');
     fireEvent.click(within(article()).getByRole('button', { name: /^Undo/ }));
     expect(dirty()).toBeNull();
@@ -65,7 +67,7 @@ describe('CMS bulk edit', () => {
     fireEvent.change(field(/^Image URL/), { target: { value: '/media/new.webp' } });
     fireEvent.change(field(/^Video URL/), { target: { value: '/media/new.mp4' } });
     fireEvent.change(texts(/^Transcript/)[0], { target: { value: 'Signed' } });
-    expect(dirty()).toBeNull();
+    expect(written()).toBe(false);
     // The transcript only fits the one room that already has a video.
     expect(applyButtons().map(button => button.textContent!.match(/^Apply to \d+ rooms?/)![0])).toEqual([...Array(6).fill('Apply to 2 rooms'), 'Apply to 1 room']);
     while (applyButtons().length) apply();
@@ -78,10 +80,38 @@ describe('CMS bulk edit', () => {
     single(0); expect(texts(/^Transcript/)[0].value).toBe('Signed');
   });
 
-  it('forgets an unapplied value when the selection changes', () => {
+  const tick = (index: number) => fireEvent.click(within(screen.getByRole('button', { name: `Edit ${rooms[index].code}` }).closest('label')!).getByRole('checkbox'));
+  const singleRoom = () => fireEvent.click(screen.getByRole('button', { name: /^Single room/ }));
+
+  it('keeps a typed value when a room is added, and applies it to the rooms selected at Apply', () => {
+    mount(); select(1); bulk();
+    fireEvent.change(description()[0], { target: { value: 'Typed' } });
+    tick(1);
+    expect(description()[0].value).toBe('Typed'); expect(applyButtons()[0].textContent).toMatch(/^Apply to 2 rooms/); expect(written()).toBe(false);
+    apply();
+    for (const index of [0, 1]) { single(index); expect(description()[0].value).toBe('Typed'); }
+  });
+
+  it('keeps typed values over leaving and re-entering bulk mode', () => {
     open(); fireEvent.change(description()[0], { target: { value: 'Typed' } });
-    fireEvent.click(within(screen.getByRole('button', { name: `Edit ${rooms[1].code}` }).closest('label')!).getByRole('checkbox'));
-    expect(description()[0].value).toBe('First text'); expect(applyButtons()).toHaveLength(0); expect(dirty()).toBeNull();
+    singleRoom();
+    expect(description()[0].value).not.toBe('Typed'); expect(dirty()).toBeTruthy(); expect(written()).toBe(false);
+    bulk();
+    expect(description()[0].value).toBe('Typed'); expect(applyButtons()).toHaveLength(1);
+  });
+
+  it('forgets Undo when the selection changes', () => {
+    open(); fireEvent.change(description()[0], { target: { value: 'Shared' } }); apply();
+    expect(within(article()).getByRole('button', { name: /^Undo/ })).toBeTruthy();
+    tick(1);
+    expect(within(article()).queryByRole('button', { name: /^Undo/ })).toBeNull();
+  });
+
+  it('lets typed values be cancelled when no room is left selected', () => {
+    open(); fireEvent.change(description()[0], { target: { value: 'Typed' } });
+    tick(0); tick(1);
+    fireEvent.click(within(article()).getByRole('button', { name: /^Cancel typed values/ }));
+    expect(dirty()).toBeNull();
   });
 
   it('disables every field while no room is selected', () => {

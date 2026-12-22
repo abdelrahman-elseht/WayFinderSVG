@@ -65,6 +65,46 @@ describe('floor change with unsaved room edits', () => {
   });
 });
 
+describe('a change for several rooms that is typed but not applied', () => {
+  const two = floor.rooms.slice(0, 2) as Room[];
+  const both: RoomContent[] = two.map(room => ({ id: room.contentRef, description: { en: 'a', ar: 'b' }, placeholder: false, image: null, imageAlt: { en: '', ar: '' } }));
+  const typed = () => {
+    mount({ rooms: two, contents: both, published: both });
+    two.forEach(room => fireEvent.click(within(screen.getByRole('button', { name: `Edit ${room.code}` }).closest('label')!).getByRole('checkbox')));
+    fireEvent.click(screen.getByRole('button', { name: /^Bulk edit selected/ }));
+    edit();
+  };
+  const singleRoom = () => fireEvent.click(screen.getByRole('button', { name: /^Single room/ }));
+  const bar = (name: RegExp) => within(screen.getByRole('navigation', { name: /^Content actions/ })).getByRole('button', { name });
+  const blocked = /typed but not applied.*Apply or Cancel.*مكتوب ولم يُطبَّق/;
+
+  it('counts as unsaved: status, browser prompt and the floor change question', async () => {
+    typed();
+    expect(screen.getByTestId('cms-dirty')).toBeTruthy(); expect(unloadStopped()).toBe(true);
+    goTo('01'); expect(ask()).toBeTruthy(); expect(navigate).not.toHaveBeenCalled();
+    await press(/^Discard/); expect(navigate).toHaveBeenCalledWith('/cms?floorId=01&tab=rooms');
+  });
+  it('asks before the Navigation editor link too', () => {
+    typed(); fireEvent.click(screen.getByRole('link', { name: /^Navigation editor/ })); expect(ask()).toBeTruthy();
+  });
+  it('is not saved or published by the header buttons, which say why and show the fields', async () => {
+    const fetcher = okFetch(); typed(); singleRoom();
+    for (const name of [/^Save draft/, /^Publish/]) {
+      await act(async () => { fireEvent.click(bar(name)); });
+      expect(screen.getByRole('alert').textContent).toMatch(blocked);
+      expect(screen.getByRole('button', { name: /^Single room/ })).toBeTruthy(); expect(description().value).toBe('Changed');
+    }
+    expect(fetcher).not.toHaveBeenCalled();
+    fireEvent.click(within(screen.getByRole('article')).getByRole('button', { name: /^Cancel/ }));
+    expect(screen.queryByRole('alert')).toBeNull(); expect(screen.queryByTestId('cms-dirty')).toBeNull();
+  });
+  it('keeps the visitor on the page on Save draft in the leave dialog, and Stay then shows the fields', async () => {
+    const fetcher = okFetch(); typed(); singleRoom(); goTo('01'); await press(/^Save draft/);
+    expect(ask()!.textContent).toMatch(blocked); expect(fetcher).not.toHaveBeenCalled(); expect(navigate).not.toHaveBeenCalled();
+    await press(/^Stay/); expect(ask()).toBeNull(); expect(description().value).toBe('Changed');
+  });
+});
+
 describe('unsaved venue and kiosk edits', () => {
   it('asks on a floor change and saves the venue draft', async () => {
     const sent: { action: string }[] = [];

@@ -103,11 +103,11 @@ export function VenueCmsProvider({ initial, rooms, children }: { initial: VenueA
 }
 
 /** Save draft and Publish for all venue tabs. Takes the place of the room content buttons in the studio bar while a venue tab is open. */
-export function VenueActions() {
+export function VenueActions({ hold }: { /** True when the studio holds the save back (CmsEditor.tsx says why). */ hold?: () => boolean }) {
   const { save, publish, busy, unsaved, unpublished } = useVenueCms();
   return <>
-    <button type="button" disabled={busy || !unsaved} onClick={() => void save()} data-testid="venue-save"><Bi en="Save draft" ar="حفظ المسودة" /></button>
-    <button type="button" disabled={busy || !unpublished} className="cms-publish" onClick={() => void publish()} data-testid="venue-publish"><Bi en="Publish" ar="نشر" /></button>
+    <button type="button" disabled={busy || !unsaved} onClick={() => { if (!hold?.()) void save(); }} data-testid="venue-save"><Bi en="Save draft" ar="حفظ المسودة" /></button>
+    <button type="button" disabled={busy || !unpublished} className="cms-publish" onClick={() => { if (!hold?.()) void publish(); }} data-testid="venue-publish"><Bi en="Publish" ar="نشر" /></button>
   </>;
 }
 export function VenueStatus() {

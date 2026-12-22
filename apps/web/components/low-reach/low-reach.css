@@ -105,9 +105,9 @@
 .lr-dock :is(.rp-round,.rp-more,.rp-btn,.rp-act):focus-visible{outline:var(--lr-ring) solid var(--qa-focus);outline-offset:2px}
 
 /* The quick-actions button lives in the map workspace; here it is moved into the rail's slot, and its panel fills the strip beside the rail. */
-.wayfinding-app[data-low-reach] .qa-button{display:flex;align-items:center;justify-content:center;position:fixed;inset-block-start:auto;inset-block-end:calc(var(--lr-g) * 2 + var(--lr-t));inset-inline-start:var(--lr-g);z-index:var(--lr-z-toggle);width:calc(var(--lr-rail-w) - var(--lr-g));height:var(--lr-t);flex-direction:column;border-radius:var(--lr-r);border:2px solid var(--brand);background:var(--brand-soft);color:var(--brand-navy);transform:none;font-size:var(--lr-small);font-weight:700;gap:2px;box-shadow:none}
+.wayfinding-app[data-low-reach] .qa-button{display:flex;align-items:center;justify-content:center;position:fixed;inset-block-start:auto;inset-block-end:calc(var(--lr-g) * 2 + var(--lr-t));inset-inline-start:var(--lr-g);z-index:var(--lr-z-toggle);width:calc(var(--lr-rail-w) - var(--lr-g));height:var(--lr-t);flex-direction:column;border-radius:var(--lr-r);border:2px solid var(--brand);background:var(--brand-soft);color:var(--brand-navy);transform:none;font-size:var(--lr-small);font-weight:700;gap:2px;box-shadow:none;padding-inline:0}
 .wayfinding-app[data-low-reach] .qa-button[data-active=true]{background:var(--brand);color:var(--white)}
-.wayfinding-app[data-low-reach] .qa-button .qa-label{display:block}
+.wayfinding-app[data-low-reach] .qa-button .qa-label{display:block;line-height:1.2}
 .wayfinding-app[data-low-reach] .qa-button svg{width:calc(28px * var(--qa-scale,1));height:calc(28px * var(--qa-scale,1))}
 .qa-button .qa-label{display:none}
 .wayfinding-app[data-low-reach] .qa-panel{position:fixed;inset-block:auto 0;inset-inline:var(--lr-rail-w) 0;width:auto;max-width:none;height:var(--lr-strip-h);max-height:none;transform:none;border-radius:0;border-width:var(--lr-bw);z-index:var(--lr-z-overlay)}

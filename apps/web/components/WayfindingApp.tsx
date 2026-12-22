@@ -593,6 +593,8 @@ export function WayfindingApp({ entry, floorData, graph, contents, floorBundle, 
     check();
     return service?.onVoicesChanged?.(check);
   }, [language, audioService]);
+  // The sign-language video and the card's voice do not run over each other: opening the dialog is a press of Pause (closing it does not start again).
+  useEffect(() => { if (signLanguageRoomId) cardSpeech.pause(); }, [signLanguageRoomId, cardSpeech]);
   useEffect(() => { audio.current?.setRate?.(speechRate); }, [speechRate, audioSupported]);
   // What the route is saying, and what waits to be said, belongs to the sound and the language it was made for.
   useEffect(() => () => { dropArrival(); routeVoice.stop(); }, [muted, language, dropArrival, routeVoice]);

@@ -31,6 +31,8 @@ import './venue/venue-cms.css';
 
 const RoomBlockPreview = dynamic(() => import('../RoomBlockPreview'), { ssr: false });
 type KioskProps = { initial: SettingsStoreState; revision: string; curationRooms: Record<CurationFloor, CurationRoomInfo[]> };
+const PENDING_NOT_APPLIED = 'A change for several rooms is typed but not applied. Press Apply or Cancel first. / هناك تغيير لعدة غرف مكتوب ولم يُطبَّق. اضغط «تطبيق» أو «إلغاء» أولًا.';
+
 type Props = { floorId: 'GF' | '01' | '02'; rooms: Room[]; floor: Floor; contents: RoomContent[]; published: RoomContent[]; revision: string; colorGroups?: ColorGroup[]; initialTab?: CmsTabId; kiosk?: KioskProps; /** Shops, points, ads and venue settings (D064). Without it only the room content tabs show. */ venue?: { initial: VenueAdminState; rooms: VenueRooms } };
 const CATEGORY_AR: Record<string, string> = { laboratory: 'مختبرات', restroom: 'دورات المياه', office: 'مكاتب', circulation: 'ممرات', service: 'خدمات', public: 'أماكن عامة', other: 'أخرى' };
 const categoryLabel = (value: string) => CATEGORY_AR[value] ? `${value} / ${CATEGORY_AR[value]}` : value;
@@ -162,6 +164,17 @@ function ContentStudio({ floorId, rooms, floor, contents: initial, revision: ini
     setSelected(current => { const next = new Set(current); checked ? next.add(id) : next.delete(id); return next; });
     setActiveId(id);
   }
+  const ids = bulk ? selectedContentIds : active ? [active.id] : [];
+  const { bind, pending, cancel: cancelPending } = useBulkFields({ bulk, ids, contents, setContents });
+  // A save was asked for while something was typed for several rooms and not applied.
+  const [heldBack, setHeldBack] = useState(false);
+  if (heldBack && !pending) setHeldBack(false);
+  /** True: nothing may be saved yet. The fields that wait for Apply or Cancel are brought into view. */
+  function holdForPending() {
+    if (!pending) return false;
+    setHeldBack(true); setBulk(true); selectTab('rooms');
+    return true;
+  }
   const snapshot = useMemo(() => JSON.stringify({ contents, colorGroups }), [contents, colorGroups]);
   const dirty = snapshot !== savedSnapshot;
   // Where the studio was asked to go while something was unsaved (floor change, Navigation editor), and how the Save draft answer went.
@@ -169,15 +182,16 @@ function ContentStudio({ floorId, rooms, floor, contents: initial, revision: ini
   const [leaveBusy, setLeaveBusy] = useState(false);
   const [leaveError, setLeaveError] = useState<string | null>(null);
   const kioskSave = useRef<(() => Promise<string | null>) | null>(null);
-  const unsaved = dirty || kioskUnsaved || !!venue?.unsaved;
+  const unsaved = dirty || pending || kioskUnsaved || !!venue?.unsaved;
   useLeaveReset();
-  useLeaveGuard(dirty || kioskUnsaved); // the venue draft guards itself (venue-cms.tsx)
+  useLeaveGuard(dirty || pending || kioskUnsaved); // the venue draft guards itself (venue-cms.tsx)
   function leave(url: string) {
     if (!unsaved) { leaveTo(url); return; }
     setLeaveError(null); setLeavingFor(url);
   }
   async function saveAndLeave() {
     const url = leavingFor!;
+    if (holdForPending()) { setLeaveError(PENDING_NOT_APPLIED); return; }
     setLeaveBusy(true); setLeaveError(null);
     let failed: string | null = null;
     if (dirty && !await persist('save')) failed = '';
@@ -201,7 +215,7 @@ function ContentStudio({ floorId, rooms, floor, contents: initial, revision: ini
     window.history.replaceState(window.history.state, '', `${window.location.pathname}?${params.toString()}`);
   }
   async function persist(action: 'save' | 'publish'): Promise<boolean> {
-    if (saving) return false;
+    if (saving || holdForPending()) return false;
     const errors = validate(contents);
     try { validateColorGroups(colorGroups, contents); } catch (reason) { errors.push(reason instanceof Error ? reason.message : String(reason)); }
     if (captionError) errors.push(captionError);
@@ -259,9 +273,7 @@ function ContentStudio({ floorId, rooms, floor, contents: initial, revision: ini
     finally { cancel.end(); setUploading(false); }
   }
 
-  const ids = bulk ? selectedContentIds : active ? [active.id] : [];
   const edit = bulk ? selectedContents[0] || active : active;
-  const bind = useBulkFields({ bulk, ids, contents, setContents });
   const editRoom = roomMap.get(edit?.id ?? '');
   const roofColor = (edit && presentationColor(edit, colorGroups)) || (editRoom ? categoryColors[editRoom.category] : '#d8e6dc');
   if (!edit) return <main className="cms-shell">No room content found.</main>;
@@ -298,13 +310,13 @@ function ContentStudio({ floorId, rooms, floor, contents: initial, revision: ini
       <div className="cms-bar-row">
         <div className="cms-bar-title"><span className="cms-kicker">B03 / {floorId}</span><h1><Bi en="Content studio" ar="استوديو المحتوى" /></h1></div>
         <label className="cms-bar-floor"><Bi en="Floor" ar="الطابق" /><select aria-label="CMS floor" value={floorId} disabled={saving} onChange={event => leave(`/cms?floorId=${event.target.value}&tab=${tab}`)}>{FLOOR_OPTIONS.map(([value, name]) => <option key={value} value={value}>{name}</option>)}</select></label>
-        <nav className="cms-bar-actions" aria-label="Content actions / إجراءات المحتوى"><a href="/admin" onClick={event => { if (!unsaved || event.metaKey || event.ctrlKey || event.shiftKey) return; event.preventDefault(); leave('/admin'); }}><Bi en="Navigation editor" ar="محرر التنقل" /></a>{venueOpen ? <VenueActions /> : <><button type="button" disabled={saving} onClick={() => persist('save')}><Bi en="Save draft" ar="حفظ المسودة" /></button><button type="button" disabled={saving} className="cms-publish" onClick={() => persist('publish')}><Bi en="Publish" ar="نشر" /></button></>}</nav>
+        <nav className="cms-bar-actions" aria-label="Content actions / إجراءات المحتوى"><a href="/admin" onClick={event => { if (!unsaved || event.metaKey || event.ctrlKey || event.shiftKey) return; event.preventDefault(); leave('/admin'); }}><Bi en="Navigation editor" ar="محرر التنقل" /></a>{venueOpen ? <VenueActions hold={holdForPending} /> : <><button type="button" disabled={saving} onClick={() => persist('save')}><Bi en="Save draft" ar="حفظ المسودة" /></button><button type="button" disabled={saving} className="cms-publish" onClick={() => persist('publish')}><Bi en="Publish" ar="نشر" /></button></>}</nav>
       </div>
-      {(venueOpen ? venue?.error : error) && <div className="cms-error" role="alert">{venueOpen ? venue?.error : error}</div>}
+      {(heldBack ? PENDING_NOT_APPLIED : venueOpen ? venue?.error : error) && <div className="cms-error" role="alert">{heldBack ? PENDING_NOT_APPLIED : venueOpen ? venue?.error : error}</div>}
       <div className="cms-bar-tabrow"><CmsTabs tabs={tabs} active={tab} onSelect={selectTab} />
         <div className="cms-bar-state">
           {venueOpen ? <VenueStatus /> : <div className="cms-status" role="status" aria-live="polite">{status}</div>}
-          {dirty && !venueOpen && <span className="cms-unsaved" data-testid="cms-dirty"><i className="cms-dot" aria-hidden="true" /><Bi en="Unsaved changes" ar="تغييرات غير محفوظة" /></span>}
+          {(pending || dirty && !venueOpen) && <span className="cms-unsaved" data-testid="cms-dirty" data-written={dirty || undefined}><i className="cms-dot" aria-hidden="true" /><Bi en="Unsaved changes" ar="تغييرات غير محفوظة" /></span>}
         </div>
       </div>
     </header>
@@ -323,6 +335,7 @@ function ContentStudio({ floorId, rooms, floor, contents: initial, revision: ini
           <BiNote en="Descriptions, media references and accessibility copy. Geometry stays read-only." ar="الأوصاف ومراجع الوسائط ونصوص إمكانية الوصول. تبقى الهندسة للقراءة فقط." />
           {bulk && ids.length > 0 && <BiNote className="cms-callout" en="Nothing changes in a room until you press Apply under a field. A field shows a value only when all selected rooms share it." ar="لا يتغير شيء في أي غرفة حتى تضغط «تطبيق» أسفل الحقل. يعرض الحقل قيمة فقط عندما تشترك فيها كل الغرف المحددة." />}
           {bulk && ids.length === 0 && <BiNote className="cms-callout" en="Select rooms before applying bulk changes." ar="حدّد الغرف قبل تطبيق التعديلات الجماعية." />}
+          {bulk && ids.length === 0 && pending && <div className="cms-bulk-bar"><button type="button" onClick={cancelPending}><Bi en="Cancel typed values" ar="إلغاء القيم المكتوبة" /></button></div>}
 
           <fieldset className="cms-section" id="cms-section-text" disabled={none}><legend><Bi en="Text" ar="النص" /></legend>
             <LocalizedFields label={<Bi en="Description" ar="الوصف" />} value={{ en: en.value ?? '', ar: ar.value ?? '' }} onChange={(language, value) => (language === 'en' ? en : ar).change(value)} placeholder={{ en: different(en), ar: different(ar) }} after={{ en: en.bar, ar: ar.bar }} />
