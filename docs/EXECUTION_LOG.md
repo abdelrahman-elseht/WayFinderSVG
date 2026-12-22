@@ -154,3 +154,9 @@ Branch `opt/optimisation01-search-labels`. Decision record: D061.
 - With only an English voice installed, the Arabic card's voice buttons are off and the Accessibility panel gives the reason.
 - Type check and production build pass. Full Vitest: 1,687 tests, 33 fail, against 28 on 6eff7c3. The five extra ones ran into the 5 s limit while browsers ran beside the suite; with a 30 s limit those files pass 59 of 59, at about the same speed as on a69470e.
 - Not checked: a real voice, a real kiosk, a real phone. The browser specs in `tests/e2e` were not run for this change.
+
+## Room card, gallery, videos and CMS safeguards - 22 December 2026
+- Branch `claude/wonderful-cerf-crhvdn`. Decisions D157 to D161; open points in `KNOWN_ISSUES.md`.
+- Type check, production build, `validate:data` and `test:data` pass. Full Vitest: 1,807 tests, 21 fail, against 28 of 1,598 on 6eff7c3; none is new (the 2 `navigation-authoring` cases are an old failure that did not load in that run).
+- Production build in a browser, English and Arabic, no page errors: card at 1920x1080 and 3840x2160, arrival sentence, reset, ads, phone at 390 and 340 px, Low reach in both orientations, bulk edit and the leave question in the CMS.
+- Not checked: a real voice, a real kiosk or phone, Safari, a card with a sign-language video in the browser.

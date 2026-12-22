@@ -231,6 +231,7 @@ What is built is described in `docs/mall/`. This list is what is missing, unprov
 - A browser without video encoding (WebCodecs) uploads the original, which must then be under 60 MB. Sound that is already AAC is copied; a browser that cannot encode AAC stores other sound as Opus, which some iPhones may play silently (the CMS says so).
 - Automatic playback was not tried in Safari.
 - The card can grow by about 32 px when the voice opens More.
+- **Seen, cause not found:** at 3840x2160 in English the card closed by itself just after Listen, in 2 of 3 automated runs on a slow machine without a graphics card. Not seen in 6 further runs of the same steps (2 of them slowed down 3 and 6 times), nor at 1920x1080. Steps: demo screen, open G-24, More twice, swipe three times, open and close the large picture, Listen. Watch for it on a real 4K kiosk.
 
 ### Content studio (D160)
 - Pictures and videos are put in order with the Earlier and Later buttons. Drag and drop comes with the redesign.
@@ -278,6 +279,7 @@ What is built is described in `docs/mall/`. This list is what is missing, unprov
 - 30 Vitest cases and 2 files that cannot load failed before this work; the list is in `specs/004-mall-kiosk-features/baseline.md`. Some other tests pass the 5 s limit only on a faster machine.
 - The older browser suites `wayfinding.qa`, `floor-01.qa`, `floor-02.qa` and `floor-picker.qa` failed before this work and need rewriting. `wayfinding.qa` was partly updated with the shops: 12 of its 15 tests still fail, most on old expectations (a button inside the closed directory panel, labels without the floor name, no Linux reference pictures). The same 12 failed with the same errors before and after merging the shops with the ads.
 
+- `tests/e2e/low-reach.spec.ts`: "room stepping", "keyboard-only" and "curation defaults" fail with the same errors on 18c1b45, before the card work. The room counts and floor buttons they expect are out of date, and "keyboard-only" needs a development server.
 - `navigation-authoring` (2 cases) fails, as it did before this work. `content-store` can run into the 5 s limit on a busy machine.
 
 ### Phones and QR codes (D100 to D102)
