@@ -1,6 +1,6 @@
 // Owns: the single source of truth for what the room card says aloud and what it highlights while it speaks (F4/F5): the speech text built from
 // the room name, code, description and the notes that sit under "More", the char offset of every part inside that text, the word split used
-// for the highlight spans, sentence starts (Rewind) and the small external store that tracks playback state and the current char index.
+// for the highlight spans, sentence starts and the small external store that tracks playback state and the current char index.
 // Does not own: the speech engine and its boundary/estimate events (packages/audio), the card markup (RoomPopupCard.tsx), the mute state
 // (a11yStore.voiceMuted, applied to the service by WayfindingApp), or the guard that keeps card speech off while a route plays (WayfindingApp.tsx).
 // Pure and SSR safe: no window access. Tests: tests/unit/card-speech.test.ts, tests/integration/room-popup-tts.test.tsx
@@ -81,17 +81,6 @@ export function wordStart(text: string, charIndex: number): number {
   while (at > 0 && /\s/.test(text[at])) at -= 1;
   while (at > 0 && !/\s/.test(text[at - 1])) at -= 1;
   return Math.max(at, 0);
-}
-
-/**
- * Rewind target: the start of the sentence BEFORE the one being spoken; when already in the first sentence, the beginning (0).
- * A stopped card (charIndex < 0) also restarts from the beginning.
- */
-export function rewindTarget(sentenceStarts: readonly number[], charIndex: number): number {
-  if (charIndex < 0) return 0;
-  let current = 0;
-  for (let index = 0; index < sentenceStarts.length; index += 1) if (sentenceStarts[index] <= charIndex) current = index;
-  return current > 0 ? sentenceStarts[current - 1] : 0;
 }
 
 export interface CardSpeechState { state: 'playing' | 'paused' | 'stopped'; /** Offset in `text` of the word being spoken (kept while paused); -1 when stopped. */ charIndex: number; /** The text this state is about. */ text: string }

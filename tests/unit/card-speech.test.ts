@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type { Room, RoomContent } from '@wayfinding/map-engine';
 import type { TTSService, TTSSpeakOptions } from '@wayfinding/audio';
 import { t } from '@wayfinding/i18n';
-import { buildCardSpeech, createCardSpeech, rewindTarget, splitWords, wordStart } from '../../apps/web/components/room-popup/cardSpeech';
+import { buildCardSpeech, createCardSpeech, splitWords, wordStart } from '../../apps/web/components/room-popup/cardSpeech';
 import floor from '../../data/buildings/B03/GF.json';
 
 const base = floor.rooms.find(item => item.polygon || item.displayFootprint) as unknown as Room;
@@ -41,7 +41,7 @@ describe('card speech model (single source for the spoken text and the highlight
     }
   });
 
-  it('falls back to the unavailable text and splits sentences for Rewind', () => {
+  it('falls back to the unavailable text and records where each sentence starts', () => {
     const empty = buildCardSpeech(plain, undefined, 'en');
     expect(empty.description.text).toBe(t('en', 'descriptionUnavailable'));
     const model = buildCardSpeech(plain, content, 'en');
@@ -50,14 +50,6 @@ describe('card speech model (single source for the spoken text and the highlight
     expect(model.text.slice(model.sentenceStarts.at(-1))).toBe('Third?');
   });
 
-  it('rewinds to the start of the previous sentence, the beginning from the first sentence or when stopped', () => {
-    const starts = [0, 10, 25, 40];
-    expect(rewindTarget(starts, 27)).toBe(10);
-    expect(rewindTarget(starts, 25)).toBe(10);
-    expect(rewindTarget(starts, 12)).toBe(0);
-    expect(rewindTarget(starts, 3)).toBe(0);
-    expect(rewindTarget(starts, -1)).toBe(0);
-  });
 });
 
 function fakeService() {

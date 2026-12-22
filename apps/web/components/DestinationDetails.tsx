@@ -2,7 +2,7 @@
 
 import { ArrowRight, Building2, Headphones, Info, MapPin, Navigation, Square, X } from 'lucide-react';
 import { mediaList, type Floor, type Language, type Room, type RoomContent } from '@wayfinding/map-engine';
-import { t } from '@wayfinding/i18n';
+import { t, type TranslationKey } from '@wayfinding/i18n';
 import { categorySwatchColors } from './palette';
 import { roomFootprint } from './mapBlocks';
 import { mapRasterFor } from '../lib/map-raster';
@@ -36,7 +36,7 @@ export type DestinationDetailsProps = {
   onSpeak?: () => void; onStop?: () => void; onSignLanguage?: () => void;
 };
 
-const categoryKeys = { classroom: 'categoryClassroom', office: 'categoryOffice', laboratory: 'categoryLaboratory', service: 'categoryService', restroom: 'categoryRestroom', changing: 'categoryChanging', public: 'categoryPublic', circulation: 'categoryCirculation', other: 'categoryOther' };
+const categoryKeys = { classroom: 'categoryClassroom', office: 'categoryOffice', laboratory: 'categoryLaboratory', service: 'categoryService', restroom: 'categoryRestroom', changing: 'categoryChanging', public: 'categoryPublic', circulation: 'categoryCirculation', other: 'categoryOther' } as const;
 
 /** The public destination card also renders unsaved CMS content, with inert actions. */
 export function DestinationDetails({ room, content: raw, floor, language, collapsed = false, preview = false, audioSupported = true, onClose, onDestination, onStart, onSpeak, onStop, onSignLanguage }: DestinationDetailsProps) {

@@ -13,7 +13,7 @@
 @media(max-width:800px){
   .quick-wide{display:none}
   .quick-phone{display:flex;position:absolute;inset-inline:8px;bottom:calc(var(--lr-g,12px) * 2 + var(--lr-t,72px));z-index:36}
-  .quick-phone .quick-button{flex:1 1 0;min-width:0;padding:4px 2px;font-size:11px;overflow-wrap:anywhere}
+  .quick-phone .quick-button{flex:1 1 0;min-width:0;padding:4px 2px;font-size:13px;overflow-wrap:normal}
   .quick-phone .quick-offers{max-width:none}
   .quick-phone .quick-back{flex:0 0 64px}
   .quick-phone .quick-places{flex:1;flex-wrap:nowrap;gap:4px}
@@ -22,6 +22,8 @@
 }
 /* Low reach: in the row of section buttons, at their height. */
 .lr-tabs .quick-places{flex:1 1 auto;justify-content:flex-end;margin-inline-start:12px}
+/* Four in a row leave no room for a whole word at 13px on the narrowest screens. */
+@media(max-width:359px){.quick-phone .quick-places{flex-wrap:wrap}.quick-phone .quick-button{flex-basis:40%}}
 .lr-tabs .quick-button{box-shadow:none;min-height:var(--lr-t,64px);min-width:0}
 [data-a11y-contrast=high] .wayfinding-app .quick-button,[data-a11y-contrast=high] .wayfinding-app .quick-ask{background:var(--qa-hc-bg);color:var(--qa-hc-fg);border:2px solid var(--qa-hc-fg)}
 @media(forced-colors:active){.quick-button{border-color:ButtonText;background:ButtonFace;color:ButtonText}}

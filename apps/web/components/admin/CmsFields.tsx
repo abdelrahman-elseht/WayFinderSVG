@@ -14,8 +14,9 @@ export function BiNote({ en, ar, className = 'cms-note-inline', id }: { en: stri
   return <div className={className} id={id}><p>{en}</p><p lang="ar" dir="rtl">{ar}</p></div>;
 }
 
-export function LocalizedFields({ label, value, onChange }: { label: ReactNode; value: Localized; onChange: (language: 'en' | 'ar', value: string) => void }) {
-  return <div className="cms-localized"><span>{label}</span><label>English<textarea value={value.en} onChange={event => onChange('en', event.target.value)} /></label><label dir="rtl">العربية<textarea value={value.ar} onChange={event => onChange('ar', event.target.value)} /></label></div>;
+type PerLanguage<T> = { en?: T; ar?: T };
+export function LocalizedFields({ label, value, onChange, placeholder, after }: { label: ReactNode; value: Localized; onChange: (language: 'en' | 'ar', value: string) => void; placeholder?: PerLanguage<string>; /** Under each language's box. */ after?: PerLanguage<ReactNode> }) {
+  return <div className="cms-localized"><span>{label}</span><div><label>English<textarea value={value.en} placeholder={placeholder?.en} onChange={event => onChange('en', event.target.value)} /></label>{after?.en}</div><div dir="rtl"><label>العربية<textarea value={value.ar} placeholder={placeholder?.ar} onChange={event => onChange('ar', event.target.value)} /></label>{after?.ar}</div></div>;
 }
 
 export function UploadField({ label, accept, disabled, status, onFile }: { label: ReactNode; accept: string; disabled: boolean; status?: string; onFile: (file: File) => void }) {

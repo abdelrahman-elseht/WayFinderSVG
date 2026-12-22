@@ -11,6 +11,7 @@ import { PlaceLogo } from '../PlaceLogo';
 import { OfferMark } from '../offers/OfferMark';
 
 type ListRoom = Pick<Room, 'id' | 'code' | 'name' | 'category' | 'floorId' | 'place' | 'availability'>;
+export const roomCount = (language: Language, n: number) => n === 1 ? t(language, 'lrRoomCountOne') : t(language, 'lrRoomCount').replace('{n}', String(n));
 export interface CategoryOption { id: string; label: string }
 export interface FloorOption { id: string; name: string }
 
@@ -38,7 +39,7 @@ export function RoomsPane({ language, floors, floorId, onFloor, query, onQuery, 
       <button type="button" className="lr-btn lr-switch" aria-pressed={accessibleOnly} data-on={accessibleOnly} onClick={() => onAccessibleOnly(!accessibleOnly)} data-testid="lr-accessible">
         <Check className="lr-icon" aria-hidden="true" /><span>{t(language, 'accessibleOnly')}</span>
       </button>
-      <p className="lr-count" data-testid="lr-count">{t(language, 'lrRoomCount').replace('{n}', String(rooms.length))}</p>
+      <p className="lr-count" data-testid="lr-count">{roomCount(language, rooms.length)}</p>
     </div>
     <div className="lr-list" role="group" aria-label={t(language, 'searchResults')} data-testid="lr-room-list">
       {rooms.map(room => <button key={room.id} type="button" data-room-id={room.id} className="lr-btn lr-room" aria-pressed={selectedId === room.id} data-highlight={highlightId === room.id ? '' : undefined} onClick={() => onSelectRoom(room.id)}>

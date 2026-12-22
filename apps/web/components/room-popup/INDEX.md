@@ -2,7 +2,7 @@
 
 The room pop-up (D034, look from D035 / mockup v5): a card that floats on the map beside the selected block, replacing the right-hand side panel. In Follow view it starts as a brand-blue label pill above the destination and grows into the full card as the camera approaches.
 
-- `RoomPopupCard.tsx`: the card markup: the picture across the top fading into the navy card (close button), identity row (logo, name, code, floor, offers), description with a 3-line More toggle (words are highlight spans; tapping one seeks the speech to it; More opens itself when speech reaches hidden text), notes, one main Go there button and the row Listen (Pause / Continue) · Sign language (Start again while speaking) · Start from there.
+- `RoomPopupCard.tsx`: the card markup: the picture across the top fading into the navy card (close button), identity row (logo, name, code, floor, offers), description with a 3-line More toggle (words are highlight spans; tapping one seeks the speech to it; More opens itself when speech reaches hidden text), notes, one main Go there button and the row Listen (Pause / Continue) · Sign language (with a video; always there) · Start again (only while speaking or paused) · Start from there.
 - `CardGallery.tsx`: several pictures and videos in the photo slot (`content.media`): swipe, one bar button per item (arrow keys mirrored in Arabic), a centre play button on a video. Videos play only in the large view.
 - `MediaViewer.tsx`: the large view (loaded on first use): dimmed dialog, grows from the card and shrinks back, swipe anywhere, tap outside closes, keys.
 - `media-playback.ts`: the signal that stops the card's videos (route speech, route start, reset, minimised card) and the swipe arithmetic.

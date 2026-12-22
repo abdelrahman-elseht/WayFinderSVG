@@ -406,7 +406,7 @@ describe('placeFree (D042)', () => {
 
 describe('More opens the card where it is (growDown)', () => {
   const screen: Bounds = { left: 48, top: 0, right: 1920, bottom: 1000 };
-  const size = { w: 320, h: 510 }; // the card with the identity row and the action row under the main button
+  const size = { w: 320, h: 530 }; // the card with the identity row and the action row under the main button
   const places = [['middle', 960, 500], ['top', 960, 30], ['bottom', 960, 930], ['left', 90, 500], ['right', 1860, 500], ['top-left', 90, 40], ['bottom-right', 1860, 930]] as const;
   const decide = (ext: Extents, rtl: boolean, cost: (rect: Rect) => number = () => 0) => placeFree(ext, size, screen, { rtl, cost }) ?? placeCard(ext, size, screen, { rtl });
   /** Checks one opened card against its closed one; returns the placement's side. */

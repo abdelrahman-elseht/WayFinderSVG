@@ -15,7 +15,7 @@ const TAB_KEYS = { rooms: 'lrTabRooms', map: 'lrTabMap', route: 'lrTabRoute', ro
 
 export function LowReachStrip({ language, tab: asked, onTab, hasRoom, offersLabel, onLanguage, onStartOver, quick, panes }: {
   language: Language; tab: LowReachTab; onTab: (tab: LowReachTab) => void; hasRoom: boolean; /** The mall's name for the offers section, or null while no offer is live: then the section is gone (feature 8). */ offersLabel: string | null;
-  onLanguage: () => void; onStartOver: () => void; /** The quick buttons (D093), beside the section buttons so every section has them. */ quick?: ReactNode; panes: Record<LowReachTab, ReactNode>;
+  onLanguage: () => void; onStartOver: (press: { detail: number }) => void; /** The quick buttons (D093), beside the section buttons so every section has them. */ quick?: ReactNode; panes: Record<LowReachTab, ReactNode>;
 }) {
   const tabs = (['rooms', 'offers', 'map', 'route', 'room'] as const).filter(id => id === 'room' ? hasRoom : id !== 'offers' || !!offersLabel);
   const tab = asked === 'offers' && !offersLabel ? 'rooms' : asked;

@@ -215,19 +215,23 @@ describe('F2: Listen, Pause, Continue and Start again', () => {
     }
   });
 
-  it('takes the Sign language slot while speaking or paused, keeping focus on each button through the swaps', () => {
-    const { speech, model, card, events } = setup('en', { content: { ...content, signLanguageVideo: { url: '/sign.mp4' } } } as never);
+  it('keeps Sign language usable for the whole time the card speaks; Start again is one slot more', () => {
+    const onSignLanguage = vi.fn();
+    const { speech, model, card, events } = setup('en', { content: { ...content, signLanguageVideo: { url: '/sign.mp4' } }, onSignLanguage } as never);
     const row = () => [...card.querySelectorAll<HTMLButtonElement>('.rp-row button')];
-    expect(row().map(button => button.textContent)).toEqual(['Listen', 'Sign language', 'Start from there']);
-    const [first, second] = row();
+    const labels = () => row().map(button => button.textContent);
+    expect(labels()).toEqual(['Listen', 'Sign language', 'Start from there']);
+    const [first, sign] = row();
     first.focus(); fireEvent.click(first);
-    expect(row().map(button => button.textContent)).toEqual(['Pause', 'Start again', 'Start from there']);
-    expect(row()[0]).toBe(first); expect(row()[1]).toBe(second); expect(document.activeElement).toBe(first);
-    second.focus(); act(() => events().onEnd?.('ended'));
-    expect(row().map(button => button.textContent)).toEqual(['Listen', 'Sign language', 'Start from there']);
-    expect(document.activeElement).toBe(second);
-    act(() => speech.speak(model.text, 'en', 0)); act(() => speech.pause());
-    expect(row().map(button => button.textContent)).toEqual(['Continue', 'Start again', 'Start from there']);
+    expect(labels()).toEqual(['Pause', 'Sign language', 'Start again', 'Start from there']);
+    expect(row()[0]).toBe(first); expect(row()[1]).toBe(sign); expect(document.activeElement).toBe(first);
+    fireEvent.click(sign); expect(onSignLanguage).toHaveBeenCalledTimes(1); expect(sign.disabled).toBe(false);
+    act(() => speech.pause());
+    expect(labels()).toEqual(['Continue', 'Sign language', 'Start again', 'Start from there']);
+    fireEvent.click(row()[1]); expect(onSignLanguage).toHaveBeenCalledTimes(2);
+    sign.focus(); act(() => speech.speak(model.text, 'en', 0)); act(() => events().onEnd?.('ended'));
+    expect(labels()).toEqual(['Listen', 'Sign language', 'Start from there']);
+    expect(row()[1]).toBe(sign); expect(document.activeElement).toBe(sign);
   });
 
   it('without a sign video, focus on Start again goes to Listen when speech ends', () => {
@@ -272,7 +276,8 @@ describe('F3: one main button and equal actions under it', () => {
   const css = (file: string) => fs.readFileSync(path.resolve(file), 'utf8');
   it('gives the row equal columns and a height that does not change with its labels', () => {
     const popup = css('apps/web/components/room-popup/room-popup.css');
-    expect(popup).toMatch(/\.rp-row\{display:grid;grid-auto-flow:column;grid-auto-columns:minmax\(0,1fr\)/);
+    expect(popup).toMatch(/\.rp-row\{display:grid;grid-auto-flow:column;grid-auto-columns:minmax\(0,1fr\);gap:var\(--rp-gap-xs\)\}/); // and no negative margin: the row keeps Go there's margins
+    expect(popup).toMatch(/\.rp-actions\{flex:none;display:grid;gap:var\(--rp-gap-s\)/);
     const act_ = popup.match(/\.rp-act\{[^}]*\}/)![0];
     expect(act_).toContain('min-height:var(--rp-act-h)');
     expect(act_).not.toMatch(/text-overflow|overflow:hidden|white-space:nowrap/);

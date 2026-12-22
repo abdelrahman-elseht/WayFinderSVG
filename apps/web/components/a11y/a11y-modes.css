@@ -41,6 +41,7 @@
 [data-a11y-text] .map-workspace{--details-card-width:calc(306px * var(--a11y-text))}
 :is([data-a11y-text],[data-a11y-caption]) .caption-current{font-size:calc(28px * var(--a11y-text,1) * var(--a11y-capx,1))}
 :is([data-a11y-text],[data-a11y-caption]) .caption-next{font-size:calc(18px * var(--a11y-text,1) * var(--a11y-capx,1))}
+:is([data-a11y-text],[data-a11y-caption]) .route-captions .caption-note{font-size:calc(16px * var(--a11y-text,1) * var(--a11y-capx,1))}
 :is([data-a11y-text],[data-a11y-caption]) .caption-next small{font-size:calc(14px * var(--a11y-text,1) * var(--a11y-capx,1))}
 :is([data-a11y-text],[data-a11y-caption]) .caption-current svg{width:calc(34px * var(--a11y-text,1) * var(--a11y-capx,1));height:calc(34px * var(--a11y-text,1) * var(--a11y-capx,1))}
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dictionary, dictionaries, getDirection, resolveLanguage, t } from '@wayfinding/i18n';
+import { dictionary, dictionaries, getDirection, resolveLanguage, t, type TranslationKey } from '@wayfinding/i18n';
 
 describe('language resolution', () => {
   it.each(['ar', 'AR', 'ar-EG', ' ar_SA ', 'ar-Arab-EG'])('resolves Arabic locale %s', value => {
@@ -32,8 +32,19 @@ describe('visitor messages', () => {
   });
 
   it('returns unknown keys visibly and does not expose prototype properties', () => {
-    expect(t('en', 'missing.key')).toBe('missing.key');
-    expect(t('ar', 'toString')).toBe('toString');
-    expect(t('ar', '__proto__')).toBe('__proto__');
+    expect(t('en', 'missing.key' as TranslationKey)).toBe('missing.key');
+    expect(t('ar', 'toString' as TranslationKey)).toBe('toString');
+    expect(t('ar', '__proto__' as TranslationKey)).toBe('__proto__');
+  });
+
+  it('has every message that route-steps builds from parts (the compiler cannot check those)', () => {
+    const plain = ['Start', 'EnterCorridor', 'Left', 'Right', 'SlightLeft', 'SlightRight', 'DestinationLeft', 'DestinationRight', 'Arrival'];
+    const vertical = ['Stairs', 'Elevator', 'ElevatorLeft', 'ElevatorRight', 'ElevatorNamed', 'Escalator', 'EscalatorUp', 'EscalatorDown', 'EscalatorNamed'].map(name => `${name}To`);
+    for (const prefix of ['step', 'voice']) {
+      // Captions say "continue"; the voice says "then" for the same step.
+      for (const name of [...plain, ...vertical, prefix === 'step' ? 'Continue' : 'Then']) {
+        for (const language of ['en', 'ar'] as const) expect(Object.hasOwn(dictionary[language], `${prefix}${name}`), `${language} ${prefix}${name}`).toBe(true);
+      }
+    }
   });
 });

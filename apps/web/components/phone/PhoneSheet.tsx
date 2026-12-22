@@ -21,7 +21,7 @@ export type PhoneRoute =
   | { state: 'none' }
   | { state: 'waiting'; name: string; onGo: () => void }
   | { state: 'finding' | 'failed'; name: string; reason?: string; onEnd: () => void }
-  | { state: 'ready'; name: string; meta: string; /** The floor the map shows for this step. */ floor: string; steps: readonly RouteStep[]; index: number; notes: readonly string[]; onStep: (index: number) => void; onEnd: () => void; onListen: (() => void) | null };
+  | { state: 'ready'; name: string; meta: string; /** The floor the map shows for this step. */ floor: string; /** At a step that changes floor. */ change?: { now: string; next: string } | null; steps: readonly RouteStep[]; index: number; notes: readonly string[]; onStep: (index: number) => void; onEnd: () => void; onListen: (() => void) | null };
 export interface PhoneSheetProps {
   language: Language;
   /** The scanned point, only while it is still the start. */
@@ -45,13 +45,14 @@ function StepCard({ language, route }: { language: Language; route: Extract<Phon
   const { steps, index, onStep } = route; const step = steps[index], next = steps[index + 1]; const last = index >= steps.length - 1;
   const Icon = iconFor(step);
   return <section className="ph-route" data-testid="phone-step" data-step={index} aria-label={p(language, 'to', { name: route.name })}>
-    <header className="ph-route-head"><p><strong>{p(language, 'to', { name: route.name })}</strong><small>{route.meta}</small></p>
+    <header className="ph-route-head"><p><strong>{p(language, 'to', { name: route.name })}</strong><small>{p(language, 'destination', { floor: route.meta })}</small></p>
       <button type="button" className="ph-icon" aria-pressed={listed} aria-label={p(language, 'all')} onClick={() => setListed(value => !value)} data-testid="phone-all-steps"><ListOrdered aria-hidden="true" /></button>
       <button type="button" className="ph-icon" aria-label={p(language, 'end')} onClick={route.onEnd} data-testid="phone-end"><X aria-hidden="true" /></button></header>
-    {listed ? <ol className="ph-steps" data-testid="phone-steps">{steps.map((item, at) => <li key={`${item.nodeId}-${at}`}><button type="button" aria-current={at === index ? 'step' : undefined} onClick={() => { onStep(at); setListed(false); }}>{item.text[language]}</button></li>)}</ol>
+    {listed ? <ol className="ph-steps" data-testid="phone-steps">{steps.map((item, at) => <li key={`${item.nodeId}-${at}`}><button type="button" aria-current={at === index ? 'step' : undefined} onClick={() => { onStep(at); setListed(false); }}>{item.text[language]}{item.note && <small>{item.note[language]}</small>}</button></li>)}</ol>
       : <><div className="ph-step"><span className="ph-step-icon" data-side={step.side} aria-hidden="true"><Icon /></span>
-        <div role="status" aria-live="polite" aria-atomic="true"><small>{p(language, 'step', { n: index + 1, total: steps.length })} · {route.floor}</small><p data-testid="phone-step-text">{step.text[language]}</p></div>
+        <div role="status" aria-live="polite" aria-atomic="true"><small>{p(language, 'step', { n: index + 1, total: steps.length })} · {route.floor}</small><p data-testid="phone-step-text">{step.text[language]}</p>{step.note && <small data-testid="phone-step-note">{step.note[language]}</small>}</div>
         {route.onListen && <button type="button" className="ph-icon" aria-label={p(language, 'listen')} onClick={route.onListen}><Volume2 aria-hidden="true" /></button>}</div>
+      {route.change && <p className="ph-change" data-testid="phone-floor-change">{p(language, 'change', route.change)}</p>}
       {next && <p className="ph-then"><b>{p(language, 'then')}</b> {next.text[language]}</p>}
       {(index === 0 || last) && route.notes.map(note => <p key={note} className="ph-note">{note}</p>)}</>}
     <div className="ph-pair"><button type="button" className="ph-button" disabled={index <= 0} onClick={() => onStep(index - 1)} data-testid="phone-back">{p(language, 'back')}</button>

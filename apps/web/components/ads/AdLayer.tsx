@@ -63,6 +63,7 @@ export default function AdLayer({ ads, open, wokenBy = null, reducedMotion, onCo
     onClick={event => { event.preventDefault(); event.stopPropagation(); release(); }}>
     <span id="ad-layer-en" className="sr-only" lang="en">{t('en', 'adsWake')}</span><span id="ad-layer-ar" className="sr-only" lang="ar" dir="rtl">{t('ar', 'adsWake')}</span>
     {open && items.map(item => <AdPicture key={item.key} item={item} shown={item === frame.shown} leaving={item === frame.leaving} onReady={loop.ready} onFailed={loop.failed} />)}
+    {covering && <p className="ad-hint" data-testid="ad-hint" aria-hidden="true"><span lang="en" dir="ltr">{t('en', 'adsTouch')}</span><span lang="ar" dir="rtl">{t('ar', 'adsTouch')}</span></p>}
   </div>;
 }
 

@@ -33,6 +33,7 @@ export function RouteCaptions({ steps, index, language, rtl, onward = false, qui
   return <div className="route-captions" dir={rtl ? 'rtl' : 'ltr'} lang={language} role="status" aria-live={quiet ? 'off' : 'polite'} aria-atomic="true"
     aria-label={t(language, 'captionsLabel')} data-testid="route-captions" data-step={index} data-onward={onward ? '' : undefined}>
     <p className="caption-current" data-testid="caption-current"><Icon size={34} aria-hidden="true" className={onward ? 'is-onward' : mirror(current)} /><span><AltText text={onward ? t(language, 'stepContinue') : current.text[language]} language={language} /></span></p>
+    {!onward && current.note && <p className="caption-note" data-testid="caption-note">{current.note[language]}</p>}
     {next && NextIcon && <p className="caption-next" data-testid="caption-next"><small>{t(language, 'captionNext')}</small><NextIcon size={20} aria-hidden="true" className={next && mirror(next)} /><span><AltText text={next.text[language]} language={language} /></span></p>}
   </div>;
 }

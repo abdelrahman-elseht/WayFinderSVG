@@ -6,5 +6,7 @@
 .ad-item.is-leaving{opacity:1;z-index:1}
 .ad-item.is-shown{opacity:1;z-index:2;animation:ad-in var(--ad-fade) ease-out}
 .ad-layer[data-reduced] .ad-item{animation:none}
+/* How to leave the ad: a small pill at the foot, dark behind white so it reads over any picture. */
+.ad-hint{position:absolute;z-index:3;left:50%;bottom:4vh;transform:translateX(-50%);display:flex;flex-wrap:wrap;justify-content:center;column-gap:1.2em;width:max-content;max-width:90vw;margin:0;padding:.6em 1.4em;border-radius:99px;background:#000c;color:#fff;border:1px solid #fff8;font:700 max(16px,2.2vmin)/1.5 var(--font-ui,sans-serif);text-align:center;pointer-events:none}
 @keyframes ad-in{from{opacity:0}to{opacity:1}}
 @media(prefers-reduced-motion:reduce){.ad-item.is-shown{animation:none}}

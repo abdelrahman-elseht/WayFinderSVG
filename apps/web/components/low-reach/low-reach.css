@@ -49,8 +49,8 @@
 /* Buttons: one component. Secondary is the soft brand tint; pressed and primary are the brand blue. */
 .lr-btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--lr-g);min-width:var(--lr-t);min-height:var(--lr-t);padding:6px calc(var(--lr-g) * 1.5);border:2px solid var(--brand);border-radius:var(--lr-r);background:var(--brand-soft);color:var(--brand-navy);font-family:var(--font-ui);font-size:var(--lr-body);font-weight:700;line-height:1.2;text-align:center;cursor:pointer}
 .lr-btn:hover:not(:disabled){background:var(--brand-light)}
-.lr-btn:is([aria-pressed=true],[data-on=true],.lr-primary){background:var(--brand);color:var(--white)}
-.lr-btn:is([aria-pressed=true],[data-on=true],.lr-primary):hover:not(:disabled){background:var(--brand-navy)}
+.lr-btn:is([aria-pressed=true]:not(.lr-mark),[data-on=true]:not(.lr-mark),.lr-primary){background:var(--brand);color:var(--white)}
+.lr-btn:is([aria-pressed=true]:not(.lr-mark),[data-on=true]:not(.lr-mark),.lr-primary):hover:not(:disabled){background:var(--brand-navy)}
 .lr-btn:disabled{opacity:.5;cursor:not-allowed}
 
 /* Rooms. */
@@ -59,6 +59,8 @@
 .lr-search{position:relative;display:flex;align-items:center;gap:var(--lr-g);min-height:var(--lr-t);padding-inline:var(--lr-g);border:2px solid var(--brand);border-radius:var(--lr-r);background:var(--white)}
 .lr-search input{flex:1;min-width:0;min-height:var(--lr-t);border:0;background:none;color:var(--ink);font-size:var(--lr-body)}
 .lr-search input:focus-visible{outline:none}
+/* One clear control: the labelled button, not also the browser's own cross. */
+.lr-search input::-webkit-search-cancel-button{display:none}
 .lr-search:focus-within{outline:var(--lr-ring) solid var(--qa-focus);outline-offset:2px}
 .lr-clear{min-width:var(--lr-t);padding:0}
 .lr-select{min-height:var(--lr-t);padding-inline:var(--lr-g);border:2px solid var(--brand);border-radius:var(--lr-r);background:var(--white);color:var(--ink);font-size:var(--lr-body);font-weight:700}
@@ -73,6 +75,8 @@
 .lr-room[data-highlight]{outline:var(--lr-ring) solid var(--brand-navy);outline-offset:-2px}
 
 /* Map: pad and stepper (the floor buttons are in Rooms, D061). The pad keeps screen directions in Arabic too. */
+.lr-search-limit{flex-basis:100%;display:flex;flex-wrap:wrap;align-items:center;gap:var(--lr-g)}
+.lr-search-limit p{margin:0;font-size:var(--lr-body);color:var(--brand-navy)}
 .lr-map{display:flex;flex-wrap:wrap;align-items:flex-start;gap:calc(var(--lr-g) * 2)}
 .lr-pad{direction:ltr;display:grid;grid-template-columns:repeat(3,var(--lr-t));grid-auto-rows:var(--lr-t);gap:var(--lr-g)}
 .lr-pad-btn{padding:0;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -117,15 +121,15 @@
 /* Colour modes: the strip is filtered like the other DOM regions (a11y-modes.css lists it); high contrast and forced colours below. */
 [data-a11y-contrast=high] :is(.lr-strip,.lr-toggle){background:var(--qa-hc-bg);color:var(--qa-hc-fg);border-color:var(--qa-hc-fg)}
 [data-a11y-contrast=high] .lr-strip :is(.lr-btn,.lr-search,.lr-select){background:var(--qa-hc-bg);color:var(--qa-hc-fg);border:2px solid var(--qa-hc-fg)}
-[data-a11y-contrast=high] .lr-strip .lr-btn:is([aria-pressed=true],[data-on=true],.lr-primary),[data-a11y-contrast=high] .lr-toggle,[data-a11y-contrast=high] .wayfinding-app[data-low-reach] .qa-button{background:var(--qa-hc-accent);color:var(--qa-on-ink);border-color:var(--qa-hc-accent)}
-[data-a11y-contrast=high] :is(.lr-strip .lr-btn:is([aria-pressed=true],[data-on=true],.lr-primary),.lr-toggle,.wayfinding-app[data-low-reach] .qa-button) :is(span,small,strong,b,svg){color:var(--qa-on-ink)}
-[data-a11y-contrast=high] .lr-strip :is(.lr-room-text small,.lr-count,.lr-step-readout,.lr-summary,.lr-empty){color:var(--qa-hc-fg)}
+[data-a11y-contrast=high] .lr-strip .lr-btn:is([aria-pressed=true]:not(.lr-mark),[data-on=true]:not(.lr-mark),.lr-primary),[data-a11y-contrast=high] .lr-toggle,[data-a11y-contrast=high] .wayfinding-app[data-low-reach] .qa-button{background:var(--qa-hc-accent);color:var(--qa-on-ink);border-color:var(--qa-hc-accent)}
+[data-a11y-contrast=high] :is(.lr-strip .lr-btn:is([aria-pressed=true]:not(.lr-mark),[data-on=true]:not(.lr-mark),.lr-primary),.lr-toggle,.wayfinding-app[data-low-reach] .qa-button) :is(span,small,strong,b,svg){color:var(--qa-on-ink)}
+[data-a11y-contrast=high] .lr-strip :is(.lr-search-limit p,.lr-room-text small,.lr-count,.lr-step-readout,.lr-summary,.lr-empty){color:var(--qa-hc-fg)}
 [data-a11y-contrast=high] .lr-dock{--rp-ink:var(--qa-hc-fg);--rp-muted:var(--qa-hc-fg)}
 [data-a11y-contrast=high] .lr-dock .rp-card{border-color:var(--qa-hc-fg)}
 @media(prefers-reduced-motion:reduce){.lr-btn,.lr-toggle{transition:none}}
 @media(forced-colors:active){
   .lr-strip,.lr-toggle,.lr-btn,.lr-search,.lr-select{background:Canvas;color:CanvasText;border-color:CanvasText;forced-color-adjust:auto}
-  .lr-btn:is([aria-pressed=true],[data-on=true],.lr-primary),.lr-toggle[data-on=true]{background:Highlight;color:HighlightText;border-color:Highlight}
+  .lr-btn:is([aria-pressed=true]:not(.lr-mark),[data-on=true]:not(.lr-mark),.lr-primary),.lr-toggle[data-on=true]{background:Highlight;color:HighlightText;border-color:Highlight}
   .lr-room[data-highlight]{outline-color:Highlight}
 }
 

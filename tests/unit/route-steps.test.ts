@@ -180,6 +180,21 @@ describe('simplified route steps', () => {
     expect(note.at(-1)!.text.ar).toBe(t('ar', 'mappedApproachArrival'));
   });
 
+  it('names the destination on arrival, in text and voice; an unverified approach stays as a note under it', () => {
+    const item = all.find(entry => entry.scope === 'GF')!;
+    const parts = routePlaybackPlan(item.graph, item.route);
+    const destinationName = { en: 'Auditorium', ar: 'قاعة المحاضرات' };
+    const plain = buildRouteSteps({ graph: item.graph, route: item.route, parts, destinationName }).at(-1)!;
+    expect(plain.text).toEqual({ en: 'You have arrived at Auditorium.', ar: 'لقد وصلت إلى قاعة المحاضرات.' });
+    expect(plain.voice).toEqual(plain.text);
+    expect(plain.note).toBeUndefined();
+    const noted = buildRouteSteps({ graph: item.graph, route: item.route, parts, destinationName, destinationNote: true }).at(-1)!;
+    expect(noted.text).toEqual(plain.text); expect(noted.voice).toEqual(plain.text);
+    expect(noted.note).toEqual({ en: t('en', 'mappedApproachArrival'), ar: t('ar', 'mappedApproachArrival') });
+    // A partial route does not reach the destination, so it never says that it did.
+    expect(buildRouteSteps({ graph: item.graph, route: item.route, parts, destinationName, partialRoute: true }).at(-1)!.text.en).toBe(t('en', 'mappedSegmentEnd'));
+  });
+
   it('adds no landmark or distance wording: only the source facts are spoken', () => {
     for (const item of all) for (const step of item.steps) {
       expect(['start', 'enter-corridor', 'turn', 'vertical', 'destination', 'arrival']).toContain(step.kind);

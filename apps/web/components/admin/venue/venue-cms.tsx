@@ -6,6 +6,7 @@ import { stableText, type VenueData, type VenueFloorId, type VenueProblem, type 
 import type { VenueAdminState } from '../../../lib/venue-admin';
 import type { CurationRoomInfo } from '../../../lib/low-reach-room-ids';
 import { Bi } from '../CmsFields';
+import { useLeaveGuard } from '../leave-guard';
 
 export type VenueRooms = Record<VenueFloorId, CurationRoomInfo[]>;
 export type VenueCms = {
@@ -92,12 +93,7 @@ export function VenueCmsProvider({ initial, rooms, children }: { initial: VenueA
     } finally { busyRef.current = false; setBusy(false); }
   }, []);
   const save = useCallback(() => submit('save'), [submit]); const publish = useCallback(() => submit('publish'), [submit]);
-  useEffect(() => {
-    if (!unsaved) return;
-    const warn = (event: BeforeUnloadEvent) => event.preventDefault();
-    window.addEventListener('beforeunload', warn);
-    return () => window.removeEventListener('beforeunload', warn);
-  }, [unsaved]);
+  useLeaveGuard(unsaved);
 
   const value = useMemo<VenueCms>(() => ({
     draft, published: server.published, closures: server.closures, rooms, screens: server.screens, now: server.now, listeningSince: server.listeningSince, passwordIsShort: server.passwordIsShort,

@@ -60,6 +60,9 @@ function expectRoom(index: number, description = contents[index].description.en)
   expect(screen.getByRole('region', { name: 'Room block preview' }).getAttribute('data-room-id')).toBe(rooms[index].id);
 }
 
+// Bulk edit writes a field only on its own Apply button (cms-bulk.test.tsx), so these press it.
+const applyBulk = () => fireEvent.click(screen.getByRole('button', { name: /^Apply to 2 rooms/ }));
+
 describe('CMS room editing', () => {
   it.each(['en', 'ar'] as const)('saves a %s-only sticker and previews the other source name', async language => {
     const fetcher = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ revision: 'b'.repeat(64) }) });
@@ -98,6 +101,7 @@ describe('CMS room editing', () => {
     fireEvent.click(screen.getByRole('button', { name: /^Bulk edit selected/ }));
     expect(select.selectedOptions[0].textContent).toMatch(/^Mixed color categories/);
     await user.selectOptions(select, target);
+    applyBulk();
     expect(screen.queryByRole('option', { name: /^Mixed color categories/ })).toBeNull();
     for (const [index, room] of rooms.entries()) {
       fireEvent.click(screen.getByRole('button', { name: `Edit ${room.code}` }));
@@ -130,6 +134,7 @@ describe('CMS room editing', () => {
     expect(screen.getByRole('heading', { name: /^Bulk content edit/ })).toBeTruthy();
     expect(screen.getByRole('button', { name: /^Single room/ }).getAttribute('aria-pressed')).toBe('true');
     fireEvent.change(descriptionFields()[0], { target: { value: 'Shared description' } });
+    applyBulk();
     fireEvent.click(screen.getByRole('button', { name: `Edit ${rooms[1].code}` }));
     expectRoom(1, 'Shared description');
     expect(screen.getByText('2 selected')).toBeTruthy();
@@ -150,10 +155,11 @@ describe('CMS room editing', () => {
   it('keeps the active room preview distinct from the bulk field template', () => {
     mount(); selectBoth();
     fireEvent.click(screen.getByRole('button', { name: /^Bulk edit selected/ }));
-    expect(descriptionFields()[0].value).toBe(contents[0].description.en);
+    expect(descriptionFields()[0].value).toBe(''); // the two differ, so no room's text is offered as the template
     expect(within(screen.getByTestId('cms-detail-preview')).getByText(contents[1].description.en)).toBeTruthy();
     expect(screen.getByRole('region', { name: 'Room block preview' }).getAttribute('data-room-id')).toBe(rooms[1].id);
     fireEvent.change(descriptionFields()[0], { target: { value: 'Both drafts updated instantly' } });
+    applyBulk();
     expect(within(screen.getByTestId('cms-detail-preview')).getByText('Both drafts updated instantly')).toBeTruthy();
   });
 
@@ -167,6 +173,7 @@ describe('CMS room editing', () => {
     openTab(ROOMS);
     const option = screen.getByRole('option', { name: 'Visitor spaces' }) as HTMLOptionElement;
     fireEvent.change(screen.getByLabelText(/^Assign color category/), { target: { value: option.value } });
+    applyBulk();
     expect(screen.getByRole('region', { name: 'Room block preview' }).getAttribute('data-color')).toBe('#123456');
     openTab(COLOURS);
     expect(screen.getByText('2 assigned')).toBeTruthy();
@@ -184,6 +191,7 @@ describe('CMS room editing', () => {
     openTab(ROOMS);
     fireEvent.click(screen.getByRole('button', { name: /^Bulk edit selected/ }));
     fireEvent.change(screen.getByLabelText(/^Assign color category/), { target: { value: '' } });
+    applyBulk();
     openTab(COLOURS);
     fireEvent.click(screen.getByRole('button', { name: 'Delete category: Welcome spaces' }));
     openTab(ROOMS);

@@ -108,9 +108,18 @@ describe('keyboard access', () => {
   it('returns focus to the search field and announces after a reset', async () => {
     const user = mount();
     await chooseAuditorium(user);
-    await user.click(screen.getByTestId('reset-kiosk'));
+    screen.getByTestId('reset-kiosk').focus(); await user.keyboard('{Enter}'); // by keyboard: a tap leaves focus alone (next test)
     await waitFor(() => expect(document.activeElement).toBe(screen.getByLabelText('Find destination')));
     expect(live()).toBe('Session reset');
+    expect(screen.queryByRole('button', { name: 'Start route' })).toBeNull();
+  });
+
+  it('does not move focus to its hidden search, which would open over the header, when Reset is tapped', async () => {
+    const user = mount();
+    await chooseAuditorium(user);
+    await user.click(screen.getByTestId('reset-kiosk'));
+    await waitFor(() => expect(live()).toBe('Session reset'));
+    expect(document.querySelector('.kb-nav')!.contains(document.activeElement)).toBe(false);
     expect(screen.queryByRole('button', { name: 'Start route' })).toBeNull();
   });
 
@@ -118,7 +127,7 @@ describe('keyboard access', () => {
     const user = mount();
     await chooseAuditorium(user);
     expect(document.activeElement!.id).toBe('kb-summary');
-    fireEvent.click(screen.getByLabelText('Clear route')); // clears the destination under the focused summary, without moving focus
+    fireEvent.click(screen.getByRole('button', { name: 'Clear route' })); // clears the destination under the focused summary, without moving focus
     await waitFor(() => expect(document.activeElement).not.toBe(document.body));
     expect(document.activeElement).toBe(screen.getByLabelText('Find destination'));
   });

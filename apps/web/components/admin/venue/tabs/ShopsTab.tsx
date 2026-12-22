@@ -24,7 +24,7 @@ import './shops-tab.css';
 const FLOORS: Record<VenueFloorId, string> = { GF: 'Ground Floor / الطابق الأرضي', '01': 'First Floor / الطابق الأول', '02': 'Second Floor / الطابق الثاني' };
 const STATUS: Record<PlaceStatus, { en: string; ar: string }> = { open: { en: 'Open', ar: 'مفتوح' }, 'coming-soon': { en: 'Coming soon', ar: 'قريبًا' }, vacant: { en: 'Vacant', ar: 'شاغر' } };
 const IMAGES = 'image/jpeg,image/png,image/webp,image/avif';
-const categoryName = (category: RoomCategory) => { const key = `category${category[0].toUpperCase()}${category.slice(1)}`; return `${t('en', key)} / ${t('ar', key)}`; };
+const categoryName = (category: RoomCategory) => { const key = `category${category[0].toUpperCase()}${category.slice(1)}` as `category${Capitalize<typeof category>}`; return `${t('en', key)} / ${t('ar', key)}`; };
 const shopName = (place: VenuePlace) => place.name.en.trim() || place.name.ar.trim();
 
 function Field({ label, error, children }: { label: ReactNode; error?: string; children: (id: string, invalid: boolean) => ReactNode }) {

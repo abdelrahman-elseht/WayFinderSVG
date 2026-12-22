@@ -109,8 +109,6 @@ describe('independent React UI state with real data and isolated map rendering',
   fireEvent.click(screen.getByText('Browse'));
   const roomButton=screen.getByTestId('room-directory').querySelector('[data-room-id="B03-GF-G-28"]')!;
   fireEvent.click(roomButton);
-  expect(screen.queryByTestId('sign-language-action')).toBeNull(); // its place is Start again while the description is spoken
-  act(() => { a11yStore.set({ voiceMuted: true }); }); // muting ends the description
   expect(screen.getByTestId('sign-language-action').textContent).toBe('Sign language');
   expect(screen.getByTestId('sign-language-action').getAttribute('aria-label')).toBe('Sign language description');
   const actionButton=screen.getByTestId('sign-language-action');
@@ -128,7 +126,6 @@ describe('independent React UI state with real data and isolated map rendering',
   mount(floor,graph,videoContents);
   fireEvent.click(screen.getByText('Browse'));
   fireEvent.click(screen.getByTestId('room-directory').querySelector('[data-room-id="B03-GF-G-28"]')!);
-  act(() => { a11yStore.set({ voiceMuted: true }); }); // ends the automatic description, so Sign language is back in its place
   fireEvent.click(screen.getByTestId('sign-language-action'));
   const video=screen.getByRole('dialog').querySelector('video')!;
   expect(video.autoplay).toBe(false);

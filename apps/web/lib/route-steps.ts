@@ -13,7 +13,7 @@
 //   - No landmarks or metres: the source has no scale and no verified room-side data along the corridor, so nothing is invented (D026).
 // Tests: tests/unit/route-steps.test.ts, tests/unit/route-steps-geometry.test.ts
 import type { InstructionType, Language, Localized, NavigationGraph, Point, RouteResult } from '@wayfinding/map-engine';
-import { t } from '@wayfinding/i18n';
+import { t, type TranslationKey } from '@wayfinding/i18n';
 import { routeArcLength, type RoutePlaybackPart } from '../components/routePlayback';
 import type { LandingName } from './landing-names';
 
@@ -81,6 +81,8 @@ export interface RouteStep {
   frac: number;
   /** When the arrow reaches the point at normal speed, in playback milliseconds. */
   nodeMs: number;
+  /** Small text under the caption: the mapped approach is not a verified entrance. */
+  note?: Localized;
   /** Importance when two cues compete for the voice. */
   value: number;
 }
@@ -96,6 +98,8 @@ export interface BuildStepsInput {
   partialRoute?: boolean;
   /** Destination room has a navigation note (the destination and arrival wording says so). */
   destinationNote?: boolean;
+  /** The destination's name: arrival is then "You have arrived at {name}.", and an unverified approach is a note under it. */
+  destinationName?: Localized;
 }
 
 type Vector = Point;
@@ -314,7 +318,7 @@ function alignInstructions(route: RouteResult, events: Event[]) {
 
 /** 'slight-left' -> 'SlightLeft': the suffix of the `step*` / `voice*` message keys. */
 const camel = (type: string) => type.replace(/(^|-)(\w)/g, (_, __, c: string) => c.toUpperCase());
-interface TextContext { floorId?: string; landing?: LandingName; floorName?: (id: string) => Localized | undefined; partial?: boolean; note?: boolean }
+interface TextContext { floorId?: string; landing?: LandingName; floorName?: (id: string) => Localized | undefined; partial?: boolean; note?: boolean; name?: Localized }
 
 /** Caption text (`step*` keys, fuller) or voice text (`voice*` keys, concise) of one step in both languages. */
 function stepTexts(type: StepType, ctx: TextContext, voice: boolean): Localized {
@@ -325,14 +329,17 @@ function stepTexts(type: StepType, ctx: TextContext, voice: boolean): Localized 
     const named = ctx.floorId ? ctx.floorName?.(ctx.floorId)?.[language] : undefined;
     // A floor name that is only its id reads as "floor 01", a real name ("First floor") is used as it is.
     const floor = ctx.floorId ? (named && named !== ctx.floorId ? named : `${t(language, 'floor').toLowerCase()} ${ctx.floorId}`) : '';
-    let key = `${prefix}${camel(type)}`;
+    // Built from parts, so the compiler cannot check them: tests/unit/i18n.test.ts checks every combination.
+    let key = `${prefix}${camel(type)}` as TranslationKey;
     if (VERTICAL.has(type)) {
       const { side, direction, needsName, name } = ctx.landing ?? {};
       const which = needsName ? 'Named' : side ? camel(side) : direction ? camel(direction) : '';
-      const full = t(language, `${key}${which}To`).replace('{name}', name?.[language] ?? '');
+      const full = t(language, `${key}${which}To` as TranslationKey).replace('{name}', name?.[language] ?? '');
       out[language] = ctx.floorId ? full.replace('{floor}', floor) : full.replace(/ (to|إلى) \{floor\}/, '');
       continue;
     }
+    // Screen and voice say the same sentence; the unverified approach is the step's note (below).
+    if (type === 'arrival' && !ctx.partial && ctx.name) { out[language] = t(language, 'stepArrivedAt').replace('{name}', ctx.name[language]); continue; }
     if (ends && (ctx.partial && type === 'arrival')) key = voice ? 'voiceMappedEnd' : 'mappedSegmentEnd';
     else if (ends && ctx.note) {
       const side = type === 'destination-left' ? 'Left' : type === 'destination-right' ? 'Right' : '';
@@ -351,8 +358,10 @@ export function buildRouteSteps(input: BuildStepsInput): RouteStep[] {
   if (!placed) return [];
   const items = alignInstructions(route, placed.events);
   const texts = (type: StepType, extra: Pick<TextContext, 'floorId' | 'landing'> = {}) => {
-    const ctx = { ...extra, floorName: input.floorName, partial: input.partialRoute, note: input.destinationNote };
-    return { text: stepTexts(type, ctx, false), voice: stepTexts(type, ctx, true) };
+    const ctx = { ...extra, floorName: input.floorName, partial: input.partialRoute, note: input.destinationNote, name: input.destinationName };
+    const approach = type === 'arrival' && input.destinationNote && !input.partialRoute && input.destinationName
+      ? { note: { en: t('en', 'mappedApproachArrival'), ar: t('ar', 'mappedApproachArrival') } } : {};
+    return { text: stepTexts(type, ctx, false), voice: stepTexts(type, ctx, true), ...approach };
   };
   const toFloor = new Map<string, string>();
   route.nodeIds.forEach((id, index) => { const next = placed.nodes.get(route.nodeIds[index + 1] ?? ''); if (next) toFloor.set(id, next.floorId); });

@@ -3,7 +3,7 @@
 // size, and the route scrubber (passed in as a node, the app owns its handle). Shows a short note while there is no route.
 // Does not own: playback timing and steps (WayfindingApp.tsx), the scrubber (../RouteScrubber.tsx), captions text (../RouteCaptions.tsx) or the look (low-reach.css).
 import type { ReactNode } from 'react';
-import { CaptionsOff, Captions, Pause, Play, SkipBack, SkipForward, Square, Volume2, VolumeX, ALargeSmall } from 'lucide-react';
+import { CaptionsOff, Captions, Check, Pause, Play, SkipBack, SkipForward, Square, Volume2, VolumeX, ALargeSmall } from 'lucide-react';
 import type { Language } from '@wayfinding/map-engine';
 import { t } from '@wayfinding/i18n';
 import { CAPTION_SCALES } from '../a11y/settings-model';
@@ -21,8 +21,8 @@ export function RoutePane({ language, hasRoute, playing, canPlay, onToggle, onSt
       <button type="button" className="lr-btn" onClick={onStop} data-testid="lr-stop"><Square className="lr-icon" aria-hidden="true" /><span>{t(language, 'playbackStop')}</span></button>
       <button type="button" className="lr-btn" onClick={onPreviousStep} disabled={!stepsAvailable} data-testid="lr-step-back"><SkipBack className="lr-icon" aria-hidden="true" /><span>{t(language, 'lrPrevStep')}</span></button>
       <button type="button" className="lr-btn" onClick={onNextStep} disabled={!stepsAvailable} data-testid="lr-step-forward"><SkipForward className="lr-icon" aria-hidden="true" /><span>{t(language, 'lrNextStep')}</span></button>
-      {voiceAllowed && <button type="button" className="lr-btn lr-switch" aria-pressed={muted} data-on={muted} disabled={!audioSupported} onClick={onMute} data-testid="lr-mute">{muted ? <VolumeX className="lr-icon" aria-hidden="true" /> : <Volume2 className="lr-icon" aria-hidden="true" />}<span>{t(language, muted ? 'unmuteVoice' : 'muteVoice')}</span></button>}
-      {captionsAllowed && <button type="button" className="lr-btn lr-switch" aria-pressed={captionsOn} data-on={captionsOn} onClick={onCaptions} data-testid="lr-captions">{captionsOn ? <Captions className="lr-icon" aria-hidden="true" /> : <CaptionsOff className="lr-icon" aria-hidden="true" />}<span>{t(language, 'lrCaptions')}</span></button>}
+      {voiceAllowed && <button type="button" className="lr-btn lr-switch lr-mark" aria-pressed={muted} data-on={muted} disabled={!audioSupported} onClick={onMute} data-testid="lr-mute">{muted ? <VolumeX className="lr-icon" aria-hidden="true" /> : <Volume2 className="lr-icon" aria-hidden="true" />}<span>{t(language, muted ? 'unmuteVoice' : 'muteVoice')}</span></button>}
+      {captionsAllowed && <button type="button" className="lr-btn lr-switch lr-mark" aria-pressed={captionsOn} data-on={captionsOn} onClick={onCaptions} data-testid="lr-captions">{captionsOn ? <Captions className="lr-icon" aria-hidden="true" /> : <CaptionsOff className="lr-icon" aria-hidden="true" />}<span>{t(language, 'lrCaptions')}</span>{captionsOn && <Check className="lr-icon" aria-hidden="true" />}</button>}
       {captionsAllowed && captionsOn && <button type="button" className="lr-btn" onClick={onCaptionSize} data-testid="lr-caption-size"><ALargeSmall className="lr-icon" aria-hidden="true" /><span>{t(language, 'lrCaptionSize')} {Math.round(CAPTION_SCALES[captionSize] * 100)}%</span></button>}
     </div>
     <div className="lr-scrub">{scrubber}</div>

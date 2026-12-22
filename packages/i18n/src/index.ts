@@ -64,7 +64,10 @@ const en = {
   replayDescription: 'Replay description',
   stopAudio: 'Stop audio',
   ttsPause: 'Pause',
+  ttsPlay: 'Play',
   ttsContinue: 'Continue',
+  muteVoice: 'Mute voice',
+  unmuteVoice: 'Unmute voice',
   muteAudio: 'Mute audio',
   unmuteAudio: 'Unmute audio',
   audioUnavailable: 'Speech playback is not supported by this browser.',
@@ -148,6 +151,7 @@ const en = {
   stepDestinationLeft: 'Your destination is on the left.',
   stepDestinationRight: 'Your destination is on the right.',
   stepArrival: 'You have arrived at your destination.',
+  stepArrivedAt: 'You have arrived at {name}.',
   stepStairsTo: 'Take the stairs to {floor}.',
   stepElevatorTo: 'Take the elevator to {floor}.',
   stepEscalatorTo: 'Take the escalator to {floor}.',
@@ -201,6 +205,7 @@ const en = {
   floorNoticeHint: 'You can drag back if you missed something',
   idleKeepRoute: 'Touch to keep your route',
   adsWake: 'Advertisement. Touch the screen or press any key to open the map.',
+  adsTouch: 'Touch to open the map',
   routeSpeechActive: 'Speaking route instruction',
   routeSpeechStopped: 'Route speech stopped',
   routeSpeechUnavailable: 'Route speech is unavailable',
@@ -245,6 +250,8 @@ const en = {
   lrCategory: 'Filter by category',
   lrAllSpaces: 'All spaces',
   lrRoomCount: '{n} rooms',
+  lrRoomCountOne: '1 room',
+  lrStepSearch: 'The search “{q}” limits these rooms to {n}.',
   lrMapPad: 'Map pad',
   lrPanUp: 'Move map up',
   lrPanDown: 'Move map down',
@@ -339,7 +346,10 @@ const ar: Record<TranslationKey, string> = {
   replayDescription: 'إعادة تشغيل الوصف',
   stopAudio: 'إيقاف الصوت',
   ttsPause: 'إيقاف مؤقت',
+  ttsPlay: 'تشغيل',
   ttsContinue: 'متابعة',
+  muteVoice: 'كتم الصوت',
+  unmuteVoice: 'إلغاء كتم الصوت',
   muteAudio: 'كتم الصوت',
   unmuteAudio: 'إلغاء كتم الصوت',
   audioUnavailable: 'هذا المتصفح لا يدعم قراءة النصوص صوتياً.',
@@ -423,6 +433,7 @@ const ar: Record<TranslationKey, string> = {
   stepDestinationLeft: 'وجهتك على اليسار.',
   stepDestinationRight: 'وجهتك على اليمين.',
   stepArrival: 'لقد وصلت إلى وجهتك.',
+  stepArrivedAt: 'لقد وصلت إلى {name}.',
   stepStairsTo: 'استخدم الدرج إلى {floor}.',
   stepElevatorTo: 'استخدم المصعد إلى {floor}.',
   stepEscalatorTo: 'استخدم السلم الكهربائي إلى {floor}.',
@@ -476,6 +487,7 @@ const ar: Record<TranslationKey, string> = {
   floorNoticeHint: 'يمكنك السحب للخلف إذا فاتك شيء',
   idleKeepRoute: 'المس الشاشة ليبقى مسارك',
   adsWake: 'إعلان. المس الشاشة أو اضغط أي مفتاح لفتح الخريطة.',
+  adsTouch: 'المس الشاشة لفتح الخريطة',
   routeSpeechActive: 'جارٍ نطق إرشاد المسار',
   routeSpeechStopped: 'توقف نطق المسار',
   routeSpeechUnavailable: 'نطق المسار غير متاح',
@@ -520,6 +532,8 @@ const ar: Record<TranslationKey, string> = {
   lrCategory: 'تصفية حسب الفئة',
   lrAllSpaces: 'جميع المساحات',
   lrRoomCount: '{n} غرفة',
+  lrRoomCountOne: 'غرفة واحدة',
+  lrStepSearch: 'البحث عن «{q}» يقصر هذه الغرف على {n}.',
   lrMapPad: 'لوحة تحريك الخريطة',
   lrPanUp: 'تحريك الخريطة للأعلى',
   lrPanDown: 'تحريك الخريطة للأسفل',
@@ -562,7 +576,7 @@ export function getDirection(language: Language): 'rtl' | 'ltr' {
 }
 
 /** Unknown keys remain visible for diagnostics instead of silently becoming empty text. */
-export function t(language: Language, key: string): string {
+export function t(language: Language, key: TranslationKey): string {
   const messages = dictionary[resolveLanguage(language)];
   return Object.prototype.hasOwnProperty.call(messages, key) ? messages[key as TranslationKey] : key;
 }

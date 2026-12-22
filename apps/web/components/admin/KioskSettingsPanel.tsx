@@ -21,7 +21,7 @@ const switches: { key: 'captionsEnabled' | 'voiceEnabled' | 'brailleEnabled' | '
     helpEn: 'Shows the "Sign language" switch in the visitor accessibility panel. Off hides it and turns it off for every visitor.', helpAr: 'يعرض مفتاح "لغة الإشارة" في لوحة إمكانية الوصول للزوار. الإيقاف يخفيه ويطفئه لكل الزوار.' },
 ];
 
-export default function KioskSettingsPanel({ initial, revision: initialRevision, curationRooms, onUnsavedChange }: { initial: SettingsStoreState; revision: string; curationRooms: Record<CurationFloor, CurationRoomInfo[]>; onUnsavedChange?: (unsaved: boolean) => void }) {
+export default function KioskSettingsPanel({ initial, revision: initialRevision, curationRooms, onUnsavedChange, saveRef }: { initial: SettingsStoreState; revision: string; curationRooms: Record<CurationFloor, CurationRoomInfo[]>; onUnsavedChange?: (unsaved: boolean) => void; /** The studio's "Save draft" before leaving: resolves to the reason it failed, or null. */ saveRef?: { current: (() => Promise<string | null>) | null } }) {
   const [draft, setDraft] = useState<KioskSettings>(initial.draft);
   const [published, setPublished] = useState<KioskSettings>(initial.published);
   const [savedDraft, setSavedDraft] = useState<KioskSettings>(initial.draft);
@@ -35,7 +35,7 @@ export default function KioskSettingsPanel({ initial, revision: initialRevision,
   useEffect(() => { onUnsavedChange?.(unsaved); }, [unsaved, onUnsavedChange]);
   const heightValid = Number.isInteger(draft.lowReachStripHeight) && draft.lowReachStripHeight >= LOW_REACH_STRIP_MIN && draft.lowReachStripHeight <= LOW_REACH_STRIP_MAX;
 
-  async function submit(action: 'save' | 'publish') {
+  async function submit(action: 'save' | 'publish'): Promise<string | null> {
     const sent = draft;
     setBusy(true); setError('');
     setStatus(action === 'publish' ? 'Publishing…' : 'Saving draft…');
@@ -49,11 +49,15 @@ export default function KioskSettingsPanel({ initial, revision: initialRevision,
       setRevision(result.revision); setPublished(result.published); setSavedDraft(sent);
       if (action === 'publish' && typeof BroadcastChannel !== 'undefined') { const channel = new BroadcastChannel('wayfinding-navigation-publication'); channel.postMessage({ settings: true }); channel.close(); }
       setStatus(action === 'publish' ? 'Published. Open kiosks pick this up on their next load.' : 'Draft saved; the kiosk is unchanged.');
+      return null;
     } catch (reason) {
       setStatus('Save failed. Nothing was applied.');
-      setError(reason instanceof Error ? reason.message : String(reason));
+      const message = reason instanceof Error ? reason.message : String(reason);
+      setError(message);
+      return message;
     } finally { setBusy(false); }
   }
+  useEffect(() => { if (saveRef) saveRef.current = () => submit('save'); });
 
   return <section className="kiosk-settings" aria-labelledby="kiosk-settings-title" data-testid="kiosk-settings">
     <p className="kiosk-settings-scope" data-testid="kiosk-settings-scope">Kiosk settings apply to all floors and are published separately from room content. <span lang="ar" dir="rtl">تنطبق إعدادات الكشك على كل الطوابق وتُنشر بشكل منفصل عن محتوى الغرف.</span></p>

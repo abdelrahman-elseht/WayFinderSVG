@@ -2,7 +2,7 @@
 // Owns: the room pop-up card's markup (D035): the picture across the top fading into the navy card (close button; the gallery's bars and play button),
 // the identity row (round logo, name, code and floor, offers), the description with a 3-line More toggle (it also holds the route notes), the word-by-word
 // speech highlight with tap-to-seek, one main "Go there" button and a row of small actions under it: Listen (Pause / Continue while speaking), Sign
-// language (Start again while speaking or paused) and Start from there.
+// language (only with a sign-language video, and there for the whole time the card speaks), Start again (while speaking or paused) and Start from there.
 // Does not own: placement, scale and fades (popupModel.ts, ../map-render/RoomPopupDriver.tsx), focus and Escape (RoomPopup.tsx), the look (room-popup.css),
 // the spoken text, word split and playback store (cardSpeech.ts), the speech engine (packages/audio), the CMS preview card (../DestinationDetails.tsx,
 // which also supplies the drawing crop used while a room has no photo).
@@ -130,7 +130,8 @@ function Description({ model, language, routeNote, speech, seekable, onSeek }: {
 
 /**
  * The row under the main button: equal actions, icon above label. The first is Listen, and Pause or Continue while the card's text is being spoken or
- * is paused; the second is Sign language, and Start again meanwhile. Each of the two is one element whatever it says, so focus stays on it.
+ * is paused (one element whatever it says, so focus stays on it). Sign language never leaves: a deaf visitor can open it while the card speaks.
+ * Start again is one slot more while speaking or paused.
  */
 function ActionRow({ model, language, speech, status, listen, sign, onStart }: {
   model: CardSpeech; language: DestinationDetailsProps['language']; speech: CardSpeechController; status: CardSpeechState['state'];
@@ -140,11 +141,10 @@ function ActionRow({ model, language, speech, status, listen, sign, onStart }: {
 }) {
   const hintId = useId();
   const first = useRef<HTMLButtonElement>(null);
-  const second = useRef(false); // focus is on the second button
+  const againFocused = useRef(false);
   const active = !!listen && status !== 'stopped';
-  const hasSecond = active || !!sign;
-  // Speech that ends takes Start again away when there is no Sign language button to take its place: focus goes to Listen, not to the page.
-  useLayoutEffect(() => { if (!hasSecond && second.current) { second.current = false; first.current?.focus({ preventScroll: true }); } }, [hasSecond]);
+  // Speech that ends takes Start again away: focus on it goes to Listen, not to the page.
+  useLayoutEffect(() => { if (!active && againFocused.current) { againFocused.current = false; first.current?.focus({ preventScroll: true }); } }, [active]);
   const playing = active && status === 'playing';
   const label = t(language, playing ? 'ttsPause' : active ? 'ttsContinue' : 'listen');
   const kept = () => status === 'stopped' ? 0 : Math.max(0, speech.getState().charIndex);
@@ -153,10 +153,14 @@ function ActionRow({ model, language, speech, status, listen, sign, onStart }: {
       {playing ? <Pause aria-hidden="true" /> : active ? <Play aria-hidden="true" /> : <Volume2 aria-hidden="true" />}<span><SignLabel text={label} language={language} /></span>
     </button>}
     {listen?.hint && <span className="rp-sr" id={hintId}>{listen.hint}</span>}
-    {hasSecond && <button key="second" type="button" className="rp-act" data-testid={active ? 'tts-restart' : 'sign-language-action'} aria-haspopup={active ? undefined : 'dialog'} aria-label={active ? undefined : t(language, 'signLanguageDescription')}
-      onFocus={() => { second.current = true; }} onBlur={event => { if (event.relatedTarget) second.current = false; }}
-      onClick={event => { if (active) { listen!.speak(0); return; } event.currentTarget.focus(); pauseCardMedia(); sign!(); }}>
-      {active ? <RotateCcw aria-hidden="true" /> : <Hand aria-hidden="true" />}<span><SignLabel text={t(language, active ? 'startAgain' : 'signLanguageShort')} language={language} /></span>
+    {sign && <button key="sign" type="button" className="rp-act" data-testid="sign-language-action" aria-haspopup="dialog" aria-label={t(language, 'signLanguageDescription')}
+      onClick={event => { event.currentTarget.focus(); pauseCardMedia(); sign(); }}>
+      <Hand aria-hidden="true" /><span><SignLabel text={t(language, 'signLanguageShort')} language={language} /></span>
+    </button>}
+    {active && <button key="again" type="button" className="rp-act" data-testid="tts-restart"
+      onFocus={() => { againFocused.current = true; }} onBlur={event => { if (event.relatedTarget) againFocused.current = false; }}
+      onClick={() => listen!.speak(0)}>
+      <RotateCcw aria-hidden="true" /><span><SignLabel text={t(language, 'startAgain')} language={language} /></span>
     </button>}
     <button key="start" type="button" className="rp-act rp-start" onClick={onStart}><MapPin aria-hidden="true" /><span><SignLabel text={t(language, 'setStart')} language={language} /></span></button>
   </div>;
