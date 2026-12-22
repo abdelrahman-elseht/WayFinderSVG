@@ -60,3 +60,5 @@ Production builds of `15f9f7f` and this branch, Chrome 159 with software renderi
 | Draw calls per frame | 10.8 | 10.8 |
 
 Frame times come in steps of 16.7 ms and use no graphics card: they compare the two versions, and are not what a kiosk shows. The video memory of three 2048x1024 textures is freed too.
+
+Together with the roof logos (demo data, 1920x1080, 1.6 Mbit/s with 150 ms delay, CPU slowed 4 times, 4 loads each by turns): the map showed after 5.1 to 5.2 s, before both 5.5 to 5.8 s. The first load of a fresh server is left out (8.9 s, before 9.2 s).
