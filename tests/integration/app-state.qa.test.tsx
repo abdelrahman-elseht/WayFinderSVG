@@ -65,8 +65,21 @@ describe('independent React UI state with real data and isolated map rendering',
   expect(screen.queryByTestId('room-details')).toBeNull();
   expect((screen.getByTestId('destination-select') as HTMLSelectElement).value).toBe('');
  });
- it('qualifies clinic arrival at the mapped reception approach in both languages',()=>{
-  mount();
+ it('does not offer the unavailable clinic as a destination, and says why on its card and aloud',()=>{
+  const audio=mount();
+  const option=[...(screen.getByTestId('destination-select') as HTMLSelectElement).options].find(item=>item.value==='B03-GF-G-28')!;
+  expect(option.disabled).toBe(true);expect(option.textContent).toContain('Not available now');
+  fireEvent.click(screen.getByText('Browse'));
+  fireEvent.click(screen.getByTestId('room-directory').querySelector('[data-room-id="B03-GF-G-28"]')!);
+  expect((screen.getByRole('button',{name:'Not available now'}) as HTMLButtonElement).disabled).toBe(true);
+  expect(screen.queryByRole('button',{name:'Go here'})).toBeNull();
+  expect(screen.getByTestId('room-block-reason').textContent).toContain('Temporarily unavailable');
+  expect(audio.speak).toHaveBeenLastCalledWith(expect.stringContaining('Temporarily unavailable'),'en',expect.anything());
+  expect((screen.getByRole('button',{name:'Start here'}) as HTMLButtonElement).disabled).toBe(false);
+ });
+ it('qualifies clinic arrival at the mapped reception approach in both languages, once it is available',()=>{
+  const open=structuredClone(floor);delete open.rooms.find(room=>room.id==='B03-GF-G-28')!.availability;
+  mount(open);
   fireEvent.click(screen.getByText('Navigate'));
   fireEvent.change(screen.getByTestId('destination-select'),{target:{value:'B03-GF-G-28'}});
   expect(screen.getByTestId('route-status').className).toContain('ok');

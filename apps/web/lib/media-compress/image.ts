@@ -12,26 +12,26 @@ type Surface = OffscreenCanvas | HTMLCanvasElement;
 type Context2d = OffscreenCanvasRenderingContext2D | CanvasRenderingContext2D;
 type Output = { bytes: ArrayBuffer | Blob; type: 'image/avif' | 'image/webp' };
 
-const formatLabel = (type: string) => ({ 'image/jpeg': 'JPEG', 'image/png': 'PNG', 'image/webp': 'WebP', 'image/avif': 'AVIF' } as Record<string, string>)[type] || type;
+export const formatLabel = (type: string) => ({ 'image/jpeg': 'JPEG', 'image/png': 'PNG', 'image/webp': 'WebP', 'image/avif': 'AVIF' } as Record<string, string>)[type] || type;
 export const COMPRESSIBLE_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/avif'];
 
-function createSurface(width: number, height: number): Surface {
+export function createSurface(width: number, height: number): Surface {
   if (typeof OffscreenCanvas !== 'undefined') return new OffscreenCanvas(width, height);
   const canvas = document.createElement('canvas'); canvas.width = width; canvas.height = height; return canvas;
 }
-const contextOf = (surface: Surface): Context2d => {
+export const contextOf = (surface: Surface): Context2d => {
   const context = surface.getContext('2d', { willReadFrequently: true }) as Context2d | null;
   if (!context) throw new Error('no 2d context');
   context.imageSmoothingEnabled = true; context.imageSmoothingQuality = 'high';
   return context;
 };
-function toBlob(surface: Surface, type: string, quality: number): Promise<Blob | null> {
+export function toBlob(surface: Surface, type: string, quality: number): Promise<Blob | null> {
   if ('convertToBlob' in surface) return surface.convertToBlob({ type, quality });
   return new Promise(resolve => surface.toBlob(resolve, type, quality));
 }
 
 /** Draws the bitmap at width x height in halving steps (a single big step samples too few pixels in browsers whose "high" smoothing is plain bilinear). */
-function drawScaled(bitmap: ImageBitmap, width: number, height: number): Surface {
+export function drawScaled(bitmap: ImageBitmap, width: number, height: number): Surface {
   let source: CanvasImageSource = bitmap; let sw = bitmap.width; let sh = bitmap.height;
   while (sw > width * 2 || sh > height * 2) {
     const nw = Math.max(width, Math.ceil(sw / 2)); const nh = Math.max(height, Math.ceil(sh / 2));
@@ -43,7 +43,7 @@ function drawScaled(bitmap: ImageBitmap, width: number, height: number): Surface
   return surface;
 }
 
-const safeBaseName = (name: string) => name.replace(/\.[^.]*$/, '').replace(/[\\/\0-\x1f\x7f]/g, '_').slice(0, 120) || 'image';
+export const safeBaseName = (name: string) => name.replace(/\.[^.]*$/, '').replace(/[\\/\0-\x1f\x7f]/g, '_').slice(0, 120) || 'image';
 
 /** The WebP stage: the browser's canvas encoder, measured against the reference by decoding the file again. Null when the browser silently falls back to PNG. */
 async function webpTrial(surface: Surface, reference: Pixels, quality: number, measureSsim: boolean): Promise<{ blob: Blob; ssim: number } | null> {
@@ -59,7 +59,7 @@ async function webpTrial(surface: Surface, reference: Pixels, quality: number, m
 
 export type ImageOverrides = { slot?: ImageSlot; speed?: number };
 
-export async function compressImage(file: File, kind: Exclude<MediaKind, 'video'>, onProgress: (percent: number) => void = () => {}, overrides: ImageOverrides = {}): Promise<CompressionOutcome> {
+export async function compressImage(file: File, kind: Exclude<MediaKind, 'video' | 'logo'>, onProgress: (percent: number) => void = () => {}, overrides: ImageOverrides = {}): Promise<CompressionOutcome> {
   const started = performance.now();
   const keep = (notes: string[], width?: number, height?: number): CompressionOutcome => ({ file, compressed: false, originalBytes: file.size, outputBytes: file.size, format: formatLabel(file.type), width, height, notes, durationMs: Math.round(performance.now() - started) });
   if (!COMPRESSIBLE_IMAGE_TYPES.includes(file.type)) return keep(['unsupported type for compression']);

@@ -16,6 +16,20 @@ export function fitSlot(width: number, height: number, slot: ImageSlot): Size & 
   return { width: Math.max(1, Math.round(width * scale)), height: Math.max(1, Math.round(height * scale)), scaled: true };
 }
 
+/**
+ * Where a logo goes in its square file: scaled to fit inside `side` x `side` (whole logo, never cropped, never upscaled) and centred. The file is as large as
+ * the logo's longer side, so a small logo gives a small square and nothing is stored that carries no detail.
+ */
+export function fitLogo(width: number, height: number, side: number): { side: number; x: number; y: number; width: number; height: number } {
+  if (!(width > 0) || !(height > 0)) throw new Error('Image has no pixels.');
+  const scale = Math.min(1, side / Math.max(width, height));
+  const w = Math.max(1, Math.round(width * scale)); const h = Math.max(1, Math.round(height * scale)); const square = Math.max(w, h);
+  return { side: square, x: Math.floor((square - w) / 2), y: Math.floor((square - h) / 2), width: w, height: h };
+}
+
+/** Whether the re-encoded logo replaces the original. Fewer bytes is not enough to keep the original: a flat 4000 px logo can be a tiny file and still cost the kiosk 64 MB once decoded. */
+export const replacesLogo = (original: Size & { bytes: number }, encodedBytes: number, side: number) => Math.max(original.width, original.height) > side || keepCompressed(original.bytes, encodedBytes);
+
 const even = (value: number) => Math.max(2, Math.round(value / 2) * 2);
 
 /** Video output size: inside 1280x720 (or 720x1280 portrait), aspect kept, never upscaled, even sides (H.264 needs them). */

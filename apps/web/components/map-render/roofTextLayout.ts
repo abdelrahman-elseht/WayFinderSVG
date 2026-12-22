@@ -16,7 +16,7 @@ export type RoofContentChoice = 'name' | 'code' | 'both';
 export type RoofSizeChoice = 'smaller' | 'normal' | 'larger';
 /** Multiplier on the maximum font size; the legibility minimum and the roof polygon still clamp the result. */
 export const ROOF_SIZE_FACTOR: Record<RoofSizeChoice, number> = { smaller: .8, normal: 1, larger: 1.25 };
-export interface RoofLabelInput { id: string; polygon: readonly Pt[]; name: string; code: string; dir: TextDir; hidden?: boolean; content?: RoofContentChoice; size?: RoofSizeChoice; /** The visitor's text size (accessibility panel, D053): multiplies the size cap like `size`. Default 1. */ textScale?: number; /** Roof height in world units (RoofNameBlock.top): lifts the text on screen, so label collisions use it (roofLabelGrow.ts). */ top?: number }
+export interface RoofLabelInput { id: string; polygon: readonly Pt[]; name: string; code: string; dir: TextDir; /** Direction of the code line; a room code is always left to right, "Coming soon" follows the language. */ codeDir?: TextDir; hidden?: boolean; content?: RoofContentChoice; size?: RoofSizeChoice; /** The visitor's text size (accessibility panel, D053): multiplies the size cap like `size`. Default 1. */ textScale?: number; /** Roof height in world units (RoofNameBlock.top): lifts the text on screen, so label collisions use it (roofLabelGrow.ts). */ top?: number }
 /** Screen basis of the fixed orthographic camera, as plan-plane vectors (see cameraScreenBasis). */
 export interface ScreenBasis { right: Pt; up: Pt; /** Screen-up share of one world unit of height. */ upY?: number }
 export interface LayoutOptions {
@@ -349,10 +349,10 @@ export function layoutRoofLabel(input: RoofLabelInput, measure: MeasureLine, opt
       const key = split.join('\n'); if (seen.has(key)) continue; seen.add(key);
       const parts = split.map(text => ({ text, dir, scale: 1 }));
       candidates.push({ mode: split.length === 1 ? 'name' : 'wrapped', box: boxOf(parts, measure), lineCount: split.length });
-      if (code && choice !== 'name') candidates.push({ mode: 'name-code', box: boxOf([...parts, { text: code, dir: 'ltr', scale: CODE_SCALE }], measure), lineCount: split.length });
+      if (code && choice !== 'name') candidates.push({ mode: 'name-code', box: boxOf([...parts, { text: code, dir: input.codeDir ?? 'ltr', scale: CODE_SCALE }], measure), lineCount: split.length });
     }
   }
-  const codeCandidate: Candidate | null = code ? { mode: 'code', box: boxOf([{ text: code, dir: 'ltr', scale: 1 }], measure), lineCount: 1 } : null;
+  const codeCandidate: Candidate | null = code ? { mode: 'code', box: boxOf([{ text: code, dir: input.codeDir ?? 'ltr', scale: 1 }], measure), lineCount: 1 } : null;
 
   // Largest font at which a candidate fits, per orientation. Text that reads horizontally wins; a steep (vertical-looking) orientation
   // is used only when it is at least STEEP_GAIN times larger. Among flat ones the dominant edge wins unless another is clearly larger.

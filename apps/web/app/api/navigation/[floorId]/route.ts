@@ -83,7 +83,7 @@ export async function GET(request: Request, context: { params: Promise<{ floorId
   const ground = floorId === 'GF';
   const selectedFloor = ground ? floor : floorId === '01' ? firstFloor : secondFloor;
   const selectedGraph = ground ? graph : floorId === '01' ? firstGraph : secondGraph;
-  const selectedContent = floorId === '02' ? secondContent : await publishedContent(floorId).catch(() => ground ? content : firstContent);
+  const selectedContent = await publishedContent(floorId).catch(() => ground ? content : floorId === '01' ? firstContent : secondContent);
   const bundle: FloorBundle = ground && diagnosticMode
     ? await diagnosticBundle(selectedContent)
     : await publishedNavigation(floorId, selectedFloor, selectedGraph, selectedContent);

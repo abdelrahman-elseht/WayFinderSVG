@@ -4,8 +4,9 @@
 // unchanged, routing and the graph are untouched. A hidden room can still be a start or destination chosen by a block tap; the selects keep showing it
 // (`withSelectedRoom`).
 // Tests: tests/unit/listing-visibility.test.ts
+import type { Room } from '@wayfinding/map-engine';
 
-type ListedRoom = { name: { en: string } };
+type ListedRoom = Pick<Room, 'place'> & { name: { en: string } };
 
 /** One reason a room is not offered in a list. `test` is run on the English name (case-insensitive, whole words). */
 export interface HideRule { id: string; description: string; pattern: RegExp }
@@ -38,6 +39,8 @@ export function hiddenByRule(room: ListedRoom): string | null {
 
 /** True when a visitor may pick this room from a list. The map is not affected: it draws every public room. */
 export function isListedDestination(room: ListedRoom): boolean {
+  // Staff decide for a block with a shop: the rules read drawing names and would hide any shop called "... Store" or "... Kitchen" (D091).
+  if (room.place) return room.place.status !== 'vacant';
   return hiddenByRule(room) === null;
 }
 

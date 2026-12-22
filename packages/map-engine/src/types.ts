@@ -10,6 +10,13 @@ export interface RoomAvailability {
   /** Optional operator/configuration reference; it does not imply physical access. */
   configurationId?: string;
 }
+/** What a block with a shop carries beside the shop's name and category, which take the place of the drawing's. */
+export interface RoomPlace {
+  status: 'open' | 'coming-soon' | 'vacant';
+  logo: string | null;
+  /** The block's own name and category in the drawing: its height follows them, and the CMS shows them. */
+  drawing: { name: Localized; category: RoomCategory };
+}
 export interface SignLanguageCaption {
   src: string;
   language: string;
@@ -129,6 +136,8 @@ export interface Room {
   }[];
   /** Optional operational availability; omission preserves the legacy available default. */
   availability?: RoomAvailability;
+  /** Set in the app when the CMS put a shop on this block (apps/web/lib/apply-places.ts); never in the floor data files. */
+  place?: RoomPlace;
   public: boolean;
   geometryStatus: EvidenceStatus;
   provenance: Provenance[];

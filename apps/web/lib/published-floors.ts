@@ -17,7 +17,7 @@ const FLOORS = ['GF', '01', '02'] as const;
 /** `diagnosticGround` replaces the ground floor in the development-only diagnostic mode. */
 export function publishedFloorBundles(diagnosticGround?: (contents: FloorBundle['contents']) => FloorBundle): Promise<FloorBundle[]> {
   return Promise.all(FLOORS.map(async id => {
-    if (id === '02') return publishedNavigation(id, secondFloor, secondGraph, secondContent);
+    if (id === '02') return publishedNavigation(id, secondFloor, secondGraph, await publishedContent(id).catch(() => secondContent));
     const ground = id === 'GF';
     const contents = await publishedContent(id).catch(() => ground ? content : firstContent) as FloorBundle['contents'];
     if (ground && diagnosticGround) return diagnosticGround(contents);

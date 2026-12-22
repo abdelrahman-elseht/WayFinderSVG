@@ -8,8 +8,12 @@ import floor from '@data/buildings/B03/GF.json';
 import graph from '@data/buildings/B03/GF.graph.json';
 import firstFloor from '@data/buildings/B03/01.json';
 import firstGraph from '@data/buildings/B03/01.graph.json';
+import secondFloor from '@data/buildings/B03/02.json';
+import secondGraph from '@data/buildings/B03/02.graph.json';
 
-export type CmsFloorId = 'GF' | '01';
+/** Every floor the CMS edits, in building order. */
+export const CMS_FLOOR_IDS = ['GF', '01', '02'] as const;
+export type CmsFloorId = (typeof CMS_FLOOR_IDS)[number];
 export type ContentStoreState = {
   floorId?: CmsFloorId;
   draft: RoomContent[];
@@ -25,6 +29,7 @@ export class StaleContentRevisionError extends Error {
 const bundles = {
   GF: { floor, graph, canonical: () => import('@content/B03/GF.json') },
   '01': { floor: firstFloor, graph: firstGraph, canonical: () => import('@content/B03/01.json') },
+  '02': { floor: secondFloor, graph: secondGraph, canonical: () => import('@content/B03/02.json') },
 } as const;
 
 type ContentCacheEntry = {
@@ -40,13 +45,20 @@ const validatedCanonicalCache = new Map<CmsFloorId, RoomContent[]>();
 const absentStateCache = new Map<CmsFloorId, { base: RoomContent[]; state: Required<ContentStoreState> }>();
 
 export function isCmsFloorId(value: unknown): value is CmsFloorId {
-  return value === 'GF' || value === '01';
+  return (CMS_FLOOR_IDS as readonly unknown[]).includes(value);
+}
+
+/** The drawing data and graph behind a CMS floor: what the CMS page and the content API validate against. */
+export function cmsFloorSource(floorId: CmsFloorId) {
+  const { floor: floorData, graph: floorGraph } = bundles[floorId];
+  return { floor: floorData, graph: floorGraph };
 }
 
 function storePath(floorId: CmsFloorId = 'GF') {
   if (process.env.WAYFINDING_CONTENT_STORE) {
     const configured = path.resolve(process.env.WAYFINDING_CONTENT_STORE);
-    return floorId === 'GF' ? configured : `${configured}.01`;
+    // One file per floor: GF keeps the configured name, the others add their id (`store.json.01`, `store.json.02`).
+    return floorId === 'GF' ? configured : `${configured}.${floorId}`;
   }
   return path.join(process.cwd(), '.data', 'content-overrides', `B03-${floorId}.json`);
 }

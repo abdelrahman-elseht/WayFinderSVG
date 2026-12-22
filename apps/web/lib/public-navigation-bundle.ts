@@ -60,7 +60,7 @@ export function publicNavigationRevision(bundle: FloorBundle): string {
   return revision;
 }
 
-export type PublicRoomSummary = Pick<Room, 'id' | 'code' | 'buildingId' | 'floorId' | 'name' | 'category' | 'centroid' | 'doorNodeId' | 'aliases' | 'public' | 'navigationPartial' | 'navigationNote' | 'geometryStatus' | 'contentRef'>;
+export type PublicRoomSummary = Pick<Room, 'id' | 'code' | 'buildingId' | 'floorId' | 'name' | 'category' | 'centroid' | 'doorNodeId' | 'aliases' | 'public' | 'navigationPartial' | 'navigationNote' | 'geometryStatus' | 'contentRef' | 'availability'>;
 export type PublicFloorDirectory = {
   floor: FloorBundle['floorData']['floor'];
   rooms: PublicRoomSummary[];
@@ -82,6 +82,7 @@ function publicFloorDirectory(publicBundle: FloorBundle): PublicFloorDirectory {
       name: room.name, category: room.category, centroid: room.centroid, doorNodeId: room.doorNodeId,
       aliases: room.aliases, public: room.public, navigationPartial: room.navigationPartial,
       navigationNote: room.navigationNote, geometryStatus: room.geometryStatus, contentRef: room.contentRef,
+      ...(room.availability ? { availability: room.availability } : {}),
     })),
     kiosks: item.floorData.kiosks,
     navigationDefaults: item.floorData.navigationDefaults,

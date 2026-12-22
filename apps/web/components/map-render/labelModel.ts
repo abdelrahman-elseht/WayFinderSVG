@@ -5,6 +5,7 @@ import type { MapBlock } from '../mapBlocks';
 import { shouldDisplayMapLabel } from '../map-label-policy';
 import { categoryColors } from '../palette';
 import { roomName } from '../../lib/display-name';
+import { blockLabel } from '../../lib/destination-block';
 import type { RoofLabelInput } from './roofTextLayout';
 
 export const stickerLabelsFor = (contents?: RoomContent[]) => new Map((contents ?? []).map(item => [item.id, item.presentation?.stickerLabel]));
@@ -22,6 +23,8 @@ export function roofNameBlocks(blocks: readonly MapBlock[], rooms: readonly Room
   return blocks.filter(block => shouldDisplayMapLabel(block.id)).flatMap(block => {
     const room = byId.get(block.id);
     const option = room && options.get(room.contentRef);
-    return room ? [{ ...(option?.hidden ? { hidden: true } : {}), ...(option?.content ? { content: option.content } : {}), ...(option?.size && option.size !== 'normal' ? { size: option.size } : {}), ...(option?.color ? { customInk: option.color } : {}), id: block.id, polygon: block.polygon, name: roomLabelText(room, stickers, language), code: room.code, dir: language === 'ar' ? 'rtl' as const : 'ltr' as const, color: block.color ?? categoryColors[block.category], top: block.height + .02 }] : [];
+    // A shop that has not opened carries "Coming soon" on the small line, where the room code would be (D092).
+    const soon = room?.place?.status === 'coming-soon' ? { code: blockLabel(room, language), codeDir: language === 'ar' ? 'rtl' as const : 'ltr' as const, content: 'both' as const } : null;
+    return room ? [{ ...(option?.hidden ? { hidden: true } : {}), ...(option?.content ? { content: option.content } : {}), ...(option?.size && option.size !== 'normal' ? { size: option.size } : {}), ...(option?.color ? { customInk: option.color } : {}), id: block.id, polygon: block.polygon, name: roomLabelText(room, stickers, language), code: room.code, dir: language === 'ar' ? 'rtl' as const : 'ltr' as const, color: block.color ?? categoryColors[block.category], top: block.height + .02, ...soon }] : [];
   });
 }

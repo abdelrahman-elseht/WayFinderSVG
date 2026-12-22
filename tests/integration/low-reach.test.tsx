@@ -80,7 +80,7 @@ describe('strip sections', () => {
   });
   it('shows the selected room as the same card inside the strip, with Start here, Go here, More, mute and close, and no floating pop-up', () => {
     mount(); const strip = turnOn();
-    fireEvent.click(strip.querySelector('[data-room-id="B03-GF-G-28"]')!);
+    fireEvent.click(strip.querySelector('[data-room-id="B03-GF-G-24"]')!);
     const card = within(strip).getByTestId('lr-room-card');
     expect(within(card).getByRole('button', { name: 'Start here' })).toBeTruthy(); expect(within(card).getByRole('button', { name: 'Go here' })).toBeTruthy();
     expect(within(card).getByRole('button', { name: 'Close' })).toBeTruthy(); expect(within(card).getByRole('button', { name: /Mute voice/ })).toBeTruthy();
@@ -93,7 +93,7 @@ describe('strip sections', () => {
   });
   it('Go here opens the Route section', () => {
     mount(); const strip = turnOn();
-    fireEvent.click(strip.querySelector('[data-room-id="B03-GF-G-28"]')!);
+    fireEvent.click(strip.querySelector('[data-room-id="B03-GF-G-24"]')!);
     fireEvent.click(within(screen.getByTestId('lr-room-card')).getByRole('button', { name: 'Go here' }));
     expect(screen.getByTestId('lr-tab-route').getAttribute('aria-pressed')).toBe('true');
   });

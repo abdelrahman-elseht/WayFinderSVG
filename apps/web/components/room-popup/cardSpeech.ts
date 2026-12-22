@@ -8,8 +8,9 @@ import type { Language, Room, RoomContent } from '@wayfinding/map-engine';
 import type { TTSService } from '@wayfinding/audio';
 import { t } from '@wayfinding/i18n';
 import { roomName } from '../../lib/display-name';
+import { blockLabel, blockReason } from '../../lib/destination-block';
 
-export type SpeechPartId = 'name' | 'code' | 'description' | 'status' | 'partialRoute' | 'routeNote' | 'partialNote';
+export type SpeechPartId = 'name' | 'code' | 'availability' | 'description' | 'status' | 'partialRoute' | 'routeNote' | 'partialNote';
 /** One piece of the spoken text. `start` is its offset in `CardSpeech.text`, so `text.slice(start, start + part.text.length) === part.text`. */
 export interface SpeechPart { id: SpeechPartId; text: string; start: number }
 /** One highlightable word: `text` includes its trailing whitespace so a part's words concatenate to the part exactly (Arabic words stay whole). */
@@ -43,7 +44,9 @@ export function buildCardSpeech(room: Room, content: Pick<RoomContent, 'descript
   const raw: { id: SpeechPartId; text: string }[] = [
     { id: 'name', text: roomName(room, language) },
     { id: 'code', text: room.code },
-    { id: 'description', text: content?.description[language] || t(language, 'descriptionUnavailable') },
+    { id: 'availability', text: blockReason(room, language) || blockLabel(room, language) },
+    // A shop without a description says nothing about it; a drawing room says that none is verified yet.
+    { id: 'description', text: content?.description[language] || (room.place ? '' : t(language, 'descriptionUnavailable')) },
     ...noteParts(room, language),
   ];
   let text = '';
@@ -55,13 +58,13 @@ export function buildCardSpeech(room: Room, content: Pick<RoomContent, 'descript
     parts.push({ id, text: trimmed, start: text.length });
     text += trimmed;
   }
-  const description = parts.find(part => part.id === 'description') as SpeechPart;
+  const description = parts.find(part => part.id === 'description') ?? { id: 'description' as const, text: '', start: text.length };
   const sentenceStarts = [0];
   for (const match of text.matchAll(SENTENCE_END)) {
     const next = (match.index ?? 0) + match[0].length;
     if (next < text.length) sentenceStarts.push(next);
   }
-  return { text, description, notes: parts.filter(part => part.id !== 'name' && part.id !== 'code' && part.id !== 'description'), sentenceStarts };
+  return { text, description, notes: parts.filter(part => !['name', 'code', 'availability', 'description'].includes(part.id)), sentenceStarts };
 }
 
 /** Splits a part into words on whitespace; each word keeps its trailing whitespace. Offsets are absolute (part.start + local index). */

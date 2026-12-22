@@ -20,7 +20,7 @@ beforeEach(() => {
 });
 afterEach(() => { cleanup(); a11yStore._resetForTests(); vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 
-const ROOM = 'B03-GF-G-28'; const OTHER = 'B03-GF-G-24';
+const ROOM = 'B03-GF-G-43'; const OTHER = 'B03-GF-G-24';
 const audio = () => ({ speak: vi.fn(), stop: vi.fn(), setMuted: vi.fn(), isSupported: () => true });
 const mount = () => render(<WayfindingApp floorData={floorJson as unknown as FloorData} graph={graphJson as unknown as NavigationGraph} contents={contentJson as RoomContent[]} audioService={audio()} />);
 const phase = () => (window as unknown as { __playback: { phase: () => string } }).__playback.phase();

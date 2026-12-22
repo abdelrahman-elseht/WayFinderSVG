@@ -9,7 +9,8 @@ import type { MapFeature, Point, Room } from '@wayfinding/map-engine';
 export const BLOCK_HEIGHT = .65;
 export const FLAT_BLOCK_HEIGHT = .045;
 export const roomFootprint = (room: Room) => room.polygon ?? room.displayFootprint?.polygon ?? null;
-export const roomBlockHeight = (room: Room) => room.category === 'circulation' && !/^stairs?\b/i.test(room.name.en) ? FLAT_BLOCK_HEIGHT : BLOCK_HEIGHT;
+/** Always from the drawing: a shop on the block changes its name and category, not its shape. */
+export const roomBlockHeight = (room: Room) => { const { category, name } = room.place?.drawing ?? room; return category === 'circulation' && !/^stairs?\b/i.test(name.en) ? FLAT_BLOCK_HEIGHT : BLOCK_HEIGHT; };
 
 // Footprints of the raised blocks: the area whose drawing is removed from the display raster.
 // Flat circulation blocks (corridors, lobbies) are not raised and keep their drawing.

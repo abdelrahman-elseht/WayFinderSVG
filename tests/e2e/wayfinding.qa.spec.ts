@@ -9,6 +9,8 @@ async function ready(page:Page) {
  await page.goto('/');
  // The current application opens in Navigate mode; switch to Browse for
  // directory/search journeys used by this suite.
+ // The directory panel starts closed.
+ await page.getByRole('button',{name:'Expand directory',exact:true}).click();
  if (await page.getByTestId('room-directory').count() === 0) {
   await page.getByRole('button',{name:'Browse',exact:true}).click();
  }
@@ -117,7 +119,7 @@ test('public desktop: the directory collapses to a rail; a room opens as a pop-u
  await ready(page);
  await expect(page.locator('.details-toggle')).toHaveCount(0);
  const before=await canvas.boundingBox();
- await page.getByTestId('room-directory').locator('[data-room-id="B03-GF-G-28"]').click();
+ await page.getByTestId('room-directory').locator('[data-room-id="B03-GF-G-43"]').click();
  const card=page.getByTestId('room-details');
  await expect(card).toBeVisible();
  expect(await canvas.boundingBox()).toEqual(before);
@@ -126,14 +128,13 @@ test('public desktop: the directory collapses to a rail; a room opens as a pop-u
  await expect(card).toBeFocused();
  await page.keyboard.press('Escape');
  await expect(card).toHaveCount(0);
- await expect(page.getByTestId('room-directory').locator('[data-room-id="B03-GF-G-28"]')).toBeFocused();
+ await expect(page.getByTestId('room-directory').locator('[data-room-id="B03-GF-G-43"]')).toBeFocused();
  await page.getByRole('button',{name:'Collapse directory'}).click();
  await expect.poll(async()=> (await directory.boundingBox())?.width).toBeCloseTo(350*.2,1);
  await expect(page.getByRole('button',{name:'Zoom in'})).toBeVisible();
 });
 
 test('unavailable destination remains discoverable but blocks route start (US2)', async ({page}) => {
- test.fail(true, 'Known product gap: WayfindingApp does not gate route actions on Room.availability.status.');
  await ready(page);
  await page.getByRole('searchbox').fill('G-28');
  const room = page.getByTestId('room-directory').locator('[data-room-id="B03-GF-G-28"]');
@@ -141,22 +142,23 @@ test('unavailable destination remains discoverable but blocks route start (US2)'
  await room.click();
  await expect(page.getByTestId('room-details')).toContainText('Clinic');
  await expect(page.getByTestId('room-details')).toContainText('Temporarily unavailable');
- await expect(page.getByRole('button',{name:'Go here',exact:true})).toBeDisabled();
+ await expect(page.getByRole('button',{name:'Go here',exact:true})).toHaveCount(0);
+ await expect(page.getByRole('button',{name:'Not available now',exact:true})).toBeDisabled(); // D092
 });
 test('English actual entrance and cross-wing routes, keyboard, planning reset and map controls',async({page})=>{
  await ready(page);
- await page.getByRole('searchbox').fill('G-28');
- const clinic=page.getByTestId('room-directory').locator('[data-room-id="B03-GF-G-28"]');
+ await page.getByRole('searchbox').fill('G-19');
+ const service=page.getByTestId('room-directory').locator('[data-room-id="B03-GF-G-19"]');
  await page.getByRole('searchbox').focus();
- for(let i=0;i<4;i++){if(await clinic.evaluate(e=>e===document.activeElement))break;await page.keyboard.press('Tab');}
- await expect(clinic).toBeFocused();
- await expect(clinic).toHaveCSS('outline-style','solid');
+ for(let i=0;i<4;i++){if(await service.evaluate(e=>e===document.activeElement))break;await page.keyboard.press('Tab');}
+ await expect(service).toBeFocused();
+ await expect(service).toHaveCSS('outline-style','solid');
  await page.keyboard.press('Enter');
- await expect(page.getByTestId('room-details')).toContainText('Clinic');
+ await expect(page.getByTestId('room-details')).toContainText('Service');
  await page.getByRole('button',{name:'Go here',exact:true}).click();
  await showNavigation(page);
  await expect(page.getByTestId('route-status')).toContainText('Route on floor plan');
- await expect(page.getByTestId('arrival-note')).toContainText('Reception');
+ await expect(page.getByTestId('arrival-note')).toContainText('Cafeteria');
  await expect(page.getByTestId('route-status')).not.toContainText('You have arrived at your destination.');
  await expect(page.getByTestId('route-status')).toHaveClass(/\bok\b/);
  await expect(page.getByTestId('kiosk-status')).toContainText('not your current location');
@@ -191,8 +193,8 @@ test('Arabic actual route, popup and language switch preserve selected endpoints
  await expect(page.locator('html')).toHaveAttribute('dir','rtl');
  await expect(page.locator('html')).toHaveAttribute('lang','ar');
  await page.getByRole('searchbox').fill('الْعِيَادَة');
- await page.getByTestId('room-directory').locator('[data-room-id="B03-GF-G-28"]').click();
- await expect(page.getByTestId('room-details')).toContainText('العيادة');
+ await page.getByTestId('room-directory').locator('[data-room-id="B03-GF-G-43"]').click();
+ await expect(page.getByTestId('room-details')).toContainText('معمل التصنيع');
  await page.getByRole('button',{name:'اذهب إلى هنا',exact:true}).click();
  await showNavigation(page);
  await expect(page.getByTestId('route-status')).toHaveClass(/\bok\b/);
@@ -229,9 +231,9 @@ test('browser speech autoplays details and replay/stop/mute honor current langua
   Object.defineProperty(window,'speechSynthesis',{value:{speak:(u:{text:string,lang:string})=>state.spoken.push({text:u.text,lang:u.lang}),cancel:()=>state.cancels++,getVoices:()=>[]}});
  });
  await ready(page);
- await page.getByRole('searchbox').fill('G-28');
- await page.getByTestId('room-directory').locator('[data-room-id="B03-GF-G-28"]').click();
- await expect.poll(()=>page.evaluate(()=>(window as unknown as {qaSpeech:{spoken:{text:string}[]}}).qaSpeech.spoken.at(-1)?.text)).toContain('Clinic');
+ await page.getByRole('searchbox').fill('G-43');
+ await page.getByTestId('room-directory').locator('[data-room-id="B03-GF-G-43"]').click();
+ await expect.poll(()=>page.evaluate(()=>(window as unknown as {qaSpeech:{spoken:{text:string}[]}}).qaSpeech.spoken.at(-1)?.text)).toContain('Mechanical Lab');
  await page.getByRole('button',{name:'Replay description',exact:true}).click();
  await expect.poll(()=>page.evaluate(()=>(window as unknown as {qaSpeech:{spoken:unknown[]}}).qaSpeech.spoken.length)).toBe(2);
  await page.getByRole('button',{name:'Stop audio',exact:true}).click();
@@ -248,7 +250,7 @@ test('WCAG AA contrast and semantics on English/Arabic default and popup states'
  await ready(page);
  const violations=[];
  for(const state of ['en-default','en-popup','en-route','ar-popup','ar-mobile']) {
-  if(state==='en-popup') {await page.getByRole('searchbox').fill('G-28');await page.getByTestId('room-directory').locator('[data-room-id="B03-GF-G-28"]').click();}
+  if(state==='en-popup') {await page.getByRole('searchbox').fill('G-43');await page.getByTestId('room-directory').locator('[data-room-id="B03-GF-G-43"]').click();}
   if(state==='ar-popup') await page.getByTestId('language-toggle').click();
   if(state==='en-route') { await page.getByRole('button',{name:'Go here',exact:true}).click(); await showNavigation(page); }
   if(state==='ar-mobile') await page.setViewportSize({width:390,height:844});
@@ -262,8 +264,8 @@ test('WCAG AA contrast and semantics on English/Arabic default and popup states'
 
 test('mobile and 200 percent text retain usable controls without horizontal overflow',async({page})=>{
  await page.setViewportSize({width:390,height:844}); await ready(page);
- await page.getByRole('searchbox').fill('G-28');
- await page.getByTestId('room-directory').locator('[data-room-id="B03-GF-G-28"]').click();
+ await page.getByRole('searchbox').fill('G-43');
+ await page.getByTestId('room-directory').locator('[data-room-id="B03-GF-G-43"]').click();
  await page.getByRole('button',{name:'Go here',exact:true}).click();
  await showNavigation(page);
  await expect(page.getByTestId('route-status')).toBeVisible();
@@ -275,8 +277,8 @@ test('mobile and 200 percent text retain usable controls without horizontal over
  await expect(page.getByTestId('language-toggle')).toBeVisible();
  await page.getByTestId('reset-kiosk').click();
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
- await ready(page); await page.getByRole('searchbox').fill('G-28');
- await page.getByTestId('room-directory').locator('[data-room-id="B03-GF-G-28"]').click();
+ await ready(page); await page.getByRole('searchbox').fill('G-43');
+ await page.getByTestId('room-directory').locator('[data-room-id="B03-GF-G-43"]').click();
  await page.getByTestId('language-toggle').click();
  await page.evaluate(()=>{const sizes=[...document.querySelectorAll<HTMLElement>('body *')].map(e=>({e,size:parseFloat(getComputedStyle(e).fontSize)}));for(const {e,size} of sizes)e.style.fontSize=`${size*2}px`;});
  await page.getByRole('button',{name:'اذهب إلى هنا',exact:true}).click();
@@ -295,7 +297,7 @@ test('reviewed raised-scene visual baselines: default, popup, successful route, 
  writeFileSync(`${artifactDirectory}/performance-observation.json`,JSON.stringify({baseURL:test.info().project.use.baseURL,mapAndFontsReadyMs:Date.now()-start,...performanceData,scope:'One local headless Edge observation, not a kiosk hardware benchmark'},null,2));
  const snapshot=async(name:string)=>{await expect(page).toHaveScreenshot(name,{fullPage:true,maxDiffPixelRatio:.005,animations:'disabled'});await page.screenshot({path:`${artifactDirectory}/${name}`,fullPage:true});};
  await snapshot('r2-default-en.png');
- await page.getByRole('searchbox').fill('G-28');await page.getByTestId('room-directory').locator('[data-room-id="B03-GF-G-28"]').click();
+ await page.getByRole('searchbox').fill('G-43');await page.getByTestId('room-directory').locator('[data-room-id="B03-GF-G-43"]').click();
  await snapshot('r2-popup-en.png');
  await page.getByRole('button',{name:'Go here',exact:true}).click();
  await showNavigation(page);
@@ -320,18 +322,18 @@ test('WebGL-unavailable fallback preserves source plan and usable keyboard direc
  await expect(page.locator('.map-fallback img')).toBeVisible();
  await page.getByRole('button',{name:'Browse',exact:true}).click();
  await expect(page.getByTestId('room-directory').locator('[data-room-id]')).toHaveCount(30); // 24 of the 54 GF blocks are not listed (D061)
- await page.getByRole('searchbox').fill('G-28');
- const room=page.getByTestId('room-directory').locator('[data-room-id="B03-GF-G-28"]');await room.focus();await page.keyboard.press('Enter');
- await expect(page.getByTestId('room-details')).toContainText('Clinic');
+ await page.getByRole('searchbox').fill('G-43');
+ const room=page.getByTestId('room-directory').locator('[data-room-id="B03-GF-G-43"]');await room.focus();await page.keyboard.press('Enter');
+ await expect(page.getByTestId('room-details')).toContainText('Mechanical Lab');
 });
 
 test('forced colors and reduced motion preserve accessible directory and selection controls',async({page})=>{
  await page.emulateMedia({forcedColors:'active',reducedMotion:'reduce',contrast:'more'});
  await ready(page);
- await page.getByRole('searchbox').fill('G-28');
- const room=page.getByTestId('room-directory').locator('[data-room-id="B03-GF-G-28"]');
+ await page.getByRole('searchbox').fill('G-43');
+ const room=page.getByTestId('room-directory').locator('[data-room-id="B03-GF-G-43"]');
  await room.focus();await page.keyboard.press('Enter');
- await expect(page.getByTestId('room-details')).toContainText('Clinic');
+ await expect(page.getByTestId('room-details')).toContainText('Mechanical Lab');
  await expect(page.getByRole('button',{name:'Go here',exact:true})).toHaveCSS('transition-duration','0s');
  await page.getByRole('button',{name:'Go here',exact:true}).click();
  await showNavigation(page);

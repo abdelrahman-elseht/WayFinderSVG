@@ -284,12 +284,12 @@ type VenuePoint = {
 - "Coming soon / قريبًا" shows on the card, in lists and on the map, and cannot be a destination (P4). `vacant` blocks stay on the map without a name and leave the lists.
 - Clearing a shop lists what will be removed before it happens, including its offers.
 
-- [ ] **T401** `applyPlaces()`: one pure function used by the page for lists, map and speech. Extend `PublicRoomSummary` and its copy `DirectoryRoom` with logo, status, availability and facility, which do not reach the client today.
-- [ ] **T402** Tests with "Adidas Store", "ZARA", an Arabic-only search, a previous sticker label, and clearing back to the original.
-- [ ] **T403** `Shops` tab: add to a block, rename, category, logo, photo, description, status, clear.
-- [ ] **T404** Logo slot in `media-compress` (square, transparency kept), on the card and in lists. Logos on roofs only if measured to cost nothing on the kiosk.
-- [ ] **T405** Block `coming-soon`, `vacant` and unavailable rooms everywhere a destination can be chosen: list, select, card, keyboard, Low reach, link. This also makes G-28 Clinic stop being a destination, so update the tests that route to it.
-- [ ] **T406** Floor 02 in the CMS: content store path (every floor except GF shares one `.01` file when `WAYFINDING_CONTENT_STORE` is set), content API, CMS page, `app/page.tsx` and the navigation API, which all assume GF or 01.
+- [x] **T401** `applyPlaces()`: one pure function used by the page for lists, map and speech. Extend `PublicRoomSummary` and its copy `DirectoryRoom` with logo, status, availability and facility, which do not reach the client today.
+- [x] **T402** Tests with "Adidas Store", "ZARA", an Arabic-only search, a previous sticker label, and clearing back to the original.
+- [x] **T403** `Shops` tab: add to a block, rename, category, logo, photo, description, status, clear.
+- [x] **T404** Logo slot in `media-compress` (square, transparency kept), on the card and in lists. Logos on roofs only if measured to cost nothing on the kiosk.
+- [x] **T405** Block `coming-soon`, `vacant` and unavailable rooms everywhere a destination can be chosen: list, select, card, keyboard, Low reach, link. This also makes G-28 Clinic stop being a destination, so update the tests that route to it.
+- [x] **T406** Floor 02 in the CMS: content store path (every floor except GF shares one `.01` file when `WAYFINDING_CONTENT_STORE` is set), content API, CMS page, `app/page.tsx` and the navigation API, which all assume GF or 01.
 
 ### 8.2 Ads
 
