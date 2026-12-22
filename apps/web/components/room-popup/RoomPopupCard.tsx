@@ -20,6 +20,7 @@ import { closureWords } from '../closures/closure-text';
 import '../closures/closures.css';
 import { blockLabel, blockReason } from '../../lib/destination-block';
 import { PlaceLogo } from '../PlaceLogo';
+import { OfferMark } from '../offers/OfferMark';
 import { POPUP } from './popupModel';
 import { NO_CARD_SPEECH, buildCardSpeech, rewindTarget, splitWords, type CardSpeech, type CardSpeechController, type SpeechPart } from './cardSpeech';
 
@@ -159,7 +160,7 @@ function RoomCard({ room, content: raw, floor, language, audioSupported = true, 
         <PlaceLogo room={room} className="rp-logo" eager />
         <div>{blocked && <p className="rp-mark"><span className="place-mark" data-testid="room-block-mark">{blocked}</span></p>}
         <h2 className="rp-title"><SignLabel text={roomName(room, language)} language={language} /></h2>
-        <p className="rp-meta"><bdi>{room.code}</bdi><span aria-hidden="true"> · </span>{floor.name[language]}</p></div>
+        <p className="rp-meta"><bdi>{room.code}</bdi><span aria-hidden="true"> · </span>{floor.name[language]}<OfferMark roomId={room.id} /></p></div>
       </div>
     </div>
     <div ref={bodyRef} className="rp-body">

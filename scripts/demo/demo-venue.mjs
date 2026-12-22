@@ -1,4 +1,4 @@
-// Owns: DEMO places for looking at the app before real positions exist (D093): made-up points, sample shops and sample ads, every one named DEMO.
+// Owns: DEMO places for looking at the app before real positions exist (D093): made-up points, sample shops, sample ads and sample offers, every one named DEMO.
 // Never part of the default venue data: nothing here is read unless someone runs `npm run demo:seed`. `npm run demo:remove` puts the venue file back.
 // The positions are invented. They are on corridors so routes work, and say nothing about where anything really is.
 // Usage and limits: docs/mall/quick-buttons.md.
@@ -30,6 +30,17 @@ const SHOPS = [
   ['B03-GF-G-46', 'GF', 'DEMO Sports', 'تجريبي رياضة', 'other', 'coming-soon', '#087864'],
   ['B03-01-F-55', '01', 'DEMO Phones', 'تجريبي موبايلات', 'other', 'open', '#765300'],
 ];
+/** Days from the day of the seed. One of each kind staff can meet: showing, coming, ended, switched off, and on a shop that is not open yet. */
+const OFFERS = [
+  ['demo-offer-books', 'B03-GF-G-24', 'DEMO 20% off all books', 'تجريبي خصم 20% على كل الكتب', 'Sample offer. Not a real discount.', 'عرض تجريبي وليس خصمًا حقيقيًا.', 0, 30, ['#0b356f', '#087864', '20%']],
+  ['demo-offer-coffee', 'B03-GF-G-47', 'DEMO Second coffee free', 'تجريبي القهوة الثانية مجانًا', '', '', 0, 14, ['#65493d', '#765300', '1 + 1']],
+  ['demo-offer-phones', 'B03-01-F-55', 'DEMO Free screen protector', 'تجريبي حماية شاشة مجانية', 'Sample offer on another floor.', 'عرض تجريبي في طابق آخر.', 0, 30, null],
+  ['demo-offer-next', 'B03-GF-G-24', 'DEMO Back to school', 'تجريبي العودة للمدارس', '', '', 31, 60, null],
+  ['demo-offer-over', 'B03-GF-G-47', 'DEMO Last week only', 'تجريبي الأسبوع الماضي فقط', '', '', -10, -3, null],
+  ['demo-offer-soon', 'B03-GF-G-46', 'DEMO Opening offer', 'تجريبي عرض الافتتاح', '', '', 0, 30, null],
+  ['demo-offer-off', 'B03-GF-G-43', 'DEMO Shop not allowed', 'تجريبي محل غير مسموح له', '', '', 0, 30, null],
+];
+const OFFER_SHOPS = ['B03-GF-G-24', 'B03-GF-G-47', 'B03-GF-G-46', 'B03-01-F-55'];
 const ADS = [['demo-ad-1', 'DEMO ad 1', '#0b356f', '#087864'], ['demo-ad-2', 'DEMO ad 2', '#65493d', '#765300']];
 
 const escape = text => text.replace(/&/g, '&amp;').replace(/</g, '&lt;');
@@ -43,17 +54,24 @@ async function picture(sharp, width, height, from, to, lines) {
   return `/api/media/${name}`;
 }
 
-/** The venue with the demo records added. Settings and room tags stay as staff have them; real points, shops and ads stay too. */
-export function withDemo(venue, shops, ads) {
+/** The venue with the demo records added. Settings stay as staff have them; real points, shops, ads and offers stay too. Room tags only gain the demo shops' switch for offers. */
+export function withDemo(venue, shops, ads, offers = [], defaultTags = {}) {
   const isDemo = id => id.startsWith('demo-');
+  const roomTags = { ...(venue.roomTags ?? defaultTags) };
+  if (offers.length) for (const id of OFFER_SHOPS) roomTags[id] = { ...roomTags[id], offers: true };
   const taken = new Set(shops.map(shop => shop.roomId));
   return {
     ...venue,
     points: [...venue.points.filter(item => !isDemo(item.id)), ...DEMO_POINTS],
     places: [...venue.places.filter(item => !taken.has(item.roomId)), ...shops],
     ads: [...venue.ads.filter(item => !isDemo(item.id)), ...ads],
+    offers: [...venue.offers.filter(item => !isDemo(item.id)), ...offers],
+    ...(venue.roomTags || offers.length ? { roomTags } : {}),
   };
 }
+
+/** `days` from today where the venue is. */
+const dayFrom = (timeZone, days) => new Intl.DateTimeFormat('en-CA', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(Date.now() + days * 86_400_000);
 
 async function writeState(state) {
   const temporary = `${store}.${process.pid}.tmp`;
@@ -67,7 +85,7 @@ async function emptyState() {
     settings: { idleSeconds: 20, defaultLanguage: 'en', adsEnabled: true, adsOnPhones: false, publicBaseUrl: null, timeZone: 'Africa/Cairo', offersLabel: both('Offers', 'العروض') },
     points: [], retiredPointIds: [], places: [], ads: [], offers: [],
   };
-  // `roomTags` is left out on purpose: the app fills in the building's own tags for a missing section.
+  // `roomTags` is left out on purpose: withDemo() starts it from the building's own tags.
   return { schemaVersion: 1, draft: venue, published: venue, closures: [] };
 }
 
@@ -89,8 +107,13 @@ async function seed() {
   });
   const ads = [];
   for (const [id, name, from, to] of ADS) ads.push({ id, name, kind: 'image', url: await picture(sharp, 1920, 1080, from, to, [name.toUpperCase(), 'Not a real advertisement']), poster: null, durationSeconds: 5, active: true });
+  const zone = state.published.settings?.timeZone ?? 'Africa/Cairo'; const offers = [];
+  for (const [id, roomId, en, ar, detailsEn, detailsAr, from, to, look] of OFFERS) offers.push({
+    id, roomId, title: both(en, ar), details: both(detailsEn, detailsAr), image: look ? await picture(sharp, 960, 540, look[0], look[1], [look[2], 'DEMO']) : null, firstDay: dayFrom(zone, from), lastDay: dayFrom(zone, to),
+  });
+  const tags = JSON.parse(await readFile(path.join(root, 'apps/web/lib/venue/default-room-tags.json'), 'utf8'));
   await writeFile(marker, 'The venue file holds demo data. Run `npm run demo:remove` to take it out.\n');
-  await writeState({ ...state, draft: withDemo(state.draft, shops, ads), published: withDemo(state.published, shops, ads) });
+  await writeState({ ...state, draft: withDemo(state.draft, shops, ads, offers, tags), published: withDemo(state.published, shops, ads, offers, tags) });
   console.log(`DEMO data written to ${store}.\nOpen /?screen=demo for the demo screen. Remove it with: npm run demo:remove`);
 }
 

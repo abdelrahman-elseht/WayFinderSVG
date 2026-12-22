@@ -7,18 +7,21 @@ import { useRouter } from 'next/navigation';
 import type { PublicVenue, VenueResponse } from '../../lib/venue';
 import { EMPTY_PUBLIC_VENUE } from '../../lib/venue/public';
 import { pageRole, startAddress, type PageRole } from '../../lib/page-role';
+import { useVenueDay } from './useVenueDay';
 import { askVenue, IN_USE_CHECK_MS, MIN_GAP_MS, QUIET_BEFORE_UPDATE_MS, RETRY_WHILE_USED_MS, SCREEN_CHECK_MS, updateKind, withClosures } from '../../lib/venue-updates';
 
 type VenueContextValue = {
   venue: PublicVenue;
   /** Changes whenever `venue` does. */
   revision: string;
+  /** The day in the venue by the server's clock, `YYYY-MM-DD`. */
+  today: string;
   /** Asks the server now. Closures in the answer apply at once; the rest when nobody is using the page, or at once with `force`. */
   checkNow: (force?: boolean) => Promise<void>;
   /** The app says while a visitor's choices are on screen (a destination, an open card, an option that is on). */
   setInUse: (inUse: boolean) => void;
 };
-const Context = createContext<VenueContextValue>({ venue: EMPTY_PUBLIC_VENUE, revision: '', checkNow: async () => {}, setInUse: () => {} });
+const Context = createContext<VenueContextValue>({ venue: EMPTY_PUBLIC_VENUE, revision: '', today: '', checkNow: async () => {}, setInUse: () => {} });
 export const useVenue = () => useContext(Context);
 
 const never = () => () => {};
@@ -35,11 +38,12 @@ function currentRole(): PageRole {
 /** null on the server and during hydration, then screen or visitor. Do nothing screen-only while it is null. */
 export function usePageRole(): PageRole | null { return useSyncExternalStore<PageRole | null>(never, currentRole, () => null); }
 
-export function VenueProvider({ initial, children }: { initial: VenueResponse; children: ReactNode }) {
+export function VenueProvider({ initial, serverTime, children }: { initial: VenueResponse; /** When the server made this page. */ serverTime?: number; children: ReactNode }) {
   const router = useRouter(); const role = usePageRole();
   const [state, setState] = useState({ initial, current: initial });
   // The server page sent a newer answer (router.refresh): it replaces whatever this page had.
   if (state.initial !== initial) setState({ initial, current: initial });
+  const { today, setServerTime } = useVenueDay(state.current.venue.settings.timeZone, serverTime);
   const current = useRef(state.current); current.current = state.current;
   const inUse = useRef(false); const lastInput = useRef(0);
   const waiting = useRef<VenueResponse | null>(null); const retry = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -61,13 +65,13 @@ export function VenueProvider({ initial, children }: { initial: VenueResponse; c
   const checkNow = useCallback(async (force = false) => {
     if (!force && Date.now() - lastAsk.current < MIN_GAP_MS) return;
     lastAsk.current = Date.now();
-    const next = await askVenue(screenId);
+    const next = await askVenue(screenId, undefined, setServerTime);
     if (!next) return;
     const closed = withClosures(current.current, next);
     if (closed !== current.current) { current.current = closed; setState(value => ({ ...value, current: closed })); }
     // A phone only takes the closures: its visitor reloads the page themselves, so nothing else is brought in behind their back.
     if (isScreen || force) { waiting.current = next; applyWaiting(force); }
-  }, [screenId, isScreen, applyWaiting]);
+  }, [screenId, isScreen, applyWaiting, setServerTime]);
   const setInUse = useCallback((value: boolean) => { inUse.current = value; }, []);
 
   useEffect(() => () => clearTimeout(retry.current), []);
@@ -98,6 +102,6 @@ export function VenueProvider({ initial, children }: { initial: VenueResponse; c
   }, [checkNow]);
 
   const { venue, revision } = state.current;
-  const value = useMemo(() => ({ venue, revision, checkNow, setInUse }), [venue, revision, checkNow, setInUse]);
+  const value = useMemo(() => ({ venue, revision, today, checkNow, setInUse }), [venue, revision, today, checkNow, setInUse]);
   return <Context.Provider value={value}>{children}</Context.Provider>;
 }

@@ -74,6 +74,6 @@ export async function AppPage({ params, entryFor }: { params: { floor?: string |
       position: 'fixed', top: 8, left: 8, zIndex: 10000, padding: '8px 12px',
       background: '#fff3cd', color: '#422006', border: '2px solid #b45309', fontWeight: 700,
     }}>DEVELOPMENT TEST ONLY | Navigation V2 diagnostic candidate | G-39 and G-40 have no incident edges</aside>}
-    <VenueProvider initial={venue}><WayfindingApp entry={entry} floorBundle={initialBundle} initialGraphLoaded={false} floorDirectories={directories} initialRevision={initialRevision} floorOptions={publicFloorBundles.map(item => item.floorData.floor)} configuredKioskId={kioskId} homeFloorId={homeFloorId} settings={settings} /></VenueProvider>
+    <VenueProvider initial={venue} serverTime={Date.now()}><WayfindingApp entry={entry} floorBundle={initialBundle} initialGraphLoaded={false} floorDirectories={directories} initialRevision={initialRevision} floorOptions={publicFloorBundles.map(item => item.floorData.floor)} configuredKioskId={kioskId} homeFloorId={homeFloorId} settings={settings} /></VenueProvider>
   </>;
 }

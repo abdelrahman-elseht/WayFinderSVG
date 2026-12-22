@@ -12,6 +12,7 @@ import { getDirection, t } from '@wayfinding/i18n';
 import { searchRooms } from '@wayfinding/search';
 import { roomName } from '../../lib/display-name';
 import { blockLabel, blockReason } from '../../lib/destination-block';
+import { useOfferLabel } from '../offers/OfferMark';
 import './kb-nav.css';
 
 export type KbRouteState = 'none' | 'finding' | 'choose' | 'ready' | 'failed';
@@ -38,7 +39,7 @@ const focusSoon = (element: HTMLElement | null) => element?.focus();
 
 export function KeyboardNav({ language, rooms, destination, route, steps, stepIndex, playing, resetToken, onChoose, onStep }: KeyboardNavProps) {
   const tr = (key: string, vars: Record<string, string | number> = {}) => fill(t(language, key), vars);
-  const [query, setQuery] = useState('');
+  const [query, setQuery] = useState(''); const offerLabel = useOfferLabel();
   const [note, setNote] = useState({ text: '', n: 0 });
   const root = useRef<HTMLDivElement>(null); const input = useRef<HTMLInputElement>(null); const list = useRef<HTMLUListElement>(null);
   const summary = useRef<HTMLParagraphElement>(null); const directions = useRef<HTMLElement>(null);
@@ -114,7 +115,7 @@ export function KeyboardNav({ language, rooms, destination, route, steps, stepIn
         <p id="kb-search-hint" className="kb-hint">{t(language, 'kbSearchHint')}</p>
         <p id="kb-count" role="status" aria-live="polite">{countText}</p>
         {shown.length > 0 && <ul ref={list} aria-label={t(language, 'kbMatchList')}>
-          {shown.map(room => <li key={room.id}><button type="button" className="kb-match" onClick={() => choose(room.id)}>{[roomName(room, language), room.code, blockLabel(room, language)].filter(Boolean).join(', ')}</button></li>)}
+          {shown.map(room => <li key={room.id}><button type="button" className="kb-match" onClick={() => choose(room.id)}>{[roomName(room, language), room.code, blockLabel(room, language), offerLabel(room.id)].filter(Boolean).join(', ')}</button></li>)}
         </ul>}
       </div>
       {destination && <div className="kb-summary">
