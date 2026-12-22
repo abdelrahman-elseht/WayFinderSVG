@@ -86,7 +86,7 @@ export function graphFingerprint(graph: NavigationGraph): string {
   add('areas'); add(graph.navigableAreas?.length); graph.navigableAreas?.forEach(addPoints);
   add('nodes'); add(graph.nodes?.length); graph.nodes?.forEach(node => {
     add(node.id); add(node.buildingId); add(node.floorId); add(node.point?.[0]); add(node.point?.[1]); add(node.type);
-    add(node.roomId); add(node.transitionId); add(node.transitionName); add(node.transitionAccessibility); add(node.transitionRestriction); add(node.status);
+    add(node.roomId); add(node.transitionId); add(node.transitionName); add(node.transitionAccessibility); add(node.transitionRestriction); add(node.transitionDirection); add(node.status);
   });
   add('edges'); add(graph.edges?.length); graph.edges?.forEach(edge => {
     add(edge.id); add(edge.from); add(edge.to); add(edge.floorId); add(edge.pathType); add(edge.distance); add(edge.distanceUnit);
@@ -234,27 +234,8 @@ class MinHeap {
   }
 }
 
-/** A* with h=0: admissible even across floors, zero-cost edges, and mixed calibrated units. */
-export function findRoute(
-  graph: NavigationGraph,
-  startId: string | null,
-  endId: string | null,
-  options: { accessibleOnly?: boolean; unsafeGeometry?: boolean } = {},
-): RouteResult {
-  const unit: Unit = calibrated(graph) ? 'meter' : 'map-unit';
-  if (startId === null) return failure('unavailable', messages.start, unit);
-  if (endId === null) return failure('unavailable', messages.destination, unit);
-  const fingerprint = graphFingerprint(graph);
-  const cacheKey = JSON.stringify([startId, endId, options.accessibleOnly ?? false, options.unsafeGeometry ?? false]);
-  const cachedRoutes = routeCache.get(graph);
-  if (cachedRoutes?.fingerprint === fingerprint && cachedRoutes.values.has(cacheKey)) return copyRouteResult(cachedRoutes.values.get(cacheKey)!);
-  const prepared = prepare(graph, options.accessibleOnly, options.unsafeGeometry, fingerprint);
-  if (!prepared) return failure('invalid', messages.invalid, unit);
-  const start = prepared.nodes.get(startId), end = prepared.nodes.get(endId);
-  if (!start || !end) return graph.status === 'confirmed'
-    ? failure('invalid', messages.missing, unit) : failure('unconfirmed', messages.unconfirmed, unit);
-  if (!supported(graph, start.status) || !supported(graph, end.status)) return failure('unconfirmed', messages.unconfirmed, unit);
-  if (!options.unsafeGeometry && (!prepared.nodeSafe(start) || !prepared.nodeSafe(end))) return failure('invalid', messages.invalid, unit);
+/** Dijkstra from one node; stops at `endId` when one is given. */
+function search(prepared: Prepared, startId: string, endId?: string) {
   const distances = new Map<string, number>([[startId, 0]]);
   const previous = new Map<string, Step>();
   const open = new MinHeap();
@@ -279,6 +260,31 @@ export function findRoute(
       }
     }
   }
+  return { distances, previous };
+}
+
+/** A* with h=0: admissible even across floors, zero-cost edges, and mixed calibrated units. */
+export function findRoute(
+  graph: NavigationGraph,
+  startId: string | null,
+  endId: string | null,
+  options: { accessibleOnly?: boolean; unsafeGeometry?: boolean } = {},
+): RouteResult {
+  const unit: Unit = calibrated(graph) ? 'meter' : 'map-unit';
+  if (startId === null) return failure('unavailable', messages.start, unit);
+  if (endId === null) return failure('unavailable', messages.destination, unit);
+  const fingerprint = graphFingerprint(graph);
+  const cacheKey = JSON.stringify([startId, endId, options.accessibleOnly ?? false, options.unsafeGeometry ?? false]);
+  const cachedRoutes = routeCache.get(graph);
+  if (cachedRoutes?.fingerprint === fingerprint && cachedRoutes.values.has(cacheKey)) return copyRouteResult(cachedRoutes.values.get(cacheKey)!);
+  const prepared = prepare(graph, options.accessibleOnly, options.unsafeGeometry, fingerprint);
+  if (!prepared) return failure('invalid', messages.invalid, unit);
+  const start = prepared.nodes.get(startId), end = prepared.nodes.get(endId);
+  if (!start || !end) return graph.status === 'confirmed'
+    ? failure('invalid', messages.missing, unit) : failure('unconfirmed', messages.unconfirmed, unit);
+  if (!supported(graph, start.status) || !supported(graph, end.status)) return failure('unconfirmed', messages.unconfirmed, unit);
+  if (!options.unsafeGeometry && (!prepared.nodeSafe(start) || !prepared.nodeSafe(end))) return failure('invalid', messages.invalid, unit);
+  const { distances, previous } = search(prepared, startId, endId);
   if (!distances.has(endId)) return graph.routingPolicy !== 'drawing-based' && graph.status !== 'confirmed' && !options.accessibleOnly
     ? failure('unconfirmed', messages.unconfirmed, unit)
     : failure('unavailable', options.accessibleOnly ? messages.accessible : messages.disconnected, unit);
@@ -300,6 +306,18 @@ export function findRoute(
   const nextCache = cachedRoutes?.fingerprint === fingerprint ? cachedRoutes : { fingerprint, values: new Map<string, RouteResult>() };
   nextCache.values.set(cacheKey, result); routeCache.set(graph, nextCache);
   return copyRouteResult(result);
+}
+
+/**
+ * The walk from one node to every node it can reach, with the rules of findRoute: the same numbers its routes have, in one search.
+ * Empty when the start cannot be used. For lists of places; the route itself always comes from findRoute.
+ */
+export function walkDistances(graph: NavigationGraph, startId: string | null, options: { accessibleOnly?: boolean; unsafeGeometry?: boolean } = {}): ReadonlyMap<string, number> {
+  const prepared = startId === null ? null : prepare(graph, options.accessibleOnly, options.unsafeGeometry);
+  const start = prepared?.nodes.get(startId!);
+  if (!prepared || !start || !supported(graph, start.status) || (!options.unsafeGeometry && !prepared.nodeSafe(start))) return new Map();
+  const { distances } = search(prepared, startId!);
+  return options.unsafeGeometry ? distances : new Map([...distances].filter(([id]) => prepared.nodeSafe(prepared.nodes.get(id)!)));
 }
 
 const instructionText: Record<InstructionType, Localized> = {

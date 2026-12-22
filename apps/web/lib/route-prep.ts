@@ -4,12 +4,11 @@
 // Does not own: routing and smoothing maths (packages/routing), what is shown (WayfindingApp.tsx never reads speculation, only the same caches),
 // idle scheduling (idle-queue.ts) or the floor warm-up (components/map-render/floorWarmup.ts).
 // Both paths call the same functions with the same graph objects, so a speculative result IS the real result (same object), never a second computation.
-import type { FloorBundle, NavigationGraph, RouteResult } from '@wayfinding/map-engine';
+import type { FloorBundle, NavigationGraph, Point, RouteResult } from '@wayfinding/map-engine';
 import { findRoute } from '@wayfinding/routing';
 import { routeProtectedPoints, type VisualRoute } from '../../../packages/routing/src/visual-route';
 import { routePlaybackPlan, type RoutePlaybackPart } from '../components/routePlayback';
-import { multiFloorNavigation, reviewedLiftPair, routeGraphForTransition } from './multi-floor-navigation';
-import { routeEnds, type RouteEnds } from './point-graph';
+import { closedAreasOn, journeyOf, type Journey, type JourneyInput, type JourneyWay } from './journey';
 import { routeSmootherFor } from './route-smoother-cache';
 
 export interface RouteOptions { accessibleOnly: boolean; unsafeGeometry: boolean }
@@ -31,12 +30,12 @@ export const hasCachedRoute = (graph: NavigationGraph, start: string | null, end
 const smoothed = new WeakMap<RouteResult, Map<string, { graph: NavigationGraph; visual: VisualRoute }>>();
 const NO_POINTS: [number, number][] = [];
 /** The smoothed-part cache key; the route worker computes it too, so a part smoothed there is found here. */
-export const partCacheKey = (part: RoutePlaybackPart) => `${part.floorId}|${JSON.stringify(part.points)}`;
-export function smoothPartCached(graph: NavigationGraph, part: RoutePlaybackPart, okRoute: RouteResult): VisualRoute {
-  const key = partCacheKey(part);
+export const partCacheKey = (part: RoutePlaybackPart, blockedAreas?: Point[][]) => `${part.floorId}|${JSON.stringify(part.points)}${blockedAreas ? `|${JSON.stringify(blockedAreas)}` : ''}`;
+export function smoothPartCached(graph: NavigationGraph, part: RoutePlaybackPart, okRoute: RouteResult, blockedAreas?: Point[][]): VisualRoute {
+  const key = partCacheKey(part, blockedAreas);
   const hit = smoothed.get(okRoute)?.get(key);
   if (hit && hit.graph === graph) return hit.visual;
-  const visual = routeSmootherFor(graph, part.floorId)(part.points, { protectedPoints: okRoute.status === 'ok' ? routeProtectedPoints(graph, okRoute) : NO_POINTS });
+  const visual = routeSmootherFor(graph, part.floorId)(part.points, { protectedPoints: okRoute.status === 'ok' ? routeProtectedPoints(graph, okRoute) : NO_POINTS, blockedAreas });
   let byKey = smoothed.get(okRoute);
   if (!byKey) { byKey = new Map(); smoothed.set(okRoute, byKey); }
   byKey.set(key, { graph, visual });
@@ -63,80 +62,28 @@ export function primeSmoothedPart(graph: NavigationGraph, okRoute: RouteResult, 
   if (!byKey.has(key)) byKey.set(key, { graph, visual });
 }
 
-export interface TransitionOption { transitionId: string; type: 'elevator' | 'escalator'; name: string }
-/** The elevator/escalator links a route between two floors may use (the transition dialog's options, before availability is known). */
-export function verticalTransitionOptions(routeGraph: NavigationGraph, startFloorId: string, destinationFloorId: string, liftPair: string | undefined): TransitionOption[] {
-  const nodes = new Map(routeGraph.nodes.map(node => [node.id, node]));
-  const options = new Map<string, TransitionOption>();
-  for (const edge of routeGraph.edges) {
-    if (!edge.id.startsWith('vertical-') || (edge.pathType !== 'elevator' && edge.pathType !== 'escalator')) continue;
-    const from = nodes.get(edge.from);
-    const to = nodes.get(edge.to);
-    if (!from || !to || from.floorId === to.floorId
-      || ![from.floorId, to.floorId].includes(startFloorId)
-      || ![from.floorId, to.floorId].includes(destinationFloorId)) continue;
-    const transitionId = edge.id.slice('vertical-'.length);
-    if (liftPair && transitionId !== liftPair) continue;
-    if (!transitionId || options.has(transitionId)) continue;
-    const landing = to.floorId === '02' ? to : from;
-    options.set(transitionId, { transitionId, type: edge.pathType, name: landing.transitionName ?? to.transitionName ?? '' });
-  }
-  return [...options.values()];
-}
+/** The route of one way of a journey, from the caches above. */
+export const routeOfWay = (journey: Journey, way: JourneyWay, accessibleOnly: boolean): RouteResult =>
+  findRouteCached(way.graph, journey.startNode, journey.destinationNode, { accessibleOnly, unsafeGeometry: journey.unsafeGeometry });
 
-export interface SpeculationInput extends RouteEnds {
-  bundles: readonly FloorBundle[]; suppliedRouteGraph?: NavigationGraph;
-  startFloorId: string; destinationFloorId: string; accessibleOnly: boolean;
-}
+export interface SpeculationInput extends JourneyInput { bundles: readonly FloorBundle[]; accessibleOnly: boolean }
 
 /**
- * The speculative work as small units (one per yield): the same-floor route, or the merged graph, then per transition option its route
- * and each smoothed part. Pure: only fills the caches above. Cross-floor pieces use the same graph objects WayfindingApp derives.
+ * The speculative work as small units (one per yield): the journey's graphs, then per way (one on a single floor, one per transition option across
+ * floors) its route and each smoothed part. Pure: only fills the caches above, on the same graph objects WayfindingApp gets from journeyOf.
  */
 export function* speculationSteps(input: SpeculationInput): Generator<void> {
-  const { bundles, startFloorId, destinationFloorId, accessibleOnly } = input;
-  const options: RouteOptions = { accessibleOnly, unsafeGeometry: startFloorId !== '02' && destinationFloorId !== '02' };
-  const crossFloor = startFloorId !== destinationFloorId;
-  const smoothParts = function* (graph: NavigationGraph, route: RouteResult) {
-    if (route.status !== 'ok') return;
-    for (const part of routePlaybackPlan(graph, route)) {
-      const bundle = bundles.find(item => item.floorData.floor.id === part.floorId);
-      if (bundle) smoothPartCached(bundle.graph, part, route);
+  const journey = journeyOf(input);
+  if (!journey?.startNode || !journey.destinationNode) return;
+  yield;
+  for (const way of journey.ways) {
+    const route = routeOfWay(journey, way, input.accessibleOnly);
+    yield;
+    if (route.status !== 'ok') continue;
+    for (const part of routePlaybackPlan(way.graph, route)) {
+      const bundle = input.bundles.find(item => item.floorData.floor.id === part.floorId);
+      if (bundle) smoothPartCached(bundle.graph, part, route, closedAreasOn(input.closures, part.floorId));
       yield;
     }
-  };
-  if (!crossFloor) {
-    const floorGraph = bundles.find(bundle => bundle.floorData.floor.id === startFloorId)?.graph;
-    if (!floorGraph) return;
-    const { graph, startNode, destinationNode } = routeEnds(floorGraph, input);
-    if (!startNode || !destinationNode) return;
-    const route = findRouteCached(graph, startNode, destinationNode, options);
-    yield;
-    yield* smoothParts(graph, route);
-    return;
   }
-  const liftPair = reviewedLiftPair(startFloorId, destinationFloorId);
-  const routeBundles = liftPair ? bundles.filter(bundle => [startFloorId, destinationFloorId].includes(bundle.floorData.floor.id)) : [...bundles];
-  const joinedFloors = input.suppliedRouteGraph ?? (routeBundles.length > 1 ? multiFloorNavigation(routeBundles as FloorBundle[]) : undefined);
-  if (!joinedFloors) return;
-  const { graph: routeGraph, startNode, destinationNode } = routeEnds(joinedFloors, input);
-  if (!startNode || !destinationNode) return;
-  yield;
-  const ids = routeGraph.edges.filter(edge => edge.id.startsWith('vertical-')).map(edge => edge.id.slice('vertical-'.length));
-  for (const id of new Set(ids)) routeGraphForTransition(routeGraph, id);
-  yield;
-  for (const option of verticalTransitionOptions(routeGraph, startFloorId, destinationFloorId, liftPair)) {
-    const graph = routeGraphForTransition(routeGraph, option.transitionId);
-    const route = findRouteCached(graph, startNode, destinationNode, options);
-    yield;
-    yield* smoothParts(graph, route);
-  }
-}
-
-/** The floors a speculative route reads, in bundle order (the order fixes the merged graph, so main thread and worker must agree). */
-export function speculationFloorIds(loadedFloorIds: readonly string[], startFloorId: string, destinationFloorId: string): string[] {
-  if (startFloorId === destinationFloorId) return [startFloorId];
-  return reviewedLiftPair(startFloorId, destinationFloorId)
-    ? loadedFloorIds.filter(id => id === startFloorId || id === destinationFloorId)
-    : [...loadedFloorIds];
 }

@@ -1,0 +1,13 @@
+/* Owns: the maintenance dialog and the line beside a route that goes another way. The dialog frame, sizes at kiosk scale and Low reach placement come
+   from .transition-choice-* (globals.css, kiosk.css, low-reach.css). */
+.closure-dialog .closure-message{display:flex;align-items:center;gap:10px;font-weight:600}
+.closure-message svg,.closure-line svg{flex:none;width:1.4em;height:1.4em}
+.closure-offer{margin:18px 0 8px;font-size:max(15px,calc(17 * var(--k,1) * 1px))}
+.closure-places{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.transition-choice-option.closure-place{width:100%;min-height:max(64px,calc(84 * var(--k,1) * 1px));justify-content:space-between}
+.closure-place>svg{flex:none;width:24px;height:24px}
+[dir=rtl] .closure-place>svg{transform:scaleX(-1)}
+.closure-new-route{width:100%;min-height:max(64px,calc(76 * var(--k,1) * 1px));margin-top:20px;border:0;border-radius:var(--radius,12px);background:var(--brand,#1A4D9C);color:#fff;font:inherit;font-weight:700;font-size:max(17px,calc(22 * var(--k,1) * 1px));cursor:pointer}
+.closure-line{display:flex;align-items:center;gap:10px;width:fit-content;max-width:100%;margin:0 auto 8px;padding:8px 16px;border-radius:999px;background:#fff4d6;color:#4a3200;font-weight:600;font-size:max(15px,calc(18 * var(--k,1) * 1px));box-shadow:0 2px 10px #0003}
+@media(forced-colors:active){.closure-line{border:1px solid}}
+.rp-closure{margin:0 0 10px;padding:8px 12px;border-radius:10px;background:#fff4d6;color:#4a3200;font-weight:600}

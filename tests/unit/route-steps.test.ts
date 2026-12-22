@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { createMapRegistry, type FloorBundle, type Language, type NavigationGraph, type RouteResult } from '@wayfinding/map-engine';
 import { findRoute } from '@wayfinding/routing';
 import { t } from '@wayfinding/i18n';
-import { multiFloorNavigation, reviewedLiftPair, routeGraphForTransition } from '../../apps/web/lib/multi-floor-navigation';
+import { journeyOf } from '../../apps/web/lib/journey';
 import { playbackPlanDuration, routePlaybackPlan } from '../../apps/web/components/routePlayback';
 import { buildRouteSteps, countMisaligned, MAX_STRETCH, planSteps, spokenOverlaps, stepIndexAt, stretchParts, type RouteStep } from '../../apps/web/lib/route-steps';
 import floor from '../../data/buildings/B03/GF.json';
@@ -42,20 +42,8 @@ function cases(): Case[] {
   for (const a of bundles) for (const b of bundles) {
     const from = a.floorData.floor.id, to = b.floorData.floor.id;
     if (from === to) continue;
-    const pair = reviewedLiftPair(from, to);
-    const routeGraph = multiFloorNavigation(pair ? bundles.filter(x => [from, to].includes(x.floorData.floor.id)) : bundles);
-    const nodeMap = new Map(routeGraph.nodes.map(node => [node.id, node]));
-    const transitions = new Set<string>();
-    for (const edge of routeGraph.edges) {
-      if (!edge.id.startsWith('vertical-') || !['elevator', 'escalator'].includes(edge.pathType)) continue;
-      const x = nodeMap.get(edge.from), y = nodeMap.get(edge.to);
-      if (!x || !y || x.floorId === y.floorId || ![x.floorId, y.floorId].includes(from) || ![x.floorId, y.floorId].includes(to)) continue;
-      const id = edge.id.slice('vertical-'.length);
-      if (!pair || id === pair) transitions.add(id);
-    }
-    const first = [...transitions].sort()[0];
-    if (!first) continue;
-    const transitionGraph = routeGraphForTransition(routeGraph, first);
+    const transitionGraph = journeyOf({ bundles, startFloorId: from, destinationFloorId: to, startNode: null, destinationNode: null })?.ways.find(way => way.transitionId)?.graph;
+    if (!transitionGraph) continue;
     const starts = endpoints(a), ends = endpoints(b);
     starts.forEach((start, i) => ends.forEach((end, j) => { if ((i * 17 + j) % (STRIDE * 3) === 0) list.push({ scope: `${from}>${to}`, graph: transitionGraph, start, end, unsafeGeometry: from !== '02' && to !== '02' }); }));
   }

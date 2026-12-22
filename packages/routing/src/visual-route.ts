@@ -1,4 +1,5 @@
 import type { NavigationGraph, Point, RouteResult } from '@wayfinding/map-engine';
+import { lineTouchesArea } from './apply-closures';
 import { createPolylineValidator, validConstraints } from './geometry-safety';
 
 export interface CornerDiagnostic {
@@ -33,6 +34,8 @@ export interface SmoothingOptions {
   protectedIndices?: readonly number[];
   /** Exact route points that must remain fixed in the visual route. */
   protectedPoints?: readonly Point[];
+  /** Closed areas (T802): rounding a corner must not lead the drawn line through one. */
+  blockedAreas?: readonly (readonly Point[])[];
   /** Opt-in QA instrumentation; never logs or attaches diagnostics in the UI. */
   onDiagnostics?: (corners: readonly CornerDiagnostic[]) => void;
 }
@@ -111,7 +114,7 @@ export function createRouteSmoother(input: NavigationGraph, { preservePolyline =
       : input.floorConstraints,
   };
   const enabled = !preservePolyline && validConstraints(graph) && graph.navigableAreas.length > 0;
-  const safe = enabled ? createPolylineValidator(graph) : () => false;
+  const clearOfWalls = enabled ? createPolylineValidator(graph) : () => false;
   const incident = new Map<string, NavigationGraph['edges']>();
   for (const edge of graph.edges) {
     for (const id of [edge.from, edge.to]) {
@@ -137,6 +140,8 @@ export function createRouteSmoother(input: NavigationGraph, { preservePolyline =
     if (!source.every(p => p.length === 2 && p.every(Number.isFinite))) {
       return { points: [], sourceDistances: [], sourceLength: 0 };
     }
+    const { blockedAreas } = options;
+    const safe = blockedAreas?.length ? (points: Point[]) => !blockedAreas.some(area => lineTouchesArea(points, area)) && clearOfWalls(points) : clearOfWalls;
     let length = 0;
     const original: VisualRoute = {
       points: source.map(copy),

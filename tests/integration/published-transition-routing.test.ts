@@ -23,28 +23,27 @@ const doorNode = (floorId: 'GF' | '01' | '02', code: string) => {
 
 describe('published cross-floor transition choices', () => {
   it.each([['GF', 'G-01'], ['01', 'F-01']] as const)('uses one direct lift ride between %s and 02 in both directions', (floorId, code) => {
-    const transitionId = `B03-transition-lift-bank-${floorId}-02`;
-    const graph = routeGraphForTransition(combinedGraph, transitionId);
     const start = doorNode(floorId, code);
     const end = doorNode('02', 'S-11');
-    for (const [from, to] of [[start, end], [end, start]]) {
+    for (const [from, to, fromFloor, toFloor] of [[start, end, floorId, '02'], [end, start, '02', floorId]]) {
+      const graph = routeGraphForTransition(combinedGraph, fromFloor, toFloor, 'elevator');
       const route = findRoute(graph, from, to);
       expect(route.status).toBe('ok');
-      expect(route.edgeIds.filter(id => id.startsWith('vertical-'))).toEqual([`vertical-${transitionId}`]);
+      expect(route.edgeIds.filter(id => id.startsWith('vertical-'))).toEqual([expect.stringMatching(new RegExp(`^vertical-B03-transition-lift-[45]-${floorId}-02$`))]);
       expect(findRoute(graph, from, to, { accessibleOnly: true }).status).not.toBe('ok');
     }
   });
   it.each([
-    ['Main Entrance to F-01 by escalator', 'B03-transition-escalator-west', 'GF', 'G-01', '01', 'F-01', 'escalator'],
-    ['Main Entrance to F-19 by Lift 5', 'B03-transition-lift-5', 'GF', 'G-01', '01', 'F-19', 'elevator'],
-    ['Main Entrance to F-11 by Lift 5', 'B03-transition-lift-5', 'GF', 'G-01', '01', 'F-11', 'elevator'],
-    ['Main Entrance to F-11 by escalator', 'B03-transition-escalator-west', 'GF', 'G-01', '01', 'F-11', 'escalator'],
-    ['Main Entrance to F-31 by Lift 5', 'B03-transition-lift-5', 'GF', 'G-01', '01', 'F-31', 'elevator'],
-    ['Main Entrance to F-31 by escalator', 'B03-transition-escalator-west', 'GF', 'G-01', '01', 'F-31', 'escalator'],
-    ['F-01 to G-22 by escalator', 'B03-transition-escalator-west', '01', 'F-01', 'GF', 'G-22', 'escalator'],
-    ['F-19 to G-10 by Lift 5', 'B03-transition-lift-5', '01', 'F-19', 'GF', 'G-10', 'elevator'],
-  ] as const)('routes %s through the selected landing pair', (_scenario, transitionId, startFloor, startRoom, destinationFloor, destinationRoom, instructionType) => {
-    const graph = routeGraphForTransition(combinedGraph, transitionId);
+    ['Main Entrance to F-01 by escalator', 'GF', 'G-01', '01', 'F-01', 'escalator'],
+    ['Main Entrance to F-19 by lift', 'GF', 'G-01', '01', 'F-19', 'elevator'],
+    ['Main Entrance to F-11 by lift', 'GF', 'G-01', '01', 'F-11', 'elevator'],
+    ['Main Entrance to F-11 by escalator', 'GF', 'G-01', '01', 'F-11', 'escalator'],
+    ['Main Entrance to F-31 by lift', 'GF', 'G-01', '01', 'F-31', 'elevator'],
+    ['Main Entrance to F-31 by escalator', 'GF', 'G-01', '01', 'F-31', 'escalator'],
+    ['F-01 to G-22 by escalator', '01', 'F-01', 'GF', 'G-22', 'escalator'],
+    ['F-19 to G-10 by lift', '01', 'F-19', 'GF', 'G-10', 'elevator'],
+  ] as const)('routes %s through the selected landing pair', (_scenario, startFloor, startRoom, destinationFloor, destinationRoom, instructionType) => {
+    const graph = routeGraphForTransition(combinedGraph, startFloor, destinationFloor, instructionType);
     const route = findRoute(graph, doorNode(startFloor, startRoom), doorNode(destinationFloor, destinationRoom), {
       unsafeGeometry: true,
     });

@@ -1,0 +1,261 @@
+{
+ "GF": {
+  "nodes": [
+   {
+    "id": "B03-GF-admin-node-lift-transition",
+    "buildingId": "B03",
+    "floorId": "GF",
+    "point": [
+     2682.6442579209856,
+     1525.9309489996467
+    ],
+    "type": "elevator",
+    "status": "candidate",
+    "transitionId": "B03-transition-lift-5",
+    "transitionName": "Lift 5",
+    "transitionAccessibility": "unknown",
+    "transitionRestriction": "unknown",
+    "adminReview": {
+     "kind": "admin-drawing-review",
+     "sourceReference": "maps/B03/GF/source/0002.json#0002-path-10475",
+     "note": "Placed at the source-marked Lift 5 landing closest to Valve Room G-10. A reviewed corridor approach joins the G-10-side route network. Inter-floor continuity, public access, and step-free suitability remain unverified.",
+     "status": "candidate",
+     "accessibility": "unknown"
+    }
+   },
+   {
+    "id": "B03-GF-admin-node-escalator-transition",
+    "buildingId": "B03",
+    "floorId": "GF",
+    "point": [
+     2197.7668709815625,
+     1426.5438294175476
+    ],
+    "type": "escalator",
+    "status": "candidate",
+    "transitionId": "B03-transition-escalator-west",
+    "transitionName": "West Escalator",
+    "transitionAccessibility": "unknown",
+    "transitionRestriction": "unknown",
+    "adminReview": {
+     "kind": "admin-drawing-review",
+     "sourceReference": "maps/B03/GF/source/0001.json#0001-path-08616",
+     "note": "Placed just beyond the south landing of the source-marked west escalator, opposite the First Floor landing and facing the corridor approach to Security Room G-22. The candidate approach follows open drawing area. Inter-floor continuity, public access, and step-free suitability remain unverified.",
+     "status": "candidate",
+     "accessibility": "unknown"
+    }
+   }
+  ],
+  "edges": [
+   {
+    "id": "B03-GF-admin-escalator-approach",
+    "from": "B03-GF-admin-node-escalator-transition",
+    "to": "B03-GF-v2-j-aafca631b91d",
+    "floorId": "GF",
+    "pathType": "corridor",
+    "distance": 42.76673716632708,
+    "distanceUnit": "map-unit",
+    "accessibility": "unknown",
+    "restriction": "unknown",
+    "status": "candidate",
+    "bidirectional": true,
+    "geometry": [
+     [
+      2197.7668709815625,
+      1426.5438294175476
+     ],
+     [
+      2232.928572699911,
+      1450.888203308112
+     ]
+    ]
+   },
+   {
+    "id": "B03-GF-admin-ede7dd6f37ed4c97875aaeef07ea7c06",
+    "from": "B03-GF-admin-node-lift-transition",
+    "to": "B03-GF-v2-j-9b013a41491c",
+    "floorId": "GF",
+    "pathType": "corridor",
+    "distance": 19.444621908783564,
+    "distanceUnit": "map-unit",
+    "accessibility": "unknown",
+    "restriction": "unknown",
+    "status": "candidate",
+    "bidirectional": true,
+    "geometry": [
+     [
+      2682.6442579209856,
+      1525.9309489996467
+     ],
+     [
+      2664.7082949759597,
+      1518.4213182224246
+     ]
+    ]
+   }
+  ]
+ },
+ "01": {
+  "nodes": [
+   {
+    "id": "B03-01-admin-node-escalator-transition",
+    "buildingId": "B03",
+    "floorId": "01",
+    "point": [
+     2031.26,
+     777.1
+    ],
+    "type": "escalator",
+    "status": "candidate",
+    "transitionId": "B03-transition-escalator-west",
+    "transitionName": "West Escalator",
+    "transitionAccessibility": "unknown",
+    "transitionRestriction": "unknown",
+    "adminReview": {
+     "kind": "admin-drawing-review",
+     "sourceReference": "maps/B03/01/source/0001.json#0001-path-11977",
+     "note": "Placed at the source-marked west escalator landing approach and paired to the corresponding source-marked approach on the other floor. Inter-floor continuity, public access, and step-free suitability remain unverified.",
+     "status": "candidate",
+     "accessibility": "unknown"
+    }
+   },
+   {
+    "id": "B03-01-admin-node-lift-transition",
+    "buildingId": "B03",
+    "floorId": "01",
+    "point": [
+     2511.0925630214733,
+     1311.2589702960172
+    ],
+    "type": "elevator",
+    "status": "candidate",
+    "transitionId": "B03-transition-lift-5",
+    "transitionName": "Lift 5",
+    "transitionAccessibility": "unknown",
+    "transitionRestriction": "unknown",
+    "adminReview": {
+     "kind": "admin-drawing-review",
+     "sourceReference": "maps/B03/01/master.svg",
+     "note": "Candidate Floor 01 lift landing placed beside B03-01-F-19-approach and paired with the existing Ground Floor Lift 5 landing.",
+     "status": "candidate",
+     "accessibility": "unknown"
+    }
+   }
+  ],
+  "edges": [
+   {
+    "id": "B03-01-admin-escalator-approach",
+    "from": "B03-01-admin-node-escalator-transition",
+    "to": "B03-01-j48320",
+    "floorId": "01",
+    "pathType": "corridor",
+    "distance": 56.66979391032136,
+    "distanceUnit": "map-unit",
+    "accessibility": "unknown",
+    "restriction": "unknown",
+    "status": "candidate",
+    "bidirectional": true,
+    "geometry": [
+     [
+      2031.26,
+      777.1
+     ],
+     [
+      2032.5624186465566,
+      720.4451745434919
+     ]
+    ]
+   },
+   {
+    "id": "B03-01-admin-458e17948d95452dbe49cd785987fbf7",
+    "from": "B03-01-F-19-approach",
+    "to": "B03-01-admin-node-lift-transition",
+    "floorId": "01",
+    "pathType": "corridor",
+    "distance": 24.452520729873058,
+    "distanceUnit": "map-unit",
+    "accessibility": "unknown",
+    "restriction": "unknown",
+    "status": "candidate",
+    "bidirectional": true,
+    "geometry": [
+     [
+      2486.651309966478,
+      1310.5167310175125
+     ],
+     [
+      2511.0925630214733,
+      1311.2589702960172
+     ]
+    ]
+   },
+   {
+    "id": "B03-01-admin-9ecf46ead22b4024b3087bb5c94aa372",
+    "from": "B03-01-admin-node-lift-transition",
+    "to": "B03-01-j143585",
+    "floorId": "01",
+    "pathType": "corridor",
+    "distance": 67.57811863579637,
+    "distanceUnit": "map-unit",
+    "accessibility": "unknown",
+    "restriction": "unknown",
+    "status": "candidate",
+    "bidirectional": true,
+    "geometry": [
+     [
+      2511.0925630214733,
+      1311.2589702960172
+     ],
+     [
+      2521.1107715365583,
+      1244.427558396357
+     ]
+    ]
+   }
+  ]
+ },
+ "02": {
+  "nodes": [
+   {
+    "id": "B03-02-lift-lobby-landing",
+    "buildingId": "B03",
+    "floorId": "02",
+    "point": [
+     1277,
+     1245
+    ],
+    "type": "elevator",
+    "status": "candidate",
+    "transitionId": "B03-transition-02-unpaired",
+    "transitionName": "Second Floor lift lobby",
+    "transitionAccessibility": "unknown",
+    "transitionRestriction": "unknown"
+   }
+  ],
+  "edges": [
+   {
+    "id": "B03-02-lift-lobby-approach",
+    "from": "B03-02-center-016",
+    "to": "B03-02-lift-lobby-landing",
+    "floorId": "02",
+    "pathType": "corridor",
+    "distance": 26.248809496813376,
+    "distanceUnit": "map-unit",
+    "accessibility": "unknown",
+    "restriction": "unknown",
+    "status": "candidate",
+    "bidirectional": true,
+    "geometry": [
+     [
+      1260.0,
+      1265.0
+     ],
+     [
+      1277,
+      1245
+     ]
+    ]
+   }
+  ]
+ }
+}

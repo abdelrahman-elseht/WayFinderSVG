@@ -52,7 +52,7 @@ test('a route between floors moves to a phone and matches the screen step for st
 });
 
 test('a second sticker offers to go on to the same place, in the language of the phone', async ({ browser }) => {
-  const context = await newPhone(browser, 'ar-EG'); const first = await context.newPage(); await first.goto(`${PHONE}/r?f=B03-GF-G-01&t=B03-01-F-31&v=B03-transition-lift-5&l=ar`); await expect(first.getByTestId('phone-next')).toBeVisible({ timeout: 30_000 });
+  const context = await newPhone(browser, 'ar-EG'); const first = await context.newPage(); await first.goto(`${PHONE}/r?f=B03-GF-G-01&t=B03-01-F-31&v=elevator&l=ar`); await expect(first.getByTestId('phone-next')).toBeVisible({ timeout: 30_000 });
   await first.getByTestId('phone-next').click(); const text = await first.getByTestId('phone-step-text').innerText();
   const second = await context.newPage(); await second.goto(`${PHONE}/q/demoqr3b`); await expect(second.locator('.wayfinding-app')).toHaveAttribute('dir', 'rtl'); await expect(second.getByTestId('phone-start')).toContainText('أنت هنا'); await ready(second); await second.waitForTimeout(800); await shot(second, 'phone-continue');
   await second.getByTestId('phone-resume-go').click(); await expect(second.getByTestId('phone-step')).toBeVisible({ timeout: 30_000 });

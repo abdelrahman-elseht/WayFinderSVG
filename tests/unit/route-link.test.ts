@@ -5,7 +5,7 @@ import { phoneLanguage, pointEntry, routeEntry } from '../../apps/web/lib/phone-
 import { EMPTY_PUBLIC_VENUE, type VenuePoint } from '../../apps/web/lib/venue';
 
 const read = (path: string) => readRouteLink(Object.fromEntries(new URL(path, 'https://x.test').searchParams));
-const link: RouteLink = { start: 'point:atm-one', destination: 'B03-01-F-31', via: 'B03-transition-lift-5', accessibleOnly: true, language: 'ar' };
+const link: RouteLink = { start: 'point:atm-one', destination: 'B03-01-F-31', via: 'elevator', accessibleOnly: true, language: 'ar' };
 describe('route address', () => {
   it('reads back every field it writes, in both languages, for rooms and points', () => {
     expect(read(routeLinkPath(link))).toEqual(link);

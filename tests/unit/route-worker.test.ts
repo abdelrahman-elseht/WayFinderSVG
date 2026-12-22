@@ -2,13 +2,14 @@
 // worker holds them) returns exactly what the main-thread path computes, for 200 same-floor and 200 cross-floor pairs, survives a
 // structured-clone round trip of every message, honours cancel, and primes the main-thread caches so the real path reads the worker's objects.
 import { describe, expect, it } from 'vitest';
-import { createMapRegistry, type FloorBundle, type NavigationGraph } from '@wayfinding/map-engine';
+import { createMapRegistry, type FloorBundle, type NavigationGraph, type Point } from '@wayfinding/map-engine';
+import { lineTouchesArea } from '../../packages/routing/src/apply-closures';
 import { findRoute, graphFingerprint } from '@wayfinding/routing';
 import { createRouteSmoother, routeProtectedPoints } from '../../packages/routing/src/visual-route';
 import { routePlaybackPlan } from '../../apps/web/components/routePlayback';
-import { multiFloorNavigation, reviewedLiftPair, routeGraphForTransition } from '../../apps/web/lib/multi-floor-navigation';
-import { findRouteCached, hasSmoothedPart, partCacheKey, primeRoute, primeSmoothedPart, smoothPartCached, speculationFloorIds, verticalTransitionOptions } from '../../apps/web/lib/route-prep';
-import { createRouteWorkerCore, unsafeGeometryFor, type RouteJob, type SpeculatedRoute, type WorkerResponse } from '../../apps/web/lib/route-worker/route-worker-core';
+import { closedAreasOn, journeyFloors, journeyOf } from '../../apps/web/lib/journey';
+import { findRouteCached, hasSmoothedPart, partCacheKey, primeRoute, primeSmoothedPart, smoothPartCached } from '../../apps/web/lib/route-prep';
+import { createRouteWorkerCore, type RouteJob, type SpeculatedRoute, type WorkerResponse } from '../../apps/web/lib/route-worker/route-worker-core';
 import floor from '../../data/buildings/B03/GF.json';
 import graph from '../../data/buildings/B03/GF.graph.json';
 import content from '../../content/B03/GF.json';
@@ -51,17 +52,9 @@ const smoothers = new Map<string, ReturnType<typeof createRouteSmoother>>();
 const smootherOf = (id: string) => { if (!smoothers.has(id)) smoothers.set(id, createRouteSmoother(bundleOf(id).graph, { preservePolyline: id === '02' })); return smoothers.get(id)!; };
 
 /** The main-thread computation of the same job, from the page's own graph objects. */
-function expectedFor(job: RouteJob): { transitionId: string | null; graph: NavigationGraph; route: ReturnType<typeof findRoute> }[] {
-  const options = { accessibleOnly: job.accessibleOnly, unsafeGeometry: unsafeGeometryFor(job.startFloorId, job.destinationFloorId) };
-  if (job.startFloorId === job.destinationFloorId) {
-    const g = bundleOf(job.startFloorId).graph;
-    return [{ transitionId: null, graph: g, route: findRoute(g, job.startNode, job.destinationNode, options) }];
-  }
-  const merged = multiFloorNavigation(job.floorIds.map(bundleOf));
-  return verticalTransitionOptions(merged, job.startFloorId, job.destinationFloorId, reviewedLiftPair(job.startFloorId, job.destinationFloorId)).map(option => {
-    const g = routeGraphForTransition(merged, option.transitionId);
-    return { transitionId: option.transitionId, graph: g, route: findRoute(g, job.startNode, job.destinationNode, options) };
-  });
+function expectedFor(job: RouteJob): { transitionId: SpeculatedRoute['transitionId']; graph: NavigationGraph; route: ReturnType<typeof findRoute> }[] {
+  const { unsafeGeometry, ways } = journeyOf({ ...job, bundles })!;
+  return ways.map(({ transitionId, graph: g }) => ({ transitionId, graph: g, route: findRoute(g, job.startNode, job.destinationNode, { accessibleOnly: job.accessibleOnly, unsafeGeometry }) }));
 }
 
 function compare(job: RouteJob, results: SpeculatedRoute[]): string[] {
@@ -76,13 +69,14 @@ function compare(job: RouteJob, results: SpeculatedRoute[]): string[] {
     if (got.parts.length !== plan.length) { problems.push(`${job.id}/${want.transitionId}: ${got.parts.length} parts, expected ${plan.length}`); continue; }
     plan.forEach((part, index) => {
       const g = bundleOf(part.floorId).graph;
-      const visual = smootherOf(part.floorId)(part.points, { protectedPoints: routeProtectedPoints(g, want.route) });
-      if (got.parts[index].key !== partCacheKey(part) || JSON.stringify(got.parts[index].visual) !== JSON.stringify(visual)) problems.push(`${job.id}/${want.transitionId}: part ${index} differs`);
+      const visual = smootherOf(part.floorId)(part.points, { protectedPoints: routeProtectedPoints(g, want.route), blockedAreas: closedAreasOn(job.closures, part.floorId) });
+      if (got.parts[index].key !== partCacheKey(part, closedAreasOn(job.closures, part.floorId)) || JSON.stringify(got.parts[index].visual) !== JSON.stringify(visual)) problems.push(`${job.id}/${want.transitionId}: part ${index} differs`);
     });
   }
   return problems;
 }
 
+const floorsOf = (start: string, destination: string) => journeyFloors(bundles, start, destination).map(({ floorData: { floor: { id, level } } }) => ({ id, level }));
 // Deterministic sample: every k-th (start, destination) pair, mixed accessible flag.
 function sampleJobs(): { same: RouteJob[]; cross: RouteJob[] } {
   const same: RouteJob[] = []; const cross: RouteJob[] = [];
@@ -92,13 +86,13 @@ function sampleJobs(): { same: RouteJob[]; cross: RouteJob[] } {
     const floorId = IDS[index % 3]; const nodes = endpoints(bundleOf(floorId));
     const startNode = pick(nodes, index + 1); const destinationNode = pick(nodes, index * 3 + 5);
     if (startNode === destinationNode) continue;
-    same.push({ id: ++id, floorIds: [floorId], startFloorId: floorId, destinationFloorId: floorId, startNode, destinationNode, accessibleOnly: index % 4 === 0 });
+    same.push({ id: ++id, floors: floorsOf(floorId, floorId), startFloorId: floorId, destinationFloorId: floorId, startNode, destinationNode, accessibleOnly: index % 4 === 0 });
   }
   const pairs = IDS.flatMap(a => IDS.filter(b => b !== a).map(b => [a, b] as const));
   for (let index = 0; cross.length < 200; index++) {
     const [start, destination] = pairs[index % pairs.length];
     const startNode = pick(endpoints(bundleOf(start)), index + 2); const destinationNode = pick(endpoints(bundleOf(destination)), index * 5 + 1);
-    cross.push({ id: ++id, floorIds: speculationFloorIds(IDS, start, destination), startFloorId: start, destinationFloorId: destination, startNode, destinationNode, accessibleOnly: index % 5 === 0 });
+    cross.push({ id: ++id, floors: floorsOf(start, destination), startFloorId: start, destinationFloorId: destination, startNode, destinationNode, accessibleOnly: index % 5 === 0 });
   }
   return { same, cross };
 }
@@ -139,6 +133,29 @@ describe('route worker core', () => {
     expect(problems).toEqual([]);
   }, 600_000);
 
+  it('equals the main-thread path with a lift, an escalator and an area closed, and none of its lines enters the area', async () => {
+    const { core, out, next } = newCore();
+    for (const id of IDS) { core.handle({ type: 'load', floorId: id, url: `/api/navigation/${id}` }); await next(message => message.type === 'loaded' && message.floorId === id); }
+    const area: Point[] = [[1900, 700], [2000, 700], [2000, 760], [1900, 760]];
+    const closures = [{ id: 'a', kind: 'lift' as const, transitionId: 'B03-transition-lift-5' }, { id: 'b', kind: 'escalator' as const, transitionId: 'B03-transition-escalator-east' }, { id: 'c', kind: 'corridor' as const, floorId: '01', area }];
+    const { same, cross } = sampleJobs();
+    const problems: string[] = []; let changed = 0;
+    for (const job of [...same.filter((_, i) => i % 5 === 0), ...cross.filter((_, i) => i % 4 === 0)].map(item => ({ ...item, closures }))) {
+      out.length = 0;
+      core.handle({ type: 'job', job });
+      await next(message => message.type === 'job-done' && message.id === job.id);
+      const results = out.flatMap(message => message.type === 'route' && message.id === job.id ? [message.result] : []);
+      problems.push(...compare(job, results));
+      const open = expectedFor({ ...job, closures: undefined });
+      for (const result of results) {
+        if (JSON.stringify(result.route.edgeIds) !== JSON.stringify(open.find(item => item.transitionId === result.transitionId)?.route.edgeIds)) changed++;
+        for (const part of result.parts) if (part.floorId === '01' && lineTouchesArea(part.visual.points, area)) problems.push(`${job.id}: line enters the closed area`);
+      }
+    }
+    expect(problems).toEqual([]);
+    expect(changed).toBeGreaterThan(5);
+  }, 300_000);
+
   it('a newer job or a cancel stops the running one between units', async () => {
     const { core, out, next } = newCore();
     for (const id of IDS) { core.handle({ type: 'load', floorId: id, url: `/api/navigation/${id}` }); await next(message => message.type === 'loaded' && message.floorId === id); }
@@ -163,7 +180,7 @@ describe('priming the main-thread caches with worker results', () => {
     for (const id of IDS) { core.handle({ type: 'load', floorId: id, url: `/api/navigation/${id}` }); await next(message => message.type === 'loaded' && message.floorId === id); }
     const ground = bundleOf('GF').graph;
     const nodes = endpoints(bundleOf('GF'));
-    const job: RouteJob = { id: 9001, floorIds: ['GF'], startFloorId: 'GF', destinationFloorId: 'GF', startNode: nodes[0], destinationNode: nodes[nodes.length - 1], accessibleOnly: false };
+    const job: RouteJob = { id: 9001, floors: floorsOf('GF', 'GF'), startFloorId: 'GF', destinationFloorId: 'GF', startNode: nodes[0], destinationNode: nodes[nodes.length - 1], accessibleOnly: false };
     out.length = 0;
     core.handle({ type: 'job', job });
     await next(message => message.type === 'job-done');

@@ -19,8 +19,8 @@ function frameOf(points: readonly Point[]): [number, number, number, number] {
   return [x, y, Math.max(...xs) + MARGIN - x, Math.max(...ys) + MARGIN - y];
 }
 
-export function FlatMap({ floor, rooms, points = [], language, selectedId, onSelect, route, frameRoute, reveal = 1, here, zoom }: {
-  floor: Floor; rooms: readonly Room[]; points?: readonly PointPlace[]; language: Language; selectedId: string | null; onSelect: (id: string) => void; route: readonly Point[]; frameRoute?: readonly Point[]; reveal?: number; here?: Point | null; zoom: number;
+export function FlatMap({ floor, rooms, points = [], language, selectedId, onSelect, route, frameRoute, reveal = 1, here, closureMarks = [], zoom }: {
+  floor: Floor; rooms: readonly Room[]; points?: readonly PointPlace[]; language: Language; selectedId: string | null; onSelect: (id: string) => void; route: readonly Point[]; frameRoute?: readonly Point[]; reveal?: number; here?: Point | null; /** Closed areas, lifts and escalators (feature 7). */ closureMarks?: readonly { id: string; at: Point; area?: Point[] }[]; zoom: number;
 }) {
   const { palette, color } = useMapTheme();
   const selected = rooms.find(room => room.id === selectedId) ?? points.find(point => point.id === selectedId);
@@ -38,6 +38,7 @@ export function FlatMap({ floor, rooms, points = [], language, selectedId, onSel
       return size > 7 * unit && <text key={room.id} x={room.centroid[0]} y={room.centroid[1]} fontSize={size} textAnchor="middle" dominantBaseline="central" fontWeight={700} fill={room.id === selectedId ? palette.routeUnderlay : palette.ink} pointerEvents="none">{room.code}</text>;
     })}
     {points.map(point => <circle key={point.id} cx={point.centroid[0]} cy={point.centroid[1]} r={8 * unit} fill={palette.routeDestination} role="button" aria-label={roomName(point, language)} onClick={() => onSelect(point.id)} />)}
+    {closureMarks.map(mark => <g key={`${mark.id}-${mark.at}`} pointerEvents="none">{mark.area && <polygon points={line(mark.area)} fill="#c62828" fillOpacity={.35} />}<circle cx={mark.at[0]} cy={mark.at[1]} r={8 * unit} fill="#c62828" stroke="#fff" strokeWidth={2 * unit} /><rect x={mark.at[0] - 5 * unit} y={mark.at[1] - 1.5 * unit} width={10 * unit} height={3 * unit} fill="#fff" /></g>)}
     {route.length > 1 && <g pointerEvents="none" fill="none" strokeLinejoin="round" strokeLinecap="round"><polyline points={line(route)} stroke={palette.routeUnderlay} strokeWidth={9 * unit} /><polyline points={line(route)} stroke={palette.route} strokeWidth={5 * unit} /></g>}
     {end && <circle cx={end[0]} cy={end[1]} r={7 * unit} fill={palette.routeDestination} stroke={palette.routeUnderlay} strokeWidth={2 * unit} />}
     {at && <circle cx={at[0]} cy={at[1]} r={8 * unit} fill={palette.route} stroke={palette.routeUnderlay} strokeWidth={3 * unit} data-testid="flat-here" />}

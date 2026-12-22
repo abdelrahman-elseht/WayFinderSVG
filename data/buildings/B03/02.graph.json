@@ -518,19 +518,48 @@
       "roomId": "B03-02-S-24"
     },
     {
-      "id": "B03-02-lift-lobby-landing",
+      "id": "B03-02-admin-node-lift-4",
       "buildingId": "B03",
       "floorId": "02",
       "point": [
-        1277,
-        1245
+        1247.08,
+        1231.34
       ],
       "type": "elevator",
       "status": "candidate",
-      "transitionId": "B03-transition-02-unpaired",
-      "transitionName": "Second Floor lift lobby",
+      "transitionId": "B03-transition-lift-4",
+      "transitionName": "Lift 4",
       "transitionAccessibility": "unknown",
-      "transitionRestriction": "unknown"
+      "transitionRestriction": "unknown",
+      "adminReview": {
+        "kind": "admin-drawing-review",
+        "sourceReference": "maps/B03/02/source/0002.json#0002-path-08232",
+        "note": "Placed in front of the source-marked casing of Lift 4 (B03-02-elevator-1). Which car is which on each floor comes from the product owner. Public access and step-free suitability remain unverified.",
+        "status": "candidate",
+        "accessibility": "unknown"
+      }
+    },
+    {
+      "id": "B03-02-admin-node-lift-5",
+      "buildingId": "B03",
+      "floorId": "02",
+      "point": [
+        1310.02,
+        1244.27
+      ],
+      "type": "elevator",
+      "status": "candidate",
+      "transitionId": "B03-transition-lift-5",
+      "transitionName": "Lift 5",
+      "transitionAccessibility": "unknown",
+      "transitionRestriction": "unknown",
+      "adminReview": {
+        "kind": "admin-drawing-review",
+        "sourceReference": "maps/B03/02/source/0002.json#0002-path-08264",
+        "note": "Placed in front of the source-marked casing of Lift 5 (B03-02-elevator-2). Which car is which on each floor comes from the product owner. Public access and step-free suitability remain unverified.",
+        "status": "candidate",
+        "accessibility": "unknown"
+      }
     }
   ],
   "edges": [
@@ -1547,12 +1576,12 @@
       ]
     },
     {
-      "id": "B03-02-lift-lobby-approach",
-      "from": "B03-02-center-016",
-      "to": "B03-02-lift-lobby-landing",
+      "id": "B03-02-admin-lift-4-approach-1",
+      "from": "B03-02-admin-node-lift-4",
+      "to": "B03-02-center-015",
       "floorId": "02",
       "pathType": "corridor",
-      "distance": 26.248809496813376,
+      "distance": 151.07124809175295,
       "distanceUnit": "map-unit",
       "accessibility": "unknown",
       "restriction": "unknown",
@@ -1560,12 +1589,81 @@
       "bidirectional": true,
       "geometry": [
         [
-          1260.0,
-          1265.0
+          1247.08,
+          1231.34
         ],
         [
-          1277,
-          1245
+          1105.0,
+          1180.0
+        ]
+      ]
+    },
+    {
+      "id": "B03-02-admin-lift-4-approach-2",
+      "from": "B03-02-admin-node-lift-4",
+      "to": "B03-02-center-016",
+      "floorId": "02",
+      "pathType": "corridor",
+      "distance": 36.054431073031886,
+      "distanceUnit": "map-unit",
+      "accessibility": "unknown",
+      "restriction": "unknown",
+      "status": "candidate",
+      "bidirectional": true,
+      "geometry": [
+        [
+          1247.08,
+          1231.34
+        ],
+        [
+          1260.0,
+          1265.0
+        ]
+      ]
+    },
+    {
+      "id": "B03-02-admin-lift-5-approach-1",
+      "from": "B03-02-admin-node-lift-5",
+      "to": "B03-02-center-016",
+      "floorId": "02",
+      "pathType": "corridor",
+      "distance": 54.14548272940227,
+      "distanceUnit": "map-unit",
+      "accessibility": "unknown",
+      "restriction": "unknown",
+      "status": "candidate",
+      "bidirectional": true,
+      "geometry": [
+        [
+          1310.02,
+          1244.27
+        ],
+        [
+          1260.0,
+          1265.0
+        ]
+      ]
+    },
+    {
+      "id": "B03-02-admin-lift-5-approach-2",
+      "from": "B03-02-admin-node-lift-5",
+      "to": "B03-02-center-017",
+      "floorId": "02",
+      "pathType": "corridor",
+      "distance": 160.6240122148616,
+      "distanceUnit": "map-unit",
+      "accessibility": "unknown",
+      "restriction": "unknown",
+      "status": "candidate",
+      "bidirectional": true,
+      "geometry": [
+        [
+          1310.02,
+          1244.27
+        ],
+        [
+          1439.0,
+          1340.0
         ]
       ]
     }

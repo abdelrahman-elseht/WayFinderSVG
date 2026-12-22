@@ -65,6 +65,7 @@ export interface NavigationAuthoringEdits {
     transitionName?: string;
     transitionAccessibility?: 'confirmed' | 'inaccessible' | 'unknown';
     transitionRestriction?: 'open' | 'closed' | 'unknown';
+    transitionDirection?: 'up' | 'down';
     status: 'candidate';
     sourceReference: string;
     note: string;
@@ -201,6 +202,8 @@ export interface NavigationNode {
   transitionName?: string;
   transitionAccessibility?: 'confirmed' | 'inaccessible' | 'unknown';
   transitionRestriction?: 'open' | 'closed' | 'unknown';
+  /** The way an escalator runs, by the floors' level order. Without it the escalator is used both ways, as maps published before it was added. */
+  transitionDirection?: 'up' | 'down';
   status: EvidenceStatus;
   adminReview?: AdminDrawingReview;
 }

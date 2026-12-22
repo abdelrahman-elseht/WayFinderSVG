@@ -16,6 +16,8 @@ import { SignLabel } from '../a11y/AltText';
 import { roomName } from '../../lib/display-name';
 import { isPointPlace } from '../../lib/places';
 import { PointCard } from './PointCard';
+import { closureWords } from '../closures/closure-text';
+import '../closures/closures.css';
 import { blockLabel, blockReason } from '../../lib/destination-block';
 import { PlaceLogo } from '../PlaceLogo';
 import { POPUP } from './popupModel';
@@ -130,10 +132,10 @@ function SpeechControls({ model, language, speech, playing, disabled, onSpeak }:
 /** The card of the selected place: a room's, or the small card of a point without a block. */
 export function RoomPopupCard(props: RoomPopupCardProps) {
   const { room, floor, language, onClose, onStart, onDestination, bodyRef } = props;
-  return isPointPlace(room) ? <PointCard place={room} floor={floor} language={language} onClose={onClose} onStart={onStart} onDestination={onDestination} bodyRef={bodyRef} /> : <RoomCard {...props} />;
+  return isPointPlace(room) ? <PointCard place={room} floor={floor} language={language} onClose={onClose} onStart={onStart} onDestination={onDestination} closureNote={props.closureNote} bodyRef={bodyRef} /> : <RoomCard {...props} />;
 }
 
-function RoomCard({ room, content: raw, floor, language, audioSupported = true, voiceAllowed = true, onClose, onDestination, onStart, onSignLanguage, bodyRef, speech: speechProp }: RoomPopupCardProps) {
+function RoomCard({ room, content: raw, floor, language, audioSupported = true, voiceAllowed = true, onClose, onDestination, onStart, onSignLanguage, closureNote, bodyRef, speech: speechProp }: RoomPopupCardProps) {
   // The same state as the header mute button and the accessibility panel (a11yStore.voiceMuted); the app mutes the speech service from it.
   const muted = useA11y(setting => setting.voiceMuted);
   const content = raw && isPlaceholderVideo(raw) ? { ...raw, signLanguageVideo: undefined } : raw;
@@ -168,10 +170,11 @@ function RoomCard({ room, content: raw, floor, language, audioSupported = true, 
           <span className="rp-play" aria-hidden="true" /><span className="rp-sign-caption">{t(language, 'signLanguageShort')}</span>
         </button>}
       </div>
+      {closureNote && !blocked && <p className="rp-closure" role="status" data-testid="room-closure">{closureNote}</p>}
       {reason && <p className="rp-reason" data-testid="room-block-reason">{reason}</p>}
       <div className="rp-actions">
         <button type="button" className="rp-btn rp-start" onClick={onStart}><SignLabel text={t(language, 'setStart')} language={language} /></button>
-        <button type="button" className="rp-btn rp-go" disabled={!!blocked} onClick={onDestination}><SignLabel text={blocked || t(language, 'setDestination')} language={language} /></button>
+        <button type="button" className="rp-btn rp-go" disabled={!!blocked} onClick={onDestination}><SignLabel text={blocked || (closureNote ? closureWords(language).seeSimilar : t(language, 'setDestination'))} language={language} /></button>
       </div>
     </div>
   </aside>;

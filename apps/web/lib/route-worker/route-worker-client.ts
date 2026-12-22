@@ -5,10 +5,9 @@
 // same work on the main thread, so the worker can only make things faster, never different.
 import type { FloorBundle, NavigationGraph } from '@wayfinding/map-engine';
 import { graphFingerprint } from '@wayfinding/routing';
-import { multiFloorNavigation, routeGraphForTransition } from '../multi-floor-navigation';
-import { routeEnds, type RouteEnds } from '../point-graph';
-import { primeRoute, primeSmoothedPart, speculationFloorIds, type RouteOptions } from '../route-prep';
-import { unsafeGeometryFor, type RouteJob, type SpeculatedRoute, type WorkerRequest, type WorkerResponse } from './route-worker-core';
+import { journeyFloors, journeyOf, type Journey, type JourneyInput } from '../journey';
+import { primeRoute, primeSmoothedPart } from '../route-prep';
+import type { RouteJob, SpeculatedRoute, WorkerRequest, WorkerResponse } from './route-worker-core';
 
 type Waiter = (response: Extract<WorkerResponse, { type: 'loaded' | 'load-failed' }>) => void;
 const stats = { graphsLoaded: 0, jobsDone: 0, jobsFailed: 0, mismatches: 0 };
@@ -92,9 +91,9 @@ export function warmRouteWorkerGraphInBackground(floorId: string, url: string, g
   window.setTimeout(() => { void warmRouteWorkerGraph(floorId, url, graph); }, Math.max(0, backgroundWarmFrom + BACKGROUND_WARM_DELAY_MS - performance.now()));
 }
 
-export interface WorkerSpeculation extends RouteEnds {
+export interface WorkerSpeculation extends Omit<JourneyInput, 'suppliedRouteGraph'> {
   bundles: readonly FloorBundle[];
-  startFloorId: string; destinationFloorId: string; accessibleOnly: boolean;
+  accessibleOnly: boolean;
   floorUrl(floorId: string): string;
 }
 
@@ -104,21 +103,21 @@ export interface WorkerSpeculation extends RouteEnds {
  */
 export function speculateInWorker(input: WorkerSpeculation, onUnavailable: () => void): (() => void) | null {
   if (!ensureWorker()) return null;
-  const { bundles, startFloorId, destinationFloorId, startNode, destinationNode, startPoint, destinationPoint, accessibleOnly } = input;
-  const floorIds = speculationFloorIds(bundles.map(bundle => bundle.floorData.floor.id), startFloorId, destinationFloorId);
-  const routeBundles = floorIds.flatMap(id => bundles.filter(bundle => bundle.floorData.floor.id === id));
-  if (routeBundles.length !== floorIds.length || (startFloorId !== destinationFloorId && routeBundles.length < 2)) return null;
+  const { startFloorId, destinationFloorId, startNode, destinationNode, startPoint, destinationPoint, closures, accessibleOnly } = input;
+  const routeBundles = journeyFloors(input.bundles, startFloorId, destinationFloorId);
+  if (routeBundles.length < (startFloorId === destinationFloorId ? 1 : 2)) return null;
   let cancelled = false;
   let id = 0;
   const unavailable = () => { if (!cancelled) { cancelled = true; onUnavailable(); } };
-  const options: RouteOptions = { accessibleOnly, unsafeGeometry: unsafeGeometryFor(startFloorId, destinationFloorId) };
   const graphOf = (floorId: string) => routeBundles.find(bundle => bundle.floorData.floor.id === floorId)!.graph;
-  let ends: ReturnType<typeof routeEnds> | undefined;
+  // The graphs for the closures and points this job was sent with. A later change makes other graphs, so a late answer cannot be read under it.
+  let journey: Journey | null | undefined;
   const prime = (result: SpeculatedRoute) => {
     if (cancelled) return;
-    ends ??= routeEnds(result.transitionId === null ? graphOf(startFloorId) : multiFloorNavigation(routeBundles as FloorBundle[]), input);
-    const routeGraph = result.transitionId === null ? ends.graph : routeGraphForTransition(ends.graph, result.transitionId);
-    const route = primeRoute(routeGraph, ends.startNode, ends.destinationNode, options, result.route);
+    journey ??= journeyOf(input);
+    const way = journey?.ways.find(item => item.transitionId === result.transitionId);
+    if (!journey || !way) return;
+    const route = primeRoute(way.graph, journey.startNode, journey.destinationNode, { accessibleOnly, unsafeGeometry: journey.unsafeGeometry }, result.route);
     if (route.status !== 'ok') return;
     for (const part of result.parts) primeSmoothedPart(graphOf(part.floorId), route, part.key, part.visual);
   };
@@ -126,7 +125,8 @@ export function speculateInWorker(input: WorkerSpeculation, onUnavailable: () =>
     if (cancelled) return;
     if (!loaded.every(Boolean) || !worker) { unavailable(); return; }
     id = ++nextJobId;
-    const job: RouteJob = { id, floorIds, startFloorId, destinationFloorId, startNode, destinationNode, startPoint, destinationPoint, accessibleOnly };
+    const floors = routeBundles.map(({ floorData: { floor } }) => ({ id: floor.id, level: floor.level }));
+    const job: RouteJob = { id, floors, startFloorId, destinationFloorId, startNode, destinationNode, startPoint, destinationPoint, closures, accessibleOnly };
     jobs.set(id, { onRoute: prime, onDone: () => {}, onFail: unavailable });
     send({ type: 'job', job });
   });

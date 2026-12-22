@@ -88,7 +88,7 @@ describe('public cross-floor route playback', () => {
     const first = floorBundle('01');
     const floorBundles = [ground, first];
     const routeGraph = multiFloorNavigation(floorBundles);
-    expect(findRoute(routeGraphForTransition(routeGraph, 'B03-transition-test'), 'gf-start', 'f1-destination').status).toBe('ok');
+    expect(findRoute(routeGraphForTransition(routeGraph, 'GF', '01', 'escalator'), 'gf-start', 'f1-destination').status).toBe('ok');
     let now = 0;
     let tick: FrameRequestCallback = () => {};
     vi.spyOn(performance, 'now').mockImplementation(() => now);

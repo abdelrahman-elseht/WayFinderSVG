@@ -106,7 +106,7 @@ User request 2026-12-14 (mockup `artifacts/perf/d14-escalator-ride-2026-12-14/mo
 - Timeline: the ride is a part, so the scrubber, floor marks, caption plan (`planSteps`, only floor parts stretch) and keyboard seeks use it unchanged; the escalator step caption stays current through the ride. `playbackPlanPosition` returns `reveal` (drawn-line fraction) next to `partProgress` (time fraction).
 - Not done: the Follow camera follows the tip in plan (x, z); it does not tilt with the ride height. The next floor's part starts at its own escalator node as before (the two floors' drawings are offset, so the jump between floors remains).
 - Live-app fix (same day): the ride was in the plan but not visible. The escalator model is a transparent mesh and the route line was opaque, so the transparent pass painted the treads over the line (renderOrder only sorts within a pass). The route line and arrow materials are now transparent (opacity 1, no depth write), so renderOrder 20+ draws them after the escalator. Follow camera: a part change while chasing (ride end, floor switch, landing part) no longer drops to the overview; the pose cuts to the new place with the same zoom and tilt, aims at the landing node during the 200 ms landing part, and the heading damps toward the next route.
-- Lanes and landing join (user change, same day): the two casings of a side-by-side pair are the two lanes, the same on every floor. Seen from the bottom landing facing up, up uses the right casing and down the left (`laneCasing`); the ride runs on that casing's centre line, entered and left along its axis (30 unit lead pieces). The drawn route is joined to the lane: at the end of the floor part before the ride and at the start of the next floor's part (which starts at that floor's same lane, opposite end), the route's first 140 units are searched for the point nearest the lane axis ahead of the landing, so a hook (out and back) is cut off (`joinAtStart`, `landWith`). A join piece that crosses a wall segment (the project polyline validator, walls only) is refused and today's line is kept. Drawn line only: arc stations are rescaled so lengths, durations and step timing are unchanged; no graph, route or text change. Not applied under reduced motion (no ride part).
+- Lanes and landing join (user change, same day): the two casings of a side-by-side pair are the two lanes, the same on every floor. Seen from the bottom landing facing up, up uses the right casing and down the left (`laneCasing`; since D094 only for landings without a direction); the ride runs on that casing's centre line, entered and left along its axis (30 unit lead pieces). The drawn route is joined to the lane: at the end of the floor part before the ride and at the start of the next floor's part (which starts at that floor's same lane, opposite end), the route's first 140 units are searched for the point nearest the lane axis ahead of the landing, so a hook (out and back) is cut off (`joinAtStart`, `landWith`). A join piece that crosses a wall segment (the project polyline validator, walls only) is refused and today's line is kept. Drawn line only: arc stations are rescaled so lengths, durations and step timing are unchanged; no graph, route or text change. Not applied under reduced motion (no ride part).
 - Tests: `tests/unit/escalator-ride.test.ts`, `tests/unit/escalator-ride-render.test.ts` (materials), `tests/integration/escalator-ride-real-data.test.tsx` (real GF and 01 data through the transition dialog).
 
 
@@ -488,6 +488,35 @@ T501 to T504. Code: `lib/nearest-place.ts`, `lib/quick-places.ts`, `components/q
 - **Hidden while a route plays** (on phones: while one is open), so the row never competes with the route.
 - **Low reach**: beside the section buttons, so every section has them.
 - **Demo places are a command, not data**: `npm run demo:seed` and `demo:remove` (`scripts/demo/`). This is the one exception to "never invent positions" in AGENTS.md, asked for by the product owner, for demo records only, each named DEMO.
+
+## D094 - One landing per lift and escalator, and one place that builds a journey's graphs (2026-12-22)
+
+T808 to T811. Code: `split_vertical_landings.py`, `lib/multi-floor-navigation.ts`, `lib/journey.ts`. How it works: `docs/mall/closures.md`.
+
+- **Each lift links only its own landings**, so a route leaves by the lift it entered and one lift can close alone. The hand-written lift pairs and the "unverified connector" exception are gone: every new link to a corridor passes the strict wall check.
+- **An escalator is one-way** (`transitionDirection`, joined by the floors' `level`), taken from the landing, never from "the right side goes up". That lane rule stays only for landings without a direction.
+- **The visitor chooses "lift" or "escalator", not which one**: the router takes the one with the shorter walk. The choice, the worker's messages and the scanned address (`v=`) hold the type.
+- **All routing asks `journeyOf()`**: page, idle preparation, worker, quick buttons, similar places, CMS. None can forget a closure or a point.
+
+## D095 - Closures close edges at the end, and apply at once (2026-12-22)
+
+T801 to T805, T807. Code: `packages/routing/src/apply-closures.ts`, `lib/closure-status.ts`, `components/venue/VenueProvider.tsx`.
+
+- **An area, not a list of paths**: it still holds after paths are renamed or cut by a point. It is applied last, after floors and points are joined, and closes the joined lift link itself. Marking one landing would drop the pair.
+- **No revision in the caches**: other closures give another graph object, and every kept result belongs to its graph object.
+- **Maintenance is blamed only when it is the cause**: each way is compared with the same journey without closures.
+- **A running route is never changed silently**: it keeps the closures it was drawn with until the visitor accepts the new one.
+- **Closures reach every page within a minute, everything else waits** for an idle screen as before (D065). A visitor's phone takes closures only.
+- The smoothed line keeps out of closed areas too; otherwise it could cut a corner through one.
+
+## D096 - The CMS says what a closure cuts off before it is made (2026-12-22)
+
+T806. Code: `lib/closure-impact.ts`, `lib/closure-targets.ts`, `components/admin/venue/closures/`.
+
+- Worked out in the browser on the published paths, from every published screen and QR sticker and from the Main Entrance, which every screen without a position uses.
+- A strong warning does not forbid: staff may have to close the hall a screen stands in. The button then says "Close anyway".
+- The same check of what can close runs on the server, so a stale CMS page cannot store a closure that does nothing.
+- No confirmation step: closing is undone by one press on Reopen.
 
 ## D100 - A scanned address carries ids only, and is checked against what is published (2026-12-22)
 

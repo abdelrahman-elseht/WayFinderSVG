@@ -75,7 +75,7 @@ describe('multi-floor graph memoisation', () => {
     const bundle = await publishedNavigation('01', floor, graph, structuredClone(contents));
     const a = multiFloorNavigation([bundle]);
     expect(multiFloorNavigation([bundle])).toBe(a);
-    expect(routeGraphForTransition(a, 'x')).toBe(routeGraphForTransition(a, 'x'));
-    expect(routeGraphForTransition(a, 'x')).not.toBe(routeGraphForTransition(a, 'y'));
+    expect(routeGraphForTransition(a, 'GF', '01', 'elevator')).toBe(routeGraphForTransition(a, 'GF', '01', 'elevator'));
+    expect(routeGraphForTransition(a, 'GF', '01', 'elevator')).not.toBe(routeGraphForTransition(a, 'GF', '01', 'escalator'));
   });
 });

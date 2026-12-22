@@ -28,6 +28,12 @@ function bool(value: unknown, path: string) { if (typeof value !== 'boolean') fa
 function choice(value: unknown, options: readonly string[], path: string) {
   if (typeof value !== 'string' || !options.includes(value)) fail(path, `expected ${options.join(' | ')}`);
 }
+/** Only an escalator has a direction. */
+function direction(node: { type?: unknown; transitionDirection?: unknown }, path: string) {
+  if (node.transitionDirection === undefined) return;
+  if (node.type !== 'escalator') fail(path, 'only an escalator has a transitionDirection');
+  choice(node.transitionDirection, ['up', 'down'], `${path}.transitionDirection`);
+}
 function localized(value: unknown, path: string) { const v = object(value, path); text(v.en, `${path}.en`); text(v.ar, `${path}.ar`); }
 function roomAvailability(value: unknown, path: string) {
   const v = object(value, path);
@@ -282,6 +288,7 @@ export function validateFloorBundle(floorInput: unknown, graphInput: unknown, co
         text(node.transitionId,`${p}.transitionId`); text(node.transitionName,`${p}.transitionName`);
         choice(node.transitionAccessibility,['confirmed','inaccessible','unknown'],`${p}.transitionAccessibility`);
         choice(node.transitionRestriction,['open','closed','unknown'],`${p}.transitionRestriction`);
+        direction(node,p);
       }
     });
     const editedIds: string[]=[];
@@ -307,13 +314,14 @@ export function validateFloorBundle(floorInput: unknown, graphInput: unknown, co
     if(n.buildingId!==buildingId || !floorIds.includes(text(n.floorId,`${p}.floorId`))) fail(p,'node building/floor is not registered');
     if(n.floorId===floorId) inBounds(n.point as Point,`${p}.point`);
     const hasTransitionMetadata = n.transitionId !== undefined
-      || n.transitionName !== undefined || n.transitionAccessibility !== undefined || n.transitionRestriction !== undefined;
+      || n.transitionName !== undefined || n.transitionAccessibility !== undefined || n.transitionRestriction !== undefined || n.transitionDirection !== undefined;
     if (n.type === 'escalator' || n.type === 'elevator' || hasTransitionMetadata) {
       if ((n.type !== 'escalator' && n.type !== 'elevator') || n.roomId !== undefined)
         fail(p,'vertical transition metadata requires an unbound escalator or elevator node');
       text(n.transitionId,`${p}.transitionId`); text(n.transitionName,`${p}.transitionName`);
       choice(n.transitionAccessibility,['confirmed','inaccessible','unknown'],`${p}.transitionAccessibility`);
       choice(n.transitionRestriction,['open','closed','unknown'],`${p}.transitionRestriction`);
+      direction(n,p);
     }
     if(n.roomId!==undefined && !roomIds.has(text(n.roomId,`${p}.roomId`))) fail(p,'node refers to missing room');
     if(n.type==='door' && n.roomId===undefined) fail(p,'door requires a room association');

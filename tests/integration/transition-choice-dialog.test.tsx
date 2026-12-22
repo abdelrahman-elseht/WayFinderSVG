@@ -9,8 +9,8 @@ import { TransitionChoiceDialog, type TransitionChoice } from '../../apps/web/co
 
 afterEach(() => { cleanup(); vi.restoreAllMocks(); });
 const options: TransitionChoice[] = [
-  { transitionId: 'esc', type: 'escalator', name: 'West Escalator', available: true },
-  { transitionId: 'lift', type: 'elevator', name: 'Lift A', available: true },
+  { transitionId: 'escalator', type: 'escalator', name: 'West Escalator', available: true },
+  { transitionId: 'elevator', type: 'elevator', name: 'Lift A', available: true },
 ];
 const show = (language: 'en' | 'ar' = 'en', list = options, onChoose = vi.fn(), onClose = vi.fn()) =>
   render(<TransitionChoiceDialog language={language} options={list} startLabel="Main Entrance" destinationFloor="First Floor" onChoose={onChoose} onClose={onClose} />);
@@ -38,7 +38,7 @@ it('the picture files exist and are small (kiosk CPU and disk)', () => {
 it('choosing a card, Escape, Tab wrapping and focus on the close button keep working', async () => {
   const onChoose = vi.fn(), onClose = vi.fn(); const user = userEvent.setup();
   show('en', options, onChoose, onClose);
-  await user.click(screen.getByTestId('transition-choice-elevator')); expect(onChoose).toHaveBeenCalledWith('lift');
+  await user.click(screen.getByTestId('transition-choice-elevator')); expect(onChoose).toHaveBeenCalledWith('elevator');
   fireEvent.keyDown(document, { key: 'Escape' }); expect(onClose).toHaveBeenCalled();
   const buttons = within(screen.getByTestId('transition-choice-dialog')).getAllByRole('button');
   buttons.at(-1)!.focus(); fireEvent.keyDown(document, { key: 'Tab' }); expect(document.activeElement).toBe(buttons[0]);

@@ -7,7 +7,8 @@ import { describe, expect, it } from 'vitest';
 import { createMapRegistry, type FloorBundle, type NavigationGraph, type RouteResult } from '@wayfinding/map-engine';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { multiFloorNavigation, reviewedLiftPair, routeGraphForTransition } from '../../apps/web/lib/multi-floor-navigation';
+import { journeyFloors, journeyOf } from '../../apps/web/lib/journey';
+import { multiFloorNavigation, routeGraphForTransition } from '../../apps/web/lib/multi-floor-navigation';
 import { routePlaybackPlan } from '../../apps/web/components/routePlayback';
 import floor from '../../data/buildings/B03/GF.json';
 import graph from '../../data/buildings/B03/GF.graph.json';
@@ -64,21 +65,8 @@ function buildCases(): Case[] {
     for (const a of bundles) for (const b of bundles) {
       const sf = a.floorData.floor.id, df = b.floorData.floor.id;
       if (sf === df) continue;
-      const liftPair = reviewedLiftPair(sf, df);
-      const routeBundles = liftPair ? bundles.filter(x => [sf, df].includes(x.floorData.floor.id)) : bundles;
-      const routeGraph = multiFloorNavigation(routeBundles);
-      const nodes = new Map(routeGraph.nodes.map(n => [n.id, n]));
-      const transitions = new Set<string>();
-      for (const edge of routeGraph.edges) {
-        if (!edge.id.startsWith('vertical-') || (edge.pathType !== 'elevator' && edge.pathType !== 'escalator')) continue;
-        const from = nodes.get(edge.from), to = nodes.get(edge.to);
-        if (!from || !to || from.floorId === to.floorId || ![from.floorId, to.floorId].includes(sf) || ![from.floorId, to.floorId].includes(df)) continue;
-        const tid = edge.id.slice('vertical-'.length);
-        if (liftPair && tid !== liftPair) continue;
-        transitions.add(tid);
-      }
-      for (const tid of [...transitions].sort()) {
-        const tg = routeGraphForTransition(routeGraph, tid);
+      const routeGraph = multiFloorNavigation(journeyFloors(bundles, sf, df));
+      for (const { transitionId: tid, graph: tg } of journeyOf({ bundles, startFloorId: sf, destinationFloorId: df, startNode: null, destinationNode: null })!.ways) {
         for (const start of endpoints(a).filter((_, i) => i % STRIDE === 0)) for (const end of endpoints(b).filter((_, i) => i % STRIDE === 0)) cases.push({
           key: `cross|${sf}>${df}|${tid}|${start}|${end}|${accessibleOnly}`, graph: tg, routeGraph,
           start, end, accessibleOnly, unsafeGeometry: sf !== '02' && df !== '02', floors: [sf, df],
@@ -161,8 +149,7 @@ describe.skipIf(!process.env.ROUTE_BENCH_OUT)('route benchmark', () => {
     const t0 = performance.now();
     const merged = multiFloorNavigation(bundles); const mergeMs = performance.now() - t0;
     const t1 = performance.now();
-    const ids = merged.edges.filter(e => e.id.startsWith('vertical-')).map(e => e.id.slice(9));
-    for (const id of ids) { routeGraphForTransition(merged, id); routeGraphForTransition(merged, id); }
+    for (const type of ['elevator', 'escalator'] as const) { routeGraphForTransition(merged, 'GF', '01', type); routeGraphForTransition(merged, 'GF', '01', type); }
     const transitionMs = performance.now() - t1;
     writeFileSync(process.env.ROUTE_BENCH_OUT!, JSON.stringify({ pairs: cases.length, smootherCreation: smoother, coldFirstRouteMs: cold,
       multiFloorNavigationMs: mergeMs, routeGraphForTransition2xAllMs: transitionMs, node: process.version }, null, 2));
