@@ -1,5 +1,5 @@
 'use client';
-// Owns: mounting a floor's 3D ground (D130) and its colours: one unlit mesh that takes no clicks. It ships with the map's code, so it is there in the
+// Owns: mounting a floor's 3D ground (D140) and its colours: one unlit mesh that takes no clicks. It ships with the map's code, so it is there in the
 // first frame and nothing is downloaded for it.
 // Does not own: its shape (groundModel.ts, data/buildings/B03/<floor>.ground.json) or what stands on it (FloorLayer.tsx).
 import { useEffect, useLayoutEffect } from 'react';

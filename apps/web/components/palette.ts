@@ -42,7 +42,7 @@ export const mapPalette = {
   door: '#3949AB',
   // Leaves of the selected room only (instance colour): the royal blue is 1.55:1 against the navy selected roof, this shade is 3.5:1 against it and 3.3:1 against the floor.
   doorSelected: '#7986CB',
-  // The floor under the blocks and what lies outside (D130). A closed area is part of the building that is no open floor; a void is open to the floor below.
+  // The floor under the blocks and what lies outside (D140). A closed area is part of the building that is no open floor; a void is open to the floor below.
   floor: '#E6E9EC',
   floorEdge: '#7F8C99',
   floorSide: '#A9B3BD',

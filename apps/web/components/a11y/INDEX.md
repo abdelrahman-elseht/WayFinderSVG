@@ -8,7 +8,6 @@ Always loaded (small):
 - `QuickActions.tsx`: the button, the active-options badge, root attribute applier, silent idle reset wiring (no dialog, D049). Mounted by `../WayfindingApp.tsx` inside the map workspace.
 - `a11y-store.ts`: external store (`useA11y`, `useMapTheme`, `useDomFilter`), sessionStorage persistence, lazy colour theme.
 - `settings-model.ts`: option types, scales, defaults, sanitising, root data attributes, idle timer (pure).
-- `ink-invert.ts`: shader tweak that lightens the drawing's ink lines in dark themes.
 - `a11y-modes.css`: tokens (`--qa-*`) and the effect of every option, keyed on `data-a11y-*` attributes (no attribute, no rule).
 
 Lazy (fetched on first use):

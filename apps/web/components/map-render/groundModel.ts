@@ -1,4 +1,4 @@
-// Owns: the pure geometry of the 3D floor under a floor's blocks (D130): floor slab with its voids, closed areas, edge band, door openings, and
+// Owns: the pure geometry of the 3D floor under a floor's blocks (D140): floor slab with its voids, closed areas, edge band, door openings, and
 // outside it paving, grass and trees. Everything of one floor is one triangle list, so it is one draw call; a vertex carries the kind of surface it
 // belongs to and a fixed shade, and the colours are written per theme (`paintGround`).
 // Does not own: the outlines (data/buildings/B03/<floor>.ground.json, made by scripts/integration/ground_surfaces.py), colours (../palette.ts) or mounting (Ground.tsx).

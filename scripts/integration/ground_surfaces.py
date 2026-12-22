@@ -1,4 +1,4 @@
-"""Owns: the 3D floor under the blocks (D130): works out, per B03 floor, the building outline, the open voids, the areas behind walls that are
+"""Owns: the 3D floor under the blocks (D140): works out, per B03 floor, the building outline, the open voids, the areas behind walls that are
 not open floor, and (GF only) the illustrative paving, grass and trees outside. Writes data/buildings/B03/<floor>.ground.json.
 
 Reads only: apps/web/public/maps/B03/<floor>/master.svg, <floor>.json, <floor>.graph.json and <floor>.void.json. Changes none of them.

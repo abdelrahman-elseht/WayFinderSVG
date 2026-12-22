@@ -7,7 +7,7 @@ import type { MapBlock } from '../mapBlocks';
 import { blockGeometryFor } from './blockGeometryCache';
 
 const SCALE = 100;
-/** Block base height above the ink plane (matches the old per-block mesh position). */
+/** Block base height above the floor (matches the old per-block mesh position). */
 export const BLOCK_BASE_Y = .02;
 const OUTLINE_LIFT = .027;
 const MAX_LAYOUTS = 12;

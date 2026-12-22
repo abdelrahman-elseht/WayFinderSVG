@@ -1,4 +1,4 @@
-// The 3D floor under the blocks (D130): the outlines agree with the routing data, and the model is one light mesh with a colour for every theme.
+// The 3D floor under the blocks (D140): the outlines agree with the routing data, and the model is one light mesh with a colour for every theme.
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';

@@ -42,7 +42,7 @@ export type RideSource = Omit<EscalatorRide, 'share'>;
 
 /** Floor height expressed as a tread level (BLOCK_BASE_Y + (.14 + .52 level) * BLOCK_HEIGHT + .035 = LINE_Y in RouteLine.tsx): the ride ends here so nothing drops after the exit. */
 export const FLOOR_LEVEL = -.151;
-/** Where an up ride starts on its floor: a little under the floor line, still above the drawing plane. */
+/** Where an up ride starts on its floor: a little under the floor line, still above the floor (Ground.tsx). */
 const BELOW_LEVEL = -.35;
 
 /** Called by the playback plan once per floor change. Null: no ride (not an escalator, no footprint, no direction). */
