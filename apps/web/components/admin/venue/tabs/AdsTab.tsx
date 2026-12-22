@@ -45,7 +45,7 @@ function Panel() {
     <label className="venue-switch"><input type="checkbox" role="switch" checked={settings.adsEnabled} data-testid="ads-enabled" onChange={event => edit('settings', current => ({ ...current, adsEnabled: event.target.checked }))} /><Bi en="Show ads on idle screens" ar="عرض الإعلانات على الشاشات غير المستخدمة" /></label>
     <label className="venue-switch"><input type="checkbox" role="switch" checked={settings.adsOnPhones} data-testid="ads-phones" onChange={event => edit('settings', current => ({ ...current, adsOnPhones: event.target.checked }))} /><Bi en="Show a small ad on phones" ar="عرض إعلان صغير على الهواتف" /></label>
 
-    <div className="ads-upload"><UploadField label={<Bi en="Add a picture or a video" ar="إضافة صورة أو فيديو" />} accept={`${IMAGES},video/mp4,video/webm`} status={status} disabled={!!busy || full} onFile={file => void add(file)} />
+    <div className="ads-upload"><UploadField label="Add a picture or a video / إضافة صورة أو فيديو" accept={`${IMAGES},video/mp4,video/webm`} status={status} disabled={!!busy || full} onFile={file => void add(file)} />
       <BiNote en="Best size: the same shape as the screen, 1920 × 1080 or 1080 × 1920. Another shape shows whole, with black bars. Videos are reduced to 720p." ar="أفضل مقاس: نفس شكل الشاشة، 1920 × 1080 أو 1080 × 1920. أي شكل آخر يظهر كاملًا مع حواف سوداء. تُصغَّر الفيديوهات إلى 720p." /></div>
     {full && <p className="venue-warn"><Bi en={`At most ${LIMITS.ads} ads`} ar={`${LIMITS.ads} إعلانًا كحد أقصى`} /></p>}
     {error && <p className="cms-field-error" role="alert">{error}</p>}
@@ -70,7 +70,7 @@ function AdRow({ ad, index, last, busy, problem, onChange, onMove, onRemove, onP
       <div className="venue-field"><label htmlFor={`ad-seconds-${ad.id}`}><Bi en="Shows for (seconds)" ar="مدة العرض (ثانية)" /></label><input id={`ad-seconds-${ad.id}`} type="number" inputMode="numeric" min={AD_SECONDS_MIN} max={AD_SECONDS_MAX} step={1} value={seconds} aria-invalid={!secondsOk}
         onChange={event => { const text = event.target.value; setSeconds(text); if (valid(text)) onChange({ durationSeconds: Number(text) }); }} onBlur={() => { if (!secondsOk) setSeconds(String(ad.durationSeconds)); }} /></div>
       <label className="venue-switch"><input type="checkbox" role="switch" checked={ad.active} onChange={event => onChange({ active: event.target.checked })} /><Bi en="On" ar="مفعّل" /></label>
-      {ad.kind === 'video' && <UploadField label={ad.poster ? <Bi en="Change the picture for phones" ar="تغيير صورة الهواتف" /> : <Bi en="Picture for phones (without it, phones skip this ad)" ar="صورة للهواتف (بدونها لا يظهر الإعلان على الهواتف)" />} accept={IMAGES} status={busy === ad.id ? 'Uploading… / جارٍ الرفع…' : ''} disabled={!!busy} onFile={onPoster} />}
+      {ad.kind === 'video' && <UploadField label={ad.poster ? 'Change the picture for phones / تغيير صورة الهواتف' : 'Picture for phones (without it, phones skip this ad) / صورة للهواتف (بدونها لا يظهر الإعلان على الهواتف)'} accept={IMAGES} status={busy === ad.id ? 'Uploading… / جارٍ الرفع…' : ''} disabled={!!busy} onFile={onPoster} />}
       {errors.map(text => <p key={text} className="cms-field-error" role="alert">{text}</p>)}
     </div>
     <div className="ads-actions">

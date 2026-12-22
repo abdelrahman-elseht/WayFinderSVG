@@ -105,6 +105,11 @@ describe('ads on a screen', () => {
     const layer = screen.getByTestId('ad-layer'); fireEvent.pointerDown(layer); await pass(0); expect(mapProps.asleep.at(-1)).toBe(false); expect(document.querySelector('.ad-layer img')).toBeNull();
     fireEvent.pointerUp(layer); fireEvent.click(layer); await pass(0); expect(screen.queryByTestId('ad-layer')).toBeNull(); expect(within(document.body).queryByTestId('room-details')).toBeNull();
   });
+  it('a key wakes without reaching the page', async () => {
+    mount(venueWith({ ads: [sample('one')] })); await pass(100); await pass(20_000); await drawn(); const seen = vi.fn(); document.addEventListener('keydown', seen);
+    fireEvent.keyDown(document.activeElement!, { key: 'Enter' }); await pass(0); expect(document.querySelector('.ad-layer img')).toBeNull(); fireEvent.keyUp(document.body, { key: 'Enter' }); await pass(0);
+    expect(seen).not.toHaveBeenCalled(); expect(screen.queryByTestId('ad-layer')).toBeNull(); expect(document.activeElement).toBe(document.querySelector('.skip-link')); document.removeEventListener('keydown', seen);
+  });
   it('do not show when they are switched off', async () => {
     mount(venueWith({ ads: [sample('one')] }, { adsEnabled: false })); await pass(100); fireEvent.click(screen.getByTestId('language-toggle')); await pass(25_000); expect(document.documentElement.lang).toBe('en'); expect(screen.queryByTestId('ad-layer')).toBeNull();
   });

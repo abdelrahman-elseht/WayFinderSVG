@@ -2,13 +2,13 @@
 // The ad layer over a page (T104 to T106): waking takes the whole gesture, any key wakes, focus lands on the first control.
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import AdLayer, { WAKE_CLICK_GRACE_MS } from '../../apps/web/components/ads/AdLayer';
+import AdLayer, { WAKE_CLICK_GRACE_MS, WAKE_MAX_MS, type WokenBy } from '../../apps/web/components/ads/AdLayer';
 import type { LoopAd } from '../../apps/web/lib/ad-loop';
 
 const ads: LoopAd[] = [{ id: 'one', kind: 'image', url: '/sample/one', durationSeconds: 5, name: 'Sample picture' }, { id: 'two', kind: 'video', url: '/sample/two', durationSeconds: 5, name: 'Sample video' }];
 const play = vi.fn(async () => {}), pause = vi.fn(), load = vi.fn();
 let room: ReturnType<typeof vi.fn>; let covered: boolean[];
-const page = (open: boolean, list = ads, reducedMotion = false) => <div className="wayfinding-app"><button onClick={room as () => void}>First control</button><AdLayer ads={list} open={open} reducedMotion={reducedMotion} onCovered={onCovered} files={files} /></div>;
+const page = (open: boolean, list = ads, wokenBy: WokenBy = null) => <div className="wayfinding-app"><button onClick={room as () => void}>First control</button><AdLayer ads={list} open={open} wokenBy={wokenBy} reducedMotion={false} onCovered={onCovered} files={files} /></div>;
 const onCovered = (value: boolean) => { covered.push(value); };
 const files = { load: async (ad: LoopAd) => `blob:${ad.id}`, release: vi.fn() };
 const settle = () => act(async () => { await vi.advanceTimersByTimeAsync(0); });
@@ -36,20 +36,23 @@ describe('ad layer', () => {
   });
   it('a touch removes the ads at once but keeps its click away from the page (T105)', async () => {
     const view = await open();
-    fireEvent.pointerDown(layer()!); view.rerender(page(false)); // the idle controller hears the same touch and closes the layer
+    view.rerender(page(false, ads, 'pointer')); // the idle controller heard the touch and closed the layer
     expect(document.querySelector('img')).toBeNull(); expect(covered.at(-1)).toBe(false); expect(layer()!.hasAttribute('data-held')).toBe(true); // the sheet is still under the finger
     fireEvent.pointerUp(layer()!); fireEvent.click(layer()!); expect(layer()).toBeNull(); expect(room).not.toHaveBeenCalled();
     fireEvent.click(screen.getByText('First control')); expect(room).toHaveBeenCalledTimes(1);
   });
   it('a long press, a touch without a click and a cancelled touch all end cleanly', async () => {
-    const view = await open(); fireEvent.pointerDown(layer()!); view.rerender(page(false));
+    const view = await open(); view.rerender(page(false, ads, 'pointer'));
     await act(async () => { await vi.advanceTimersByTimeAsync(5000); }); expect(layer()).not.toBeNull();
     fireEvent.pointerUp(layer()!); await act(async () => { await vi.advanceTimersByTimeAsync(WAKE_CLICK_GRACE_MS); }); expect(layer()).toBeNull();
-    view.rerender(page(true)); await drawn(); fireEvent.pointerDown(layer()!); view.rerender(page(false)); fireEvent.pointerCancel(layer()!); expect(layer()).toBeNull();
+    view.rerender(page(true)); await drawn(); view.rerender(page(false, ads, 'pointer')); fireEvent.pointerCancel(layer()!); expect(layer()).toBeNull();
+  });
+  it('never leaves a dead screen when the end of the gesture is lost', async () => {
+    for (const cause of ['pointer', 'key'] as const) { const view = await open(); view.rerender(page(false, ads, cause)); expect(layer()).not.toBeNull(); await act(async () => { await vi.advanceTimersByTimeAsync(WAKE_MAX_MS); }); expect(layer()).toBeNull(); view.unmount(); }
   });
   it('any key wakes, does not reach the page, and leaves the focus on the first control (T106)', async () => {
     const view = await open(); const seen = vi.fn(); document.addEventListener('keydown', seen);
-    fireEvent.keyDown(layer()!, { key: 'Enter' }); view.rerender(page(false)); fireEvent.keyDown(layer()!, { key: 'Enter', repeat: true });
+    view.rerender(page(false, ads, 'key')); fireEvent.keyDown(layer()!, { key: 'Enter', repeat: true });
     expect(seen).not.toHaveBeenCalled(); expect(room).not.toHaveBeenCalled();
     fireEvent.keyUp(layer()!, { key: 'Enter' }); expect(layer()).toBeNull(); expect(document.activeElement).toBe(screen.getByText('First control'));
     fireEvent.keyDown(document.body, { key: 'Tab' }); expect(seen).toHaveBeenCalledTimes(1); document.removeEventListener('keydown', seen);

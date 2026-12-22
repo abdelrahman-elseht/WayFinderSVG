@@ -8,6 +8,7 @@ import { createIdleController, idleWaitMs, type IdleController, type IdlePhase }
 import { cancelIdle, enqueueIdle, setIdleQueuePaused } from '../../lib/idle-queue';
 import { useA11y } from '../a11y/a11y-store';
 import type { CardSpeechController } from '../room-popup/cardSpeech';
+import type { WokenBy } from '../ads/AdLayer';
 import { usePageRole, useVenue } from '../venue/VenueProvider';
 import { setIdlePhase, useIdleHeld } from './idleStore';
 
@@ -49,12 +50,15 @@ function RunningScreen({ playing, routeOpen, speech, reducedMotion, settled, onR
   useEffect(() => { setHoldOver(false); if (!media) return; const timer = setTimeout(() => setHoldOver(true), MAX_HOLD_MS); return () => clearTimeout(timer); }, [media]);
   const held = playing || (media && !holdOver);
 
-  const [resting, setResting] = useState(false); const [covered, setCovered] = useState(false);
+  const [resting, setResting] = useState(false); const [covered, setCovered] = useState(false); const coveredNow = useRef(false); coveredNow.current = covered;
+  // What ended the ads. React may render between two listeners of one event, so the layer cannot rely on hearing the event itself: it is told here, in the same update that closes it.
+  const [wokenBy, setWokenBy] = useState<WokenBy>(null);
   const callbacks = useRef({ onRest, onMapAsleep }); callbacks.current = { onRest, onMapAsleep };
   const controller = useRef<IdleController | null>(null);
   const first = useRef({ waitMs, held, routeOpen }); first.current = { waitMs, held, routeOpen };
   useEffect(() => {
-    const onPhase = (phase: IdlePhase) => { setIdlePhase(phase); setResting(phase === 'resting'); if (phase === 'resting') callbacks.current.onRest(); };
+    let cause: WokenBy = null;
+    const onPhase = (phase: IdlePhase) => { setIdlePhase(phase); setWokenBy(cause); setResting(phase === 'resting'); if (phase === 'resting') callbacks.current.onRest(); };
     const idle = createIdleController({ waitMs: first.current.waitMs, activity: { playing: first.current.held, routeOpen: first.current.routeOpen }, onPhase });
     controller.current = idle; setIdlePhase(idle.phase());
     let at: { x: number; y: number } | null = null;
@@ -64,10 +68,13 @@ function RunningScreen({ playing, routeOpen, speech, reducedMotion, settled, onR
         if (event.type === 'pointermove') { if (!at) { at = { x, y }; return; } if (Math.abs(x - at.x) < MOVE_PX && Math.abs(y - at.y) < MOVE_PX) return; }
         at = { x, y };
       }
-      idle.input();
+      cause = event.type === 'pointerdown' || event.type === 'touchstart' ? 'pointer' : event.type === 'keydown' ? 'key' : null;
+      // The key that wakes the page does nothing else.
+      if (cause === 'key' && coveredNow.current) { event.preventDefault(); event.stopPropagation(); }
+      idle.input(); cause = null;
     };
     const events = ['pointerdown', 'pointermove', 'keydown', 'wheel', 'touchstart'] as const;
-    for (const name of events) window.addEventListener(name, input, { passive: true, capture: true });
+    for (const name of events) window.addEventListener(name, input, { passive: name !== 'keydown', capture: true });
     return () => { for (const name of events) window.removeEventListener(name, input, { capture: true }); idle.stop(); controller.current = null; setIdlePhase('counting'); };
   }, []);
   useEffect(() => { controller.current?.setActivity({ playing: held, routeOpen }); }, [held, routeOpen]);
@@ -92,5 +99,5 @@ function RunningScreen({ playing, routeOpen, speech, reducedMotion, settled, onR
   // Mounted from the first rest on: after a touch the layer still has to swallow the end of that touch.
   const [used, setUsed] = useState(false);
   useEffect(() => { if (resting && hasAds) setUsed(true); }, [resting, hasAds]);
-  return used ? <Suspense fallback={null}><AdLayer ads={ads} open={resting && hasAds} reducedMotion={reducedMotion} onCovered={onCovered} /></Suspense> : null;
+  return used ? <Suspense fallback={null}><AdLayer ads={ads} open={resting && hasAds} wokenBy={wokenBy} reducedMotion={reducedMotion} onCovered={onCovered} /></Suspense> : null;
 }
