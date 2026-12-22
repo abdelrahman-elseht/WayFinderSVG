@@ -70,8 +70,8 @@ describe('browser TTS adapter', () => {
     expect(synthesis.speak.mock.calls[0][0].lang).toBe('ar-EG');
     synthesis.getVoices.mockReturnValue([english]);
     service.speak('وصف', 'ar');
-    expect(synthesis.speak.mock.calls[1][0].voice).toBeNull();
-    expect(synthesis.speak.mock.calls[1][0].lang).toBe('ar');
+    // The list is known and has no Arabic voice: nothing is spoken, rather than an English voice reading Arabic.
+    expect(synthesis.speak).toHaveBeenCalledTimes(1);
   });
 
   it('handles blank text and browser engine failures without breaking the UI', () => {

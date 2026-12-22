@@ -5,6 +5,7 @@ import { BookOpen, Ear, Eye, Hand, Languages, Timer, type LucideIcon } from 'luc
 import type { ReactNode } from 'react';
 import type { Language } from '@wayfinding/map-engine';
 import { CAPTION_SCALES, MAP_ZOOM_PRESETS, TEXT_SCALES, type A11ySettings } from './settings-model';
+import { t } from '@wayfinding/i18n';
 import { a11yStrings, type A11yStringKey } from './strings';
 import { Segmented, Stepper, Switch } from './controls';
 
@@ -22,6 +23,8 @@ export interface PanelContext {
   brailleAllowed: boolean;
   signsAllowed: boolean;
   audioSupported: boolean; phone?: boolean;
+  /** The device has no voice for the current language. */
+  voiceMissing?: boolean;
 }
 export interface PanelSection { id: string; title: A11yStringKey; icon: LucideIcon; visible?: (ctx: PanelContext) => boolean; render: (ctx: PanelContext, text: (typeof a11yStrings)['en']) => ReactNode }
 
@@ -45,10 +48,10 @@ export const SECTIONS: PanelSection[] = [
     <Switch label={x.simplified} hint={x.simplifiedHint} checked={settings.simplified} onChange={simplified => set({ simplified })} />
     <Switch label={x.highlightStep} hint={x.highlightStepHint} checked={settings.highlightStep} onChange={highlightStep => set({ highlightStep })} />
   </> },
-  { id: 'hearing', title: 'hearing', icon: Ear, visible: ctx => ctx.captionsAllowed || ctx.voiceAllowed, render: ({ settings, set, captionsAllowed, voiceAllowed, audioSupported }, x) => <>
+  { id: 'hearing', title: 'hearing', icon: Ear, visible: ctx => ctx.captionsAllowed || ctx.voiceAllowed, render: ({ settings, set, captionsAllowed, voiceAllowed, audioSupported, voiceMissing, language }, x) => <>
     {captionsAllowed && <Switch label={x.captions} hint={x.captionsHint} checked={settings.captions} onChange={captions => set({ captions })} />}
     {captionsAllowed && settings.captions && <Segmented label={x.captionSize} short={x.captionSize} columns={3} value={settings.captionSize} options={CAPTION_SCALES.map((_, i) => ({ value: i, label: [x.capNormal, x.capLarge, x.capLarger][i] }))} onChange={captionSize => set({ captionSize })} />}
-    {voiceAllowed && <Switch label={x.voice} hint={audioSupported ? x.voiceHint : x.noVoice} checked={!settings.voiceMuted && audioSupported} disabled={!audioSupported} onChange={on => set({ voiceMuted: !on })} />}
+    {voiceAllowed && <Switch label={x.voice} hint={!audioSupported ? x.noVoice : voiceMissing ? t(language, 'noInstalledVoice') : x.voiceHint} checked={!settings.voiceMuted && audioSupported} disabled={!audioSupported} onChange={on => set({ voiceMuted: !on })} />}
     {voiceAllowed && <Segmented label={x.speechRate} short={x.speechRate} columns={3} value={settings.speechRate} options={[{ value: 'slow', label: x.rateSlow }, { value: 'normal', label: x.rateNormal }, { value: 'fast', label: x.rateFast }]} onChange={speechRate => set({ speechRate })} />}
   </> },
   { id: 'formats', title: 'formats', icon: Languages, visible: ctx => ctx.brailleAllowed || ctx.signsAllowed, render: ({ settings, set, brailleAllowed, signsAllowed }, x) => <>

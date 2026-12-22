@@ -30,6 +30,10 @@ export interface TTSService {
   /** Visitor speech rate, 1 = normal. Optional so existing adapters keep working; applies to the next utterance. */
   setRate?(rate: number): void;
   isSupported(): boolean;
+  /** Whether a voice of this language is installed; null while the engine's list is empty (unknown). */
+  hasVoice?(language: Language): boolean | null;
+  /** Calls `listener` when the engine's voice list changes; returns how to unsubscribe. */
+  onVoicesChanged?(listener: () => void): () => void;
 }
 
 /** Wait this long after speech starts for a real boundary event before switching to the time estimate. */
@@ -46,6 +50,8 @@ export function createBrowserTTS(): TTSService {
   let rate = 1;
   /** The call whose onEnd has not fired yet; at most one. */
   let current: { finish(reason: TTSEndReason): void } | null = null;
+  /** Kept while it may still report: Chrome can garbage-collect an unreferenced utterance and then never fire its `end`. */
+  let held: SpeechSynthesisUtterance | null = null;
 
   function isSupported(): boolean {
     return typeof window !== 'undefined'
@@ -57,15 +63,31 @@ export function createBrowserTTS(): TTSService {
   function stop(): void {
     const ending = current;
     current = null;
+    if (held) { held = null; }
     if (isSupported()) {
       try { window.speechSynthesis.cancel(); } catch { /* Restricted browser speech is unavailable. */ }
     }
     ending?.finish('stopped');
   }
 
+  const ofLanguage = (voices: readonly SpeechSynthesisVoice[], language: Language) => voices.filter(voice => voice.lang.toLowerCase().split(/[-_]/)[0] === language);
+  function hasVoice(language: Language): boolean | null {
+    if (!isSupported()) return null;
+    try {
+      const voices = window.speechSynthesis.getVoices?.() ?? [];
+      return voices.length ? ofLanguage(voices, language).length > 0 : null;
+    } catch { return null; }
+  }
+
   return {
     isSupported,
     stop,
+    hasVoice,
+    onVoicesChanged(listener) {
+      const synthesis = isSupported() ? window.speechSynthesis : null;
+      synthesis?.addEventListener?.('voiceschanged', listener);
+      return () => synthesis?.removeEventListener?.('voiceschanged', listener);
+    },
     setRate(value) { rate = Number.isFinite(value) && value > 0 ? Math.min(2, Math.max(0.5, value)) : 1; },
     setMuted(value) {
       muted = value;
@@ -78,7 +100,8 @@ export function createBrowserTTS(): TTSService {
       const remainder = text.slice(base);
       const lead = remainder.length - remainder.trimStart().length;
       const spoken = remainder.trim();
-      if (muted || !spoken) { options?.onEnd?.('unavailable'); return; }
+      // Another language's voice reads the text as silence or noise: with a known list that lacks this language, say nothing.
+      if (muted || !spoken || hasVoice(language) === false) { options?.onEnd?.('unavailable'); return; }
       const offset = base + lead;
       const speakRate = rate;
       let finished = false;
@@ -125,8 +148,7 @@ export function createBrowserTTS(): TTSService {
         utterance.lang = language;
         utterance.rate = speakRate;
         // An empty voice list can be temporary. Do not pretend a locale voice exists.
-        const voices = window.speechSynthesis.getVoices?.() ?? [];
-        const matchingVoices = voices.filter(voice => voice.lang.toLowerCase().split(/[-_]/)[0] === language);
+        const matchingVoices = ofLanguage(window.speechSynthesis.getVoices?.() ?? [], language);
         const voice = matchingVoices.find(item => item.lang.toLowerCase() === language)
           ?? matchingVoices.find(item => item.default)
           ?? matchingVoices[0];
@@ -154,6 +176,7 @@ export function createBrowserTTS(): TTSService {
           utterance.onerror = () => call.finish('unavailable');
         }
         current = call;
+        held = utterance;
         window.speechSynthesis.speak(utterance);
         if (options) beginClock();
       } catch {

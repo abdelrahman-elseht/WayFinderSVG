@@ -7,6 +7,7 @@ Boundaries: no JSX here. Files that touch the filesystem (`atomic-file`, `*-stor
 Key files for the route and speed work:
 - `route-prep.ts`: route, smoothing and speculation caches; `route-worker/` runs them off the main thread.
 - `route-steps.ts`: simplified step list, voice/caption plan, stretched playback parts.
+- `route-voice.ts`: the route's own speech: what is being said, what waits for it, which cue was cut (D156).
 - `choice-prep.ts`: caches those playback inputs per route result and prepares them for each stairs/lift option in idle slices while the transition dialog is open (D038).
 - `idle-queue.ts`: the one cooperative idle queue (floor warm-up, route preparation, choice preparation).
 - `multi-floor-navigation.ts`: merged multi-floor graphs and per-transition route graphs.

@@ -668,3 +668,13 @@ User report: "it says right where it should be left, and turn where one should g
 ## D155 - A pause lets the destination card finish opening (2026-12-22)
 
 Pausing a route while the destination card is opening in Follow view lets the card finish opening (about 1 s); a card that has not begun stays the small label. It stays open on Continue; dragging the route bar gives it back to the arrow. Test: `tests/unit/room-popup-paused.test.ts`.
+
+## D156 - The voice finishes what it says, and says the floor change (2026-12-22)
+
+User report: the voice is cut, above all at a floor change; the floor notice should be spoken as it is written; Arabic is silent on a PC with Chrome.
+- Cause of the cut: closing the room card's voice stopped all speech, also when the card was silent, and a floor change closes it. Also, each cue cancelled the cue before it, and speech lengths are only estimates.
+- The route has its own voice (`apps/web/lib/route-voice.ts`). A card stops only its own speech. Stop, reset, mute, language, a drag of the route bar and a new route silence the route explicitly.
+- A cue waits for the one before it: the arrow holds where the next cue starts, 4 s at most. No hold when muted, without a voice, or with reduced motion.
+- The floor notice is spoken after the current cue: its title and its hint, from the same text keys as the screen. The notice stays until the sentence ends (4 to 12 s). A tap or key ends both at once.
+- No installed voice for the language: nothing is spoken and nothing is held; the card's voice buttons are off, and the Accessibility panel says "No Arabic voice is installed on this device." A voice installed later is picked up.
+- Tests: `tests/integration/route-voice-app.test.tsx`, `tests/unit/audio-voices.test.ts`. One assertion in `tests/unit/audio.test.ts` changed: a language without a voice is no longer sent to another language's voice.

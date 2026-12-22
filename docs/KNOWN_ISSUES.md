@@ -84,7 +84,7 @@ The public app currently supports GF and Floor 01 selection and routes between t
 
 Card speech highlight (word-by-word, tap-to-seek): real word positions come from the voice's `boundary` events, whose support varies by browser and voice (many network voices and some headless browsers send none). When no boundary arrives within about 600 ms of the start, `packages/audio` switches to a time estimate (about 14 characters per second, scaled by the visitor's speech rate), so the highlight can run ahead of or behind the real voice, and if the engine sends no events at all the estimate also decides when speech has ended. The estimate is an approximation, not a measurement; the Rewind and Continue buttons and tap-to-seek restart from character offsets, which a voice may honour only at word level.
 
-Browser speech depends on installed voices and browser playback policy. The adapter cannot guarantee an Arabic voice on every kiosk; provision and test the chosen kiosk browser or substitute deterministic audio through TTSService.
+Browser speech depends on installed voices and browser playback policy. Chrome lists 19 Google voices of its own and none is Arabic (Chromium `network_speech_synthesis` manifest, read 2026-12-22); on Windows every other voice comes from Windows. Install an Arabic one on each kiosk: see `DEPLOYMENT.md`. The adapter cannot guarantee an Arabic voice on every kiosk; provision and test the chosen kiosk browser or substitute deterministic audio through TTSService.
 
 ## QA status
 
@@ -293,3 +293,6 @@ What is built is described in `docs/mall/`. This list is what is missing, unprov
 - Before the 01 lift near (2487, 1311) one left turn of 82 degrees is not announced: the walk goes 74 units to the side and then turns right into the lift, just inside the sideways-step limit. "Take the lift" is the next thing said. It is the one listed exception in `route-steps-geometry.test.ts`.
 - When a cue is still being spoken as the arrow stops, "You have arrived" is spoken after it, up to 2.5 s later (in about 35 to 40% of routes with voice; median under 1 s). The text is on time.
 - Speech lengths are estimates; timing with a real voice on the kiosk has not been checked.
+- A speech engine that never reports that it started gets no hold, so a cue can still be cut there (D156). Not seen; the check used a stand-in voice.
+- The reason for missing speech is written only in the Accessibility panel. On the card the buttons are off and the reason is a tooltip and screen reader text, which a touch screen does not show.
+- With the floor sentence, the floor notice lasts about 7 to 10 s with a slow voice instead of 4 s. A tap skips it.

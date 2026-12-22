@@ -7,7 +7,7 @@
 // the spoken text, word split and playback store (cardSpeech.ts), the speech engine (packages/audio), the CMS preview card (../DestinationDetails.tsx,
 // which also supplies the drawing crop used while a room has no photo).
 // Photo slot: `content.image` (the CMS photo field) fills the hero; without one the hero shows the source-drawing crop. Nothing else changes when a real photo arrives.
-import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type MouseEvent, type Ref } from 'react';
+import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState, useId, useSyncExternalStore, type MouseEvent, type Ref } from 'react';
 import { Pause, Play, RotateCcw, Volume2, VolumeX, X } from 'lucide-react';
 import { t } from '@wayfinding/i18n';
 import { SourceThumbnail, type DestinationDetailsProps } from '../DestinationDetails';
@@ -123,12 +123,14 @@ function Description({ model, language, routeNote, speech, seekable, onSeek }: {
 }
 
 /** Rewind and Pause / Play. Rewind jumps to the start of the PREVIOUS sentence (the first sentence, or a stopped card, restarts from the beginning); Pause keeps the word and its highlight, and Play continues from that word. */
-function SpeechControls({ model, language, speech, status, disabled, onSpeak }: { model: CardSpeech; language: DestinationDetailsProps['language']; speech: CardSpeechController; status: CardSpeechState['state']; disabled: boolean; onSpeak: (offset: number) => void }) {
+function SpeechControls({ model, language, speech, status, disabled, hint, onSpeak }: { model: CardSpeech; language: DestinationDetailsProps['language']; speech: CardSpeechController; status: CardSpeechState['state']; disabled: boolean; hint?: string; onSpeak: (offset: number) => void }) {
+  const hintId = useId();
   const kept = () => status === 'stopped' ? -1 : speech.getState().charIndex;
   const playing = status === 'playing';
   return <div className="rp-tts" role="group" aria-label={t(language, 'ttsControls')}>
-    <button type="button" className="rp-tts-btn" data-testid="tts-rewind" aria-label={t(language, 'ttsRewind')} disabled={disabled} onClick={() => onSpeak(rewindTarget(model.sentenceStarts, kept()))}><RotateCcw size={20} strokeWidth={2.5} aria-hidden="true" /></button>
-    <button type="button" className="rp-tts-btn" data-testid="tts-toggle" data-action={playing ? 'pause' : 'play'} aria-label={t(language, playing ? 'ttsPause' : status === 'paused' ? 'ttsContinue' : 'ttsPlay')} disabled={disabled} onClick={() => { if (playing) speech.pause(); else onSpeak(Math.max(0, kept())); }}>{playing ? <Pause size={20} strokeWidth={2.5} aria-hidden="true" /> : <Play size={20} strokeWidth={2.5} aria-hidden="true" />}</button>
+    {hint && <span className="sr-only" id={hintId}>{hint}</span>}
+    <button type="button" className="rp-tts-btn" data-testid="tts-rewind" title={hint} aria-describedby={hint ? hintId : undefined} aria-label={t(language, 'ttsRewind')} disabled={disabled} onClick={() => onSpeak(rewindTarget(model.sentenceStarts, kept()))}><RotateCcw size={20} strokeWidth={2.5} aria-hidden="true" /></button>
+    <button type="button" className="rp-tts-btn" data-testid="tts-toggle" title={hint} aria-describedby={hint ? hintId : undefined} data-action={playing ? 'pause' : 'play'} aria-label={t(language, playing ? 'ttsPause' : status === 'paused' ? 'ttsContinue' : 'ttsPlay')} disabled={disabled} onClick={() => { if (playing) speech.pause(); else onSpeak(Math.max(0, kept())); }}>{playing ? <Pause size={20} strokeWidth={2.5} aria-hidden="true" /> : <Play size={20} strokeWidth={2.5} aria-hidden="true" />}</button>
   </div>;
 }
 
@@ -138,7 +140,7 @@ export function RoomPopupCard(props: RoomPopupCardProps) {
   return isPointPlace(room) ? <PointCard place={room} floor={floor} language={language} onClose={onClose} onStart={onStart} onDestination={onDestination} closureNote={props.closureNote} hasSimilar={props.hasSimilar} bodyRef={bodyRef} /> : <RoomCard {...props} />;
 }
 
-function RoomCard({ room, content: raw, floor, language, audioSupported = true, voiceAllowed = true, onClose, onDestination, onStart, onSignLanguage, closureNote, hasSimilar, bodyRef, speech: speechProp }: RoomPopupCardProps) {
+function RoomCard({ room, content: raw, floor, language, audioSupported = true, voiceMissing = false, voiceAllowed = true, onClose, onDestination, onStart, onSignLanguage, closureNote, hasSimilar, bodyRef, speech: speechProp }: RoomPopupCardProps) {
   // The same state as the header mute button and the accessibility panel (a11yStore.voiceMuted); the app mutes the speech service from it.
   const muted = useA11y(setting => setting.voiceMuted);
   const content = raw && isPlaceholderVideo(raw) ? { ...raw, signLanguageVideo: undefined } : raw;
@@ -150,7 +152,7 @@ function RoomCard({ room, content: raw, floor, language, audioSupported = true, 
   // A pause (like the highlight) belongs to its own text: another room, language or description starts from the beginning.
   const status = useSyncExternalStore(speech.subscribe, (): CardSpeechState['state'] => { const state = speech.getState(); return state.text === model.text ? state.state : 'stopped'; }, (): CardSpeechState['state'] => 'stopped');
   // Tap-to-seek and the buttons do nothing when voice is muted, unsupported or switched off in the CMS (no errors, no sound).
-  const speechUsable = !!speechProp && voiceAllowed && audioSupported && !muted;
+  const speechUsable = !!speechProp && voiceAllowed && audioSupported && !voiceMissing && !muted;
   const speakFrom = (offset: number) => { if (speechUsable) speech.speak(model.text, language, offset); };
   const blocked = blockLabel(room, language); const reason = blockReason(room, language);
   // A shop with a logo gets a profile header: the round logo on the photo's edge, the name beside it on the white body. Without one, or when its
@@ -167,7 +169,7 @@ function RoomCard({ room, content: raw, floor, language, audioSupported = true, 
       {content?.image ? <img className="rp-photo" src={content.image} alt={content.imageAlt[language]} decoding="async" /> : <SourceThumbnail room={room} floor={floor} language={language} hero={POPUP.cardW / POPUP.heroH} />}
       <button type="button" className="rp-round rp-close" aria-label={t(language, 'close')} onClick={onClose}><X size={20} strokeWidth={2.5} aria-hidden="true" /></button>
       {voiceAllowed && <button type="button" className="rp-round rp-mute" aria-label={t(language, muted ? 'unmuteVoice' : 'muteVoice')} aria-pressed={muted} disabled={!audioSupported} onClick={() => a11yStore.set({ voiceMuted: !muted })}>{muted ? <VolumeX size={20} strokeWidth={2.5} aria-hidden="true" /> : <Volume2 size={20} strokeWidth={2.5} aria-hidden="true" />}</button>}
-      {speechProp && voiceAllowed && <SpeechControls model={model} language={language} speech={speech} status={status} disabled={!speechUsable} onSpeak={speakFrom} />}
+      {speechProp && voiceAllowed && <SpeechControls model={model} language={language} speech={speech} status={status} disabled={!speechUsable} hint={voiceMissing ? t(language, 'noInstalledVoice') : undefined} onSpeak={speakFrom} />}
       {!profile && <div className="rp-over">
         {identity}
       </div>}

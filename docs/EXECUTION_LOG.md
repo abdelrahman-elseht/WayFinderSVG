@@ -147,3 +147,10 @@ Branch `opt/optimisation01-search-labels`. Decision record: D061.
 - `tests/unit/route-steps.test.ts`: four assertions that compared turns with the source instructions, or let a voice cue decide a late caption, were removed or narrowed, because the source instructions are what was wrong. `route-steps-geometry.test.ts` checks against the drawn line instead.
 - Type check, production build, `validate:data` and `test:data` pass. Full Vitest: 1,661 tests, 29 fail, against 28 on 6eff7c3; the extra one is the known `content-store` time limit (20 of 20 with 30 s). Production build in a browser: a Ground Floor route and routes to the First Floor by lift and escalator, in both languages; a route paused while the card was opening shows the whole card.
 - Not checked: a real screen, a real phone, a real voice. The browser specs in `tests/e2e` were not run for this change.
+
+## The voice is not cut, and the floor change is spoken - 22 December 2026
+- Branch `claude/wonderful-cerf-crhvdn`. Decision D156; open points in `KNOWN_ISSUES.md`.
+- Before, production build, stand-in voice at 2 words per second: the lift cue was cut the moment the floor notice opened, and two later cues were cut by the next one. After: no cue cut on a lift route in English and an escalator route in Arabic (1.7 words per second); the floor sentence follows the cue, and the notice closes about 0.1 to 0.2 s after it ends.
+- With only an English voice installed, the Arabic card's voice buttons are off and the Accessibility panel gives the reason.
+- Type check and production build pass. Full Vitest: 1,687 tests, 33 fail, against 28 on 6eff7c3. The five extra ones ran into the 5 s limit while browsers ran beside the suite; with a 30 s limit those files pass 59 of 59, at about the same speed as on a69470e.
+- Not checked: a real voice, a real kiosk, a real phone. The browser specs in `tests/e2e` were not run for this change.

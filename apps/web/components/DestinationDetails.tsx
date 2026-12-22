@@ -26,6 +26,8 @@ export function SourceThumbnail({ room, floor, language, hero }: { room: Room; f
 export type DestinationDetailsProps = {
   room: Room; content?: RoomContent | null; floor: Floor; language: Language;
   collapsed?: boolean; preview?: boolean; audioSupported?: boolean;
+  /** No installed voice for this language: the card's voice buttons are off and say why. */
+  voiceMissing?: boolean;
   /** Why a closure leaves no way there now (feature 7). The place can still be asked for. */
   closureNote?: string;
   /** Whether asking then offers similar places, so the button can say so. */

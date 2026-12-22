@@ -149,7 +149,8 @@ export function createCardSpeech(service: () => TTSService | null): CardSpeechCo
     },
     stop() {
       token += 1;
-      service()?.stop();
+      // Only when the card is the one speaking: ending a silent card must not cut the route's voice.
+      if (state.state === 'playing') service()?.stop();
       set(state.state === 'stopped' ? state : { state: 'stopped', charIndex: -1, text: state.text });
     },
   };
