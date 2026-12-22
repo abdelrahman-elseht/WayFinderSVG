@@ -16,12 +16,12 @@ Status: plan only, nothing built. Base: `opt/optimisation01` at `c8b6e24`. Branc
 | **4. لوحة التحكم** | المول يدير المحلات والإعلانات والـ QR بنفسه | المحل الجديد بيتحط على بلوك موجود، والاسم يظهر زي ما اتكتب، وزرار نشر واحد لكل ده. |
 | **5. أزرار المرافق** | لمسة واحدة لأقرب دورة مياه أو مصلى أو ATM أو أمن واستعلامات أو خروج | الزرار يختفي لو مكانه لسه متحددش. |
 | **6. الإحصائيات** | أكتر المحلات بحثًا، أكتر نقاط QR، وأوقات الذروة | أرقام بس، من غير بيانات شخصية. |
-| **7. الإغلاق المؤقت** | محدش يتبعت لأسانسير عطلان أو ممر مقفول | كل أسانسير بيتقفل لوحده والتاني يشتغل مكانه، والدخول والخروج من نفس الأسانسير. لو فيه مسار بديل بيظهر، ولو مفيش، المحل يظهر برسالة صيانة و3 أماكن مشابهة متاحة. الفتح بإيد المول، وفيه تنبيه لما الميعاد المتوقع يعدّي. |
+| **7. الإغلاق المؤقت** | محدش يتبعت لأسانسير عطلان أو ممر مقفول | كل أسانسير بيتقفل لوحده والتاني يشتغل مكانه، والدخول والخروج من نفس الأسانسير. الإسكاليتور ليه نود للطلوع ونود للنزول، ولو اللي في اتجاه الزائر مقفول يروح للأسانسير. لو فيه مسار بديل بيظهر، ولو مفيش، المحل يظهر برسالة صيانة و3 أماكن مشابهة متاحة. الفتح بإيد المول، وفيه تنبيه لما الميعاد المتوقع يعدّي. |
 | **8. العروض** | الزائر يشوف عروض النهارده ويوصل للمحل بلمسة | المول يختار أنهي محلات تعرض. العرض يظهر ويختفي بتاريخه، والقسم يختفي لو مفيش عروض. |
 
 **بره النسخة دي:** رسم البلوكات تلقائيًا من الـ CAD أو الـ SVG، وكاتيجوريز خاصة بكل مول، وبيع الإعلانات وفواتيرها.
 
-**مطلوب قبل التشغيل، مش قبل البرمجة:** أماكن الـ ATM وبوابات الخروج ومكان الشاشة نفسها في NAID، والدومين اللي هيتطبع في الـ QR. القايمة الكاملة في قسم 15.
+**مطلوب قبل التشغيل، مش قبل البرمجة:** أماكن الـ ATM وبوابات الخروج ومكان الشاشة نفسها في NAID، وأنهي إسكاليتور طالع وأنهي نازل، والدومين اللي هيتطبع في الـ QR. القايمة الكاملة في قسم 15.
 
 </div>
 
@@ -50,6 +50,7 @@ The version succeeds when all eight features below work in the NAID building, on
 | S13 | Closures are reopened by hand. Staff enter an expected end, and the CMS reminds them once it passes. |
 | S14 | The mall chooses which shops may show offers. |
 | S15 | The one lift node on the map stands for **two lifts** side by side. Each gets its own node. When one is out, the other takes over by default. The lift a visitor enters on one floor is the lift they leave on the other. Floor 02 has no other lift or stairs for visitors. |
+| S16 | Escalators get the same treatment: one node for the escalator going **up** and one for the escalator going **down**. In many malls the two are not next to each other. |
 
 ### Decisions made in this plan (change any of them before its phase starts)
 
@@ -63,6 +64,8 @@ The version succeeds when all eight features below work in the NAID building, on
 | P6 | "Exit" is a way out for visitors, not an emergency evacuation route. | The app has no evacuation data. |
 | P7 | In the last 5 of the 20 seconds a small line beside the route says "Touch to keep your route". The timing does not change. | Someone lifting a phone to scan the route code is not touching the screen, and the ads would cover the code. |
 | P8 | Points, shops, ads, closures, offers and venue settings live in **one file with one Publish**. | Staff press one button, all screens update together, and the map data stays cached. Closures are the one exception: they take effect at once (section 11). |
+| P9 | At NAID, Escalator 2 goes up and Escalator 1 goes down, until someone checks on site. | The drawings show no direction. This is the side the 3D ride already uses: up on the right. |
+| P10 | If the escalator in the visitor's direction is closed, they get the lift, never the escalator running the other way. | An escalator works in one direction only. |
 
 ## 2. What exists today
 
@@ -78,6 +81,7 @@ The version succeeds when all eight features below work in the NAID building, on
 | Media | In-browser AVIF and 720p video compression, 20 MB server cap. The media route reads the whole file and ignores `Range`. | `lib/media-compress/*`, `lib/media-upload.ts`, `app/api/media/[name]` |
 | Closed paths | The router skips edges marked `closed`. The lift status can be set only when a landing is first added in `/admin`, so there is no quick way to close or reopen one. | `packages/routing/src/index.ts`, `NavigationEditor.tsx` |
 | Lifts to floor 02 | One shared node per floor, "Lift 5" on GF and 01 and a lobby point on 02, although two lifts are drawn on every floor. | `multi-floor-navigation.ts` (`b03LiftPairs`), `*.graph.json` |
+| Escalators | Two are drawn on GF and 01, but the map has one node per floor, used in both directions. On GF it stands in front of Escalator 2 and on 01 in front of Escalator 1. The joined link is always written as two-way. | `multi-floor-navigation.ts` (`bidirectional: true`), `*.graph.json` |
 | Availability | In the data contract, but no visitor component reads it. G-28 Clinic is marked unavailable and can still be a destination. | `Room.availability` |
 | Storage | JSON files under `.data/`, atomic writes, a revision and a lock file. A lock left by a power cut is never cleared, so that store can no longer be saved. | `lib/atomic-file.ts`, `lib/*-store.ts` |
 | Updates | A publish reaches tabs in the same browser at once. Another screen sees it on reload, or when it happens to fetch a floor with an old revision. | `WayfindingApp.tsx`, `KioskSettingsPanel.tsx` |
@@ -367,14 +371,25 @@ Floor 02 has one path with no loops, and the two lifts are its only link to the 
 
 **The two lifts.** The drawings show both cars on all three floors, with their doors:
 
-| Lift | GF source path | 01 source path | 02 source path | Door side |
-| --- | --- | --- | --- | --- |
-| Lift 4 | `0002-path-10443` | `0002-path-10033` | `0002-path-08232` | same side as Lift 5 |
-| Lift 5 | `0002-path-10475` | `0002-path-10069` | `0002-path-08264` | side with the shaft room beside it |
+| Lift | GF source path | 01 source path | 02 source path |
+| --- | --- | --- | --- |
+| Lift 4 | `0002-path-10443` | `0002-path-10033` | `0002-path-08232` |
+| Lift 5 | `0002-path-10475` | `0002-path-10069` | `0002-path-08264` |
 
 GF and 01 already name them Lift 4 and Lift 5. Floor 02 calls both "Lift car", and its plan is turned by a quarter. The match above comes from three signs that agree: the direction and distance between the two cars once turned and scaled, the side the doors face, and the small room beside Lift 5 on every floor. It stays `candidate` until someone rides each lift once and confirms it (section 15).
 
 Tested on 2026-12-22 (scratch script, not committed): a node in front of each lift, linked to the nearest corridor with the strict check on both wall sets. On every floor both nodes reach the same rooms as today's shared node: GF 46 of 53, 01 51 of 51, 02 22 of 22.
+
+**The two escalators.** They serve GF and 01 only, and both drawings show the pair side by side:
+
+| Escalator | Direction (P9, to confirm) | GF feature | 01 feature | Get on | Get off |
+| --- | --- | --- | --- | --- | --- |
+| Escalator 2 | Up | `B03-GF-escalator-east` | `B03-01-escalator-east` | GF, south end | 01, north end |
+| Escalator 1 | Down | `B03-GF-escalator-west` | `B03-01-escalator-west` | 01, north end | GF, south end |
+
+Which end is low follows the landings already in the map. The drawings carry no arrow or "up" and "down" text.
+
+Tested on 2026-12-22 (scratch script, not committed): one node in front of each escalator on each floor, linked to the nearest corridor with the strict check, and each escalator joined as a one-way link. Every node reaches the same rooms as today's node (GF 46 of 53, 01 51 of 51). Over 182 room pairs, 169 had a route up and 169 had a route down, the same pairs that are connected today, and none used the wrong escalator. With only the up escalator present there was no route down by escalator, and the reverse. So the router already respects one-way links; only the code that joins the floors needs to change.
 
 **Behaviour**
 
@@ -382,29 +397,32 @@ Tested on 2026-12-22 (scratch script, not committed): a node in front of each li
 2. After the expected last day ends, in the venue's time zone, the CMS shows a reminder on every tab until staff reopen it or set a new date.
 3. A corridor closure is an area drawn on the floor plan. Every corridor or door edge that touches it is closed. An area keeps working when edges are renamed, or split by a point, which a list of edge ids would not. The CMS highlights the path that will close, and refuses an area that touches no path, because it would look closed and change nothing.
 4. Each lift closes on its own, on all floors at once. A route enters and leaves by the same lift (S15), because each lift links only its own landings. With both open, the route takes the one with the shorter walk. With one closed, it takes the other without asking and shows "Lift 4 is closed, use Lift 5". Floor 02 is unreachable only when **both** are closed.
-5. A route avoids closed parts. "Another way, because of maintenance" shows only when the route differs from the one without closures.
-6. If a place could be reached without the closures but not with them, it stays on the map and in lists, and its card says "Not available now because of maintenance / غير متاح دلوقتي بسبب صيانة", with the closure's own reason in place of "maintenance" if staff typed another. No route is drawn. Up to **three similar places** are offered, open and reachable now from the same start, on the same floor first and then by shortest walk. Similar means the same facility type if there is one (a men's toilet for a men's toilet, an ATM for an ATM), otherwise the same category among places shown in lists. Fewer are shown if there are fewer, and none means the message alone (S12).
-7. A place that had no route even before the closure keeps today's message, so maintenance is not blamed for a gap in the map.
-8. The lift or escalator choice shows "Lift" once, not once per lift, and it stays available while either lift works. An option with nothing left open is visible, disabled and says why. The choice still opens when one option is left: with both lifts closed, only the escalator remains between GF and 01, and someone who cannot use it must see that before setting off.
-9. If a closure is published while someone is following a route through it, the page says so and offers the new route or the three places. It does not change the route silently.
-10. Quick buttons, offers and the phone handoff use the same closed graph, so they never point through a closure.
-11. Before closing, the CMS lists the places that become unreachable from each screen. It warns strongly if the area covers a screen or a QR point, because every route from there would fail.
+5. Each escalator is one-way, has its own get-on and get-off point, and closes on its own. The route picks by direction. With several escalators in the same direction, as in a bigger mall, it takes the open one with the shortest walk. If none in that direction is open, the visitor is offered the lift and never the opposite escalator (P10). Two escalators may stand anywhere on the floor: nothing assumes they are a pair.
+6. A route avoids closed parts. "Another way, because of maintenance" shows only when the route differs from the one without closures.
+7. If a place could be reached without the closures but not with them, it stays on the map and in lists, and its card says "Not available now because of maintenance / غير متاح دلوقتي بسبب صيانة", with the closure's own reason in place of "maintenance" if staff typed another. No route is drawn. Up to **three similar places** are offered, open and reachable now from the same start, on the same floor first and then by shortest walk. Similar means the same facility type if there is one (a men's toilet for a men's toilet, an ATM for an ATM), otherwise the same category among places shown in lists. Fewer are shown if there are fewer, and none means the message alone (S12).
+8. A place that had no route even before the closure keeps today's message, so maintenance is not blamed for a gap in the map.
+9. The choice shows "Lift" once and "Escalator" once, not one line per lift or escalator. Each stays available while one that serves this direction works. An option with nothing left open is visible, disabled and says why. The choice still opens when one option is left: with both lifts closed, only the escalators remain between GF and 01, and someone who cannot use it must see that before setting off.
+10. If a closure is published while someone is following a route through it, the page says so and offers the new route or the three places. It does not change the route silently.
+11. Quick buttons, offers and the phone handoff use the same closed graph, so they never point through a closure.
+12. Before closing, the CMS lists the places that become unreachable from each screen. It warns strongly if the area covers a screen or a QR point, because every route from there would fail.
 
-**Faster updates.** A closure cannot wait for an idle screen. A page asks `/api/venue` on the first touch after being idle, when a route starts, and every minute while in use. A phone also asks when the visitor returns to the page. The route is not held up for the answer; if it changes the route, rule 9 applies. The answer is empty when nothing changed. Closures apply without reloading the page. Other changes still wait until the screen is idle (4.3).
+**Faster updates.** A closure cannot wait for an idle screen. A page asks `/api/venue` on the first touch after being idle, when a route starts, and every minute while in use. A phone also asks when the visitor returns to the page. The route is not held up for the answer; if it changes the route, rule 10 applies. The answer is empty when nothing changed. Closures apply without reloading the page. Other changes still wait until the screen is idle (4.3).
 
 **Tasks**
 
 - [ ] **T801** Closures in the venue file, changed directly in the published part and leaving every other draft untouched. Validation, reopen, expected end, and a test with an unpublished shop edit open at the same time.
-- [ ] **T802** `packages/routing/src/apply-closures.ts`: pure function that marks edges closed, used by the page and the route worker after points are linked and floors are joined. The router already skips closed edges. Mark the joined lift edge itself: if only one landing is marked, `multi-floor-navigation.ts` drops the pair because the two sides disagree. Tests: an edge crossing the area with no node inside it, a split edge, each lift on each floor pair, both lifts, reopening gives back the exact old route.
+- [ ] **T802** `packages/routing/src/apply-closures.ts`: pure function that marks edges closed, used by the page and the route worker after points are linked and floors are joined. The router already skips closed edges. Mark the joined lift edge itself: if only one landing is marked, `multi-floor-navigation.ts` drops the pair because the two sides disagree. Tests: an edge crossing the area with no node inside it, a split edge, each lift on each floor pair, both lifts, each escalator, reopening gives back the exact old route.
 - [ ] **T803** Give points and closures a revision and use it in every prepared or cached route (`route-prep.ts`, `choice-prep.ts`). The route worker fetches the raw floor graphs itself and its messages carry no venue data, so send it the venue data with the revision, keep the graph fingerprint check on the raw graphs, and drop results from an older revision. Without this the check fails and routing falls back to the page, which is slower on phones.
 - [ ] **T804** Unreachable card with the three similar places (`lib/similar-places.ts`), also in Low reach, by keyboard and spoken.
-- [ ] **T805** Lift and escalator choice, naming the lift to use in the steps and speech, a mark on the closed area and lift on the map, and the message for a route in progress.
-- [ ] **T806** `Closures` tab: pick Lift 4, Lift 5 or the escalator, draw an area, reason, expected end, highlighted path, list of affected places, Reopen, overdue reminder.
+- [ ] **T805** Lift and escalator choice, naming the lift or escalator to use in the steps and speech, a mark on the closed area, lift or escalator on the map, and the message for a route in progress.
+- [ ] **T806** `Closures` tab: pick a lift or an escalator by name and direction, draw an area, reason, expected end, highlighted path, list of affected places, Reopen, overdue reminder.
 - [ ] **T807** One-minute check while a page is in use, with the cost measured on a phone and on the server.
 - [ ] **T808** (first in this feature) Split the shared node. In `/admin`, add one landing per lift on each floor from the source paths above, as `candidate` evidence. Replace `b03LiftPairs` with a general rule: one lift, any number of floors, one link per floor pair, always between landings of the same lift. Remove the old shared landings and, if the new links pass the strict check, the `unverifiedLiftConnector` special case.
 - [ ] **T809** Keep older published maps working: a snapshot saved with the shared node still routes as one lift until `/admin` publishes again. Update the tests that name the old ids (`published-transition-routing`, `escalator-ride`, `public-navigation-bundle`, `tests/qa/admin_editor_test.py`). Test every room pair between floors: same lift in and out, and the same rooms reachable as before.
+- [ ] **T810** (with T808) One landing per escalator on each floor, with a new `transitionDirection` (`up` or `down`) in the types, the validator and the landing form in `/admin`. `multi-floor-navigation.ts` joins an escalator as a one-way link, from the lower floor for `up` and from the upper floor for `down`, using the floors' level order. A landing without a direction keeps today's two-way link, so older published maps still work. Remove the old shared landing once the new ones are published.
+- [ ] **T811** Direction everywhere else. `verticalTransitionOptions` lists only what runs in the visitor's direction (today it lists every link between the two floors). The 3D ride uses the escalator on the route, not the "right side goes up" rule. "Nearest" and "three similar places" measure from the visitor to the place, never back. Tests: up, down, one closed, both closed, and a made-up floor plan with the two escalators at opposite ends.
 
-**Accepted when** each NAID lift can be closed and reopened on its own from the CMS; with one closed, every floor 02 route uses the other from entry to exit; with both closed, every floor 02 place that had a route before shows the message with up to three reachable places from a GF start; an unpublished shop edit stays unpublished; no route crosses a closed area in a test over all room pairs on GF and 01; a page in use learns of a closure within 1 minute, and a visitor who wakes an idle screen is not sent through one; an overdue closure stays closed and shows the reminder.
+**Accepted when** each NAID lift and each escalator can be closed and reopened on its own from the CMS; every escalator route goes up on the up escalator and down on the down one, on the map and in the 3D ride; with the up escalator closed, a visitor going up is offered the lift while going down still offers the escalator; with one closed, every floor 02 route uses the other from entry to exit; with both closed, every floor 02 place that had a route before shows the message with up to three reachable places from a GF start; an unpublished shop edit stays unpublished; no route crosses a closed area in a test over all room pairs on GF and 01; a page in use learns of a closure within 1 minute, and a visitor who wakes an idle screen is not sent through one; an overdue closure stays closed and shows the reminder.
 
 ## 12. Feature 8: offers
 
@@ -444,7 +462,7 @@ Tested on 2026-12-22 (scratch script, not committed): a node in front of each li
 | 3. Phone and QR | T301 to T311, T421, T422 | 1, and a domain for real codes | A route moves to a phone |
 | 4. Shops | T401 to T406 | 0 | A block is renamed from the CMS |
 | 5. Quick buttons | T501 to T504 | 1 | All five types work |
-| 6. Closures | T801 to T809 | 1, 4, 5 | Each NAID lift can be closed and reopened on its own |
+| 6. Closures | T801 to T811 | 1, 4, 5 | Each NAID lift and escalator can be closed and reopened on its own |
 | 7. Offers | T901 to T905 | 4, 6 | An offer starts a route and ends by itself |
 | 8. Analytics | T601 to T604 | 1, 3, 5 | The report matches a scripted day |
 | 9. Release | T701 to T705 | all | NAID runs it for real |
@@ -472,6 +490,7 @@ Every phase ends with `npm run typecheck`, `npm test`, `npm run validate:data`, 
 | A screen freezes and nobody notices | Last-seen in the CMS (T005) |
 | One file per venue limits growth | Enough for one venue on one server. Several servers for one venue would need a database, which is not in this version. |
 | A closure is forgotten and shops stay unreachable | Expected end date and a reminder on every CMS tab (T806) |
+| An escalator direction is recorded the wrong way round | Checked on site before launch (section 15); the direction is one field in `/admin` |
 | A closure cuts off a whole floor | The CMS lists affected places before closing; visitors get the message and three other places |
 | Unsuitable or copied ads | The venue approves its own ads; nothing appears without Publish |
 
@@ -486,7 +505,8 @@ None of these blocks phases 0 to 2.
 5. Is G-28 Clinic still unavailable? If so, it stops being a destination in phase 4.
 6. Should a screen return to Arabic or English after reset? It is English today.
 7. Someone rides Lift 4 and Lift 5 once between all three floors and confirms which door is which on each floor, and the number or sign visitors see on them (before phase 6 goes live).
-8. The drawings also show Lifts 1, 2 and 3 between GF and 01, which the app does not use. May visitors use them? If so, they become more ways around a closure.
+8. Which escalator goes up and which goes down, and at which end visitors get on (before phase 6 goes live). Does the building ever switch their direction?
+9. The drawings also show Lifts 1, 2 and 3 between GF and 01, which the app does not use. May visitors use them? If so, they become more ways around a closure.
 
 ## 16. Later ideas
 
@@ -497,4 +517,4 @@ None of these blocks phases 0 to 2.
 
 ## 17. Review record
 
-The method follows the EGM skill the product owner chose (`google/elephant-goldfish-model`, used as a method, not installed): open questions one at a time, then a review by readers with no earlier context. Three independent AI reviewers read the first draft on 2026-12-22, one each for product and user experience, fit with the code, and operations and risk. Their main corrections to features 1 to 6 are already in the text above: no server-wide screen role, one venue file, strict links on every floor, shop names that skip the hide rules, polling with or without ads, UTC hours, and the stale lock. A fourth reviewer read features 7 and 8 the same day; the main corrections were closing without Publish, all three lift links, keeping the lift choice open, and offers that end with their shop. The split into two lifts (S15) came after that review and was checked against the drawings and the routing code only. People still need to review it before building starts.
+The method follows the EGM skill the product owner chose (`google/elephant-goldfish-model`, used as a method, not installed): open questions one at a time, then a review by readers with no earlier context. Three independent AI reviewers read the first draft on 2026-12-22, one each for product and user experience, fit with the code, and operations and risk. Their main corrections to features 1 to 6 are already in the text above: no server-wide screen role, one venue file, strict links on every floor, shop names that skip the hide rules, polling with or without ads, UTC hours, and the stale lock. A fourth reviewer read features 7 and 8 the same day; the main corrections were closing without Publish, all three lift links, keeping the lift choice open, and offers that end with their shop. The two lifts (S15) and the up and down escalators (S16) came after that review and were checked against the drawings and the routing code only. People still need to review it before building starts.
