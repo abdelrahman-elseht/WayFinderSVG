@@ -544,6 +544,26 @@ T306, T307, T421, T422. Code: `lib/qr.ts`, `lib/print-code.ts`, `app/cms/print/p
 - Error correction M on a screen (fewer squares, read from farther), Q in print (survives damage).
 - The print page checks again on the server, so an old address cannot print a blocked code.
 
+## D110 - Offers follow the venue's day by the server's clock, worked out on the page (2026-12-22)
+
+T901, T902. Code: `lib/live-offers.ts`, `components/venue/useVenueDay.ts`. How it works: `docs/mall/offers.md`.
+
+- **The page decides what is live, not the server**: a screen that is offline at midnight still ends an offer, and the answer of `/api/venue` (and its ETag) does not change at midnight.
+- **The clock is the server's**: the page brings it, and the `Date` header of every answer corrects it, a 304 included. The page keeps only the difference to the device's clock.
+- **One function per question**: `offerPhase` (days) and `offerBlock` (why not) serve visitors, marks and CMS, so the CMS cannot say "shows" when it does not.
+- **A switched-off shop's offers never leave the server.** Offers that are coming do: the page needs them to start on time, so a future offer is not a secret after Publish.
+- The switch stays in `roomTags` (D064), off is stored as no entry.
+
+## D111 - An offer is "Go here" with a picture (2026-12-22)
+
+T903 to T905. Code: `components/offers/`, `components/admin/venue/tabs/OffersTab.tsx`.
+
+- A touch calls `goToRoom`, so closures, the lift choice, voice, reset and counting need nothing of their own.
+- One list component for the directory, Low reach, the phone and the CMS preview: staff see exactly what visitors see.
+- The mark carries the section's own name, so NAID's marks say "Events" when the section does.
+- Order is changed within Now, Coming or Ended: visitors only ever see one group.
+- The building's default room tags moved to `lib/venue/default-room-tags.json`, so the demo command can add its switches without losing them.
+
 ## D120 - Usage is counted by hour, never by person (2026-12-22)
 
 - Counts per UTC hour, type, item and source in month files (docs/mall/analytics.md). Numbers D120 to D129 are kept for this feature so parallel mall branches do not clash.

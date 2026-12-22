@@ -31,12 +31,15 @@ export function withClosures(current: VenueResponse, next: VenueResponse): Venue
   // With nothing else in it the newer answer is now fully applied, so its revision is taken too; otherwise that stays a waiting update.
   return { ...current, ...(onlyClosures && { revision: next.revision }), venue: { ...current.venue, closures } };
 }
-/** null when the answer is missing or odd: a failed check changes nothing on screen. */
-export async function askVenue(screenId: string | null, get: typeof fetch = fetch): Promise<VenueResponse | null> {
+/** null when the answer is missing or odd: a failed check changes nothing on screen. `onTime` gets the server's clock from the `Date` header, which a 304 carries too; in the body it would defeat the ETag. */
+export async function askVenue(screenId: string | null, get: typeof fetch = fetch, onTime?: (serverTime: number) => void): Promise<VenueResponse | null> {
   try {
     const response = await get(screenId ? `/api/venue?screen=${encodeURIComponent(screenId)}` : '/api/venue', { cache: 'no-cache' });
     if (!response.ok) return null;
     const body = await response.json() as VenueResponse;
-    return typeof body?.revision === 'string' && typeof body.build === 'string' && body.floors && body.venue?.settings ? body : null;
+    if (!(typeof body?.revision === 'string' && typeof body.build === 'string' && body.floors && body.venue?.settings)) return null;
+    const time = Date.parse(response.headers.get('date') ?? '');
+    if (Number.isFinite(time)) onTime?.(time);
+    return body;
   } catch { return null; }
 }

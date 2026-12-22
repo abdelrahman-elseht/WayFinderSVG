@@ -14,6 +14,8 @@ import { shouldDisplayMapLabel } from '../../../map-label-policy';
 import { Bi, BiNote, UploadField } from '../../CmsFields';
 import type { VenueTab } from '../venue-tab';
 import { useVenueCms } from '../venue-cms';
+import { withOffersAllowed } from '../offers/offers-model';
+import { OffersSwitch } from '../offers/OffersSwitch';
 import './shops-tab.css';
 
 const FLOORS: Record<VenueFloorId, string> = { GF: 'Ground Floor / الطابق الأرضي', '01': 'First Floor / الطابق الأول', '02': 'Second Floor / الطابق الثاني' };
@@ -70,7 +72,7 @@ function ShopEditor({ room, floorId, place }: { room: CurationRoomInfo; floorId:
   const set = (patch: Partial<VenuePlace>) => edit('places', current => current.map(item => item.roomId === room.id ? { ...item, ...patch } : item));
   const problem = (field: string) => problems.find(item => item.section === 'places' && item.id === room.id && item.field === field)?.message;
   const drawing = <><p className="shops-drawing"><Bi en="On the drawing" ar="على الرسم" />: <b dir="ltr">{room.code}</b> · <Bi en={room.name.en} ar={room.name.ar} /></p>
-    <Field label={<Bi en="Quick button leads here" ar="زر سريع يوصّل إلى هنا" />}>{id => <select id={id} value={draft.roomTags[room.id]?.facility ?? ''} data-testid="shop-facility" onChange={event => setFacility(event.target.value as FacilityType | '')}><option value="">None / لا شيء</option>{FACILITIES.map(type => <option key={type} value={type}>{FACILITY_NAMES[type].en} / {FACILITY_NAMES[type].ar}</option>)}</select>}</Field></>;
+    <Field label={<Bi en="Quick button leads here" ar="زر سريع يوصّل إلى هنا" />}>{id => <select id={id} value={draft.roomTags[room.id]?.facility ?? ''} data-testid="shop-facility" onChange={event => setFacility(event.target.value as FacilityType | '')}><option value="">None / لا شيء</option>{FACILITIES.map(type => <option key={type} value={type}>{FACILITY_NAMES[type].en} / {FACILITY_NAMES[type].ar}</option>)}</select>}</Field><OffersSwitch roomId={room.id} /></>;
   /** What the block is used for stays when its shop changes, so it lives in the room tags, not in the shop (D093). */
   function setFacility(facility: FacilityType | '') {
     edit('roomTags', current => {
@@ -97,11 +99,7 @@ function ShopEditor({ room, floorId, place }: { room: CurationRoomInfo; floorId:
     edit('places', current => current.filter(item => item.roomId !== room.id));
     // The next tenant must never show this one's discount: its offers end and its switch goes off. What the block is used for (a toilet) stays.
     edit('offers', current => current.some(offer => offer.roomId === room.id) ? current.filter(offer => offer.roomId !== room.id) : current);
-    edit('roomTags', current => {
-      if (current[room.id]?.offers === undefined) return current;
-      const { [room.id]: { offers: _switch, ...tag }, ...rest } = current;
-      return Object.keys(tag).length ? { ...rest, [room.id]: tag } : rest;
-    });
+    edit('roomTags', current => withOffersAllowed(current, room.id, false));
   }
   const removed = [
     shopName(place) && { en: `Name: ${shopName(place)}`, ar: `الاسم: ${shopName(place)}` }, place.logo && { en: 'Logo', ar: 'اللوجو' }, place.photo && { en: 'Photo', ar: 'الصورة' },

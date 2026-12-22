@@ -40,7 +40,7 @@ npm run demo:seed     # writes the demo data into the venue file
 npm run demo:remove   # puts the venue file back as it was before the seed
 ```
 
-The seed adds: ATMs (GF, 01), a second exit (GF), an information desk (02), two QR spots, a screen position `demo`, four sample shops (one "coming soon") and two picture ads. Then:
+The seed adds: ATMs (GF, 01), a second exit (GF), an information desk (02), two QR spots, a screen position `demo`, four sample shops (one "coming soon"), two picture ads and seven offers ([offers.md](offers.md)). Then:
 
 - `/?screen=demo` is the demo screen: it starts at the demo screen point, and shows the ads after 20 s with no input.
 - `/` shows the same places as a visitor page, without the ads.

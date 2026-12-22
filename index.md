@@ -15,6 +15,7 @@ Where things are in this repository. One line each. Start here, then open only w
 | `docs/mall/shops.md` | Shops on blocks, logos, coming soon |
 | `docs/mall/quick-buttons.md` | Quick buttons (toilets, prayer room, ATM, security, exit) and the demo places command |
 | `docs/mall/closures.md` | Closing a lift, an escalator or part of a corridor; one landing per lift and escalator |
+| `docs/mall/offers.md` | Offers: the visitors' tab, the switch per shop, days, the CMS tab |
 | `docs/mall/analytics.md` | Anonymous usage counts and the Reports tab, with a demo numbers command |
 | `docs/KNOWN_ISSUES.md` | Open problems and limits; the mall ones are under "Mall features" |
 

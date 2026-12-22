@@ -172,7 +172,6 @@ omit that connector.
 What is built is described in `docs/mall/`. This list is what is missing, unproven or waiting on a decision.
 
 ### Not built yet
-- Offers (phase 7): data rules exist, the CMS tab is hidden and visitors see nothing.
 - Release work: hosting guide, backup and restore, real points at NAID, accessibility pass, two-week run (T701 to T705).
 
 ### Not proven on real hardware
@@ -210,9 +209,17 @@ What is built is described in `docs/mall/`. This list is what is missing, unprov
 - **`npm run pipeline` writes the old shared landing of floor 02 again.** Run `split_vertical_landings.py` after it (docs/mall/closures.md).
 - A floor published in `/admin` before this keeps its shared landing: its two lifts close together, as "Lift 5", until it is published again. Its escalator is used both ways, so a visitor going up can be led to Escalator 1, which runs down. The steps then say "Take the escalator" without a direction. Publish such a floor again in `/admin`.
 - A phone code scanned from a screen that ran the older version names one lift. The phone then asks "lift or escalator" again.
-- Which lift is left and right, and which escalator goes up, come from the product owner (S15, S16), not from the drawings. Check them once at the building.
+- **"Similar places" can be a poor match for a shop.** Similar is the same facility type, else the same category, and the category "other" also holds the Skylight, the recording rooms and the offices of floor 02. A closed-off demo phone shop in "other" offered the Skylight first and, on a phone, the Chairman's office. Waits on a product decision: offer other shops first, or finer categories.
 - Left and right are said only for two lifts side by side. Three or more in a row are called by name, so they need a sign on the wall.
 - Not checked: a real screen, a real phone, a screen reader, spoken Arabic. The one-minute check was measured on a cloud machine only.
+
+### Offers (D110, D111)
+- **On a screen the tab is inside the room directory, which is closed until someone opens it.** Nothing on the first view says there are offers, so many visitors will miss them. Waits on a product decision, for example an "Offers" button in the bottom row.
+- A phone that stays open does not hear of a newly published offer until it is reloaded. Its days still start and end by themselves.
+- If an offer ends at midnight while someone is reading the tab, the panel goes back to Navigate without a word.
+- A screen without a network goes on counting from its own clock and the last answer of the server. Changing the device's clock in that time moves the day with it, until the next answer.
+- Opening an offer is not counted in the reports; the route it starts is (later idea, spec section 16).
+- Not checked: a real screen, a real phone, a screen reader.
 
 ### Quick buttons and demo places (D093)
 - **No real ATM, second exit or screen position exists yet.** Until staff place them the ATM button is hidden and Exit leads to the Main Entrance only.

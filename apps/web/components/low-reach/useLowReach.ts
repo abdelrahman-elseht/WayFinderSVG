@@ -11,7 +11,7 @@ import { roomName } from '../../lib/display-name';
 import { stepPosition, stepRoomId } from '../../lib/room-stepping';
 import type { PadBridge } from '../map-render/padBridge';
 
-export type LowReachTab = 'rooms' | 'map' | 'route' | 'room';
+export type LowReachTab = 'rooms' | 'offers' | 'map' | 'route' | 'room';
 type StepRoom = { id: string; code: string; name: Record<Language, string>; centroid: Point };
 
 export function useLowReach({ on, language, rooms, selectedId, destinationId, floorId, onSelectRoom, padBridge, reducedMotion }: {

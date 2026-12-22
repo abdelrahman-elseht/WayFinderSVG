@@ -1,0 +1,17 @@
+{
+  "B03-GF-G-01": { "facility": "exit" },
+  "B03-GF-G-22": { "facility": "security" },
+  "B03-GF-G-27": { "facility": "info" },
+  "B03-GF-G-33": { "facility": "prayer" },
+  "B03-01-F-39": { "facility": "prayer" },
+  "B03-GF-G-12": { "facility": "toilet-women" },
+  "B03-GF-G-41": { "facility": "toilet-women" },
+  "B03-01-F-23": { "facility": "toilet-women" },
+  "B03-01-F-48": { "facility": "toilet-women" },
+  "B03-02-S-06": { "facility": "toilet-women" },
+  "B03-GF-G-13": { "facility": "toilet-men" },
+  "B03-GF-G-42": { "facility": "toilet-men" },
+  "B03-01-F-24": { "facility": "toilet-men" },
+  "B03-01-F-44": { "facility": "toilet-men" },
+  "B03-02-S-07": { "facility": "toilet-men" }
+}
