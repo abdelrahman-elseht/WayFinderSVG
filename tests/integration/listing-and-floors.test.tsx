@@ -15,6 +15,7 @@ import gf from '../../data/buildings/B03/GF.json'; import gfGraph from '../../da
 import first from '../../data/buildings/B03/01.json'; import firstGraph from '../../data/buildings/B03/01.graph.json'; import firstContent from '../../content/B03/01.json';
 
 type MapProps = { floor: { id: string }; onSelect: (id: string) => void };
+import { chooseFloor, openPlaces, openPlanning, otherLanguage, shownFloor } from '../fixtures/main-screen';
 const browser = vi.hoisted(() => ({ map: {} as MapProps }));
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn(), replace: vi.fn() }) }));
 vi.mock('next/dynamic', () => ({ default: () => (props: MapProps) => { browser.map = props; return <div data-testid="floor-map" />; } }));
@@ -43,22 +44,21 @@ function mount() {
 }
 const listedIds = () => [...screen.getByTestId('room-directory').querySelectorAll('[data-room-id]')].map(node => node.getAttribute('data-room-id')!);
 const optionValues = (testId: string) => [...(screen.getByTestId(testId) as HTMLSelectElement).options].map(option => option.value);
-const browse = () => fireEvent.click(screen.getByRole('button', { name: 'Browse' }));
-const navigate = () => fireEvent.click(screen.getByRole('button', { name: 'Navigate' }));
-const floorValue = () => (screen.getByTestId('floor-select') as HTMLSelectElement).value;
+const browse = openPlaces;
+const navigate = openPlanning;
+const pickPanelFloor = (id: string) => { fireEvent.click(screen.getByTestId('panel-floor')); fireEvent.click(screen.getByRole('listbox').querySelector(`[data-floor="${id}"]`)!); };
+const floorValue = () => shownFloor();
 
 describe('hidden rooms are not offered in lists', () => {
   it('has the expected hidden rooms on the two floors', () => { expect(HIDDEN).toHaveLength(24 + 23); });
 
-  it('Browse lists 30 rooms on GF and 31 on 01, none of them hidden, and the count and categories follow the list', async () => {
+  it('the panel lists 30 rooms on GF and 31 on 01, none of them hidden, and the count and categories follow the list', async () => {
     mount(); browse();
-    const ground = listedIds(); expect(ground).toHaveLength(30);
-    for (const room of HIDDEN) expect(ground).not.toContain(room.id);
-    expect(screen.getByText('30 spaces')).toBeTruthy();
-    const categories = [...(document.getElementById('category-filter') as HTMLSelectElement).options].map(option => option.value);
-    expect(categories).toContain('circulation'); // Main Entrance
-    fireEvent.click(screen.getByTestId('browse-floor-01')); await waitFor(() => expect(floorValue()).toBe('01'));
-    const level = listedIds(); expect(level).toHaveLength(31); for (const room of HIDDEN) expect(level).not.toContain(room.id);
+    const all = listedIds(); expect(all).toHaveLength(30 + 31); expect(screen.getByTestId('space-count').textContent).toBe('61 spaces');
+    for (const room of HIDDEN) expect(all).not.toContain(room.id);
+    expect(document.querySelector('[role="tab"][data-category="other"]')).toBeTruthy(); // Main Entrance
+    pickPanelFloor('GF'); expect(listedIds()).toHaveLength(30); expect(screen.getByTestId('space-count').textContent).toBe('30 spaces');
+    pickPanelFloor('01'); expect(listedIds()).toHaveLength(31);
   });
 
   it('search never returns a hidden room, and matches in any letter case', () => {
@@ -135,36 +135,27 @@ describe('room names are written by the formatter', () => {
   });
 
   it('Arabic names are untouched', () => {
-    mount(); fireEvent.click(screen.getByTestId('language-toggle')); fireEvent.click(screen.getByRole('button', { name: 'استكشاف' }));
+    mount(); fireEvent.click(otherLanguage()); openPlaces();
     const ar = (gf as unknown as { rooms: { id: string; name: { ar: string } }[] }).rooms.find(room => room.id === 'B03-GF-G-07')!.name.ar;
     expect(screen.getByTestId('room-directory').querySelector('[data-room-id="B03-GF-G-07"]')!.textContent).toContain(ar);
   });
 });
 
 describe('the floor is chosen in one place per UI', () => {
-  it('the Browse tab has GF / 01 / 02-style buttons that follow, and drive, the map floor switch', async () => {
+  it('the panel\'s floor choice filters the list and leaves the map, and the map switch leaves the panel\'s choice', async () => {
     mount(); browse();
-    const group = screen.getByTestId('browse-floors'); expect(group.getAttribute('role')).toBe('group');
-    const buttons = within(group).getAllByRole('button'); expect(buttons.map(button => button.textContent)).toEqual(['Ground FloorGF', 'First Floor01']);
-    expect(screen.getByTestId('browse-floor-GF').getAttribute('aria-pressed')).toBe('true');
-    expect(screen.getByTestId('browse-floor-01').getAttribute('aria-pressed')).toBe('false');
-    // The panel buttons change the floor the map switch shows ...
-    fireEvent.click(screen.getByTestId('browse-floor-01')); await waitFor(() => expect(floorValue()).toBe('01'));
-    expect(screen.getByTestId('browse-floor-01').getAttribute('aria-pressed')).toBe('true'); expect(screen.getByTestId('browse-floor-GF').getAttribute('aria-pressed')).toBe('false');
-    expect(browser.map.floor.id).toBe('01');
-    // ... and the map switch changes the panel buttons.
-    fireEvent.change(screen.getByTestId('floor-select'), { target: { value: 'GF' } });
-    await waitFor(() => expect(screen.getByTestId('browse-floor-GF').getAttribute('aria-pressed')).toBe('true'));
-    expect(browser.map.floor.id).toBe('GF');
-    // The map's own switch is still there.
-    expect(screen.getByTestId('floor-name')).toBeTruthy();
+    pickPanelFloor('01'); expect(floorValue()).toBe('GF'); expect(browser.map.floor.id).toBe('GF');
+    chooseFloor('01'); await waitFor(() => expect(browser.map.floor.id).toBe('01'));
+    expect(screen.getByTestId('panel-floor').textContent).toContain('First Floor');
+    chooseFloor('GF'); await waitFor(() => expect(browser.map.floor.id).toBe('GF'));
+    expect(screen.getByTestId('panel-floor').textContent).toContain('First Floor');
   });
 
-  it('a floor change from the panel clears the destination like the map switch (D051 keeps an explicit start)', async () => {
+  it('a floor change on the map clears the destination (D051 keeps an explicit start)', async () => {
     mount(); navigate();
     fireEvent.change(screen.getByTestId('start-select'), { target: { value: 'B03-GF-G-05' } });
     fireEvent.change(screen.getByTestId('destination-select'), { target: { value: 'B03-GF-G-24' } });
-    browse(); fireEvent.click(screen.getByTestId('browse-floor-01')); await waitFor(() => expect(floorValue()).toBe('01'));
+    chooseFloor('01'); await waitFor(() => expect(floorValue()).toBe('01'));
     navigate();
     expect((screen.getByTestId('destination-select') as HTMLSelectElement).value).toBe('');
     expect((screen.getByTestId('start-select') as HTMLSelectElement).value).toBe('B03-GF-G-05');

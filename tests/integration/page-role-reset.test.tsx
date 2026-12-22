@@ -13,6 +13,7 @@ import content from '../../content/B03/GF.json';
 import firstFloor from '../../data/buildings/B03/01.json';
 import firstGraph from '../../data/buildings/B03/01.graph.json';
 import firstContent from '../../content/B03/01.json';
+import { shownFloor } from '../fixtures/main-screen';
 
 vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
 vi.mock('next/dynamic', () => ({ default: () => () => null }));
@@ -42,6 +43,6 @@ describe('idle reset by page role', () => {
   });
   it('returns to the floor a fresh load shows', async () => {
     await chooseStartThenWait('/?screen=entrance', '01');
-    expect((screen.getByTestId('floor-select') as HTMLSelectElement).value).toBe('01');
+    expect(shownFloor()).toBe('01');
   });
 });

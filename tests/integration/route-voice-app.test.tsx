@@ -16,6 +16,7 @@ import gf from '../../data/buildings/B03/GF.json'; import gfGraph from '../../da
 import first from '../../data/buildings/B03/01.json'; import firstGraph from '../../data/buildings/B03/01.graph.json'; import firstContent from '../../content/B03/01.json';
 
 type MapProps = { onSelect: (id: string) => void };
+import { otherLanguage } from '../fixtures/main-screen';
 const browser = vi.hoisted(() => ({ map: {} as MapProps }));
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn() }) }));
 vi.mock('next/dynamic', () => ({ default: () => (props: MapProps) => { browser.map = props; return <div data-testid="floor-map" />; } }));
@@ -69,7 +70,7 @@ async function openFlow({ language = 'en' as 'en' | 'ar', wps = 2, missing = [] 
   const ground = bundles[0];
   render(<WayfindingApp floorData={ground.floorData} graph={ground.graph} contents={ground.contents as RoomContent[]} floorBundles={bundles}
     routeGraph={multiFloorNavigation(bundles)} floorOptions={bundles.map(bundle => bundle.floorData.floor)} audioService={voice.service} />);
-  if (language === 'ar') fireEvent.click(screen.getByTestId('language-toggle'));
+  if (language === 'ar') fireEvent.click(otherLanguage());
   fireEvent.change(screen.getByTestId('destination-select'), { target: { value: rooms.find(room => room.code === 'F-23')!.id } });
   fireEvent.click(await screen.findByTestId('transition-choice-escalator'));
   await waitFor(() => expect(screen.getByTestId('route-status').className).toContain('ok'));
@@ -163,7 +164,7 @@ describe('the arrow waits for the voice', () => {
     const flow = await openFlow({ wps: 0 });
     flow.toSecondCue();
     const cut = flow.voice.current()!;
-    fireEvent.click(screen.getByTestId('language-toggle')); flow.wait(100);
+    fireEvent.click(otherLanguage()); flow.wait(100);
     expect(cut.reason).toBe('stopped');
     expect(flow.run(() => !!flow.voice.current(), 1000)).toBe(true);
     expect(flow.voice.current()!.language).toBe('ar');
@@ -229,7 +230,7 @@ describe('the floor sentence', () => {
   it.each([
     ['Stop', () => fireEvent.click(screen.getByTestId('playback-stop'))],
     ['mute', () => fireEvent.click(screen.getByTestId('voice-mute-toggle'))],
-    ['a language switch', () => fireEvent.click(screen.getByTestId('language-toggle'))],
+    ['a language switch', () => fireEvent.click(otherLanguage())],
     ['a drag', () => fireEvent.keyDown(screen.getByTestId('route-scrubber-slider'), { key: 'Home' })],
   ])('stops on %s and is not said again', async (_, action) => {
     const flow = await atNotice(); const sentence = flow.voice.current()!;
@@ -260,7 +261,7 @@ describe('a language without an installed voice', () => {
     fireEvent.click(screen.getByTestId('a11y-button'));
     await act(async () => { vi.useRealTimers(); await new Promise(resolve => setTimeout(resolve, 50)); });
     expect(await screen.findByText(HINT)).toBeTruthy();
-    fireEvent.click(screen.getByTestId('language-toggle'));
+    fireEvent.click(otherLanguage());
     expect(screen.queryByText(HINT)).toBeNull();
     expect(screen.queryByText('No English voice is installed on this device.')).toBeNull();
   });

@@ -100,9 +100,13 @@ export function RoomPopup({ bridge, takeFocus, destinationLabel, minimized = fal
       // The directory's tab sits on the workspace edge on the inline-start side, so that side keeps 48 px clear.
       // While a route plays, the caption and scrubber strips stay uncovered: the card's room ends above them.
       const strips = [...workspace.querySelectorAll('.route-captions,.route-scrubber')].map(strip => strip.getBoundingClientRect().top - space.top);
-      bridge.bounds = { left: rtl ? 0 : 48, top: 0, right: rtl ? space.width - 48 : space.width, bottom: Math.min(space.height, ...strips) };
+      // The docked directions panel lies over the start side of the map, outside the workspace's own elements: the card's room starts after it.
+      const dock = document.querySelector('.search-layer[data-open][data-docked] .place-panel')?.getBoundingClientRect();
+      const [docked, inlineStart] = dock && dock.width > 1 ? [true, rtl ? space.right - dock.left : dock.right - space.left] : [false, 0];
+      const start = Math.max(48, docked ? inlineStart : 0);
+      bridge.bounds = { left: rtl ? 0 : start, top: 0, right: space.width - (rtl ? start : 0), bottom: Math.min(space.height, ...strips) };
       // Edge controls and the open directory drawer: the card is placed off them.
-      bridge.avoid = [...workspace.querySelectorAll('.map-control-stack,.directory-shell,.directory-toggle,.qa-button,.lr-toggle,.quick-places')].map(item => item.getBoundingClientRect())
+      bridge.avoid = [...workspace.querySelectorAll('.map-control-stack,.search-bar,.search-layer[data-open] .place-panel,.qa-button,.lr-toggle,.quick-places')].map(item => item.getBoundingClientRect())
         .filter(r => r.width > 1 && r.height > 1).map(r => ({ left: r.left - space.left, top: r.top - space.top, right: r.right - space.left, bottom: r.bottom - space.top }));
       bridge.canvasLeft = canvas ? canvas.left - space.left : 0; bridge.canvasTop = canvas ? canvas.top - space.top : 0;
       const maxHeight = Math.max(240, bridge.bounds.bottom - 2 * POPUP.margin);
@@ -146,7 +150,8 @@ export function RoomPopup({ bridge, takeFocus, destinationLabel, minimized = fal
       const active = document.activeElement;
       if (active && active !== document.body && !card.current?.contains(active)) return; // focus already moved on by the visitor
       const back = opener && opener.isConnected && !card.current?.contains(opener) ? opener : [...document.querySelectorAll<HTMLElement>('[data-room-id]')].find(item => item.dataset.roomId === id);
-      back?.focus({ preventScroll: true });
+      // A tile in the panel that has closed since cannot take the focus: the search field that opens the panel does.
+      (back && back.checkVisibility?.({ visibilityProperty: true }) === false ? document.querySelector<HTMLElement>('[data-testid="search-open"]') : back)?.focus({ preventScroll: true });
     };
   }, [room.id]);
 

@@ -353,6 +353,7 @@ User request 2026-12-21: tidy the CMS page order so it is easy to use (the kiosk
 
 User request 2026-12-21: (1) the side panel and Low reach each get ONE place that chooses the floor and the block (the floor switch inside the main map stays); (2) corridors, stairs, lobbies, storage, IT and service rooms are not offered in lists; (3) the writing on the blocks is unified ("Stairs" not "STAIRS", "VIP" not "Vip").
 
+- (Floor selector and side panel replaced on the kiosk by D162.)
 - **Floor selector.** Side panel, Browse tab: `BrowseFloors.tsx`, segmented buttons (bilingual floor name over the floor id, `aria-pressed`, real buttons, so Tab and Enter/Space work) above search, category filter and the list. It calls the same `changeFloor` as the map's `FloorSwitch`; one `floorId` state, so both always agree. `FloorSwitch` is untouched. Low reach: the `lr-floors` group (`lr-floor-<id>` test ids kept) moved from `MapPane` to the top of `RoomsPane`'s filter column, so floor and room are chosen in the Rooms section; `MapPane` keeps the pad and the stepper. Every control is still inside the strip (D036), 72 px targets. The filter column now scrolls on its own when it is taller than the strip. `changeFloor` is unchanged (clears destination, selection and route, D051 keeps an explicit start).
 - **Hide rules.** `lib/listing-visibility.ts`: one `HIDE_RULES` table (id, description, whole-word case-insensitive pattern on `name.en`), `isListedDestination(room)`, `listedRooms`, `withSelectedRoom`. Hidden: corridors (incl. SERVICE CORRIDOR), stairs (Stair, Stairs, STAIR nn), lobbies (Lobby, Elevator Lobby), storage/store, IT room, archives, pantry, valve room, garbage chute, copy room, electrical/Elect room, kitchen/kitchenette (amendment below). Listed on purpose: Main Entrance (default start), HVAC Cabinet, Control Room, AV Control Room, Services, Service, Service Room, toilets, offices, labs, public places, changing rooms. Result: GF 54 -> 30, 01 54 -> 31, 02 25 -> 13 listed rooms (59 of 133 hidden); Navigate start and destination selects offer 75 options (default + 30 + 31 + 13).
 - **Amendment 2026-12-21:** Kitchen (G-20) and Kitchenette (S-25) are hidden too, at the user's request (one new `kitchen` rule, pattern `kitchen(ette)?`). Counts before the amendment were GF 31, 01 31, 02 14 (57 hidden) and 77 select options. Both blocks stay on the map and a tap still opens their cards; map, data, content and routing are untouched. Tests: `listing-visibility.test.ts` (rule cases, G-20 and S-25 hidden, new totals), `listing-and-floors.test.tsx` and `low-reach.test.tsx` (counts; the include-override test now uses G-19 Service), e2e `wayfinding.qa.spec.ts` and `low-reach.spec.ts` updated, not run.
@@ -708,3 +709,17 @@ User report: the voice is cut, above all at a floor change; the floor notice sho
 - The last step says "You have arrived at {name}." on the screen and in the voice. The note about an unverified approach stays, under it. A partial route never says "arrived".
 - Phone: the route header stays in view, a floor change names both floors ("Now: X, next: Y"), and the quick buttons go to two rows on narrow phones.
 - After a reset, focus goes to the search only when the reset was pressed by keyboard or a screen reader.
+
+## D162 - The main screen: map first, search on top (2026-12-22, replaces the side panel and the floor selector of D061)
+
+Chosen by the product owner from drawings (main screen 1A, search panel C). Code: `components/search/`, `components/language/`; layout and tokens in `search.css`.
+
+- The map fills the screen. At the top a search field with "All places"; at the bottom one row: Low reach and Accessibility, quick places, floor buttons. The side panel and its tab are gone.
+- **Language:** both names, English and العربية, always visible opposite the logo, on every screen. One component, `LanguageSwitch`.
+- **Search panel:** the floor choice is a dropdown in the field, beside the close button. Categories are one row that slides and never wraps; a category's own sub-categories get a second row when it has some. Places stand three across (two or one on narrow screens) under floor headings, the visitor's floor first.
+- **The dropdown filters the list only.** The buttons at the bottom change the map. The panel opens on "All floors", so nobody misses a place because it is on another floor.
+- **Small picture of the place:** photo, else logo, else the piece of the floor drawing with the room dark, else a dot. Nothing is invented for a place without a photo.
+- "Reset route / start" shows only when there is something to reset.
+- **After "Go there"** the written directions open at the side by themselves, from 1024 px wide. Closed by the visitor, they stay closed for that route. The full route screen (2A) replaces this later.
+- Escape, the close button and a tap on the map close the panel, and the keyboard goes back to the field.
+- Categories still come from `Room.category` through `lib/place-categories.ts`. The names and groups that staff can edit come next; that will reverse "No finer categories" in D067.

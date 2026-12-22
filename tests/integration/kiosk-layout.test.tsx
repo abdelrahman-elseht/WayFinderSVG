@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 // Covers D042 in apps/web/components/WayfindingApp.tsx: the map screen carries no legend, status strip, floor overview or empty-state card;
-// the floor switch sits in the map's bottom row (D049: bottom-right, beside the route bar and the Low reach and accessibility buttons); the status and notice texts are gone (user instruction, D042); the directory starts closed.
+// the floor switch sits in the map's bottom row (D049: bottom-right, beside the route bar and the Low reach and accessibility buttons); the status and notice texts are gone (user instruction, D042); the place panel starts closed.
 import React from 'react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
@@ -10,6 +10,7 @@ import { syntheticCorner } from '../fixtures/routing';
 import floorJson from '../../data/buildings/B03/GF.json';
 import contentJson from '../../content/B03/GF.json';
 
+import { otherLanguage } from '../fixtures/main-screen';
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn(), replace: vi.fn() }) }));
 vi.mock('next/dynamic', () => ({ default: () => () => <div /> }));
 beforeEach(() => {
@@ -33,14 +34,13 @@ it('has none of the removed blocks on the map screen', () => {
 it('keeps the floor switch out of the header and puts it in the map bottom row (D049)', () => {
   const { container } = renderApp();
   const header = screen.getByRole('banner');
-  expect(within(header).queryByTestId('floor-select')).toBeNull();
-  expect(within(header).queryByTestId('floor-name')).toBeNull();
-  expect(within(header).getByTestId('reset-kiosk')).toBeTruthy();
+  expect(within(header).queryByTestId('floor-switch')).toBeNull();
+  // Reset shows only once there is something to reset (main-screen.test.tsx presses through to it).
+  expect(within(header).queryByTestId('reset-kiosk')).toBeNull();
   const row = container.querySelector('.map-workspace > .map-bottom-row')!;
   expect(row).not.toBeNull();
-  expect(within(row as HTMLElement).getByTestId('floor-name').textContent).toBe('Ground Floor');
-  const select = within(row as HTMLElement).getByTestId('floor-select');
-  expect(select.getAttribute('aria-label')).toBe('Floor');
+  const floors = within(row as HTMLElement).getByRole('group', { name: 'Floor' });
+  expect(floors.querySelector('[aria-pressed="true"]')!.getAttribute('aria-label')).toBe('Ground Floor');
   // The switch is the last item of the row (bottom-right), after the route dock that fills the space between.
   expect(row.lastElementChild!.classList.contains('map-floor-switch')).toBe(true);
   expect(row.querySelector('.route-dock')).not.toBeNull();
@@ -50,10 +50,10 @@ it('keeps the floor switch out of the header and puts it in the map bottom row (
 
 it('keeps the floor switch usable by keyboard and in Arabic', () => {
   renderApp();
-  const select = screen.getByTestId('floor-select') as HTMLSelectElement;
-  select.focus(); expect(document.activeElement).toBe(select);
-  fireEvent.click(screen.getByTestId('language-toggle'));
-  expect(screen.getByTestId('floor-name').textContent).not.toBe('Ground Floor');
+  const button = screen.getByTestId('floor-switch').querySelector('button')!;
+  button.focus(); expect(document.activeElement).toBe(button);
+  fireEvent.click(otherLanguage());
+  expect(screen.getByTestId('floor-switch').querySelector('[aria-pressed="true"]')!.getAttribute('aria-label')).not.toBe('Ground Floor');
 });
 
 it('carries no status or notice text (removed on the user\'s instruction, D042)', () => {
@@ -62,11 +62,11 @@ it('carries no status or notice text (removed on the user\'s instruction, D042)'
   expect(container.querySelector('.campus-tag,.notices-button,.notices-panel')).toBeNull();
 });
 
-it('starts with the directory drawer closed and opens it from its tab', () => {
+it('starts with the place panel closed and opens it from the search field', () => {
   const { container } = renderApp();
-  const tab = container.querySelector('.directory-toggle')!;
-  expect(container.querySelector('.directory-shell')!.classList.contains('is-collapsed')).toBe(true);
-  expect(tab.getAttribute('aria-expanded')).toBe('false');
-  fireEvent.click(tab);
-  expect(container.querySelector('.directory-shell')!.classList.contains('is-collapsed')).toBe(false);
+  const field = screen.getByTestId('search-open');
+  expect(container.querySelector('.wayfinding-app')!.hasAttribute('data-directory-open')).toBe(false);
+  expect(field.getAttribute('aria-expanded')).toBe('false');
+  fireEvent.click(field);
+  expect(container.querySelector('.wayfinding-app')!.hasAttribute('data-directory-open')).toBe(true);
 });

@@ -14,6 +14,7 @@ import { testPoint, testSpots } from '../fixtures/venue-points';
 import floor from '../../data/buildings/B03/GF.json';
 import graph from '../../data/buildings/B03/GF.graph.json';
 import content from '../../content/B03/GF.json';
+import { openPlaces, openPlanning } from '../fixtures/main-screen';
 
 vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh: vi.fn(), push: vi.fn(), replace: vi.fn() }) }));
 vi.mock('next/dynamic', () => ({ default: () => () => <div data-testid="floor-map-stub" /> }));
@@ -42,10 +43,10 @@ const counts = async () => { await act(async () => { await new Promise(resolve =
 
 describe('usage counts of places', () => {
   it('sends a searched and a chosen point by its published id', async () => {
-    fireEvent.click(screen.getByRole('button', { name: 'Browse' }));
+    openPlaces();
     fireEvent.change(document.getElementById('room-search')!, { target: { value: 'iBANK' } });
     fireEvent.click(screen.getByTestId('room-directory').querySelector('[data-room-id]')!);
-    fireEvent.click(screen.getByRole('button', { name: 'Navigate' }));
+    openPlanning();
     fireEvent.change(screen.getByTestId('destination-select'), { target: { value: 'point:atm1' } });
     expect(await counts()).toEqual(['place-from-search|atm1|screen', 'route-start|atm1|screen']);
   }, 30_000);

@@ -26,7 +26,7 @@ Where things are in this repository. One line each. Start here, then open only w
 | Path | What it is |
 | --- | --- |
 | `apps/web/app/` | Next.js pages (`/`, `/q/<point>`, `/r`, `/cms`, `/cms/print`, `/admin`) and API routes |
-| `apps/web/components/` | UI: map, directory, accessibility, CMS (`admin/`, see its `INDEX.md`; `admin/venue/`), ads, idle, venue |
+| `apps/web/components/` | UI: map, main screen and search (`search/`), language switch (`language/`), accessibility (`a11y/`, `low-reach/`), CMS (`admin/`, see its `INDEX.md`; `admin/venue/`), ads, idle, venue |
 | `apps/web/lib/` | Logic without UI: stores, routing preparation, venue rules (`venue/`); see `INDEX.md` inside |
 | `apps/web/public/` | Static files served to the browser |
 | `packages/` | Shared packages: `map-engine` (types; `media.ts`: the pictures and videos of a room or shop), `routing`, `search`, `i18n`, `audio` |

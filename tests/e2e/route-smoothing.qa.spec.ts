@@ -12,7 +12,7 @@ for (const [from, to] of pairs) {
     const errors: string[] = [];
     page.on('pageerror', error => errors.push(error.message));
     await page.goto('/');
-    await expect(page.getByRole('combobox', { name: 'Floor', exact: true })).toHaveValue(floor);
+    await expect(page.getByTestId(`floor-${floor}`)).toHaveAttribute('aria-pressed', 'true');
     await page.waitForFunction(() => ((window as unknown as { __roofNames?: { labels: () => unknown[] } }).__roofNames?.labels().length ?? 0) > 5);
     // The Corridor 1 start is not in the start select (D061): tap its block, then Start from there; the destination comes from the select.
     const startSelect = page.getByTestId('start-select');

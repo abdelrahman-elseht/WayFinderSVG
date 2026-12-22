@@ -7,6 +7,7 @@ import fs from 'node:fs';
 import { isListedDestination } from '../../apps/web/lib/listing-visibility';
 import path from 'node:path';
 import { expect, test, type Locator, type Page } from '@playwright/test';
+import { switchLanguage } from './main-screen';
 
 const OUT = path.resolve(process.env.D9_OUT || 'artifacts/perf/d9-low-reach-2026-12-14');
 const SETTINGS_STORE = process.env.D9_SETTINGS_STORE || 'E:\\tmp\\waysvg\\stores\\kiosk-settings.json';
@@ -34,7 +35,7 @@ async function open(page: Page, stored: Record<string, unknown> = {}, language: 
   page.on('pageerror', error => errors.push(String(error)));
   await page.goto('/', { waitUntil: 'networkidle' });
   await expect(page.getByTestId('floor-map')).toHaveAttribute('data-drawing-ready', 'true', { timeout: 30000 });
-  if (language === 'ar') { await page.getByTestId((await page.getByTestId('low-reach-strip').count()) ? 'lr-language' : 'language-toggle').click(); await expect(page.locator('html')).toHaveAttribute('dir', 'rtl'); }
+  if (language === 'ar') { await switchLanguage(page); await expect(page.locator('html')).toHaveAttribute('dir', 'rtl'); }
   return errors;
 }
 

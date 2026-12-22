@@ -1,6 +1,7 @@
 import { readFileSync, mkdirSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 import { cardAction } from './helpers/tap-room';
+import { switchLanguage } from './main-screen';
 
 /** A listed room comes from the select; corridors, stairs, storage and the like are not in the selects (D061), so their block is tapped. */
 async function chooseRoom(page: Page, role: 'start' | 'destination', id: string) {
@@ -105,7 +106,7 @@ test('G-39/G-40 stay disconnected in both directions', async ({ page }) => {
 
 test('Arabic RTL, keyboard route selection, reduced motion and accessible-only filtering remain usable', async ({ page }) => {
   await page.goto('/');
-  await page.getByTestId('language-toggle').click();
+  await switchLanguage(page);
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
   await expect(page.getByTestId('navigation-v2-diagnostic-banner')).toBeVisible();
   await page.screenshot({ path: `${artifactDirectory}/arabic-rtl-default.png`, fullPage: true });

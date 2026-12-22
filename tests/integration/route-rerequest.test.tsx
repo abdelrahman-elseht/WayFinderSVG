@@ -10,6 +10,7 @@ import { a11yStore } from '../../apps/web/components/a11y/a11y-store';
 import floorJson from '../../data/buildings/B03/GF.json';
 import graphJson from '../../data/buildings/B03/GF.graph.json';
 import contentJson from '../../content/B03/GF.json';
+import { openPlaces } from '../fixtures/main-screen';
 
 (globalThis as unknown as { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn(), replace: vi.fn() }) }));
@@ -29,9 +30,9 @@ const routeOk = () => waitFor(() => expect(screen.getByTestId('route-status').cl
 describe('Go there on the route that is already shown', () => {
   it('normal mode: restarts playback like the first Go there (the line is not left hidden)', async () => {
     mount();
-    fireEvent.click(screen.getByRole('button', { name: 'Browse' }));
+    openPlaces();
     const goHere = async (id: string) => {
-      if (!screen.queryByTestId('room-directory')) fireEvent.click(screen.getByRole('button', { name: 'Browse' }));
+      if (!screen.queryByTestId('room-directory')) openPlaces();
       fireEvent.click(screen.getByTestId('room-directory').querySelector(`[data-room-id="${id}"]`)!);
       fireEvent.click(within(await screen.findByTestId('room-details')).getByRole('button', { name: 'Go there' }));
     };
@@ -44,7 +45,7 @@ describe('Go there on the route that is already shown', () => {
     a11yStore.set({ reducedMotion: true } as never);
     mount();
     const goHere = async (id: string) => {
-      if (!screen.queryByTestId('room-directory')) fireEvent.click(screen.getByRole('button', { name: 'Browse' }));
+      if (!screen.queryByTestId('room-directory')) openPlaces();
       fireEvent.click(screen.getByTestId('room-directory').querySelector(`[data-room-id="${id}"]`)!);
       fireEvent.click(within(await screen.findByTestId('room-details')).getByRole('button', { name: 'Go there' }));
     };

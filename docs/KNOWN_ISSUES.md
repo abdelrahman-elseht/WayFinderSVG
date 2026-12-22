@@ -233,6 +233,13 @@ What is built is described in `docs/mall/`. This list is what is missing, unprov
 - The card can grow by about 32 px when the voice opens More.
 - **Seen, cause not found:** at 3840x2160 in English the card closed by itself just after Listen, in 2 of 3 automated runs on a slow machine without a graphics card. Not seen in 6 further runs of the same steps (2 of them slowed down 3 and 6 times), nor at 1920x1080. Steps: demo screen, open G-24, More twice, swipe three times, open and close the large picture, Listen. Watch for it on a real 4K kiosk.
 
+### Main screen (D162)
+- Below 1024 px wide (not the phone page) the written directions do not open after "Go there". The visitor opens the search field and presses Change to see them. The route screen (2A) solves this.
+- The directions panel keeps the older controls (its own pause, stop and reset). They go with the route screen.
+- With enlarged text on a small screen fewer places are visible at once: one full row at 1366x768 and 640x900. The list scrolls.
+- No category has sub-categories yet, so the second row is tested but not seen in use.
+- Old browser tests: 9 of `wayfinding.qa` fail, 8 as before this work; the ninth (screenshots) now gets further and stops at a check for the Noto Sans Arabic font, which the app does not use (D017). `floor-01.qa` expects a screen without a preset starting point and also failed before.
+
 ### Content studio (D160)
 - Pictures and videos are put in order with the Earlier and Later buttons. Drag and drop comes with the redesign.
 - The sign-language video of a room is not shown on a shop placed on it. Shops get their own field with the redesign.

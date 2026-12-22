@@ -12,6 +12,7 @@ import graphJson from '../../data/buildings/B03/GF.graph.json';
 import contentJson from '../../content/B03/GF.json';
 
 (globalThis as unknown as { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+import { otherLanguage } from '../fixtures/main-screen';
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn(), replace: vi.fn() }) }));
 vi.mock('next/dynamic', () => ({ default: () => () => <div data-testid="isolated-map-stub" /> }));
 afterEach(() => { cleanup(); a11yStore._resetForTests(); });
@@ -61,7 +62,7 @@ describe('keyboard access', () => {
 
   it('searches Arabic text', async () => {
     const user = mount();
-    await user.click(screen.getByTestId('language-toggle'));
+    await user.click(otherLanguage());
     await user.click(screen.getByRole('link', { name: 'ابحث عن وجهة' }));
     await user.keyboard('قاعة');
     expect(within(screen.getByRole('list', { name: 'النتائج' })).getAllByRole('button').some(b => b.textContent!.includes('قاعة المحاضرات'))).toBe(true);
@@ -134,7 +135,7 @@ describe('keyboard access', () => {
 
   it('works in Arabic with RTL and Arabic labels', async () => {
     const user = mount();
-    await user.click(screen.getByTestId('language-toggle'));
+    await user.click(otherLanguage());
     await user.click(screen.getByRole('link', { name: 'ابحث عن وجهة' }));
     await user.keyboard('قاعة المحاضرات{Enter}');
     await waitFor(() => expect(screen.getByRole('button', { name: 'ابدأ المسار' })).toBeTruthy());

@@ -2,20 +2,22 @@ import { test, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { cardAction } from './helpers/tap-room';
+import { switchLanguage, openPlaces, openPlanning, panelFloor, choosePlace } from './main-screen';
 
 const artifacts = 'artifacts/qa/floor-01';
 mkdirSync(artifacts, { recursive: true });
 async function ready(page: Page) {
   await page.goto('/');
-  await expect(page.getByRole('combobox', { name: 'Floor', exact: true })).toHaveValue('01');
+  await expect(page.getByTestId('floor-01')).toHaveAttribute('aria-pressed', 'true');
   await page.waitForFunction(() => ((window as unknown as { __roofNames?: { labels: () => unknown[] } }).__roofNames?.labels().length ?? 0) > 5);
   await page.evaluate(() => document.fonts.ready);
 }
 async function browse(page: Page) {
-  await page.getByRole('button', { name: 'Browse', exact: true }).click();
+  await openPlaces(page); await panelFloor(page, '01');
   await expect(page.getByTestId('room-directory').locator('[data-room-id]')).toHaveCount(31); // 54 blocks, 23 corridors/stairs/lobbies/storage/IT/service rooms are not listed (D061)
 }
 async function journey(page: Page, start = 'F-01', end = 'F-50') {
+  if (!await page.getByTestId('start-select').isVisible()) await openPlanning(page);
   await page.getByTestId('start-select').selectOption(`B03-01-${start}`);
   await page.getByTestId('destination-select').selectOption(`B03-01-${end}`);
   await expect(page.getByTestId('route-status')).toHaveClass(/\bok\b/);
@@ -54,15 +56,15 @@ test('all mapped entries, code and Arabic search, keyboard and candidate source 
   await library.focus(); await page.keyboard.press('Enter');
   await expect(page.getByTestId('room-details').getByRole('heading')).toHaveText('Library');
   await shot(page, 'selection-en');
-  await page.getByTestId('language-toggle').click();
+  await switchLanguage(page);
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
   await page.getByRole('searchbox').fill('الْمَكْتَبَة');
   await expect(page.getByTestId('room-directory').locator('[data-room-id]')).toHaveCount(1);
   await expect(page.getByTestId('room-details').getByRole('heading')).toHaveText('المكتبة');
   await shot(page, 'selection-ar');
-  await page.getByTestId('language-toggle').click();
+  await switchLanguage(page);
   await page.getByRole('searchbox').fill('F-11');
-  await page.getByTestId('room-directory').locator('[data-room-id="B03-01-F-11"]').click();
+  await choosePlace(page, 'B03-01-F-11');
   await expect(page.getByTestId('room-details')).toContainText('Room outline not yet verified');
   await expect(page.getByTestId('room-details').locator('.room-preview svg polygon')).toHaveCount(1);
   await expect(page.getByTestId('room-details').locator('.room-preview svg circle')).toHaveCount(0);
@@ -79,11 +81,11 @@ test('cross-seam route and reverse preserve qualifications, RTL and no metric cl
   await expect(page.getByTestId('arrival-note')).toContainText('mapped corridor approach');
   await expect(page.getByTestId('route-status')).not.toContainText('You have arrived at your destination.');
   await shot(page, 'route-en');
-  await page.getByTestId('language-toggle').click();
+  await switchLanguage(page);
   await expect(page.locator('html')).toHaveAttribute('lang', 'ar');
   await expect(page.getByTestId('arrival-note')).toContainText('نقطة الاقتراب');
   await shot(page, 'route-ar');
-  await page.getByTestId('language-toggle').click();
+  await switchLanguage(page);
   await expect(page.getByTestId('destination-select')).toHaveValue('B03-01-F-50');
   await journey(page, 'F-50', 'F-01');
   await expect(page.getByTestId('route-status')).toContainText('Starting point: Route ends at the mapped corridor approach');
@@ -107,7 +109,7 @@ test('hearing to intellectual difficulties uses the repaired southern corridor i
   await journey(page, 'F-20', 'F-34');
   await expect(page.getByTestId('route-status').locator('progress')).toHaveAttribute('value', '1');
   await shot(page, 'route-hearing-to-intellectual-en');
-  await page.getByTestId('language-toggle').click();
+  await switchLanguage(page);
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
   await expect(page.getByTestId('route-status')).toHaveClass(/\bok\b/);
   await shot(page, 'route-hearing-to-intellectual-ar');
@@ -165,9 +167,9 @@ test('shared suite approach has explicit bilingual changing-room qualification',
   await ready(page); await journey(page, 'F-01', 'F-12');
   await expect(page.getByTestId('arrival-note')).toContainText('suite');
   await shot(page, 'qualified-en');
-  await page.getByTestId('language-toggle').click();
+  await switchLanguage(page);
   await expect(page.getByTestId('arrival-note')).toContainText('جناح');
-  await page.getByTestId('language-toggle').click();
+  await switchLanguage(page);
   await journey(page, 'F-12', 'F-50');
   await expect(page.getByTestId('route-status')).toContainText('Starting point:');
   await expect(page.getByTestId('route-status')).toContainText('suite');
@@ -202,19 +204,19 @@ test('five English/Arabic directory, selection and route states pass axe WCAG AA
   }
   await audit('directory-en');
   await page.getByRole('searchbox').fill('F-31');
-  await page.getByTestId('room-directory').locator('[data-room-id="B03-01-F-31"]').click();
+  await choosePlace(page, 'B03-01-F-31');
   await audit('selection-en');
-  await page.getByTestId('language-toggle').click(); await audit('selection-ar');
+  await switchLanguage(page); await audit('selection-ar');
   await page.getByTestId('reset-kiosk').click(); await audit('directory-ar');
-  await page.getByTestId('language-toggle').click();
-  await page.getByRole('button', { name: 'Navigate', exact: true }).click();
+  await switchLanguage(page);
+  await openPlanning(page);
   await journey(page); await audit('route-en');
   writeFileSync(`${artifacts}/axe.json`, JSON.stringify(results, null, 2));
 });
 
 test('Arabic mobile, forced colors and 200% text retain usable controls without overflow', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await ready(page); await browse(page); await page.getByTestId('language-toggle').click();
+  await ready(page); await browse(page); await switchLanguage(page);
   await page.getByRole('searchbox').fill('المكتبة');
   await expect(page.getByTestId('room-directory').locator('[data-room-id]')).toHaveCount(1);
   await shot(page, 'mobile-ar');
@@ -241,7 +243,7 @@ test('WebGL-disabled fallback retains all source-label destinations', async ({ p
   await expect(page.locator('.map-fallback img')).toBeVisible();
   await browse(page);
   await page.getByRole('searchbox').fill('F-31');
-  await page.getByTestId('room-directory').locator('[data-room-id="B03-01-F-31"]').click();
+  await choosePlace(page, 'B03-01-F-31');
   await expect(page.getByTestId('room-details')).toContainText('Library');
   await shot(page, 'webgl-fallback');
 });

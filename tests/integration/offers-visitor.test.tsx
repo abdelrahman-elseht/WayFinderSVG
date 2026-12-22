@@ -11,6 +11,7 @@ import { a11yStore } from '../../apps/web/components/a11y/a11y-store';
 import { publishedFloorBundles } from '../../apps/web/lib/published-floors';
 import { emptyVenue, publicVenue, type VenueClosure, type VenueData, type VenueOffer, type VenueResponse } from '../../apps/web/lib/venue';
 
+import { openPlaces, otherLanguage } from '../fixtures/main-screen';
 const router = vi.hoisted(() => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn() }));
 vi.mock('next/navigation', () => ({ useRouter: () => router }));
 vi.mock('next/dynamic', () => ({ default: () => () => <div data-testid="floor-map" /> }));
@@ -37,7 +38,7 @@ function mount(data: Partial<VenueData>, { serverTime = NOON, closures = [] as V
 }
 const chosen = () => (screen.getByTestId('destination-select') as HTMLSelectElement).value;
 const routeText = async () => { await waitFor(() => expect(screen.getByTestId('route-status').className).toContain('ok')); return screen.getByTestId('route-steps').textContent; };
-const openTab = () => fireEvent.click(screen.getByTestId('offers-tab'));
+const openTab = () => fireEvent.click(screen.getAllByTestId('quick-offers')[0]);
 
 it('asks for no picture before the tab opens, and one touch gives the same route as "Go there"', async () => {
   mount({ offers: [offer('one', LAB, { image: PICTURE, details: { en: 'Until noon', ar: '' } })], roomTags: allow(LAB) });
@@ -45,7 +46,7 @@ it('asks for no picture before the tab opens, and one touch gives the same route
   const card = screen.getByTestId('offer'); expect(card.querySelector('img')!.getAttribute('src')).toBe(PICTURE); expect(card.textContent).toContain('SAMPLE one'); expect(card.textContent).toContain('Until noon'); expect(card.textContent).toContain('G-43 · Ground Floor');
   fireEvent.click(card); expect(chosen()).toBe(LAB); const fromOffer = await routeText();
   fireEvent.click(screen.getByTestId('reset-kiosk')); expect(chosen()).toBe('');
-  fireEvent.click(screen.getByText('Browse')); fireEvent.click(document.querySelector(`[data-testid="room-directory"] [data-room-id="${LAB}"]`)!);
+  openPlaces(); fireEvent.click(document.querySelector(`[data-testid="room-directory"] [data-room-id="${LAB}"]`)!);
   fireEvent.click(within(await screen.findByTestId('room-details')).getByRole('button', { name: 'Go there' }));
   expect(await routeText()).toBe(fromOffer);
 });
@@ -56,28 +57,28 @@ it('leaves no trace without a live offer: no tab, no mark, no Low reach section'
     { offers: [offer('shut', LAB)], roomTags: allow(LAB), places: [{ roomId: LAB, floorId: 'GF', name: { en: 'SAMPLE', ar: '' }, category: 'public', logo: null, photo: null, description: { en: '', ar: '' }, status: 'coming-soon' }] },
   ];
   for (const state of states) {
-    mount(state); expect(screen.queryByTestId('offers-tab')).toBeNull(); expect(screen.queryAllByTestId('quick-offers')).toHaveLength(0); expect(document.querySelectorAll('.mode-tabs button')).toHaveLength(2);
-    fireEvent.click(screen.getByText('Browse')); expect(screen.queryAllByTestId('offer-mark')).toHaveLength(0);
+    mount(state); expect(screen.queryByTestId('offers-title')).toBeNull(); expect(screen.queryAllByTestId('quick-offers')).toHaveLength(0); expect(document.querySelector('#directory [data-testid="offer-list"]')).toBeNull();
+    openPlaces(); expect(screen.queryAllByTestId('offer-mark')).toHaveLength(0);
     fireEvent.click(screen.getByTestId('low-reach-toggle')); expect(screen.queryByTestId('lr-tab-offers')).toBeNull(); cleanup(); a11yStore._resetForTests();
   }
 });
 
 it('has a button in the bottom row that opens the list at once, and none in Low reach, whose own section button is in that row', async () => {
   mount({ offers: [offer('one', LAB)], roomTags: allow(LAB) }); const button = screen.getAllByTestId('quick-offers')[0]; expect(button.textContent).toBe('Offers');
-  expect(document.querySelector('.directory-shell')!.className).toContain('is-collapsed'); fireEvent.click(button);
-  expect(document.querySelector('.directory-shell')!.className).not.toContain('is-collapsed'); expect(screen.getByTestId('offers-tab').getAttribute('aria-pressed')).toBe('true'); expect(document.activeElement).toBe(screen.getByTestId('offers-tab'));
+  expect(screen.getByTestId('search-open').getAttribute('aria-expanded')).toBe('false'); fireEvent.click(button);
+  expect(screen.getByTestId('search-open').getAttribute('aria-expanded')).toBe('true'); expect(document.activeElement).toBe(screen.getByTestId('offers-title'));
   fireEvent.click(screen.getByTestId('offer')); expect(chosen()).toBe(LAB); await routeText();
   fireEvent.click(screen.getByTestId('low-reach-toggle')); expect(screen.queryByTestId('quick-offers')).toBeNull(); expect(screen.getByTestId('lr-tab-offers')).toBeTruthy();
 });
 
 it('marks the shop in the list, the keyboard search and on its card, with the name the mall gave the tab', async () => {
   mount({ offers: [offer('one', LAB)], roomTags: allow(LAB), settings: { ...emptyVenue().settings, offersLabel: { en: 'Events', ar: 'الفعاليات' } } });
-  expect(screen.getByTestId('offers-tab').textContent).toBe('Events');
-  fireEvent.click(screen.getByText('Browse')); const marks = screen.getAllByTestId('offer-mark'); expect(marks).toHaveLength(1);
+  openTab(); expect(screen.getByTestId('offers-title').textContent).toBe('Events');
+  openPlaces(); const marks = screen.getAllByTestId('offer-mark'); expect(marks).toHaveLength(1);
   const row = marks[0].closest('button')!; expect(row.dataset.roomId).toBe(LAB); expect(marks[0].textContent).toBe('Events');
   fireEvent.change(document.querySelector('.kb-nav input')!, { target: { value: 'g-43' } }); expect(document.querySelector('.kb-match')!.textContent).toMatch(/, Events$/);
   fireEvent.click(row); expect(within(await screen.findByTestId('room-details')).getByTestId('offer-mark').textContent).toBe('Events');
-  fireEvent.click(screen.getByTestId('language-toggle')); expect(screen.getByTestId('offers-tab').textContent).toBe('الفعاليات');
+  fireEvent.click(otherLanguage()); openTab(); expect(screen.getByTestId('offers-title').textContent).toBe('الفعاليات');
 });
 
 it('opens the lift choice first for another floor, and says so when a closure cuts the shop off', async () => {
@@ -101,6 +102,6 @@ it('ends at midnight in the venue by the server\'s clock, though the device cloc
   vi.useFakeTimers({ toFake: ['Date', 'setInterval', 'clearInterval'], now: Date.parse('2020-01-01T00:00:00Z') });
   mount({ offers: [offer('one', LAB)], roomTags: allow(LAB) }, { serverTime: Date.parse('2026-12-20T21:59:00Z') }); openTab(); expect(screen.getByTestId('offer')).toBeTruthy();
   await act(async () => { vi.advanceTimersByTime(40_000); }); expect(screen.getByTestId('offer')).toBeTruthy();
-  await act(async () => { vi.advanceTimersByTime(40_000); }); expect(screen.queryByTestId('offer')).toBeNull(); expect(screen.queryByTestId('offers-tab')).toBeNull();
+  await act(async () => { vi.advanceTimersByTime(40_000); }); expect(screen.queryByTestId('offer')).toBeNull(); expect(screen.queryByTestId('offers-title')).toBeNull();
   expect(screen.getByTestId('destination-select')).toBeTruthy(); // the panel falls back to Navigate, never to an empty tab
 });

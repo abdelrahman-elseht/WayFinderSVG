@@ -11,6 +11,7 @@ import { syntheticCorner } from '../fixtures/routing';
 import floorJson from '../../data/buildings/B03/GF.json';
 import contentJson from '../../content/B03/GF.json';
 
+import { otherLanguage } from '../fixtures/main-screen';
 const layout = vi.hoisted(() => ({ phone: false }));
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn(), replace: vi.fn() }) }));
 vi.mock('next/dynamic', () => ({ default: () => () => <div /> }));
@@ -74,7 +75,7 @@ it('pause holds the progress and continue goes on from there, never from the sta
 
 it('speaks Arabic, and in both languages the accessible name holds the visible label (WCAG 2.5.3)', () => {
   const { go } = start();
-  fireEvent.click(screen.getByTestId('language-toggle'));
+  fireEvent.click(otherLanguage());
   go();
   run(playback().duration() * .3);
   expect(shown()).toBe('إيقاف مؤقت');

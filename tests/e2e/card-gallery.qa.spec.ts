@@ -5,6 +5,7 @@
 // file. QA_SHOTS=<folder> keeps screenshots.
 import path from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
+import { choosePlace } from './main-screen';
 
 const [username, password] = (process.env.QA_ADMIN ?? '').split(':'); const port = process.env.QA_PORT ?? '3000'; const shots = process.env.QA_SHOTS;
 test.skip(!username || !password, 'needs QA_ADMIN and a dev server with throw-away stores');
@@ -17,10 +18,7 @@ const card = (page: Page) => page.locator('[data-testid="room-details"]');
 const gallery = (page: Page) => card(page).getByTestId('card-gallery');
 const viewer = (page: Page) => page.getByTestId('media-viewer');
 async function choose(page: Page, id: string) {
-  await page.locator('.directory-toggle').click();
-  if (await page.getByTestId('room-directory').count() === 0) await page.getByRole('button', { name: /^(Browse|استكشاف)$/ }).click();
-  await page.getByTestId('room-directory').locator(`[data-room-id="${id}"]`).click();
-  await page.locator('.directory-toggle').click();
+  await choosePlace(page, id);
 }
 /** The card's box once the camera and the card have stopped moving. */
 async function settledBox(page: Page) {
@@ -72,7 +70,7 @@ test('the CMS: several files at once, their order, and publishing', async ({ pag
 test('the card: More opens in the same place, in both languages', async ({ page }) => {
   await page.goto('/?screen=demo'); await ready(page); await choose(page, SHOP);
   for (const language of ['en', 'ar']) {
-    if (language === 'ar') await page.getByTestId('language-toggle').click();
+    if (language === 'ar') await page.locator('[data-testid="language-switch"] button[aria-pressed="false"]:visible').click();
     const closed = await settledBox(page);
     await card(page).locator('.rp-more').click();
     const open = await settledBox(page);
@@ -117,7 +115,7 @@ test('the card and the viewer: swipe, open, close outside, play and pause', asyn
   await card(page).locator('.rp-media-tap').click(); await page.keyboard.press('Escape'); await expect(viewer(page)).toHaveCount(0);
   await card(page).locator('.rp-media-tap').click(); await viewer(page).getByRole('button', { name: 'Close' }).click(); await expect(viewer(page)).toHaveCount(0);
 
-  await page.getByTestId('language-toggle').click(); await settledBox(page);
+  await page.locator('[data-testid="language-switch"] button[aria-pressed="false"]:visible').click(); await settledBox(page);
   await shot(page, 'card-ar');
   const ar = (await gallery(page).boundingBox())!;
   const before = Number(await gallery(page).getAttribute('data-index'));

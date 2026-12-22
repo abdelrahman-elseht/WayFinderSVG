@@ -88,11 +88,11 @@
 /* A short phone: more of the screen for the sheet and less of it for the picture, so that some text stays in view. */
 @media(max-height:700px){.ph-card{height:68dvh}.wayfinding-app[data-phone] .ph-card{--rp-phone-hero:22%;--rp-play-big:44px}}
 /* The quick buttons (feature 5) as one even row of the first sheet. */
-.ph-sheet .quick-places{flex-wrap:nowrap;gap:6px}
+.ph-sheet .quick-places{flex-wrap:wrap;gap:6px}
 .ph-sheet .quick-places[data-asking]{flex-wrap:wrap}
-.ph-sheet .quick-button{flex:1 1 0;min-width:0;min-height:60px;padding:4px 2px;box-shadow:none;border-width:1.5px;font-size:max(13px,.7em);overflow-wrap:normal;word-break:normal}
+.ph-sheet .quick-button{flex:1 1 auto;min-width:min-content;min-height:60px;padding:4px 2px;box-shadow:none;border-width:1.5px;font-size:max(13px,.7em);overflow-wrap:normal;word-break:normal}
 /* Four in a row leave no room for a whole word at 13px on the narrowest phones: two rows of two. */
-@media(max-width:359px){.ph-sheet .quick-places{flex-wrap:wrap}.ph-sheet .quick-button{flex-basis:40%}}
+@media(max-width:359px){.ph-sheet .quick-button{flex-basis:30%}}
 .ph-sheet .quick-back{flex:0 0 60px}
 .ph-sheet .quick-ask{flex:0 0 100%;padding:4px;text-align:center;font-size:1em}
 .ph-ad{position:relative;border:1px solid var(--line);border-radius:12px;overflow:hidden}

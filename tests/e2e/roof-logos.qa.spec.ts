@@ -2,6 +2,7 @@
 // It publishes, so it needs its own `next dev` server (the map's test hooks) on throw-away stores that hold the demo data: set WAYFINDING_VENUE_STORE and WAYFINDING_MEDIA_STORE to a new folder,
 // run `npm run demo:seed`, then start the server with the same two and WAYFINDING_ADMIN_USER / WAYFINDING_ADMIN_PASSWORD. QA_ADMIN=user:password and QA_PORT (default 3000) for this file. QA_SHOTS=<folder> keeps screenshots.
 import { expect, test, type Page } from '@playwright/test';
+import { switchLanguage } from './main-screen';
 
 const [username, password] = (process.env.QA_ADMIN ?? '').split(':'); const port = process.env.QA_PORT ?? '3000'; const shots = process.env.QA_SHOTS;
 test.skip(!username || !password, 'needs QA_ADMIN and a dev server with throw-away stores');
@@ -21,7 +22,7 @@ test('the screen: shop logos and a place\'s own logo, in one draw call; a touch 
   await expect(page.locator('.room-popup').first()).toContainText('DEMO Book Shop'); await page.waitForTimeout(800); await shot(page, '2-selected'); expect(await shown(page)).toBe(4);
 });
 test('Arabic, and forced colours', async ({ page }) => {
-  await page.goto('/?screen=demo'); await ready(page); await page.getByTestId('language-toggle').click(); await expect.poll(() => shown(page), { timeout: 30_000 }).toBe(4); await page.waitForTimeout(500); await shot(page, '3-arabic');
+  await page.goto('/?screen=demo'); await ready(page); await switchLanguage(page); await expect.poll(() => shown(page), { timeout: 30_000 }).toBe(4); await page.waitForTimeout(500); await shot(page, '3-arabic');
   await page.emulateMedia({ forcedColors: 'active' }); await expect.poll(() => shown(page)).toBe(4);
 });
 test('a phone downloads the logos of its floor only', async ({ browser }) => {

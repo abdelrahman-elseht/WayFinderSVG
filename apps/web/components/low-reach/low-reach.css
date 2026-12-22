@@ -28,8 +28,7 @@
 .wayfinding-app[data-low-reach] .map-workspace{min-height:0}
 .wayfinding-app[data-low-reach] :is(.app-header,.directory-shell,.map-control-stack,.skip-link[href="#directory"]){display:none}
 .wayfinding-app[data-low-reach] .map-canvas{inset:8px 22px 20px}
-/* Mode off: the fixed toggle sits over the bottom-start corner, so the directory and footer text leave room for it. */
-.wayfinding-app:not([data-low-reach]) .directory-panel{padding-block-end:calc(var(--lr-t) + var(--lr-g) * 2)}
+
 .wayfinding-app[data-low-reach] .route-dock{display:contents}
 .wayfinding-app[data-low-reach] .route-captions{position:absolute;width:auto;z-index:37;pointer-events:none;bottom:var(--lr-g);inset-inline:var(--lr-g);max-width:none}
 

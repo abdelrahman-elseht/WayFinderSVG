@@ -8,6 +8,7 @@ import floorData from '../../data/buildings/B03/GF.json';
 import graphData from '../../data/buildings/B03/GF.graph.json';
 import contents from '../../content/B03/GF.json';
 import { WayfindingApp } from '../../apps/web/components/WayfindingApp';
+import { openPlanning } from '../fixtures/main-screen';
 
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn(), replace: vi.fn() }) }));
 vi.mock('next/dynamic', () => ({ default: () => () => null }));
@@ -18,7 +19,7 @@ afterEach(() => cleanup());
 describe('Clear route', () => {
   it('appears with a destination, says what it does, and goes away once used', () => {
     render(<WayfindingApp floorData={floor} graph={graphData as unknown as NavigationGraph} contents={contents as RoomContent[]} />);
-    fireEvent.click(screen.getByText('Navigate'));
+    openPlanning();
     expect(screen.queryByRole('button', { name: 'Clear route' })).toBeNull();
     const select = screen.getByTestId('destination-select') as HTMLSelectElement;
     fireEvent.change(select, { target: { value: 'B03-GF-G-05' } });

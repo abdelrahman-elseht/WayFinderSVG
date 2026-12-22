@@ -27,3 +27,7 @@ Key files for the route and speed work:
 - Closures (D095, D096, docs/mall/closures.md): `closure-status.ts` (is one the cause), `similar-places.ts` (what is similar, D067, and what to offer instead), `closure-targets.ts` and `closure-impact.ts` (CMS), `venue-closures.ts` (server).
 - `idle-controller.ts`: when a screen starts over (D080). `ad-loop.ts`: which ad shows when; `ad-cache.ts`: ad files kept on the screen (D081). `media-range.ts`: the `Range` header (D083).
 - `analytics.ts` (event types), `analytics-store.ts` (server: hourly counts), `analytics-report.ts` (report and CSV), `track.ts` (the only sender): usage counts (D120 to D122, docs/mall/analytics.md).
+
+Main screen:
+- `place-categories.ts`: the visitor's category tree from `Room.category`, and finding places by a category's name. The one place to change for a staff-edited list.
+- `place-thumb.ts`: a place's cover picture and the piece of floor drawing shown when it has none.

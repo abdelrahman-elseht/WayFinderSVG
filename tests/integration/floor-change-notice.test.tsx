@@ -12,6 +12,7 @@ import { multiFloorNavigation } from '../../apps/web/lib/multi-floor-navigation'
 import gf from '../../data/buildings/B03/GF.json'; import gfGraph from '../../data/buildings/B03/GF.graph.json'; import gfContent from '../../content/B03/GF.json';
 import first from '../../data/buildings/B03/01.json'; import firstGraph from '../../data/buildings/B03/01.graph.json'; import firstContent from '../../content/B03/01.json';
 
+import { otherLanguage } from '../fixtures/main-screen';
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn(), replace: vi.fn() }) }));
 vi.mock('next/dynamic', () => ({ default: () => () => <div data-testid="floor-map" /> }));
 vi.mock('@react-three/drei', () => ({ Html: ({ children }: { children: React.ReactNode }) => <>{children}</> }));
@@ -37,7 +38,7 @@ async function openFlow(language: 'en' | 'ar' = 'en') {
   render(<WayfindingApp floorData={ground.floorData} graph={ground.graph} contents={ground.contents as RoomContent[]} floorBundles={bundles}
     routeGraph={multiFloorNavigation(bundles)} floorOptions={bundles.map(bundle => bundle.floorData.floor)}
     audioService={{ speak: vi.fn(), stop: vi.fn(), setMuted: vi.fn(), isSupported: () => true }} />);
-  if (language === 'ar') fireEvent.click(screen.getByTestId('language-toggle'));
+  if (language === 'ar') fireEvent.click(otherLanguage());
   fireEvent.change(screen.getByTestId('destination-select'), { target: { value: rooms.find(room => room.code === 'F-23')!.id } });
   fireEvent.click(await screen.findByTestId('transition-choice-escalator'));
   await waitFor(() => expect(screen.getByTestId('route-status').className).toContain('ok'));

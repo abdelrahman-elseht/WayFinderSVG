@@ -10,6 +10,7 @@ import { WayfindingApp } from '../../apps/web/components/WayfindingApp';
 import { multiFloorNavigation } from '../../apps/web/lib/multi-floor-navigation';
 import gf from '../../data/buildings/B03/GF.json'; import gfGraph from '../../data/buildings/B03/GF.graph.json'; import gfContent from '../../content/B03/GF.json';
 import first from '../../data/buildings/B03/01.json'; import firstGraph from '../../data/buildings/B03/01.graph.json'; import firstContent from '../../content/B03/01.json';
+import { openPlaces } from '../fixtures/main-screen';
 
 type MapProps = { floor: { id: string }; selectedId: string | null; pulseId?: string | null; reducedMotion?: boolean; playbackPhase?: string };
 const browser = vi.hoisted(() => ({ map: {} as MapProps }));
@@ -56,9 +57,9 @@ it('does not pulse a room that is not the destination: selecting another room mo
   const { destination, rooms } = await openFlow();
   expect(browser.map.pulseId).toBe(destination);
   const other = rooms.find(room => room.id !== destination && room.floorId === browser.map.floor.id)!;
-  // The directory lists rooms in Browse mode; selecting one there replaces the selection.
-  fireEvent.click(screen.getAllByText('Browse').find(el => el.closest('button'))!.closest('button')!);
-  fireEvent.click(await screen.findByRole('button', { name: new RegExp(other.name.en.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')) }));
+  // The panel lists the places; selecting one there replaces the selection.
+  openPlaces();
+  fireEvent.click(document.querySelector(`[data-testid="room-directory"] [data-room-id="${other.id}"]`)!);
   expect(browser.map.selectedId).toBe(other.id); expect(browser.map.pulseId ?? null).toBeNull();
 });
 

@@ -2,6 +2,7 @@
 // It uploads to the media store, so it needs its own `next dev` server (the playback test hook) on throw-away stores that hold the demo data: set WAYFINDING_VENUE_STORE and
 // WAYFINDING_MEDIA_STORE to a new folder, run `npm run demo:seed`, then start the server with the same two and WAYFINDING_ADMIN_USER / WAYFINDING_ADMIN_PASSWORD. QA_ADMIN=user:password and QA_PORT (default 3000) for this file. QA_SHOTS=<folder> keeps screenshots.
 import { expect, test, type Page } from '@playwright/test';
+import { choosePlace, openPlaces } from './main-screen';
 
 const [username, password] = (process.env.QA_ADMIN ?? '').split(':'); const port = process.env.QA_PORT ?? '3000'; const shots = process.env.QA_SHOTS;
 test.skip(!username || !password, 'needs QA_ADMIN and a dev server with throw-away stores');
@@ -9,11 +10,8 @@ test.use({ httpCredentials: { username, password }, baseURL: `http://localhost:$
 const shot = async (page: Page, name: string) => { if (shots) await page.screenshot({ path: `${shots}/${name}.png` }); };
 const ready = (page: Page) => expect(page.getByTestId('floor-map')).toHaveAttribute('data-drawing-ready', 'true', { timeout: 60_000 });
 const BOOKS = 'B03-GF-G-24', COFFEE = 'B03-GF-G-47', CAFETERIA = 'B03-GF-G-18';
-const openDirectory = async (page: Page) => {
-  await page.locator('.directory-toggle').click();
-  if (await page.getByTestId('room-directory').count() === 0) await page.getByRole('button', { name: 'Browse', exact: true }).click();
-};
-const choose = (page: Page, id: string) => page.getByTestId('room-directory').locator(`[data-room-id="${id}"]`).click();
+// A chosen place closes the panel, so it is opened for each choice.
+const choose = choosePlace;
 
 /** Invented pictures on transparent pixels, about 2000 px (the repository is public: no real brand). */
 function drawSample(kind: 'script' | 'colours' | 'photo') {
@@ -96,7 +94,7 @@ const spokenList = (page: Page) => page.evaluate(() => (window as unknown as { _
 const lastSpoken = async (page: Page) => (await spokenList(page)).at(-1)?.text ?? '';
 
 test('the card: Pause keeps the word, Continue speaks from it, Start again speaks from the beginning, Arabic labels and icon', async ({ page }) => {
-  await page.addInitScript(fakeSpeech); await page.goto('/?screen=demo'); await ready(page); await openDirectory(page); await choose(page, BOOKS);
+  await page.addInitScript(fakeSpeech); await page.goto('/?screen=demo'); await ready(page); await openPlaces(page); await choose(page, BOOKS);
   const card = page.locator('.room-popup [data-testid="room-details"]'); const toggle = card.getByTestId('tts-toggle'); const current = card.locator('[data-testid="tts-word"][data-current]');
   await expect.poll(() => lastSpoken(page)).toContain('DEMO Book Shop'); const full = await lastSpoken(page);
   const later = full.indexOf('Not a real shop'); expect(later, 'the sample description is spoken').toBeGreaterThan(0);
@@ -120,7 +118,7 @@ test('the card: Pause keeps the word, Continue speaks from it, Start again speak
   await choose(page, COFFEE);
   await expect.poll(() => lastSpoken(page)).toMatch(/^DEMO Coffee\. /); await expect(card).toHaveAttribute('data-tts-state', 'playing');
 
-  await page.getByTestId('language-toggle').click();
+  await page.locator('[data-testid="language-switch"] button[aria-pressed="false"]:visible').click();
   await expect.poll(async () => (await spokenList(page)).at(-1)?.lang).toBe('ar');
   await expect(toggle).toHaveText('إيقاف مؤقت'); await expect(card.getByTestId('tts-restart')).toHaveText('من البداية');
   const icon = card.getByTestId('tts-restart').locator('svg'); await expect(icon).toHaveClass(/lucide-rotate-ccw/); await expect(icon).toHaveCSS('transform', 'none');
@@ -139,8 +137,7 @@ type Playback = { progress(): number; phase(): string; duration(): number };
 test('the route: Pause on the route bar holds the progress, Continue goes on from there', async ({ page }) => {
   // The config asks for reduced motion, which completes a route at once.
   await page.emulateMedia({ reducedMotion: 'no-preference' });
-  await page.addInitScript(fakeSpeech); await page.goto('/?screen=demo'); await ready(page); await openDirectory(page); await choose(page, CAFETERIA); // far enough to press Pause in time
-  await page.locator('.directory-toggle').click(); // the route is started from the map with the side panel closed
+  await page.addInitScript(fakeSpeech); await page.goto('/?screen=demo'); await ready(page); await openPlaces(page); await choose(page, CAFETERIA); // far enough to press Pause in time
   await expect(page.getByTestId('room-directory')).toBeHidden();
   await page.locator('.room-popup .rp-go').click();
   const progress = () => page.evaluate(() => (window as unknown as { __playback: Playback }).__playback.progress());

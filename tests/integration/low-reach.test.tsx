@@ -13,6 +13,7 @@ import graphJson from '../../data/buildings/B03/GF.graph.json';
 import contentJson from '../../content/B03/GF.json';
 
 (globalThis as unknown as { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+import { otherLanguage } from '../fixtures/main-screen';
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn(), replace: vi.fn() }) }));
 vi.mock('next/dynamic', () => ({ default: () => () => <div data-testid="isolated-map-stub" /> }));
 beforeEach(() => { a11yStore._resetForTests(); });
@@ -56,7 +57,7 @@ describe('Low reach toggle', () => {
   });
   it('uses Arabic labels and the language button in the strip switches to Arabic (right to left)', () => {
     mount(); turnOn();
-    fireEvent.click(screen.getByTestId('lr-language'));
+    fireEvent.click(otherLanguage());
     expect(document.documentElement.dir).toBe('rtl');
     expect(screen.getByTestId('low-reach-toggle').textContent).toContain('وصول منخفض');
     expect(screen.getByTestId('low-reach-strip').getAttribute('dir')).toBe('rtl');

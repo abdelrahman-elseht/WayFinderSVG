@@ -16,6 +16,7 @@ import content from '../../content/B03/GF.json';
 import firstFloor from '../../data/buildings/B03/01.json';
 import firstGraph from '../../data/buildings/B03/01.graph.json';
 import firstContent from '../../content/B03/01.json';
+import { openPlaces, shownFloor } from '../fixtures/main-screen';
 
 type MapProps = { floor: { id: string }; points?: { id: string }[]; route: [number, number][]; onSelect: (id: string) => void };
 const browser = vi.hoisted(() => ({ map: {} as MapProps }));
@@ -46,7 +47,7 @@ function mount(address = '/', shown = points) {
 }
 const options = (id: string) => [...(screen.getByTestId(id) as HTMLSelectElement).options].map(option => option.value).filter(value => value.startsWith('point:'));
 const choose = (id: string, value: string) => fireEvent.change(screen.getByTestId(id), { target: { value } });
-const browse = () => fireEvent.click(screen.getByRole('button', { name: 'Browse' }));
+const browse = openPlaces;
 const search = (text: string) => fireEvent.change(document.getElementById('room-search')!, { target: { value: text } });
 const listed = () => [...screen.getByTestId('room-directory').querySelectorAll('[data-room-id]')] as HTMLElement[];
 const last = <T,>(items: T[]) => items[items.length - 1];
@@ -61,15 +62,16 @@ describe('points in lists and search', () => {
     mount(); browse(); search('ibank');
     expect(within(listed()[0]).getByText('ATM lobby iBANK')).toBeTruthy(); expect(listed()[0].textContent).toContain('Ground Floor');
   });
-  it('lists the floor on display, and searches every floor with the floor beside each result', async () => {
+  it('lists and searches every floor, the floor on display first, each tile naming its floor', async () => {
     mount(); browse();
-    expect(listed().every(item => item.dataset.roomId!.startsWith('B03-GF-') || item.dataset.roomId === 'point:atm')).toBe(true);
+    for (const id of ['B03-GF-G-05', 'point:atm', 'point:exit']) expect(listed().map(item => item.dataset.roomId)).toContain(id);
+    expect(listed().every(item => /, (Ground|First) Floor/.test(item.textContent!))).toBe(true);
     search('toilet');
     expect(listed().some(item => item.dataset.roomId!.startsWith('B03-01-') && item.textContent!.includes('First Floor'))).toBe(true);
     search('TEST exit'); expect(listed().map(item => item.dataset.roomId)).toEqual(['point:exit']);
     fireEvent.click(listed()[0]);
     await waitFor(() => expect(screen.getByTestId('point-details').textContent).toContain('First Floor'));
-    expect((screen.getByTestId('floor-select') as HTMLSelectElement).value).toBe('01');
+    expect(shownFloor()).toBe('01');
   });
   it('is the app as it was without points', () => { mount('/', []); expect(options('destination-select')).toEqual([]); expect(browser.map.points).toEqual([]); });
 });

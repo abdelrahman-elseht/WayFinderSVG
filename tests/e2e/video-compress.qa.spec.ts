@@ -4,6 +4,7 @@
 import { readdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { expect, test } from '@playwright/test';
+import { choosePlace } from './main-screen';
 
 const [username, password] = (process.env.QA_ADMIN ?? '').split(':'); const port = process.env.QA_PORT ?? '3000'; const folder = process.env.VIDEO_FILES;
 test.skip(!username || !password || !folder, 'needs QA_ADMIN, VIDEO_FILES and a dev server with throw-away stores');
@@ -59,10 +60,7 @@ test('a stored video publishes, and the card plays the newer copy on this comput
   const item = (venue.data ?? venue.venue ?? venue).places.find((place: { roomId: string }) => place.roomId === 'B03-GF-G-43').media[0];
   expect(item.sources).toEqual([{ type: expect.stringMatching(/^video\/webm; codecs="av01\./), url: expect.stringMatching(/\.webm$/) }]);
   await page.goto('/?screen=demo'); await expect(page.getByTestId('floor-map')).toHaveAttribute('data-drawing-ready', 'true', { timeout: 90_000 });
-  await page.locator('.directory-toggle').click();
-  if (await page.getByTestId('room-directory').count() === 0) await page.getByRole('button', { name: /^Browse$/ }).click();
-  await page.getByTestId('room-directory').locator('[data-room-id="B03-GF-G-43"]').click();
-  await page.locator('.directory-toggle').click();
+  await choosePlace(page, 'B03-GF-G-43');
   const video = page.getByTestId('media-viewer').locator('video'); // the card's play button opens the viewer, which plays
   await page.getByTestId('card-video-play').click();
   await expect.poll(() => video.evaluate((node: HTMLVideoElement) => node.currentTime > .3 && node.currentSrc.includes('.webm')), { timeout: 30_000 }).toBe(true);

@@ -2,6 +2,7 @@
 // Needs its own server with throw-away stores, because it publishes: WAYFINDING_ADMIN_USER / WAYFINDING_ADMIN_PASSWORD, WAYFINDING_VENUE_STORE and WAYFINDING_MEDIA_STORE set for
 // the server, QA_BASE_URL and QA_ADMIN=user:password for this file. The ads are made here, say SAMPLE on them, and are never committed. QA_SHOTS=<folder> keeps screenshots.
 import { expect, test, type Page } from '@playwright/test';
+import { switchLanguage } from './main-screen';
 
 const [username, password] = (process.env.QA_ADMIN ?? '').split(':');
 const shots = process.env.QA_SHOTS;
@@ -57,7 +58,7 @@ test('staff upload, order and publish ads', async ({ page }) => {
 test('ads start 20 s after arrival, loop, and a touch opens a clean map without pressing it', async ({ page }) => {
   const errors: string[] = []; page.on('pageerror', error => errors.push(error.message));
   await page.addInitScript(() => { const draws = { n: 0 }; (window as unknown as { __draws: typeof draws }).__draws = draws; for (const name of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced'] as const) { const real = WebGL2RenderingContext.prototype[name] as (...args: unknown[]) => void; (WebGL2RenderingContext.prototype as unknown as Record<string, unknown>)[name] = function (this: unknown, ...args: unknown[]) { draws.n += 1; return real.apply(this, args); }; } });
-  await ready(page, '/?screen=qa'); await page.getByTestId('language-toggle').click(); await page.getByTestId('language-toggle').click();
+  await ready(page, '/?screen=qa'); await switchLanguage(page); await switchLanguage(page);
   await arrive(page);
   await page.waitForTimeout(12_000); await expect(page.getByTestId('idle-notice')).toHaveCount(0);
   await expect(page.getByTestId('idle-notice')).toBeVisible({ timeout: 5000 }); await shot(page, 'notice');

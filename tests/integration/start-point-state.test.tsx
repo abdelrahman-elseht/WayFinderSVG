@@ -10,6 +10,7 @@ import { WayfindingApp } from '../../apps/web/components/WayfindingApp';
 import { multiFloorNavigation } from '../../apps/web/lib/multi-floor-navigation';
 import gf from '../../data/buildings/B03/GF.json'; import gfGraph from '../../data/buildings/B03/GF.graph.json'; import gfContent from '../../content/B03/GF.json';
 import first from '../../data/buildings/B03/01.json'; import firstGraph from '../../data/buildings/B03/01.graph.json'; import firstContent from '../../content/B03/01.json';
+import { chooseFloor, openPlaces, openPlanning, shownFloor } from '../fixtures/main-screen';
 
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn(), replace: vi.fn() }) }));
 vi.mock('next/dynamic', () => ({ default: () => () => <div data-testid="floor-map" /> }));
@@ -34,8 +35,8 @@ const phase = () => (window as unknown as { __playback: { phase: () => string } 
 const value = (id: string) => (screen.getByTestId(id) as HTMLSelectElement).value;
 const setStart = (id: string) => fireEvent.change(screen.getByTestId('start-select'), { target: { value: id } });
 const setDestination = (id: string) => fireEvent.change(screen.getByTestId('destination-select'), { target: { value: id } });
-const goFloor = async (id: string) => { fireEvent.change(screen.getByTestId('floor-select'), { target: { value: id } }); await waitFor(() => expect((screen.getByTestId('floor-select') as HTMLSelectElement).value).toBe(id)); await waitFor(() => expect(screen.getByTestId('floor-name').textContent).toContain(id === '01' ? 'First' : 'Ground')); };
-const openCard = (roomId: string) => { fireEvent.click(screen.getByRole('button', { name: 'Browse' })); fireEvent.click(screen.getByTestId('room-directory').querySelector(`[data-room-id="${roomId}"]`)!); return screen.findByTestId('room-details'); };
+const goFloor = async (id: string) => { chooseFloor(id); await waitFor(() => expect(shownFloor()).toBe(id)); };
+const openCard = (roomId: string) => { openPlaces(); fireEvent.click(screen.getByTestId('room-directory').querySelector(`[data-room-id="${roomId}"]`)!); return screen.findByTestId('room-details'); };
 const card = async (roomId: string, action: 'Start from there' | 'Go there') => { const details = await openCard(roomId); fireEvent.click(within(details).getByRole('button', { name: action })); };
 const playingSameFloorRoute = async () => { setDestination(GF.exhibition); await waitFor(() => expect(screen.getByTestId('route-status').className).toContain('ok')); await waitFor(() => expect(phase()).toBe('playing')); };
 const expectNoRoute = async () => {
@@ -93,6 +94,6 @@ describe('Bug 2: an explicit start is kept across floors and Go there', () => {
   });
   it('the explicit start is replaced only by the visitor: Use default starting point still resets it', async () => {
     mount(); await goFloor('01'); await card(L1.lobby, 'Start from there'); await goFloor('GF');
-    fireEvent.click(screen.getByRole('button', { name: 'Navigate' })); fireEvent.click(screen.getByText('Use default starting point')); expect(value('start-select')).toBe('');
+    openPlanning(); fireEvent.click(screen.getByText('Use default starting point')); expect(value('start-select')).toBe('');
   });
 });

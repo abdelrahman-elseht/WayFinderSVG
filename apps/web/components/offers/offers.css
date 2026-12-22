@@ -20,7 +20,7 @@ button.offer-card:focus-visible{outline:3px solid var(--brand-navy);outline-offs
 .offer-mark{display:inline-flex;align-items:center;gap:4px;max-width:100%;padding:1px 8px;border-radius:999px;background:var(--brand);color:var(--white);font-weight:700;white-space:nowrap;vertical-align:middle}
 .offer-mark svg{flex:none;width:1em!important;height:1em!important;color:inherit!important}
 /* The directory panel: a list that scrolls, like the room list; one column, or more where the panel fills a narrow window. */
-.directory-panel .offer-list{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;font-size:15px;padding-block-end:16px}
+
 /* Low reach: beside each other, picture at the side, so two rows fit the strip. */
 .lr-pane .offer-list{--offer-gap:var(--lr-g);font-size:var(--lr-body);grid-template-columns:repeat(auto-fill,minmax(calc(var(--lr-rail-w)*3.2),1fr))}
 .lr-pane .offer-card{flex-direction:row;min-height:var(--lr-t);border:2px solid var(--brand);border-radius:var(--lr-r)}

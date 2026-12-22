@@ -4,6 +4,7 @@
 // Chrome's own device sizes, not real phones: cameras, Safari and real networks are not covered (docs/KNOWN_ISSUES.md "Phones and QR codes").
 import { expect, test, type Browser, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
+import { openPlanning } from './main-screen';
 
 const [username, password] = (process.env.QA_ADMIN ?? '').split(':'); const port = process.env.QA_PORT ?? '3000'; const shots = process.env.QA_SHOTS;
 /** Same server, two kinds of page: `localhost` is a big screen, any other name is a visitor's own (D065). */
@@ -29,7 +30,7 @@ async function publish(page: Page, patch: { publicBaseUrl?: string | null; adsOn
   expect(answer.status(), await answer.text()).toBe(200);
 }
 async function routeOnScreen(page: Page, destination: string, via?: string) {
-  await page.goto('/?screen=demo'); await ready(page); await page.locator('.directory-toggle').click(); await page.getByTestId('destination-select').selectOption(destination);
+  await page.goto('/?screen=demo'); await ready(page); await openPlanning(page); await page.getByTestId('destination-select').selectOption(destination);
   if (via) await page.getByTestId(`transition-choice-${via}`).click();
 }
 async function walk(page: Page): Promise<string[]> {

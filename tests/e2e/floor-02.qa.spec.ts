@@ -1,15 +1,16 @@
 // Verifies the Floor 02 public journey and Workshop against disposable storage.
 import { expect, test } from '@playwright/test';
+import { openPlaces, openPlanning } from './main-screen';
 
 test('Floor 02 directory, keyboard switching, routing and Arabic', async ({ page }) => {
   await page.goto('/');
-  const floor = page.getByTestId('floor-select');
+  const floor = page.getByTestId('floor-switch').getByTestId('floor-02');
   await floor.focus();
-  await floor.press('End');
-  await expect(floor).toHaveValue('02');
-  await page.getByRole('button', { name: 'Browse', exact: true }).click();
+  await floor.press('Enter');
+  await expect(floor).toHaveAttribute('aria-pressed', 'true');
+  await openPlaces(page);
   await expect(page.locator('[data-room-id="B03-02-S-11"]').first()).toContainText('Calibration Lab');
-  await page.getByRole('button', { name: 'Navigate', exact: true }).click();
+  await openPlanning(page);
   await page.getByTestId('start-select').selectOption('B03-02-S-13'); // Meeting Room (Corridor 1 is not in the lists, D061)
   await page.getByTestId('destination-select').selectOption('B03-02-S-11');
   await expect(page.getByTestId('playback-toggle')).toBeVisible();
@@ -17,16 +18,16 @@ test('Floor 02 directory, keyboard switching, routing and Arabic', async ({ page
   await page.screenshot({ path: test.info().outputPath('floor-02-route.png') });
   await page.getByRole('checkbox', { name: /accessible/i }).check();
   await expect(page.getByTestId('playback-toggle')).toHaveCount(0);
-  await page.getByTestId('language-toggle').click();
+  await page.getByTestId('language-ar').click();
   await expect(page.locator('.wayfinding-app')).toHaveAttribute('dir', 'rtl');
-  await expect(floor.locator('option:checked')).toContainText('الدور الثاني');
+  await expect(floor).toHaveAttribute('aria-label', /الدور الثاني/);
   await page.screenshot({ path: test.info().outputPath('floor-02-public.png') });
 });
 
 test('Floor 02 raised lift car and map label both select the elevator lobby', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto('/');
-  await page.getByTestId('floor-select').selectOption('02');
+  await page.getByTestId('floor-02').click();
   const map = page.getByTestId('floor-map');
   const label = map.getByRole('button', { name: 'Elevator Lobby, S-04', exact: true });
   const details = page.getByTestId('room-details');
@@ -56,7 +57,7 @@ for (const journey of [
 ]) {
   test(`${journey.from} to ${journey.to} offers a single direct lift route`, async ({ page }) => {
     await page.goto('/');
-    await page.getByRole('button', { name: 'Navigate', exact: true }).click();
+    await openPlanning(page);
     await page.getByTestId('start-select').selectOption(journey.start);
     await page.getByTestId('destination-select').selectOption(journey.destination);
 

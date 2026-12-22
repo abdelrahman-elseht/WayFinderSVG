@@ -3,6 +3,7 @@
 // then start the server with the same two and WAYFINDING_ADMIN_USER / WAYFINDING_ADMIN_PASSWORD. QA_ADMIN=user:password and QA_PORT (default 3000) for this file. QA_SHOTS=<folder> keeps screenshots.
 // Chrome's own device sizes, not real phones or touch screens. The end of a day is in tests/integration/offers-visitor.test.tsx.
 import { expect, test, type Page } from '@playwright/test';
+import { openOffers, openPlaces, panelFloor, placeTile } from './main-screen';
 
 const [username, password] = (process.env.QA_ADMIN ?? '').split(':'); const port = process.env.QA_PORT ?? '3000'; const shots = process.env.QA_SHOTS;
 const SCREEN = `http://localhost:${port}`; const PHONE = `http://phone.localhost:${port}`;
@@ -15,10 +16,10 @@ const loaded = (page: Page) => expect.poll(() => page.locator('.offer-picture').
 test('a screen: the tab, its pictures only when it opens, one touch to the shop', async ({ page }) => {
   const media: string[] = []; page.on('request', request => { if (request.url().includes('/api/media/')) media.push(request.url()); });
   // `/` on localhost is a screen; without ?screen=demo its ads' files do not mix with the pictures counted here.
-  await page.goto('/?screen=demo'); await ready(page); await page.locator('.directory-toggle').click(); await page.waitForTimeout(1500);
-  await page.getByTestId('offers-tab').waitFor(); const pictures = async () => page.locator('.offer-picture').evaluateAll(list => list.map(item => (item as HTMLImageElement).src));
-  await page.getByText('Browse', { exact: true }).click(); await expect(page.locator('.directory-room .offer-mark')).toHaveCount(2); await page.locator('.directory-room .offer-mark').first().scrollIntoViewIfNeeded(); await shot(page, '2-marks');
-  const before = [...media]; await page.getByTestId('offers-tab').click(); await expect(page.getByTestId('offer')).toHaveCount(3); await loaded(page);
+  await page.goto('/?screen=demo'); await ready(page); await openPlaces(page); await panelFloor(page, 'GF'); await page.waitForTimeout(1500);
+  const pictures = async () => page.locator('.offer-picture').evaluateAll(list => list.map(item => (item as HTMLImageElement).src));
+  await expect(page.locator('.directory-room .offer-mark')).toHaveCount(2); await placeTile(page, (await page.locator('.directory-room:has(.offer-mark)').first().getAttribute('data-room-id'))!); await shot(page, '2-marks');
+  const before = [...media]; await openOffers(page); await expect(page.getByTestId('offer')).toHaveCount(3); await loaded(page);
   for (const url of await pictures()) { expect(before).not.toContain(url); expect(media).toContain(url); }
   await shot(page, '1-screen');
   await page.getByTestId('offer').first().click(); await expect(page.getByTestId('route-status')).toHaveClass(/ok/); await shot(page, '3-route');
@@ -30,7 +31,7 @@ test('the button in the bottom row fits every screen, in both languages', async 
   for (const [width, height] of [[1920, 1080], [1080, 1920], [3840, 2160], [1366, 768], [1024, 768], [780, 1024]]) {
     await page.setViewportSize({ width, height }); await page.goto('/?screen=demo'); await ready(page);
     for (const language of ['en', 'ar']) {
-      if (language === 'ar') await page.getByTestId('language-toggle').click();
+      if (language === 'ar') await page.locator('[data-testid="language-switch"] button[aria-pressed="false"]:visible').click();
       const row = page.locator('.quick-places:visible'); await expect(row.getByTestId('quick-offers')).toHaveText(language === 'ar' ? 'العروض' : 'Offers'); await page.waitForTimeout(300);
       const bad = await row.evaluate(node => {
         const buttons = [...node.querySelectorAll('button')]; const box = (item: Element) => item.getBoundingClientRect(); const out: string[] = [];
@@ -46,7 +47,7 @@ test('the button in the bottom row fits every screen, in both languages', async 
 });
 
 test('another floor asks for lift or escalator first', async ({ page }) => {
-  await page.goto('/?screen=demo'); await ready(page); await page.locator('.directory-toggle').click(); await page.getByTestId('offers-tab').click();
+  await page.goto('/?screen=demo'); await ready(page); await openOffers(page);
   await page.getByTestId('offer').filter({ hasText: 'screen protector' }).click(); await page.getByTestId('transition-choice-elevator').click(); await expect(page.getByTestId('route-status')).toHaveClass(/ok/);
 });
 
@@ -56,7 +57,7 @@ test('Low reach', async ({ page }) => {
   await page.getByTestId('offer').first().click(); await expect(page.getByTestId('lr-tab-route')).toHaveAttribute('aria-pressed', 'true');
   // One more section button must not squeeze the others, also on an upright screen and in Arabic.
   for (const language of ['en', 'ar']) for (const [width, height] of [[1080, 1920], [1920, 1080], [3840, 2160]]) {
-    if (language === 'ar' && width === 1080) await page.getByTestId('lr-language').click();
+    if (language === 'ar' && width === 1080) await page.locator('[data-testid="language-switch"] button[aria-pressed="false"]:visible').click();
     await page.setViewportSize({ width, height }); await page.waitForTimeout(300);
     expect(await page.locator('.lr-tabs button').evaluateAll(list => list.filter(item => item.scrollWidth > item.clientWidth + 1 || item.getBoundingClientRect().right > innerWidth || item.getBoundingClientRect().left < 0).map(item => item.textContent)), `${width} ${language}`).toEqual([]);
     await shot(page, `lr-${width}-${language}`);
@@ -65,7 +66,7 @@ test('Low reach', async ({ page }) => {
 
 test('a phone, in Arabic', async ({ browser }) => {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, reducedMotion: 'no-preference' }); const page = await context.newPage();
-  await page.goto(PHONE); await ready(page); await page.getByTestId('language-toggle').click(); await shot(page, '5-phone-home');
+  await page.goto(PHONE); await ready(page); await page.locator('[data-testid="language-switch"] button[aria-pressed="false"]:visible').click(); await shot(page, '5-phone-home');
   await page.getByTestId('phone-offers-open').tap(); await loaded(page); await shot(page, '4-phone-arabic');
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
   await page.getByTestId('offer').first().tap(); await expect(page.getByTestId('phone-step')).toBeVisible({ timeout: 30_000 }); await shot(page, '7-phone-route'); await context.close();
@@ -75,7 +76,7 @@ test('the CMS lists what shows and why not; a shop switched off leaves the scree
   await page.goto('/admin'); await page.goto('/cms?tab=offers'); await page.getByTestId('offers-tab').waitFor();
   await expect(page.getByTestId('offers-live').getByRole('button')).toHaveCount(5); await expect(page.getByTestId('offer-row-demo-offer-soon')).toContainText('Coming soon'); await expect(page.getByTestId('offer-row-demo-offer-off')).toContainText('may not show offers');
   await page.getByTestId('offer-row-demo-offer-books').click(); await shot(page, '8-cms'); await page.getByTestId('offer-preview').scrollIntoViewIfNeeded(); await loaded(page); await shot(page, '9-cms-preview');
-  const screen = await context.newPage(); await screen.goto('/?screen=demo'); await ready(screen); await screen.locator('.directory-toggle').click(); await screen.getByTestId('offers-tab').click(); await expect(screen.getByTestId('offer')).toHaveCount(3);
+  const screen = await context.newPage(); await screen.goto('/?screen=demo'); await ready(screen); await openOffers(screen); await expect(screen.getByTestId('offer')).toHaveCount(3);
   await page.bringToFront(); await page.getByTestId('offers-allowed').click(); await page.getByTestId('venue-publish').click(); await expect(page.getByTestId('venue-status')).toContainText('Published');
   await expect(screen.getByTestId('offer')).toHaveCount(2); await expect(screen.getByText('20% off')).toHaveCount(0);
 });

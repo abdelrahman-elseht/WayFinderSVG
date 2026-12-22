@@ -13,6 +13,7 @@ import { syntheticCorner } from '../fixtures/routing';
 import floorJson from '../../data/buildings/B03/GF.json';
 import contentJson from '../../content/B03/GF.json';
 
+import { openPlaces, openPlanning, otherLanguage } from '../fixtures/main-screen';
 const captured = vi.hoisted(() => ({ props: {} as { followView?: boolean; playbackPhase?: string } }));
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn(), replace: vi.fn() }) }));
 vi.mock('next/dynamic', () => ({ default: () => (props: typeof captured.props) => { captured.props = props; return <div />; } }));
@@ -79,7 +80,7 @@ it('is follow again after a route reset, and the switch is a labelled button in 
   fireEvent.click(screen.getByTestId('playback-reset'));
   fireEvent.click(screen.getByTestId('playback-toggle'));
   expect(captured.props.followView).toBe(true);
-  fireEvent.click(screen.getByTestId('language-toggle'));
+  fireEvent.click(otherLanguage());
   expect(toggle().textContent).toBe('عرض المتابعة');
   expect(document.querySelector('.wayfinding-app')?.getAttribute('dir')).toBe('rtl');
 });
@@ -96,12 +97,12 @@ it('uses the normal view and disables the switch with reduced motion', () => {
 it('keeps the card whole when a room is selected, a chip while the route plays, paused or scrubbed, and whole again on arrival', () => {
   const floor = renderApp();
   const room = floor.rooms[0];
-  fireEvent.click(document.querySelector<HTMLElement>('.mode-tabs button')!); // Browse
+  openPlaces();
   fireEvent.click(document.querySelector<HTMLElement>(`[data-testid="room-directory"] [data-room-id="${room.id}"]`)!);
   // No route yet: a selected room is the whole card.
   expect(screen.queryByTestId('room-details')).not.toBeNull();
   expect(chip()).toBeNull();
-  fireEvent.click(document.querySelectorAll<HTMLElement>('.mode-tabs button')[1]); // Navigate
+  openPlanning();
 
   fireEvent.change(screen.getByTestId('destination-select'), { target: { value: room.id } });
   fireEvent.click(toggle()); // normal view

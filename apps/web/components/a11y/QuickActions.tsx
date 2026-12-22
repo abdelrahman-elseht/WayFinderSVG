@@ -53,9 +53,8 @@ export function QuickActions({ language, zoom, onMapZoom, captionsAllowed, voice
   return <>
     {filter && <svg className="qa-filter-defs" width="0" height="0" aria-hidden="true" focusable="false" dangerouslySetInnerHTML={{ __html: filter }} />}
     <button ref={button} id="qa-open" type="button" className="qa-button" aria-expanded={open} aria-controls="a11y-panel" aria-haspopup="dialog" aria-label={count ? `${label}, ${count}` : label} data-active={count > 0} data-testid="a11y-button" onClick={() => setOpen(value => !value)}>
-      <Accessibility size={36} aria-hidden="true" />
+      <span className="qa-mark" aria-hidden="true"><Accessibility size={36} />{count > 0 && <span className="qa-badge" data-testid="a11y-badge">{count}</span>}</span>
       <span className="qa-label" aria-hidden="true">{t(language, 'lrAccess')}</span>
-      {count > 0 && <span className="qa-badge" data-testid="a11y-badge" aria-hidden="true">{count}</span>}
     </button>
     {open && <Suspense fallback={null}><Panel ctx={ctx} onClose={close} onResetAll={() => { a11yStore.reset(); onMapZoom(1); }} buttonRef={button} /></Suspense>}
     {(settings.focusMask || settings.guideLine) && <Suspense fallback={null}><ReadingMask mask={settings.focusMask} guide={settings.guideLine} heightIndex={settings.maskHeight} language={language} /></Suspense>}

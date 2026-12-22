@@ -12,6 +12,7 @@ import { a11yStore } from '../../apps/web/components/a11y/a11y-store';
 import gf from '../../data/buildings/B03/GF.json'; import gfGraph from '../../data/buildings/B03/GF.graph.json'; import gfContent from '../../content/B03/GF.json';
 
 type MapProps = { onSelect: (id: string) => void };
+import { otherLanguage } from '../fixtures/main-screen';
 const browser = vi.hoisted(() => ({ map: {} as MapProps }));
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn() }) }));
 vi.mock('next/dynamic', () => ({ default: () => (props: MapProps) => { browser.map = props; return <div data-testid="floor-map" />; } }));
@@ -39,7 +40,7 @@ function app() {
     /** The voice reaches the word at this offset. */
     reach: (charIndex: number) => act(() => options!.onBoundary?.({ charIndex })),
     mute: (voiceMuted: boolean) => act(() => { a11yStore.set({ voiceMuted }); }),
-    switchLanguage: () => fireEvent.click(screen.getByTestId('language-toggle')),
+    switchLanguage: () => fireEvent.click(otherLanguage()),
     /** A card playing, then paused at its second word. */
     pausedCard() {
       this.open(); expect(this.state()).toBe('playing');

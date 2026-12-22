@@ -15,6 +15,7 @@ import { multiFloorNavigation } from '../../apps/web/lib/multi-floor-navigation'
 import gf from '../../data/buildings/B03/GF.json'; import gfGraph from '../../data/buildings/B03/GF.graph.json'; import gfContent from '../../content/B03/GF.json';
 import first from '../../data/buildings/B03/01.json'; import firstGraph from '../../data/buildings/B03/01.graph.json'; import firstContent from '../../content/B03/01.json';
 
+import { openPlaces, otherLanguage } from '../fixtures/main-screen';
 const mapProps = vi.hoisted(() => ({ asleep: [] as (boolean | undefined)[] }));
 vi.mock('next/navigation', () => { const router = { push: () => {}, replace: () => {}, refresh: () => {} }; return { useRouter: () => router }; });
 vi.mock('next/dynamic', () => ({ default: () => function FloorMap({ asleep, floor, onDrawingReady }: { asleep?: boolean; floor: { mapAsset: string }; onDrawingReady?: (asset: string) => void }) { mapProps.asleep.push(asleep); React.useEffect(() => onDrawingReady?.(floor.mapAsset), [floor, onDrawingReady]); return <div data-testid="floor-map" />; } }));
@@ -52,7 +53,7 @@ const EXHIBITION = 'B03-GF-G-24';
 describe('a screen left alone', () => {
   it('equals a fresh load after a reset, whatever the visitor changed (rule 6)', async () => {
     mount(); await pass(100); const fresh = look();
-    fireEvent.click(screen.getByTestId('language-toggle')); fireEvent.click(document.querySelector('.directory-toggle')!); fireEvent.click(document.querySelectorAll('.mode-tabs button')[0]);
+    fireEvent.click(otherLanguage()); openPlaces();
     fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'G-2' } }); await pass(50);
     fireEvent.click(document.querySelector('.directory-room')!); await pass(50);
     act(() => a11yStore.set({ textSize: 2, contrast: 'dark', voiceMuted: true, braille: true })); fireEvent.click(screen.getByTestId('a11y-button')); await pass(50);
@@ -63,10 +64,10 @@ describe('a screen left alone', () => {
   });
   it('returns to the language the venue chose, also at the first load', async () => {
     mount(venueWith({}, { defaultLanguage: 'ar' })); await pass(100); expect(document.documentElement.lang).toBe('ar');
-    fireEvent.click(screen.getByTestId('language-toggle')); await pass(1000); expect(document.documentElement.lang).toBe('en'); await pass(20_000); expect(document.documentElement.lang).toBe('ar');
+    fireEvent.click(otherLanguage()); await pass(1000); expect(document.documentElement.lang).toBe('en'); await pass(20_000); expect(document.documentElement.lang).toBe('ar');
   });
   it('keeps the language on the Reset button (T103)', async () => {
-    mount(); await pass(100); fireEvent.click(screen.getByTestId('language-toggle')); await goTo(EXHIBITION); fireEvent.click(screen.getByTestId('reset-kiosk')); await pass(100);
+    mount(); await pass(100); fireEvent.click(otherLanguage()); await goTo(EXHIBITION); fireEvent.click(screen.getByTestId('reset-kiosk')); await pass(100);
     expect(document.documentElement.lang).toBe('ar'); expect(destination()).toBe('');
   });
   it('never expires while a route plays, and counts 20 s from arrival, with the notice in the last 5 (T108)', async () => {
@@ -111,7 +112,7 @@ describe('ads on a screen', () => {
     expect(seen).not.toHaveBeenCalled(); expect(screen.queryByTestId('ad-layer')).toBeNull(); expect(document.activeElement).toBe(document.querySelector('.skip-link')); document.removeEventListener('keydown', seen);
   });
   it('do not show when they are switched off', async () => {
-    mount(venueWith({ ads: [sample('one')] }, { adsEnabled: false })); await pass(100); fireEvent.click(screen.getByTestId('language-toggle')); await pass(25_000); expect(document.documentElement.lang).toBe('en'); expect(screen.queryByTestId('ad-layer')).toBeNull();
+    mount(venueWith({ ads: [sample('one')] }, { adsEnabled: false })); await pass(100); fireEvent.click(otherLanguage()); await pass(25_000); expect(document.documentElement.lang).toBe('en'); expect(screen.queryByTestId('ad-layer')).toBeNull();
   });
 });
 

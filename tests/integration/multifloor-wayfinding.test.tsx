@@ -8,6 +8,7 @@ import { multiFloorNavigation, routeGraphForTransition } from '../../apps/web/li
 import { findRoute } from '@wayfinding/routing';
 import { clipVisualRouteAtProgress } from '../../apps/web/components/routePlayback';
 import type { VisualRoute } from '../../packages/routing/src/visual-route';
+import { chooseFloor, openPlaces } from '../fixtures/main-screen';
 
 type MapProps = { visualRoute: VisualRoute; reveal: number; liveReveal: { current: number }; playbackPhase?: string };
 // The map reveals the route itself: static `reveal` while not playing, the live ref while playing.
@@ -150,8 +151,8 @@ describe('public cross-floor route playback', () => {
       speak: vi.fn(), stop: vi.fn(), setMuted: vi.fn(), isSupported: () => true,
     }} />);
 
-    fireEvent.change(screen.getByTestId('floor-select'), { target: { value: '01' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Browse' }));
+    chooseFloor('01');
+    openPlaces();
     fireEvent.click(screen.getByRole('button', { name: /DEST/ }));
     fireEvent.click(screen.getByRole('button', { name: 'Go there' }));
 

@@ -1,0 +1,241 @@
+/* Owns: the main screen's frame (design 1A): the search bar at the top, the panel under it, the bottom row (accessibility and Low reach at the start,
+   quick places in the middle, floor switch at the end) and the room the map keeps clear of both. Sizes, gaps and type are the tokens below. */
+:root{--bar-gap:16px;--bar-w:900px;--bar-h:80px;--dock-w:400px;--dock-real:min(calc(var(--dock-w) * var(--a11y-text,1)),40vw);--bar-fs:clamp(16px,1.2vw,22px);--row-fs:18px;--meta-fs:15px;--pic:48px;--pic-w:84px;--pic-h:68px;--cat-w:240px;--tile-w:300px;--thumb-near:#C6D1E3;--panel-gap:12px;--chip-pad:20px;--drop-w:260px;--panel-h:820px;--name-lh:1.6;--spill:calc(var(--bar-gap) * -3);--shadow:0 8px 28px color-mix(in srgb,var(--sel) 18%,transparent);--bottom-h:calc(max(72px,72px * min(var(--k,1),1.6)) + 16px * var(--a11y-text,1) + var(--lr-g,12px) * 3)}
+.search-layer{position:absolute;inset-inline:var(--bar-gap);inset-block:var(--bar-gap) var(--panel-bottom,var(--bottom-h));z-index:60;display:flex;flex-direction:column;align-items:center;pointer-events:none;font-family:var(--font-ui)}
+.search-bar{box-sizing:border-box;width:min(var(--bar-w),100%);min-height:var(--bar-h);display:flex;align-items:stretch;gap:var(--sel-gap);padding:calc(var(--sel-gap) * 2);border-radius:var(--radius);background:var(--white);box-shadow:var(--shadow);pointer-events:auto}
+.search-open,.search-all{display:flex;align-items:center;gap:var(--bar-gap);min-height:var(--touch);border-radius:calc(var(--radius) - var(--sel-gap));font-weight:400;font-size:calc(var(--bar-fs) * var(--a11y-text,1));line-height:1.3;text-align:start}
+.search-open{flex:1;min-width:0;padding-inline:var(--bar-gap);color:var(--muted)}
+.search-all{flex:none;padding-inline:var(--bar-gap);background:var(--brand-soft);color:var(--brand-navy);font-weight:700}
+.search-open svg,.search-all svg{flex:none;color:var(--brand)}
+.search-all:hover,.search-close:hover{background:var(--sel-hover);color:var(--white)}
+.search-all:hover svg{color:var(--white)}
+.search-all:active,.search-close:active{background:var(--sel-press);scale:var(--sel-scale)}
+.search-open:active{scale:var(--sel-scale)}
+.search-glass{flex:none;align-self:center;color:var(--brand)}
+.search-layer :is(button,input,select):focus-visible{outline:var(--sel-ring) solid var(--brand);outline-offset:2px}
+.search-layer[data-open] .search-bar{visibility:hidden}
+.place-panel{position:absolute;top:0;box-sizing:border-box;width:min(var(--bar-w),100%);max-height:100%;display:flex;flex-direction:column;gap:var(--panel-gap);padding:var(--panel-gap);border-radius:var(--radius);background:var(--white);box-shadow:var(--shadow);overflow-y:auto;overscroll-behavior:contain;visibility:hidden;pointer-events:none}
+.search-layer[data-open] .place-panel{visibility:visible;pointer-events:auto}
+/* One height while the visitor chooses, never past the bottom row. */
+.place-panel:has(.room-directory){height:min(100%,var(--panel-h))}
+@media(min-width:1181px),(orientation:portrait) and (min-width:901px){:root{--bar-w:1000px}}
+@media(min-width:1600px){:root{--bar-w:1100px}}
+.search-layer[data-docked] .place-panel{inset-inline-start:0;width:min(calc(var(--dock-real) / var(--a11y-text,1)),100%)}
+.place-panel>*{flex:none}
+.place-panel .search-box{min-height:var(--touch);border:2px solid var(--brand);border-radius:var(--radius);background:var(--white);padding:var(--sel-gap);padding-inline-start:var(--bar-gap);gap:var(--sel-gap)}
+.place-panel .search-box input{flex:1;min-width:0;height:var(--touch);font-size:calc(var(--row-fs))}
+.search-clear,.search-close{flex:none;min-height:var(--touch);border-radius:calc(var(--radius) - var(--sel-gap));background:var(--brand-soft);color:var(--brand-navy);font-weight:700}
+.place-panel .search-box .search-clear{padding-inline:var(--bar-gap);font-size:calc(var(--meta-fs))}
+.place-panel .search-box .search-close{width:var(--touch);display:grid;place-items:center}
+.place-panel .directory-room .place-mark{background:none;border:0;padding:0;margin:0;color:inherit;font:inherit}
+.place-panel .directory-room{box-sizing:border-box;width:auto;min-width:0;max-height:none;display:flex;align-items:center;gap:var(--bar-gap);padding:calc(var(--sel-gap) * 2) calc(var(--bar-gap) * .75);border:1px solid var(--line);border-radius:var(--radius);color:var(--brand-navy)}
+.place-panel .directory-room:hover{background:var(--sel-hover);color:var(--white)}
+.place-panel .directory-room.active{background:var(--sel);color:var(--white)}
+.place-panel .directory-room:active{background:var(--sel-press);color:var(--white);scale:var(--sel-scale)}
+.place-panel .directory-room :is(.room-text small,.room-text bdi){color:inherit}
+.place-panel .directory-room .room-text{flex:1;min-width:0}
+.place-panel .room-text strong{font-size:calc(var(--row-fs));font-weight:700;line-height:1.3}
+.place-panel .room-text small{font-size:calc(var(--meta-fs))}
+.place-panel .empty-search{font-size:calc(var(--row-fs))}
+.place-panel .directory-footer{display:block;min-height:0;margin:var(--panel-gap) 0 0;padding:var(--sel-gap) 0 0;border-top:1px solid var(--line)}
+.place-panel .directory-footer p{font-size:calc(var(--meta-fs) * .85);color:var(--muted)}
+.wayfinding-app[data-low-reach] .search-layer,.wayfinding-app[data-phone] .search-layer{display:none}
+/* The map keeps clear of the search bar and the bottom row at the default view. */
+.wayfinding-app:not([data-low-reach],[data-phone]) .map-canvas{inset:calc(var(--bar-h) + var(--bar-gap) * 2) 0 var(--bottom-h)}
+@media(prefers-reduced-motion:reduce){.search-layer :is(button){transition:none;scale:none}}
+@media(forced-colors:active){.search-bar,.place-panel{border:1px solid CanvasText;background:Canvas}.place-panel :is(.directory-room.active,.cat-tab[aria-selected=true],.cat-children button[aria-pressed=true],.floor-drop-list li[aria-selected=true]){background:Highlight;color:HighlightText}}
+@media(max-width:800px){:root{--bar-gap:8px}.search-all span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.search-all{min-width:var(--touch);justify-content:center}}
+
+/* The bottom row. Low reach keeps the start corner, the accessibility button (icon over its word) stands beside it, the quick places take the
+   middle and the floor switch the end. Every tile is --lr-t high. */
+.wayfinding-app:not([data-low-reach],[data-phone]){--qa-gutter:calc(var(--lr-rail-w,136px) * 2 + var(--lr-g,12px) * 2);--tile-h:calc(max(72px,72px * min(var(--k,1),1.6)) + 16px * var(--a11y-text,1))}
+.wayfinding-app:not([data-low-reach],[data-phone]) :is(.lr-toggle,.qa-button){box-sizing:border-box;width:var(--lr-rail-w,136px);height:var(--tile-h);min-height:0;bottom:var(--lr-g,12px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px;border:0;background:var(--white);color:var(--brand-navy);box-shadow:var(--shadow);transform:none;font-family:var(--font-ui);font-weight:700;font-size:var(--lr-small,14px);line-height:1.15;text-align:center}
+.wayfinding-app:not([data-low-reach],[data-phone]) .lr-toggle{inset-inline-start:var(--lr-g,12px);border-radius:0;border-start-start-radius:var(--radius);border-end-start-radius:var(--radius)}
+.wayfinding-app:not([data-low-reach],[data-phone]) .qa-button{inset-inline-start:calc(var(--lr-rail-w,136px) + var(--lr-g,12px));border-radius:0;border-start-end-radius:var(--radius);border-end-end-radius:var(--radius)}
+.wayfinding-app:not([data-low-reach],[data-phone]) .lr-toggle:not(:focus-visible){clip-path:inset(var(--spill) 0 var(--spill) var(--spill))}
+.wayfinding-app:not([data-low-reach],[data-phone]) .qa-button:not(:focus-visible){clip-path:inset(var(--spill) var(--spill) var(--spill) 0)}
+.wayfinding-app[dir=rtl]:not([data-low-reach],[data-phone]) .lr-toggle:not(:focus-visible){clip-path:inset(var(--spill) var(--spill) var(--spill) 0)}
+.wayfinding-app[dir=rtl]:not([data-low-reach],[data-phone]) .qa-button:not(:focus-visible){clip-path:inset(var(--spill) 0 var(--spill) var(--spill))}
+.wayfinding-app:not([data-low-reach],[data-phone]) .qa-button{border-inline-start:1px solid var(--line)}
+.wayfinding-app:not([data-low-reach],[data-phone]) .qa-button .qa-label{display:block}
+/* How many options are on: a quiet number beside the icon. */
+.wayfinding-app:not([data-phone]) .qa-button .qa-badge{position:static;min-width:0;height:auto;padding:0;border:0;border-radius:0;background:none;color:inherit;font-size:inherit;line-height:inherit}
+.wayfinding-app:not([data-low-reach],[data-phone]) :is(.lr-toggle,.qa-button) svg{width:calc(var(--pic) * .5);height:calc(var(--pic) * .5);flex:none}
+.wayfinding-app:not([data-low-reach],[data-phone]) :is(.lr-toggle,.qa-button):hover{background:var(--sel-hover);color:var(--white)}
+.wayfinding-app:not([data-low-reach],[data-phone]) .qa-button[aria-expanded=true]{background:var(--sel);color:var(--white)}
+.wayfinding-app:not([data-low-reach],[data-phone]) :is(.lr-toggle,.qa-button):active{background:var(--sel-press);color:var(--white);scale:var(--sel-scale)}
+.map-floor-switch{box-sizing:border-box;flex:none;display:flex;align-items:stretch;gap:var(--sel-gap);min-height:var(--tile-h,56px);padding:calc(var(--sel-gap) * 2);border-radius:var(--radius);background:var(--white);box-shadow:var(--shadow);font-family:var(--font-ui)}
+.floor-choice{min-width:var(--touch);min-height:var(--touch);padding-inline:var(--lang-pad);border-radius:calc(var(--radius) - var(--sel-gap));color:var(--brand-navy);font-weight:700;font-size:calc(var(--lang-fs) * var(--a11y-text,1));line-height:var(--lang-lh);transition:background-color var(--sel-time),scale var(--sel-time)}
+.floor-choice:hover{background:var(--sel-hover);color:var(--white)}
+.floor-choice[aria-pressed=true]{background:var(--sel);color:var(--white)}
+.floor-choice:active{background:var(--sel-press);color:var(--white);scale:var(--sel-scale)}
+.floor-choice:focus-visible{outline:var(--sel-ring) solid var(--brand);outline-offset:2px}
+.map-bottom-row .quick-places{min-height:var(--tile-h);box-sizing:border-box;width:fit-content;max-width:100%;margin-inline:auto;gap:var(--sel-gap);padding:calc(var(--sel-gap) * 2);border-radius:var(--radius);background:var(--white);box-shadow:var(--shadow)}
+.map-bottom-row .quick-button{border-color:transparent;box-shadow:none;border-radius:calc(var(--radius) - var(--sel-gap));transition:background-color var(--sel-time),scale var(--sel-time)}
+.map-bottom-row .quick-button:hover{background:var(--sel-hover);color:var(--white)}
+.map-bottom-row .quick-button:active{background:var(--sel-press);color:var(--white);scale:var(--sel-scale)}
+.map-bottom-row .quick-choice{background:var(--sel);color:var(--white)}
+/* Between 1180 and 1400 px the one row holds by giving up side space. */
+@media(min-width:1181px) and (max-width:1400px){
+  .map-bottom-row .quick-button{min-width:var(--touch);padding-inline:var(--sel-gap)}
+  .map-floor-switch .floor-choice{padding-inline:var(--panel-gap)}
+}
+@media(max-width:1180px){
+  .wayfinding-app:not([data-low-reach],[data-phone]){--bottom-h:calc(var(--tile-h) * 2 + var(--lr-g,12px) * 3)}
+  .wayfinding-app:not([data-low-reach],[data-phone]) .map-bottom-row{flex-direction:column;align-items:flex-end;padding-inline:var(--lr-g,12px)}
+  .wayfinding-app:not([data-low-reach],[data-phone]) .route-dock{flex:none;align-self:stretch}
+}
+/* Enlarged text wraps the row earlier. */
+@media(min-width:1181px) and (max-width:1400px){
+  html[data-a11y-text] .wayfinding-app:not([data-low-reach],[data-phone]){--bottom-h:calc(var(--tile-h) * 2 + var(--lr-g,12px) * 3)}
+  html[data-a11y-text] .wayfinding-app:not([data-low-reach],[data-phone]) .map-bottom-row{flex-direction:column;align-items:flex-end;padding-inline:var(--lr-g,12px)}
+  html[data-a11y-text] .wayfinding-app:not([data-low-reach],[data-phone]) .route-dock{flex:none;align-self:stretch}
+}
+/* Up to 900 px the floor switch still shares the tiles' row, at its end, with the quick places above; under 600 px it takes its own row above them. */
+@media(max-width:900px){.wayfinding-app:not([data-low-reach],[data-phone]) .map-control-stack{inset-block-start:40%}}
+/* The open panel reaches over the zoom buttons here: they step aside, not half covered and still in the Tab order. */
+@media(max-width:1180px){.wayfinding-app:has(.search-layer[data-open]:not([data-docked])) .map-control-stack{visibility:hidden}}
+@media(min-width:600px) and (max-width:800px){
+  .wayfinding-app:not([data-low-reach],[data-phone]) .quick-phone{bottom:calc(var(--tile-h) + var(--lr-g,12px) * 2)}
+  .wayfinding-app:not([data-low-reach],[data-phone]){--bottom-h:calc(var(--tile-h) * 2 + var(--lr-g,12px) * 3)}
+}
+@media(max-width:599px){
+  .wayfinding-app:not([data-low-reach],[data-phone]) .map-floor-switch{margin-bottom:calc(var(--tile-h) + var(--lr-g,12px));align-self:center}
+  .wayfinding-app:not([data-low-reach],[data-phone]) .quick-phone{bottom:calc(var(--tile-h) * 2 + var(--lr-g,12px) * 3)}
+  .wayfinding-app:not([data-low-reach],[data-phone]){--bottom-h:calc(var(--tile-h) * (3 + var(--a11y-text,1)) + var(--lr-g,12px) * 2)}
+}
+/* Where the rows stack, the open panel may lie over the quick places, which are then hidden and out of reach, so the list keeps its height. */
+@media(max-width:900px), (max-width:1180px) and (max-height:1000px){
+  .wayfinding-app:not([data-low-reach],[data-phone]) .search-layer[data-open]:not([data-docked]){--panel-bottom:calc(var(--tile-h) + var(--lr-g,12px) * 2)}
+  .wayfinding-app:not([data-low-reach],[data-phone]):has(.search-layer[data-open]:not([data-docked])) :is(.quick-wide,.quick-phone){visibility:hidden}
+}
+@media(max-width:599px){
+  .wayfinding-app:not([data-low-reach],[data-phone]) .search-layer[data-open]:not([data-docked]){--panel-bottom:calc(var(--tile-h) * 2 + var(--lr-g,12px) * 3)}
+}
+@media(min-width:901px) and (max-width:1400px){
+  html[data-a11y-text] .wayfinding-app:not([data-low-reach],[data-phone]) .search-layer[data-open]:not([data-docked]){--panel-bottom:calc(var(--tile-h) + var(--lr-g,12px) * 2)}
+  html[data-a11y-text] .wayfinding-app:not([data-low-reach],[data-phone]):has(.search-layer[data-open]:not([data-docked])) .quick-wide{visibility:hidden}
+}
+/* With enlarged text the switch and the tiles no longer fit side by side up to 900 px. */
+@media(max-width:900px){
+  html[data-a11y-text] .wayfinding-app:not([data-low-reach],[data-phone]) .map-floor-switch{margin-bottom:calc(var(--tile-h) + var(--lr-g,12px));align-self:center}
+  html[data-a11y-text] .wayfinding-app:not([data-low-reach],[data-phone]){--bottom-h:calc(var(--tile-h) * (2 + var(--a11y-text,1)) + var(--lr-g,12px) * 3)}
+  html[data-a11y-text] .wayfinding-app:not([data-low-reach],[data-phone]) .search-layer[data-open]:not([data-docked]){--panel-bottom:calc(var(--tile-h) * 2 + var(--lr-g,12px) * 3)}
+}
+@media(max-width:800px){
+  html[data-a11y-text] .wayfinding-app:not([data-low-reach],[data-phone]) .quick-phone{bottom:calc(var(--tile-h) * 2 + var(--lr-g,12px) * 3)}
+  html[data-a11y-text] .wayfinding-app:not([data-low-reach],[data-phone]){--bottom-h:calc(var(--tile-h) * (3 + var(--a11y-text,1)) + var(--lr-g,12px) * 2)}
+}
+/* Narrow, short and enlarged: the open panel also lies over the floor switch (it has its own floor choice), so a row of places shows. */
+@media(max-width:900px) and (max-height:900px){
+  html[data-a11y-text] .wayfinding-app:not([data-low-reach],[data-phone]) .search-layer[data-open]:not([data-docked]){--panel-bottom:calc(var(--tile-h) + var(--lr-g,12px) * 2)}
+  html[data-a11y-text] .wayfinding-app:not([data-low-reach],[data-phone]):has(.search-layer[data-open]:not([data-docked])) .map-floor-switch{visibility:hidden}
+}
+/* Enlarged text on a short screen: the panel's parts give up space, keeping a 56 px touch height, so a row of places and "Change" both show. */
+@media(max-height:900px){
+  html[data-a11y-text] .place-panel{--touch:calc(56px / var(--a11y-text,1));--bar-gap:8px;--panel-gap:6px}
+}
+/* There the floor choice also keeps to the field's line. */
+@media(max-height:900px) and (min-width:600px){
+  html[data-a11y-text] .search-layer:not([data-docked]) .place-panel .search-box{flex-wrap:nowrap}
+  html[data-a11y-text] .search-layer:not([data-docked]) .place-panel .floor-drop{order:0;flex-basis:auto}
+  html[data-a11y-text] .search-layer:not([data-docked]) .place-panel .search-box input{flex-basis:0}
+}
+/* A route's directions stand at the start side: the map and the bottom row's route controls keep clear of them. */
+.wayfinding-app:not([data-low-reach],[data-phone]):has(.search-layer[data-open][data-docked]) .map-canvas{inset-block-start:0;inset-inline-start:calc(var(--dock-real) + var(--bar-gap) * 2)}
+.wayfinding-app:not([data-low-reach],[data-phone]):has(.search-layer[data-open][data-docked]) .route-dock{padding-inline-start:max(0px,calc(var(--dock-real) + var(--bar-gap) * 2 - var(--qa-gutter)))}
+/* The directions scroll under the search field, which stays. */
+.search-layer[data-docked] .place-panel>.navigation-panel{flex:1 1 auto;min-height:0;max-height:none;overflow-y:auto;overscroll-behavior:contain}
+@media(min-height:900px){
+  .search-layer[data-docked] .place-panel .search-box{flex-wrap:wrap}
+  .search-layer[data-docked] .place-panel .search-box input{flex-basis:calc(100% - var(--touch) * 3)}
+  .search-layer[data-docked] .place-panel .floor-drop{order:1;flex-basis:100%}
+}
+@media(max-width:1180px){
+  .wayfinding-app:not([data-low-reach],[data-phone]) .search-layer[data-open][data-docked]{--panel-bottom:calc(var(--tile-h) + var(--lr-g,12px) * 2)}
+  .wayfinding-app:not([data-low-reach],[data-phone]):has(.search-layer[data-open][data-docked]) .route-dock{padding-inline-start:calc(var(--dock-real) + var(--bar-gap))}
+}
+/* A short wide screen: smaller thumbnails and names, so that three rows of places show. */
+@media(min-width:901px) and (max-height:800px){:root{--pic-w:64px;--pic-h:52px;--row-fs:16px;--name-lh:1.5;--meta-fs:14px}}
+/* A tall screen: half of it is free under the panel. */
+@media(orientation:portrait) and (min-width:901px){:root{--panel-h:1200px}}
+/* A phone's map is small: the switch keeps to touch size. */
+.wayfinding-app[data-phone]{--touch:44px}
+.wayfinding-app[data-phone] .map-floor-switch{min-height:0;gap:0;padding:var(--sel-gap);max-width:calc(100% - var(--lr-g,12px) * 2);overflow-x:auto}
+.wayfinding-app[data-phone] .floor-choice{padding-inline:calc(var(--sel-gap) * 2);font-size:var(--lang-fs)}
+@media(prefers-reduced-motion:reduce){.floor-choice,.map-bottom-row .quick-button,.wayfinding-app .qa-button{transition:none}.floor-choice:active,.map-bottom-row .quick-button:active,.wayfinding-app:not([data-low-reach],[data-phone]) .qa-button:active{scale:none}}
+@media(forced-colors:active){.floor-choice{border:1px solid ButtonText}.floor-choice[aria-pressed=true]{background:Highlight;color:HighlightText}}
+/* The header: the logo at the start, mute and the language switch at the end. */
+.app-header{flex-wrap:wrap}
+.app-header .header-actions{margin-inline-start:auto;flex:0 1 auto;flex-wrap:wrap;justify-content:flex-end;max-width:100%}
+.app-header .reset-kiosk{white-space:normal}
+@media(max-width:480px){.app-header{gap:8px;padding-inline:8px}.app-header .brand small{display:none}.header-actions{gap:4px}.lang-choice{padding-inline:8px}.app-header .reset-kiosk span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.app-header .reset-kiosk{min-width:44px}}
+.lr-tabs .lang-switch{margin-inline-start:auto;align-self:center}
+/* A phone keeps the header on one row: the logo stands for the name once the text is enlarged, and the switch gives up its side space. */
+@media(max-width:480px){
+  .app-header{flex-wrap:nowrap}
+  .app-header .header-actions{flex:none;flex-wrap:nowrap}
+  html[data-a11y-text] .app-header .brand>span:not(.brand-icon){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .app-header .lang-switch{gap:0;padding:var(--sel-gap)}
+  .app-header .lang-choice,.app-header .header-audio{min-width:var(--touch,44px);min-height:44px}
+  .app-header .lang-choice{padding-inline:6px}
+}
+/* The header grows with the text as far as one row holds both names. */
+@media(max-width:480px){html[data-a11y-text] .app-header{zoom:min(var(--a11y-text),1.3)}}
+@media(max-width:359px){html[data-a11y-text] .app-header{zoom:min(var(--a11y-text),1.1);padding-inline:6px}}
+.place-panel .search-box input{outline:none}
+.place-panel .search-box:focus-within{border-width:var(--sel-ring)}
+/* The categories: one line that scrolls sideways; its arrows show only at an end with more. */
+.cat-row{display:flex;align-items:center;gap:var(--sel-gap)}
+.cat-list{flex:1;min-width:0;display:flex;gap:var(--sel-gap);overflow-x:auto;scrollbar-width:none}
+.cat-tab,.cat-children button,.cat-more{flex:none;min-height:var(--touch);min-width:var(--touch);border-radius:var(--radius);background:var(--brand-soft);color:var(--brand-navy);font-family:var(--font-ui);font-weight:700;white-space:nowrap}
+.cat-tab{padding-inline:var(--chip-pad);font-size:var(--row-fs)}
+.cat-more{display:grid;place-items:center}
+.cat-children{display:flex;flex-wrap:wrap;gap:var(--sel-gap);margin-block-end:var(--panel-gap)}
+.cat-children button{padding-inline:var(--panel-gap);font-size:var(--meta-fs)}
+:is(.cat-tab,.cat-children button,.cat-more):hover{background:var(--sel-hover);color:var(--white)}
+.cat-tab[aria-selected=true],.cat-children button[aria-pressed=true]{background:var(--sel);color:var(--white)}
+.place-panel :is(.cat-tab,.cat-children button):focus-visible{outline-offset:calc(var(--sel-ring) * -1)}
+/* The places scroll inside; while there is more below, the last of them fades into the panel's white. */
+.place-panel .room-directory{position:relative;display:block;max-height:none;flex:1 1 auto;min-height:calc(var(--pic-h) + var(--panel-gap) * 2);margin:0;padding:0;overflow-y:auto;overscroll-behavior:contain;background:none}
+.place-panel .room-directory[data-more]{mask-image:linear-gradient(#000 calc(100% - var(--panel-gap) * 3),transparent)}
+@media(forced-colors:active){.place-panel .room-directory[data-more]{mask-image:none}}
+.cat-panel[hidden]{display:none}
+.place-group+.place-group{margin-block-start:var(--panel-gap)}
+.place-floor{margin:0 0 var(--sel-gap);font-size:var(--meta-fs);font-weight:700;color:var(--muted)}
+.place-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,var(--tile-w)),1fr));gap:var(--panel-gap);align-content:start}
+/* Three across from the 900 px panel up. */
+.place-panel{container-type:inline-size}
+@container(min-width:860px){.place-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.place-thumb{flex:none;width:var(--pic-w);height:var(--pic-h);border-radius:var(--sel-gap);object-fit:cover}
+.place-thumb.place-logo{object-fit:contain}
+.thumb-map{display:block;background:var(--brand-soft)}
+.thumb-map polygon{fill:var(--thumb-near);stroke:var(--white);stroke-width:4}
+.thumb-map :is(polygon[data-self],circle){fill:var(--sel)}
+.place-panel .directory-room{min-height:calc(var(--pic-h) + var(--panel-gap))}
+.place-panel .room-text strong{line-height:var(--name-lh);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:normal}
+/* The floor choice in the field. */
+.floor-drop{position:relative;flex:none;font-family:var(--font-ui)}
+.place-panel .floor-drop-button{display:flex;align-items:center;gap:var(--sel-gap);min-height:var(--touch);width:100%;padding-inline:var(--panel-gap);border-radius:calc(var(--radius) - var(--sel-gap));background:var(--brand-soft);color:var(--brand-navy);font-weight:700;font-size:var(--meta-fs);white-space:nowrap}
+.place-panel .floor-drop-button:hover{background:var(--sel-hover);color:var(--white)}
+.place-panel .floor-drop-button[aria-expanded=true]{background:var(--sel);color:var(--white)}
+.floor-drop-arrow{margin-inline-start:auto}
+.floor-drop-button[aria-expanded=true] .floor-drop-arrow{rotate:180deg}
+.floor-drop-list{position:absolute;top:calc(100% + var(--sel-gap));inset-inline-end:0;z-index:2;min-width:max(100%,var(--drop-w));margin:0;padding:calc(var(--sel-gap) * 2);list-style:none;border-radius:var(--radius);background:var(--white);box-shadow:var(--shadow)}
+.floor-drop-list li{display:flex;align-items:center;justify-content:space-between;gap:var(--panel-gap);min-height:var(--touch);padding-inline:var(--panel-gap);border-radius:calc(var(--radius) - var(--sel-gap));color:var(--brand-navy);font-weight:700;cursor:pointer}
+.floor-drop-list li:hover{background:var(--sel-hover);color:var(--white)}
+.floor-drop-list li[aria-selected=true]{background:var(--sel);color:var(--white)}
+.floor-drop-list li:focus-visible{outline:var(--sel-ring) solid var(--brand);outline-offset:calc(var(--sel-ring) * -1)}
+@media(max-width:700px){
+  .place-panel .search-box{flex-wrap:wrap}
+  .place-panel .search-box input{flex-basis:calc(100% - var(--touch) * 3)}
+  .place-panel .floor-drop{order:1;flex-basis:100%}
+}
+/* Offers, route planning and the way back. */
+.panel-title{margin:0;font-size:var(--row-fs);font-weight:700;color:var(--brand-navy)}
+.panel-back{align-self:flex-start;display:flex;align-items:center;gap:var(--sel-gap);min-height:var(--touch);padding-inline:var(--panel-gap);border-radius:var(--radius);background:var(--brand-soft);color:var(--brand-navy);font-family:var(--font-ui);font-weight:700}
+.start-line{flex:none;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:var(--panel-gap);margin-block-end:calc(var(--panel-gap) * -1);border-top:1px solid var(--line);font-size:var(--meta-fs);color:var(--muted)}
+.start-line strong{color:var(--brand-navy)}
+.start-change{min-height:var(--touch);min-width:var(--touch);padding-inline:var(--panel-gap);border-radius:var(--radius);color:var(--brand);font-weight:700;text-decoration:underline}
+:is(.panel-back,.start-change,.cat-tab,.floor-drop-button):active{scale:var(--sel-scale)}
+@media(prefers-reduced-motion:reduce){:is(.panel-back,.start-change,.cat-tab,.floor-drop-button):active{scale:none}}
