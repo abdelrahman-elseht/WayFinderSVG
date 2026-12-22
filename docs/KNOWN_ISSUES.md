@@ -20,7 +20,7 @@ are validated when read and before public substitution. Writes use an exclusive
 lock, unique temporary files, atomic rename, and a content revision to reject
 stale editors.
 Malformed overrides fail closed and the public app falls back to canonical
-validated content. The CMS currently covers GF only.
+validated content.
 
 **Photos with per-pixel noise or very fine texture cannot reach SSIM 0.96 within the cap.** They are stored at up to 72 KB (rescue cap), flagged in the upload status line ("below the quality floor"), and still ~40 % smaller than before. Cause: the SSIM floor is a fixed gate and the rescue cap bounds the size. Mitigation: re-shoot / use a less noisy source, or raise `IMAGE_SLOT.rescueCap`.
 
@@ -168,24 +168,55 @@ omit that connector.
 - `TransitionChoiceDialog`'s backdrop closes on `onMouseDown` (tap outside the dialog = cancel). The rest of that tap (click) can reach the map under the finger and select the block there; the floor-change notice had the same flaw and is fixed (D063). The dialog's cancel also clears the destination, so the visible effect is a stray card, not a wrong route. Not changed here (out of scope of the report); the same "stay the target until the click" rule would fix it.
 - Other overlays that remove themselves on pointer-down were not audited beyond these two.
 
-## Ad screen: not proven on real hardware (2026-12-22)
-- The 8-hour loop on the real kiosk (feature 1, "Accepted when") has not run. Covered here: 8 simulated hours of the loop hold at most three files and release every other one; short real loops in Chrome.
-- Not measured on a weak CPU or a real touch screen. Chrome ran with software rendering. Safari was not available, so `Range` is tested by request only.
+## Mall features (spec 004, 2026-12-22)
+
+What is built is described in `docs/mall/`. This list is what is missing, unproven or waiting on a decision.
+
+### Not built yet
+- Phone layout, QR codes, `/r` and `/q/<point>` pages and code printing (phase 3, T301 to T311, T421, T422). The "Has a QR sticker" switch, the public address and the picture for phones are saved but nothing uses them yet. A small local QR encoder (`qrcode-generator`) is proposed and not approved.
+- "Show a small ad on phones" is saved but no phone shows an ad (T309).
+- Temporary closures (phase 6) and offers (phase 7): data rules exist, the CMS tabs are hidden and visitors see nothing.
+- Release work: hosting guide, backup and restore, real points at NAID, accessibility pass, two-week run (T701 to T705).
+- Quick-access buttons are built on a separate branch (`feat/mall-quick-buttons`) and are not part of this list until merged.
+
+### Not proven on real hardware
+- The 8-hour ad loop on the real kiosk has not run. Covered instead: 8 simulated hours hold at most three files and release every other one, and short real loops in Chrome.
+- No real kiosk, touch screen, phone, weak CPU or screen reader was used. Chrome ran with software rendering. Safari was not available, so `Range` is tested by request only.
 - Size, direction and computer of the NAID screen are unknown (spec section 15). If it is larger than Full HD, revisit D082.
 - `tests/e2e/idle-ads.qa.spec.ts` publishes, so it needs its own server with throw-away stores (see its header).
 
-## Shops (D090 to D092)
+### Seen while testing the merged features
+- **"You have arrived at your destination." shows too early:** the line under the map changes to it from about 50% of the route's playback, on room-to-room routes too, so it does not come from points or shops. Seen only in Chrome with software rendering (43a7dfb). Check it on a real screen before changing anything.
+- An accessibility scan (axe, in `wayfinding.qa`) reports two serious findings: the map's `div` has an `aria-label` without a role, and "Verified accessible routes only" has a contrast of 4.07 where 4.5 is needed. For T704.
 
+### Setup and behaviour to know
+- A screen opened by IP address or host name needs `?screen=<id>`, or it never resets by itself (D065).
+- "Last seen" of screens is kept in memory, so it starts again after a server restart.
+- A screen gets published changes within 5 minutes, not at once.
+- During a flood of wrong sign-ins, staff are answered 429 too until it stops (D066).
+
+### Data and decisions still open
+- No real ATM, exit or screen positions are placed.
+- The data has no ATM and one exit (Main Entrance) on any floor.
 - **G-28 Clinic is not a destination now**, because `availability.json` marks it unavailable. If it is open, remove its entry there and regenerate, or give it a shop record in the CMS.
+- Should a screen return to Arabic or English after a reset? It is English today (Venue settings).
+- Domain and hosting for NAID, needed before any code is printed.
+- May visitors use Lifts 1 to 3 (GF to 01)? The app does not use them.
+
+### Shops (D090 to D092)
 - Notes and descriptions of **other** blocks can still name a former neighbour (for example "through Reception"): they are free text of the drawing data. Edit the text in the CMS room editor, or the drawing data.
-- A facility tag (`roomTags`) stays on a block when a shop is put on it, by design (D064). Remove the tag if the shop took the place of a toilet or prayer room.
+- A facility tag (`roomTags`) stays on a block when a shop is put on it, by design (D064). So if a shop takes the place of a toilet or prayer room, its tag remains, and the CMS has no control for tags yet.
 - Logos are not on roofs: no spare frame time could be shown without the real kiosk.
 
-## Usage reports (D120 to D122)
+### Tests that fail without these features
+- 30 Vitest cases and 2 files that cannot load failed before this work; the list is in `specs/004-mall-kiosk-features/baseline.md`. Some other tests pass the 5 s limit only on a faster machine.
+- The older browser suites `wayfinding.qa`, `floor-01.qa`, `floor-02.qa` and `floor-picker.qa` failed before this work and need rewriting. `wayfinding.qa` was partly updated with the shops: 12 of its 15 tests still fail, most on old expectations (a button inside the closed directory panel, labels without the floor name, no Linux reference pictures). The same 12 failed with the same errors before and after merging the shops with the ads.
+
+### Usage reports (D120 to D122)
 
 - `qr-scan`, `handoff` and `facility` are accepted and shown but nothing sends them yet: phases 3 (QR, handoff) and 5 (quick buttons) must call `track()`.
 - The endpoint is public: someone can send false counts within the limits. Do not bill from these numbers.
 - A crash or power cut can lose up to a minute. Whether the Windows kiosk writes on closing its window was not tested.
 - One server process is assumed. Two servers on one folder would overwrite each other's counts.
 - Month files are kept for ever; nothing deletes old ones.
-- "Top QR points" and CSV names use the ids of points that were later deleted.
+- A point deleted from the venue shows in reports by its id, not its name.
