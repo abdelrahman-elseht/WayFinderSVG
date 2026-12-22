@@ -221,7 +221,7 @@ What is built is described in `docs/mall/`. This list is what is missing, unprov
 
 ### Floor of the map (D140)
 - **The garden on GF is invented**: the drawings show no grass, trees or paving. Remove it if the site looks different (docs/mall/map-ground.md).
-- 01, the void over the GF skylight is read from the drawing's shape; the drawing does not name it. It has an edge but no railing model like the east void.
+- 01, the void over the GF skylight (confirmed open by Sara, 2026-12-22) has an edge but no railing model like the east void.
 - 01, Stairs 4: the block covers only the stair well, so the steps around it have the tone of a closed area.
 - `*.ground.json` belongs to one version of the drawing. After a new `master.svg`, or if `/admin` adds a corridor outside today's outline, run `ground_surfaces.py`. The unit test notices a new drawing, not a corridor published in `/admin`.
 - Without WebGL the flat map still shows the drawing.

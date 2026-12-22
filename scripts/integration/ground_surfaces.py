@@ -53,7 +53,7 @@ FLOORS = {
         'seam': 2055,
         'voids': [
             {'file': '01-void-east-escalator'},
-            # Above the GF skylight: walls on three sides, a railing line on the corridor side, no room number, no route through it.
+            # Above the GF skylight: walls on three sides, a railing line on the corridor side, no room number, no route through it. Open: confirmed by Sara, 2026-12-22.
             {'id': '01-void-over-skylight', 'at': (1580, 1130), 'kind': 'void'},
         ],
     },

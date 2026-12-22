@@ -37,10 +37,13 @@ Tests: `tests/unit/ground.test.ts` (floor under every route path, none across a 
 ## Assumed, not in the drawings
 
 - Grass, paving outside the doors and trees: position, width and shape.
-- 01, void over the GF skylight: three walls, a line on the corridor side, no room number and no route. Taken as open. The drawing does not write "void".
 - GF skylight (G-26): shown as closed, because the routing data leaves it out. No line separates it from corridor 2; the edge is where the walkable area ends.
 - Thickness of the slab. 01 and 02 are thicker so that they read as upper floors. The garden is not repeated under them.
 - 02: only the part inside the drawing's own clip outline is floor. The lines west and east of it are roofs of the floors below.
+
+## Confirmed
+
+- 01, the space beside the Library F-31, over the GF skylight, is open to the floor below (Sara, 2026-12-22). The drawing shows three walls and a line on the corridor side, and does not write "void".
 
 ## Measured (2026-12-22)
 
