@@ -22,11 +22,16 @@ A toilet's name is never replaced by a logo. A text chosen by staff (name, code 
 
 With a logo on every block at 1920x1080, tier 1: GF 32 both, 10 logo alone, 3 name alone; 01: 31, 9, 4; 02: 17, 0, 0.
 
-## Any logo on any colour
-Each logo stands on its own plate: white, or dark when more than a quarter of the logo would vanish on white. The plate has a thin line of the opposite tone, so it shows on any roof and in every contrast setting. High contrast and forced colours hide the names, as before, but keep the logos.
+## Only the logo, no background
+No plate, box or frame stands behind a logo, on the map, the card or in the lists (D152).
+
+- **On a block:** a logo gets a thin outline of its own shape only when more than a quarter of it would vanish on that roof (contrast under 2:1): white on a pale roof, gold on gold. Most logos have none. A selected block turns navy, so its logo is checked again against navy.
+- **On the card:** at the side, like a profile picture: the upper half on the photo, the lower half on the white part, with a soft shadow that follows its shape. Right side in Arabic. In the wide Low reach card it stands on the photo's side edge instead.
+- **In lists:** a faint contour, so that a white logo can be seen on white.
+- High contrast and forced colours hide the names on the map, as before, but keep the logos.
 
 ## How it was made
-Branch `feat/map-roof-logos` from `feat/mall-kiosk-features` 15f9f7f. Decision D130.
+Branch `feat/map-roof-logos` from `feat/mall-kiosk-features` 15f9f7f. Decisions D130 and D152 (no plate, card).
 
 | File (under `apps/web/`) | Role |
 | --- | --- |
@@ -34,8 +39,9 @@ Branch `feat/map-roof-logos` from `feat/mall-kiosk-features` 15f9f7f. Decision D
 | `lib/venue/room-tags.ts` | `roomTags[id].logo` and `roofLogo: false` |
 | `components/map-render/roofTextLayout.ts` | Place and size, together with the name |
 | `components/map-render/RoofLogos.tsx` | When they load, and the zoom step |
-| `components/map-render/roofLogoAtlas.ts` | Loading, plates, one texture per floor |
+| `components/map-render/roofLogoAtlas.ts` | Loading, outlines, one texture per floor |
 | `components/map-render/roofLogosModel.ts` | One mesh per floor |
+| `components/PlaceLogo.tsx`, `place-logo.css` | The logo on the card and in lists |
 | `components/map-render/brokenLogos.ts` | A file that does not load: back to the plain name, tried again later |
 | `components/admin/venue/roof-logo/` | The CMS switch and upload |
 

@@ -172,7 +172,10 @@ export function driveRoomPopup(bridge: PopupBridge, camera: THREE.Camera, size: 
   const plate = round3(look.plateOpacity);
   if (bridge.plate) bridge.plate.style.opacity = plate;
   if (bridge.tail) bridge.tail.style.opacity = plate;
-  if (bridge.content) { bridge.content.style.opacity = round3(look.contentOpacity); bridge.content.style.transform = look.rise > .01 ? `translate3d(0,${px(look.rise)}px,0)` : ''; }
+  const content = bridge.content;
+  // A shop's logo straddles the photo and the body, outside the body's scroll (RoomPopupCard.tsx): it fades and rises with the content.
+  const logo = content?.previousElementSibling?.classList.contains('rp-logo') ? content.previousElementSibling as HTMLElement : null;
+  for (const item of [content, logo]) if (item) { item.style.opacity = round3(look.contentOpacity); item.style.transform = look.rise > .01 ? `translate3d(0,${px(look.rise)}px,0)` : ''; }
   const live = look.contentOpacity > .6;
   if (live !== state.live) { state.live = live; if (live) shell.setAttribute('data-live', ''); else shell.removeAttribute('data-live'); }
 

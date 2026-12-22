@@ -15,7 +15,7 @@ button.offer-card:focus-visible{outline:3px solid var(--brand-navy);outline-offs
 .offer-shop :is(b,small){display:block}
 .offer-shop small{font-size:.8em;color:#4d5f6b}
 .offer-shop svg{flex:none;width:1.4em;height:1.4em}
-.offer-logo{width:2.4em;height:2.4em;border-radius:8px;padding:2px}
+.offer-logo{width:2.4em;height:2.4em;padding:1px}
 [dir=rtl] .offer-go{transform:scaleX(-1)}
 .offer-mark{display:inline-flex;align-items:center;gap:4px;max-width:100%;padding:1px 8px;border-radius:999px;background:var(--brand);color:var(--white);font-weight:700;white-space:nowrap;vertical-align:middle}
 .offer-mark svg{flex:none;width:1em!important;height:1em!important;color:inherit!important}

@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 // Covers apps/web/components/room-popup/RoomPopup.tsx: focus into the card on open, Escape closes, focus returns to the opener;
 // bridge publication; the compact Follow label. Placement itself is covered by tests/unit/room-popup-model.test.ts.
+import { readFileSync } from 'node:fs';
 import { useState } from 'react';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
@@ -187,5 +188,29 @@ describe('room pop-up', () => {
   it('hides the mute toggle when voice is off in the CMS', () => {
     render(<RoomPopupCard room={room} content={content} floor={floor.floor as Floor} language="en" voiceAllowed={false} />);
     expect(screen.queryByRole('button', { name: 'Mute voice' })).toBeNull();
+  });
+});
+
+describe('a shop\'s logo on the card (D130)', () => {
+  const logo = `/api/media/${'d'.repeat(64)}.webp`;
+  const shop = { ...room, place: { logo } } as unknown as Room;
+  const card = (item: Room, language: 'en' | 'ar' = 'en') => { cleanup(); render(<RoomPopupCard room={item} content={content} floor={floor.floor as Floor} language={language} />); return screen.getByTestId('room-details'); };
+  const parts = (element: HTMLElement) => [...element.children].map(child => child.classList[child.classList.length - 1]);
+
+  it('stands between the photo and the body, outside both, so neither clips or scrolls it; the same in Arabic', () => {
+    for (const [language, dir] of [['en', 'ltr'], ['ar', 'rtl']] as const) {
+      const element = card(shop, language);
+      expect(element.getAttribute('dir')).toBe(dir); expect(parts(element)).toEqual(['rp-hero', 'rp-logo', 'rp-body']);
+      expect(element.querySelector('.rp-logo img')!.getAttribute('src')).toBe(logo); expect(element.querySelector('.rp-over img')).toBeNull();
+    }
+  });
+  it('leaves a card without a logo, or with one that does not load, as it was', () => {
+    const plain = card(room); expect(parts(plain)).toEqual(['rp-hero', 'rp-body']); const markup = plain.innerHTML;
+    const failing = card(shop); fireEvent.error(failing.querySelector('.rp-logo img')!); expect(parts(failing)).toEqual(['rp-hero', 'rp-body']); expect(failing.innerHTML).toBe(markup);
+  });
+  it('has no plate, box or border, and its place follows the reading direction', () => {
+    const css = readFileSync('apps/web/components/place-logo.css', 'utf8');
+    for (const [, rule] of css.matchAll(/(?:\.place-logo|\.rp-logo|\.lr-logo|\.room-symbol-logo)\{([^}]*)\}/g)) expect(rule).not.toMatch(/background|border|box-shadow/);
+    expect(css).toMatch(/\.rp-logo\{[^}]*margin-inline-start:var\(--rp-pad\)/);
   });
 });

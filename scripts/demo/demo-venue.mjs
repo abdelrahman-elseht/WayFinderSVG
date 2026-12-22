@@ -41,7 +41,7 @@ const OFFERS = [
   ['demo-offer-off', 'B03-GF-G-43', 'DEMO Shop not allowed', 'تجريبي محل غير مسموح له', '', '', 0, 30, null],
 ];
 const OFFER_SHOPS = ['B03-GF-G-24', 'B03-GF-G-47', 'B03-GF-G-46', 'B03-01-F-55'];
-/** Invented marks, one of each kind a roof has to carry (docs/mall/roof-logos.md): dark, white, wide, and one with its own background. No real brand. */
+/** Invented marks, one of each kind a roof has to carry (docs/mall/roof-logos.md): dark, white (outlined on a pale roof), wide, and one that fills its own square. No real brand. */
 const LOGOS = {
   'B03-GF-G-24': '<path d="M20 50q38-22 76 0v96q-38-22-76 0zM172 50q-38-22-76 0v96q38-22 76 0z" fill="#0b2a5b"/>',
   'B03-GF-G-47': '<path d="M40 74h92v44a46 46 0 0 1-92 0z" fill="#fff"/><path d="M132 86h14a18 18 0 0 1 0 36h-16" fill="none" stroke="#fff" stroke-width="11"/><path d="M66 58q-10-14 0-28M96 58q-10-14 0-28" fill="none" stroke="#fff" stroke-width="9"/>',

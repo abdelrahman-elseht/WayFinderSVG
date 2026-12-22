@@ -1,4 +1,4 @@
-// Ownership: logos on roofs (D130): whose logo a block shows, where it goes on the real floors, the plate behind it, the texture grid and the mesh. Logos here are addresses only, no pictures.
+// Ownership: logos on roofs (D130): whose logo a block shows, where it goes on the real floors, the outline it gets on a roof where it would vanish, the texture grid and the mesh. Logos here are addresses only, no pictures.
 // Drawing the pictures needs a real browser: tests/e2e/roof-logos.qa.spec.ts.
 import { describe, expect, it } from 'vitest';
 import * as THREE from 'three';
@@ -13,7 +13,9 @@ import { buildingFit, equipmentBlocksFor, floorCenter, obstaclesFor, roofBlocksF
 import { CAMERA_OFFSET_XYZ, defaultRefPx, planKey, planRoofLayouts } from '../../apps/web/components/map-render/roofPlan';
 import { LOGO_MIN_PX, LOGO_SMALL_PX, blockersFor, cameraScreenBasis, layoutRoofLabel, quadInsidePolygon, quadOverlapsPolygon, type LayoutOptions, type MeasureLine, type Pt } from '../../apps/web/components/map-render/roofTextLayout';
 import { restroomMatrix } from '../../apps/web/components/map-render/landmarkPlacement';
-import { atlasGrid, readLogo } from '../../apps/web/components/map-render/roofLogoAtlas';
+import { OUTLINE_DARK, OUTLINE_LIGHT, atlasGrid, cellKey, outlineFor, readLogo } from '../../apps/web/components/map-render/roofLogoAtlas';
+import { categoryColors, highContrastMapPalette, mapPalette } from '../../apps/web/components/palette';
+import { mapThemeFor } from '../../apps/web/components/a11y/colour-modes';
 import { buildRoofLogosModel } from '../../apps/web/components/map-render/roofLogosModel';
 
 const LOGO = `/api/media/${'a'.repeat(64)}.webp`; const OWN = `/api/media/${'b'.repeat(64)}.webp`; const LAB = 'B03-GF-G-43';
@@ -109,10 +111,29 @@ describe('where a logo goes', () => {
 describe('pictures and mesh', () => {
   const picture = (size: number, paint: (x: number, y: number) => readonly [number, number, number] | null) => { const data = new Uint8ClampedArray(size * size * 4); for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) { const c = paint(x, y); if (c) data.set([...c, 255], (y * size + x) * 4); } return readLogo(data, size, size); };
   const middle = (c: readonly [number, number, number]) => (x: number, y: number) => x >= 4 && x < 28 && y >= 12 && y < 20 && (x + y) % 3 ? c : null;
-  it('puts a white logo on a dark plate and any other on a white one, and finds the part that is not transparent', () => {
-    expect(picture(32, middle([255, 255, 255]))).toMatchObject({ plate: 'dark', solid: false, box: { x: 4, y: 12, width: 24, height: 8 } });
-    for (const colour of [[0, 0, 0], [11, 53, 111], [200, 30, 40], [8, 120, 100]] as const) expect(picture(32, middle(colour))?.plate).toBe('light');
-    expect(picture(32, () => [90, 40, 130])).toMatchObject({ solid: true, box: { width: 32, height: 32 } }); expect(picture(32, () => null)).toBeNull();
+  const colours = { navy: [11, 53, 111], red: [200, 30, 40], green: [8, 120, 100], black: [0, 0, 0] } as const;
+  const solidOf = (c: readonly [number, number, number]) => picture(32, middle(c))!.solid;
+  const pale = [...new Set([...Object.values(categoryColors), mapPalette.hover, highContrastMapPalette.room])];
+  it('finds the part of a logo that is not transparent', () => {
+    expect(picture(32, middle([255, 255, 255]))!.box).toEqual({ x: 4, y: 12, width: 24, height: 8 });
+    expect(picture(32, () => [90, 40, 130])!.box).toEqual({ x: 0, y: 0, width: 32, height: 32 }); expect(picture(32, () => null)).toBeNull();
+  });
+  it('gives a navy, red, green or black logo no outline on any pale roof of the palette, and a white one a dark outline', () => {
+    for (const roof of pale) {
+      for (const [name, colour] of Object.entries(colours)) expect(outlineFor(solidOf(colour), roof), `${name} on ${roof}`).toBeNull();
+      expect(outlineFor(solidOf([255, 255, 255]), roof), roof).toBe(OUTLINE_DARK);
+    }
+    expect(outlineFor(solidOf([235, 203, 126]), categoryColors.public)).toBe(OUTLINE_DARK); // gold on gold
+  });
+  it('gives a dark logo a light outline on a dark roof: a selected one, and the dark and yellow colour modes', () => {
+    const dark = mapThemeFor('dark', 'default'); const yellow = mapThemeFor('yellow', 'default');
+    for (const roof of [mapPalette.selection, yellow.color(categoryColors.public)]) for (const colour of [colours.black, colours.navy]) expect(outlineFor(solidOf(colour), roof), roof).toBe(OUTLINE_LIGHT);
+    expect(outlineFor(solidOf(colours.navy), dark.color(categoryColors.public))).toBe(OUTLINE_LIGHT);
+    expect(outlineFor(solidOf([255, 255, 255]), mapPalette.selection)).toBeNull();
+  });
+  it('outlines only when more than a quarter of the solid pixels would be lost', () => {
+    const mix = (white: number) => [...Array<number>(white).fill(1), ...Array<number>(100 - white).fill(0)];
+    expect(outlineFor(mix(25), categoryColors.office)).toBeNull(); expect(outlineFor(mix(26), categoryColors.office)).toBe(OUTLINE_DARK);
   });
   it('keeps the texture of a floor within 2048 px, and its cells apart', () => {
     for (const count of [1, 2, 7, 45, 100, 140, 200]) {
@@ -122,12 +143,29 @@ describe('pictures and mesh', () => {
     }
     expect(atlasGrid(45).size).toBe(192);
   });
+  const atlasOf = (url: string, solid: number[], roofs: readonly string[]) => {
+    const keys = [...new Set(roofs.map(roof => cellKey(url, outlineFor(solid, roof))))]; const grid = atlasGrid(keys.length);
+    return { texture: new THREE.Texture(), cells: new Map(keys.map((key, i) => [key, grid.cell(i)])), solid: new Map([[url, solid]]), line: [.01, .01] as const };
+  };
   it('is one mesh with a range per zoom tier, fades with its block, and leaves out a logo that did not load', () => {
-    const { tiers, center, roofs } = plan(applyPlaces(floors[2], [], everyLogo(floors[2])), 'en', 1920, 950); const tops = new Map(roofs.map(item => [item.id, item.top]));
-    const model = buildRoofLogosModel(tiers, id => tops.get(id), center, { texture: new THREE.Texture(), cells: new Map([[OWN, atlasGrid(1).cell(0)]]) });
+    const { tiers, center, roofs } = plan(applyPlaces(floors[2], [], everyLogo(floors[2])), 'en', 1920, 950); const tops = new Map(roofs.map(item => [item.id, item.top])); const roofOf = () => categoryColors.office;
+    const model = buildRoofLogosModel(tiers, id => tops.get(id), center, atlasOf(OWN, solidOf(colours.navy), [roofOf()]), roofOf);
     expect(model.tierRanges.map(range => range.count / 6)).toEqual(tiers.map(layouts => layouts.filter(item => item.logo).length)); expect(model.geometry.drawRange.count).toBe(model.tierRanges[0].count);
-    const id = tiers[0].find(item => item.logo)!.id; model.setFade(id, .25); const fade = [...model.geometry.getAttribute('aFade').array]; expect(fade.filter(value => value === .25)).toHaveLength(4 * tiers.filter(layouts => layouts.some(item => item.id === id && item.logo)).length);
-    expect(buildRoofLogosModel(tiers, id2 => tops.get(id2), center, { texture: new THREE.Texture(), cells: new Map() }).tierRanges.every(range => range.count === 0)).toBe(true);
+    const id = tiers[0].find(item => item.logo)!.id; model.setFade(id, .25); const fade = [...model.geometry.getAttribute('aFade').array]; const corners = 4 * tiers.filter(layouts => layouts.some(item => item.id === id && item.logo)).length; expect(fade.filter(value => value === .25)).toHaveLength(corners);
+    // The selected roof is navy: this block's logo gets the light outline there (1), and loses it again.
+    const ring = () => [...model.geometry.getAttribute('aRing').array].filter(value => value !== 0);
+    model.setSelected(id, mapPalette.selection); expect(ring()).toEqual(Array(corners).fill(1)); model.setSelected(null); expect(ring()).toEqual([]);
+    expect(buildRoofLogosModel(tiers, id2 => tops.get(id2), center, { texture: new THREE.Texture(), cells: new Map(), solid: new Map(), line: [0, 0] }, roofOf).tierRanges.every(range => range.count === 0)).toBe(true);
     model.dispose();
+  });
+  it('takes two cells for the same logo on a pale and on a dark roof, and keeps its place and size', () => {
+    const { tiers, center, roofs } = plan(applyPlaces(floors[2], [], everyLogo(floors[2])), 'en', 1920, 950); const tops = new Map(roofs.map(item => [item.id, item.top]));
+    const [first, second] = tiers[0].filter(item => item.logo); const two = [[first, second]];
+    const roofOf = (id: string) => id === first.id ? categoryColors.office : '#101010';
+    const atlas = atlasOf(OWN, solidOf(colours.black), [roofOf(first.id), roofOf(second.id)]); expect([...atlas.cells.keys()]).toEqual([cellKey(OWN, null), cellKey(OWN, OUTLINE_LIGHT)]);
+    const model = buildRoofLogosModel(two, id => tops.get(id), center, atlas, roofOf);
+    const uv = model.geometry.getAttribute('uv'); expect(uv.getX(0)).not.toBe(uv.getX(4));
+    const plain = buildRoofLogosModel(two, id => tops.get(id), center, atlas, () => categoryColors.office);
+    expect([...plain.geometry.getAttribute('position').array]).toEqual([...model.geometry.getAttribute('position').array]);
   });
 });

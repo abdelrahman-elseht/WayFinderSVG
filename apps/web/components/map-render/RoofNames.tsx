@@ -18,6 +18,7 @@ import type { RoofNameBlock } from './labelModel';
 import type { Obstacle } from './roofTextLayout';
 import { registerFadeTarget } from './followFade';
 import { RoofLogos } from './RoofLogos';
+import { highContrastMapPalette } from '../palette';
 
 /** BlockShape reports pointer hover here; RoofNames installs the handler. */
 export interface RoofHoverHandle { set: (id: string | null) => void }
@@ -55,6 +56,8 @@ export function RoofNames({ blocks, obstacles, floorId, language, center, select
     const byId = new Map(blocks.map(block => [block.id, block]));
     return { tiers, byId, topOf: (id: string) => byId.get(id)?.top };
   }, [hidden, key, blocks, obstacles, refPx, tierCount]);
+  /** What each logo stands on, as blockColours.ts paints it. */
+  const roofOf = useMemo(() => (id: string) => forcedColors ? highContrastMapPalette.room : theme.color(plan?.byId.get(id)?.color ?? '#FFFFFF'), [plan, theme, forcedColors]);
   const model = useMemo(() => {
     if (forcedColors || !plan) return null;
     const measurer = sharedCanvasMeasure(); const { tiers, byId } = plan;
@@ -142,6 +145,6 @@ export function RoofNames({ blocks, obstacles, floorId, language, center, select
 
   return <>
     {model && <mesh ref={meshRef} geometry={model.built.geometry} material={model.built.material} renderOrder={6} frustumCulled={false} raycast={noRaycast} />}
-    {plan && hasLogos && <RoofLogos tiers={plan.tiers} topOf={plan.topOf} center={center} tier={tier} active={active} ready={logosReady} />}
+    {plan && hasLogos && <RoofLogos tiers={plan.tiers} topOf={plan.topOf} roofOf={roofOf} selectedId={selectedId} selectedRoof={forcedColors ? highContrastMapPalette.selection : theme.palette.selection} center={center} tier={tier} active={active} ready={logosReady} />}
   </>;
 }

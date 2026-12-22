@@ -208,9 +208,10 @@ What is built is described in `docs/mall/`. This list is what is missing, unprov
 - A small block can show its logo without its name until zoomed. The name is still in the card, the lists and speech.
 - High contrast and forced colours hide all names (as before), so there a logo stands without a name.
 - Colour-vision and monochrome settings do not change the colours of logos.
-- The plate is chosen by counting pixels: a logo with both white and dark parts can lose its smaller part. Upload a version with its own background then.
-- A very wide logo is small on its square plate. A square version of the brand's mark reads better.
-- **A white logo shows on the block but not on the card or in the lists.** The block picks a dark plate for it; `PlaceLogo.tsx` always uses white (D091). The demo coffee shop shows it. Until the card picks its plate too, upload a version with its own background.
+- The outline is decided by counting pixels: a logo whose smaller part has the colour of the roof (under a quarter of it) can lose that part. Upload a version with its own background then.
+- A very wide logo is small, because its place is a square. A square version of the brand's mark reads better.
+- **A white logo is readable but faint in the lists** (36 to 44 px, white on white with a thin contour, D152). A version with its own background reads better.
+- While a block is hovered with a mouse its logo is not checked against the hover colour. Touch screens have no hover.
 - A logo that could not load is tried again after 5 minutes, then less often, up to an hour. A reload tries at once.
 
 ### Logo size and card voice (D150, D151)

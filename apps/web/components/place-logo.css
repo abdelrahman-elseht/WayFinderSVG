@@ -1,14 +1,42 @@
-/* Shop logo and its "Coming soon" mark (D091). The plate is white in every colour mode: a logo is drawn for a light background. */
-.place-logo{display:grid;place-items:center;flex:none;overflow:hidden;background:#fff;border:1px solid var(--line,#d8e0de)}
-.place-logo img{display:block;width:100%;height:100%;object-fit:contain}
-.room-symbol-logo{width:40px;height:40px;border-radius:9px;padding:3px}
-.lr-logo{width:calc(44px * var(--qa-scale,1));height:calc(44px * var(--qa-scale,1));border-radius:10px;padding:3px}
-.rp-over:has(.rp-logo){display:flex;align-items:flex-end;gap:var(--rp-gap)}.rp-over:has(.rp-logo)>div{min-width:0;overflow-wrap:anywhere}
-.rp-logo{width:72px;height:72px;border-radius:var(--rp-r-btn);padding:5px;border:0}
-.lr-dock .rp-logo{width:var(--lr-t);height:var(--lr-t)}
+/* Shop logo and its "Coming soon" mark (D091). Only the logo shows: no plate, box or border (D130). A faint contour that follows the logo's own
+   shape keeps it readable: dark on the light lists, so a white logo shows; on the card's hero light as well, so a dark logo shows on the scrim.
+   The dark and yellow colour modes filter the whole panel (a11y-modes.css), so the contour turns with the panel's tone. Static: no animation. */
+:root{
+  --pl-edge:rgba(23,33,43,.72);--pl-light:rgba(255,255,255,.92);--pl-navy-edge:rgba(11,23,60,.4);--pl-navy-near:rgba(11,23,60,.3);--pl-navy-far:rgba(11,23,60,.24);
+}
+.place-logo{display:grid;place-items:center;flex:none}
+.place-logo img{display:block;width:100%;height:100%;min-height:0;object-fit:contain;filter:drop-shadow(0 0 .5px var(--pl-edge)) drop-shadow(0 0 1px var(--pl-edge))}
+.room-symbol-logo{width:40px;height:40px;padding:1px}
+.lr-logo{width:calc(44px * var(--qa-scale,1));height:calc(44px * var(--qa-scale,1));padding:1px}
+
+/* The room card: the logo at the side like a profile picture, half on the photo and half on the white body. It takes no height of its own
+   (the two margins cancel it), so it sits on the edge between them; the body starts below its lower half, so scrolled text never passes behind it. */
+.rp-card{--rp-logo-size:80px;--rp-logo-half:calc(var(--rp-logo-size) / 2)}
+.rp-logo{position:relative;z-index:3;width:var(--rp-logo-size);height:var(--rp-logo-size);margin-block:calc(var(--rp-logo-half) * -1);margin-inline-start:var(--rp-pad);pointer-events:none}
+.rp-logo img{filter:drop-shadow(0 0 1px var(--pl-light)) drop-shadow(0 0 1px var(--pl-light)) drop-shadow(0 0 1px var(--pl-navy-edge)) drop-shadow(0 2px 3px var(--pl-navy-near)) drop-shadow(0 8px 14px var(--pl-navy-far))}
+.rp-card:has(>.rp-logo)>.rp-body{margin-top:var(--rp-logo-half);padding-top:6px;max-height:calc(var(--popup-max-h,640px) / var(--rp-zoom) - var(--rp-hero-h) - var(--rp-logo-half))}
+.rp-card:has(>.rp-logo) .rp-over{inset-inline-start:calc(var(--rp-pad) + var(--rp-logo-size) + var(--rp-gap));overflow-wrap:anywhere}
+
+/* Low reach strip and phone: the card is low. Photo beside the text: the logo straddles the photo's side edge, half way down, between the buttons and the name. */
+.lr-dock .rp-card{--rp-logo-size:calc(var(--lr-t) * 1.25)}
+.lr-dock .rp-card:has(>.rp-logo)>.rp-hero{grid-area:1/1}
+.lr-dock .rp-card:has(>.rp-logo)>.rp-logo{grid-area:1/1;place-self:center end;margin:0;margin-inline-end:calc(var(--rp-logo-half) * -1)}
+.lr-dock .rp-card:has(>.rp-logo)>.rp-body{grid-area:1/2;margin-top:0;max-height:none;padding-top:var(--lr-g);padding-inline-start:calc(var(--rp-logo-half) + var(--lr-g))}
+.lr-dock .rp-card:has(>.rp-logo) .rp-over{inset-inline-start:var(--rp-pad)}
+/* Photo above the text (upright screens; the phone sheet, always): as on the floating card. */
+@media(orientation:portrait){
+  .lr-dock .rp-card:has(>.rp-logo)>.rp-logo{place-self:end start;margin:0;margin-block-end:calc(var(--rp-logo-half) * -1);margin-inline-start:var(--rp-pad)}
+  .lr-dock .rp-card:has(>.rp-logo)>.rp-body{grid-area:2/1;margin-top:var(--rp-logo-half);padding-top:6px;padding-inline-start:var(--lr-g)}
+  .lr-dock .rp-card:has(>.rp-logo) .rp-over{inset-inline-start:calc(var(--rp-pad) + var(--rp-logo-size) + var(--rp-gap))}
+}
+.wayfinding-app[data-phone] .ph-card .lr-dock .rp-card:has(>.rp-logo)>.rp-logo{place-self:end start;margin:0;margin-block-end:calc(var(--rp-logo-half) * -1);margin-inline-start:var(--rp-pad)}
+.wayfinding-app[data-phone] .ph-card .lr-dock .rp-card:has(>.rp-logo)>.rp-body{grid-area:2/1;margin-top:var(--rp-logo-half);padding-top:6px;padding-inline-start:var(--lr-g)}
+.wayfinding-app[data-phone] .ph-card .lr-dock .rp-card:has(>.rp-logo) .rp-over{inset-inline-start:calc(var(--rp-pad) + var(--rp-logo-size) + var(--rp-gap))}
+
 .place-mark{display:inline-block;padding:1px 8px;border-radius:999px;background:#EBCB7E;color:#5C4300;font-weight:700;white-space:nowrap}
 .rp-mark{margin:0 0 6px;font-size:var(--rp-fs-meta);line-height:1.5}
 .rp-btn.rp-go:disabled{background:var(--brand-soft);color:var(--rp-muted);cursor:default}
 .rp-reason{margin:var(--rp-gap-s) 0 0;font-size:var(--rp-fs-body);line-height:1.5}
 [data-a11y-contrast=high] .place-mark{background:var(--qa-hc-bg);color:var(--qa-hc-fg);border:1px solid currentColor}
-@media(forced-colors:active){.place-mark{border:1px solid CanvasText}.place-logo{forced-color-adjust:none}}
+/* Forced colours: the logo keeps its own colours, and the contour takes the text colour of the visitor's theme. */
+@media(forced-colors:active){.place-mark{border:1px solid CanvasText}.place-logo{forced-color-adjust:none}.place-logo img{filter:drop-shadow(0 0 1px CanvasText) drop-shadow(0 0 1px CanvasText)}}

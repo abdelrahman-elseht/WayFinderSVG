@@ -596,13 +596,13 @@ Asked for by the product owner: the directory is closed at first, so nobody saw 
 - A route counts once per chosen destination: replay, a new start or another lift is not a second count.
 - A quick button counts once per press, by type; the route it draws is counted as a route too.
 
-## D130 - Logos on roofs: laid out with the name, one texture per floor, each on its own plate (2026-12-22)
+## D130 - Logos on roofs: laid out with the name, one texture per floor (2026-12-22)
 
 Asked for by the product owner. How it works and the numbers: `docs/mall/roof-logos.md`.
 
 - **One layout for name and logo**, not a logo put into what the name leaves over: the name is made as large as fits, so little is left. Blocks without a logo keep exactly the layout they had.
 - **Flat on the roof** like the names, not a sign that turns to the visitor: a standing sign covers the block behind it.
-- **A plate behind every logo**: no remapping of brand colours, and no rule for staff about which file fits which roof.
+- **A plate behind every logo**: replaced by D152, which shows the logo alone.
 - **The switch and a place's own logo live in `roomTags`** (D064). On is stored as no entry, so logos already uploaded appear without work.
 - Pictures are drawn into one canvas in the browser. The server does nothing new and no package was added.
 
@@ -634,3 +634,11 @@ Asked for by the product owner: Stop forgot the place and Play began again. Code
 - A pause belongs to its text: another room, another language, closing, muting or a route ends it. A paused card does not keep a screen from resetting.
 - Rewind shows a circular arrow instead of "previous track", the same way round in Arabic. It still goes one sentence back.
 - Route playback already paused and continued in place; it is now covered by tests. Stop in Low reach still ends the route's playback, beside its own Pause.
+
+## D152 - Logos stand alone, and on the card like a profile picture (2026-12-22)
+
+Asked for by the product owner. Replaces the plate of D130 and the white box of D091. How it looks: `docs/mall/roof-logos.md`.
+
+- An outline of the logo's own shape, only where it would vanish on its roof. Without it a white logo on a pale roof is invisible.
+- The outline is part of the texture, so a floor still has one texture and one draw call. The same logo on two roof colours can take two places in it. A selected block's outline is drawn by the shader.
+- On the card the logo stands between the photo and the text, outside the part that scrolls, so no text runs behind it. The card is about 32 px taller with a logo; without one it is unchanged.

@@ -70,7 +70,7 @@
 .ph-list{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain}
 .ph-list>button{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:8px 4px;border-bottom:1px solid var(--line);text-align:start}
 .ph-list strong{display:block;overflow-wrap:anywhere}
-.ph-list>button>svg{color:var(--brand)}.ph-logo{width:36px;height:36px;object-fit:contain;flex:none}
+.ph-list>button>svg{color:var(--brand)}.ph-logo{width:36px;height:36px;flex:none}
 /* The room card is the Low reach strip's, with that strip's tokens at phone size. */
 .ph-card{--lr-t:48px;--lr-g:10px;--lr-r:14px;--lr-body:16px;--lr-small:14px;--lr-head:20px;height:min(56dvh,440px);min-height:0}
 .wayfinding-app[data-phone] .ph-card .lr-dock .rp-card{border:0;border-radius:12px;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,34%) minmax(0,1fr)}

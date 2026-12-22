@@ -159,12 +159,13 @@ function RoomCard({ room, content: raw, floor, language, audioSupported = true, 
       {voiceAllowed && <button type="button" className="rp-round rp-mute" aria-label={t(language, muted ? 'unmuteVoice' : 'muteVoice')} aria-pressed={muted} disabled={!audioSupported} onClick={() => a11yStore.set({ voiceMuted: !muted })}>{muted ? <VolumeX size={20} strokeWidth={2.5} aria-hidden="true" /> : <Volume2 size={20} strokeWidth={2.5} aria-hidden="true" />}</button>}
       {speechProp && voiceAllowed && <SpeechControls model={model} language={language} speech={speech} status={status} disabled={!speechUsable} onSpeak={speakFrom} />}
       <div className="rp-over">
-        <PlaceLogo room={room} className="rp-logo" eager />
         <div>{blocked && <p className="rp-mark"><span className="place-mark" data-testid="room-block-mark">{blocked}</span></p>}
         <h2 className="rp-title"><SignLabel text={roomName(room, language)} language={language} /></h2>
         <p className="rp-meta"><bdi>{room.code}</bdi><span aria-hidden="true"> · </span>{floor.name[language]}<OfferMark roomId={room.id} /></p></div>
       </div>
     </div>
+    {/* The shop's logo, half on the photo and half below it (place-logo.css). Right before the body: RoomPopupDriver.tsx fades the two together. */}
+    <PlaceLogo room={room} className="rp-logo" eager />
     <div ref={bodyRef} className="rp-body">
       <p className="rp-sr" lang={alternate} dir={alternate === 'ar' ? 'rtl' : 'ltr'}>{roomName(room, alternate)}</p>
       <div className="rp-info" data-sign={content?.signLanguageVideo?.url ? '' : undefined}>
