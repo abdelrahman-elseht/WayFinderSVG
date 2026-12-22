@@ -56,5 +56,34 @@ The semantic `centroid` currently records the source room-name label center, not
 ## Kiosk settings
 Building-level kiosk switches, separate from per-floor content. File `.data/settings/B03-kiosk.json` (override: env `WAYFINDING_SETTINGS_STORE`), written under a `.lock` file with a synced temporary file and rename (`apps/web/lib/atomic-file.ts`). Shape: `{ "draft": S, "published": S }` with `S = { "captionsEnabled": boolean, "voiceEnabled": boolean, "brailleEnabled": boolean, "signsEnabled": boolean, "lowReachStripHeight": integer, "lowReachStepping": C }`; all six keys are required and unknown keys are rejected. `brailleEnabled` and `signsEnabled` (D055) show or hide the visitor Braille and Sign language options; both default to false, and a store written before they existed reads them as false. `C` (D037, kiosk curation of the Low reach Previous/Next stepper, not a physical or accessibility claim) is `{ "GF": F, "01": F, "02": F }` with `F = { "categories": { laboratory, restroom, office, circulation, service, other: boolean }, "overrides": { <roomId>: "include" | "exclude" } }`; floors and categories are exact, every override id must be a room of that floor (checked against `data/buildings/B03` by `lib/low-reach-room-ids.ts`). Rule: an override wins, otherwise the category switch decides. Room types without their own switch use the switch they had before they got a type (D057): `changing` follows `restroom`, `public` follows `other`. Defaults: laboratory, restroom, office on; circulation, service, other off; no overrides. A store written before the key existed reads as these defaults. `lowReachStripHeight` is the Low reach strip height as a percent of the screen height, a whole number from 30 to 60 (limits in `apps/web/lib/kiosk-settings-limits.ts`, client safe). Defaults when the file is missing: both switches true and height 45 in draft and published. A store file written before the height existed is read with 45 filled in (the first save or publish writes the key). The kiosk sets it as `--lr-strip-pct` on the app root; it applies only while Low reach is on (D036). The kiosk reads `published` only; a corrupt file falls back to the defaults for the kiosk (the admin API reports the error with 503). Revision = sha256 of `{draft, published}`; writes need the current revision (stale: 409). Admin API `/api/admin/settings`: GET returns `{draft, published, revision}`; POST `{action: "save"|"publish", settings, revision}` stores the draft (save) or draft and published together (publish); same-origin CMS requests only, body under 2000 characters. Decision D026.
 
+## Venue file
+Shops, points, ads, offers, closures and venue settings (D064). File `.data/venue/B03.json` (override: env `WAYFINDING_VENUE_STORE`), written under a `.lock` file with a synced temporary file and rename. Room content and kiosk settings keep their own files, so the previous release simply ignores this one. Types: `apps/web/lib/venue/types.ts`; rules: one file per section in `apps/web/lib/venue/`; store: `apps/web/lib/venue-store.ts`.
+
+Shape: `{ "schemaVersion": 1, "draft": V, "published": V, "closures": [C] }`. `V` holds seven sections:
+
+| Section | Content | Rules |
+| --- | --- | --- |
+| `settings` | `idleSeconds`, `defaultLanguage`, `adsEnabled`, `adsOnPhones`, `publicBaseUrl`, `timeZone`, `offersLabel` | 10 to 120, `en`/`ar`, booleans, `https://` origin or null, IANA zone, both languages. Defaults: 20, `en`, true, false, null, `Africa/Cairo`, Offers / العروض |
+| `points` | `id, floorId, point, link, name, facility?, qr, screenId?, active` | `link` may be null in a draft or an inactive point, never in a published active one. `id` is permanent. One point per `screenId` |
+| `retiredPointIds` | ids of deleted points | An id in this list can never be used again: it may be printed |
+| `places` | one shop per block: `roomId, floorId, name, category, logo, description, photo, status` | The block must exist on that floor. A name in one language is enough. `status`: `open`, `coming-soon`, `vacant` |
+| `roomTags` | `{ roomId: { facility?, offers? } }` | Kept apart from `places` because they must survive a change of shop. Starts with the B03 toilets, prayer rooms, Security, Reception and Main Entrance |
+| `ads` | `id, name, kind, url, poster, durationSeconds, active`, in play order | 3 to 120 whole seconds. `url` must be a CMS upload |
+| `offers` | `id, roomId, title, details, image, firstDay, lastDay`, in display order | Days are `YYYY-MM-DD` in `settings.timeZone`, both included |
+
+`C` is `{ id, kind, reason, expectedEnd, createdAt }` with `transitionId` for `lift` and `escalator`, or `floorId` and `area` for `corridor`. **Closures have no draft**: they apply at once and Publish neither sends nor waits for them.
+
+- Two levels of checking: `draft` accepts missing names and links, `published` does not. Unknown fields are rejected on write. A file from before a section or setting existed reads as its default. A damaged file, or one with another `schemaVersion`, gives visitors the app without these features and gives the CMS an error (503).
+- Revision = sha256 of draft and published, not of closures. Writes need the current one (stale: 409).
+- `GET /api/venue` -> `{ revision, build, floors: { GF, 01, 02 }, kioskSettings, venue }` with an `ETag` and `no-cache`; 304 without a body when nothing changed. `venue` has only published, active records and no staff-only fields (`retiredPointIds`, `expectedEnd`, `createdAt`). `floors` are the public bundle revisions (navigation and room content), `kioskSettings` a hash of the published kiosk settings, `build` the Next.js build id. `?screen=<id>` also records that this screen is alive (memory only).
+- `/api/admin/venue`: GET `VenueAdminState`; POST `{ action: "save" | "publish", draft, revision }` -> the new state, or 422 `{ error, problems: [{ section, id?, field?, message }] }`. Same gate as the other CMS routes (`lib/admin-request.ts`).
+
+Adding a feature on top of it:
+- Read in the visitor app: `useVenue().venue` and `usePageRole()` from `components/venue/VenueProvider.tsx`. No props through `WayfindingApp`.
+- CMS tab: edit only its file in `components/admin/venue/tabs/`, set `ready: true`, use `useVenueCms()` (`draft`, `edit(section, update)`, `problems`, `rooms`).
+- Work the server must do on Publish (such as a point's `link`): one step in `lib/venue/publish-steps.ts`.
+- Closures: `updateClosures(current => next)` in `lib/venue-store.ts`.
+- New field: `types.ts`, the section's file, and this table. New ids come from `newId()`.
+
 ## Tests
 Vitest tests under tests/unit and tests/integration; Playwright under tests/e2e. Synthetic route fixtures must be named as such and never shipped as live B03 graph. Source/geometry validation can use Python. Persist review evidence and unresolved assumptions.

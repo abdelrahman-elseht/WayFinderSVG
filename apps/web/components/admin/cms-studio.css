@@ -50,6 +50,7 @@
 .cms-colours .cms-new-group{grid-template-columns:minmax(0,2fr) 90px auto;gap:0 14px;align-items:end;margin-top:18px;padding-top:14px;border-top:2px solid #d8d1c4}
 .cms-colours .cms-new-group button{grid-column:auto;margin-bottom:8px}
 .cms-tabpanel .kiosk-settings{border:1px solid #c9d6d3;border-radius:8px;padding:20px 24px}
+.cms-tabpanel-venue{max-width:1500px;margin:0 auto;padding:22px clamp(18px,3vw,40px) 48px}
 .kiosk-settings-scope{margin:0 0 20px;padding:10px 12px;background:#eef3f0;border-inline-start:4px solid #78a695;font-size:13px}
 .kiosk-settings-actions{align-items:center;flex-wrap:wrap}
 .kiosk-settings-unsaved{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:#8a5a00}
