@@ -22,13 +22,16 @@ const LINE_Y = .095;
 /** Transparent so the route sorts with the other transparent objects by renderOrder (20+): the escalator model is transparent, and an opaque line drew before it and was painted over (D048). Opacity stays 1, no depth write. */
 export const ROUTE_MATERIAL = { transparent: true, depthTest: true, depthWrite: false } as const;
 /** Line height on the escalator treads (landmarkModels.ts: treads rise from .14 to .66 of the block height); level 0 = low landing, 1 = high. */
+/** Grey of the walked part: clearly weaker than the route colour, 3:1 against its white edge. */
+const WALKED = '#8a97a3';
 const treadY = (level: number) => BLOCK_BASE_Y + (.14 + .52 * level) * BLOCK_HEIGHT + .035;
 const arrowShape = (() => { const shape = new THREE.Shape(); shape.moveTo(.16, 0); shape.lineTo(-.12, -.12); shape.lineTo(-.12, .12); shape.closePath(); return shape; })();
 
 /** Latest revealed tip in scene units; `valid` is false while no line is mounted. */
 export interface RouteTip { x: number; z: number; valid: boolean }
 
-export function RouteLine({ visual, center, forcedColors, color, reveal, liveReveal, playing, tip }: {
+export function RouteLine({ visual, center, forcedColors, color, reveal, liveReveal, playing, tip, role = 'route' }: {
+  /** A phone draws two: `ahead` is the whole line without the arrow, `walked` greys what lies behind the arrow (feature 3). */ role?: 'route' | 'ahead' | 'walked';
   visual: VisualRoute; center: [number, number]; forcedColors: boolean; color: string;
   /** Reveal used when not playing; while playing the line follows liveReveal.current. */
   reveal: number; liveReveal?: MutableRefObject<number>; playing: boolean; tip?: RouteTip;
@@ -49,8 +52,8 @@ export function RouteLine({ visual, center, forcedColors, color, reveal, liveRev
       line.name = 'route-line'; line.renderOrder = order; line.frustumCulled = false;
       return line;
     };
-    return { geometry, underlay, core, lines: [makeLine(underlay, 20), makeLine(core, 21)], positions, heights, lastReveal: Number.NaN, modified: -1, reveal: createReveal() };
-  }, [visual, center]);
+    return { geometry, underlay, core, lines: [makeLine(underlay, role === 'walked' ? 21.2 : 20), makeLine(core, role === 'walked' ? 21.4 : 21)], positions, heights, lastReveal: Number.NaN, modified: -1, reveal: createReveal() };
+  }, [visual, center, role]);
   const arrow = useRef<THREE.Mesh>(null);
   const theme = useMapTheme();
   const forced = forcedColors ? highContrastMapPalette : theme.palette;
@@ -63,7 +66,7 @@ export function RouteLine({ visual, center, forcedColors, color, reveal, liveRev
     rig.underlay.linewidth = UNDERLAY_PX * unit; rig.core.linewidth = CORE_PX * unit;
     invalidate();
   }, [rig, size.width, size.height, invalidate]);
-  useEffect(() => { rig.underlay.color.set(forced.routeUnderlay); rig.core.color.set(forcedColors ? highContrastMapPalette.route : color); }, [rig, forced, forcedColors, color]);
+  useEffect(() => { rig.underlay.color.set(forced.routeUnderlay); rig.core.color.set(role === 'walked' ? forcedColors ? highContrastMapPalette.outline : theme.color(WALKED) : forcedColors ? highContrastMapPalette.route : color); }, [rig, forced, forcedColors, color, role, theme]);
   useEffect(() => () => { if (tip) tip.valid = false; }, [tip]);
   // Demand frameloop: a changed static reveal or route needs one frame to apply.
   useLayoutEffect(() => { rig.lastReveal = Number.NaN; invalidate(); }, [rig, reveal, playing, invalidate]);
@@ -119,9 +122,9 @@ export function RouteLine({ visual, center, forcedColors, color, reveal, liveRev
   return <>
     <primitive object={rig.lines[0]} />
     <primitive object={rig.lines[1]} />
-    <mesh ref={arrow} renderOrder={22} visible={false}>
+    {role !== 'ahead' && <mesh ref={arrow} renderOrder={22} visible={false}>
       <shapeGeometry args={[arrowShape]} />
       <meshBasicMaterial color={forcedColors ? highContrastMapPalette.route : color} transparent depthTest depthWrite={false} />
-    </mesh>
+    </mesh>}
   </>;
 }

@@ -19,4 +19,5 @@ Key files for the route and speed work:
 - `page-role.ts`: screen or visitor page by address. `venue-updates.ts`: what a newer answer of /api/venue means (D065).
 - `admin-auth.ts`: sign-in and the wait after wrong attempts (D066). `atomic-file.ts`: locks and atomic writes.
 - `places.ts`, `point-graph.ts`, `point-linking.ts`, `venue-points.ts` (server), `facility-icons.ts`: points without a block (D070 to D072): a point as a place, the graph of a route that uses one, how it is linked, links on the server, its picture.
+- `route-link.ts`, `phone-entry.ts`: the addresses in QR codes and what they open (D100). `saved-route.ts`: the unfinished route on a phone (D101). `qr.ts`, `print-code.ts`: making a code, and when it may be printed (D102).
 - `idle-controller.ts`: when a screen starts over (D080). `ad-loop.ts`: which ad shows when; `ad-cache.ts`: ad files kept on the screen (D081). `media-range.ts`: the `Range` header (D083).

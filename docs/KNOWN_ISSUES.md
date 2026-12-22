@@ -180,3 +180,15 @@ omit that connector.
 - Notes and descriptions of **other** blocks can still name a former neighbour (for example "through Reception"): they are free text of the drawing data. Edit the text in the CMS room editor, or the drawing data.
 - A facility tag (`roomTags`) stays on a block when a shop is put on it, by design (D064). Remove the tag if the shop took the place of a toilet or prayer room.
 - Logos are not on roofs: no spare frame time could be shown without the real kiosk.
+
+## Phones and QR codes (D100 to D102)
+
+- **Do not print real codes yet.** There is no domain, and T311 (the chosen hosting proven on real phones) is open. A code printed with a trial address dies with that address.
+- **Not tested on a real phone.** No Android or iPhone camera, no Safari, no real mobile network. The acceptance test of feature 3 is therefore open. Covered: Chrome at phone sizes, and codes decoded from screenshots.
+- **Two speed targets are missed** on the slow test profile: map ready 5.4 to 6.6 s (target 5), second visit 2.5 to 3.9 s (target 2). The time is mostly the 3D code and starting it, which the page already had. Numbers: `docs/mall/phone-qr.md`.
+- **No code on a screen that starts from a confirmed kiosk record** without a point: the address needs a start that is a place. Put a point with that screen's id on the map.
+- A page left open on a phone does not hear of a later publish until it is reloaded.
+- A phone's browser may drop a page in the background. `/r` then opens at step 1 again, not at the last step.
+- A route to a place that can no longer be chosen (a shop now "coming soon", a point removed) opens the map with a notice, not the nearest match.
+- The flat map (no WebGL) cannot be dragged; it moves with the steps and the + and - buttons.
+- Visits are not counted yet: `qr-scan` and `handoff` wait for the analytics branch.

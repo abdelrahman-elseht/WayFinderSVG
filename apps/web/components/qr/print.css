@@ -1,0 +1,14 @@
+/* One sticker sheet (T421). Sizes are in the sheet's own width, so A6 is the same design at half the size. The code is 12 cm wide on A4 and 6 cm on A6. */
+.print-page{display:grid;justify-items:center;gap:20px;padding:20px;background:#e6eeec;min-height:100dvh}
+.print-button{min-height:48px;padding:0 28px;border-radius:8px;background:#006e70;color:#fff;font-weight:700}
+.print-sheet{--mm:1mm;box-sizing:border-box;width:calc(210 * var(--mm));height:calc(296 * var(--mm));display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:calc(18 * var(--mm)) calc(14 * var(--mm));background:#fff;color:#000;text-align:center;font-family:var(--font-ui);overflow:hidden}
+.print-sheet[data-paper=a6]{--mm:.5mm}
+.print-sheet h1{margin:0;font-size:calc(16 * var(--mm));line-height:1.25}
+.print-sheet .qr-code{width:calc(120 * var(--mm));height:calc(120 * var(--mm))}
+.print-sheet p{margin:0}
+.print-scan{display:grid;gap:calc(1 * var(--mm));font-size:calc(6.4 * var(--mm))}
+.print-sheet footer{display:grid;gap:calc(2.5 * var(--mm));font-size:calc(7 * var(--mm));max-width:100%}
+.print-sheet strong{display:block;font-size:calc(10 * var(--mm));line-height:1.3;overflow-wrap:anywhere}
+.print-url{font-size:calc(5 * var(--mm));overflow-wrap:anywhere}
+.print-blocked{max-width:640px;margin:60px auto;padding:0 20px;line-height:1.7}
+@media print{.print-page{display:block;padding:0;background:none;min-height:0}.print-button{display:none}.print-sheet{break-after:avoid;break-inside:avoid}}

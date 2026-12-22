@@ -477,3 +477,29 @@ T405. Code: `lib/destination-block.ts`.
 - **Blocked rooms stay findable**: they are listed with a mark, the card says why, and the button is disabled. An empty block leaves the lists, has no name on its roof and does nothing when tapped.
 - **A blocked room can be a start**: a visitor may be standing at its door. This changes the older note in DEPLOYMENT.md.
 - Consequence: G-28 Clinic, marked unavailable since the drawing data was made, is no longer a destination.
+
+## D100 - A scanned address carries ids only, and is checked against what is published (2026-12-22)
+
+T304, T305. Code: `lib/route-link.ts`, `lib/phone-entry.ts`, `components/AppPage.tsx`.
+
+- `/r` holds the whole route, `/q/<pointId>` one point. Nothing is kept on the server, and the phone calculates the route with the screen's own code.
+- Both are pages. A bad id is dropped with a notice. "You are here" is said only for a published sticker point that is still the start.
+- A lift or escalator that no longer exists, or is not usable, brings the route-choice dialog back instead of a silent other way.
+- `/q` uses the phone's first choice of Arabic or English; `/r` uses the language of the screen.
+
+## D101 - A phone layout is a visitor page in a small window; its steps move by hand (2026-12-22)
+
+T302, T303, T308 to T310. Code: `components/phone/`, `components/FlatMap.tsx`.
+
+- The role still comes from the address alone (D065). Size only decides the layout of a visitor page. All phone CSS needs `[data-phone]`.
+- The phone counts its own steps. Taking the step from the playback skipped one of two turns that are close together.
+- A phone says nothing aloud unless its button is pressed.
+- The unfinished destination is kept only on the phone, for 2 hours.
+
+## D102 - QR codes are made on our machine and printed only from published data (2026-12-22)
+
+T306, T307, T421, T422. Code: `lib/qr.ts`, `lib/print-code.ts`, `app/cms/print/page.tsx`.
+
+- New package: `qrcode-generator` 2.0.4 (MIT, no dependencies), approved by the product owner. Only `lib/qr.ts` imports it.
+- Error correction M on a screen (fewer squares, read from farther), Q in print (survives damage).
+- The print page checks again on the server, so an old address cannot print a blocked code.

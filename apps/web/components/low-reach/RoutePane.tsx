@@ -8,10 +8,10 @@ import type { Language } from '@wayfinding/map-engine';
 import { t } from '@wayfinding/i18n';
 import { CAPTION_SCALES } from '../a11y/settings-model';
 
-export function RoutePane({ language, hasRoute, playing, canPlay, onToggle, onStop, onPreviousStep, onNextStep, stepsAvailable, muted, voiceAllowed, audioSupported, onMute, captionsAllowed, captionsOn, onCaptions, captionSize, onCaptionSize, scrubber, summary }: {
+export function RoutePane({ language, hasRoute, playing, canPlay, onToggle, onStop, onPreviousStep, onNextStep, stepsAvailable, muted, voiceAllowed, audioSupported, onMute, captionsAllowed, captionsOn, onCaptions, captionSize, onCaptionSize, scrubber, summary, handoff }: {
   language: Language; hasRoute: boolean; playing: boolean; canPlay: boolean; onToggle: () => void; onStop: () => void; onPreviousStep: () => void; onNextStep: () => void; stepsAvailable: boolean;
   muted: boolean; voiceAllowed: boolean; audioSupported: boolean; onMute: () => void; captionsAllowed: boolean; captionsOn: boolean; onCaptions: () => void;
-  captionSize: number; onCaptionSize: () => void; scrubber: ReactNode; summary: ReactNode;
+  captionSize: number; onCaptionSize: () => void; scrubber: ReactNode; summary: ReactNode; /** The code that opens this route on a phone (feature 3). */ handoff?: ReactNode;
 }) {
   if (!hasRoute) return <p className="lr-empty" data-testid="lr-route-none">{t(language, 'lrRouteNone')}</p>;
   return <div className="lr-route">
@@ -26,5 +26,6 @@ export function RoutePane({ language, hasRoute, playing, canPlay, onToggle, onSt
       {captionsAllowed && captionsOn && <button type="button" className="lr-btn" onClick={onCaptionSize} data-testid="lr-caption-size"><ALargeSmall className="lr-icon" aria-hidden="true" /><span>{t(language, 'lrCaptionSize')} {Math.round(CAPTION_SCALES[captionSize] * 100)}%</span></button>}
     </div>
     <div className="lr-scrub">{scrubber}</div>
+    {handoff}
   </div>;
 }

@@ -1,0 +1,99 @@
+/* The phone page (feature 3, T302). Every rule hangs on [data-phone], which only a visitor page in a phone-sized window has, so a big screen is never touched.
+   The page is a column: header, map, sheet. The sheet has its own height and the map gets the rest, so nothing lies over the map. Colours come from the shared tokens. */
+.wayfinding-app[data-phone]{--ph-gap:12px;--ph-target:52px;height:100dvh;min-height:0;overflow:hidden}
+.wayfinding-app[data-phone] .app-header{min-height:52px;padding:4px max(12px,env(safe-area-inset-right)) 4px max(12px,env(safe-area-inset-left));gap:8px}
+.wayfinding-app[data-phone] .app-header .brand-icon{width:34px;height:38px}
+.wayfinding-app[data-phone] :is(.reset-kiosk,.building-heading,.header-divider,.header-audio,.brand small){display:none}
+.wayfinding-app[data-phone] .main-layout{flex:1;min-height:0;flex-direction:column}
+.wayfinding-app[data-phone] .map-workspace{flex:1;min-height:0}
+.wayfinding-app[data-phone] .map-canvas{inset:0}
+.wayfinding-app[data-phone] .map-bottom-row{bottom:auto;top:10px;padding-inline:10px;justify-content:flex-start;align-items:flex-start}
+.wayfinding-app[data-phone] .route-dock{display:none}
+.wayfinding-app[data-phone] .floor-select.map-floor-switch{height:44px;gap:8px;padding:0 12px;border-width:2px;border-radius:12px}
+.wayfinding-app[data-phone] .map-floor-switch :is(.floor-select-name,select){font-size:15px}
+.wayfinding-app[data-phone] .map-floor-switch svg{width:18px;height:18px}
+.wayfinding-app[data-phone] .map-control-stack{inset-block:10px auto;translate:none;inset-inline-end:10px}
+.wayfinding-app[data-phone] .qa-button{width:48px;height:48px;bottom:10px;inset-inline-start:10px;border-width:2px}
+.wayfinding-app[data-phone] .qa-button svg{width:28px;height:28px}
+.wayfinding-app[data-phone] .qa-panel{position:fixed;inset:auto 0 0;width:100%;max-width:none;max-height:85dvh;transform:none;border-radius:var(--radius) var(--radius) 0 0;overflow:auto}
+.wayfinding-app[data-phone] .qa-body{columns:1}
+.wayfinding-app[data-phone] .transition-choice-dialog{padding:18px;max-height:92dvh}
+.wayfinding-app[data-phone] .transition-choice-header h2{font-size:21px}
+.wayfinding-app[data-phone] .transition-choice-header p{font-size:15px}
+.wayfinding-app[data-phone] .transition-choice-options{grid-template-columns:minmax(0,1fr);gap:12px;margin-top:14px}
+.wayfinding-app[data-phone] .transition-choice-option{flex-direction:row;min-height:96px;padding:10px;gap:12px;text-align:start}
+.wayfinding-app[data-phone] .transition-choice-art{width:112px}
+.wayfinding-app[data-phone] .transition-choice-copy strong{font-size:18px}
+
+.ph-sheet{flex:none;max-height:66dvh;display:flex;flex-direction:column;min-height:0;background:var(--white);color:var(--ink);border-top:1px solid var(--line);border-radius:var(--radius) var(--radius) 0 0;margin-top:-14px;z-index:40;font-family:var(--font-ui);font-size:calc(16px * var(--a11y-text,1));padding:14px max(14px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));box-shadow:0 -4px 20px color-mix(in srgb,var(--ink) 14%,transparent)}
+.ph-sheet p{margin:0}
+.ph-sheet small{display:block;font-size:.84em;color:var(--muted)}
+.ph-sheet svg{width:24px;height:24px}
+.ph-sheet :is(button,input):focus-visible{outline:3px solid var(--brand-navy);outline-offset:2px}
+.ph-button{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:var(--ph-target);padding:8px 16px;border:2px solid var(--brand);border-radius:14px;background:var(--white);color:var(--brand);font-size:1.06em;font-weight:700;line-height:1.3;overflow-wrap:anywhere}
+.ph-button.ph-main{background:var(--brand);color:var(--white)}
+.ph-icon{display:grid;place-items:center;flex:none;width:48px;height:48px;border-radius:12px;color:var(--brand)}
+.ph-icon[aria-pressed=true]{background:var(--brand);color:var(--white)}
+.ph-note{font-size:.88em;line-height:1.5;color:var(--muted)}
+.ph-notice{padding:10px 12px;border-radius:10px;background:var(--brand-soft);color:var(--brand-navy);font-weight:700;line-height:1.45}
+.ph-home,.ph-route,.ph-resume{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--ph-gap);min-height:0}
+.ph-home,.ph-route{overflow:auto}
+.ph-here{display:flex;align-items:center;gap:10px;color:var(--muted)}
+.ph-here[data-here]{color:var(--green)}
+.ph-here strong{font-size:1.14em;color:var(--ink);overflow-wrap:anywhere}
+.ph-route-head{display:flex;align-items:center;gap:4px}
+.ph-route-head p{flex:1;min-width:0}.ph-route-head strong{display:block;overflow-wrap:anywhere}
+.ph-step{display:flex;align-items:center;gap:12px}
+.ph-step>div{flex:1;min-width:0}
+.ph-step p{font-size:1.44em;font-weight:700;line-height:1.25}
+.ph-step-icon{display:grid;place-items:center;flex:none;width:56px;height:56px;border-radius:16px;background:var(--green);color:var(--white)}
+.ph-step-icon svg{width:34px;height:34px}
+/* Left and right are directions on the plan, so Arabic does not turn them round; the left icon is the right one mirrored. */
+.ph-step-icon[data-side=left] svg{transform:scaleX(-1)}
+.ph-then{color:var(--muted)}.ph-then b{color:var(--ink)}
+.ph-pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:var(--ph-gap)}
+.ph-steps{margin:0;padding-inline-start:28px;overflow:auto;max-height:34dvh}
+.ph-steps button{width:100%;min-height:44px;padding:8px;text-align:start;border-radius:10px;line-height:1.4}
+.ph-steps button[aria-current]{background:var(--brand-soft);font-weight:700}
+.ph-search{display:flex;flex-direction:column;gap:10px;height:62dvh;min-height:0}
+.ph-search-bar{display:flex;align-items:center;gap:8px;flex:none;border:2px solid var(--brand);border-radius:14px;padding-inline-start:12px}
+/* 16px or more: iOS zooms the page into a smaller field. */
+.ph-search-bar input{flex:1;min-width:0;height:48px;border:0;background:none;color:var(--ink);font-size:max(16px,1em)}
+.ph-sheet .ph-search-bar input:focus-visible{outline:none}
+.ph-search-bar:focus-within{outline:3px solid var(--brand-navy);outline-offset:2px}
+.ph-search-bar input::-webkit-search-cancel-button{display:none}
+.ph-floors{display:flex;gap:8px;flex:none}
+.ph-floors button{flex:1 1 0;min-width:0;min-height:44px;padding:4px;border:1.5px solid var(--brand);border-radius:10px;font-size:.88em;font-weight:700;color:var(--brand)}
+.ph-floors button[aria-pressed=true]{background:var(--brand);color:var(--white)}
+.ph-check{display:flex;align-items:center;gap:10px;flex:none;min-height:44px;font-size:.9em}
+.ph-check input{width:22px;height:22px;accent-color:var(--brand);flex:none}
+.ph-list{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain}
+.ph-list>button{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:8px 4px;border-bottom:1px solid var(--line);text-align:start}
+.ph-list strong{display:block;overflow-wrap:anywhere}
+.ph-list>button>svg{color:var(--brand)}.ph-logo{width:36px;height:36px;object-fit:contain;flex:none}
+/* The room card is the Low reach strip's, with that strip's tokens at phone size. */
+.ph-card{--lr-t:48px;--lr-g:10px;--lr-r:14px;--lr-body:16px;--lr-small:14px;--lr-head:20px;height:min(56dvh,440px);min-height:0}
+.wayfinding-app[data-phone] .ph-card .lr-dock .rp-card{border:0;border-radius:12px;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,34%) minmax(0,1fr)}
+.wayfinding-app[data-phone] .ph-card .lr-dock .pc-card{display:block;height:auto}
+.ph-card:has(.pc-card){height:auto}
+.wayfinding-app[data-phone] .ph-card .rp-actions{grid-template-columns:minmax(0,1fr) minmax(0,2fr)}
+.ph-ad{position:relative;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.ph-ad img{display:block;width:100%;height:84px;object-fit:contain;background:var(--canvas)}
+.ph-ad small{position:absolute;inset-block-start:4px;inset-inline-start:4px;padding:1px 6px;border-radius:6px;background:var(--white);color:var(--ink);font-size:11px}
+.ph-ad .ph-icon{position:absolute;inset-block-start:0;inset-inline-end:0;background:var(--white);border-radius:0 0 0 12px}
+[dir=rtl] .ph-ad .ph-icon{border-radius:0 0 12px}
+
+/* Held sideways: the sheet moves beside the map. */
+@media(orientation:landscape) and (max-height:500px){
+  .wayfinding-app[data-phone] .main-layout{flex-direction:row}
+  .wayfinding-app[data-phone] .app-header{min-height:44px;padding-block:0}
+  .ph-sheet{width:44%;max-height:none;margin-top:0;border-radius:0;border-top:0;border-inline-start:1px solid var(--line)}
+  .ph-search,.ph-card{height:100%}
+}
+[data-a11y-contrast=high] .ph-sheet{background:var(--qa-hc-bg);color:var(--qa-hc-fg)}
+[data-a11y-contrast=high] .ph-sheet :is(small,.ph-note,.ph-then,.ph-here){color:var(--qa-hc-fg)}
+@media(forced-colors:active){.ph-sheet,.ph-button,.ph-search-bar{border-color:CanvasText}.ph-button.ph-main,.ph-floors button[aria-pressed=true]{background:Highlight;color:HighlightText;border-color:Highlight}}
+
+/* The flat floor picture (T310) can also show on a big screen without WebGL. */
+.map-fallback .flat-map{flex:1;min-height:0;width:100%}
+.flat-map polygon,.flat-map circle{cursor:pointer}

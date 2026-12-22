@@ -24,9 +24,11 @@ export interface QuickActionsProps {
   brailleAllowed?: boolean;
   signsAllowed?: boolean;
   audioSupported: boolean;
+  /** On a visitor's phone (feature 3) the options that move a big screen's controls down or give more time before its reset mean nothing. */
+  phone?: boolean;
 }
 
-export function QuickActions({ language, zoom, onMapZoom, captionsAllowed, voiceAllowed, brailleAllowed = true, signsAllowed = true, audioSupported }: QuickActionsProps) {
+export function QuickActions({ language, zoom, onMapZoom, captionsAllowed, voiceAllowed, brailleAllowed = true, signsAllowed = true, audioSupported, phone = false }: QuickActionsProps) {
   const settings = useA11ySettings();
   const filter = useDomFilter();
   const [open, setOpen] = useState(false);
@@ -45,7 +47,7 @@ export function QuickActions({ language, zoom, onMapZoom, captionsAllowed, voice
   useEffect(() => () => { for (const name of ROOT_ATTRIBUTE_NAMES) document.documentElement.removeAttribute(name); }, []);
 
   const close = useCallback((returnFocus: boolean) => { setOpen(false); if (returnFocus) button.current?.focus(); }, []);
-  const ctx: PanelContext = { language, settings, set: a11yStore.set, zoom, onMapZoom, captionsAllowed, voiceAllowed, brailleAllowed, signsAllowed, audioSupported };
+  const ctx: PanelContext = { language, settings, set: a11yStore.set, zoom, onMapZoom, captionsAllowed, voiceAllowed, brailleAllowed, signsAllowed, audioSupported, phone };
   const label = t(language, 'quickActions');
   return <>
     {filter && <svg className="qa-filter-defs" width="0" height="0" aria-hidden="true" focusable="false" dangerouslySetInnerHTML={{ __html: filter }} />}
