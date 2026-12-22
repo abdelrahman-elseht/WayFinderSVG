@@ -45,6 +45,11 @@
 .view-switch[aria-pressed=true]{background:var(--brand);color:var(--white)}
 .view-switch:disabled{border-color:var(--line);color:var(--muted);cursor:default}
 .view-switch:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+/* Pause / Continue: both labels share one cell, so the button is as wide as the longer one in either language. */
+.route-toggle{justify-content:center}
+.route-toggle-label{display:grid;justify-items:center}
+.route-toggle-label>span{grid-area:1/1}
+.route-toggle-label>span[data-off]{visibility:hidden}
 .scrubber-readout{min-width:3em;font-size:calc(12 * var(--u,1px));font-weight:700;text-align:center;direction:ltr;font-variant-numeric:tabular-nums}
 .scrubber-hit{flex:1;min-width:0;height:calc(38 * var(--u,1px));display:flex;align-items:center;padding-inline:calc(16 * var(--u,1px));touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer;border-radius:var(--radius);direction:ltr}
 .scrubber-track{position:relative;flex:1;height:calc(7.7 * var(--u,1px));border-radius:calc(4 * var(--u,1px));background:var(--line)}

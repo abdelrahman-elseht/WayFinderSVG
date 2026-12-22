@@ -107,6 +107,23 @@ it('any key continues playback at once and the modifier keys do not', async () =
   fireEvent.keyDown(window, { key: 'Enter' }); expect(playback().phase()).toBe('playing');
 });
 
+it('the route bar button continues while the notice shows, by tap and by keyboard, without pausing again', async () => {
+  const { run } = await openFlow();
+  expect(run(() => !!notice())).toBe(true);
+  const button = screen.getByTestId('route-toggle');
+  fireEvent.click(button);
+  expect(notice()).toBeNull();
+  expect(playback().phase()).toBe('playing');
+  cleanup(); vi.restoreAllMocks(); vi.unstubAllGlobals();
+  const second = await openFlow();
+  expect(second.run(() => !!notice())).toBe(true);
+  // The notice ends on any key; on this button the key belongs to the button, or Enter would continue and then pause.
+  fireEvent.keyDown(screen.getByTestId('route-toggle'), { key: 'Enter' });
+  expect(playback().phase()).toBe('paused');
+  fireEvent.click(screen.getByTestId('route-toggle'));
+  expect(playback().phase()).toBe('playing');
+});
+
 it('dragging the route bar removes the notice and playback continues from the drag end', async () => {
   const { run } = await openFlow();
   expect(run(() => !!notice())).toBe(true);

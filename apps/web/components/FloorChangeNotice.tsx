@@ -56,7 +56,11 @@ export function FloorChangeNotice({ floorName, language, rtl, reducedMotion, onC
   }, []);
   useEffect(() => {
     const timer = window.setTimeout(() => end.current(), FLOOR_NOTICE_MS);
-    const onKey = (event: KeyboardEvent) => { if (!MODIFIER_KEYS.has(event.key)) end.current(); };
+    // Enter and Space on a Pause / Continue button (data-playback-key) are that button's: it continues playback itself, and ending here too would make the press pause again.
+    const onKey = (event: KeyboardEvent) => {
+      if (MODIFIER_KEYS.has(event.key) || ((event.key === 'Enter' || event.key === ' ') && (event.target as Element | null)?.closest?.('[data-playback-key]'))) return;
+      end.current();
+    };
     window.addEventListener('keydown', onKey, true);
     return () => { window.clearTimeout(timer); if (graceTimer.current !== null) window.clearTimeout(graceTimer.current); window.removeEventListener('keydown', onKey, true); };
   }, []);

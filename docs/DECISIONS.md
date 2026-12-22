@@ -645,3 +645,12 @@ Asked for by the product owner. Replaces the plate of D130 and the white box of 
 - The circle is white, and #17212B for a logo that vanishes on white. No contour in it: around a coloured logo it looked like dirt.
 - Everything in the header uses the tokens in `room-popup.css :root`; `a11y-css-tokens.test.ts` fails on a raw size, weight or colour in `place-logo.css`. The header and the text below it share one edge on each side.
 - Arabic and English have the same size, weight and line height. The font stays the device's own (D017).
+
+## D153 - Pause and Continue on the route bar (2026-12-22)
+
+Agreed with the product owner: the only Pause of a route was in the side panel, which is closed when a visitor taps a block and then Go here.
+
+- The button stands beside Follow view and does what the panel's button does. Low reach and phones keep their own controls.
+- It says Pause, Continue, or Play after Stop. Its width is the same for all three, so the slider does not move. At the end of the route it is disabled.
+- During the floor-change notice, Enter and Space belong to this button; any other key still ends the notice.
+- The Arabic name of the pause button now starts with the words on it, for voice control.

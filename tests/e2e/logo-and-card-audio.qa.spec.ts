@@ -139,16 +139,20 @@ test('the card: Pause keeps the word, Continue speaks from it, Rewind goes a sen
 });
 
 type Playback = { progress(): number; phase(): string; duration(): number };
-test('the route: Pause holds the progress, Play goes on from there', async ({ page }) => {
+test('the route: Pause on the route bar holds the progress, Continue goes on from there', async ({ page }) => {
   // The config asks for reduced motion, which completes a route at once.
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.addInitScript(fakeSpeech); await page.goto('/?screen=demo'); await ready(page); await openDirectory(page); await choose(page, CAFETERIA); // far enough to press Pause in time
+  await page.locator('.directory-toggle').click(); // the route is started from the map with the side panel closed
+  await expect(page.getByTestId('room-directory')).toBeHidden();
   await page.locator('.room-popup .rp-go').click();
   const progress = () => page.evaluate(() => (window as unknown as { __playback: Playback }).__playback.progress());
   const phase = () => page.evaluate(() => (window as unknown as { __playback: Playback }).__playback.phase());
   await expect.poll(phase, { timeout: 30_000 }).toBe('playing');
   await page.waitForFunction(() => (window as unknown as { __playback: Playback }).__playback.progress() > 0.1, null, { polling: 50 });
-  const toggle = page.getByTestId('playback-toggle'); await toggle.click({ timeout: 10_000 });
+  const toggle = page.getByTestId('route-toggle'); await expect(toggle).toHaveAccessibleName('Pause route playback'); const width = (await toggle.boundingBox())!.width;
+  await toggle.click({ timeout: 10_000 });
+  await expect(toggle).toHaveAccessibleName('Continue route playback'); expect((await toggle.boundingBox())!.width, 'the bar does not shift').toBe(width);
   await expect.poll(phase).toBe('paused'); const kept = await progress(); expect(kept).toBeGreaterThan(0.1); expect(kept, 'paused before arriving').toBeLessThan(1);
   await page.waitForTimeout(2000); expect(await progress()).toBe(kept); expect(await phase()).toBe('paused'); await shot(page, '4-route-paused');
   // Every frame from the press on is recorded, so a drop to 0 cannot hide between two looks.

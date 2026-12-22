@@ -19,7 +19,7 @@ export function RouteScrubber({ parts, language, rtl, value, handle, floorLabel,
   /** Progress while nothing is drawing frames (paused, complete): applied when it changes. */
   value: number; handle: MutableRefObject<ScrubberHandle | null>; floorLabel: (floorId: string) => string;
   onScrubStart: () => void; onScrub: (progress: number) => void; onScrubEnd: () => void;
-  /** Control placed at the inline end of the bar (the view switch), outside the slider. */
+  /** Controls placed at the inline end of the bar (Pause / Continue, then the view switch), outside the slider. */
   trailing?: ReactNode;
 }) {
   const fill = useRef<HTMLSpanElement>(null); const rider = useRef<HTMLSpanElement>(null); const root = useRef<HTMLDivElement>(null); const track = useRef<HTMLDivElement>(null); const readout = useRef<HTMLSpanElement>(null);

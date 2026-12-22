@@ -220,7 +220,6 @@ What is built is described in `docs/mall/`. This list is what is missing, unprov
 - SVG files are not accepted: export a PNG of about 1000 px or more first.
 - **Continue can be a few words off with a voice that does not report its words.** The place is then an estimate (see "Card speech highlight" above). Real voices, Arabic ones included, were not tested: the browser tests use a stand-in voice.
 
-- **The Pause button of a route is in the side panel.** A visitor who taps a block and then Go here has the panel closed, and sees no Pause on the map until it is opened. Low reach has its own button.
 
 ### Round logo on the card (D152)
 - The circle is empty until the logo file has arrived. On a slow network that can be seen for a moment.
