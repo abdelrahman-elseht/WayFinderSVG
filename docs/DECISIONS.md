@@ -514,3 +514,19 @@ T306, T307, T421, T422. Code: `lib/qr.ts`, `lib/print-code.ts`, `app/cms/print/p
 - New package: `qrcode-generator` 2.0.4 (MIT, no dependencies), approved by the product owner. Only `lib/qr.ts` imports it.
 - Error correction M on a screen (fewer squares, read from farther), Q in print (survives damage).
 - The print page checks again on the server, so an old address cannot print a blocked code.
+
+## D120 - Usage is counted by hour, never by person (2026-12-22)
+
+- Counts per UTC hour, type, item and source in month files (docs/mall/analytics.md). Numbers D120 to D129 are kept for this feature so parallel mall branches do not clash.
+- One limit for everybody, none per address: phones on one Wi-Fi share it, and no address is read.
+- Writes are synchronous, once a minute and on shutdown, so no lock is needed inside the one server process.
+
+## D121 - Reports read the hours in the venue's time zone (2026-12-22)
+
+- Stored in UTC and converted only in the report, so daylight saving or a corrected zone does not spoil old numbers.
+
+## D122 - What one visit and one route are (2026-12-22)
+
+- A screen counts a visit on the first input after it opened or was reset; a phone at most once in 2 hours.
+- A route counts once per chosen destination: replay, a new start or another lift is not a second count.
+- A quick button counts once per press, by type; the route it draws is counted as a route too.

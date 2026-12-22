@@ -48,7 +48,7 @@ test('a route between floors moves to a phone and matches the screen step for st
   const steps = await page.getByTestId('route-steps').locator('li').allInnerTexts(); const address = (await code.getAttribute('data-qr'))!; expect(address.startsWith(`${BASE}/r?`)).toBe(true); await page.close();
   const context = await newPhone(browser); const phone = await context.newPage(); const errors: string[] = []; phone.on('pageerror', error => errors.push(error.message));
   await phone.goto(address.replace(BASE, PHONE)); await ready(phone); expect(await walk(phone)).toEqual(steps); await phone.waitForTimeout(800); await shot(phone, 'phone-arrived');
-  expect(await phone.evaluate(() => localStorage.length)).toBe(0); expect(errors).toEqual([]); await context.close();
+  expect(await phone.evaluate(() => localStorage.getItem('wayfinding.route.v1'))).toBeNull(); expect(errors).toEqual([]); await context.close();
 });
 
 test('a second sticker offers to go on to the same place, in the language of the phone', async ({ browser }) => {

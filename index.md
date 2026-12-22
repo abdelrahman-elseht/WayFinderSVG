@@ -14,9 +14,8 @@ Where things are in this repository. One line each. Start here, then open only w
 | `docs/mall/points.md` | Places without a block (ATM, exit, desk, QR, screen) |
 | `docs/mall/shops.md` | Shops on blocks, logos, coming soon |
 | `docs/mall/quick-buttons.md` | Quick buttons (toilets, prayer room, ATM, security, exit) and the demo places command |
+| `docs/mall/analytics.md` | Anonymous usage counts and the Reports tab, with a demo numbers command |
 | `docs/KNOWN_ISSUES.md` | Open problems and limits; the mall ones are under "Mall features" |
-
-Analytics (`feat/mall-analytics`) is built on its own branch and adds its own file in `docs/mall/`. When it is merged, add its row to the table above.
 
 ## Folders
 

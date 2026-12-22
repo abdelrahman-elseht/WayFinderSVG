@@ -65,6 +65,8 @@ Optional environment variables are read by the server page **during production g
 | `WAYFINDING_FLOOR_ID` | `GF` | An actually imported and registered floor. |
 | `WAYFINDING_KIOSK_ID` | The floor's sole kiosk, if exactly one exists | Select an existing kiosk record; does not create or confirm a position. |
 | `WAYFINDING_VENUE_STORE` | `.data/venue/B03.json` | Shops, points, ads, offers, closures and venue settings (runtime). Keep it on storage that survives a restart, and back it up with `.data/`. |
+| `WAYFINDING_ANALYTICS_STORE` | `.data/analytics` | Usage counts (runtime). Back it up with `.data/`. |
+| `WAYFINDING_ANALYTICS` | on | `off` stops usage counting. |
 | `WAYFINDING_PUBLIC_SERVER` | empty | `1` when the server can be reached from the internet: the admin password must then have 12 characters or more (runtime). |
 | `PYTHON_EXECUTABLE` | Repository `.venv`, then system Python | Source regeneration only; absolute executable path supported. |
 | `QA_BASE_URL` | `http://localhost:3000` | Browser-test target. |

@@ -173,11 +173,8 @@ omit that connector.
 What is built is described in `docs/mall/`. This list is what is missing, unproven or waiting on a decision.
 
 ### Not built yet
-- Phone layout, QR codes, `/r` and `/q/<point>` pages and code printing (phase 3, T301 to T311, T421, T422). The "Has a QR sticker" switch, the public address and the picture for phones are saved but nothing uses them yet. A small local QR encoder (`qrcode-generator`) is proposed and not approved.
-- "Show a small ad on phones" is saved but no phone shows an ad (T309).
 - Temporary closures (phase 6) and offers (phase 7): data rules exist, the CMS tabs are hidden and visitors see nothing.
 - Release work: hosting guide, backup and restore, real points at NAID, accessibility pass, two-week run (T701 to T705).
-- Analytics is built on its own branch (`feat/mall-analytics`) and is not part of this list until merged.
 
 ### Not proven on real hardware
 - The 8-hour ad loop on the real kiosk has not run. Covered instead: 8 simulated hours hold at most three files and release every other one, and short real loops in Chrome.
@@ -216,6 +213,8 @@ What is built is described in `docs/mall/`. This list is what is missing, unprov
 - The demo pictures stay in the media folder after `demo:remove`. Nothing shows them.
 - "Exit" is a way out for visitors, not an evacuation route (P6).
 - Phones: the buttons are on the first sheet, so they are not there while a route is open.
+
+- A quick button pressed in the first seconds after opening waits for floor data and shows nothing meanwhile: about 2.5 s on a simulated 3G line (1.6 Mbit/s, 300 ms). It also waits for the other floors that have a candidate, although one on the same floor wins. Later presses answer at once.
 - Nearest was checked by walk length against every candidate by test, not by hand on the printed plan from ten starts per floor (the acceptance line of feature 5).
 - Not proven on the real kiosk, a real phone or touch screen, or with a screen reader; the spoken question was not heard.
 - Block types are set in the Shops tab only; floor 02 blocks are tagged there too.
@@ -234,4 +233,12 @@ What is built is described in `docs/mall/`. This list is what is missing, unprov
 - A phone's browser may drop a page in the background. `/r` then opens at step 1 again, not at the last step.
 - A route to a place that can no longer be chosen (a shop now "coming soon", a point removed) opens the map with a notice, not the nearest match.
 - The flat map (no WebGL) cannot be dragged; it moves with the steps and the + and - buttons.
-- Visits are not counted yet: `qr-scan` and `handoff` wait for the analytics branch.
+- A route handed to a phone counts once on the screen (`route-start`) and once as `handoff`, not as a second `route-start`.
+
+### Usage reports (D120 to D122)
+
+- The endpoint is public: someone can send false counts within the limits. Do not bill from these numbers.
+- A crash or power cut can lose up to a minute. Whether the Windows kiosk writes on closing its window was not tested.
+- One server process is assumed. Two servers on one folder would overwrite each other's counts.
+- Month files are kept for ever; nothing deletes old ones.
+- A point deleted from the venue shows in reports by its id, not its name.
