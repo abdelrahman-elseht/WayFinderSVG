@@ -159,4 +159,12 @@ Branch `opt/optimisation01-search-labels`. Decision record: D061.
 - Branch `claude/wonderful-cerf-crhvdn`. Decisions D157 to D161; open points in `KNOWN_ISSUES.md`.
 - Type check, production build, `validate:data` and `test:data` pass. Full Vitest: 1,807 tests, 21 fail, against 28 of 1,598 on 6eff7c3; none is new (the 2 `navigation-authoring` cases are an old failure that did not load in that run).
 - Production build in a browser, English and Arabic, no page errors: card at 1920x1080 and 3840x2160, arrival sentence, reset, ads, phone at 390 and 340 px, Low reach in both orientations, bulk edit and the leave question in the CMS.
+- Videos through the CMS, all 5 browser tests pass. Quality measured again with ffmpeg on all 120 frames of each file (SSIM of luma against the source, 1 = identical):
+
+  | 5 s clip, 1080p | Source | H.264 | AV1 | Mean, H.264 / AV1 | Worst 5%, H.264 / AV1 | Upload time |
+  | --- | --- | --- | --- | --- | --- | --- |
+  | calm | 7.0 MB | 1.4 MB | 0.7 MB | 0.990 / 0.991 | 0.985 / 0.985 | 47 s |
+  | busy | 13.4 MB | 8.5 MB | 3.6 MB | 0.990 / 0.991 | 0.988 / 0.989 | 67 s |
+
+  Times are on a small cloud machine with other work running.
 - Not checked: a real voice, a real kiosk or phone, Safari, a card with a sign-language video in the browser.
