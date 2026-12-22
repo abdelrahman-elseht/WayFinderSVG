@@ -16,12 +16,12 @@ Status: plan only, nothing built. Base: `opt/optimisation01` at `c8b6e24`. Branc
 | **4. لوحة التحكم** | المول يدير المحلات والإعلانات والـ QR بنفسه | المحل الجديد بيتحط على بلوك موجود، والاسم يظهر زي ما اتكتب، وزرار نشر واحد لكل ده. |
 | **5. أزرار المرافق** | لمسة واحدة لأقرب دورة مياه أو مصلى أو ATM أو أمن واستعلامات أو خروج | الزرار يختفي لو مكانه لسه متحددش. |
 | **6. الإحصائيات** | أكتر المحلات بحثًا، أكتر نقاط QR، وأوقات الذروة | أرقام بس، من غير بيانات شخصية. |
-| **7. الإغلاق المؤقت** | محدش يتبعت لأسانسير عطلان أو ممر مقفول | كل أسانسير بيتقفل لوحده والتاني يشتغل مكانه، والدخول والخروج من نفس الأسانسير. الإسكاليتور ليه نود للطلوع ونود للنزول، ولو اللي في اتجاه الزائر مقفول يروح للأسانسير. لو فيه مسار بديل بيظهر، ولو مفيش، المحل يظهر برسالة صيانة و3 أماكن مشابهة متاحة. الفتح بإيد المول، وفيه تنبيه لما الميعاد المتوقع يعدّي. |
+| **7. الإغلاق المؤقت** | محدش يتبعت لأسانسير عطلان أو ممر مقفول | كل أسانسير بيتقفل لوحده والتاني يشتغل مكانه، والدخول والخروج من نفس الأسانسير. الإسكاليتور ليه نود للطلوع (اليمين) ونود للنزول (الشمال)، ولو اللي في اتجاه الزائر مقفول يروح للأسانسير. لو فيه مسار بديل بيظهر، ولو مفيش، المحل يظهر برسالة صيانة و3 أماكن مشابهة متاحة. الفتح بإيد المول، وفيه تنبيه لما الميعاد المتوقع يعدّي. |
 | **8. العروض** | الزائر يشوف عروض النهارده ويوصل للمحل بلمسة | المول يختار أنهي محلات تعرض. العرض يظهر ويختفي بتاريخه، والقسم يختفي لو مفيش عروض. |
 
 **بره النسخة دي:** رسم البلوكات تلقائيًا من الـ CAD أو الـ SVG، وكاتيجوريز خاصة بكل مول، وبيع الإعلانات وفواتيرها.
 
-**مطلوب قبل التشغيل، مش قبل البرمجة:** أماكن الـ ATM وبوابات الخروج ومكان الشاشة نفسها في NAID، وأنهي إسكاليتور طالع وأنهي نازل، والدومين اللي هيتطبع في الـ QR. القايمة الكاملة في قسم 15.
+**مطلوب قبل التشغيل، مش قبل البرمجة:** أماكن الـ ATM وبوابات الخروج ومكان الشاشة نفسها في NAID، والدومين اللي هيتطبع في الـ QR. القايمة الكاملة في قسم 15.
 
 </div>
 
@@ -50,7 +50,7 @@ The version succeeds when all eight features below work in the NAID building, on
 | S13 | Closures are reopened by hand. Staff enter an expected end, and the CMS reminds them once it passes. |
 | S14 | The mall chooses which shops may show offers. |
 | S15 | The one lift node on the map stands for **two lifts** side by side. Each gets its own node. When one is out, the other takes over by default. The lift a visitor enters on one floor is the lift they leave on the other. Floor 02 has no other lift or stairs for visitors. |
-| S16 | Escalators get the same treatment: one node for the escalator going **up** and one for the escalator going **down**. In many malls the two are not next to each other. |
+| S16 | Escalators get the same treatment: one node for the escalator going **up** and one for the escalator going **down**. In many malls the two are not next to each other. At NAID the one on the **right goes up** (Escalator 2) and the one on the **left goes down** (Escalator 1), seen from the bottom facing up, as the app was already built. |
 
 ### Decisions made in this plan (change any of them before its phase starts)
 
@@ -64,8 +64,7 @@ The version succeeds when all eight features below work in the NAID building, on
 | P6 | "Exit" is a way out for visitors, not an emergency evacuation route. | The app has no evacuation data. |
 | P7 | In the last 5 of the 20 seconds a small line beside the route says "Touch to keep your route". The timing does not change. | Someone lifting a phone to scan the route code is not touching the screen, and the ads would cover the code. |
 | P8 | Points, shops, ads, closures, offers and venue settings live in **one file with one Publish**. | Staff press one button, all screens update together, and the map data stays cached. Closures are the one exception: they take effect at once (section 11). |
-| P9 | At NAID, Escalator 2 goes up and Escalator 1 goes down, until someone checks on site. | The drawings show no direction. This is the side the 3D ride already uses: up on the right. |
-| P10 | If the escalator in the visitor's direction is closed, they get the lift, never the escalator running the other way. | An escalator works in one direction only. |
+| P9 | If the escalator in the visitor's direction is closed, they get the lift, never the escalator running the other way. | An escalator works in one direction only. |
 
 ## 2. What exists today
 
@@ -382,12 +381,12 @@ Tested on 2026-12-22 (scratch script, not committed): a node in front of each li
 
 **The two escalators.** They serve GF and 01 only, and both drawings show the pair side by side:
 
-| Escalator | Direction (P9, to confirm) | GF feature | 01 feature | Get on | Get off |
+| Escalator | Direction (S16) | GF feature | 01 feature | Get on | Get off |
 | --- | --- | --- | --- | --- | --- |
 | Escalator 2 | Up | `B03-GF-escalator-east` | `B03-01-escalator-east` | GF, south end | 01, north end |
 | Escalator 1 | Down | `B03-GF-escalator-west` | `B03-01-escalator-west` | 01, north end | GF, south end |
 
-Which end is low follows the landings already in the map. The drawings carry no arrow or "up" and "down" text.
+Which end is low follows the landings already in the map. The drawings carry no arrow or "up" and "down" text, so the direction comes from the product owner. The 3D ride's own lane rule gives the same answer on both floors.
 
 Tested on 2026-12-22 (scratch script, not committed): one node in front of each escalator on each floor, linked to the nearest corridor with the strict check, and each escalator joined as a one-way link. Every node reaches the same rooms as today's node (GF 46 of 53, 01 51 of 51). Over 182 room pairs, 169 had a route up and 169 had a route down, the same pairs that are connected today, and none used the wrong escalator. With only the up escalator present there was no route down by escalator, and the reverse. So the router already respects one-way links; only the code that joins the floors needs to change.
 
@@ -397,7 +396,7 @@ Tested on 2026-12-22 (scratch script, not committed): one node in front of each 
 2. After the expected last day ends, in the venue's time zone, the CMS shows a reminder on every tab until staff reopen it or set a new date.
 3. A corridor closure is an area drawn on the floor plan. Every corridor or door edge that touches it is closed. An area keeps working when edges are renamed, or split by a point, which a list of edge ids would not. The CMS highlights the path that will close, and refuses an area that touches no path, because it would look closed and change nothing.
 4. Each lift closes on its own, on all floors at once. A route enters and leaves by the same lift (S15), because each lift links only its own landings. With both open, the route takes the one with the shorter walk. With one closed, it takes the other without asking and shows "Lift 4 is closed, use Lift 5". Floor 02 is unreachable only when **both** are closed.
-5. Each escalator is one-way, has its own get-on and get-off point, and closes on its own. The route picks by direction. With several escalators in the same direction, as in a bigger mall, it takes the open one with the shortest walk. If none in that direction is open, the visitor is offered the lift and never the opposite escalator (P10). Two escalators may stand anywhere on the floor: nothing assumes they are a pair.
+5. Each escalator is one-way, has its own get-on and get-off point, and closes on its own. The route picks by direction. With several escalators in the same direction, as in a bigger mall, it takes the open one with the shortest walk. If none in that direction is open, the visitor is offered the lift and never the opposite escalator (P9). Two escalators may stand anywhere on the floor: nothing assumes they are a pair.
 6. A route avoids closed parts. "Another way, because of maintenance" shows only when the route differs from the one without closures.
 7. If a place could be reached without the closures but not with them, it stays on the map and in lists, and its card says "Not available now because of maintenance / غير متاح دلوقتي بسبب صيانة", with the closure's own reason in place of "maintenance" if staff typed another. No route is drawn. Up to **three similar places** are offered, open and reachable now from the same start, on the same floor first and then by shortest walk. Similar means the same facility type if there is one (a men's toilet for a men's toilet, an ATM for an ATM), otherwise the same category among places shown in lists. Fewer are shown if there are fewer, and none means the message alone (S12).
 8. A place that had no route even before the closure keeps today's message, so maintenance is not blamed for a gap in the map.
@@ -490,7 +489,7 @@ Every phase ends with `npm run typecheck`, `npm test`, `npm run validate:data`, 
 | A screen freezes and nobody notices | Last-seen in the CMS (T005) |
 | One file per venue limits growth | Enough for one venue on one server. Several servers for one venue would need a database, which is not in this version. |
 | A closure is forgotten and shops stay unreachable | Expected end date and a reminder on every CMS tab (T806) |
-| An escalator direction is recorded the wrong way round | Checked on site before launch (section 15); the direction is one field in `/admin` |
+| An escalator direction is recorded the wrong way round | Someone rides each one during the on-site check (T703); the direction is one field in `/admin` |
 | A closure cuts off a whole floor | The CMS lists affected places before closing; visitors get the message and three other places |
 | Unsuitable or copied ads | The venue approves its own ads; nothing appears without Publish |
 
@@ -505,8 +504,7 @@ None of these blocks phases 0 to 2.
 5. Is G-28 Clinic still unavailable? If so, it stops being a destination in phase 4.
 6. Should a screen return to Arabic or English after reset? It is English today.
 7. Someone rides Lift 4 and Lift 5 once between all three floors and confirms which door is which on each floor, and the number or sign visitors see on them (before phase 6 goes live).
-8. Which escalator goes up and which goes down, and at which end visitors get on (before phase 6 goes live). Does the building ever switch their direction?
-9. The drawings also show Lifts 1, 2 and 3 between GF and 01, which the app does not use. May visitors use them? If so, they become more ways around a closure.
+8. The drawings also show Lifts 1, 2 and 3 between GF and 01, which the app does not use. May visitors use them? If so, they become more ways around a closure.
 
 ## 16. Later ideas
 
