@@ -6,7 +6,7 @@
 - CMS Shops tab, floors GF, 01 and 02: add a shop to a block, name (one language is enough), category (the nine existing ones), logo, photo, description, status, clear. Clearing lists what will be removed.
 - Search, lists, roof name, card, speech and route steps show the shop. Nothing of the previous occupant is left. The name shows exactly as typed. The drawing data is never changed.
 - `coming-soon`: shows its name and badge but cannot be a destination. `vacant`: no name, out of the lists. Rooms marked unavailable cannot be destinations either (this includes G-28 Clinic). Coming-soon and unavailable rooms can still be a start.
-- Logos: fitted whole in 192 px, transparency kept. Shown on the card and in lists, not on roofs.
+- Logos: fitted whole in 192 px, transparency kept. Shown on the card, in lists and on the block's roof ([roof-logos.md](roof-logos.md)).
 
 ## How it was made
 Plan phase 4, tasks T401 to T406, branch `feat/mall-shops`, merged into `feat/mall-kiosk-features` (7b9c49a). Decisions D090 to D092.

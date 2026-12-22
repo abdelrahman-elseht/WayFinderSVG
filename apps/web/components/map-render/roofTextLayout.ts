@@ -7,7 +7,8 @@ export type TextDir = 'ltr' | 'rtl';
 /** Ink metrics of one line in em units (font size 1): width, and ascent/descent measured from the baseline. */
 export interface LineMetrics { width: number; ascent: number; descent: number }
 export type MeasureLine = (text: string, dir: TextDir) => LineMetrics;
-export type RoofLabelMode = 'name' | 'wrapped' | 'name-code' | 'code' | 'none';
+/** 'logo' = the logo alone: the roof has no room for a readable name beside it (D130). */
+export type RoofLabelMode = 'name' | 'wrapped' | 'name-code' | 'code' | 'logo' | 'none';
 /** Another block's roof: its text must not cover it (D041). `top` is the roof height in world units, like RoofLabelInput.top. */
 export interface Obstacle { id: string; polygon: readonly Pt[]; top: number }
 
@@ -16,7 +17,7 @@ export type RoofContentChoice = 'name' | 'code' | 'both';
 export type RoofSizeChoice = 'smaller' | 'normal' | 'larger';
 /** Multiplier on the maximum font size; the legibility minimum and the roof polygon still clamp the result. */
 export const ROOF_SIZE_FACTOR: Record<RoofSizeChoice, number> = { smaller: .8, normal: 1, larger: 1.25 };
-export interface RoofLabelInput { id: string; polygon: readonly Pt[]; name: string; code: string; dir: TextDir; /** Direction of the code line; a room code is always left to right, "Coming soon" follows the language. */ codeDir?: TextDir; hidden?: boolean; content?: RoofContentChoice; size?: RoofSizeChoice; /** The visitor's text size (accessibility panel, D053): multiplies the size cap like `size`. Default 1. */ textScale?: number; /** Roof height in world units (RoofNameBlock.top): lifts the text on screen, so label collisions use it (roofLabelGrow.ts). */ top?: number }
+export interface RoofLabelInput { id: string; polygon: readonly Pt[]; name: string; code: string; dir: TextDir; /** Direction of the code line; a room code is always left to right, "Coming soon" follows the language. */ codeDir?: TextDir; hidden?: boolean; content?: RoofContentChoice; size?: RoofSizeChoice; /** The visitor's text size (accessibility panel, D053): multiplies the size cap like `size`. Default 1. */ textScale?: number; /** Roof height in world units (RoofNameBlock.top): lifts the text on screen, so label collisions use it (roofLabelGrow.ts). */ top?: number; /** Address of the logo that shares the roof with the name (D130). */ logo?: string; /** The logo never takes the place of this name (a toilet must keep saying whose it is). */ keepName?: boolean }
 /** Screen basis of the fixed orthographic camera, as plan-plane vectors (see cameraScreenBasis). */
 export interface ScreenBasis { right: Pt; up: Pt; /** Screen-up share of one world unit of height. */ upY?: number }
 export interface LayoutOptions {
@@ -46,6 +47,8 @@ export interface RoofLabelLayout {
   baseline: Pt;
   /** True when the text runs across the dominant edge direction (turned 90 degrees for a tall narrow block). */
   rotated: boolean;
+  /** Square of the logo, corners as in a text quad but always the right way up for the default view, even beside a name that runs up the roof. */
+  logo?: { url: string; quad: [Pt, Pt, Pt, Pt]; /** Side in plan units. */ side: number };
 }
 
 export const PAD_X_EM = .3;
@@ -60,6 +63,18 @@ export const NAME_MIN_SCALES = [1] as const;
 /** Text whose baseline climbs steeper than this on screen counts as vertical and is only used when it is clearly larger (D041). */
 const STEEP_TAN = Math.tan(50 * Math.PI / 180);
 const STEEP_GAIN = 1.3;
+
+/** D130, sizes on screen at the zoom the layout is for: a name shares its roof with a logo only while both stay readable. */
+export const LOGO_MIN_PX = 22;
+export const NAME_BESIDE_LOGO_MIN_PX = 8;
+/** A phone showing the whole floor: smaller logos and names are still better than none, and a logo says more than a name too small to read. */
+export const LOGO_SMALL_PX = 14;
+const NAME_SMALL_PX = 6;
+/** Logo side beside or above a name, in em of the name. The largest is also the cap of a logo that stands alone (in em of the largest name). */
+const LOGO_SIDES_EM = [3.2, 2.6, 2, 1.6] as const;
+const LOGO_GAP_EM = .35;
+/** Free edge around a logo that stands alone, as a share of its side. */
+const LOGO_ALONE_PAD = .08;
 
 /** Camera basis from its offset to the target: screen right/up expressed in the plan plane (x, y of plan = world x, z). */
 export function cameraScreenBasis(offset: readonly [number, number, number]): ScreenBasis {
@@ -255,7 +270,7 @@ function nearestPlacement(g: Grid, w: number, h: number): Pt | null {
 // ---------------------------------------------------------------- text boxes
 
 export interface BoxLine { text: string; dir: TextDir; scale: number; baseline: number; metrics: LineMetrics }
-export interface TextBox { lines: BoxLine[]; width: number; height: number; /** y of the box centre relative to the first baseline, em */ midY: number }
+export interface TextBox { lines: BoxLine[]; width: number; height: number; /** y of the box centre relative to the first baseline, em */ midY: number; /** Shift of the text's centre along the baseline, em. */ textX?: number; /** Logo square: side and centre relative to the box centre, em (x along the baseline, y down the page). */ logo?: { side: number; x: number; y: number } }
 
 export function boxOf(parts: { text: string; dir: TextDir; scale: number }[], measure: MeasureLine): TextBox {
   const lines: BoxLine[] = []; let baseline = 0;
@@ -270,14 +285,38 @@ export function boxOf(parts: { text: string; dir: TextDir; scale: number }[], me
   return { lines, width, height: bottom - top, midY: (top + bottom) / 2 };
 }
 
+/** The text box with a logo above it, or on the side where reading starts (right in Arabic). */
+export function withLogo(text: TextBox, side: number, place: 'above' | 'start', dir: TextDir): TextBox {
+  if (place === 'above') {
+    const height = side + LOGO_GAP_EM + text.height;
+    return { lines: text.lines, width: Math.max(text.width, side), height, midY: text.midY - (height - text.height) / 2, logo: { side, x: 0, y: (side - height) / 2 } };
+  }
+  const width = side + LOGO_GAP_EM + text.width; const start = dir === 'rtl' ? 1 : -1;
+  return { lines: text.lines, width, height: Math.max(text.height, side), midY: text.midY, textX: -start * (width - text.width) / 2, logo: { side, x: start * (width - side) / 2, y: 0 } };
+}
+/** A logo alone: the box is measured in sides of the logo, and the text padding every box gets is taken off again. */
+const LOGO_BOX: TextBox = { lines: [], width: 1 + 2 * LOGO_ALONE_PAD - 2 * PAD_X_EM, height: 1 + 2 * LOGO_ALONE_PAD - 2 * PAD_Y_EM, midY: 0, logo: { side: 1, x: 0, y: 0 } };
+
+/** Corners of the logo of a box, turned by quarter turns so its top is as near to the top of the screen as the roof's edges allow. */
+export function logoQuadFor(box: TextBox, font: number, center: Pt, b: Pt, basis: ScreenBasis): RoofLabelLayout['logo'] {
+  if (!box.logo) return undefined;
+  const side = box.logo.side * font; const up = upOf(b);
+  const x = center[0] + (box.logo.x * b[0] - box.logo.y * up[0]) * font; const y = center[1] + (box.logo.x * b[1] - box.logo.y * up[1]) * font;
+  const turns: Pt[] = [b, [-b[1], b[0]], [-b[0], -b[1]], [b[1], -b[0]]];
+  const right = (v: Pt) => basis.right[0] * v[0] + basis.right[1] * v[1];
+  const a = turns.reduce((best, v) => right(v) > right(best) + 1e-9 ? v : best); const u = upOf(a); const h = side / 2;
+  const corner = (p: number, q: number): Pt => [x + p * a[0] + q * u[0], y + p * a[1] + q * u[1]];
+  return { url: '', side, quad: [corner(-h, h), corner(h, h), corner(h, -h), corner(-h, -h)] };
+}
+
 /** Ink quads of a text box of font size `font` centred at `center` with baseline direction b (plan units). */
 export function roofLinesFor(box: TextBox, font: number, center: Pt, b: Pt): RoofLine[] {
-  const u = upOf(b);
+  const u = upOf(b); const shift = (box.textX ?? 0) * font;
   return box.lines.map(line => {
     const half = line.metrics.width * line.scale * font / 2;
     const top = (line.baseline - box.midY - line.metrics.ascent * line.scale) * font; const bottom = (line.baseline - box.midY + line.metrics.descent * line.scale) * font;
     // Frame: +u along the baseline, +v down the page; the down direction is the opposite of upOf(b).
-    const corner = (x: number, v: number): Pt => [center[0] + x * b[0] - v * u[0], center[1] + x * b[1] - v * u[1]];
+    const corner = (x: number, v: number): Pt => [center[0] + (x + shift) * b[0] - v * u[0], center[1] + (x + shift) * b[1] - v * u[1]];
     return { text: line.text, dir: line.dir, quad: [corner(-half, top), corner(half, top), corner(half, bottom), corner(-half, bottom)] };
   });
 }
@@ -319,7 +358,7 @@ interface Fit { candidate: Candidate; rotated: boolean; font: number; orient: nu
 export function layoutRoofLabel(input: RoofLabelInput, measure: MeasureLine, options: LayoutOptions): RoofLabelLayout {
   const { polygon, dir } = input;
   const none = (): RoofLabelLayout => ({ id: input.id, mode: 'none', lines: [], fontPlan: 0, emPx: 0, center: polygon[0], baseline: [1, 0], rotated: false });
-  if (polygon.length < 3 || input.hidden) return none();
+  if (polygon.length < 3 || input.hidden && !input.logo) return none();
   const angle = dominantAngle(polygon);
   const blockers = blockersFor(input.id, polygon, input.top, options);
   const grid = buildGrid(polygon, angle, blockers);
@@ -334,10 +373,10 @@ export function layoutRoofLabel(input: RoofLabelInput, measure: MeasureLine, opt
   const eMinAt = (scale: number) => orients.map(o => options.minEmPx * scale / (options.pxPerPlan * axisScale(options.basis, o.b)));
   let eMin = eMinAt(1);
   // Size choice scales the cap; a smaller cap never drops below the legibility minimum (or the unscaled cap if that is lower).
-  const eMax = Math.max(options.maxFontPlan * ROOF_SIZE_FACTOR[input.size ?? 'normal'] * (input.textScale ?? 1), Math.min(options.maxFontPlan, Math.max(...eMin)));
+  let eMax = Math.max(options.maxFontPlan * ROOF_SIZE_FACTOR[input.size ?? 'normal'] * (input.textScale ?? 1), Math.min(options.maxFontPlan, Math.max(...eMin)));
   const choice = input.content;
 
-  const name = choice === 'code' ? '' : input.name.trim(); const code = input.code.trim();
+  const name = choice === 'code' ? '' : input.hidden ? '' : input.name.trim(); const code = input.hidden ? '' : input.code.trim();
   const candidates: Candidate[] = [];
   if (name) {
     const words = name.split(/\s+/);
@@ -395,9 +434,10 @@ export function layoutRoofLabel(input: RoofLabelInput, measure: MeasureLine, opt
       }
       const center = toPlan(moved);
       const lines = roofLinesFor(box, font, center, b);
-      if (!lines.every(line => quadInsidePolygon(line.quad, polygon) && !blockers.some(poly => quadOverlapsPolygon(line.quad, poly)))) continue;
+      const logo = logoQuadFor(box, font, center, b, options.basis);
+      if (![...lines.map(line => line.quad), ...(logo ? [logo.quad] : [])].every(quad => quadInsidePolygon(quad, polygon) && !blockers.some(poly => quadOverlapsPolygon(quad, poly)))) continue;
       const emPx = font * options.pxPerPlan * axisScale(options.basis, b);
-      return { id: input.id, mode, lines, fontPlan: font, emPx, center, baseline: b, rotated: fit.rotated };
+      return { id: input.id, mode, lines, fontPlan: font, emPx, center, baseline: b, rotated: fit.rotated, ...(logo ? { logo: { ...logo, url: input.logo! } } : {}) };
     }
     return null;
   };
@@ -409,22 +449,53 @@ export function layoutRoofLabel(input: RoofLabelInput, measure: MeasureLine, opt
     const close = list.filter(fit => fit.font >= top * .92).sort((a, b) => rank(a) - rank(b));
     return [...close, ...list.filter(fit => !close.includes(fit)).sort((a, b) => b.font - a.font)];
   };
-  // Stages (D022): automatic = every name layout; 'name' = name layouts without code; 'both' = name+code, then name alone; each then code alone.
-  // D041: the room name always wins over the code; only a block whose name cannot fit even at the smallest relaxed size (or that has no name) shows the code.
-  for (const scale of NAME_MIN_SCALES) {
-    eMin = eMinAt(scale);
-    const names = candidates.map(fitCandidate).filter((fit): fit is Fit => fit !== null);
-    const stages = choice === 'both' ? [names.filter(fit => fit.candidate.mode === 'name-code'), names.filter(fit => fit.candidate.mode !== 'name-code')] : [names];
-    for (const stage of stages) for (const fit of ranked(stage)) { const layout = place(fit); if (layout) return layout; }
-    if (!candidates.length) break;
+  // D130: a block with a logo tries logo and name, then the logo alone, then goes on as if it had none. A text the staff asked for, and "Coming soon", never give way to a logo.
+  if (input.logo) {
+    const minEm = eMin; const maxEm = eMax;
+    const atLeast = (px: number) => orients.map(o => px / (options.pxPerPlan * axisScale(options.basis, o.b)));
+    // Among the arrangements that fit, the largest logo and name together (logo side times name size); a name that runs up the roof only when it is clearly larger.
+    const worth = (fit: Fit) => fit.candidate.box.logo!.side * fit.font ** 2 / (orients[fit.orient].steep ? STEEP_GAIN ** 2 : 1);
+    const texts = [...candidates, ...(candidates.length || !codeCandidate ? [] : [codeCandidate])].filter(item => choice === 'both' && code ? item.mode === 'name-code' : item.mode !== 'name-code');
+    const together = (logoPx: number, namePx: number): RoofLabelLayout | null => {
+      eMin = atLeast(namePx);
+      const pairs = texts.flatMap(item => LOGO_SIDES_EM.flatMap(side => (['above', 'start'] as const).map(where => fitCandidate({ ...item, box: withLogo(item.box, side, where, dir) }))))
+        .filter((fit): fit is Fit => !!fit && fit.candidate.box.logo!.side * fit.font * options.pxPerPlan * axisScale(options.basis, orients[fit.orient].b) >= logoPx)
+        .sort((a, b) => worth(b) - worth(a) || a.candidate.lineCount - b.candidate.lineCount);
+      const layout = pairs.reduce<RoofLabelLayout | null>((found, fit) => found ?? place(fit), null);
+      eMin = minEm; return layout;
+    };
+    const alone = (px: number): RoofLabelLayout | null => {
+      if ((choice || input.keepName) && !input.hidden) return null;
+      eMin = atLeast(px); eMax = Math.max(maxEm * LOGO_SIDES_EM[0], ...eMin);
+      const fit = fitCandidate({ mode: 'logo', box: LOGO_BOX, lineCount: 1 }); const layout = fit && place(fit);
+      eMin = minEm; eMax = maxEm;
+      return layout && { ...layout, rotated: false };
+    };
+    const shared = together(LOGO_MIN_PX, NAME_BESIDE_LOGO_MIN_PX) ?? alone(LOGO_MIN_PX) ?? together(LOGO_SMALL_PX, NAME_SMALL_PX);
+    if (shared) return shared;
+    const text = textAlone();
+    return text.emPx < NAME_BESIDE_LOGO_MIN_PX ? alone(LOGO_SMALL_PX) ?? text : text;
   }
-  // D041: a block that has a name never shows its code instead of it.
-  for (const scale of codeCandidate && !candidates.length ? NAME_MIN_SCALES : []) {
-    eMin = eMinAt(scale);
-    const codeFit = fitCandidate(codeCandidate!);
-    if (codeFit) { const layout = place(codeFit); if (layout) return layout; }
+  return textAlone();
+
+  function textAlone(): RoofLabelLayout {
+    // Stages (D022): automatic = every name layout; 'name' = name layouts without code; 'both' = name+code, then name alone; each then code alone.
+    // D041: the room name always wins over the code; only a block whose name cannot fit even at the smallest relaxed size (or that has no name) shows the code.
+    for (const scale of NAME_MIN_SCALES) {
+      eMin = eMinAt(scale);
+      const names = candidates.map(fitCandidate).filter((fit): fit is Fit => fit !== null);
+      const stages = choice === 'both' ? [names.filter(fit => fit.candidate.mode === 'name-code'), names.filter(fit => fit.candidate.mode !== 'name-code')] : [names];
+      for (const stage of stages) for (const fit of ranked(stage)) { const layout = place(fit); if (layout) return layout; }
+      if (!candidates.length) break;
+    }
+    // D041: a block that has a name never shows its code instead of it.
+    for (const scale of codeCandidate && !candidates.length ? NAME_MIN_SCALES : []) {
+      eMin = eMinAt(scale);
+      const codeFit = fitCandidate(codeCandidate!);
+      if (codeFit) { const layout = place(codeFit); if (layout) return layout; }
+    }
+    return none();
   }
-  return none();
 }
 
 export function layoutRoofLabels(inputs: readonly RoofLabelInput[], measure: MeasureLine, options: LayoutOptions): RoofLabelLayout[] {

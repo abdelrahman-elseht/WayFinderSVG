@@ -5,7 +5,7 @@
 // or the records and their rules (venue/places.ts). Geometry, doors and the route graph are never changed.
 // Results are memoised on the input object and the floor's shops, because the map's caches key on the identity of `rooms` and `contents`.
 import type { FloorBundle, Localized, Room, RoomContent } from '@wayfinding/map-engine';
-import type { VenueFloorId, VenuePlace } from './venue';
+import type { RoomTag, VenueFloorId, VenuePlace } from './venue';
 
 type PlaceableRoom = Pick<Room, 'id' | 'code' | 'floorId' | 'name' | 'category' | 'aliases'> & Partial<Pick<Room, 'availability' | 'navigationNote' | 'place'>>;
 
@@ -91,16 +91,30 @@ export function applyPlacesToDirectory<T extends { floor: { id: string }; rooms:
   return remembered(directory, own.key, () => ({ ...directory, rooms: directory.rooms.map(room => { const place = own.byRoom.get(room.id); return place ? placeRoom(room, place) : room; }) }));
 }
 
-/** A floor's map data and content with the floor's shops in it. The graph is the very same object, so prepared routes stay valid. */
-export function applyPlaces(bundle: FloorBundle, places: readonly VenuePlace[]): FloorBundle {
+type RoomTags = Readonly<Record<string, RoomTag>>;
+const NO_TAGS: RoomTags = {};
+/** The logo on a block's roof (D130): its shop's, or the block's own while no shop stands there. None when staff switched it off, and none on a vacant block. */
+export function roofLogoOf(place: Pick<VenuePlace, 'status' | 'logo'> | undefined, tag: RoomTag | undefined): string | null {
+  if (tag?.roofLogo === false || place?.status === 'vacant') return null;
+  return (place ? place.logo : tag?.logo) ?? null;
+}
+
+/** A floor's map data and content with the floor's shops and roof logos in it. The graph is the very same object, so prepared routes stay valid. */
+export function applyPlaces(bundle: FloorBundle, places: readonly VenuePlace[], tags: RoomTags = NO_TAGS): FloorBundle {
   const own = floorPlaces(places, bundle.floorData.floor.id);
-  if (!own) return bundle;
-  return remembered(bundle, own.key, () => {
-    const placeOf = new Map(bundle.floorData.rooms.flatMap(room => { const place = own.byRoom.get(room.id); return place ? [[room.contentRef, place] as const] : []; }));
+  const logos = new Map<string, string>();
+  for (const room of bundle.floorData.rooms) { const logo = roofLogoOf(own?.byRoom.get(room.id), tags[room.id]); if (logo) logos.set(room.id, logo); }
+  if (!own && !logos.size) return bundle;
+  return remembered(bundle, `${own?.key ?? ''}|${JSON.stringify([...logos])}`, () => {
+    const placeOf = new Map(bundle.floorData.rooms.flatMap(room => { const place = own?.byRoom.get(room.id); return place ? [[room.contentRef, place] as const] : []; }));
+    const rooms = bundle.floorData.rooms.map(room => {
+      const place = own?.byRoom.get(room.id); const roofLogo = logos.get(room.id);
+      const shown = place ? placeRoom(room, place) : room;
+      return roofLogo ? { ...shown, roofLogo } : shown;
+    });
     return {
-      ...bundle,
-      floorData: { ...bundle.floorData, rooms: bundle.floorData.rooms.map(room => { const place = own.byRoom.get(room.id); return place ? placeRoom(room, place) : room; }) },
-      contents: bundle.contents.map(content => { const place = placeOf.get(content.id); return place ? placeContent(content, place) : content; }),
+      ...bundle, floorData: { ...bundle.floorData, rooms },
+      contents: placeOf.size ? bundle.contents.map(content => { const place = placeOf.get(content.id); return place ? placeContent(content, place) : content; }) : bundle.contents,
     };
   });
 }

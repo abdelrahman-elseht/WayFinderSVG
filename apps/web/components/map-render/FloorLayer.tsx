@@ -18,6 +18,7 @@ import { Columns } from './Columns';
 import { VoidRailing } from './VoidRailing';
 import { Landmarks } from './Landmarks';
 import { RoofNames, type RoofHoverHandle } from './RoofNames';
+import { useWorkingLogos } from './brokenLogos';
 import { useFloorTexture } from './floorTextures';
 import type { FloorLayerInput } from './floorLayers';
 import { defaultRefPx, viewBoxExtent } from './roofPlan';
@@ -59,7 +60,7 @@ export const FloorLayer = memo(function FloorLayer({ input, active, selectedId, 
   const obstacles = useMemo(() => obstaclesFor(batchBlocks), [batchBlocks]);
   // D053: the visitor's text size raises the roof name size cap too; each name still only grows as far as its own roof allows.
   const textScale = useA11y(settings => TEXT_SCALES[settings.textSize] ?? 1);
-  const roofBlocks = useMemo(() => { const list = roofBlocksFor(blocks, rooms, contents, language as Language); return textScale === 1 ? list : list.map(block => ({ ...block, textScale })); }, [blocks, rooms, contents, language, textScale]);
+  const roofBlocks = useWorkingLogos(useMemo(() => { const list = roofBlocksFor(blocks, rooms, contents, language as Language); return textScale === 1 ? list : list.map(block => ({ ...block, textScale })); }, [blocks, rooms, contents, language, textScale]));
   const livePx = defaultRefPx(buildingFit(blocks, center) ?? viewBoxExtent(floor.viewBox), size.width, size.height);
   // A hidden floor re-plans its roof text only after the canvas size has settled (a floor change resizes the canvas several times); the shown floor always uses the live size.
   const [settledPx, setSettledPx] = useState(livePx);
@@ -86,6 +87,6 @@ export const FloorLayer = memo(function FloorLayer({ input, active, selectedId, 
     <Columns floorId={floor.id} centre={center} ready={active && Boolean(inkTexture)} forcedColors={forcedColors} />
     <VoidRailing floorId={floor.id} centre={center} ready={active && Boolean(inkTexture)} forcedColors={forcedColors} />
     <Landmarks input={input} center={center} blocks={blocks} roofBlocks={roofBlocks} refPx={refPx} forcedColors={forcedColors} liftLobbyId={liftLobbyId} onSelect={onSelect} />
-    <RoofNames blocks={roofBlocks} obstacles={obstacles} floorId={floor.id} language={language} center={center} selectedId={shownId} forcedColors={forcedColors} refPx={refPx} hover={roofHover} active={active} />
+    <RoofNames blocks={roofBlocks} obstacles={obstacles} floorId={floor.id} language={language} center={center} selectedId={shownId} forcedColors={forcedColors} refPx={refPx} hover={roofHover} active={active} logosReady={Boolean(inkTexture)} />
   </group>;
 });

@@ -1,4 +1,4 @@
-// Owns: which blocks get a roof name and the text each shows (a sticker label typed in the CMS first, shown as typed; else the room name in the active language, formatted by display-name.ts, D061).
+// Owns: which blocks get a roof name, their logo (D130) and the text each shows (a sticker label typed in the CMS first, shown as typed; else the room name in the active language, formatted by display-name.ts, D061).
 // Does not own: label eligibility rules (../map-label-policy.ts), text fitting (roofTextLayout.ts) or rendering (RoofNames.tsx).
 import type { Language, Room, RoomContent } from '@wayfinding/map-engine';
 import type { MapBlock } from '../mapBlocks';
@@ -25,6 +25,6 @@ export function roofNameBlocks(blocks: readonly MapBlock[], rooms: readonly Room
     const option = room && options.get(room.contentRef);
     // A shop that has not opened carries "Coming soon" on the small line, where the room code would be (D092).
     const soon = room?.place?.status === 'coming-soon' ? { code: blockLabel(room, language), codeDir: language === 'ar' ? 'rtl' as const : 'ltr' as const, content: 'both' as const } : null;
-    return room ? [{ ...(option?.hidden ? { hidden: true } : {}), ...(option?.content ? { content: option.content } : {}), ...(option?.size && option.size !== 'normal' ? { size: option.size } : {}), ...(option?.color ? { customInk: option.color } : {}), id: block.id, polygon: block.polygon, name: roomLabelText(room, stickers, language), code: room.code, dir: language === 'ar' ? 'rtl' as const : 'ltr' as const, color: block.color ?? categoryColors[block.category], top: block.height + .02, ...soon }] : [];
+    return room ? [{ ...(option?.hidden ? { hidden: true } : {}), ...(option?.content ? { content: option.content } : {}), ...(option?.size && option.size !== 'normal' ? { size: option.size } : {}), ...(option?.color ? { customInk: option.color } : {}), id: block.id, polygon: block.polygon, name: roomLabelText(room, stickers, language), code: room.code, dir: language === 'ar' ? 'rtl' as const : 'ltr' as const, color: block.color ?? categoryColors[block.category], top: block.height + .02, ...(room.roofLogo ? { logo: room.roofLogo, ...(block.category === 'restroom' ? { keepName: true } : {}) } : {}), ...soon }] : [];
   });
 }
