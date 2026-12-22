@@ -12,9 +12,10 @@ Where things are in this repository. One line each. Start here, then open only w
 | `docs/mall/ad-screen.md` | Idle reset and ads |
 | `docs/mall/points.md` | Places without a block (ATM, exit, desk, QR, screen) |
 | `docs/mall/shops.md` | Shops on blocks, logos, coming soon |
+| `docs/mall/quick-buttons.md` | Quick buttons (toilets, prayer room, ATM, security, exit) and the demo places command |
 | `docs/KNOWN_ISSUES.md` | Open problems and limits; the mall ones are under "Mall features" |
 
-Quick-access buttons (`feat/mall-quick-buttons`) and analytics (`feat/mall-analytics`) are built on their own branches, and each adds its own file in `docs/mall/`. When one is merged, add its row to the table above.
+Analytics (`feat/mall-analytics`) is built on its own branch and adds its own file in `docs/mall/`. When it is merged, add its row to the table above.
 
 ## Folders
 

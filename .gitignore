@@ -16,3 +16,4 @@ artifacts/navigation-editor/
 
 # Private Node.js downloaded by setup.cmd
 .tools/
+.data/media/

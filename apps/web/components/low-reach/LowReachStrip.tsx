@@ -13,9 +13,9 @@ import type { LowReachTab } from './useLowReach';
 const TAB_ICONS = { rooms: Layers, map: MapIcon, route: Navigation, room: MapPin } as const;
 const TAB_KEYS = { rooms: 'lrTabRooms', map: 'lrTabMap', route: 'lrTabRoute', room: 'lrTabRoom' } as const;
 
-export function LowReachStrip({ language, tab, onTab, hasRoom, onLanguage, onStartOver, panes }: {
+export function LowReachStrip({ language, tab, onTab, hasRoom, onLanguage, onStartOver, quick, panes }: {
   language: Language; tab: LowReachTab; onTab: (tab: LowReachTab) => void; hasRoom: boolean;
-  onLanguage: () => void; onStartOver: () => void; panes: Record<LowReachTab, ReactNode>;
+  onLanguage: () => void; onStartOver: () => void; /** The quick buttons (D093), beside the section buttons so every section has them. */ quick?: ReactNode; panes: Record<LowReachTab, ReactNode>;
 }) {
   const tabs = (['rooms', 'map', 'route', 'room'] as const).filter(id => id !== 'room' || hasRoom);
   const otherLanguage = language === 'en' ? 'ar' : 'en';
@@ -29,6 +29,7 @@ export function LowReachStrip({ language, tab, onTab, hasRoom, onLanguage, onSta
     <div className="lr-main">
       <div className="lr-tabs" role="group" aria-label={t(language, 'lrSections')}>
         {tabs.map(id => { const Icon = TAB_ICONS[id]; return <button key={id} type="button" className="lr-btn lr-tab" aria-pressed={tab === id} data-on={tab === id} data-testid={`lr-tab-${id}`} onClick={() => onTab(id)}><Icon className="lr-icon" aria-hidden="true" /><span>{t(language, TAB_KEYS[id])}</span></button>; })}
+        {quick}
       </div>
       <div className="lr-pane" id={`lr-pane-${tab}`} data-pane={tab} data-testid={`lr-pane-${tab}`}>{panes[tab]}</div>
     </div>

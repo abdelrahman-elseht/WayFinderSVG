@@ -177,7 +177,7 @@ What is built is described in `docs/mall/`. This list is what is missing, unprov
 - "Show a small ad on phones" is saved but no phone shows an ad (T309).
 - Temporary closures (phase 6) and offers (phase 7): data rules exist, the CMS tabs are hidden and visitors see nothing.
 - Release work: hosting guide, backup and restore, real points at NAID, accessibility pass, two-week run (T701 to T705).
-- Quick-access buttons and analytics are built on separate branches (`feat/mall-quick-buttons`, `feat/mall-analytics`) and are not part of this list until merged.
+- Analytics is built on its own branch (`feat/mall-analytics`) and is not part of this list until merged.
 
 ### Not proven on real hardware
 - The 8-hour ad loop on the real kiosk has not run. Covered instead: 8 simulated hours hold at most three files and release every other one, and short real loops in Chrome.
@@ -205,8 +205,20 @@ What is built is described in `docs/mall/`. This list is what is missing, unprov
 
 ### Shops (D090 to D092)
 - Notes and descriptions of **other** blocks can still name a former neighbour (for example "through Reception"): they are free text of the drawing data. Edit the text in the CMS room editor, or the drawing data.
-- A facility tag (`roomTags`) stays on a block when a shop is put on it, by design (D064). So if a shop takes the place of a toilet or prayer room, its tag remains, and the CMS has no control for tags yet.
+- A facility tag (`roomTags`) stays on a block when a shop is put on it, by design (D064). So if a shop takes the place of a toilet or prayer room, the quick button still leads there until staff set "Quick button leads here" to None in the Shops tab.
 - Logos are not on roofs: no spare frame time could be shown without the real kiosk.
+
+### Quick buttons and demo places (D093)
+- **No real ATM, second exit or screen position exists yet.** Until staff place them the ATM button is hidden and Exit leads to the Main Entrance only.
+- A screen with no position starts at the Main Entrance, which is also the only exit: Exit then draws a route of no length that says you have arrived.
+- **The demo positions are invented** (`npm run demo:seed`). Never leave them on a real screen: run `npm run demo:remove`.
+- **`demo:remove` also throws away every CMS change saved while the demo was on**, real ones included: it puts back the venue file from before the first seed. Do not seed a venue that is being edited.
+- The demo pictures stay in the media folder after `demo:remove`. Nothing shows them.
+- "Exit" is a way out for visitors, not an evacuation route (P6).
+- Phones (390 px): the buttons are hidden while a route is open, for lack of room. The header, the floor switch and the captions are already cramped at this width; the phone layout is phase 3 (T302).
+- Nearest was checked by walk length against every candidate by test, not by hand on the printed plan from ten starts per floor (the acceptance line of feature 5).
+- Not proven on the real kiosk, a real phone or touch screen, or with a screen reader; the spoken question was not heard.
+- Block types are set in the Shops tab only; floor 02 blocks are tagged there too.
 
 ### Tests that fail without these features
 - 30 Vitest cases and 2 files that cannot load failed before this work; the list is in `specs/004-mall-kiosk-features/baseline.md`. Some other tests pass the 5 s limit only on a faster machine.

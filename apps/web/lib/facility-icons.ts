@@ -3,6 +3,11 @@
 import type { FacilityType } from './venue';
 
 export type PointIcon = FacilityType | 'place';
+/** What staff read in the CMS. */
+export const FACILITY_NAMES: Record<FacilityType, { en: string; ar: string }> = {
+  atm: { en: 'ATM', ar: 'صراف آلي' }, exit: { en: 'Exit', ar: 'مخرج' }, security: { en: 'Security', ar: 'الأمن' }, info: { en: 'Information', ar: 'الاستعلامات' },
+  'toilet-men': { en: 'Toilet, men', ar: 'دورة مياه رجال' }, 'toilet-women': { en: 'Toilet, women', ar: 'دورة مياه سيدات' }, prayer: { en: 'Prayer room', ar: 'مصلى' },
+};
 /** Stroke paths, 2 units wide, round caps and joins, no fill. */
 export const POINT_ICON_PATHS: Readonly<Record<PointIcon, string>> = {
   atm: 'M3 7h18v10H3zM12 9.8a2.2 2.2 0 1 0 0 4.4a2.2 2.2 0 1 0 0-4.4M6.2 12h.01M17.8 12h.01',

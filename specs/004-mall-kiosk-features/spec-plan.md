@@ -317,10 +317,10 @@ type VenuePoint = {
 4. On the same floor the route starts at once. For another floor the usual lift or escalator choice opens first, as it does today.
 5. The type comes from a point, or from a tag on a room. Rooms tagged at the start: the toilets, prayer rooms, Security, Reception (information) and Main Entrance (exit) from section 2.
 
-- [ ] **T501** `lib/nearest-place.ts`: one search per floor pair, using the same graph and options that a real route uses. Routes to floor 02 use a different graph and stricter checks than GF to 01, so one combined search would give wrong answers.
-- [ ] **T502** Facility tags on rooms in the venue file, seeded for B03 and editable in the CMS.
-- [ ] **T503** The button row: icon and text, 64 px targets, both directions, no overlap with captions, scrubber, floor switch or legend at 1080p, 4K, portrait and 390 px.
-- [ ] **T504** Voice, keyboard and Low reach.
+- [x] **T501** `lib/nearest-place.ts`: one search per floor pair, using the same graph and options that a real route uses. Routes to floor 02 use a different graph and stricter checks than GF to 01, so one combined search would give wrong answers.
+- [x] **T502** Facility tags on rooms in the venue file, seeded for B03 and editable in the CMS.
+- [x] **T503** The button row: icon and text, 64 px targets, both directions, no overlap with captions, scrubber, floor switch or legend at 1080p, 4K, portrait and 390 px.
+- [x] **T504** Voice, keyboard and Low reach.
 
 **Accepted when** each button leads to the correct nearest place from ten chosen starts per floor, checked by hand on the plan; the chosen route equals the one "Go here" gives; the ATM button is absent until an ATM is placed.
 
