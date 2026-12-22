@@ -318,7 +318,7 @@ User request 2026-12-21: when an image is uploaded in the CMS, compress it in th
   - Cap 1600 px longest side for images: the widest displayed size is the room card hero, `POPUP.cardW` 320 x `fitZoom` max 2.4 = 768 CSS px wide (hero 196 x 2.4 = 470 px tall); 2 x 768 = 1536, rounded to 1600 for a 2x-density panel. The detail panel image is `max-height: 240px`. Posters: 1280 px (the sign-language dialog is at most 760 CSS px wide and the video it fronts is at most 1280 px wide).
   - Budgets: 120 KB images, 80 KB posters (`IMAGE_BYTE_BUDGET`, `POSTER_BYTE_BUDGET`). One file holds every constant.
   - Fallbacks, in order: AVIF worker -> WebP (`OffscreenCanvas.convertToBlob` / `canvas.toBlob`, same quality search, 45..90; a browser that silently returns PNG counts as "no WebP") -> the original file. The original is also uploaded when the result is not strictly smaller. The CMS line says which happened and why.
-- **Videos (sign language):** `mediabunny` (WebCodecs): fit in 1280x720 (720x1280 portrait), at most 30 fps, about 1.2 Mbps video, 64 kbps audio. MP4/H.264 when the browser can encode it, else WebM VP9/VP8; audio AAC (MP4) or Opus, dropped with a logged and displayed note when no encoder exists. No WebCodecs, an unsupported codec, a failed re-encode, or a result that is not smaller means the original is uploaded (still bound by the 20 MB server cap, which is unchanged).
+- **Videos (sign language), first version, superseded by D158:** `mediabunny` (WebCodecs): fit in 1280x720 (720x1280 portrait), at most 30 fps, about 1.2 Mbps video, 64 kbps audio. MP4/H.264 when the browser can encode it, else WebM VP9/VP8; audio AAC (MP4) or Opus, dropped with a logged and displayed note when no encoder exists. No WebCodecs, an unsupported codec, a failed re-encode, or a result that is not smaller means the original is uploaded (still bound by the 20 MB server cap, which is unchanged).
 - **Server:** `image/avif` -> `.avif` is allowed; the signature check requires a leading ISO BMFF `ftyp` box (size within the file and at most 4 KB) whose major or compatible brands include `avif` or `avis`. Same-origin, size, hash-name, nosniff and admin checks are unchanged.
 - **Caching (decision):** uploaded media is served from content-hashed names (`/api/media/<sha256>.<ext>`) with `Cache-Control: public, max-age=31536000, immutable`, so the browser HTTP cache is already correct and a changed file is a new URL. Kept as is. No service worker: the hashed immutable URLs and the HTTP cache already give the repeat-visit benefit, and a service worker adds update and invalidation risk on an unattended kiosk. Markup: card and detail images use `decoding="async"` (the hero is immediately visible, so it is not lazy); the in-panel image under the description is `loading="lazy"`; the in-page sign-language video uses `preload="none"` when it has a poster (otherwise `metadata`) and the dialog player keeps `preload="metadata"` (its loading indicator waits for `loadeddata`), so opening a card never downloads a full video.
 - **Not changed, reported:** files under `apps/web/public` that are not content-hashed (`/academy-logo.webp`, `/transition/*.webp`, `/sign/**`) are served by Next with `public, max-age=0` (revalidated on each load). `/maps/**` is `max-age=86400` and immutable with `?v=`. These are outside this task.
@@ -678,3 +678,33 @@ User report: the voice is cut, above all at a floor change; the floor notice sho
 - The floor notice is spoken after the current cue: its title and its hint, from the same text keys as the screen. The notice stays until the sentence ends (4 to 12 s). A tap or key ends both at once.
 - No installed voice for the language: nothing is spoken and nothing is held; the card's voice buttons are off, and the Accessibility panel says "No Arabic voice is installed on this device." A voice installed later is picked up.
 - Tests: `tests/integration/route-voice-app.test.tsx`, `tests/unit/audio-voices.test.ts`. One assertion in `tests/unit/audio.test.ts` changed: a language without a voice is no longer sent to another language's voice.
+
+## D157 - Several pictures and videos on a card (2026-12-22)
+
+- A room or a shop holds up to 8 pictures and videos in order (`media`, `packages/map-engine/src/media.ts`). The first is the cover. One picture alone is still stored the old way, so old files and exports keep working.
+- They are shown in the card itself: swipe or arrows, and a tap opens the large view, which grows out of the card. A tap outside closes it.
+- "More" opens the long description in the same place; the card does not jump to another corner.
+
+## D158 - Videos keep their quality and get the smallest file that allows it (2026-12-22, amends D059)
+
+- Replaces the fixed 720p, 1.2 Mbps setting, which looked soft on busy scenes. The CMS tries bitrates on short samples of each video and takes the lowest one whose pictures match the source (SSIM mean at least 0.985, worst 5% at least 0.98).
+- Size: at most 1920x1080 and 60 frames per second, never enlarged; sign language 1280x720. Two files: H.264, which plays everywhere, and an AV1 or VP9 copy for browsers that can play it (`sources`).
+- The original is kept when it already plays everywhere at a modest bitrate, or when a new file would not be 15% smaller.
+- The server accepts 60 MB for one video (20 MB for a picture). The encoding runs in the editor's browser and can be cancelled.
+
+## D159 - Fewer buttons on the room card (2026-12-22)
+
+- One main button, "Go there". Under it one row of four icons with their names: Listen, Sign language, Start again, Start from there. Before, seven buttons of similar weight competed. "There" and not "here": the visitor is not at the place yet.
+- The text is still highlighted word by word while it is read. Opening the sign-language video pauses the voice; closing it does not start the voice again.
+
+## D160 - The CMS does not lose what was typed (2026-12-22)
+
+- Leaving the studio with unsaved work (floor change, Navigation editor) asks: Save draft, Discard or Stay. Closing the tab shows the browser's own question.
+- Editing several rooms writes nothing until "Apply to N rooms", and that can be undone. A field the rooms do not share says "Different in each room" instead of showing the first room's value.
+- A value typed but not applied counts as unsaved. It stays when the selection changes or bulk mode is left, and it holds back Save draft and Publish until Apply or Cancel.
+
+## D161 - Arrival, phone route and small fixes (2026-12-22)
+
+- The last step says "You have arrived at {name}." on the screen and in the voice. The note about an unverified approach stays, under it. A partial route never says "arrived".
+- Phone: the route header stays in view, a floor change names both floors ("Now: X, next: Y"), and the quick buttons go to two rows on narrow phones.
+- After a reset, focus goes to the search only when the reset was pressed by keyboard or a screen reader.

@@ -11,8 +11,8 @@ local disk by default (`.data/content-overrides` and `.data/media`). Deployments
 with ephemeral filesystems must mount persistent storage at
 `WAYFINDING_CONTENT_STORE` and `WAYFINDING_MEDIA_STORE`; no cloud provider is
 configured or implied. Uploads are admin-authenticated, same-origin, limited to
-JPEG/PNG/WebP/AVIF/MP4/WebM and 20 MB (the CMS compresses images to AVIF and
-re-encodes videos to at most 720p in the browser first; images are stored at the kiosk slot size, about 30 KB on average at SSIM >= 0.96; see D059 and its amendment), signature-checked, and stored under opaque
+JPEG/PNG/WebP/AVIF/MP4/WebM, 20 MB for a picture and 60 MB for a video (the CMS compresses images to AVIF and
+re-encodes videos in the browser first, D158; images are stored at the kiosk slot size, about 30 KB on average at SSIM >= 0.96; see D059 and its amendment), signature-checked, and stored under opaque
 server-generated names. Canonical content, room geometry, navigation evidence
 and source provenance are never rewritten. Optional content presentation fields
 control block color and bilingual map stickers. Draft and published overrides
@@ -226,6 +226,16 @@ What is built is described in `docs/mall/`. This list is what is missing, unprov
 - A logo with its own square background shows as a square inside the circle. A transparent file, or a round one, looks better.
 - Letter shapes differ between devices, because the app uses the device's own font (D017). A device without a bold Arabic font shows Arabic names thin. Windows has one.
 
+### Card, gallery and videos (D157 to D159)
+- **Uploading a long video takes a while**, because the editor's own computer does the work. A clip over the limit is stored at 720p, and one that is still too long is refused with the reason.
+- A browser without video encoding (WebCodecs) uploads the original, which must then be under 60 MB. Sound that is already AAC is copied; a browser that cannot encode AAC stores other sound as Opus, which some iPhones may play silently (the CMS says so).
+- Automatic playback was not tried in Safari.
+- The card can grow by about 32 px when the voice opens More.
+
+### Content studio (D160)
+- Pictures and videos are put in order with the Earlier and Later buttons. Drag and drop comes with the redesign.
+- The sign-language video of a room is not shown on a shop placed on it. Shops get their own field with the redesign.
+
 ### Temporary closures (D094 to D096)
 - **A closed stretch on GF can cut floor 02 off from some starts even when another corridor is free.** Routes to floor 02 use the strict wall check, and some GF and 01 paths drawn in `/admin` do not pass it. The CMS lists the places before you close. To fix: redraw those paths in `/admin` clear of the walls.
 - A path closes as a whole, from junction to junction, also where the area only touches one end. A door on that path is closed with it.
@@ -267,6 +277,8 @@ What is built is described in `docs/mall/`. This list is what is missing, unprov
 ### Tests that fail without these features
 - 30 Vitest cases and 2 files that cannot load failed before this work; the list is in `specs/004-mall-kiosk-features/baseline.md`. Some other tests pass the 5 s limit only on a faster machine.
 - The older browser suites `wayfinding.qa`, `floor-01.qa`, `floor-02.qa` and `floor-picker.qa` failed before this work and need rewriting. `wayfinding.qa` was partly updated with the shops: 12 of its 15 tests still fail, most on old expectations (a button inside the closed directory panel, labels without the floor name, no Linux reference pictures). The same 12 failed with the same errors before and after merging the shops with the ads.
+
+- `navigation-authoring` (2 cases) fails, as it did before this work. `content-store` can run into the 5 s limit on a busy machine.
 
 ### Phones and QR codes (D100 to D102)
 
