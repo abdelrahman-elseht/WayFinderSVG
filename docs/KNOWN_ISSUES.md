@@ -167,3 +167,10 @@ omit that connector.
 
 - `TransitionChoiceDialog`'s backdrop closes on `onMouseDown` (tap outside the dialog = cancel). The rest of that tap (click) can reach the map under the finger and select the block there; the floor-change notice had the same flaw and is fixed (D063). The dialog's cancel also clears the destination, so the visible effect is a stray card, not a wrong route. Not changed here (out of scope of the report); the same "stay the target until the click" rule would fix it.
 - Other overlays that remove themselves on pointer-down were not audited beyond these two.
+
+## Ad screen: not proven on real hardware (2026-12-22)
+- The 8-hour loop on the real kiosk (feature 1, "Accepted when") has not run. Covered here: 8 simulated hours of the loop hold at most three files and release every other one; short real loops in Chrome.
+- Not measured on a weak CPU or a real touch screen. Chrome ran with software rendering. Safari was not available, so `Range` is tested by request only.
+- Size, direction and computer of the NAID screen are unknown (spec section 15). If it is larger than Full HD, revisit D082.
+- `tests/e2e/idle-ads.qa.spec.ts` publishes, so it needs its own server with throw-away stores (see its header).
+

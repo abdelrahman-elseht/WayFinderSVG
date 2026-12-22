@@ -402,3 +402,32 @@ Sections 4.1 and 4.3 of `specs/004-mall-kiosk-features/spec-plan.md`.
 - **Password length:** 5 characters still work so existing installs are not locked out; the CMS warns under 12. With `WAYFINDING_PUBLIC_SERVER=1` 12 are required.
 - **Locks** (`lib/atomic-file.ts`): the lock file holds a token and a time. One older than 30 s (or from the future, after a clock change) is taken over, by one waiter at a time. Holders finish within milliseconds. A holder removes only its own lock.
 
+
+## D080 - A screen left alone starts over after 20 s; replaces the 90 s timer of D049 (2026-12-22)
+
+Feature 1 of `specs/004-mall-kiosk-features/spec-plan.md` (T101 to T103, T108).
+
+- **One rule set** (`lib/idle-controller.ts`): a pure state machine on one timeout, run by `components/idle/ScreenIdle.tsx` on a screen only. The wait is the venue's `idleSeconds`, times 3 with "More time". It always runs, also with nothing to reset, because ads follow it.
+- **Counted from** the last input, or from the arrival of a route. A playing route and the floor-change notice hold it.
+- **A sign-language video and the spoken room card hold it too**, and the count starts when they end. Not in the plan: at 20 s (it was 90) a visitor would be cut off in the middle of a video they started. A hold ends after 3 minutes, so a voice that never reports its end cannot keep a screen busy.
+- **Mouse moves under 4 px are not a person**: a resting mouse jitters, and browsers send a move of zero when the page changes under the pointer, which would end the ads at once.
+- **Two resets.** `startOver()` (idle) puts back everything, language included, and takes no focus. `resetKiosk()` (the button) keeps language, mode and options as before. KeyboardNav and QuickActions are remounted by the idle reset.
+- A screen also **starts** in `defaultLanguage`, so a reset and a fresh load agree.
+
+## D081 - Ads: a loop that never goes blank, files kept on the screen, a wake that keeps its whole gesture (2026-12-22)
+
+T104 to T107.
+
+- **Loop** (`lib/ad-loop.ts`, no DOM): the next ad is drawn out of sight before the current one ends. A file that fails, or is not ready in 15 s, is skipped while the current ad stays. If all others fail they are tried again after 30 s. With nothing to show the clean page shows. At most three files are held, each released once.
+- **Files** (`lib/ad-cache.ts`): Cache Storage, fetched one at a time at low priority after the first map frame. A lost network changes nothing for ads already fetched. Files of removed ads are deleted.
+- **Whole picture, black bars** (`object-fit: contain`): an advertiser's text is never cropped.
+- **Waking.** `ScreenIdle` tells the layer what ended it, in the update that closes it. React renders between two listeners of one native event, so a layer that listened for the touch itself was already gone, and the tap reached the map (found in Chrome, not visible in jsdom). An empty sheet stays until the click or key-up arrives, 10 s at most.
+- **Nothing runs behind the ads:** the canvas uses `frameloop: 'never'` and the idle queue pauses, 2 s after the ads cover the page so the start view is finished first. One frame is drawn on waking.
+
+## D082 - Ad picture slot 1920 x 1080, ad video stays at 720p (2026-12-22)
+
+T412. At most 200 KB (320 KB when the quality floor needs it), same search as D059. Portrait 1080 x 1920 is kept whole. A 4K screen enlarges both. A video whose re-encode is not smaller is stored as uploaded (D059), so a very small 1080p file can stay 1080p.
+
+## D083 - Media is streamed and answers `Range` (2026-12-22)
+
+T413. Safari plays no video without `206`. `/api/media/[name]` reads 64 KB at a time as the client takes them and closes the file when the client leaves. One range per request; several are answered with the whole file, as the standard allows. A name is never reused, so it is its own `ETag`.
