@@ -16,10 +16,12 @@ Status: plan only, nothing built. Base: `opt/optimisation01` at `c8b6e24`. Branc
 | **4. لوحة التحكم** | المول يدير المحلات والإعلانات والـ QR بنفسه | المحل الجديد بيتحط على بلوك موجود، والاسم يظهر زي ما اتكتب، وزرار نشر واحد لكل ده. |
 | **5. أزرار المرافق** | لمسة واحدة لأقرب دورة مياه أو مصلى أو ATM أو أمن واستعلامات أو خروج | الزرار يختفي لو مكانه لسه متحددش. |
 | **6. الإحصائيات** | أكتر المحلات بحثًا، أكتر نقاط QR، وأوقات الذروة | أرقام بس، من غير بيانات شخصية. |
+| **7. الإغلاق المؤقت** | محدش يتبعت لأسانسير عطلان أو ممر مقفول | مسار بديل لو موجود. لو مفيش، المحل يظهر برسالة صيانة و3 أماكن مشابهة متاحة. الفتح بإيد المول، وفيه تنبيه لما الميعاد المتوقع يعدّي. |
+| **8. العروض** | الزائر يشوف عروض النهارده ويوصل للمحل بلمسة | المول يختار أنهي محلات تعرض. العرض يظهر ويختفي بتاريخه، والقسم يختفي لو مفيش عروض. |
 
 **بره النسخة دي:** رسم البلوكات تلقائيًا من الـ CAD أو الـ SVG، وكاتيجوريز خاصة بكل مول، وبيع الإعلانات وفواتيرها.
 
-**مطلوب قبل التشغيل، مش قبل البرمجة:** أماكن الـ ATM وبوابات الخروج ومكان الشاشة نفسها في NAID، والدومين اللي هيتطبع في الـ QR. القايمة الكاملة في قسم 13.
+**مطلوب قبل التشغيل، مش قبل البرمجة:** أماكن الـ ATM وبوابات الخروج ومكان الشاشة نفسها في NAID، والدومين اللي هيتطبع في الـ QR. القايمة الكاملة في قسم 15.
 
 </div>
 
@@ -27,7 +29,7 @@ Status: plan only, nothing built. Base: `opt/optimisation01` at `c8b6e24`. Branc
 
 Turn the B03 (NAID) wayfinder into a product a mall can buy, and prove every feature on NAID first. Labs and rooms play the part of shops: they are the same thing in the code, blocks with a name and a category.
 
-The version succeeds when all six features below work in the NAID building, on the big screen and on a visitor's phone.
+The version succeeds when all eight features below work in the NAID building, on the big screen and on a visitor's phone.
 
 ### Decisions already made by the product owner (2026-12-22)
 
@@ -44,6 +46,9 @@ The version succeeds when all six features below work in the NAID building, on t
 | S9 | Phones have no indoor positioning: the visitor follows steps, and scanning any fixed QR updates the position. |
 | S10 | Analytics are counts only, with no personal data. |
 | S11 | Things without a block (ATM and similar) must not need a purpose-built block. |
+| S12 | A shop cut off by a closure stays visible with a maintenance message and no route, plus three suggestions of similar places that are available. |
+| S13 | Closures are reopened by hand. Staff enter an expected end, and the CMS reminds them once it passes. |
+| S14 | The mall chooses which shops may show offers. |
 
 ### Decisions made in this plan (change any of them before its phase starts)
 
@@ -56,7 +61,7 @@ The version succeeds when all six features below work in the NAID building, on t
 | P5 | Nearest means the same floor first, then the reachable floor with the shortest walk. | Lift and escalator edges cost 0, so plain distance would send people to another floor. |
 | P6 | "Exit" is a way out for visitors, not an emergency evacuation route. | The app has no evacuation data. |
 | P7 | In the last 5 of the 20 seconds a small line beside the route says "Touch to keep your route". The timing does not change. | Someone lifting a phone to scan the route code is not touching the screen, and the ads would cover the code. |
-| P8 | Points, shops, ads and venue settings live in **one file with one Publish**. | Staff press one button, all screens update together, and the map data stays cached. |
+| P8 | Points, shops, ads, closures, offers and venue settings live in **one file with one Publish**. | Staff press one button, all screens update together, and the map data stays cached. Closures are the one exception: they take effect at once (section 11). |
 
 ## 2. What exists today
 
@@ -70,6 +75,7 @@ The version succeeds when all six features below work in the NAID building, on t
 | Phone layout | An older stacked layout under 800 px, not measured on phones. | `globals.css`, `kiosk.css` |
 | CMS | One studio at `/cms` with Rooms, Floor colours and Kiosk settings. GF and 01 only. Names are read-only. | `components/admin/*`, `lib/content-store.ts` |
 | Media | In-browser AVIF and 720p video compression, 20 MB server cap. The media route reads the whole file and ignores `Range`. | `lib/media-compress/*`, `lib/media-upload.ts`, `app/api/media/[name]` |
+| Closed paths | The router skips edges marked `closed`. The lift status can be set only when a landing is first added in `/admin`, so there is no quick way to close or reopen one. | `packages/routing/src/index.ts`, `NavigationEditor.tsx` |
 | Availability | In the data contract, but no visitor component reads it. G-28 Clinic is marked unavailable and can still be a destination. | `Room.availability` |
 | Storage | JSON files under `.data/`, atomic writes, a revision and a lock file. A lock left by a power cut is never cleared, so that store can no longer be saved. | `lib/atomic-file.ts`, `lib/*-store.ts` |
 | Updates | A publish reaches tabs in the same browser at once. Another screen sees it on reload, or when it happens to fetch a floor with an old revision. | `WayfindingApp.tsx`, `KioskSettingsPanel.tsx` |
@@ -105,7 +111,7 @@ Result: a point of its own. Borrowing a shop's node would end the route three to
 
 ### 4.2 The venue file (P8)
 
-`.data/venue/B03.json` holds `settings`, `points`, `places` (shops) and `ads`, each validated, as one draft and one published version with one revision. The existing settings and content files are not changed, so going back to the previous release only means this file is ignored.
+`.data/venue/B03.json` holds `settings`, `points`, `places` (shops), `ads`, `closures` and `offers`, each validated, as one draft and one published version with one revision. The existing settings and content files are not changed, so going back to the previous release only means this file is ignored.
 
 | Setting | Default | Rule |
 | --- | --- | --- |
@@ -120,7 +126,7 @@ Result: a point of its own. Borrowing a shop's node would end the route three to
 
 ### 4.3 Updates reach every screen
 
-An idle screen asks for `/api/venue` every 5 minutes, with or without ads. The answer also carries the revisions of room content, settings and navigation, and the build id. The screen refreshes only when idle, and does a full reload when the build changed. A failed request changes nothing on screen.
+An idle screen asks for `/api/venue` every 5 minutes, with or without ads. The answer also carries the revisions of room content, settings and navigation, and the build id. The screen refreshes only when idle, and does a full reload when the build changed. A failed request changes nothing on screen. Closures are the exception to waiting for an idle screen, see section 11.
 
 The request carries `screen=<id>`. The server keeps the last time each screen was seen, and the CMS shows "Not seen for 15 minutes".
 
@@ -271,7 +277,7 @@ type VenuePoint = {
 - The name shows exactly as typed. It skips the title-case rule (`ZARA` must not become `Zara`) and the hide rules in `listing-visibility.ts`, which would remove any shop with "store", "kitchen" or "lobby" in its English name. It also wins over an old sticker label.
 - Block height keeps following the drawing data, so a new category does not flatten a block.
 - "Coming soon / قريبًا" shows on the card, in lists and on the map, and cannot be a destination (P4). `vacant` blocks stay on the map without a name and leave the lists.
-- Clearing a shop lists what will be removed before it happens.
+- Clearing a shop lists what will be removed before it happens, including its offers.
 
 - [ ] **T401** `applyPlaces()`: one pure function used by the page for lists, map and speech. Extend `PublicRoomSummary` and its copy `DirectoryRoom` with logo, status, availability and facility, which do not reach the client today.
 - [ ] **T402** Tests with "Adidas Store", "ZARA", an Arabic-only search, a previous sticker label, and clearing back to the original.
@@ -340,7 +346,80 @@ The endpoint is public, so the numbers are a guide for decisions, not proof for 
 
 **Accepted when** a scripted day of known events gives exactly those totals; the stored files contain no address, text or identifier; turning the endpoint off changes nothing for visitors.
 
-## 11. Order of work
+## 11. Feature 7: temporary closures
+
+**Goal.** When a lift is under maintenance or a corridor is closed, visitors are never sent through it, and staff can set this in under a minute.
+
+**In scope.** Closing and reopening a lift, an escalator or part of a corridor from the CMS; another route where one exists; a clear answer where none exists; a reminder when the closure should have ended.
+**Out of scope.** Emergency evacuation, reading a lift's state from its own system, closing by timetable, email or SMS reminders, showing visitors a promised reopening date.
+
+**What the NAID map allows.** Tested on 2026-12-22 with the repository's `findRoute` (scratch script, not committed): 80 room-to-room routes per floor, each with a small area closed in the middle of it.
+
+| Floor | Found another way | No other way | Passed through the closed area |
+| --- | --- | --- | --- |
+| GF | 55 / 80, median walk 1.67 times longer | 25 | 0 |
+| 01 | 60 / 80, median walk 1.58 times longer | 20 | 0 |
+| 02 | 0 / 80 | 80 | 0 |
+
+Floor 02 has one path with no loops, and one lift landing is its only link to the building. "No other way" is therefore a normal case at NAID and gets the same care as a new route.
+
+**Behaviour**
+
+1. A closure has a type (lift, escalator or corridor area), a place, a reason in both languages (starts as "Maintenance / صيانة") and an **expected end date**. Close, Reopen and a new date take effect **at once**, without the Publish button: Publish would also send out a colleague's half-finished shop or ad. A closure lasts until staff press Reopen (S13) and never ends by itself.
+2. After the expected last day ends, in the venue's time zone, the CMS shows a reminder on every tab until staff reopen it or set a new date.
+3. A corridor closure is an area drawn on the floor plan. Every corridor or door edge that touches it is closed. An area keeps working when edges are renamed, or split by a point, which a list of edge ids would not. The CMS highlights the path that will close, and refuses an area that touches no path, because it would look closed and change nothing.
+4. One lift bank serves all three floors under three link ids: `B03-transition-lift-5` (GF to 01), `B03-transition-lift-bank-GF-02` and `B03-transition-lift-bank-01-02`. Closing the lift closes all three.
+5. A route avoids closed parts. "Another way, because of maintenance" shows only when the route differs from the one without closures.
+6. If a place could be reached without the closures but not with them, it stays on the map and in lists, and its card says "Not available now because of maintenance / غير متاح دلوقتي بسبب صيانة", with the closure's own reason in place of "maintenance" if staff typed another. No route is drawn. Up to **three similar places** are offered, open and reachable now from the same start, on the same floor first and then by shortest walk. Similar means the same facility type if there is one (a men's toilet for a men's toilet, an ATM for an ATM), otherwise the same category among places shown in lists. Fewer are shown if there are fewer, and none means the message alone (S12).
+7. A place that had no route even before the closure keeps today's message, so maintenance is not blamed for a gap in the map.
+8. In the lift or escalator choice, a closed option is visible, disabled and says why. The choice still opens when one option is left: with the lift closed, only the escalator remains between GF and 01, and someone who cannot use it must see that before setting off.
+9. If a closure is published while someone is following a route through it, the page says so and offers the new route or the three places. It does not change the route silently.
+10. Quick buttons, offers and the phone handoff use the same closed graph, so they never point through a closure.
+11. Before closing, the CMS lists the places that become unreachable from each screen. It warns strongly if the area covers a screen or a QR point, because every route from there would fail.
+
+**Faster updates.** A closure cannot wait for an idle screen. A page asks `/api/venue` on the first touch after being idle, when a route starts, and every minute while in use. A phone also asks when the visitor returns to the page. The route is not held up for the answer; if it changes the route, rule 9 applies. The answer is empty when nothing changed. Closures apply without reloading the page. Other changes still wait until the screen is idle (4.3).
+
+**Tasks**
+
+- [ ] **T801** Closures in the venue file, changed directly in the published part and leaving every other draft untouched. Validation, reopen, expected end, and a test with an unpublished shop edit open at the same time.
+- [ ] **T802** `packages/routing/src/apply-closures.ts`: pure function that marks edges closed, used by the page and the route worker after points are linked and floors are joined. The router already skips closed edges. Mark the joined lift edge itself: if only one landing is marked, `multi-floor-navigation.ts` drops the pair because the two sides disagree. Tests: an edge crossing the area with no node inside it, a split edge, each floor pair of the lift, reopening gives back the exact old route.
+- [ ] **T803** Give points and closures a revision and use it in every prepared or cached route (`route-prep.ts`, `choice-prep.ts`). The route worker fetches the raw floor graphs itself and its messages carry no venue data, so send it the venue data with the revision, keep the graph fingerprint check on the raw graphs, and drop results from an older revision. Without this the check fails and routing falls back to the page, which is slower on phones.
+- [ ] **T804** Unreachable card with the three similar places (`lib/similar-places.ts`), also in Low reach, by keyboard and spoken.
+- [ ] **T805** Lift and escalator choice, a mark on the closed area and lift on the map, and the message for a route in progress.
+- [ ] **T806** `Closures` tab: pick a lift or escalator, draw an area, reason, expected end, highlighted path, list of affected places, Reopen, overdue reminder.
+- [ ] **T807** One-minute check while a page is in use, with the cost measured on a phone and on the server.
+
+**Accepted when** the NAID lift can be closed and reopened from the CMS; every floor 02 place that had a route before then shows the message with up to three reachable places from a GF start; an unpublished shop edit stays unpublished; no route crosses a closed area in a test over all room pairs on GF and 01; a page in use learns of a closure within 1 minute, and a visitor who wakes an idle screen is not sent through one; an overdue closure stays closed and shows the reminder.
+
+## 12. Feature 8: offers
+
+**Goal.** Visitors see which shops have an offer now and get there in one touch. The mall gets something to show shops when it sells screen ads.
+
+**In scope.** An Offers section on screens and phones, offers with dates, a switch per shop.
+**Out of scope.** Coupons, prices and payment, shop owners adding their own offers, rules that link offers to ad contracts, notifications.
+
+**Behaviour**
+
+1. "Offers / العروض" is a third tab beside Browse and Navigate. It is hidden while no offer is live.
+2. The mall decides which shops may appear, with a switch on each shop (S14). The app has no rule of its own about paying shops. Turning the switch off hides that shop's offers but keeps them. The switch is stored apart from the shop's `Place` record, because creating a record blanks a lab's own name and photo (8.1). Clearing a shop ends its offers and turns its switch off, so the next tenant never shows the previous one's discount.
+3. An offer has a shop, a short title and optional details in both languages, an optional picture, a first day, a last day and a place in the order. The mall sets the order.
+4. It appears at the start of the first day and disappears after the last day by itself, in the venue's time zone and by the server's clock, because a kiosk's own clock can be wrong.
+5. Touching an offer starts the route to that shop at once. For another floor the lift or escalator choice opens first, as it does today. If a closure blocks the shop, the message and three similar places from section 11 show instead.
+6. A shop with a live offer carries a small mark in lists and on its card.
+7. Offers of `coming-soon`, `vacant` or unavailable blocks do not show, and the CMS says why.
+8. At NAID the same section is tried with lab events, by typing the event as the offer's title. The tab's name is a venue setting, so it can read "Events / الفعاليات" there.
+
+**Tasks**
+
+- [ ] **T901** Offers and the per-shop switch in the venue file, plus the tab name in venue settings. The server's time comes from the response's `Date` header, not its body, which would defeat the `ETag`.
+- [ ] **T902** `lib/live-offers.ts`: which offers show now. Tests: first and last day, daylight saving, wrong device clock, switch off, blocked shop status, a new tenant in the same block.
+- [ ] **T903** Offers tab on screen, phone and Low reach, with pictures loaded only when the tab opens.
+- [ ] **T904** Touch to route, through the same path as "Go here", including closures and the lift choice.
+- [ ] **T905** `Offers` tab in the CMS: list with live, coming and ended, order, picture, dates, preview.
+
+**Accepted when** an offer appears and disappears on its dates with nobody touching the CMS; one touch gives the same route as "Go here"; with no live offers the section leaves no trace; a shop switched off shows none.
+
+## 13. Order of work
 
 | Phase | Contents | Needs | Done when |
 | --- | --- | --- | --- |
@@ -350,12 +429,14 @@ The endpoint is public, so the numbers are a guide for decisions, not proof for 
 | 3. Phone and QR | T301 to T311, T421, T422 | 1, and a domain for real codes | A route moves to a phone |
 | 4. Shops | T401 to T406 | 0 | A block is renamed from the CMS |
 | 5. Quick buttons | T501 to T504 | 1 | All five types work |
-| 6. Analytics | T601 to T604 | 1, 3, 5 | The report matches a scripted day |
-| 7. Release | T701 to T705 | all | NAID runs it for real |
+| 6. Closures | T801 to T807 | 1, 4, 5 | The NAID lift can be closed and reopened |
+| 7. Offers | T901 to T905 | 4, 6 | An offer starts a route and ends by itself |
+| 8. Analytics | T601 to T604 | 1, 3, 5 | The report matches a scripted day |
+| 9. Release | T701 to T705 | all | NAID runs it for real |
 
-Phases 1, 2 and 4 can run side by side after phase 0, but `WayfindingApp.tsx` is touched by phases 1 to 5, so those changes merge one at a time.
+Phases 1, 2 and 4 can run side by side after phase 0, but `WayfindingApp.tsx` is touched by phases 1 to 7, so those changes merge one at a time.
 
-**Phase 7 tasks**
+**Phase 9 tasks**
 
 - [ ] **T701** Hosting guide for both ways, with a tested move of one venue from one to the other, and an address an outside uptime check can call.
 - [ ] **T702** Backup and restore of `.data/`, and going back one release, both tested.
@@ -365,7 +446,7 @@ Phases 1, 2 and 4 can run side by side after phase 0, but `WayfindingApp.tsx` is
 
 Every phase ends with `npm run typecheck`, `npm test`, `npm run validate:data`, `npm run test:data`, the relevant Playwright tests, a new entry in `docs/DECISIONS.md` (from D064) and updates to `docs/DATA_CONTRACTS.md`.
 
-## 12. Risks
+## 14. Risks
 
 | Risk | What we do |
 | --- | --- |
@@ -375,9 +456,11 @@ Every phase ends with `npm run typecheck`, `npm test`, `npm run validate:data`, 
 | A sticker is moved to another wall | On-site check (T703), and staff can move or retire a point |
 | A screen freezes and nobody notices | Last-seen in the CMS (T005) |
 | One file per venue limits growth | Enough for one venue on one server. Several servers for one venue would need a database, which is not in this version. |
+| A closure is forgotten and shops stay unreachable | Expected end date and a reminder on every CMS tab (T806) |
+| A closure cuts off a whole floor | The CMS lists affected places before closing; visitors get the message and three other places |
 | Unsuitable or copied ads | The venue approves its own ads; nothing appears without Publish |
 
-## 13. Needed from the product owner or NAID
+## 15. Needed from the product owner or NAID
 
 None of these blocks phases 0 to 2.
 
@@ -387,14 +470,15 @@ None of these blocks phases 0 to 2.
 4. The real screen's size, direction and computer (before the 8-hour test in feature 1).
 5. Is G-28 Clinic still unavailable? If so, it stops being a destination in phase 4.
 6. Should a screen return to Arabic or English after reset? It is English today.
+7. Is there a staircase or second lift to floor 02 that visitors may use? The map has only one lift landing there, so closing it cuts off the whole floor.
 
-## 14. Later ideas
+## 16. Later ideas
 
 - Draw blocks automatically from the CAD or SVG plan (S7).
 - Category lists for each mall (fashion, food and so on), when the first mall signs.
-- Ad scheduling by date and hour, and reports for advertisers.
+- Ad scheduling by date and hour, and reports for advertisers (including how often an offer is opened).
 - Several staff accounts with different rights.
 
-## 15. Review record
+## 17. Review record
 
-The method follows the EGM skill the product owner chose (`google/elephant-goldfish-model`, used as a method, not installed): open questions one at a time, then a review by readers with no earlier context. Three independent AI reviewers read the first draft on 2026-12-22, one each for product and user experience, fit with the code, and operations and risk. Their main corrections are already in the text above: no server-wide screen role, one venue file, strict links on every floor, shop names that skip the hide rules, polling with or without ads, UTC hours, and the stale lock. People still need to review it before building starts.
+The method follows the EGM skill the product owner chose (`google/elephant-goldfish-model`, used as a method, not installed): open questions one at a time, then a review by readers with no earlier context. Three independent AI reviewers read the first draft on 2026-12-22, one each for product and user experience, fit with the code, and operations and risk. Their main corrections to features 1 to 6 are already in the text above: no server-wide screen role, one venue file, strict links on every floor, shop names that skip the hide rules, polling with or without ads, UTC hours, and the stale lock. A fourth reviewer read features 7 and 8 the same day; the main corrections were closing without Publish, all three lift links, keeping the lift choice open, and offers that end with their shop. People still need to review it before building starts.
