@@ -17,7 +17,7 @@ function Field({ label, help, error, children }: { label: ReactNode; help?: Reac
 }
 
 function Panel() {
-  const { draft, published, edit, problems, screens, now, listeningSince } = useVenueCms();
+  const { draft, published, edit, problems, screens, now, listeningSince, passwordIsShort } = useVenueCms();
   const settings = draft.settings;
   const set = <K extends keyof VenueSettings>(key: K, value: VenueSettings[K]) => edit('settings', current => ({ ...current, [key]: value }));
   const problem = (field: string) => problems.find(item => item.section === 'settings' && item.field === field)?.message;
@@ -31,6 +31,7 @@ function Panel() {
   return <div className="venue-panel" data-testid="venue-settings">
     <h2><Bi en="Venue settings" ar="إعدادات المكان" /></h2>
     <BiNote className="cms-note" en="Shops, points, ads, offers and these settings share one draft and one Publish button, in the bar above." ar="المحلات والنقاط والإعلانات والعروض وهذه الإعدادات لها مسودة واحدة وزر نشر واحد في الشريط أعلاه." />
+    {passwordIsShort && <BiNote className="cms-callout venue-password" en="The admin password is short. Use at least 12 characters: change WAYFINDING_ADMIN_PASSWORD on the server and restart it. A server on the internet refuses a shorter one." ar="كلمة مرور الإدارة قصيرة. استخدم 12 حرفًا على الأقل: غيّر WAYFINDING_ADMIN_PASSWORD على الخادم وأعد تشغيله. الخادم المتاح على الإنترنت يرفض كلمة أقصر." />}
     <div className="venue-fields">
       <Field label={<Bi en="Reset a screen after (seconds)" ar="إعادة ضبط الشاشة بعد (ثانية)" />} error={secondsOk ? problem('idleSeconds') : `Whole number from ${IDLE_SECONDS_MIN} to ${IDLE_SECONDS_MAX} / رقم صحيح من ${IDLE_SECONDS_MIN} إلى ${IDLE_SECONDS_MAX}`}
         help={<BiNote en="Counted from the last touch, or from when the route reaches the destination." ar="تُحسب من آخر لمسة، أو من وصول المسار إلى الوجهة." />}>

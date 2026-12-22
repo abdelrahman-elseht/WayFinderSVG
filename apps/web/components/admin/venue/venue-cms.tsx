@@ -20,6 +20,8 @@ export type VenueCms = {
   /** Server time of the last answer, and since when the server has been listening. */
   now: number;
   listeningSince: number;
+  /** The admin password is under the recommended 12 characters. */
+  passwordIsShort: boolean;
   /** Changes one section: `edit('ads', ads => [...ads, ad])`. */
   edit: <K extends VenueSection>(section: K, update: (current: VenueData[K]) => VenueData[K]) => void;
   save: () => Promise<boolean>;
@@ -98,7 +100,7 @@ export function VenueCmsProvider({ initial, rooms, children }: { initial: VenueA
   }, [unsaved]);
 
   const value = useMemo<VenueCms>(() => ({
-    draft, published: server.published, closures: server.closures, rooms, screens: server.screens, now: server.now, listeningSince: server.listeningSince,
+    draft, published: server.published, closures: server.closures, rooms, screens: server.screens, now: server.now, listeningSince: server.listeningSince, passwordIsShort: server.passwordIsShort,
     edit, save, publish, accept, busy, unsaved, unpublished: draftText !== publishedText, problems, status, error,
   }), [draft, server, rooms, edit, save, publish, accept, busy, unsaved, draftText, publishedText, problems, status, error]);
   return <Context.Provider value={value}>{children}</Context.Provider>;
