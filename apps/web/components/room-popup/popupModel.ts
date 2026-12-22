@@ -23,6 +23,8 @@ export const POPUP = {
   growShareOfRoute: .8,
   /** The card at the start of growth, as a share of its full size (mockup: scale .36 from the bottom centre). */
   minScale: .36,
+  /** A paused card's time to finish growing: the mockup's grow phase (30% of its 3.4 s cycle). */
+  openSeconds: 1,
   /** The label scales up by this much while it fades (mockup: 1.35). */
   labelGrow: 1.35,
   /** Content rise in px while it fades in (mockup: 6). */

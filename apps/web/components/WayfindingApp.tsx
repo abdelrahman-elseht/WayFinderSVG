@@ -27,7 +27,7 @@ import { RouteScrubber, type ScrubberHandle } from './RouteScrubber';
 import { RouteCaptions } from './RouteCaptions';
 import { FloorSwitch } from './FloorSwitch';
 import { FloorChangeNotice } from './FloorChangeNotice';
-import { planSteps, stepIndexAt, type RouteStep } from '../lib/route-steps';
+import { onwardAt, planSteps, progressAtStep, stepIndexAt, voiceIndexAt, type RouteStep } from '../lib/route-steps';
 import { playbackFor, prepareChoiceSteps } from '../lib/choice-prep';
 import type { KioskSettings } from '../lib/kiosk-settings-store';
 import type { FacilityType, PublicClosure } from '../lib/venue';
@@ -272,7 +272,7 @@ export function WayfindingApp({ entry, floorData, graph, contents, floorBundle, 
   const cardControls = useMemo<CardSpeechController>(() => ({ ...cardSpeech, speak: (text, lang, startAt) => { if (phaseRef.current !== 'playing' && !cardGuard.current.journeyStarted) cardSpeech.speak(text, lang, startAt); } }), [cardSpeech]);
   // The phone counts its own steps: two turns close together share one moment of the playback, and the caption would skip the first.
   const [phoneStep, setPhoneStep] = useState(0);
-  const [captionIndex, setCaptionIndex] = useState(0); const captionIndexRef = useRef(0); const voicedIndexRef = useRef(-1);
+  const [captionIndex, setCaptionIndex] = useState(0); const captionIndexRef = useRef(0); const voicedIndexRef = useRef(-1); const [captionOnward, setCaptionOnward] = useState(false); const onwardRef = useRef(false); const arrivalCue = useRef<number | null>(null);
   const stepsRef = useRef<RouteStep[]>(EMPTY_STEPS); const planRef = useRef(planSteps(EMPTY_STEPS, EMPTY_PARTS, 'en', false)); const languageRef = useRef<Language>('en'); const voiceOnRef = useRef(true);
   const currentBundle = bundles.find(bundle => bundle.floorData.floor.id === floorId) ?? applyPlaces(initialBundle, places, roomTags);
   const originDirectory = directories.find(directory => directory.floor.id === originFloorId) ?? defaultOriginDirectory;
@@ -516,18 +516,25 @@ export function WayfindingApp({ entry, floorData, graph, contents, floorBundle, 
   const routeInstructions = route?.status === 'ok' ? route.instructions : [];
   const routeKey = route?.status === 'ok' ? `${route.nodeIds.join(';')}|${route.edgeIds.join(';')}` : '';
   stepsRef.current = routeSteps; planRef.current = stepPlan; languageRef.current = language; voiceOnRef.current = settings.voiceEnabled;
-  /** Caption index follows the playback refs; React hears only when the step changes. Voice only on a forward change during playback. */
+  /** Caption and voice follow the playback refs; React hears only when the step changes. Voice only on a forward change during playback. */
   const syncCaption = useCallback((progress: number, speak: boolean) => {
     const schedule = planRef.current;
     const index = Math.max(0, stepIndexAt(schedule, progress));
     if (index !== captionIndexRef.current) { captionIndexRef.current = index; setCaptionIndex(index); }
-    if (!speak) { voicedIndexRef.current = progress <= 0 ? -1 : index; return; }
-    if (index > voicedIndexRef.current) {
-      voicedIndexRef.current = index;
-      const step = stepsRef.current[index];
-      if (voiceOnRef.current && step && schedule.spoken[index]) audio.current?.speak(schedule.cue[index], languageRef.current);
-    }
+    const onward = onwardAt(schedule, progress);
+    if (onward !== onwardRef.current) { onwardRef.current = onward; setCaptionOnward(onward); }
+    if (arrivalCue.current !== null && progress < 1) { window.clearTimeout(arrivalCue.current); arrivalCue.current = null; }
+    // A cue has its own time: it may trail its caption a little while the cue before it ends.
+    const due = voiceIndexAt(schedule, progress);
+    if (!speak) { voicedIndexRef.current = due; return; }
+    if (due <= voicedIndexRef.current) return;
+    voicedIndexRef.current = due;
+    const say = () => { arrivalCue.current = null; if (voiceOnRef.current && stepsRef.current[due]) audio.current?.speak(schedule.cue[due], languageRef.current); };
+    // Playback has ended and the cue before the arrival is still being spoken: the arrival waits for it.
+    const wait = progress >= 1 ? schedule.voiceStartMs[due] - schedule.totalMs : 0;
+    if (wait > 0) arrivalCue.current = window.setTimeout(say, wait); else say();
   }, []);
+  useEffect(() => () => { if (arrivalCue.current !== null) window.clearTimeout(arrivalCue.current); }, []);
   // Follow view (chase camera) is the default view of a route (D039); the visitor's switch holds until the kiosk resets for the next visitor.
   // Reduced motion never uses it, and Low reach keeps the normal view because its pad moves the camera.
   const lowReach = useA11y(setting => setting.lowReach) && !phone;
@@ -566,6 +573,8 @@ export function WayfindingApp({ entry, floorData, graph, contents, floorBundle, 
   // Muting ends a card that is speaking. A paused one keeps its place (it is silent already), so Continue goes on after unmuting.
   useEffect(() => { audio.current?.setMuted(muted); if (muted && cardSpeech.getState().state !== 'paused') cardSpeech.stop(); }, [muted, cardSpeech]);
   useEffect(() => { audio.current?.setRate?.(speechRate); }, [speechRate, audioSupported]);
+  // A waiting arrival cue belongs to the sound and the language it was made for.
+  useEffect(() => () => { if (arrivalCue.current !== null) window.clearTimeout(arrivalCue.current); arrivalCue.current = null; }, [muted, language]);
   // A phone in a pocket or a queue says nothing by itself: its card and its step have a button for that.
   // A card the visitor paused does not start again by itself when only the language changes: it waits for Play. The cleanup, which stops the voice,
   // remembers whose pause that was; while that card stays silent, further switches keep it so.
@@ -822,7 +831,7 @@ export function WayfindingApp({ entry, floorData, graph, contents, floorBundle, 
     const plan = planRef.current; const last = plan.announceMs.length - 1;
     if (last < 0) return;
     const at = Math.min(last, Math.max(0, index));
-    const progress = phoneRef.current && at === last && last > 0 ? 1 : at === 0 || plan.totalMs <= 0 ? 0 : Math.min(1, (plan.announceMs[at] + 0.5) / plan.totalMs);
+    const progress = phoneRef.current && at === last && last > 0 ? 1 : progressAtStep(plan, at);
     beginScrub(); scrubWasPlaying.current = false; seekTo(progress); scrubberHandle.current?.set(progress); endScrub(); setKbDriven(true); setPhoneStep(at);
   }, [beginScrub, seekTo, endScrub]);
   const kbSteps = useMemo(() => routeSteps.map(step => step.text[language]), [routeSteps, language]);
@@ -919,7 +928,7 @@ export function WayfindingApp({ entry, floorData, graph, contents, floorBundle, 
           <IdleNotice language={language} />
           {detour && !phone && <ClosureLine text={detourSentence(detour, closedLanding(detour), language)} />}
           {quickShown && !phone && <div className="quick-wide"><QuickPlaces key={`quick-${visit}-${reset}`} {...quickProps} offers={offersButton} /></div>}
-          {!phone && settings.captionsEnabled && captionsOn && routeSteps.length > 0 && playbackParts.length > 0 && playbackPhase !== 'idle' && <RouteCaptions steps={routeSteps} index={captionIndex} language={language} rtl={getDirection(language) === 'rtl'} quiet={kbDriven} />}
+          {!phone && settings.captionsEnabled && captionsOn && routeSteps.length > 0 && playbackParts.length > 0 && playbackPhase !== 'idle' && <RouteCaptions steps={routeSteps} index={captionIndex} onward={captionOnward} language={language} rtl={getDirection(language) === 'rtl'} quiet={kbDriven} />}
           {!lowReach && !phone && playbackParts.length > 0 && playbackPhase !== 'idle'  && <RouteScrubber parts={playbackParts} language={language} rtl={getDirection(language) === 'rtl'} value={playbackProgress} handle={scrubberHandle} floorLabel={floorLabelFor} onScrubStart={beginScrub} onScrub={seekTo} onScrubEnd={endScrub} trailing={<><button type="button" className="view-switch route-toggle" onClick={togglePlayback} disabled={playbackPhase === 'complete'} aria-label={t(language, playbackPhase === 'playing' ? 'playbackPause' : playbackPhase === 'stopped' ? 'playbackStart' : 'playbackContinue')} data-playback-key="" data-testid="route-toggle">{playbackPhase === 'playing' ? <Pause size={20} aria-hidden="true" /> : <Play size={20} aria-hidden="true" />}<span className="route-toggle-label">{([['ttsPause', playbackPhase === 'playing'], ['ttsPlay', playbackPhase === 'stopped'], ['ttsContinue', playbackPhase !== 'playing' && playbackPhase !== 'stopped']] as const).map(([key, on]) => <span key={key} data-off={on ? undefined : ''} aria-hidden={!on}><SignLabel text={t(language, key)} language={language} /></span>)}</span></button><button type="button" className="view-switch" onClick={() => setFollowView(value => !value)} aria-pressed={followViewOn} disabled={reducedMotion} aria-describedby={reducedMotion ? 'follow-view-note' : undefined} data-testid="follow-view-toggle"><Navigation size={20} aria-hidden="true" /><span><SignLabel text={t(language, 'viewFollow')} language={language} /></span>{reducedMotion && <small id="follow-view-note" className="sr-only">{t(language, 'viewFollowUnavailable')}</small>}</button></>} />}
           </div>
           {!lowReach && !(phone && routeArmed) && <FloorSwitch language={language} floors={availableFloors.map(option => ({ id: option.id, name: option.name[language] }))} floorId={floorId} activeName={activeFloor.floor.name[language]} onChange={changeFloor} />}
@@ -927,7 +936,7 @@ export function WayfindingApp({ entry, floorData, graph, contents, floorBundle, 
         {quickShown && !phone && (playbackPhase === 'idle' || playbackPhase === 'stopped' || playbackPhase === 'ready') && <div className="quick-phone"><QuickPlaces key={`quick-phone-${visit}-${reset}`} {...quickProps} offers={offersButton} /></div>}
         <div className="map-control-stack" role="group" aria-label={t(language, 'mapControls')}><button onClick={() => zoomBy(1.2)} aria-label={t(language, 'zoomIn')}><Plus size={20} /></button><button onClick={() => zoomBy(1 / 1.2)} aria-label={t(language, 'zoomOut')}><Minus size={20} /></button><span /><button onClick={() => { setZoom(1); setReset(value => value + 1); }} aria-label={t(language, 'resetView')}><LocateFixed size={19} /></button></div>
         {!lowReach && handoff}
-        {shownPopupRoom && !lowReach && !phone && <RoomPopup bridge={popupBridge} voiceAllowed={settings.voiceEnabled} room={shownPopupRoom} content={shownPopupContent} floor={activeFloor.floor} language={language} audioSupported={audioSupported} takeFocus={shownPopupRoom === selected && shownPopupRoom.id !== destinationId} destinationLabel={followViewOn && shownPopupRoom.id === destinationId && !cardExpanded} minimized={routeInProgress && shownPopupRoom.id === destinationId && !cardExpanded} onExpand={() => setCardExpanded(true)} reducedMotion={reducedMotion} layoutKey={`${playbackPhase}-${directoryCollapsed}`} onClose={() => { setSelectedId(null); setSignLanguageRoomId(null); setFollowPopupClosed(true); }} onDestination={() => goToRoom(shownPopupRoom.id)} closureNote={closureNoteFor(shownPopupRoom.id)} hasSimilar={similarTo(shownPopupRoom).length > 0} onStart={() => { changeStart(shownPopupRoom.id); setMode('navigate'); }} speech={cardControls} onSpeak={() => { if (phaseRef.current !== 'playing') cardSpeech.speak(speechText, language); }} onStop={() => cardSpeech.stop()} onSignLanguage={() => setSignLanguageRoomId(shownPopupRoom.id)} />}
+        {shownPopupRoom && !lowReach && !phone && <RoomPopup bridge={popupBridge} voiceAllowed={settings.voiceEnabled} room={shownPopupRoom} content={shownPopupContent} floor={activeFloor.floor} language={language} audioSupported={audioSupported} takeFocus={shownPopupRoom === selected && shownPopupRoom.id !== destinationId} destinationLabel={followViewOn && shownPopupRoom.id === destinationId && !cardExpanded} minimized={routeInProgress && shownPopupRoom.id === destinationId && !cardExpanded} onExpand={() => setCardExpanded(true)} paused={playbackPhase === 'paused'} scrubbing={scrubbing} reducedMotion={reducedMotion} layoutKey={`${playbackPhase}-${directoryCollapsed}`} onClose={() => { setSelectedId(null); setSignLanguageRoomId(null); setFollowPopupClosed(true); }} onDestination={() => goToRoom(shownPopupRoom.id)} closureNote={closureNoteFor(shownPopupRoom.id)} hasSimilar={similarTo(shownPopupRoom).length > 0} onStart={() => { changeStart(shownPopupRoom.id); setMode('navigate'); }} speech={cardControls} onSpeak={() => { if (phaseRef.current !== 'playing') cardSpeech.speak(speechText, language); }} onStop={() => cardSpeech.stop()} onSignLanguage={() => setSignLanguageRoomId(shownPopupRoom.id)} />}
         <QuickActions key={`qa-${visit}`} phone={phone} language={language} zoom={zoom} onMapZoom={setZoom} captionsAllowed={settings.captionsEnabled} voiceAllowed={settings.voiceEnabled} brailleAllowed={settings.brailleEnabled ?? false} signsAllowed={settings.signsEnabled ?? false} audioSupported={audioSupported} />
       </section>
       {phone && <PhoneSheet language={language} here={entry?.hereId && startRoom?.id === entry.hereId ? roomName(startRoom, language) : null} startName={startRoom ? roomName(startRoom, language) : defaultStartLabel} startNote={!customStartId && defaultStartRoom && !kioskNode ? t(language, 'planningOriginNote') : null} notice={entry?.notice && !destinationId ? p(language, entry.notice === 'code-retired' ? 'retired' : 'changed') : null}

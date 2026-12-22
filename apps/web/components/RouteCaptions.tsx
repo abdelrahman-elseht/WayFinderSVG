@@ -2,6 +2,7 @@
 // and the polite live region that announces a step only when it changes.
 // Does not own: which step is current (WayfindingApp computes it from the playback refs, so this renders only on a step change),
 // the step list (lib/route-steps.ts) or the CMS switch that hides it.
+// A step the arrow has passed is replaced by "Continue straight." (`onward`) with the next step still under it.
 // Left/right icons are physical directions on the plan: the left variant is the right icon flipped, and Arabic never flips them.
 // Tests: tests/integration/route-captions.test.tsx
 import { ArrowRight, ArrowUpRight, Check, Layers, MapPin, Navigation, type LucideIcon } from 'lucide-react';
@@ -23,14 +24,15 @@ function iconFor(step: RouteStep): LucideIcon {
 }
 const mirror = (step: RouteStep) => step.side === 'left' ? 'is-left' : undefined;
 
-export function RouteCaptions({ steps, index, language, rtl, quiet = false }: { steps: readonly RouteStep[]; index: number; language: Language; rtl: boolean; /** The keyboard panel announces steps itself (D029). */ quiet?: boolean }) {
+export function RouteCaptions({ steps, index, language, rtl, onward = false, quiet = false }: { steps: readonly RouteStep[]; index: number; language: Language; rtl: boolean; /** Step `index` has been passed and the next is not due yet. */ onward?: boolean; /** The keyboard panel announces steps itself (D029). */ quiet?: boolean }) {
   const current = steps[Math.min(Math.max(index, 0), steps.length - 1)];
   const next = steps[index + 1];
   if (!current) return null;
-  const Icon = iconFor(current), NextIcon = next ? iconFor(next) : null;
+  // "Continue straight" uses the right arrow turned to point ahead; like the turn arrows it is a direction on the plan, so Arabic keeps it.
+  const Icon = onward ? ArrowRight : iconFor(current), NextIcon = next ? iconFor(next) : null;
   return <div className="route-captions" dir={rtl ? 'rtl' : 'ltr'} lang={language} role="status" aria-live={quiet ? 'off' : 'polite'} aria-atomic="true"
-    aria-label={t(language, 'captionsLabel')} data-testid="route-captions" data-step={index}>
-    <p className="caption-current" data-testid="caption-current"><Icon size={34} aria-hidden="true" className={mirror(current)} /><span><AltText text={current.text[language]} language={language} /></span></p>
+    aria-label={t(language, 'captionsLabel')} data-testid="route-captions" data-step={index} data-onward={onward ? '' : undefined}>
+    <p className="caption-current" data-testid="caption-current"><Icon size={34} aria-hidden="true" className={onward ? 'is-onward' : mirror(current)} /><span><AltText text={onward ? t(language, 'stepContinue') : current.text[language]} language={language} /></span></p>
     {next && NextIcon && <p className="caption-next" data-testid="caption-next"><small>{t(language, 'captionNext')}</small><NextIcon size={20} aria-hidden="true" className={next && mirror(next)} /><span><AltText text={next.text[language]} language={language} /></span></p>}
   </div>;
 }

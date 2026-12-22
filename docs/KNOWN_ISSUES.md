@@ -181,7 +181,7 @@ What is built is described in `docs/mall/`. This list is what is missing, unprov
 - `tests/e2e/idle-ads.qa.spec.ts` publishes, so it needs its own server with throw-away stores (see its header).
 
 ### Seen while testing the merged features
-- **"You have arrived at your destination." shows too early:** the line under the map changes to it from about 50% of the route's playback, on room-to-room routes too, so it does not come from points or shops. Seen only in Chrome with software rendering (43a7dfb). Check it on a real screen before changing anything.
+- **Fixed (D154): "You have arrived at your destination." showed too early.** Steps were announced by their reading time ahead of the arrow. The arrival now shows only at the end.
 - An accessibility scan (axe, in `wayfinding.qa`) reports two serious findings: the map's `div` has an `aria-label` without a role, and "Verified accessible routes only" has a contrast of 4.07 where 4.5 is needed. For T704.
 
 ### Setup and behaviour to know
@@ -287,3 +287,9 @@ What is built is described in `docs/mall/`. This list is what is missing, unprov
 - One server process is assumed. Two servers on one folder would overwrite each other's counts.
 - Month files are kept for ever; nothing deletes old ones.
 - A point deleted from the venue shows in reports by its id, not its name.
+
+## Directions (D154)
+- The 01 graph still holds fragments of 0.2 to 1 unit where edges meet. The step list ignores them; the source instructions in `packages/routing` still count them as turns, so do not show those directly.
+- Before the 01 lift near (2487, 1311) one left turn of 82 degrees is not announced: the walk goes 74 units to the side and then turns right into the lift, just inside the sideways-step limit. "Take the lift" is the next thing said. It is the one listed exception in `route-steps-geometry.test.ts`.
+- When a cue is still being spoken as the arrow stops, "You have arrived" is spoken after it, up to 2.5 s later (in about 35 to 40% of routes with voice; median under 1 s). The text is on time.
+- Speech lengths are estimates; timing with a real voice on the kiosk has not been checked.

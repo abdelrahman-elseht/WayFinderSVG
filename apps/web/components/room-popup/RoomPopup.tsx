@@ -22,6 +22,9 @@ type Props = Omit<DestinationDetailsProps, 'collapsed' | 'preview'> & {
   /** Follow view: this room is the route destination, so the compact label and the approach growth apply. */
   destinationLabel: boolean;
   /** D039: a route is in progress and the card is not opened. The compact label then stays as a chip the visitor can press to open the card. */
+  /** The route is paused, and whether the route bar is being dragged: see popupBridge.ts `paused`. */
+  paused?: boolean;
+  scrubbing?: boolean;
   minimized?: boolean;
   onExpand?: () => void;
   reducedMotion: boolean;
@@ -33,7 +36,7 @@ type Props = Omit<DestinationDetailsProps, 'collapsed' | 'preview'> & {
   layoutKey?: string;
 };
 
-export function RoomPopup({ bridge, takeFocus, destinationLabel, minimized = false, onExpand, reducedMotion, layoutKey = '', ...details }: Props) {
+export function RoomPopup({ bridge, takeFocus, destinationLabel, minimized = false, paused = false, scrubbing = false, onExpand, reducedMotion, layoutKey = '', ...details }: Props) {
   const { room, floor, language, onClose } = details;
   const shell = useRef<HTMLDivElement>(null);
   const card = useRef<HTMLDivElement>(null);
@@ -52,10 +55,16 @@ export function RoomPopup({ bridge, takeFocus, destinationLabel, minimized = fal
     bridge.invalidate?.();
     return () => {
       bridge.shell = null; bridge.card = null; bridge.plate = null; bridge.content = null; bridge.tail = null; bridge.labelShell = null; bridge.targetId = null; bridge.growthId = null;
-      Object.assign(bridge.state, { cardVisible: false, labelVisible: false, live: false, seeded: false, side: null, fullSide: null, fullKey: null, targetId: null });
+      Object.assign(bridge.state, { held: 0, cardVisible: false, labelVisible: false, live: false, seeded: false, side: null, fullSide: null, fullKey: null, targetId: null });
       bridge.invalidate?.();
     };
   }, [bridge, room.id, destinationLabel, minimized, rtl, reducedMotion]);
+
+  // A drag of the route bar takes the card back to what the arrow says; a pause lets it finish opening.
+  useLayoutEffect(() => {
+    bridge.paused = paused && !scrubbing; if (scrubbing) bridge.state.held = 0;
+    bridge.invalidate?.();
+  }, [bridge, paused, scrubbing]);
 
   // Without the WebGL map (fallback drawing, or the canvas has not started) nothing positions the card. After a moment it docks to the
   // inline-end side of the workspace like the old side panel, so it is never lost; the render loop undocks it as soon as it places it.

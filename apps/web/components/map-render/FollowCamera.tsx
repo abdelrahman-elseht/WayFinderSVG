@@ -126,7 +126,7 @@ export function FollowCamera({ active, zoomScale, visual, liveReveal, tip, cente
     camera.position.set(shown.px, shown.py, shown.pz); camera.lookAt(shown.tx, shown.ty, shown.tz);
     camera.updateMatrixWorld();
     if (process.env.NODE_ENV !== 'production') logSwitchFrame(state, visual, floorId, center, camera, size);
-    if (popup) driveRoomPopup(popup, camera, size, { k: state.k, remaining: state.remaining, routeLength: visual ? routeLengthOf(visual as RideVisualRoute) : 0, dt });
+    const popupMoving = !!popup && driveRoomPopup(popup, camera, size, { k: state.k, remaining: state.remaining, routeLength: visual ? routeLengthOf(visual as RideVisualRoute) : 0, dt });
 
     // Fade blocks that sit between the camera and the arrow; only the per-block opacity moves (the batch's ghost mesh is already compiled).
     if (fadesStale.current) {
@@ -156,7 +156,7 @@ export function FollowCamera({ active, zoomScale, visual, liveReveal, tip, cente
       const near = (a: number, b: number) => Math.abs(a - b) < 1e-3;
       const at = state.chaseSmooth; const goal = state.chaseDesired;
       const idle = chasing && state.k > .999 && state.lastReveal === state.reveal && !fading && near(at.px, goal.px) && near(at.py, goal.py) && near(at.pz, goal.pz) && near(at.tx, goal.tx) && near(at.tz, goal.tz);
-      if (!idle) invalidate();
+      if (!idle || popupMoving) invalidate();
     }
     state.lastReveal = state.reveal;
   }, 1);

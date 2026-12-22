@@ -29,6 +29,8 @@ export interface PopupBridge {
   /** D039: a route is in progress and the visitor has not opened the card: the loop keeps the compact label (a chip) instead of the card when Follow view does not drive the growth. */
   minimized: boolean;
   rtl: boolean; reducedMotion: boolean;
+  /** The visitor has paused the route (not while dragging the route bar): a card that has begun to grow finishes opening. */
+  paused: boolean;
   // Layout, measured by RoomPopup on resize (never per frame).
   /** Rectangles (workspace pixels) the card keeps off: edge controls and the directory drawer, measured with the layout. */
   avoid: { left: number; top: number; right: number; bottom: number }[];
@@ -49,6 +51,8 @@ export interface PopupBridge {
   followMounted: boolean;
   // Loop state.
   state: {
+    /** How open the card is kept by a pause (0: not kept). It holds through Continue, so the card never shrinks back. */
+    held: number;
     side: Side | null; fullSide: Side | null; fullKey: string | null; fits: boolean; targetId: string | null; live: boolean; labelVisible: boolean; cardVisible: boolean;
     /** Smoothed outputs: shell anchor, card offset, label anchor. */
     ax: Damper; ay: Damper; ox: Damper; oy: Damper; lx: Damper; ly: Damper; seeded: boolean;
@@ -58,9 +62,9 @@ export interface PopupBridge {
 const damper = (): Damper => ({ value: 0, velocity: 0 });
 export function createPopupBridge(): PopupBridge {
   return {
-    shell: null, card: null, plate: null, content: null, tail: null, labelShell: null, targetId: null, growthId: null, minimized: false, rtl: false, reducedMotion: false,
+    shell: null, card: null, plate: null, content: null, tail: null, labelShell: null, targetId: null, growthId: null, minimized: false, rtl: false, reducedMotion: false, paused: false,
     avoid: [], bounds: { left: 0, top: 0, right: 0, bottom: 0 }, canvasLeft: 0, canvasTop: 0, cardW: 320, cardH: 410, unit: 1,
     resolve: null, all: null, invalidate: null, followMounted: false,
-    state: { side: null, fullSide: null, fullKey: null, fits: true, targetId: null, live: false, labelVisible: false, cardVisible: false, ax: damper(), ay: damper(), ox: damper(), oy: damper(), lx: damper(), ly: damper(), seeded: false },
+    state: { held: 0, side: null, fullSide: null, fullKey: null, fits: true, targetId: null, live: false, labelVisible: false, cardVisible: false, ax: damper(), ay: damper(), ox: damper(), oy: damper(), lx: damper(), ly: damper(), seeded: false },
   };
 }
