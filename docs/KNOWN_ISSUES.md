@@ -219,6 +219,14 @@ What is built is described in `docs/mall/`. This list is what is missing, unprov
 - Opening an offer is not counted in the reports; the route it starts is (later idea, spec section 16).
 - Not checked: a real screen, a real phone, a screen reader.
 
+### Floor of the map (D140)
+- **The garden on GF is invented**: the drawings show no grass, trees or paving. Remove it if the site looks different (docs/mall/map-ground.md).
+- 01, the void over the GF skylight (confirmed open by Sara, 2026-12-22) has an edge but no railing model like the east void.
+- 01, Stairs 4: the block covers only the stair well, so the steps around it have the tone of a closed area.
+- `*.ground.json` belongs to one version of the drawing. After a new `master.svg`, or if `/admin` adds a corridor outside today's outline, run `ground_surfaces.py`. The unit test notices a new drawing, not a corridor published in `/admin`.
+- Without WebGL the flat map still shows the drawing.
+- Not checked: a real screen, a real phone, a graphics card.
+
 ### Quick buttons and demo places (D093)
 - **No real ATM, second exit or screen position exists yet.** Until staff place them the ATM button is hidden and Exit leads to the Main Entrance only.
 - A screen with no position starts at the Main Entrance, which is also the only exit: Exit then draws a route of no length that says you have arrived.

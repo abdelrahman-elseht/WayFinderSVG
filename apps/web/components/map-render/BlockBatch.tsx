@@ -76,7 +76,7 @@ export class BlockBatchMesh {
     };
     this.ghost = new THREE.Mesh(geometry, ghost);
     this.ghost.name = 'map-blocks-ghost'; this.ghost.frustumCulled = false; this.ghost.visible = false; this.ghost.raycast = noRaycast;
-    this.ghost.renderOrder = 1; // after the ink plane (0), before door leaves (4) and roof names (6), as the faded block meshes sorted
+    this.ghost.renderOrder = 1; // after the ground (0), before door leaves (4) and roof names (6), as the faded block meshes sorted
   }
 
   blockIdAtFace(faceIndex: number | null | undefined): string | null {

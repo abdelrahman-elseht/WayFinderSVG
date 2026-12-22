@@ -99,11 +99,6 @@ function warmScene(bundle: FloorBundle, language: Language, front: boolean) {
   const { floorData } = bundle;
   void import('./FloorMap').then(({ warmFloorScene }) => warmFloorScene(floorData.floor, publicRoomsFor(floorData.rooms, floorData.building.id), bundle.contents, floorData.mapFeatures, language, front)).catch(() => {});
 }
-function warmMapDrawing(asset: string) {
-  void import('./FloorMap').then(({ preloadFloorTexture }) => preloadFloorTexture(asset)).catch(() => {
-    // The active map retries a failed texture request.
-  });
-}
 /** Dev and test only: records every speak/stop with a timestamp on window.__ttsLog. Production builds drop it. */
 function withDevLog(service: TTSService): TTSService {
   if (process.env.NODE_ENV === 'production' || typeof window === 'undefined') return service;
@@ -367,9 +362,6 @@ export function WayfindingApp({ entry, floorData, graph, contents, floorBundle, 
   }, [transitionChoices, selectedTransitionId]);
   useEffect(() => {
     if (!crossFloor || !destinationRoom) return;
-    const destinationAsset = directories.find(directory => directory.floor.id === destinationRoom.floorId)?.floor.mapAsset;
-    if (!destinationAsset) return;
-    warmMapDrawing(destinationAsset);
     const destinationBundle = bundles.find(bundle => bundle.floorData.floor.id === destinationRoom.floorId);
     if (destinationBundle && graphIsCurrent(destinationRoom.floorId)) warmScene(destinationBundle, language, true);
   }, [crossFloor, destinationRoom, directories, bundles]);
@@ -399,8 +391,6 @@ export function WayfindingApp({ entry, floorData, graph, contents, floorBundle, 
     const missing = [startFloorId, room.floorId].filter(id => !graphIsCurrent(id));
     if (missing.length) { for (const id of missing) void ensureFloorBundle(id).catch(() => {}); return; }
     if (room.floorId !== startFloorId) {
-      const asset = directories.find(directory => directory.floor.id === room.floorId)?.floor.mapAsset;
-      if (asset) warmMapDrawing(asset);
       const destinationBundle = bundles.find(bundle => bundle.floorData.floor.id === room.floorId);
       if (destinationBundle) warmScene(destinationBundle, language, true);
     }
@@ -648,8 +638,6 @@ export function WayfindingApp({ entry, floorData, graph, contents, floorBundle, 
   function selectRoom(id: string) { if (destinationBlock(allPlaces.find(place => place.id === id)) === 'vacant') return; /* an empty block has nothing to show */ setSelectedId(id); setSignLanguageRoomId(null); setCardExpanded(true); }
   function stopPlayback() { noticePaused.current = false; setFloorNotice(null); if (playbackTimer.current !== null) window.cancelAnimationFrame(playbackTimer.current); playbackTimer.current = null; setPlaybackPhase('stopped'); liveProgress.current = 0; setPlaybackProgress(0); setFollowCamera(false); if (progressBar.current) progressBar.current.value = 0; scrubberHandle.current?.set(0); }
   async function changeFloor(nextFloorId: string): Promise<boolean> {
-    const drawing = directories.find(directory => directory.floor.id === nextFloorId)?.floor.mapAsset;
-    if (drawing) warmMapDrawing(drawing);
     if (!graphIsCurrent(nextFloorId)) {
       try {
         await ensureFloorBundle(nextFloorId);

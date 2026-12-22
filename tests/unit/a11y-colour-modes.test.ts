@@ -41,13 +41,12 @@ describe('colour matrices', () => {
 describe('map themes', () => {
   it('default theme is the shipped palette, by identity (no extra work when everything is off)', () => {
     const theme = mapThemeFor('default', 'default');
-    expect(theme.palette).toBe(mapPalette); expect(theme.color('#D9ECE9')).toBe('#D9ECE9'); expect(theme.inkInvert).toBe(false);
+    expect(theme.palette).toBe(mapPalette); expect(theme.color('#D9ECE9')).toBe('#D9ECE9');
   });
   it('caches themes', () => { expect(mapThemeFor('dark', 'protanopia')).toBe(mapThemeFor('dark', 'protanopia')); });
   it('dark and yellow themes have dark roofs, light drawing ink and a legible selected roof with white text', () => {
     for (const contrast of ['dark', 'yellow'] as const) {
       const theme = mapThemeFor(contrast, 'default');
-      expect(theme.inkInvert).toBe(true);
       expect(luminance(theme.color('#E9DDBF'))).toBeLessThan(0.15);
       const palette = contrast === 'dark' ? DARK_PALETTE : YELLOW_PALETTE;
       expect(contrastRatio('#FFFFFF', palette.selection)).toBeGreaterThanOrEqual(4.5);

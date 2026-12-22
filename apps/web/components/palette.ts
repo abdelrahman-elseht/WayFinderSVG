@@ -42,6 +42,16 @@ export const mapPalette = {
   door: '#3949AB',
   // Leaves of the selected room only (instance colour): the royal blue is 1.55:1 against the navy selected roof, this shade is 3.5:1 against it and 3.3:1 against the floor.
   doorSelected: '#7986CB',
+  // The floor under the blocks and what lies outside (D140). A closed area is part of the building that is no open floor; a void is open to the floor below.
+  floor: '#E6E9EC',
+  floorEdge: '#7F8C99',
+  floorSide: '#A9B3BD',
+  floorClosed: '#C2C9D0',
+  floorVoid: '#76828E',
+  paving: '#D9D5CC',
+  grass: '#A3C293',
+  treeCrown: '#5C8F5E',
+  treeTrunk: '#8A6B4F',
 } as const;
 
 export const highContrastMapPalette = {
@@ -58,6 +68,16 @@ export const highContrastMapPalette = {
   routeUnderlay: '#FFFFFF',
   endpointUnderlay: '#FFFFFF',
   door: '#000000',
+  floor: '#FFFFFF',
+  floorEdge: '#1F2933',
+  floorSide: '#1F2933',
+  floorClosed: '#C2C9D0',
+  floorVoid: '#5B6672',
+  paving: '#FFFFFF',
+  // No garden here: only what is building and what is not.
+  grass: '#FFFFFF',
+  treeCrown: '#FFFFFF',
+  treeTrunk: '#FFFFFF',
 } as const;
 
 export const interactionColors = {

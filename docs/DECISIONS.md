@@ -595,3 +595,11 @@ Asked for by the product owner: the directory is closed at first, so nobody saw 
 - A screen counts a visit on the first input after it opened or was reset; a phone at most once in 2 hours.
 - A route counts once per chosen destination: replay, a new start or another lift is not a second count.
 - A quick button counts once per press, by type; the route it draws is counted as a route too.
+
+## D140 - The map stands on a 3D floor made from the drawing, not on the drawing (2026-12-22)
+
+- Asked for by Sara with a picture of another mall map. Built from the building outline and the voids; nothing is copied from that map. How: docs/mall/map-ground.md.
+- One unlit mesh per floor with a colour per corner: one draw call, as the drawing plane was, and no texture. The data is in the map's code, so the floor never arrives after the blocks. "Map ready" now means that the shown floor is in a frame.
+- Walls between rooms are not drawn. Areas behind walls without a block get a darker tone, so that no closed room looks like a way through.
+- The garden is decoration, on GF only, and left out of phones (trees), high contrast and forced colours. No street map, cars or shop icons: the kiosk works without internet, and those were not taken as part of the request.
+- Replaces the ink plane, `floorTextures.ts` and `ink-invert.ts` (D027, D030, D031 mention them). The drawing files, their raster and every admin map stay.

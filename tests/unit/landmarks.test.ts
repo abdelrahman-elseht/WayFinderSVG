@@ -14,7 +14,7 @@ import { equipmentBlocksFor, roomBlocksFor } from '../../apps/web/components/map
 import { mapPalette } from '../../apps/web/components/palette';
 
 const center: Point = [0,0];
-const theme = { key: 'default', color: (s: string) => s, palette: mapPalette, inkInvert: false };
+const theme = { key: 'default', color: (s: string) => s, palette: mapPalette };
 const plan = (matrix: Matrix4, x: number, z: number): Point => {
   const v = new Vector3(x,0,z).applyMatrix4(matrix);
   return [v.x*100,v.z*100];
