@@ -5,7 +5,7 @@
 // searchDegraded, decodePixels, encodeAt). Does not own: decoding/resizing the upload (image.ts) or the constants (constants.ts).
 import avifModuleFactory from '@jsquash/avif/codec/enc/avif_enc.js';
 import { defaultOptions } from '@jsquash/avif/meta.js';
-import { AVIF_GRID, AVIF_LAST_RESORT_QUALITIES, AVIF_OPTIONS, AVIF_REFINE, AVIF_RESCUE_RANGE, LOGO_AVIF_SUBSAMPLE, SSIM_FLOOR } from './constants';
+import { AVIF_GRID, AVIF_LAST_RESORT_QUALITIES, AVIF_OPTIONS, AVIF_REFINE, AVIF_RESCUE_RANGE, LOGO_AVIF_QUALITIES, LOGO_AVIF_SUBSAMPLE, SSIM_FLOOR } from './constants';
 import { qualityGrid, refineLowest, searchLastResort, searchQuality, searchRescueQuality, type QualityTrial } from './quality-search';
 import { structuralSimilarity, transparentSimilarity, type Pixels } from './ssim';
 import type { AvifFound, AvifProfile, AvifRunRequest, AvifWorkerRequest, AvifWorkerResponse } from './avif-protocol';
@@ -72,6 +72,10 @@ const found = (result: QualityTrial<Uint8Array>, speed: number): AvifFound => {
 /** The smallest AVIF with SSIM >= the floor within the cap (NexTap `search`), then the untested levels below the winner. */
 async function primary(request: AvifRunRequest, id: number) {
   const trial = trialAt(id, request.speed, { remember: true });
+  if (profile === 'logo') {
+    const logo = await searchLastResort(LOGO_AVIF_QUALITIES, request.cap, trial);
+    return logo && logo.ssim >= SSIM_FLOOR ? found(logo, request.speed) : undefined;
+  }
   const grid = qualityGrid(AVIF_GRID.min, AVIF_GRID.max, AVIF_GRID.step);
   let best = await searchQuality(grid, AVIF_GRID.start, request.cap, trial);
   if (best && AVIF_REFINE) {

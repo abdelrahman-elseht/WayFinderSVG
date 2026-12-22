@@ -40,6 +40,11 @@ export const POSTER_SLOT: ImageSlot = { width: 960, height: 540, longSide: 960, 
 export const LOGO_SLOT = { side: 192, cap: 12 * 1024, rescueCap: 20 * 1024 } as const;
 /** AVIF settings of a logo: full colour resolution (4:4:4), because 4:2:0 leaves coloured fringes around flat shapes and small letters. */
 export const LOGO_AVIF_SUBSAMPLE = 3;
+/**
+ * Highest first: the first level that fits the cap wins. The photo search looks for the SMALLEST file above SSIM_FLOOR, which for a logo is a 1 KB file with
+ * visibly ragged letters (quality 16, SSIM 0.964 on the sample wordmark); at this size the bytes saved are worth less than clean edges.
+ */
+export const LOGO_AVIF_QUALITIES = [85, 75, 65, 55, 45] as const;
 export const slotFor = (kind: Exclude<MediaKind, 'video' | 'logo'>): ImageSlot => (kind === 'poster' ? POSTER_SLOT : IMAGE_SLOT);
 
 /**

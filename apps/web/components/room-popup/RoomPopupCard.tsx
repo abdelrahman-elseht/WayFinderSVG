@@ -147,9 +147,9 @@ export function RoomPopupCard({ room, content: raw, floor, language, audioSuppor
       {speechProp && voiceAllowed && <SpeechControls model={model} language={language} speech={speech} playing={playing} disabled={!speechUsable} onSpeak={speakFrom} />}
       <div className="rp-over">
         <PlaceLogo room={room} className="rp-logo" eager />
-        {blocked && <p className="rp-mark"><span className="place-mark" data-testid="room-block-mark">{blocked}</span></p>}
+        <div>{blocked && <p className="rp-mark"><span className="place-mark" data-testid="room-block-mark">{blocked}</span></p>}
         <h2 className="rp-title"><SignLabel text={roomName(room, language)} language={language} /></h2>
-        <p className="rp-meta"><bdi>{room.code}</bdi><span aria-hidden="true"> · </span>{floor.name[language]}</p>
+        <p className="rp-meta"><bdi>{room.code}</bdi><span aria-hidden="true"> · </span>{floor.name[language]}</p></div>
       </div>
     </div>
     <div ref={bodyRef} className="rp-body">

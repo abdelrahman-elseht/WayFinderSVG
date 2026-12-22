@@ -37,4 +37,10 @@ describe('shop logo slot', () => {
     expect(transparentSimilarity(mark, lost)).toBeLessThan(0.6);
     expect(transparentSimilarity(mark, mark)).toBeCloseTo(1, 10);
   });
+  it('judges the mark, not the empty background around it', () => {
+    const mark = sampleMark(192, (x, y) => (x > 80 && x < 112 && y > 80 && y < 112 && (x + y) % 6 < 3 ? 255 : 0));
+    const blurred = sampleMark(192, (x, y) => (x > 80 && x < 112 && y > 80 && y < 112 ? 128 : 0));
+    expect(transparentSimilarity(mark, blurred)).toBeLessThan(0.7);
+    expect(transparentSimilarity(sampleMark(16, () => 0), sampleMark(16, () => 0))).toBe(1);
+  });
 });

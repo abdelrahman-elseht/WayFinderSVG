@@ -2,7 +2,8 @@
 // Ported from NexTapCodex release/staging (0268f0a) workers/phase1-foundation/src/browser-media/compress-for-upload.ts (structuralSimilarity).
 export type Pixels = { width: number; height: number; data: ArrayLike<number> };
 
-export function structuralSimilarity(a: Pixels, b: Pixels): number {
+/** `detailOnly` leaves out the blocks that are the same flat colour in both: a logo is mostly background, and those perfect blocks would hide damage to the mark itself. */
+export function structuralSimilarity(a: Pixels, b: Pixels, detailOnly = false): number {
   if (a.width !== b.width || a.height !== b.height) throw new Error('SSIM inputs must have matching dimensions.');
   let total = 0; let windows = 0;
   for (let top = 0; top < a.height; top += 8) for (let left = 0; left < a.width; left += 8) {
@@ -21,10 +22,11 @@ export function structuralSimilarity(a: Pixels, b: Pixels): number {
       const vb = 0.2126 * b.data[index]! + 0.7152 * b.data[index + 1]! + 0.0722 * b.data[index + 2]!;
       varianceA += (va - meanA) ** 2; varianceB += (vb - meanB) ** 2; covariance += (va - meanA) * (vb - meanB);
     }
+    if (detailOnly && varianceA < count && varianceB < count && Math.abs(meanA - meanB) < 2) continue;
     const divisor = Math.max(1, count - 1); varianceA /= divisor; varianceB /= divisor; covariance /= divisor;
     total += ((2 * meanA * meanB + 6.5025) * (2 * covariance + 58.5225)) / ((meanA ** 2 + meanB ** 2 + 6.5025) * (varianceA + varianceB + 58.5225)); windows += 1;
   }
-  return total / windows;
+  return windows ? total / windows : 1;
 }
 
 /** The picture as it looks on a flat background of one grey level: colour x alpha + shade x (1 - alpha). */
@@ -41,4 +43,4 @@ function flatten(picture: Pixels, shade: number): Pixels {
  * The score of a picture with transparency: the worse of its scores on white and on black. The plain score reads colour only, so a black logo on a
  * transparent background would score 1 even if its shape were lost.
  */
-export const transparentSimilarity = (a: Pixels, b: Pixels): number => Math.min(...[255, 0].map(shade => structuralSimilarity(flatten(a, shade), flatten(b, shade))));
+export const transparentSimilarity = (a: Pixels, b: Pixels): number => Math.min(...[255, 0].map(shade => structuralSimilarity(flatten(a, shade), flatten(b, shade), true)));
