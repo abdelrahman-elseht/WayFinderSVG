@@ -36,12 +36,12 @@
 /* The keyboard ring is on the thumb, not around the whole touch area, which would cover the text under the line. */
 .route-card .scrubber-hit:focus-visible{outline:none}
 .route-card .scrubber-hit:focus-visible .scrubber-thumb{outline:var(--rc-ring) solid var(--brand);outline-offset:var(--rc-ring)}
-.route-card .route-partial-notice{margin:0 calc(var(--rc-pad) * var(--rc-u)) calc(var(--rc-gap-s) * var(--rc-u));padding:calc(var(--rc-gap-s) * var(--rc-u)) calc(var(--rc-gap) * var(--rc-u) / 2);border:0;border-radius:calc(var(--rc-gap-s) * var(--rc-u));background:var(--rc-note-bg);color:var(--brand-navy);font-size:calc(var(--rc-fs-note) * var(--rc-u) * var(--a11y-text,1))}
+.route-card :is(.route-partial-notice,.route-quick-notice){margin:0 calc(var(--rc-pad) * var(--rc-u)) calc(var(--rc-gap-s) * var(--rc-u));padding:calc(var(--rc-gap-s) * var(--rc-u)) calc(var(--rc-gap) * var(--rc-u) / 2);border:0;border-radius:calc(var(--rc-gap-s) * var(--rc-u));background:var(--rc-note-bg);color:var(--brand-navy);font-size:calc(var(--rc-fs-note) * var(--rc-u) * var(--a11y-text,1))}
 .route-card .closure-line{margin-block:calc(var(--rc-gap-s) * var(--rc-u)) 0}
 .route-main{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:calc(var(--rc-gap) * var(--rc-u));padding:calc(var(--rc-gap) * var(--rc-u) * .75) calc(var(--rc-pad) * var(--rc-u))}
 /* The line's touch area already gives the room above. */
 .route-card .route-scrubber~.route-main{padding-block-start:0}
-.route-card .route-partial-notice~.route-main,.route-card .closure-line~.route-main{padding-block-start:calc(var(--rc-gap-s) * var(--rc-u))}
+.route-card :is(.route-partial-notice,.route-quick-notice)~.route-main,.route-card .closure-line~.route-main{padding-block-start:calc(var(--rc-gap-s) * var(--rc-u))}
 .route-arrow{display:grid;place-items:center;align-self:center;width:calc(var(--rc-arrow) * var(--rc-u));height:calc(var(--rc-arrow) * var(--rc-u));border-radius:calc(var(--rc-radius) * var(--rc-u) * .75);background:var(--green);color:var(--rc-on)}
 .route-card:is(.failed,.finding) .route-arrow{background:var(--brand-soft);color:var(--brand-navy)}
 .route-arrow svg{width:calc(var(--rc-arrow-icon) * var(--rc-u));height:calc(var(--rc-arrow-icon) * var(--rc-u))}
@@ -79,9 +79,11 @@
 .route-toggle-label{display:grid;justify-items:center;align-items:center}
 .route-toggle-label>span{grid-area:1/1}
 .route-toggle-label>span[data-off]{visibility:hidden}
-.route-main-button:hover{background:var(--sel-hover)}
-.route-side:hover{background:var(--sel-hover);color:var(--rc-on)}
-.route-side[aria-pressed=true]{background:var(--sel);color:var(--rc-on)}
+/* Only a real pointer hovers: a finger's tap must not leave a button looking chosen. */
+@media(hover:hover){
+  .route-main-button:hover{background:var(--sel-hover)}
+  .route-side:hover{background:var(--brand-soft)}
+}
 :is(.route-main-button,.route-side):active{background:var(--sel-press);color:var(--rc-on);scale:var(--sel-scale)}
 .route-card :is(.route-main-button,.route-side,.route-all-toggle,.route-all):focus-visible{outline:var(--rc-ring) solid var(--brand);outline-offset:2px}
 /* All steps: opens upwards inside the card and scrolls. */
@@ -142,7 +144,7 @@ html[data-a11y-text] .route-side{flex-direction:row;width:auto;min-width:calc(va
   .route-card{border:1px solid CanvasText;background:Canvas;color:CanvasText}
   .route-arrow,.route-main-button,.route-side{border:1px solid ButtonText;background:ButtonFace;color:ButtonText}
   /* Without this the system paints a plate behind the words and hides them on the Highlight fill. */
-  .route-side[aria-pressed=true],.route-all li[aria-current=step]{forced-color-adjust:none;background:Highlight;color:HighlightText}
+  .route-all li[aria-current=step]{forced-color-adjust:none;background:Highlight;color:HighlightText}
   .route-card .scrubber-track{background:none}.route-card .scrubber-line{background:GrayText}.route-card .scrubber-fill{background:Highlight}.route-card .scrubber-thumb{border-color:Highlight;background:Canvas}
 }
 /* High contrast outlines strips that lie on the map (a11y-modes.css). Inside the card the card's own edge is the outline. */

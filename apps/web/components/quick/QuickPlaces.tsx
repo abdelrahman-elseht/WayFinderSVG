@@ -1,5 +1,5 @@
 'use client';
-// Owns: the three quick buttons: one touch starts the way to the nearest men's toilet, women's toilet or prayer room. A kind with no listed room is not shown.
+// Owns: the four quick buttons: one touch starts the way to the nearest men's or women's toilet or prayer room. A kind with no listed room is not shown.
 // Does not own: which rooms they are (lib/quick-places.ts), picking the nearest and drawing the route (lib/nearest-place.ts, WayfindingApp.tsx).
 // Tests: tests/integration/quick-places.test.tsx
 import type { Language } from '@wayfinding/map-engine';
@@ -8,7 +8,7 @@ import { QUICK_ICON_PATHS } from '../../lib/quick-icons';
 import { QUICK_KINDS, type QuickKind } from '../../lib/quick-places';
 import './quick.css';
 
-const LABEL = { 'toilet-men': 'quickMen', 'toilet-women': 'quickWomen', prayer: 'quickPrayer' } as const;
+const LABEL = { 'toilet-men': 'quickMen', 'toilet-women': 'quickWomen', 'prayer-men': 'quickPrayerMen', 'prayer-women': 'quickPrayerWomen' } as const;
 
 export function QuickPlaces({ language, available, onChoose }: { language: Language; available: ReadonlySet<QuickKind>; onChoose: (kind: QuickKind) => void }) {
   const kinds = QUICK_KINDS.filter(kind => available.has(kind));

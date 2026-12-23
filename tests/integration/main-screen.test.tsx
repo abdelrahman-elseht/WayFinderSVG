@@ -143,11 +143,11 @@ describe('the route card takes the screen', () => {
 });
 
 describe('quick places', () => {
-  it('shows the three buttons on the map screen, named for what they route to, and no other', () => {
+  it('shows a button for each kind the loaded floors have, named for what it routes to, and no other', () => {
     mount();
     const [row] = screen.getAllByTestId('quick-places');
-    expect(within(row).getAllByRole('button').map(button => button.getAttribute('data-testid'))).toEqual(['quick-toilet-men', 'quick-toilet-women', 'quick-prayer']);
+    expect(within(row).getAllByRole('button').map(button => button.getAttribute('data-testid'))).toEqual(['quick-toilet-men', 'quick-toilet-women', 'quick-prayer-men']); // the women's prayer room is on First Floor, which this mount does not list
     fireEvent.click(otherLanguage());
-    for (const words of ['حمام رجال', 'حمام سيدات', 'المصلى']) expect(screen.getAllByTestId('quick-places')[0].textContent + screen.getAllByTestId('quick-places')[0].innerHTML).toContain(words);
+    for (const words of ['حمام رجال', 'حمام سيدات', 'مصلى الرجال']) expect(screen.getAllByTestId('quick-places')[0].textContent + screen.getAllByTestId('quick-places')[0].innerHTML).toContain(words);
   });
 });

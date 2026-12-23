@@ -13,7 +13,7 @@
 }
 /* Low reach: in the row of section buttons, at their height. */
 .lr-tabs .quick-places{flex:1 1 auto;justify-content:flex-end;margin-inline-start:12px}
-/* Three in a row leave no room for a whole word at 13px on the narrowest screens. */
+/* Four in a row leave no room for a whole word at 13px on the narrowest screens. */
 @media(max-width:359px){.quick-phone .quick-places{flex-wrap:wrap}.quick-phone .quick-button{flex-basis:40%}}
 .lr-tabs .quick-button{box-shadow:none;min-height:var(--lr-t,64px);min-width:0}
 [data-a11y-contrast=high] .wayfinding-app .quick-button{background:var(--qa-hc-bg);color:var(--qa-hc-fg);border:2px solid var(--qa-hc-fg)}

@@ -375,6 +375,13 @@ User report (real kiosk): GF start, Bionics and Rehabilitation Lab (F-11, 01), G
 - **Not a regression of 2026-12-21:** the notice dates from D049; the same repro gives the Library card at 7fe3031.
 - Tests: `tests/integration/transition-keeps-destination.test.tsx` (GF to F-11 by escalator and lift, F-55, 01 to GF; wait, quick tap, long press; the notice's click hold). Related, not changed: `TransitionChoiceDialog` closes on backdrop `onMouseDown` (tap outside = cancel), which can send the rest of that tap to the map in the same way (logged in KNOWN_ISSUES).
 
+## D-academy-3 - Quick buttons follow the shown floor; Whole map says what it does next (user decisions 2026-12-23)
+
+- A quick button searches the floor on the screen first. With none reachable there it takes the nearest floor to it (a tie by the shortest route) and says so, in the lift/escalator question or on the route card until arrival, and in the live region. The route's start does not change. This replaces "the start's floor first".
+- Prayer rooms are two quick buttons: G-33 is the men's, F-39 the women's. This is the user's statement; the floor data names both only "Prayer Room", and the rooms keep their names on the map.
+- The route always starts at the kiosk, or at the start the visitor chose, also when another floor is on the screen.
+- The route card's map button has no pressed state: it reads "Whole map" or "Follow the route". Hover applies only to real pointers and is a light tint (an outline in high contrast), never the chosen fill.
+
 ## D-academy-2 - Accessibility is one question with seven cards (academy version of D165; replaces the panel layout of D042)
 
 - The panel is "What would help you?": Done, the English | العربية switch, a row with text size, voice and directions as text, seven cards (wheelchair, pale colours, mix up colours, bright light, can hardly see, hard to hear, simpler) and "More options" with every other setting. Cards use existing modes only.
@@ -385,7 +392,7 @@ User report (real kiosk): GF start, Bionics and Rehabilitation Lab (F-11, 01), G
 
 User decision: a separate branch, `claude/academy-new-design`, built on `opt/optimisation01` and never merged into it. Both run side by side on one computer: production on port 3000, this one on 3001 (`run.cmd`, `kiosk.cmd`, `scripts/setup/setup.ps1`).
 
-- **In:** the search bar on top with categories, sub-categories and a floor choice in its panel (no side panel); floor buttons at the bottom; Men's toilet, Women's toilet and Prayer room, each to the nearest one; the place card; the on-the-way card; Accessibility as one question (D-academy-2); voice, directions, pause and camera improvements.
+- **In:** the search bar on top with categories, sub-categories and a floor choice in its panel (no side panel); floor buttons at the bottom; Men's toilet, Women's toilet and Prayer room (split in two by D-academy-3), each to the nearest one; the place card; the on-the-way card; Accessibility as one question (D-academy-2); voice, directions, pause and camera improvements.
 - **Out:** the 3D floor, shops, offers, ads, closures, phone page and new CMS pages. The map drawing, names and places are those of production.
 - No sub-categories were made up for the labs. Floor 02 has no prayer room in the data, so the nearest one is on another floor.
 - `lib/idle-queue.ts`: production loops without end in browsers that have no `requestIdleCallback` while a job waits for a download; fixed here (the same fix as on the main development branch).
