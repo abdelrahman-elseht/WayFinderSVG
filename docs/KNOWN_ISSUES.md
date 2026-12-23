@@ -381,7 +381,7 @@ What is built is described in `docs/mall/`. This list is what is missing, unprov
 
 ## Map paths editor (D170, open)
 
-- Fixed with D170: checking or publishing Ground Floor paths stopped with "None", because G-02 (Corridor 1) lost its point in an earlier publication and `reconstruct_centerline_graph.py` expected one for every room. Such rooms are now listed as `roomsWithoutApproach`. The production branch still has the old behaviour.
+- Fixed with D170: checking Ground Floor paths ("Run in admin"; publishing was not affected) stopped with "None", because G-02 (Corridor 1) lost its point in an earlier publication and `reconstruct_centerline_graph.py` expected one for every room. Such rooms are now listed as `roomsWithoutApproach`. `opt/optimisation01` and the academy branch still have the old check.
 - `tests/qa/*_test.py`: `floor_01_admin_editor_test` (3) and `floor_01_simplify_protected_test` (1) fail, as before D170. They write `data/buildings/B03/01.graph.json`: run them one at a time and restore it.
 - Publishing from the editor also rewrites `data/buildings/B03/<floor>.graph.json` in the project folder, as before.
 - The browser specs `floor-01-admin-editor.qa` and `floor-02.qa` in `tests/e2e` still use the old names and were not run.
