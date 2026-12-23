@@ -689,13 +689,17 @@ export function WayfindingApp({ floorData, graph, contents, floorBundle, initial
     if (drawing) warmMapDrawing(drawing);
     if (!graphIsCurrent(nextFloorId)) {
       try {
+        floorComing.current = nextFloorId;
         await ensureFloorBundle(nextFloorId);
       } catch (error) {
+        if (floorComing.current === nextFloorId) { floorComing.current = null; quickWaiting.current = null; }
         setBundleLoadError(error instanceof Error ? error.message : String(error));
         return;
       }
     }
-    setBundleLoadError(null); quickPress.current += 1; setQuickAsk(null);
+    setBundleLoadError(null); floorComing.current = null;
+    if (quickWaiting.current?.press !== quickPress.current) quickWaiting.current = null; // the visitor did something else since
+    quickPress.current += 1; setQuickAsk(null);
     stopPlayback(); setFloorId(nextFloorId);
     // The visitor's explicit start (customStartId) survives a floor change: only the start controls or Reset clear it.
     setDestinationId(null); setRouteArmed(false); setSelectedTransitionId(null); setSelectedId(null); setJourneyStarted(false); setPlaybackPhase('idle');
@@ -725,7 +729,11 @@ export function WayfindingApp({ floorData, graph, contents, floorBundle, initial
   // Quick places: one press routes to the nearest of its kind. A later press, a chosen place or a reset drops an earlier press that is still loading.
   const quickAvailable = useMemo(() => new Set(QUICK_KINDS.filter(kind => quickRooms(listedAllRooms, kind).length)), [listedAllRooms]);
   const quickPress = useRef(0);
+  // A quick press made while a chosen floor is still loading waits for it, then acts on that floor; otherwise the arriving floor would drop the press.
+  const floorComing = useRef<string | null>(null); const quickWaiting = useRef<{ kind: QuickKind; keyboard: boolean; press: number } | null>(null);
+  useEffect(() => { const waiting = quickWaiting.current; quickWaiting.current = null; if (waiting) void goToNearest(waiting.kind, waiting.keyboard); }, [floorId]); // eslint-disable-line react-hooks/exhaustive-deps
   async function goToNearest(kind: QuickKind, keyboard: boolean) {
+    if (floorComing.current && floorComing.current !== floorId) { quickWaiting.current = { kind, keyboard, press: ++quickPress.current }; return; }
     const press = ++quickPress.current;
     const places = quickRooms(listedAllRooms, kind);
     const shownFloorId = floorIdRef.current; // the floor on the screen at the moment of the press
