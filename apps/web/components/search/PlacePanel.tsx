@@ -8,21 +8,18 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { ChevronLeft, Search, X } from 'lucide-react';
 import type { Language, Room, RoomContent } from '@wayfinding/map-engine';
 import { getDirection, t } from '@wayfinding/i18n';
-import { roomName } from '../../lib/display-name';
-import { blockLabel, destinationBlock } from '../../lib/destination-block';
 import { categoryTree } from '../../lib/place-categories';
 import { useVenue } from '../venue/VenueProvider';
 import { SignLabel } from '../a11y/AltText';
-import { OfferMark } from '../offers/OfferMark';
 import { CategoryList, categoryTabId, PLACES_ID } from './CategoryList';
 import { ALL_FLOORS, FloorDropdown } from './FloorDropdown';
 import { PlaceGroups, type FloorGroup } from './PlaceGroups';
 import { PlaceList } from './PlaceList';
-import { PlaceThumb } from './PlaceThumb';
+import { PlaceRow, type PlaceRowData } from './PlaceRow';
 import { useMore } from './useMore';
 
 export type PanelTab = 'browse' | 'navigate' | 'offers';
-type Row = Pick<Room, 'id' | 'code' | 'name' | 'category' | 'floorId' | 'place' | 'availability' | 'contentRef' | 'centroid'> & { polygon?: Room['polygon'] };
+type Row = PlaceRowData;
 
 export interface PlacePanelProps {
   language: Language; open: boolean; onClose: () => void;
@@ -60,10 +57,9 @@ export function PlacePanel(props: PlacePanelProps) {
   const chosen = tree.some(node => node.id === asked) ? asked! : tree[0]?.id ?? '';
   useEffect(() => { if (asked !== null && chosen && asked !== chosen) setAsked(chosen); }, [asked, chosen]);
   const found = searching ? onFloors(props.found) : [];
-  const row = (room: Row, thumb: boolean) => <button key={room.id} type="button" data-room-id={room.id} className={`directory-room ${props.selectedId === room.id ? 'active' : ''}`} aria-pressed={props.selectedId === room.id} onClick={() => props.onChoose(room.id)}>
-    {thumb && <PlaceThumb place={room} content={props.content(room)} floorRooms={props.floorRooms(room.floorId)} />}
-    <span className="room-text"><strong><SignLabel text={roomName(room, language)} language={language} /></strong><small><bdi>{room.code}</bdi>{destinationBlock(room) && <><span> · </span><span className="place-mark">{blockLabel(room, language)}</span></>}<OfferMark roomId={room.id} /></small>{floor === ALL_FLOORS && <span className="sr-only">, {props.floors.find(item => item.id === room.floorId)?.name}</span>}</span>
-  </button>;
+  const row = (room: Row, thumb: boolean) => <PlaceRow key={room.id} language={language} room={room} selected={props.selectedId === room.id} onChoose={props.onChoose}
+    thumb={thumb ? { content: props.content(room), floorRooms: props.floorRooms(room.floorId) } : undefined}
+    floorName={floor === ALL_FLOORS ? props.floors.find(item => item.id === room.floorId)?.name : undefined} />;
   const back = <button type="button" className="panel-back" data-testid="panel-back" onClick={() => props.onTab('browse')}><ChevronLeft aria-hidden="true" style={{ scale: getDirection(language) === 'rtl' ? '-1 1' : undefined }} /><span>{t(language, 'back')}</span></button>;
   const notice = <div className="directory-footer"><p>{t(language, 'building')} <bdi>{props.building}</bdi> · <span data-testid="space-count">{(searching ? found : onFloors(props.places)).length} {props.spacesLabel}</span> · <SignLabel text={t(language, 'publicDirectoryNotice')} language={language} /></p></div>;
   return <aside id="directory" className="place-panel" aria-label={t(language, 'directory')}>

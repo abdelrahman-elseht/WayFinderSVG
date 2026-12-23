@@ -48,18 +48,18 @@ test('the button in the bottom row fits every screen, in both languages', async 
 
 test('another floor asks for lift or escalator first', async ({ page }) => {
   await page.goto('/?screen=demo'); await ready(page); await openOffers(page);
-  await page.getByTestId('offer').filter({ hasText: 'screen protector' }).click(); await page.getByTestId('transition-choice-elevator').click(); await expect(page.getByTestId('route-status')).toHaveClass(/ok/);
+  await page.getByTestId('offer').filter({ hasText: 'screen protector' }).click(); await page.getByTestId('way-elevator').click(); await expect(page.getByTestId('route-status')).toHaveClass(/ok/);
 });
 
 test('Low reach', async ({ page }) => {
-  await page.goto('/?screen=demo'); await ready(page); await page.getByTestId('low-reach-toggle').click(); await page.getByTestId('lr-tab-offers').click(); await loaded(page); await shot(page, '6-low-reach');
-  expect(await page.locator('.lr-pane').evaluate(pane => pane.scrollWidth - pane.clientWidth)).toBeLessThanOrEqual(1);
-  await page.getByTestId('offer').first().click(); await expect(page.getByTestId('lr-tab-route')).toHaveAttribute('aria-pressed', 'true');
-  // One more section button must not squeeze the others, also on an upright screen and in Arabic.
+  await page.goto('/?screen=demo'); await ready(page); await page.getByTestId('low-reach-toggle').click(); await page.getByTestId('low-reach-strip').getByTestId('quick-offers').click(); await loaded(page); await shot(page, '6-low-reach');
+  expect(await page.locator('.lr-view').evaluate(pane => pane.scrollWidth - pane.clientWidth)).toBeLessThanOrEqual(1);
+  await page.getByTestId('offer').first().click(); await expect(page.getByTestId('low-reach-strip')).toHaveAttribute('data-view', /way|place/);
+  // The bottom row must not squeeze its buttons, also on an upright screen and in Arabic.
   for (const language of ['en', 'ar']) for (const [width, height] of [[1080, 1920], [1920, 1080], [3840, 2160]]) {
     if (language === 'ar' && width === 1080) await page.locator('[data-testid="language-switch"] button[aria-pressed="false"]:visible').click();
     await page.setViewportSize({ width, height }); await page.waitForTimeout(300);
-    expect(await page.locator('.lr-tabs button').evaluateAll(list => list.filter(item => item.scrollWidth > item.clientWidth + 1 || item.getBoundingClientRect().right > innerWidth || item.getBoundingClientRect().left < 0).map(item => item.textContent)), `${width} ${language}`).toEqual([]);
+    expect(await page.locator('.lr-foot button').evaluateAll(list => list.filter(item => item.scrollWidth > item.clientWidth + 1 || item.getBoundingClientRect().right > innerWidth || item.getBoundingClientRect().left < 0).map(item => item.textContent)), `${width} ${language}`).toEqual([]);
     await shot(page, `lr-${width}-${language}`);
   }
 });

@@ -41,7 +41,7 @@ const card = async (roomId: string, action: 'Start from there' | 'Go there') => 
 const playingSameFloorRoute = async () => { setDestination(GF.exhibition); await waitFor(() => expect(screen.getByTestId('route-card').className).toContain('ok')); await waitFor(() => expect(phase()).toBe('playing')); };
 const expectNoRoute = async () => {
   await act(async () => { await new Promise(resolve => setTimeout(resolve, 50)); });
-  expect(phase()).not.toBe('playing'); expect(screen.queryByTestId('route-card')).toBeNull(); expect(screen.queryByRole('dialog')).toBeNull();
+  expect(phase()).not.toBe('playing'); expect(screen.queryByTestId('route-card')).toBeNull(); expect(screen.queryByTestId('way-choice')).toBeNull();
   expect(value('destination-select')).toBe(GF.exhibition);
 };
 
@@ -66,7 +66,7 @@ describe('Bug 1: changing the start does not start a route by itself', () => {
     mount(); await playingSameFloorRoute();
     setStart(L1.lobby); await expectNoRoute();
     fireEvent.click(screen.getByTestId('route-go'));
-    const dialog = await screen.findByRole('dialog'); expect(dialog.textContent).toContain('Library');
+    await screen.findByTestId('way-choice');
   });
   it('Go there on the already chosen destination also computes the route', async () => {
     mount(); await playingSameFloorRoute(); setStart(GF.lobbyless); await expectNoRoute();
@@ -75,22 +75,23 @@ describe('Bug 1: changing the start does not start a route by itself', () => {
 });
 
 describe('Bug 2: an explicit start is kept across floors and Go there', () => {
-  const dialogStart = async (name: string) => { const dialog = await screen.findByRole('dialog'); expect(dialog.textContent).toContain(name); return dialog; };
+  /** The question stands in the destination's card; where the route starts is the start field's. */
+  const asked = () => screen.findByTestId('way-choice');
   it('01 Start from there, switch to GF, Go there on a GF room: starts at the 01 room (down)', async () => {
     mount(); await goFloor('01'); await card(L1.lobby, 'Start from there'); await goFloor('GF');
     expect(value('start-select')).toBe(L1.lobby); await card(GF.exhibition, 'Go there');
-    expect(value('start-select')).toBe(L1.lobby); await dialogStart('Library');
-    fireEvent.click(screen.getByRole('button', { name: /Escalator route/ })); await waitFor(() => expect(screen.getByTestId('route-card').className).toContain('ok'));
+    expect(value('start-select')).toBe(L1.lobby); await asked();
+    fireEvent.click(screen.getByTestId('way-escalator')); await waitFor(() => expect(screen.getByTestId('route-card').className).toContain('ok'));
     await waitFor(() => expect((window as unknown as { __playback: { floor: () => string } }).__playback.floor()).toBe('01'));
   });
   it('01 start from the select, switch to GF, destination from the select (down)', async () => {
     mount(); setStart(L1.lobby); await goFloor('01'); await goFloor('GF'); expect(value('start-select')).toBe(L1.lobby);
-    setDestination(GF.exhibition); expect(value('start-select')).toBe(L1.lobby); await dialogStart('Library');
+    setDestination(GF.exhibition); expect(value('start-select')).toBe(L1.lobby); await asked();
   });
   it('GF Start from there, switch to 01, Go there on a 01 room: starts at the GF room (up)', async () => {
     mount(); await card(GF.lobbyless, 'Start from there'); await goFloor('01');
     expect(value('start-select')).toBe(GF.lobbyless); await card(L1.lobby, 'Go there');
-    expect(value('start-select')).toBe(GF.lobbyless); await dialogStart('Clinic');
+    expect(value('start-select')).toBe(GF.lobbyless); await asked();
   });
   it('the explicit start is replaced only by the visitor: Use default starting point still resets it', async () => {
     mount(); await goFloor('01'); await card(L1.lobby, 'Start from there'); await goFloor('GF');

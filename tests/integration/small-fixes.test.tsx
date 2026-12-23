@@ -1,12 +1,10 @@
 // @vitest-environment jsdom
-// Ownership: small visitor-facing fixes: the phone's route header and floor change, Low reach's search limit and room count, and the idle ads' visible hint.
+// Ownership: small visitor-facing fixes: the phone's route header and floor change, Low reach's search limit, and the idle ads' visible hint.
 import React from 'react';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { PhoneSheet, type PhoneSheetProps } from '../../apps/web/components/phone/PhoneSheet';
 import { MapPane } from '../../apps/web/components/low-reach/MapPane';
-import { RoomsPane } from '../../apps/web/components/low-reach/RoomsPane';
-import { RoutePane } from '../../apps/web/components/low-reach/RoutePane';
 import AdLayer from '../../apps/web/components/ads/AdLayer';
 import type { RouteStep } from '../../apps/web/lib/route-steps';
 
@@ -27,7 +25,7 @@ describe('phone route', () => {
 
 describe('Low reach', () => {
   const stepper = { language: 'en' as const, bridge: {} as never, reduced: false, onHome: nothing, highlightName: null, canStep: true, onPrevious: nothing, onNext: nothing, onSelect: nothing };
-  it('says on the Map section that a search limits the rooms, and clears it', () => {
+  it('says in Move the map that a search limits the rooms, and clears it', () => {
     const clear = vi.fn();
     const { rerender } = render(<MapPane {...stepper} search={{ query: 'lab', rooms: 1, onClear: clear }} />);
     expect(screen.getByTestId('step-search-limit').textContent).toContain('lab');
@@ -35,18 +33,6 @@ describe('Low reach', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Clear search' })); expect(clear).toHaveBeenCalledTimes(1);
     rerender(<MapPane {...stepper} search={null} />);
     expect(screen.queryByTestId('step-search-limit')).toBeNull();
-  });
-  it('counts one room in the singular', () => {
-    const rooms = [{ id: 'a', code: 'G-1', name: { en: 'Lab', ar: 'معمل' }, category: 'laboratory' as const, floorId: 'GF' }];
-    render(<RoomsPane language="en" floors={[]} floorId="GF" onFloor={nothing} query="lab" onQuery={nothing} category="all" onCategory={nothing} categories={[]} accessibleOnly={false} onAccessibleOnly={nothing} rooms={rooms} selectedId={null} highlightId={null} onSelectRoom={nothing} categoryLabel={() => ''} />);
-    expect(screen.getByTestId('lr-count').textContent).toBe('1 room');
-  });
-  it('shows captions on by a check, not by the main button fill', () => {
-    const route = { language: 'en' as const, hasRoute: true, playing: false, canPlay: true, onToggle: nothing, onStop: nothing, onPreviousStep: nothing, onNextStep: nothing, stepsAvailable: true, muted: false, voiceAllowed: true, audioSupported: true, onMute: nothing, captionsAllowed: true, onCaptions: nothing, captionSize: 0, onCaptionSize: nothing, scrubber: null, summary: null };
-    const { rerender } = render(<RoutePane {...route} captionsOn />);
-    expect(screen.getByTestId('lr-captions').querySelector('.lucide-check')).toBeTruthy();
-    rerender(<RoutePane {...route} captionsOn={false} />);
-    expect(screen.getByTestId('lr-captions').querySelector('.lucide-check')).toBeNull();
   });
 });
 

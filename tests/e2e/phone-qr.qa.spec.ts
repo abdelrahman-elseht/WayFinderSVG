@@ -31,7 +31,7 @@ async function publish(page: Page, patch: { publicBaseUrl?: string | null; adsOn
 }
 async function routeOnScreen(page: Page, destination: string, via?: string) {
   await page.goto('/?screen=demo'); await ready(page); await openPlanning(page); await page.getByTestId('destination-select').selectOption(destination);
-  if (via) await page.getByTestId(`transition-choice-${via}`).click();
+  if (via) await page.getByTestId(`way-${via}`).click();
 }
 async function walk(page: Page): Promise<string[]> {
   const seen: string[] = [];

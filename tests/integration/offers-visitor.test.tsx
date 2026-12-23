@@ -59,16 +59,19 @@ it('leaves no trace without a live offer: no tab, no mark, no Low reach section'
   for (const state of states) {
     mount(state); expect(screen.queryByTestId('offers-title')).toBeNull(); expect(screen.queryAllByTestId('quick-offers')).toHaveLength(0); expect(document.querySelector('#directory [data-testid="offer-list"]')).toBeNull();
     openPlaces(); expect(screen.queryAllByTestId('offer-mark')).toHaveLength(0);
-    fireEvent.click(screen.getByTestId('low-reach-toggle')); expect(screen.queryByTestId('lr-tab-offers')).toBeNull(); cleanup(); a11yStore._resetForTests();
+    fireEvent.click(screen.getByTestId('low-reach-toggle')); expect(screen.queryByTestId('quick-offers')).toBeNull(); cleanup(); a11yStore._resetForTests();
   }
 });
 
-it('has a button in the bottom row that opens the list at once, and none in Low reach, whose own section button is in that row', async () => {
+it('has a button in the bottom row that opens the list at once, and one in the Low reach strip that opens the list there', async () => {
   mount({ offers: [offer('one', LAB)], roomTags: allow(LAB) }); const button = screen.getAllByTestId('quick-offers')[0]; expect(button.textContent).toBe('Offers');
   expect(screen.getByTestId('search-open').getAttribute('aria-expanded')).toBe('false'); fireEvent.click(button);
   expect(screen.getByTestId('search-open').getAttribute('aria-expanded')).toBe('true'); expect(document.activeElement).toBe(screen.getByTestId('offers-title'));
   fireEvent.click(screen.getByTestId('offer')); expect(chosen()).toBe(LAB); await routeText();
-  fireEvent.click(screen.getByTestId('low-reach-toggle')); expect(screen.queryByTestId('quick-offers')).toBeNull(); expect(screen.getByTestId('lr-tab-offers')).toBeTruthy();
+  fireEvent.click(screen.getByTestId('low-reach-toggle')); const strip = screen.getByTestId('low-reach-strip');
+  fireEvent.click(screen.getByTestId('route-end')); fireEvent.click(within(strip).getByTestId('quick-offers'));
+  expect(strip.getAttribute('data-view')).toBe('offers'); expect(within(strip).getByTestId('offer')).toBeTruthy();
+  within(strip).getByTestId('lr-back').focus(); fireEvent.click(within(strip).getByTestId('lr-back')); expect(strip.getAttribute('data-view')).toBe('find'); expect(document.activeElement).toBe(within(strip).getByTestId('quick-offers'));
 });
 
 it('marks the shop in the list, the keyboard search and on its card, with the name the mall gave the tab', async () => {
@@ -83,7 +86,7 @@ it('marks the shop in the list, the keyboard search and on its card, with the na
 
 it('opens the lift choice first for another floor, and says so when a closure cuts the shop off', async () => {
   mount({ offers: [offer('up', UP)], roomTags: allow(UP) }); openTab(); fireEvent.click(screen.getByTestId('offer'));
-  fireEvent.click(await screen.findByTestId('transition-choice-elevator')); await routeText(); expect(chosen()).toBe(UP); cleanup();
+  fireEvent.click(await screen.findByTestId('way-elevator')); await routeText(); expect(chosen()).toBe(UP); cleanup();
   const lifts = [4, 5].map((n): VenueClosure => ({ id: `lift-${n}`, kind: 'lift', transitionId: `B03-transition-lift-${n}`, reason: { en: 'Maintenance', ar: 'صيانة' }, expectedEnd: '2026-12-30', createdAt: '2026-12-15T00:00:00Z' }));
   mount({ offers: [offer('top', TOP)], roomTags: allow(TOP) }, { closures: lifts }); openTab(); fireEvent.click(screen.getByTestId('offer'));
   const dialog = await screen.findByTestId('closure-dialog'); expect(dialog.textContent).toContain('Not available now because of maintenance');
@@ -93,8 +96,8 @@ it('opens the lift choice first for another floor, and says so when a closure cu
 it('works from the Low reach strip, also for the shop that is already the destination', async () => {
   mount({ offers: [offer('one', LAB)], roomTags: allow(LAB) }); fireEvent.click(screen.getByTestId('low-reach-toggle'));
   for (let i = 0; i < 2; i += 1) {
-    fireEvent.click(screen.getByTestId('lr-tab-offers')); fireEvent.click(within(screen.getByTestId('lr-pane-offers')).getByTestId('offer'));
-    await waitFor(() => expect(screen.getByTestId('lr-tab-route').getAttribute('aria-pressed')).toBe('true')); expect(chosen()).toBe(LAB);
+    fireEvent.click(screen.queryByTestId('quick-offers') ?? screen.getByTestId('route-end')); fireEvent.click(screen.queryByTestId('offer') ?? screen.getByTestId('quick-offers')); if (screen.queryByTestId('offer')) fireEvent.click(screen.getByTestId('offer'));
+    await waitFor(() => expect(screen.getByTestId('low-reach-strip').getAttribute('data-view')).toBe('way')); expect(chosen()).toBe(LAB);
   }
 });
 

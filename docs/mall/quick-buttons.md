@@ -8,7 +8,7 @@ Five buttons at the bottom of the map: Toilets, Prayer room, ATM, Security / Inf
 
 - Toilets ask Men or Women; Security / Information asks which. With only one of the two published there is no question.
 - A button with nothing published is hidden. The ATM button appears once staff place an ATM.
-- Nearest: the start's floor first, else the shortest walk on another floor. Across floors the usual lift or escalator choice opens.
+- Nearest (D168): the floor on the screen first. When it has none to reach, the bar asks first: one button (go to the nearest), or two (nearest to you, nearest to that floor) and a close button. Exits are never asked about: the start's floor first, else the shortest walk. Across floors the usual lift or escalator choice opens.
 - With "Verified accessible routes only", nothing qualifies today, so the route panel says why.
 - While an offer is live, a big screen shows an Offers button first in the row ([offers.md](offers.md)).
 - Where: in the bottom row on wide screens, on the first sheet of the phone page (`phone-qr.md`), beside the section buttons in Low reach. Hidden while a route is playing; on phones hidden while a route is open.

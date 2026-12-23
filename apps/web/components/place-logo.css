@@ -32,16 +32,13 @@
 
 /* Low reach strip and phone: the card is low, and its type and sizes are the strip's own tokens. */
 .lr-dock .rp-card{--rp-logo-size:var(--lr-t);--rp-fs-code:var(--lr-small)}
-/* Sideways screens: the picture beside the text. */
-@media(orientation:landscape){
-  .wayfinding-app:not([data-phone]) .lr-dock .rp-card:not(.pc-card){display:grid;grid-template-columns:minmax(0,var(--rp-dock-photo)) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
-  .wayfinding-app:not([data-phone]) .lr-dock .rp-card:not(.pc-card)>.rp-hero{grid-area:1/1/3/2;height:100%}
-  .wayfinding-app:not([data-phone]) .lr-dock .rp-card:not(.pc-card)>.rp-hero::after{content:none}
-  .wayfinding-app:not([data-phone]) .lr-dock .rp-card:not(.pc-card)>.rp-head{grid-area:1/2;margin-top:0;padding-top:var(--lr-g);background:none}
-  .wayfinding-app:not([data-phone]) .lr-dock .rp-card:not(.pc-card)>.rp-body{grid-area:2/2}
-}
-/* Upright screens and the phone sheet: the picture above, as on the floating card, but lower. */
-@media(orientation:portrait){.lr-dock .rp-card:not(.pc-card)>.rp-hero{height:var(--rp-dock-hero)}}
+/* The Low reach strip is low on every screen: the picture stands beside the text (D167). */
+.wayfinding-app:not([data-phone]) .lr-dock .rp-card:not(.pc-card){display:grid;grid-template-columns:var(--lr-photo,var(--rp-dock-photo)) minmax(0,1fr);grid-template-rows:auto 1fr}
+.wayfinding-app:not([data-phone]) .lr-dock .rp-card:not(.pc-card)>.rp-hero{grid-area:1/1/3/2;height:100%}
+.wayfinding-app:not([data-phone]) .lr-dock .rp-card:not(.pc-card)>.rp-hero::after{content:none}
+.wayfinding-app:not([data-phone]) .lr-dock .rp-card:not(.pc-card)>.rp-head{grid-area:1/2;margin-top:0;padding-top:var(--lr-g);background:none}
+.wayfinding-app:not([data-phone]) .lr-dock .rp-card:not(.pc-card)>.rp-body{grid-area:2/2}
+/* The phone sheet: the picture above, as on the floating card, but lower. */
 .wayfinding-app[data-phone] .ph-card .lr-dock .rp-card:not(.pc-card)>.rp-hero{height:var(--rp-phone-hero);min-height:var(--rp-hero-min,0)}
 
 .place-mark{display:inline-block;padding:0 var(--rp-mark-pad);border-radius:var(--rp-r-round);background:var(--rp-mark-bg);color:var(--rp-mark-ink);font-weight:var(--rp-fw-bold);white-space:nowrap}

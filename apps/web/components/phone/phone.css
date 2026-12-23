@@ -16,7 +16,6 @@
 .wayfinding-app[data-phone] .map-control-stack{inset-block:10px auto;translate:none;inset-inline-end:10px}
 .wayfinding-app[data-phone] .qa-button{width:48px;height:48px;bottom:10px;inset-inline-start:10px;border-width:2px}
 .wayfinding-app[data-phone] .qa-button svg{width:28px;height:28px}
-.wayfinding-app[data-phone] .qa-panel{position:fixed;inset:auto 0 0;width:100%;max-width:none;max-height:85dvh;transform:none;border-radius:var(--radius) var(--radius) 0 0;overflow:auto}
 .wayfinding-app[data-phone] .qa-body{columns:1}
 .wayfinding-app[data-phone] .transition-choice-dialog{padding:18px;max-height:92dvh}
 .wayfinding-app[data-phone] .transition-choice-header h2{font-size:21px}

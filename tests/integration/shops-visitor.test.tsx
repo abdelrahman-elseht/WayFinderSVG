@@ -67,7 +67,7 @@ describe('a CMS shop in the visitor app', () => {
     browse(); expect(row()!.textContent).toContain('Coming soon'); fireEvent.click(row()!);
     expect((within(await screen.findByTestId('room-details')).getByRole('button', { name: 'Coming soon' }) as HTMLButtonElement).disabled).toBe(true);
     fireEvent.click(screen.getByTestId('low-reach-toggle'));
-    const strip = document.querySelector<HTMLElement>('.lr-strip')!; fireEvent.click(within(strip).getByTestId('lr-tab-rooms'));
+    const strip = document.querySelector<HTMLElement>('.lr-strip')!; fireEvent.click(within(strip).getByRole('button', { name: 'Close' }));
     expect(strip.querySelector(`[data-room-id="${LAB}"]`)!.textContent).toContain('Coming soon');
   });
   it('keeps an empty block on the map but out of the lists, and a tap on it does nothing', async () => {

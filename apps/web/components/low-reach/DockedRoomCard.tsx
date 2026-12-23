@@ -14,7 +14,8 @@ export function DockedRoomCard({ takeFocus, ...card }: RoomPopupCardProps & { ta
   useEffect(() => {
     if (!takeFocusRef.current) return;
     const aside = root.current?.querySelector<HTMLElement>('aside');
-    if (aside) { aside.tabIndex = -1; aside.focus({ preventScroll: true }); }
+    // A card that opens asking how to go up has its question focused already.
+    if (aside && !aside.contains(document.activeElement)) { aside.tabIndex = -1; aside.focus({ preventScroll: true }); }
   }, [roomId]);
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {

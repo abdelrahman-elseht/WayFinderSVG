@@ -58,6 +58,8 @@ type Props = Omit<DestinationDetailsProps, 'collapsed' | 'preview'> & {
   speech?: CardSpeechController;
   /** Passed through to the card: the route to this room is complete. */
   arrived?: boolean;
+  /** Passed through to the card: the lift or escalator question (D167). */
+  choice?: import('./WayChoice').WayChoiceProps;
   /** Changes when something that limits the card's room appears or goes (route strips); the layout is measured again. */
   layoutKey?: string;
 };
@@ -142,7 +144,9 @@ export function RoomPopup({ bridge, takeFocus, destinationLabel, minimized = fal
       const free = bridge.bounds.bottom - bridge.bounds.top - 2 * POPUP.margin;
       const maxHeight = strips.length ? Math.max(0, free) : Math.max(240, free);
       shell.current?.style.setProperty('--popup-max-h', `${maxHeight}px`);
-      setTight(strips.length > 0 && !shell.current?.hasAttribute('data-docked') && leastHeight(cardEl) > free);
+      // Nothing is tight where nothing is laid out (no height to measure): the chip and the card then behave as without a route card.
+      const least = space.height > 0 && strips.length && !shell.current?.hasAttribute('data-docked') ? leastHeight(cardEl) : 0;
+      setTight(least > 0 && least > free);
       bridge.cardW = cardEl.offsetWidth || bridge.cardW; bridge.cardH = cardEl.offsetHeight || bridge.cardH;
       bridge.baseH = closedHeight(cardEl) || bridge.cardH;
       bridge.unit = (cardEl.offsetWidth || POPUP.cardW) / POPUP.cardW;

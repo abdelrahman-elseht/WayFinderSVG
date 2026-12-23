@@ -180,3 +180,8 @@ Branch `opt/optimisation01-search-labels`. Decision record: D061.
 - Branch `claude/wonderful-cerf-crhvdn`. Decision D163; open points in `KNOWN_ISSUES.md`.
 - Type check, `validate:data` and `test:data` pass. Full Vitest: 1,871 tests, 21 fail, against 28 of 1,598 on 6eff7c3; none is new.
 - Browser, development server: rename, add with two groups, one place in two categories, order by mouse, touch events and keyboard, publish, the visitor's panel, search in both languages, Low reach choices, delete, leaving with unsaved text. CMS at 1920, 1366 and 820 px wide in both languages.
+
+## Low reach redesign and fixes from the kiosk test - 23 December 2026
+- Branch `claude/wonderful-cerf-crhvdn`. Decisions D167 and D168; open points in `KNOWN_ISSUES.md`.
+- Type check, `validate:data`, `test:data` and the production build pass. Full Vitest: 1,931 tests, 23 failed; one was a test that read the old pressed state of Whole map (updated, passes), the other 22 are the known map-data failures. After the last edits (question layout, waiting quick press) the related files were run again, not the full suite.
+- Browser, production build, English 1920x1080 and Arabic 1080x1920: Low reach on, floor question with a floor that loads 2.5 s late, lift or escalator on the card, the way, Whole map, End, Low reach off.

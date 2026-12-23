@@ -272,6 +272,6 @@ function ContentStudio({ floorId, rooms, floor, contents: initial, published: in
         </div>)}
       </StudioChoice.Provider>
     </div>
-    {leavingFor && <LeaveDialog busy={leaveBusy} error={leaveError === null ? '' : leaveError || error || venue?.error || ''} onSave={() => void saveAndLeave()} onDiscard={() => leaveTo(leavingFor)} onStay={() => setLeavingFor(null)} />}
+    {leavingFor && <LeaveDialog language={language} busy={leaveBusy} error={leaveError === null ? '' : leaveError || error || venue?.error || ''} onSave={() => void saveAndLeave()} onDiscard={() => leaveTo(leavingFor)} onStay={() => setLeavingFor(null)} />}
   </main>;
 }

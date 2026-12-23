@@ -94,20 +94,19 @@ it('says Done once the route is complete, and Done ends the route', () => {
   expect((screen.getByTestId('destination-select') as HTMLSelectElement).value).toBe('');
 });
 
-it('is not used in Low reach or on a phone, which have their own controls', () => {
+it('is the same button in the Low reach strip, and is not used on a phone', () => {
   start().go(); expect(query()).not.toBeNull();
-  act(() => a11yStore.set({ lowReach: true })); expect(query()).toBeNull(); expect(screen.getByTestId('lr-play')).not.toBeNull();
+  act(() => a11yStore.set({ lowReach: true })); expect(screen.getByTestId('low-reach-strip').contains(query())).toBe(true);
   layout.phone = true; act(() => a11yStore.set({ lowReach: false })); // any new render reads the layout
   expect(query()).toBeNull();
 });
 
-it('says Play after a stop in Low reach, and Play starts from the beginning', () => {
+it('keeps its state between the main screen and Low reach', () => {
   const { go } = start(); go();
   run(playback().duration() * .3);
   act(() => a11yStore.set({ lowReach: true }));
-  fireEvent.click(screen.getByTestId('lr-stop'));
+  fireEvent.click(button()); expect(playback().phase()).toBe('paused');
   act(() => a11yStore.set({ lowReach: false }));
-  expect(playback().progress()).toBe(0);
-  expect(shown()).toBe('Play'); expect(button().getAttribute('aria-label')).toBe('Start route playback');
+  expect(shown()).toBe('Continue');
   fireEvent.click(button()); expect(playback().phase()).toBe('playing');
 });

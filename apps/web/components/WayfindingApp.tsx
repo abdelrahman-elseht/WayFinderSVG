@@ -3,9 +3,9 @@ import dynamic from 'next/dynamic';
 import { useRouter } from 'next/navigation';
 import { startTransition, type MutableRefObject, useCallback, useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { ArrowRight, ArrowUpRight, Building2, Check, ChevronDown, Headphones, Info, Layers, LocateFixed, MapPin, Minus, Plus, RotateCcw, Search, Square, Tag, Volume2, VolumeX, X } from 'lucide-react';
-import type { Floor, FloorBundle, FloorData, Language, NavigationGraph, Point, RouteResult, Room, RoomCategory, RoomContent } from '@wayfinding/map-engine';
+import type { Floor, FloorBundle, FloorData, Language, NavigationGraph, Point, RouteResult, Room, RoomContent } from '@wayfinding/map-engine';
 import { searchRooms } from '@wayfinding/search';
-import { getDirection, t, type TranslationKey } from '@wayfinding/i18n';
+import { getDirection, t } from '@wayfinding/i18n';
 import { createBrowserTTS, type TTSService } from '@wayfinding/audio';
 import { createRouteVoice, HOLD_CAP_MS } from '../lib/route-voice';
 import { findRoute } from '@wayfinding/routing';
@@ -24,7 +24,7 @@ import { RoomPopup } from './room-popup/RoomPopup';
 import { createPopupBridge } from './room-popup/popupBridge';
 import { pauseCardMedia } from './room-popup/media-playback';
 import { buildCardSpeech, createCardSpeech, type CardSpeechController } from './room-popup/cardSpeech';
-import { TransitionChoiceDialog, type TransitionChoice } from './TransitionChoiceDialog';
+import type { WayOption } from './room-popup/WayChoice';
 import { RouteScrubber, type ScrubberHandle } from './RouteScrubber';
 import { RouteCard } from './route-card/RouteCard';
 import { RouteCaptions } from './RouteCaptions';
@@ -53,7 +53,7 @@ import { IdleNotice } from './idle/IdleNotice';
 import { usePageRole, useVenue } from './venue/VenueProvider';
 import type { ClosureMark } from './map-render/ClosureMarks';
 import { KeyboardNav, type KbRouteState } from './a11y/KeyboardNav';
-import { a11yStore, useA11y } from './a11y/a11y-store';
+import { a11yStore, useA11y, useLiftOnly } from './a11y/a11y-store';
 import { SignLabel } from './a11y/AltText';
 import { SPEECH_RATES } from './a11y/settings-model';
 import { publicRoomsFor } from '../lib/public-rooms';
@@ -68,14 +68,14 @@ import { OfferList, type ShownOffer } from './offers/OfferList';
 import { OfferMark, OfferMarksProvider, NO_OFFER_MARKS } from './offers/OfferMark';
 import { PlaceLogo } from './PlaceLogo';
 import { QuickPlaces } from './quick/QuickPlaces';
-import { facilityPlaces } from '../lib/quick-places';
+import { facilityPlaces, QUICK_KINDS } from '../lib/quick-places';
 import { similarCandidates } from '../lib/similar-places';
-import { nearestPlace } from '../lib/nearest-place';
+import { nearestPlace, nearestPlaces } from '../lib/nearest-place';
 import { LowReachToggle } from './low-reach/LowReachToggle';
-import { LowReachStrip } from './low-reach/LowReachStrip';
-import { RoomsPane } from './low-reach/RoomsPane';
+import { LowReachStrip, type LowReachView } from './low-reach/LowReachStrip';
 import { MapPane } from './low-reach/MapPane';
-import { RoutePane } from './low-reach/RoutePane';
+import { FindPane } from './low-reach/FindPane';
+import { ViewHead } from './low-reach/ViewHead';
 import { DockedRoomCard } from './low-reach/DockedRoomCard';
 import { useLowReach } from './low-reach/useLowReach';
 import { createPadBridge } from './map-render/padBridge';
@@ -121,11 +121,15 @@ function withDevLog(service: TTSService): TTSService {
     onVoicesChanged: listener => service.onVoicesChanged?.(listener) ?? (() => {}),
   };
 }
+/** Per quick type: none on the shown floor, or one is there but no route leads to it. Exits are only where they are, so they are never asked about (D168). */
+const QUICK_NONE = {
+  'toilet-men': ['quickNoneMen', 'quickBlockedMen'], 'toilet-women': ['quickNoneWomen', 'quickBlockedWomen'], prayer: ['quickNonePrayer', 'quickBlockedPrayer'],
+  atm: ['quickNoneAtm', 'quickBlockedAtm'], security: ['quickNoneSecurity', 'quickBlockedSecurity'], info: ['quickNoneInfo', 'quickBlockedInfo'],
+} as const;
 type DirectoryRoom = Pick<Room, 'id' | 'code' | 'buildingId' | 'floorId' | 'name' | 'category' | 'centroid' | 'doorNodeId' | 'aliases' | 'public' | 'navigationPartial' | 'navigationNote' | 'geometryStatus' | 'contentRef' | 'availability' | 'place'>;
 type FloorDirectory = { floor: Floor; rooms: DirectoryRoom[]; kiosks: FloorData['kiosks']; navigationDefaults: FloorData['navigationDefaults']; revision: string };
 /** The share of the canvas the building takes on the main screen: the rest shows the ground and trees around it whole, with no cut edge. */
 const MAP_GROUND_MARGIN = .88;
-const categoryKeys: Record<RoomCategory, TranslationKey> = { classroom: 'categoryClassroom', office: 'categoryOffice', laboratory: 'categoryLaboratory', service: 'categoryService', restroom: 'categoryRestroom', changing: 'categoryChanging', public: 'categoryPublic', circulation: 'categoryCirculation', other: 'categoryOther' };
 const copy = { en: { brand: 'NAID', wayfinding: 'CAMPUS WAYFINDING', welcome: 'Where would you like to go?', explore: 'Explore the ground floor', all: 'All spaces', spaces: 'spaces', browse: 'Browse', navigate: 'Navigate', floorNote: 'Find your way to every destination.', selectedDetails: 'DESTINATION DETAILS', resetKiosk: 'Reset to kiosk', plan: 'Plan your visit', sourcePreview: 'Drawing detail', category: 'Filter by category' }, ar: { brand: 'الأكاديمية', wayfinding: 'دليل التنقل في الحرم', welcome: 'إلى أين تريد الذهاب؟', explore: 'استكشف الطابق الأرضي', all: 'جميع المساحات', spaces: 'مساحات', browse: 'استكشاف', navigate: 'التنقل', floorNote: 'الطريق إلى كل الوجهات.', selectedDetails: 'تفاصيل الوجهة', resetKiosk: 'العودة إلى الكشك', plan: 'خطط لزيارتك', sourcePreview: 'تفصيل من الرسم', category: 'تصفية حسب الفئة' } };
 
 export function WayfindingApp({ entry, floorData, graph, contents, floorBundle, initialGraphLoaded = true, floorDirectories, initialRevision, floorBundles: suppliedFloorBundles, routeGraph: suppliedRouteGraph, floorOptions, audioService, configuredKioskId, homeFloorId, settings = DEFAULT_SETTINGS }: { /** A scanned address (feature 3): what the page opens with. */ entry?: PhoneEntry; floorData?: FloorData; graph?: NavigationGraph; contents?: RoomContent[]; floorBundle?: FloorBundle; initialGraphLoaded?: boolean; floorDirectories?: FloorDirectory[]; initialRevision?: string; floorBundles?: FloorBundle[]; routeGraph?: NavigationGraph; floorOptions?: Floor[]; audioService?: TTSService; configuredKioskId?: string; /** Floor a fresh load shows; Reset returns to it. */ homeFloorId?: string; settings?: KioskSettings }) {
@@ -241,8 +245,9 @@ export function WayfindingApp({ entry, floorData, graph, contents, floorBundle, 
   // A route is computed and played only while armed: choosing a destination or Go here arms it, changing the start (or clearing the route) disarms it, so the visitor presses Go for the new route.
   const [routeArmed, setRouteArmed] = useState(!!entry?.destinationId);
   // A scanned address names "elevator" or "escalator"; one made before D094 names one lift, which nothing here matches, so the visitor is asked.
-  const [selectedTransitionId, setSelectedTransitionId] = useState<TransitionChoice['transitionId'] | null>((entry?.transitionId ?? null) as TransitionChoice['transitionId'] | null); const scannedTransition = useRef(!!entry?.transitionId);
+  const [selectedTransitionId, setSelectedTransitionId] = useState<WayOption['id'] | null>((entry?.transitionId ?? null) as WayOption['id'] | null); const scannedTransition = useRef(!!entry?.transitionId);
   const [signLanguageRoomId, setSignLanguageRoomId] = useState<string | null>(null);
+  const liftOnly = useLiftOnly(); // the wheelchair card (a11y/cards-model.ts): the lift, without asking
   const [query, setQuery] = useState(''); const [category, setCategory] = useState('all'); /* a Room.category, or a category of the published list (D163) */ const [mode, setMode] = useState<'browse' | 'navigate' | 'offers'>('navigate');
   const [journeyStarted, setJourneyStarted] = useState(false);
   const [playbackPhase, setPlaybackPhase] = useState<PlaybackPhase>('idle'); const [playbackProgress, setPlaybackProgress] = useState(0); const [followCamera, setFollowCamera] = useState(true); const [followView, setFollowView] = useState(true); const [cardExpanded, setCardExpanded] = useState(false);
@@ -250,6 +255,8 @@ export function WayfindingApp({ entry, floorData, graph, contents, floorBundle, 
   /** Counts every Go there: asking again for the route already shown must restart it exactly like a new route (the key alone does not change then). */
   const [routeRequest, setRouteRequest] = useState(0);
   // Floor-change notice (D049): shown once per floor change per playback; playback is paused while it shows (noticePaused) and resumes when it ends.
+  // Set when a quick press asks before leaving the shown floor (D168); the next choice, floor change or Reset drops it.
+  const [quickAsk, setQuickAsk] = useState<{ type: keyof typeof QUICK_NONE; shown: string; blocked: boolean; keyboard: boolean; choices: { id: string; floorId: string; to: 'go' | 'you' | 'floor' }[] } | null>(null);
   const [floorNotice, setFloorNotice] = useState<{ floorId: string } | null>(null); const noticePaused = useRef(false); const noticeShown = useRef(new Set<string>());
   const playbackTimer = useRef<number | null>(null); const playbackStartedAt = useRef(0);
   // Per-frame playback state lives in refs: the map reads it in its render loop, so React renders only at coarse points.
@@ -359,8 +366,8 @@ export function WayfindingApp({ entry, floorData, graph, contents, floorBundle, 
   const destinationPoint = isPointPlace(destinationRoom) ? destinationRoom.venuePoint : undefined;
   const destinationFloorId = destinationRoom?.floorId;
   const journeyInput = useMemo<(JourneyInput & { bundles: FloorBundle[] }) | null>(() => destinationFloorId === undefined ? null
-    : { bundles, suppliedRouteGraph, startFloorId, destinationFloorId, startNode: startDoor, destinationNode, startPoint, destinationPoint },
-  [bundles, suppliedRouteGraph, startFloorId, destinationFloorId, startDoor, destinationNode, startPoint, destinationPoint]);
+    : { bundles, suppliedRouteGraph, startFloorId, destinationFloorId, startNode: startDoor, destinationNode, startPoint, destinationPoint, liftOnly },
+  [bundles, suppliedRouteGraph, startFloorId, destinationFloorId, startDoor, destinationNode, startPoint, destinationPoint, liftOnly]);
   useEffect(() => {
     if (!destinationRoom) return;
     const requiredFloorIds = new Set([startFloorId, destinationRoom.floorId]);
@@ -435,7 +442,9 @@ export function WayfindingApp({ entry, floorData, graph, contents, floorBundle, 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedId, destinationId, startDoor, startPoint, startFloorId, accessibleOnly, bundles, loadedGraphFloorIds, allPlaces, suppliedRouteGraph, venue.closures]);
   // Opening the room directory means a room card is next: read the floor's source drawing now (the card's thumbnail), not at the tap (D032).
-  const showTransitionChoice = routeArmed && crossFloor && transitionChoices.some(option => option.available) && !selectedTransitionId;
+  const showTransitionChoice = routeArmed && crossFloor && !liftOnly && transitionChoices.some(option => option.available) && !selectedTransitionId;
+  // The lift counts as the visitor's choice, so switching the card off later does not ask in the middle of the route.
+  useEffect(() => { if (liftOnly && crossFloor && routeArmed && selectedTransitionId !== 'elevator') setSelectedTransitionId('elevator'); }, [liftOnly, crossFloor, routeArmed, selectedTransitionId]);
   const selectedWay = ways?.find(way => way.transitionId === selectedTransitionId) ?? ways?.[0] ?? null;
   const selectedRoutingGraph = selectedWay?.graph;
   const route = routeArmed && destinationId && !showTransitionChoice ? selectedWay?.route ?? null : null;
@@ -617,7 +626,7 @@ export function WayfindingApp({ entry, floorData, graph, contents, floorBundle, 
   useEffect(() => { audio.current?.setRate?.(speechRate); }, [speechRate, audioSupported]);
   // What the route is saying, and what waits to be said, belongs to the sound and the language it was made for.
   useEffect(() => () => { dropArrival(); routeVoice.stop(); }, [muted, language, dropArrival, routeVoice]);
-  // A phone in a pocket or a queue says nothing by itself: its card and its step have a button for that.
+  // A phone in a pocket or a queue says nothing by itself: its card and its step have a button for that. Nor does a card opened only to ask lift or escalator.
   // A card the visitor paused does not start again by itself when only the language changes: it waits for Play. The cleanup, which stops the voice,
   // remembers whose pause that was; while that card stays silent, further switches keep it so.
   const quietCard = useRef<{ id: string; language: Language } | null>(null);
@@ -625,7 +634,7 @@ export function WayfindingApp({ entry, floorData, graph, contents, floorBundle, 
     if (phone) return () => cardSpeech.stop();
     const before = quietCard.current; quietCard.current = null; const id = selected?.id;
     const quiet = !!before && before.id === id && before.language !== language;
-    if (speechText && !journeyStarted) { if (!quiet) cardSpeech.speak(speechText, language); } else if (!journeyStarted) cardSpeech.stop();
+    if (speechText && !journeyStarted && !showTransitionChoice) { if (!quiet) cardSpeech.speak(speechText, language); } else if (!journeyStarted) cardSpeech.stop();
     return () => {
       const voice = cardSpeech.getState();
       // Still silent: nothing was spoken since the switch, so the store is not about this text.
@@ -737,19 +746,22 @@ export function WayfindingApp({ entry, floorData, graph, contents, floorBundle, 
   function selectPlace(id: string) { const target = allPlaces.find(place => place.id === id)?.floorId; if (!target || target === floorId) selectRoom(id); else void changeFloor(target).then(changed => { if (changed) selectRoom(id); }); }
   /** A result opened from a list: after typing, it counts as searched. The typed text never leaves the page. */
   function openResult(id: string) { if (searching) track('place-from-search', id); setDirectoryCollapsed(true); selectPlace(id); }
-  function selectRoom(id: string) { if (destinationBlock(allPlaces.find(place => place.id === id)) === 'vacant') return; /* an empty block has nothing to show */ setSelectedId(id); setSignLanguageRoomId(null); setCardExpanded(true); }
+  function selectRoom(id: string) { if (destinationBlock(allPlaces.find(place => place.id === id)) === 'vacant') return; /* an empty block has nothing to show */ if (showTransitionChoice && id !== destinationId) closeTransitionChoice(); quickPress.current += 1; setQuickAsk(null); setSelectedId(id); setSignLanguageRoomId(null); setCardExpanded(true); }
   function stopPlayback() { routeVoice.stop(); routeVoice.forget(); dropArrival(); noticePaused.current = false; setFloorNotice(null); if (playbackTimer.current !== null) window.cancelAnimationFrame(playbackTimer.current); playbackTimer.current = null; setPlaybackPhase('stopped'); liveProgress.current = 0; setPlaybackProgress(0); setFollowCamera(false); scrubberHandle.current?.set(0); }
   async function changeFloor(nextFloorId: string): Promise<boolean> {
     if (!graphIsCurrent(nextFloorId)) {
       try {
+        floorComing.current = nextFloorId;
         await ensureFloorBundle(nextFloorId);
       } catch (error) {
+        if (floorComing.current === nextFloorId) { floorComing.current = null; quickWaiting.current = null; }
         setBundleLoadError(error instanceof Error ? error.message : String(error));
         return false;
       }
     }
-    setBundleLoadError(null);
-    stopPlayback(); setFloorId(nextFloorId);
+    setBundleLoadError(null); floorComing.current = null;
+    if (quickWaiting.current?.press !== quickPress.current) quickWaiting.current = null; // the visitor did something else since
+    quickPress.current += 1; setQuickAsk(null); stopPlayback(); setFloorId(nextFloorId);
     // The visitor's explicit start (customStartId) survives a floor change: only the start controls or Reset clear it.
     setDestinationId(null); setRouteArmed(false); setSelectedTransitionId(null); setSelectedId(null); setJourneyStarted(false); setPlaybackPhase('idle');
     const params = new URLSearchParams(window.location.search); params.set('floor', nextFloorId);
@@ -761,7 +773,7 @@ export function WayfindingApp({ entry, floorData, graph, contents, floorBundle, 
   /** The map's + and - buttons: the overview zoom (0.6 to 3 of the default view; the map also stops at its touch limit) and one step of the Follow view camera (D053). */
   function zoomBy(factor: number) { setZoom(value => Math.min(3, Math.max(.6, value * factor))); setZoomNudge(previous => ({ n: previous.n + 1, factor })); }
   /** `press`: the click that asked for it. A click made by the keyboard or a screen reader counts no pointer presses (`detail` 0). */
-  function resetKiosk(press?: { detail: number }) { setKbReset(press?.detail === 0); stopPlayback(); setOriginFloorId(homeOriginFloorId); clearFloorFromAddress(); const home = homeFloorId ?? defaultOriginDirectory.floor.id; void ensureFloorBundle(home).then(() => setFloorId(home)).catch(error => setBundleLoadError(String(error))); setCustomStartId(null); setDestinationId(null); setRouteArmed(false); setSelectedTransitionId(null); setSelectedId(null); setSignLanguageRoomId(null); setQuery(''); setCategory('all'); setJourneyStarted(false); setDirectoryCollapsed(true); setFollowView(true); setZoom(1); setReset(value => value + 1); setKioskResets(value => value + 1); setKbDriven(false); audio.current?.stop(); }
+  function resetKiosk(press?: { detail: number }) { setKbReset(press?.detail === 0); quickPress.current += 1; setQuickAsk(null); stopPlayback(); setOriginFloorId(homeOriginFloorId); clearFloorFromAddress(); const home = homeFloorId ?? defaultOriginDirectory.floor.id; void ensureFloorBundle(home).then(() => setFloorId(home)).catch(error => setBundleLoadError(String(error))); setCustomStartId(null); setDestinationId(null); setRouteArmed(false); setSelectedTransitionId(null); setSelectedId(null); setSignLanguageRoomId(null); setQuery(''); setCategory('all'); setJourneyStarted(false); setDirectoryCollapsed(true); setFollowView(true); setZoom(1); setReset(value => value + 1); setKioskResets(value => value + 1); setKbDriven(false); audio.current?.stop(); }
   /** The screen was left alone (D080): everything a visitor can change goes back, so the next one finds the page as after a fresh load. The Reset button keeps the language, the mode and the options. */
   function startOver() {
     pauseCardMedia();
@@ -773,7 +785,7 @@ export function WayfindingApp({ entry, floorData, graph, contents, floorBundle, 
   }
   // The closing card hands the focus back to its opener; after a screen's own reset nobody holds it.
   useEffect(() => { if (visit && document.activeElement instanceof HTMLElement) document.activeElement.blur(); }, [visit]);
-  function goToRoom(id: string) { if (destinationBlock(allPlaces.find(room => room.id === id))) return; setKbDriven(false); stopPlayback(); setRouteRequest(count => count + 1); setSelectedTransitionId(null); setDestinationId(id); setRouteArmed(true); setSelectedId(id); // A cross-floor route opens the route-choice dialog first; the panel swap behind it follows in its own render so the dialog is not held up by it (D038).
+  function goToRoom(id: string) { if (destinationBlock(allPlaces.find(room => room.id === id))) return; quickPress.current += 1; setQuickAsk(null); setKbDriven(false); stopPlayback(); setRouteRequest(count => count + 1); setSelectedTransitionId(null); setDestinationId(id); setRouteArmed(true); setSelectedId(id); // A cross-floor route opens the route-choice dialog first; the panel swap behind it follows in its own render so the dialog is not held up by it (D038).
     if (allPlaces.find(room => room.id === id)?.floorId !== startFloorId) startTransition(() => setMode('navigate')); else setMode('navigate');
     setJourneyStarted(false); setPlaybackPhase('idle'); }
   // Offers (feature 8, D110): touching one is "Go here" for its shop, closures and lift choice included. With none live, the tab, the section and the marks are gone.
@@ -782,7 +794,7 @@ export function WayfindingApp({ entry, floorData, graph, contents, floorBundle, 
   const offerMarks = useMemo(() => shownOffers.length ? { label: offersLabel, roomIds: new Set(shownOffers.map(item => item.room.id)) } : NO_OFFER_MARKS, [shownOffers, offersLabel]);
   const tab = mode === 'offers' && !shownOffers.length ? 'navigate' : mode;
   // Low reach shows the route by itself for a new destination; the same shop again changes nothing it listens to.
-  function goToOffer(roomId: string) { setDirectoryCollapsed(true); goToRoom(roomId); if (lowReach) low.setTab('route'); }
+  function goToOffer(roomId: string) { setDirectoryCollapsed(true); goToRoom(roomId); low.setOffersOpen(false); }
   /** The offers button of the bottom row (D112): the room directory opens on its offers tab, and the keyboard goes there with it. */
   const [offersOpened, setOffersOpened] = useState(0);
   const offersButton = shownOffers.length ? { label: offersLabel, onOpen: () => { setMode('offers'); setDirectoryCollapsed(false); setOffersOpened(count => count + 1); } } : undefined;
@@ -790,35 +802,73 @@ export function WayfindingApp({ entry, floorData, graph, contents, floorBundle, 
   // Quick buttons (feature 5, D093): one touch routes to the nearest place of a type. Floors load first; if the visitor does anything else meanwhile, the press is dropped.
   const facilities = useMemo(() => facilityPlaces(allRooms, roomTags, points), [allRooms, roomTags, points]);
   const facilityTypes = useMemo(() => new Set(facilities.keys()), [facilities]);
-  const quickState = `${visit}|${reset}|${destinationId}|${customStartId}|${startDoor}|${floorId}|${accessibleOnly}`;
+  const quickState = `${visit}|${reset}|${destinationId}|${customStartId}|${startDoor}|${floorId}|${accessibleOnly}|${liftOnly}`;
   const quickStateRef = useRef(quickState); quickStateRef.current = quickState;
   const quickPress = useRef(0);
-  async function goToNearest(type: FacilityType) {
+  // A quick press made while a chosen floor is still loading waits for it, then acts on that floor; otherwise the arriving floor would drop the press.
+  const floorComing = useRef<string | null>(null); const quickWaiting = useRef<{ type: FacilityType; keyboard: boolean; press: number } | null>(null);
+  useEffect(() => { const waiting = quickWaiting.current; quickWaiting.current = null; if (waiting) void goToNearest(waiting.type, waiting.keyboard); }, [floorId]); // eslint-disable-line react-hooks/exhaustive-deps
+  async function goToNearest(type: FacilityType, keyboard: boolean) {
+    if (floorComing.current && floorComing.current !== floorId) { quickWaiting.current = { type, keyboard, press: ++quickPress.current }; return; }
     const candidates = facilities.get(type) ?? [];
     if (!candidates.length) return;
     const press = ++quickPress.current; const before = quickState;
+    const shownFloorId = floorId; // the floor on the screen at the moment of the press
+    setQuickAsk(null);
     let loaded: FloorBundle[];
-    try { loaded = await Promise.all([...new Set([startFloorId, ...candidates.map(item => item.floorId)])].map(ensureFloorBundle)); }
+    try { loaded = await Promise.all([...new Set([startFloorId, shownFloorId, ...candidates.map(item => item.floorId)])].map(ensureFloorBundle)); }
     catch (error) { setBundleLoadError(error instanceof Error ? error.message : String(error)); return; }
     if (press !== quickPress.current || before !== quickStateRef.current) return;
     const fresh = [...bundles.map(bundle => loaded.find(item => item.floorData.floor.id === bundle.floorData.floor.id) ?? bundle), ...loaded.filter(item => !bundles.some(bundle => bundle.floorData.floor.id === item.floorData.floor.id))];
-    const from = { candidates, bundles: fresh, suppliedRouteGraph, startFloorId, startNode: startDoor, startPoint, accessibleOnly };
+    const from = { candidates, bundles: fresh, suppliedRouteGraph, startFloorId, startNode: startDoor, startPoint, liftOnly, accessibleOnly };
+    if (type !== 'exit') { // The floor on the screen comes first; when it has none to reach, ask before any route starts (D168).
+      const near = nearestPlaces({ ...from, shownFloorId, closures: venue.closures }) ?? (venue.closures.length ? nearestPlaces({ ...from, shownFloorId }) : null);
+      if (near) {
+        const { shown, visitor } = near;
+        if (shown.floorId === shownFloorId) { goToRoom(shown.id); return; }
+        setSelectedId(null); setSignLanguageRoomId(null);
+        setQuickAsk({ type, shown: shownFloorId, blocked: candidates.some(item => item.floorId === shownFloorId), keyboard,
+          choices: visitor.id === shown.id ? [{ id: shown.id, floorId: shown.floorId, to: 'go' }] : [{ id: visitor.id, floorId: visitor.floorId, to: 'you' }, { id: shown.id, floorId: shown.floorId, to: 'floor' }] });
+        return;
+      }
+    }
     const id = nearestPlace({ ...from, closures: venue.closures })
       // Closures cut all of them off: go to the usual one, so the visitor is told about the maintenance and offered what can be reached.
       ?? (venue.closures.length ? nearestPlace(from) : null)
       // None is reachable: go to one anyway, so the route panel says why (no verified step-free route, or no confirmed start).
-      ?? (candidates.find(item => item.floorId === startFloorId) ?? candidates[0]).id;
+      ?? (candidates.find(item => item.floorId === shownFloorId) ?? candidates.find(item => item.floorId === startFloorId) ?? candidates[0]).id;
     goToRoom(id);
   }
   const speakQuick = (words: string) => { if (settings.voiceEnabled && !muted && !phone) audio.current?.speak(words, language); };
-  const quickProps = { language, available: facilityTypes, onChoose: (type: FacilityType) => { void goToNearest(type); }, onSpeak: speakQuick };
+  // The floor question: its words, what is read out, Escape, and the focus back to the button that opened it.
+  const quickFloor = (id: string) => floorNameLocalized(id)?.[language] ?? id;
+  const quickQuestion = quickAsk && {
+    sentence: t(language, QUICK_NONE[quickAsk.type][quickAsk.blocked ? 1 : 0]).replace('{floor}', quickFloor(quickAsk.shown)), keyboard: quickAsk.keyboard,
+    choices: quickAsk.choices.map(choice => ({ id: choice.id, label: t(language, choice.to === 'go' ? 'quickAskGo' : choice.to === 'you' ? 'quickAskYou' : 'quickAskFloor').replace('{shown}', quickFloor(quickAsk.shown)).replace('{floor}', quickFloor(choice.floorId)) })),
+    onPick: goToRoom, onClose: (press: { detail: number }) => closeQuickAsk(press.detail === 0),
+  };
+  const quickReturn = useRef<string | null>(null);
+  const closeQuickAsk = useCallback((toButton: boolean) => { setQuickAsk(current => { if (current && toButton) quickReturn.current = QUICK_KINDS.find(item => item.types.includes(current.type))?.kind ?? null; return null; }); }, []);
+  useEffect(() => {
+    if (quickAsk) {
+      speakQuick([quickQuestion!.sentence, ...quickQuestion!.choices.map(choice => choice.label)].join(' '));
+      const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape') closeQuickAsk(true); };
+      document.addEventListener('keydown', onKey);
+      return () => document.removeEventListener('keydown', onKey);
+    }
+    const kind = quickReturn.current; quickReturn.current = null;
+    if (kind) document.querySelectorAll<HTMLElement>(`[data-testid="quick-${kind}"]`).forEach(button => button.focus({ preventScroll: true }));
+  }, [quickAsk, closeQuickAsk]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { quickPress.current += 1; setQuickAsk(null); }, [accessibleOnly, liftOnly, lowReach]);
+  const quickProps = { language, available: facilityTypes, ask: quickQuestion, onChoose: (type: FacilityType, press: { detail: number }) => { void goToNearest(type, press.detail === 0); }, onSpeak: speakQuick };
   const quickShown = !lowReach && !scrubbing && playbackPhase !== 'playing' && playbackPhase !== 'paused';
   // Closures (feature 7): the place asked for is cut off, or a closure published while its route is on screen lies on that route.
   const blocked = routeArmed ? blockingClosure(ways) : undefined;
   const interrupted = useMemo(() => route?.status === 'ok' && selectedRoutingGraph && venue.closures !== closures ? closureOn(selectedRoutingGraph, route, venue.closures) : undefined, [route, selectedRoutingGraph, venue.closures, closures]);
   const latestWays = useMemo(() => interrupted && journeyInput ? wayStates({ ...journeyInput, closures: venue.closures, accessibleOnly }) : null, [interrupted, journeyInput, venue.closures, accessibleOnly]);
   const cutOff = blocked ?? (latestWays?.some(way => way.available) ? undefined : interrupted);
-  const blockedMessage = blocked ? closureSentence('unavailable', blocked, language) : '';
+  const blockedMessage = blocked ? closureSentence(liftOnly && crossFloor && blocked.kind !== 'corridor' ? 'liftClosed' : 'unavailable', blocked, language) : '';
+  const noLiftMessage = liftOnly && crossFloor && route && route.status !== 'ok' && !ways?.some(way => way.closure) ? closureWords(language).noLift : '';
   const closureMessage = interrupted ? [closureSentence('justClosed', interrupted, language), cutOff && closureSentence('unavailable', cutOff, language)].filter(Boolean).join(' ') : blockedMessage;
   useEffect(() => { if (interrupted && phaseRef.current === 'playing') { setPlaybackProgress(liveProgress.current); setPlaybackPhase('paused'); } }, [interrupted]);
   const offerReady = !!cutOff && directories.every(directory => graphIsCurrent(directory.floor.id));
@@ -826,8 +876,8 @@ export function WayfindingApp({ entry, floorData, graph, contents, floorBundle, 
   /** The places to offer in place of one: none is an answer too, and then the message stands alone. */
   const similarTo = (place: DirectoryRoom) => similarCandidates(place, isPointPlace(place) ? place.venuePoint.facility : roomTags[place.id]?.facility, facilities, listedAllRooms);
   const alike = cutOff && destinationRoom ? similarTo(destinationRoom).filter(place => place.id !== startRoom?.id) : [];
-  const similarIds = useSimilarPlaces(alike.length ? `${venueRevision}|${routeRequest}|${destinationId}|${accessibleOnly}` : null, offerReady, () =>
-    ({ candidates: alike, bundles, suppliedRouteGraph, startFloorId, startNode: startDoor, startPoint, accessibleOnly, closures: venue.closures }));
+  const similarIds = useSimilarPlaces(alike.length ? `${venueRevision}|${routeRequest}|${destinationId}|${accessibleOnly}|${liftOnly}` : null, offerReady, () =>
+    ({ candidates: alike, bundles, suppliedRouteGraph, startFloorId, startNode: startDoor, startPoint, liftOnly, accessibleOnly, closures: venue.closures }));
   const nothingAlike = !!cutOff && !alike.length;
   const offered = useMemo(() => nothingAlike ? [] : similarIds && similarIds.flatMap(id => { const place = allPlaces.find(item => item.id === id); return place ? [{ id, name: roomName(place, language), where: isPointPlace(place) ? place.code : `${place.code} · ${floorName(place.floorId)}` }] : []; }), [nothingAlike, similarIds, allPlaces, language]); // eslint-disable-line react-hooks/exhaustive-deps
   const closureDialogOpen = !!closureMessage;
@@ -835,32 +885,42 @@ export function WayfindingApp({ entry, floorData, graph, contents, floorBundle, 
   useEffect(() => { if (closureDialogOpen && (offered || !cutOff)) speakQuick([closureMessage, offered?.length ? `${closureWords(language).instead}: ${offered.map(place => place.name).join('، ')}` : ''].filter(Boolean).join(' ')); }, [closureDialogOpen, offered, language]); // eslint-disable-line react-hooks/exhaustive-deps
   /** The same place again, with the closures in force now. The way chosen before is kept while it works. */
   function takeNewRoute() { const keep = latestWays?.some(way => way.available && way.transitionId === selectedTransitionId); const chosen = selectedTransitionId; if (destinationId) goToRoom(destinationId); if (keep) setSelectedTransitionId(chosen); }
+  const closeTransitionChoice = useCallback(() => {
+    setSelectedTransitionId(null);
+    setDestinationId(null); setRouteArmed(false);
+  }, []);
+  const chooseTransition = useCallback((transitionId: WayOption['id']) => setSelectedTransitionId(transitionId), []);
   // Which landing is closed decides the words: "the left lift is closed, use the right one".
   const detour = route?.status === 'ok' && !interrupted ? selectedWay?.closure : undefined;
   const closedLanding = (closure: PublicClosure) => closure.kind === 'corridor' ? undefined : bundles.find(bundle => bundle.floorData.floor.id === startFloorId)?.graph.nodes.filter(node => node.transitionId === closure.transitionId).map(node => landings.get(node.id))[0];
-  const choiceOptions = showTransitionChoice ? transitionChoices.map((way): TransitionChoice => {
+  const choiceOptions = showTransitionChoice ? transitionChoices.map((way): WayOption => {
     const links = verticalLinks(way.graph, startFloorId, destinationRoom!.floorId);
-    return { transitionId: way.transitionId, type: way.transitionId, available: way.available, name: links.length === 1 ? landings.get(links[0].from)?.name[language] ?? '' : '',
+    return { id: way.transitionId, available: way.available, name: links.length === 1 ? landings.get(links[0].from)?.name[language] ?? '' : '',
       note: !way.closure ? undefined : way.available ? detourSentence(way.closure, closedLanding(way.closure), language) : closureSentence('unavailable', way.closure, language) };
   }) : [];
+  // The question stands in the place's own card (D167): lift first; down when the place is on a lower floor than the start.
+  const floorIndex = (id: string | undefined) => availableFloors.findIndex(option => option.id === id);
+  const choice = showTransitionChoice ? { options: [...choiceOptions].sort((a, b) => Number(b.id === 'elevator') - Number(a.id === 'elevator')), down: floorIndex(destinationRoom?.floorId) < floorIndex(startFloorId), onChoose: chooseTransition, onBack: closeTransitionChoice } : undefined;
+  // Asked without a card on screen (a quick place, an offer, the planning fields): the place's card opens to ask.
+  useEffect(() => { if (showTransitionChoice && destinationRoom) { setSelectedId(destinationRoom.id); setFloorId(destinationRoom.floorId); } }, [showTransitionChoice, routeRequest, destinationId]); // eslint-disable-line react-hooks/exhaustive-deps
   // The card of a place that a closure cuts off says so before the visitor asks for the route. Worked out in idle time, from the routes prepared for that place anyway.
   const [cardClosure, setCardClosure] = useState<{ id: string; list: readonly PublicClosure[]; closure: PublicClosure | undefined } | null>(null);
   useEffect(() => {
     if (!venue.closures.length || !selected || destinationBlock(selected) || !graphIsCurrent(startFloorId) || !graphIsCurrent(selected.floorId)) return;
     const point = isPointPlace(selected) ? selected.venuePoint : undefined;
     enqueueIdle({ key: 'card-closure', step: () => {
-      setCardClosure({ id: selected.id, list: venue.closures, closure: blockingClosure(wayStates({ bundles, suppliedRouteGraph, startFloorId, destinationFloorId: selected.floorId, startNode: startDoor, startPoint, destinationNode: selected.doorNodeId, destinationPoint: point, closures: venue.closures, accessibleOnly })) });
+      setCardClosure({ id: selected.id, list: venue.closures, closure: blockingClosure(wayStates({ bundles, suppliedRouteGraph, startFloorId, destinationFloorId: selected.floorId, startNode: startDoor, startPoint, destinationNode: selected.doorNodeId, destinationPoint: point, liftOnly, closures: venue.closures, accessibleOnly })) });
       return true;
     } });
     return () => cancelIdle('card-closure');
-  }, [selected, venue.closures, bundles, suppliedRouteGraph, startFloorId, startDoor, startPoint, accessibleOnly, loadedGraphFloorIds]); // eslint-disable-line react-hooks/exhaustive-deps
-  const closureNoteFor = (id: string | undefined) => cardClosure?.closure && cardClosure.id === id && cardClosure.list === venue.closures ? closureSentence('unavailable', cardClosure.closure, language) : undefined;
+  }, [selected, venue.closures, bundles, suppliedRouteGraph, startFloorId, startDoor, startPoint, accessibleOnly, liftOnly, loadedGraphFloorIds]); // eslint-disable-line react-hooks/exhaustive-deps
+  const closureNoteFor = (id: string | undefined) => cardClosure?.closure && cardClosure.id === id && cardClosure.list === venue.closures ? closureSentence(liftOnly && cardClosure.closure.kind !== 'corridor' ? 'liftClosed' : 'unavailable', cardClosure.closure, language) : undefined;
   const closureMarks = useMemo(() => venue.closures.flatMap((closure): ClosureMark[] => {
     if (closure.kind === 'corridor') return closure.floorId !== floorId ? [] : [{ id: closure.id, area: closure.area, at: [closure.area.reduce((sum, corner) => sum + corner[0], 0) / closure.area.length, closure.area.reduce((sum, corner) => sum + corner[1], 0) / closure.area.length] }];
     return activeGraph.nodes.filter(node => node.transitionId === closure.transitionId).map(node => { const casing = casingOf(node, activeFloor.mapFeatures ?? EMPTY_FEATURES); return { id: closure.id, at: casing ? casingCentre(casing) : node.point }; });
   }), [venue.closures, floorId, activeGraph, activeFloor.mapFeatures]);
   /** Every way the start changes: stop the route, keep the destination, and wait for Go (D051). */
-  function changeStart(roomId: string | null) { stopPlayback(); setRouteArmed(false); setSelectedTransitionId(null); setCustomStartId(roomId); setJourneyStarted(false); setPlaybackPhase('idle'); }
+  function changeStart(roomId: string | null) { quickPress.current += 1; setQuickAsk(null); stopPlayback(); setRouteArmed(false); setSelectedTransitionId(null); setCustomStartId(roomId); setJourneyStarted(false); setPlaybackPhase('idle'); }
   function togglePlayback() {
     noticePaused.current = false; setFloorNotice(null);
     if (floorNotice) dropFloorSentence();
@@ -942,18 +1002,13 @@ export function WayfindingApp({ entry, floorData, graph, contents, floorBundle, 
   const phoneRoute: PhoneRoute = !destinationRoom ? { state: 'none' }
     : !routeArmed ? { state: 'waiting', name: roomName(destinationRoom, language), onGo: () => goToRoom(destinationRoom.id) }
     : route?.status === 'ok' && routeSteps.length ? { state: 'ready', name: roomName(destinationRoom, language), meta: floorName(destinationRoom.floorId), floor: floorName(floorId), steps: routeSteps, index: Math.min(phoneStep, routeSteps.length - 1), change: phoneChange(Math.min(phoneStep, routeSteps.length - 1)), notes: phoneNotes, onStep: index => { audio.current?.stop(); goToStep(index); }, onEnd: endPhoneRoute, onListen: settings.voiceEnabled && audioSupported && !voiceMissing ? () => { setMuted(false); audio.current?.setMuted(false); routeVoice.speak(routeSteps[Math.min(phoneStep, routeSteps.length - 1)].text[language], language); } : null }
-    : { state: route || bundleLoadError ? 'failed' : 'finding', name: roomName(destinationRoom, language), reason: blockedMessage || route?.reason?.[language], onEnd: endPhoneRoute };
+    : { state: route || bundleLoadError ? 'failed' : 'finding', name: roomName(destinationRoom, language), reason: blockedMessage || noLiftMessage || route?.reason?.[language], onEnd: endPhoneRoute };
   // The code beside a route on a big screen (T307). The address holds both ends, so it needs a start that is a place; without a public address there is nothing a phone could open.
   const [scannedCode] = useState<ScannedCode | null>(() => entry?.address === 'point' && entry.hereId ? { type: 'qr-scan', item: entry.hereId } : entry?.address === 'route' && entry.destinationId ? { type: 'handoff', item: entry.destinationId } : null);
   const handoffBase = isScreen ? venue.settings.publicBaseUrl : null;
   const handoffUrl = handoffBase && route?.status === 'ok' && startRoom && destinationRoom ? handoffBase + routeLinkPath({ start: startRoom.id, destination: destinationRoom.id, via: crossFloor ? selectedTransitionId : null, accessibleOnly, language }) : null;
   const handoff = handoffUrl && destinationRoom ? <HandoffCode url={handoffUrl} name={roomName(destinationRoom, language)} language={language} docked={lowReach} /> : null;
   const closeSignLanguage = useCallback(() => setSignLanguageRoomId(null), []);
-  const closeTransitionChoice = useCallback(() => {
-    setSelectedTransitionId(null);
-    setDestinationId(null); setRouteArmed(false);
-  }, []);
-  const chooseTransition = useCallback((transitionId: TransitionChoice['transitionId']) => setSelectedTransitionId(transitionId), []);
 
   // Room pop-up (D034): the selected room, or in Follow view the route destination (compact label growing into the card on approach).
   const popupBridge = useState(createPopupBridge)[0];
@@ -985,24 +1040,32 @@ export function WayfindingApp({ entry, floorData, graph, contents, floorBundle, 
   const curatedFloorEmpty = useMemo(() => filterSteppable(listedFloorRooms, floorCuration).length === 0, [listedFloorRooms, floorCuration]);
   const low = useLowReach({ on: lowReach, language, rooms: steppable, selectedId, destinationId, floorId, onSelectRoom: selectRoom, padBridge, reducedMotion });
   const stripPct = settings.lowReachStripHeight ?? DEFAULT_SETTINGS.lowReachStripHeight;
+  // One view at a time (D167): the place's card while it is open or asking, then the panels the visitor opened, then the way, then find.
+  const lowView: LowReachView = choice || (selected && !(routeArmed && selectedId === destinationId)) ? 'place' : low.moveOpen ? 'move' : routeArmed && destinationId && !showTransitionChoice ? 'way' : low.offersOpen && shownOffers.length ? 'offers' : 'find';
+  // Its search shows every floor's pictures.
+  useEffect(() => { if (lowReach) for (const directory of directories) if (!graphIsCurrent(directory.floor.id)) void ensureFloorBundle(directory.floor.id).catch(error => setBundleLoadError(String(error))); }, [lowReach, directories, ensureFloorBundle]); // eslint-disable-line react-hooks/exhaustive-deps
   const routeReady = route?.status === 'ok' && playbackParts.length > 0;
-  // The strip's scrubber mounts when its section opens, after playback may already be running: bring its thumb to the live position.
+  // The strip's scrubber mounts with the way view, after playback may already be running: bring its thumb to the live position.
   useEffect(() => {
-    if (!lowReach || low.tab !== 'route') return;
+    if (!lowReach || lowView !== 'way') return;
     if (phaseRef.current === 'playing' && !hold.current.still) scrubberHandle.current?.run(liveProgress.current, (1 - liveProgress.current) * durationRef.current);
     else scrubberHandle.current?.set(liveProgress.current);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [lowReach, low.tab, routeReady, playbackPhase === 'idle']);
-  // With a published list the options are its tree (D163); without one they are the floor's room categories, as before.
-  const categoryOptions = useMemo(() => venue.categories?.length
-    ? categoryChoices(categoryTree([...listedFloorRooms, ...floorMarkers], venue.categories), language).map(({ id, label }) => ({ id, label }))
-    : categories.map(item => ({ id: item, label: t(language, categoryKeys[item]) })), [categories, listedFloorRooms, floorMarkers, venue.categories, language]);
-  const popupCardProps = popupRoom ? { room: popupRoom, content: popupContent, floor: activeFloor.floor, language, audioSupported, voiceMissing, voiceAllowed: settings.voiceEnabled, onClose: () => { setSelectedId(null); setSignLanguageRoomId(null); setFollowPopupClosed(true); }, onDestination: () => goToRoom(popupRoom.id), closureNote: closureNoteFor(popupRoom.id), hasSimilar: similarTo(popupRoom).length > 0, onStart: () => { changeStart(popupRoom.id); setMode('navigate'); }, speech: cardControls, onSpeak: () => { if (phaseRef.current !== 'playing') cardSpeech.speak(speechText, language); }, onStop: () => cardSpeech.stop(), onSignLanguage: () => setSignLanguageRoomId(popupRoom.id) } : null;
+  }, [lowReach, lowView, routeReady, playbackPhase === 'idle']);
+  /** The card's close button: it also withdraws the question it was asking. */
+  function closeCard() { if (showTransitionChoice) closeTransitionChoice(); setSelectedId(null); setSignLanguageRoomId(null); setFollowPopupClosed(true); }
+  const popupCardProps = popupRoom ? { room: popupRoom, content: popupContent, floor: activeFloor.floor, language, audioSupported, voiceMissing, voiceAllowed: settings.voiceEnabled, onClose: closeCard, choice: popupRoom.id === destinationId ? choice : undefined, onDestination: () => goToRoom(popupRoom.id), closureNote: closureNoteFor(popupRoom.id), hasSimilar: similarTo(popupRoom).length > 0, onStart: () => { changeStart(popupRoom.id); setMode('navigate'); }, speech: cardControls, onSpeak: () => { if (phaseRef.current !== 'playing') cardSpeech.speak(speechText, language); }, onStop: () => cardSpeech.stop(), onSignLanguage: () => setSignLanguageRoomId(popupRoom.id) } : null;
 
+  // The same card on the main screen and in the Low reach strip.
+  const routeCard = destinationRoom && <RouteCard language={language} placeName={roomName(destinationRoom, language)} state={kbRoute === 'ready' ? 'ready' : kbRoute === 'failed' ? 'failed' : 'finding'} reason={blockedMessage || noLiftMessage || route?.reason?.[language] || (route ? undefined : bundleLoadError ?? undefined)}
+            steps={routeSteps} index={captionIndex} onward={captionOnward} quiet={kbDriven} captions={settings.captionsEnabled && captionsOn} phase={playbackPhase} reducedMotion={reducedMotion} partial={partialRoute} detour={detour ? detourSentence(detour, closedLanding(detour), language) : undefined}
+            notes={{ distance: route?.status === 'ok' && route.distanceUnit === 'meter' ? `${Math.round(route.distance)} ${t(language, 'meters')}` : t(language, 'routeOnPlan'), drawing: selectedRoutingGraph?.routingPolicy === 'drawing-based', start: startRoom?.navigationNote?.[language], destination: destinationRoom.navigationNote?.[language], floorChange: routeInstructions.some(instruction => ['stairs', 'elevator', 'escalator'].includes(instruction.type)) ? transitionInstruction?.text[language] ?? floorName(destinationRoom.floorId) : undefined }}
+            wholeMap={wholeMap} wholeMapAction={lowReach} onWholeMap={() => { if (!lowReach) setFollowView(value => !value); else { setFollowCamera(false); setZoom(1); setReset(value => value + 1); } }} onToggle={togglePlayback} onReplay={() => setRouteRequest(count => count + 1)} onEnd={endShownRoute}
+            scrubber={playbackParts.length > 0 && playbackPhase !== 'idle' ? <RouteScrubber parts={playbackParts} language={language} rtl={getDirection(language) === 'rtl'} value={playbackProgress} handle={scrubberHandle} floorLabel={floorLabelFor} onScrubStart={beginScrub} onScrub={seekTo} onScrubEnd={endScrub} /> : null} />;
   return <OfferMarksProvider value={offerMarks}><div className="wayfinding-app" dir={getDirection(language)} data-language={language} data-low-reach={lowReach ? '' : undefined} data-phone={phone ? '' : undefined} data-floor-notice={floorNotice ? '' : undefined} data-route-screen={routeScreen ? '' : undefined} data-directory-open={directoryCollapsed ? undefined : ''} style={{ '--lr-strip-pct': stripPct } as React.CSSProperties}>
     <KeyboardNav key={`kb-${visit}`} language={language} rooms={listedAllRooms} destination={destinationRoom ? { name: roomName(destinationRoom, language), code: destinationRoom.code } : null} route={kbRoute} steps={kbSteps} stepIndex={captionIndex} playing={playbackPhase === 'playing'} resetToken={kioskResets} resetFocus={kbReset} onChoose={id => { track('place-from-search', id); goToRoom(id); }} onStep={goToStep} />
     {!phone && !routeScreen && <a className="skip-link" href="#directory" onClick={event => { event.preventDefault(); document.querySelector<HTMLElement>('[data-testid="search-open"]')?.click(); }}>{t(language, 'skipToDirectory')}</a>}
-    {lowReach && <a className="skip-link" href="#lr-room-search" onClick={event => { event.preventDefault(); low.setTab('rooms'); requestAnimationFrame(() => document.getElementById('lr-room-search')?.focus()); }}>{t(language, 'skipToDirectory')}</a>}
+    {lowReach && <a className="skip-link" href="#lr-room-search" onClick={event => { event.preventDefault(); if (lowView !== 'find') { if (selectedId) closeCard(); low.setMoveOpen(false); low.setOffersOpen(false); if (destinationId) endRoute(); } requestAnimationFrame(() => document.getElementById('lr-room-search')?.focus()); }}>{t(language, 'skipToDirectory')}</a>}
     {!phone && <LowReachToggle language={language} />}
     <header className="app-header"><a className="brand" href="#main-content" aria-label={t(language, 'appTitle')}><span className="brand-icon"><img src="/academy-logo.webp" alt="" /></span><span><strong><SignLabel text={c.brand} language={language} /></strong><small><SignLabel text={c.wayfinding} language={language} /></small></span></a>
       <div className="header-actions">
@@ -1013,56 +1076,54 @@ export function WayfindingApp({ entry, floorData, graph, contents, floorBundle, 
     <main id="main-content" className={`main-layout ${directoryCollapsed ? 'directory-collapsed' : ''}`}>
       {bundleLoadError && <p role="alert" data-testid="bundle-load-error">{bundleLoadError}</p>}
       {routeArmed && destinationId && !route && (!graphIsCurrent(startFloorId) || (crossFloor && !graphIsCurrent(destinationRoom?.floorId ?? ''))) && !bundleLoadError && <p role="status" className="sr-only" data-testid="route-data-loading">{t(language, 'loading')}</p>}
-      {!phone && <PlaceSearch language={language} title={c.welcome} open={!directoryCollapsed} onOpen={() => { setMode('browse'); setDirectoryCollapsed(false); }} onClose={() => setDirectoryCollapsed(true)}>{close => <PlacePanel language={language} open={!directoryCollapsed} onClose={close} title={c.welcome} building={buildingId}
+      {!phone && <PlaceSearch language={language} title={c.welcome} open={!directoryCollapsed} onOpen={() => { quickPress.current += 1; setQuickAsk(null); setMode('browse'); setDirectoryCollapsed(false); }} onClose={() => setDirectoryCollapsed(true)}>{close => <PlacePanel language={language} open={!directoryCollapsed} onClose={close} title={c.welcome} building={buildingId}
         tab={tab} onTab={setMode} spacesLabel={c.spaces} offersLabel={offersLabel} offers={shownOffers.length ? <OfferList language={language} label={offersLabel} items={shownOffers} onChoose={goToOffer} /> : null}
         floors={availableFloors.map(option => ({ id: option.id, name: option.name[language] }))} here={startRoom?.floorId ?? originFloorId} query={query} onQuery={setQuery} startName={startRoom ? roomName(startRoom, language) : defaultStartLabel}
         places={listedAllRooms as Room[]} found={found} selectedId={selectedId} onChoose={openResult}
         content={room => allContents.find(item => item.id === room.contentRef)} floorRooms={id => bundles.find(bundle => bundle.floorData.floor.id === id)?.floorData.rooms ?? []} emptyText={t(language, rooms.length ? 'noResults' : 'noRooms')}
-        journey={<div className="navigation-panel"><div className="journey-fields"><label htmlFor="start-room"><span className="start-dot" /><SignLabel text={t(language, 'start')} language={language} /></label><select id="start-room" value={customStartId ?? ''} onChange={event => changeStart(event.target.value || null)} data-testid="start-select"><option value="">{defaultStartLabel}</option>{startOptions.map(room => <option key={room.id} value={room.id}>{optionLabel(room)}</option>)}</select><label htmlFor="destination-room"><MapPin size={14} /><SignLabel text={t(language, 'destination')} language={language} /></label><select id="destination-room" value={destinationId ?? ''} onChange={event => { const roomId = event.target.value || null; setSelectedTransitionId(null); setDestinationId(roomId); setRouteArmed(!!roomId); setSelectedId(roomId); }} data-testid="destination-select"><option value="">{t(language, 'chooseDestination')}</option>{destinationOptions.map(room => <option key={room.id} value={room.id} disabled={!!destinationBlock(room)}>{optionLabel(room)}{destinationBlock(room) ? ` · ${blockLabel(room, language)}` : ''}</option>)}</select>{destinationId && !routeArmed && <button type="button" className="secondary-button route-go" onClick={() => goToRoom(destinationId)} data-testid="route-go"><SignLabel text={t(language, 'goRoute')} language={language} /></button>}</div>{!customStartId && !screenPlace && !kioskNode && <p className="inline-note" data-testid="kiosk-status"><Info size={15} />{t(language, defaultStartRoom ? 'planningOriginNote' : 'kioskUnconfigured')}</p>}<label className="checkbox-label"><input type="checkbox" checked={accessibleOnly} onChange={event => setAccessibleOnly(event.target.checked)} /><SignLabel text={t(language, 'accessibleOnly')} language={language} /></label><button className="text-button reset-start" onClick={() => changeStart(null)}><SignLabel text={t(language, kioskNode ? 'clearStart' : 'restoreDefaultStart')} language={language} /></button>{(destinationId || selectedTransitionId) && <button type="button" className="secondary-button clear-route" onClick={() => { setSelectedTransitionId(null); setDestinationId(null); setRouteArmed(false); }} data-testid="clear-route"><RotateCcw size={15} aria-hidden="true" /><SignLabel text={t(language, 'resetRoute')} language={language} /></button>}</div>} />}</PlaceSearch>}
+        journey={<div className="navigation-panel"><div className="journey-fields"><label htmlFor="start-room"><span className="start-dot" /><SignLabel text={t(language, 'start')} language={language} /></label><select id="start-room" value={customStartId ?? ''} onChange={event => changeStart(event.target.value || null)} data-testid="start-select"><option value="">{defaultStartLabel}</option>{startOptions.map(room => <option key={room.id} value={room.id}>{optionLabel(room)}</option>)}</select><label htmlFor="destination-room"><MapPin size={14} /><SignLabel text={t(language, 'destination')} language={language} /></label><select id="destination-room" value={destinationId ?? ''} onChange={event => { const roomId = event.target.value || null; quickPress.current += 1; setQuickAsk(null); setSelectedTransitionId(null); setDestinationId(roomId); setRouteArmed(!!roomId); setSelectedId(roomId); }} data-testid="destination-select"><option value="">{t(language, 'chooseDestination')}</option>{destinationOptions.map(room => <option key={room.id} value={room.id} disabled={!!destinationBlock(room)}>{optionLabel(room)}{destinationBlock(room) ? ` · ${blockLabel(room, language)}` : ''}</option>)}</select>{destinationId && !routeArmed && <button type="button" className="secondary-button route-go" onClick={() => goToRoom(destinationId)} data-testid="route-go"><SignLabel text={t(language, 'goRoute')} language={language} /></button>}</div>{!customStartId && !screenPlace && !kioskNode && <p className="inline-note" data-testid="kiosk-status"><Info size={15} />{t(language, defaultStartRoom ? 'planningOriginNote' : 'kioskUnconfigured')}</p>}<label className="checkbox-label"><input type="checkbox" checked={accessibleOnly} onChange={event => setAccessibleOnly(event.target.checked)} /><SignLabel text={t(language, 'accessibleOnly')} language={language} /></label><button className="text-button reset-start" onClick={() => changeStart(null)}><SignLabel text={t(language, kioskNode ? 'clearStart' : 'restoreDefaultStart')} language={language} /></button>{(destinationId || selectedTransitionId) && <button type="button" className="secondary-button clear-route" onClick={() => { setSelectedTransitionId(null); setDestinationId(null); setRouteArmed(false); }} data-testid="clear-route"><RotateCcw size={15} aria-hidden="true" /><SignLabel text={t(language, 'resetRoute')} language={language} /></button>}</div>} />}</PlaceSearch>}
       <section className="map-workspace" aria-label={t(language, 'map')}>
         <div className="map-canvas" data-testid="floor-map" data-drawing-ready={readyDrawing === activeFloor.floor.mapAsset}>
           <FloorMap margin={phone || lowReach ? 1 : MAP_GROUND_MARGIN} closureMarks={closureMarks} light={phone} here={entry?.hereId && startRoom?.id === entry.hereId && startRoom.floorId === floorId ? startRoom.centroid : null} pulseId={destinationPulseId} reducedMotion={reducedMotion} floor={activeFloor.floor} rooms={rooms} points={floorMarkers} contents={activeContents} mapFeatures={activeFloor.mapFeatures} language={language} selectedId={selectedId} onSelect={selectRoom} onDrawingReady={setReadyDrawing} route={floorRoute} frameRoute={frameRoute} visualRoute={visualRoute} reveal={staticReveal} liveReveal={liveReveal} playbackPhase={playbackPhase} followCamera={followCamera && !routeScreen} followView={followViewOn} scrubbing={scrubbing} asleep={mapAsleep} zoom={zoom} zoomNudge={zoomNudge} reset={reset} popupBridge={popupBridge} padBridge={lowReach ? padBridge : undefined} highlightId={lowReach ? low.highlightId : null} />
         </div>
         <div className="map-bottom-row"><div className="route-dock">
           <IdleNotice language={language} />
-          {detour && lowReach && <ClosureLine text={detourSentence(detour, closedLanding(detour), language)} />}
           {quickShown && !phone && !routeScreen && <div className="quick-wide"><QuickPlaces key={`quick-${visit}-${reset}`} {...quickProps} offers={offersButton} /></div>}
-          {lowReach && settings.captionsEnabled && captionsOn && routeSteps.length > 0 && playbackParts.length > 0 && playbackPhase !== 'idle' && <RouteCaptions steps={routeSteps} index={captionIndex} onward={captionOnward} language={language} rtl={getDirection(language) === 'rtl'} quiet={kbDriven} />}
-          {routeScreen && destinationRoom && <RouteCard language={language} placeName={roomName(destinationRoom, language)} state={kbRoute === 'ready' ? 'ready' : kbRoute === 'failed' ? 'failed' : 'finding'} reason={blockedMessage || route?.reason?.[language] || (route ? undefined : bundleLoadError ?? undefined)}
-            steps={routeSteps} index={captionIndex} onward={captionOnward} quiet={kbDriven} captions={settings.captionsEnabled && captionsOn} phase={playbackPhase} reducedMotion={reducedMotion} partial={partialRoute} detour={detour ? detourSentence(detour, closedLanding(detour), language) : undefined}
-            notes={{ distance: route?.status === 'ok' && route.distanceUnit === 'meter' ? `${Math.round(route.distance)} ${t(language, 'meters')}` : t(language, 'routeOnPlan'), drawing: selectedRoutingGraph?.routingPolicy === 'drawing-based', start: startRoom?.navigationNote?.[language], destination: destinationRoom.navigationNote?.[language], floorChange: routeInstructions.some(instruction => ['stairs', 'elevator', 'escalator'].includes(instruction.type)) ? transitionInstruction?.text[language] ?? floorName(destinationRoom.floorId) : undefined }}
-            wholeMap={wholeMap} onWholeMap={() => setFollowView(value => !value)} onToggle={togglePlayback} onReplay={() => setRouteRequest(count => count + 1)} onEnd={endShownRoute}
-            scrubber={playbackParts.length > 0 && playbackPhase !== 'idle' ? <RouteScrubber parts={playbackParts} language={language} rtl={getDirection(language) === 'rtl'} value={playbackProgress} handle={scrubberHandle} floorLabel={floorLabelFor} onScrubStart={beginScrub} onScrub={seekTo} onScrubEnd={endScrub} /> : null} />}
+          {routeScreen && routeCard}
           </div>
           {!lowReach && !(phone && routeArmed) && !(routeScreen && !wholeMap) && <FloorSwitch language={language} floors={availableFloors.map(option => ({ id: option.id, name: option.name[language] }))} floorId={floorId} onChange={changeFloor} />}
         </div>
         {quickShown && !phone && !routeScreen && (playbackPhase === 'idle' || playbackPhase === 'stopped' || playbackPhase === 'ready') && <div className="quick-phone"><QuickPlaces key={`quick-phone-${visit}-${reset}`} {...quickProps} offers={offersButton} /></div>}
         {!(routeScreen && !wholeMap) && <div className="map-control-stack" role="group" aria-label={t(language, 'mapControls')}><button onClick={() => zoomBy(1.2)} aria-label={t(language, 'zoomIn')}><Plus size={20} /></button><button onClick={() => zoomBy(1 / 1.2)} aria-label={t(language, 'zoomOut')}><Minus size={20} /></button><span /><button onClick={() => { setZoom(1); setReset(value => value + 1); }} aria-label={t(language, 'resetView')}><LocateFixed size={19} /></button></div>}
         {!lowReach && handoff}
-        {shownPopupRoom && !lowReach && !phone && <RoomPopup bridge={popupBridge} voiceAllowed={settings.voiceEnabled} room={shownPopupRoom} content={shownPopupContent} floor={activeFloor.floor} language={language} audioSupported={audioSupported} voiceMissing={voiceMissing} takeFocus={shownPopupRoom === selected && shownPopupRoom.id !== destinationId} destinationLabel={followViewOn && shownPopupRoom.id === destinationId && !cardExpanded} minimized={routeInProgress && shownPopupRoom.id === destinationId && !cardExpanded} onExpand={() => setCardExpanded(true)} paused={playbackPhase === 'paused'} scrubbing={scrubbing} reducedMotion={reducedMotion} layoutKey={`${playbackPhase}-${directoryCollapsed}-${routeScreen}-${wholeMap}`} onClose={() => { setSelectedId(null); setSignLanguageRoomId(null); setFollowPopupClosed(true); }} onDestination={() => goToRoom(shownPopupRoom.id)} closureNote={closureNoteFor(shownPopupRoom.id)} hasSimilar={similarTo(shownPopupRoom).length > 0} onStart={() => { changeStart(shownPopupRoom.id); setMode('navigate'); if (routeScreen) setDirectoryCollapsed(false); /* the card goes: route planning, with its Go button, takes its place */ }} speech={cardControls} onSpeak={() => { if (phaseRef.current !== 'playing') cardSpeech.speak(speechText, language); }} onStop={() => cardSpeech.stop()} onSignLanguage={() => setSignLanguageRoomId(shownPopupRoom.id)} arrived={routeScreen && playbackPhase === 'complete' && shownPopupRoom.id === destinationId} />}
-        <QuickActions key={`qa-${visit}`} phone={phone} language={language} zoom={zoom} onMapZoom={setZoom} captionsAllowed={settings.captionsEnabled} voiceAllowed={settings.voiceEnabled} brailleAllowed={settings.brailleEnabled ?? false} signsAllowed={settings.signsEnabled ?? false} audioSupported={audioSupported} voiceMissing={voiceMissing} />
+        {shownPopupRoom && !lowReach && !phone && <RoomPopup bridge={popupBridge} voiceAllowed={settings.voiceEnabled} room={shownPopupRoom} content={shownPopupContent} floor={activeFloor.floor} language={language} audioSupported={audioSupported} voiceMissing={voiceMissing} takeFocus={shownPopupRoom === selected && shownPopupRoom.id !== destinationId} destinationLabel={!choice && followViewOn && shownPopupRoom.id === destinationId && !cardExpanded} minimized={routeInProgress && shownPopupRoom.id === destinationId && !cardExpanded} onExpand={() => setCardExpanded(true)} paused={playbackPhase === 'paused'} scrubbing={scrubbing} reducedMotion={reducedMotion} layoutKey={`${playbackPhase}-${directoryCollapsed}-${routeScreen}-${wholeMap}`} onClose={closeCard} choice={shownPopupRoom.id === destinationId ? choice : undefined} onDestination={() => goToRoom(shownPopupRoom.id)} closureNote={closureNoteFor(shownPopupRoom.id)} hasSimilar={similarTo(shownPopupRoom).length > 0} onStart={() => { changeStart(shownPopupRoom.id); setMode('navigate'); if (routeScreen) setDirectoryCollapsed(false); /* the card goes: route planning, with its Go button, takes its place */ }} speech={cardControls} onSpeak={() => { if (phaseRef.current !== 'playing') cardSpeech.speak(speechText, language); }} onStop={() => cardSpeech.stop()} onSignLanguage={() => setSignLanguageRoomId(shownPopupRoom.id)} arrived={routeScreen && playbackPhase === 'complete' && shownPopupRoom.id === destinationId} />}
+        <QuickActions key={`qa-${visit}`} phone={phone} language={language} onLanguage={setLanguage} zoom={zoom} onMapZoom={setZoom} captionsAllowed={settings.captionsEnabled} voiceAllowed={settings.voiceEnabled} brailleAllowed={settings.brailleEnabled ?? false} signsAllowed={settings.signsEnabled ?? false} audioSupported={audioSupported} voiceMissing={voiceMissing} />
       </section>
       {phone && <PhoneSheet language={language} here={entry?.hereId && startRoom?.id === entry.hereId ? roomName(startRoom, language) : null} startName={startRoom ? roomName(startRoom, language) : defaultStartLabel} startNote={!customStartId && defaultStartRoom && !kioskNode ? t(language, 'planningOriginNote') : null} notice={entry?.notice && !destinationId ? p(language, entry.notice === 'code-retired' ? 'retired' : 'changed') : null}
         resume={resumePlace && resumeRoute ? { name: roomName(resumePlace, language), onContinue: () => { setAccessibleOnly(resumeRoute.accessibleOnly); goToRoom(resumePlace.id); }, onForget: () => { forgetRoute(); setResumeRoute(null); } } : null}
         floors={availableFloors.map(option => ({ id: option.id, name: option.name[language] }))} floorId={floorId} onFloor={id => { void changeFloor(id); }} query={query} onQuery={setQuery} places={results} placeMeta={place => isPointPlace(place) ? place.code : `${place.code} · ${floorName(place.floorId)}`} onPlace={openResult} accessibleOnly={accessibleOnly} onAccessibleOnly={setAccessibleOnly}
-        card={popupCardProps && !(routeArmed && selectedId === destinationId) ? <DockedRoomCard {...popupCardProps} takeFocus /> : null} route={phoneRoute} offers={shownOffers.length ? { label: offersLabel, items: shownOffers, onChoose: goToOffer } : null} quick={<QuickPlaces key={`quick-ph-${visit}-${reset}`} {...quickProps} />}
+        card={popupCardProps && (showTransitionChoice || !(routeArmed && selectedId === destinationId)) ? <DockedRoomCard {...popupCardProps} takeFocus /> : null} route={phoneRoute} offers={shownOffers.length ? { label: offersLabel, items: shownOffers, onChoose: goToOffer } : null} quick={<QuickPlaces key={`quick-ph-${visit}-${reset}`} {...quickProps} />}
         ad={venue.settings.adsOnPhones && venue.ads.length > 0 && readyDrawing ? <PhoneAd ads={venue.ads} language={language} /> : null} />}
     </main>
-    <div className="sr-only" aria-live="polite" aria-atomic="true" data-testid="live-status">{selected && !phone ? `${t(language, 'selectedRoom')}: ${roomName(selected, language)}, ${selected.code}.` : ''} {route && route.status !== 'ok' && !blocked ? route.reason?.[language] : ''} {muted ? t(language, 'audioMuted') : ''} {low.announcement} {floorNotice ? `${t(language, 'floorNoticeGoing')} ${floorName(floorNotice.floorId)}.` : ''}</div>
+    <div className="sr-only" aria-live="polite" aria-atomic="true" data-testid="live-status">{selected && !phone ? `${t(language, 'selectedRoom')}: ${roomName(selected, language)}, ${selected.code}.` : ''} {quickQuestion?.sentence} {route && route.status !== 'ok' && !blocked ? route.reason?.[language] : ''} {muted ? t(language, 'audioMuted') : ''} {low.announcement} {floorNotice ? `${t(language, 'floorNoticeGoing')} ${floorName(floorNotice.floorId)}.` : ''}</div>
     {floorNotice && <FloorChangeNotice floorName={floorName(floorNotice.floorId)} language={language} rtl={getDirection(language) === 'rtl'} reducedMotion={reducedMotion} onContinue={continueAfterNotice} busy={routeVoice.pending} onGone={() => setFloorNotice(null)} />}
-    {lowReach && <LowReachStrip language={language} tab={low.tab} onTab={low.setTab} hasRoom={!!popupCardProps} offersLabel={shownOffers.length ? offersLabel : null} onLanguage={setLanguage} onStartOver={resetKiosk} quick={<QuickPlaces key={`quick-lr-${visit}-${reset}`} {...quickProps} />} panes={{
-      offers: <OfferList language={language} label={offersLabel} items={shownOffers} onChoose={goToOffer} />,
-      rooms: <RoomsPane language={language} floors={availableFloors.map(option => ({ id: option.id, name: option.name[language] }))} floorId={floorId} onFloor={id => { void changeFloor(id); }} query={query} onQuery={setQuery} category={category} onCategory={setCategory} categories={categoryOptions} accessibleOnly={accessibleOnly} onAccessibleOnly={setAccessibleOnly} rooms={results} selectedId={selectedId} highlightId={low.highlightId} onSelectRoom={openResult} categoryLabel={room => isPointPlace(room) ? '' : `${t(language, categoryKeys[room.category])}${searching ? ` · ${floorName(room.floorId)}` : ''}`} />,
-      map: <MapPane language={language} bridge={padBridge} reduced={reducedMotion} onHome={() => { setZoom(1); setReset(value => value + 1); }} highlightName={low.highlighted ? `${roomName(low.highlighted, language)} · ${low.highlighted.code}` : null} canStep={steppable.length > 0} stepReason={steppable.length > 0 ? null : t(language, curatedFloorEmpty ? 'lrStepNoCurated' : 'lrNoRoomsToStep')} onPrevious={() => low.step(-1)} onNext={() => low.step(1)} onSelect={low.selectHighlighted} search={query.trim() ? { query: query.trim(), rooms: steppable.length, onClear: () => setQuery('') } : null} />,
-      route: <RoutePane handoff={handoff} language={language} hasRoute={routeReady} playing={playbackPhase === 'playing'} canPlay={playbackPhase !== 'complete'} onToggle={togglePlayback} onStop={stopPlayback} onPreviousStep={() => goToStep(captionIndex - 1)} onNextStep={() => goToStep(captionIndex + 1)} stepsAvailable={routeSteps.length > 0} muted={muted} voiceAllowed={settings.voiceEnabled} audioSupported={audioSupported} onMute={() => setMuted(value => !value)} captionsAllowed={settings.captionsEnabled} captionsOn={captionsOn} onCaptions={() => a11yStore.set({ captions: !captionsOn })} captionSize={captionSize} onCaptionSize={() => a11yStore.set({ captionSize: (captionSize + 1) % 3 })}
-        summary={destinationRoom ? <>{roomName(destinationRoom, language)} · <bdi>{destinationRoom.code}</bdi></> : null}
-        scrubber={playbackParts.length > 0 && playbackPhase !== 'idle' ? <RouteScrubber parts={playbackParts} language={language} rtl={getDirection(language) === 'rtl'} value={playbackProgress} handle={scrubberHandle} floorLabel={floorLabelFor} onScrubStart={beginScrub} onScrub={seekTo} onScrubEnd={endScrub} /> : null} />,
-      room: popupCardProps ? <DockedRoomCard {...popupCardProps} takeFocus /> : null,
-    }} />}
+    {lowReach && <LowReachStrip language={language} view={lowView} selectedId={selectedId} muted={muted} onMute={() => setMuted(value => !value)}
+      onStartOver={press => { low.setMoveOpen(false); low.setOffersOpen(false); setQuery(''); setCategory('all'); resetKiosk(press); }}
+      onMove={lowView === 'find' || lowView === 'way' ? () => low.setMoveOpen(true) : undefined}
+      floors={lowView === 'find' || lowView === 'move' ? <FloorSwitch language={language} floors={availableFloors.map(option => ({ id: option.id, name: option.name[language] }))} floorId={floorId} onChange={changeFloor} /> : null}>
+      {lowView === 'find' && <FindPane language={language} lang={<LanguageSwitch language={language} onChange={setLanguage} />} query={query} onQuery={setQuery} category={category} onCategory={setCategory}
+        quick={<QuickPlaces key={`quick-lr-${visit}-${reset}`} {...quickProps} offers={shownOffers.length ? { label: offersLabel, onOpen: () => low.setOffersOpen(true) } : undefined} />}
+        places={[...listedFloorRooms, ...floorMarkers]} results={results} floors={availableFloors.map(option => ({ id: option.id, name: option.name[language] }))} floorId={floorId} selectedId={selectedId} highlightId={low.highlightId} onChoose={openResult} accessibleOnly={accessibleOnly} onAccessibleOnly={setAccessibleOnly}
+        content={room => allContents.find(item => item.id === room.contentRef)} floorRooms={id => bundles.find(bundle => bundle.floorData.floor.id === id)?.floorData.rooms ?? []} />}
+      {lowView === 'place' && popupCardProps && <DockedRoomCard {...popupCardProps} headExtra={<LanguageSwitch language={language} onChange={setLanguage} />} takeFocus />}
+      {lowView === 'way' && <div className="lr-way"><div className="lr-way-lang"><LanguageSwitch language={language} onChange={setLanguage} /></div>{routeCard}{handoff}</div>}
+      {lowView === 'offers' && <><ViewHead language={language} title={offersLabel} onBack={() => low.setOffersOpen(false)} lang={<LanguageSwitch language={language} onChange={setLanguage} />} /><OfferList language={language} label={offersLabel} items={shownOffers} onChoose={goToOffer} /></>}
+      {lowView === 'move' && <><ViewHead language={language} title={t(language, 'lrMove')} hint={t(language, 'lrMoveHelp')} onBack={() => low.setMoveOpen(false)} lang={<LanguageSwitch language={language} onChange={setLanguage} />} />
+        <MapPane language={language} bridge={padBridge} reduced={reducedMotion} onHome={() => { setZoom(1); setReset(value => value + 1); }} highlightName={low.highlighted ? `${roomName(low.highlighted, language)} · ${low.highlighted.code}` : null} canStep={steppable.length > 0} stepReason={steppable.length > 0 ? null : t(language, curatedFloorEmpty ? 'lrStepNoCurated' : 'lrNoRoomsToStep')} onPrevious={() => low.step(-1)} onNext={() => low.step(1)} onSelect={low.selectHighlighted} search={query.trim() ? { query: query.trim(), rooms: steppable.length, onClear: () => setQuery('') } : null} /></>}
+    </LowReachStrip>}
     {signLanguageRoom && signLanguageContent?.signLanguageVideo?.url && <SignLanguageDialog room={signLanguageRoom} video={signLanguageContent.signLanguageVideo} language={language} onClose={closeSignLanguage} />}
     <UsageTracking scanned={scannedCode} resetMarker={`${visit}:${kioskResets}`} startedRoute={{ destinationId, ready: route?.status === 'ok' }} />
     <ScreenIdle playing={playbackPhase === 'playing' || !!floorNotice} routeOpen={route?.status === 'ok' && (playbackPhase === 'paused' || playbackPhase === 'complete')} speech={cardSpeech} reducedMotion={reducedMotion} settled={!!readyDrawing} onRest={startOver} onMapAsleep={setMapAsleep} />
-    {showTransitionChoice && <TransitionChoiceDialog language={language} options={choiceOptions} startLabel={startRoom ? roomName(startRoom, language) : defaultStartLabel} destinationFloor={floorName(destinationRoom?.floorId ?? "") ?? destinationRoom?.floorId ?? ''} onChoose={chooseTransition} onClose={closeTransitionChoice} />}
     {closureDialogOpen && destinationRoom && <MaintenanceDialog language={language} title={roomName(destinationRoom, language)} message={closureMessage} places={offered} onChoose={goToRoom} onNewRoute={interrupted && !cutOff ? takeNewRoute : undefined} onClose={closeTransitionChoice} />}
   </div></OfferMarksProvider>;
 }

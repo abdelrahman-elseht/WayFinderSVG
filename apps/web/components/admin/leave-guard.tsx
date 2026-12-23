@@ -4,7 +4,6 @@
 // Does not own: what counts as unsaved or how it is saved (CmsEditor.tsx, venue/venue-cms.tsx, KioskSettingsPanel.tsx).
 // Tests: tests/integration/cms-leave.test.tsx
 import { useEffect, useRef, type KeyboardEvent } from 'react';
-import { Bi } from './CmsFields';
 import { navigate } from './navigate';
 
 /** Set once the visitor has answered: the browser then has nothing left to ask. */
@@ -22,9 +21,10 @@ export function useLeaveGuard(unsaved: boolean) {
   }, [unsaved]);
 }
 
-export function LeaveDialog({ busy, error, onSave, onDiscard, onStay }: { busy: boolean; error: string; onSave: () => void; onDiscard: () => void; onStay: () => void }) {
+export function LeaveDialog({ language, busy, error, onSave, onDiscard, onStay }: { language: 'en' | 'ar'; busy: boolean; error: string; onSave: () => void; onDiscard: () => void; onStay: () => void }) {
   const stay = useRef<HTMLButtonElement>(null);
   const box = useRef<HTMLDivElement>(null);
+  const say = (en: string, ar: string) => language === 'ar' ? ar : en;
   useEffect(() => {
     const before = document.activeElement as HTMLElement | null;
     stay.current?.focus();
@@ -40,13 +40,13 @@ export function LeaveDialog({ busy, error, onSave, onDiscard, onStay }: { busy: 
   }
   return <div className="cms-leave">
     <div ref={box} className="cms-leave-box" role="alertdialog" aria-modal="true" aria-labelledby="cms-leave-title" aria-describedby="cms-leave-text" onKeyDown={keys}>
-      <h2 id="cms-leave-title"><Bi en="Unsaved changes" ar="تغييرات غير محفوظة" /></h2>
-      <p id="cms-leave-text"><Bi en="Leaving now loses the changes that are not saved." ar="المغادرة الآن تفقد التغييرات غير المحفوظة." /></p>
-      {error && <p className="cms-error">{error}</p>}
+      <h2 id="cms-leave-title">{say('Unsaved changes', 'تغييرات غير محفوظة')}</h2>
+      <p id="cms-leave-text">{say('Leaving now loses the changes that are not saved.', 'المغادرة الآن تفقد التغييرات غير المحفوظة.')}</p>
+      {error && <p className="cms-error" dir="auto">{error}</p>}
       <div className="cms-leave-actions">
-        <button type="button" className="cms-publish" disabled={busy} onClick={onSave}><Bi en="Save draft" ar="حفظ المسودة" /></button>
-        <button type="button" disabled={busy} onClick={onDiscard}><Bi en="Discard" ar="تجاهل" /></button>
-        <button ref={stay} type="button" disabled={busy} onClick={onStay}><Bi en="Stay" ar="البقاء" /></button>
+        <button type="button" className="cms-publish" disabled={busy} onClick={onSave}>{say('Save draft', 'حفظ المسودة')}</button>
+        <button type="button" disabled={busy} onClick={onDiscard}>{say('Discard', 'تجاهل')}</button>
+        <button ref={stay} type="button" disabled={busy} onClick={onStay}>{say('Stay', 'البقاء')}</button>
       </div>
     </div>
   </div>;

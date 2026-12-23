@@ -312,9 +312,8 @@ What is built is described in `docs/mall/`. This list is what is missing, unprov
 
 ## Route card (D164)
 - With reduced motion a route is complete at once, so the card opens on "You have arrived". The other steps are under All steps and on the progress line.
-- The card stays at or under 45% of the screen height for a route on one floor. With the largest text some long ones go over it: a partial route up to 64% (1366x768), a lift route to another floor up to 58% (1366x768). On narrow screens the card's text stops growing at a share of the screen's width.
+- The card stays at or under 45% of the screen height for a route on one floor. With the largest text some go over it: a one-floor route 46% (1366x768, English), a partial route up to 65% (1366x768), a lift route to another floor up to 59% (1366x768). On narrow screens the card's text stops growing at a share of the screen's width.
 - With the largest text, the room card of the destination often does not fit above the route card (1366x768, 640x900, and long routes on larger screens): only the label shows. In the worst cases not even the label fits.
-- With the largest text at 1366x768 and 640x900, the top of an opened All steps list goes under the header.
 - On arrival Low reach still shows "Go there" on the destination's card (seen in the browser). The phone's route sheet shows no destination card, so it has no such button.
 - A floor button pressed in Whole map ends the route, as a floor change did before.
 - Not checked on a touch screen or with a screen reader.
@@ -335,6 +334,24 @@ What is built is described in `docs/mall/`. This list is what is missing, unprov
 - A name is found from its start only: "kites" does not find a group named "Box kites".
 - Low reach still shows the tree as one select; its own design is a later part.
 
+
+## Low reach (D167)
+
+- `tests/e2e/low-reach.spec.ts` was updated for the new views but has not been run: it needs headed Chrome with throwaway stores.
+- Not checked: high contrast, a keyboard-only walk, a phone hand-off from the way view, a screen reader, a real kiosk, 4K, or a place with a logo or sign language video. Largest text was seen on an upright screen in Arabic only.
+- On a wide screen the way view leaves an empty band between the card and the bottom row.
+- The Arabic wording of the new labels has not been checked by an Arabic reader.
+
+## Accessibility panel (D165)
+
+- The Arabic wording of the panel and of the two lift sentences has not been checked by an Arabic reader.
+- In the dark and yellow modes the page's colour filter also covers the panel, so the small before/after pictures on the cards show filtered colours.
+- With the wheelchair card on, a route to another floor relies on a mapped lift link; nothing verifies that the way to it is step-free.
+- Not checked on a real touch kiosk, with a screen reader or a Braille display, or with a real closure published from the CMS.
+
+## Floor-change notice (D049)
+
+- During the "Going to First Floor" notice the first tap on Pause/Continue may only close the notice. Not reproduced on the big screen at 1920×1080 (2026-12-23): Continue continued and the notice closed. Not checked on the phone page, in Low reach or in portrait.
 
 ## Staff pages redesign, part 1 (D166)
 - Categories, Points, Offers, Ads, Closures, Map colours, Kiosk, Settings and Reports still have their old content, partly bilingual and with small controls, inside the new frame.

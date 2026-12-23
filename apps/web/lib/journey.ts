@@ -15,6 +15,8 @@ export interface JourneyInput extends RouteEnds {
   suppliedRouteGraph?: NavigationGraph;
   startFloorId: string; destinationFloorId: string;
   closures?: readonly RoutingClosure[];
+  /** The wheelchair rule: between floors the lift is the only way, even when it is closed or not mapped (the route then fails and says so). */
+  liftOnly?: boolean;
 }
 /** `transitionId` is the visitor's choice between floors; null on one floor, or when nothing joins the two. */
 export interface JourneyWay { transitionId: VerticalType | null; graph: NavigationGraph }
@@ -36,7 +38,9 @@ export function journeyOf(input: JourneyInput): Journey | null {
   if (!base) return null;
   const { graph, startNode, destinationNode } = routeEnds(base, input);
   const open = applyClosures(graph, closures);
-  const types = sameFloor ? [] : [...new Set(verticalLinks(open, startFloorId, destinationFloorId).map(edge => edge.pathType))];
+  const linked: VerticalType[] = sameFloor ? [] : [...new Set(verticalLinks(open, startFloorId, destinationFloorId).map(edge => edge.pathType))];
+  // Never the escalator instead: a closed or missing lift stays a lift way without a link.
+  const types: VerticalType[] = input.liftOnly && !sameFloor && verticalLinks(base, startFloorId, destinationFloorId).length ? ['elevator'] : linked;
   return {
     startNode, destinationNode, unsafeGeometry: unsafeGeometryFor(startFloorId, destinationFloorId),
     // Two floors that no lift or escalator joins still give one way, without a link, so the visitor is told there is no route.

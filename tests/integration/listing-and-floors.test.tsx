@@ -104,11 +104,11 @@ describe('hidden rooms are not offered in lists', () => {
     expect(destination.value).toBe('B03-GF-G-14'); expect(destination.selectedOptions[0].textContent).toContain('Lobby');
   });
 
-  it('a route to a listed room on the other floor still opens the transition dialog', async () => {
+  it('a route to a listed room on the other floor still asks lift or escalator, in its card', async () => {
     mount(); navigate();
     fireEvent.change(screen.getByTestId('destination-select'), { target: { value: 'B03-01-F-31' } });
-    expect(await screen.findByRole('dialog')).toBeTruthy();
-    expect(screen.getByTestId('transition-choice-escalator')).toBeTruthy();
+    expect(await screen.findByTestId('way-choice')).toBeTruthy();
+    expect(screen.getByTestId('way-escalator')).toBeTruthy();
   });
 
   it('the keyboard search does not offer hidden rooms, and lists listed ones', () => {
@@ -162,20 +162,18 @@ describe('the floor is chosen in one place per UI', () => {
     expect((screen.getByTestId('start-select') as HTMLSelectElement).value).toBe('B03-GF-G-05');
   });
 
-  it('Low reach: the floor buttons are in the Rooms section, not in the Map section, and change the floor', async () => {
+  it('Low reach: the floor buttons are in the strip\'s bottom row while finding and moving the map, and change the floor', async () => {
     mount(); fireEvent.click(screen.getByTestId('low-reach-toggle'));
-    const rooms = screen.getByTestId('lr-pane-rooms');
-    const floors = within(rooms).getByTestId('lr-floors'); expect(floors.contains(within(rooms).getByTestId('lr-floor-GF'))).toBe(true);
-    expect(within(rooms).getByTestId('lr-floor-GF').getAttribute('aria-pressed')).toBe('true');
-    expect(within(rooms).getByTestId('lr-count').textContent).toBe('30 rooms');
-    fireEvent.click(within(rooms).getByTestId('lr-floor-01')); await waitFor(() => expect(within(screen.getByTestId('lr-pane-rooms')).getByTestId('lr-floor-01').getAttribute('aria-pressed')).toBe('true'));
-    expect(browser.map.floor.id).toBe('01'); expect(within(screen.getByTestId('lr-pane-rooms')).getByTestId('lr-count').textContent).toBe('31 rooms');
+    const strip = screen.getByTestId('low-reach-strip');
+    expect(within(strip).getByTestId('floor-GF').getAttribute('aria-pressed')).toBe('true');
+    expect(screen.getAllByTestId('floor-switch')).toHaveLength(1);
+    expect(within(strip).getByTestId('lr-count').textContent).toBe('30 rooms');
+    fireEvent.click(within(strip).getByTestId('floor-01')); await waitFor(() => expect(within(strip).getByTestId('floor-01').getAttribute('aria-pressed')).toBe('true'));
+    expect(browser.map.floor.id).toBe('01'); expect(within(strip).getByTestId('lr-count').textContent).toBe('31 rooms');
     const ids = [...screen.getByTestId('lr-room-list').querySelectorAll('[data-room-id]')].map(node => node.getAttribute('data-room-id')!);
     for (const room of HIDDEN) expect(ids).not.toContain(room.id);
-    fireEvent.click(screen.getByTestId('lr-tab-map'));
-    const map = screen.getByTestId('lr-pane-map');
-    expect(within(map).queryByTestId('lr-floors')).toBeNull(); expect(map.querySelector('[data-testid^="lr-floor-"]')).toBeNull();
-    expect(within(map).getByTestId('step-next')).toBeTruthy(); // the pad and the stepper stay
-    expect(screen.getByTestId('lr-tab-map')).toBeTruthy();
+    fireEvent.click(within(strip).getByTestId('lr-move'));
+    expect(within(strip).getByTestId('floor-01')).toBeTruthy();
+    expect(within(strip).getByTestId('step-next')).toBeTruthy(); // the pad and the stepper stay
   });
 });

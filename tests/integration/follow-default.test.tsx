@@ -42,14 +42,16 @@ function renderApp() {
 }
 const chip = () => screen.queryByTestId('room-popup-chip');
 const toggle = () => screen.getByTestId('whole-map-toggle');
+// The button holds both labels in one place; the unseen one is marked off.
+const says = () => toggle().querySelector('.route-toggle-label > :not([data-off])')!.textContent;
 const run = (ms: number) => { now = ms; act(() => tick(now)); };
 
-it('starts a route in Follow view with the switch pressed and the destination card minimized', () => {
+it('starts a route in Follow view with the switch offering Whole map and the destination card minimized', () => {
   const floor = renderApp();
   fireEvent.change(screen.getByTestId('destination-select'), { target: { value: floor.rooms[0].id } });
   expect(captured.props.playbackPhase).toBe('playing');
   expect(captured.props.followView).toBe(true);
-  expect(toggle().getAttribute('aria-pressed')).toBe('false');
+  expect([says(), toggle().getAttribute('aria-pressed')]).toEqual(['Whole map', null]);
   expect(chip()).not.toBeNull();
   expect(screen.getAllByTestId('whole-map-toggle')).toHaveLength(1);
 });
@@ -59,32 +61,35 @@ it('switches to the normal view with one button and keeps the choice for the nex
   const select = screen.getByTestId('destination-select');
   fireEvent.change(select, { target: { value: floor.rooms[0].id } });
   fireEvent.click(toggle());
-  expect(toggle().getAttribute('aria-pressed')).toBe('true');
+  expect([says(), toggle().getAttribute('aria-pressed')]).toEqual(['Follow the route', null]);
   expect(captured.props.followView).toBe(false);
   fireEvent.click(screen.getByTestId('route-end'));
   fireEvent.change(select, { target: { value: floor.rooms[0].id } });
   expect(captured.props.playbackPhase).toBe('playing');
   expect(captured.props.followView).toBe(false);
-  expect(toggle().getAttribute('aria-pressed')).toBe('true');
+  expect([says(), toggle().getAttribute('aria-pressed')]).toEqual(['Follow the route', null]);
   fireEvent.click(screen.getByTestId('route-end'));
   const start = screen.getByTestId('start-select') as HTMLSelectElement; // gives Reset something to do
   fireEvent.change(start, { target: { value: [...start.options].find(option => option.value && option.value !== floor.rooms[0].id && !option.disabled)!.value } });
   fireEvent.click(screen.getByTestId('reset-kiosk'));
   fireEvent.change(select, { target: { value: floor.rooms[0].id } });
   expect(captured.props.followView).toBe(true);
-  expect(toggle().getAttribute('aria-pressed')).toBe('false');
+  expect([says(), toggle().getAttribute('aria-pressed')]).toEqual(['Whole map', null]);
 });
 
 it('is follow again after a route reset, and the switch is a labelled button in en and ar', () => {
   const floor = renderApp();
   fireEvent.change(screen.getByTestId('destination-select'), { target: { value: floor.rooms[0].id } });
   expect(toggle().tagName).toBe('BUTTON');
-  expect(toggle().textContent).toBe('Whole map');
+  expect(says()).toBe('Whole map');
+  fireEvent.click(toggle()); expect(says()).toBe('Follow the route');
+  fireEvent.click(toggle()); expect(says()).toBe('Whole map');
   fireEvent.click(screen.getByTestId('route-end'));
   fireEvent.change(screen.getByTestId('destination-select'), { target: { value: floor.rooms[0].id } });
   expect(captured.props.followView).toBe(true);
   fireEvent.click(otherLanguage());
-  expect(toggle().textContent).toBe('الخريطة كاملة');
+  expect(says()).toBe('الخريطة كاملة');
+  fireEvent.click(toggle()); expect(says()).toBe('تتبع المسار');
   expect(document.querySelector('.wayfinding-app')?.getAttribute('dir')).toBe('rtl');
 });
 

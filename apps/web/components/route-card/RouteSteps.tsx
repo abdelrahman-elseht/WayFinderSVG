@@ -15,8 +15,9 @@ export function RouteSteps({ id, open, language, steps, index, current, partial,
   id: string; open: boolean; language: Language; steps: readonly RouteStep[]; index: number; /** Mark the current step. */ current: boolean; partial: boolean; notes: RouteNotes; placeName: string;
 }) {
   const box = useRef<HTMLDivElement>(null);
-  // Opened in the middle of a route: the current step is brought into the list's own view.
-  useEffect(() => { if (open) box.current?.querySelector('[aria-current="step"]')?.scrollIntoView?.({ block: 'nearest' }); }, [open, index]);
+  // Opened in the middle of a route: the current step is brought into the list's own view (Low reach on an upright
+  // screen shows the list without opening it).
+  useEffect(() => { if (open || box.current?.getClientRects().length) box.current?.querySelector('[aria-current="step"]')?.scrollIntoView?.({ block: 'nearest' }); }, [open, index]);
   return <div ref={box} id={id} className="route-all" hidden={!open} tabIndex={0} role="region" aria-label={t(language, 'routeAllSteps')} data-testid="route-all">
     <h2>{t(language, partial ? 'partialRoute' : 'directions')}</h2>
     <DestinationAlt name={placeName} language={language} />

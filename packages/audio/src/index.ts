@@ -108,6 +108,10 @@ export function createBrowserTTS(): TTSService {
       let boundarySeen = false;
       let startSeen = false;
       let clockOrigin = 0;
+      // Progress never moves backwards within one call: a late real boundary behind the estimate, or a voice with odd indexes, is held back.
+      let reached = -1;
+      let engineAt = -1;
+      let restarts = 0;
       let graceTimer: ReturnType<typeof setTimeout> | null = null;
       let tick: ReturnType<typeof setInterval> | null = null;
       const clearTimers = () => {
@@ -124,6 +128,21 @@ export function createBrowserTTS(): TTSService {
           try { options?.onEnd?.(reason); } catch { /* A UI callback must not break speech. */ }
         },
       };
+      const report = (charIndex: number, estimated?: boolean) => {
+        if (charIndex <= reached || charIndex >= offset + spoken.length) return;
+        reached = charIndex;
+        try { options?.onBoundary?.(estimated ? { charIndex, estimated } : { charIndex }); } catch { /* A UI callback must not break speech. */ }
+      };
+      // ESTIMATE: progress is elapsed time x characters per second x the visitor's rate, counted from `from`. Not a measurement.
+      const startEstimate = (from: number, since: number) => {
+        tick = setInterval(() => {
+          const seconds = (Date.now() - since) / 1000;
+          const progressed = Math.floor(seconds * ESTIMATED_CHARS_PER_SECOND * speakRate);
+          report(Math.min(offset + spoken.length - 1, from + progressed), true);
+          // No engine event ever arrived: the estimate also decides when the call is over.
+          if (!startSeen && !boundarySeen && seconds * 1000 > (spoken.length / (ESTIMATED_CHARS_PER_SECOND * speakRate)) * 1000 + ESTIMATE_END_GRACE_MS) call.finish('ended');
+        }, ESTIMATE_TICK_MS);
+      };
       // The clock starts at the engine's `start` event, or at the speak() call when the engine never reports one (some headless engines).
       const beginClock = () => {
         if (clockOrigin) return;
@@ -131,16 +150,7 @@ export function createBrowserTTS(): TTSService {
         graceTimer = setTimeout(() => {
           graceTimer = null;
           if (finished || boundarySeen) return;
-          // ESTIMATE: no real boundary arrived, so progress is elapsed time x characters per second x the visitor's rate. Not a measurement.
-          tick = setInterval(() => {
-            if (finished || boundarySeen) { clearTimers(); return; }
-            const seconds = (Date.now() - clockOrigin) / 1000;
-            const progressed = Math.floor(seconds * ESTIMATED_CHARS_PER_SECOND * speakRate);
-            const charIndex = offset + Math.min(spoken.length - 1, progressed);
-            try { options?.onBoundary?.({ charIndex, estimated: true }); } catch { /* ignore UI errors */ }
-            // No engine event ever arrived: the estimate also decides when the call is over.
-            if (!startSeen && seconds * 1000 > (spoken.length / (ESTIMATED_CHARS_PER_SECOND * speakRate)) * 1000 + ESTIMATE_END_GRACE_MS) call.finish('ended');
-          }, ESTIMATE_TICK_MS);
+          startEstimate(offset, clockOrigin);
         }, BOUNDARY_GRACE_MS);
       };
       try {
@@ -167,9 +177,15 @@ export function createBrowserTTS(): TTSService {
           utterance.onboundary = (event: SpeechSynthesisEvent) => {
             if (finished) return;
             if (event.name && event.name !== 'word') return;
+            const at = Math.max(0, event.charIndex);
+            // An index that falls back means the voice counts from somewhere else (per sentence or chunk). Twice: stop trusting it.
+            if (at < engineAt) restarts += 1;
+            engineAt = at;
+            if (restarts > 1) return;
             boundarySeen = true;
             clearTimers();
-            try { options.onBoundary?.({ charIndex: offset + Math.max(0, event.charIndex) }); } catch { /* ignore UI errors */ }
+            if (restarts) { restarts = 2; startEstimate(Math.max(offset, reached), Date.now()); return; }
+            report(offset + at);
           };
           utterance.onend = () => call.finish('ended');
           // `error` also fires for cancel()/interrupted; stop() has already finished the call by then.

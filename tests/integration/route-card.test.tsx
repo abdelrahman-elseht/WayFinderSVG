@@ -182,3 +182,40 @@ it('draws a long sentence smaller, on the shown step and on its unseen sizer ali
   for (const [text, marked] of long('[data-testid=route-captions] .caption-current')) expect(marked).toBe(text!.length > 44);
 });
 
+
+it('keeps the opened All steps under the header: the list scrolls in what is free, and takes the step\'s place where that is too little', () => {
+  // jsdom lays nothing out: the header ends at 100 px, the list is 400 px when not capped, and the card starts where `cardTop` says.
+  let cardTop = 58;
+  const listHeight = (list: HTMLElement) => list.hidden ? 0 : Math.min(400, parseFloat(list.style.maxHeight || '400'));
+  vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockImplementation(function (this: HTMLElement) {
+    return this.classList.contains('route-all') ? listHeight(this) : this.tagName === 'OL' ? 90 * this.children.length : 0;
+  });
+  vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
+    // Without the step group the card is 150 px shorter.
+    const top = this.classList.contains('route-card') ? cardTop + (this.hasAttribute('data-list-only') ? 150 : 0) : 0;
+    const bottom = this.classList.contains('app-header') ? 100 : 1000;
+    return { top, bottom, left: 0, right: 1000, width: 1000, height: bottom - top, x: 0, y: top, toJSON() {} } as DOMRect;
+  });
+  corner();
+  const list = screen.getByTestId('route-all'); const opener = screen.getByTestId('route-all-steps');
+  const room = () => document.querySelector<HTMLElement>('.map-workspace')!.style.getPropertyValue('--route-room');
+  const closed = room();
+  // 50 px over the header: three rows still fit, the step stays.
+  fireEvent.click(opener);
+  expect(list.style.maxHeight).toBe('350px');
+  expect(card().hasAttribute('data-list-only')).toBe(false);
+  expect(room()).toBe(closed);
+  fireEvent.click(opener);
+  expect(list.style.maxHeight).toBe('');
+  // 200 px over: fewer than three rows would be left, so the step gives way and the list gets its height back.
+  cardTop = -92;
+  fireEvent.click(opener);
+  expect(card().hasAttribute('data-list-only')).toBe(true);
+  expect(list.style.maxHeight).toBe('350px');
+  expect(opener.getAttribute('aria-expanded')).toBe('true');
+  expect(room()).toBe(closed);
+  fireEvent.keyDown(list, { key: 'Escape' });
+  expect(card().hasAttribute('data-list-only')).toBe(false);
+  expect(document.activeElement).toBe(opener);
+  vi.restoreAllMocks();
+});

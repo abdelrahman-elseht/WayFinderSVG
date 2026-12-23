@@ -8,12 +8,13 @@
 // or the drawing crop used while a room has no photo (../DestinationDetails.tsx).
 // Photo slot: the room's pictures and videos (CardGallery.tsx; `content.media`, else `content.image`) fill the hero; without one it shows the source-drawing
 // crop, and without a drawing it is a short navy strip for the close button.
-import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState, useId, useSyncExternalStore, type MouseEvent, type Ref } from 'react';
+import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState, useId, useSyncExternalStore, type MouseEvent, type ReactNode, type Ref } from 'react';
 import { Hand, MapPin, Pause, Play, RotateCcw, Volume2, X } from 'lucide-react';
 import { t } from '@wayfinding/i18n';
 import { mediaList } from '@wayfinding/map-engine';
 import { CardGallery } from './CardGallery';
 import { GoButton } from './GoButton';
+import { WayChoice, type WayChoiceProps } from './WayChoice';
 import { pauseCardMedia } from './media-playback';
 import { SourceThumbnail, type DestinationDetailsProps } from '../DestinationDetails';
 import { isPlaceholderVideo } from '../RoomContentPresentation';
@@ -39,7 +40,20 @@ export type RoomPopupCardProps = Omit<DestinationDetailsProps, 'collapsed' | 'pr
   speech?: CardSpeechController;
   /** The route to this place is complete: "Go there" would only replay it, so the card leaves it out ("Play again" in the route card does that). */
   arrived?: boolean;
+  /** The place is on another floor and the visitor has pressed "Go there": the button is the lift or escalator question (D167). */
+  choice?: WayChoiceProps;
+  /** At the end of the identity row (Low reach: the language switch). */
+  headExtra?: ReactNode;
 };
+/** Back from the question returns the keyboard to "Go there". */
+function useGoFocus(choosing: boolean) {
+  const card = useRef<HTMLElement>(null); const was = useRef(choosing);
+  useLayoutEffect(() => {
+    if (was.current && !choosing && (document.activeElement === document.body || card.current?.contains(document.activeElement))) card.current?.querySelector<HTMLElement>('.rp-go:not(:disabled)')?.focus({ preventScroll: true });
+    was.current = choosing;
+  }, [choosing]);
+  return card;
+}
 
 /** Words of one speech part as spans (whole words, trailing whitespace inside). `spoken` is the highlight state, only meaningful while playing or paused. */
 const Word = memo(function Word({ start, text, spoken, current }: { start: number; text: string; spoken: boolean | undefined; current: boolean }) {
@@ -66,16 +80,15 @@ function Words({ speech, model, part }: { speech: CardSpeechController; model: C
   return <>{words.map((word, index) => <Word key={word.start} start={word.start} text={word.text} spoken={current === -2 ? undefined : index <= current} current={index === current} />)}</>;
 }
 
-/** Opens More when speech reaches text that is still hidden (a word cut by the 3-line clamp, or a note), and keeps the spoken word inside the scrolling body. Renders nothing. */
-function FollowSpeech({ speech, model, paragraph, open, dismissed, hasNotes, onOpen }: { speech: CardSpeechController; model: CardSpeech; paragraph: React.RefObject<HTMLParagraphElement | null>; open: boolean; dismissed: React.MutableRefObject<boolean>; hasNotes: boolean; onOpen: () => void }) {
+/** Opens More as soon as speech starts when there is hidden text (the card grows upward from above its place: opening it later would throw the highlighted word up the screen), and keeps the spoken word inside the scrolling body. Renders nothing. */
+function FollowSpeech({ speech, model, paragraph, open, dismissed, hasNotes, clipped, onOpen }: { speech: CardSpeechController; model: CardSpeech; paragraph: React.RefObject<HTMLParagraphElement | null>; open: boolean; dismissed: React.MutableRefObject<boolean>; hasNotes: boolean; clipped: boolean; onOpen: () => void }) {
   const charIndex = useSyncExternalStore(speech.subscribe, () => { const state = speech.getState(); return state.state !== 'stopped' && state.text === model.text ? state.charIndex : -1; }, () => -1);
-  const noteStart = model.notes[0]?.start ?? Infinity;
   useEffect(() => {
     if (charIndex < 0) { dismissed.current = false; return; }
     const root = paragraph.current?.closest('.rp-desc');
     if (!open) {
       if (dismissed.current) return;
-      if (hasNotes && charIndex >= noteStart) { onOpen(); return; }
+      if (hasNotes || clipped) { onOpen(); return; }
       // Layout is read only now, while a word of the description is being spoken (never when the card opens, D038).
       const box = paragraph.current;
       const word = box?.querySelector<HTMLElement>('[data-current]');
@@ -89,7 +102,7 @@ function FollowSpeech({ speech, model, paragraph, open, dismissed, hasNotes, onO
       if (rect.height && rect.bottom > view.bottom) body.scrollTop += rect.bottom - view.bottom + 4;
       else if (rect.height && rect.top < view.top) body.scrollTop -= view.top - rect.top + 4;
     }
-  }, [charIndex, open, hasNotes, noteStart, onOpen, paragraph, dismissed]);
+  }, [charIndex, open, hasNotes, clipped, onOpen, paragraph, dismissed]);
   return null;
 }
 
@@ -127,7 +140,7 @@ function Description({ model, language, routeNote, speech, seekable, onSeek }: {
     {/* Hidden while open, its words drawn by CSS only when the popup measures the closed height (RoomPopup.tsx). */}
     {open && notes.length > 0 && routeNote && <p className="rp-note rp-hint-kept" hidden data-hint={t(language, 'routeNoteAvailable')} />}
     {(clipped || open || notes.length > 0) && <button type="button" className="rp-more" aria-expanded={open} aria-controls={notes.length ? 'room-popup-description room-popup-notes' : 'room-popup-description'} onClick={() => { if (open) dismissed.current = true; setOpen(value => !value); }}>{t(language, open ? 'showLess' : 'showMore')}</button>}
-    <FollowSpeech speech={speech} model={model} paragraph={paragraph} open={open} dismissed={dismissed} hasNotes={notes.length > 0} onOpen={openFromSpeech} />
+    <FollowSpeech speech={speech} model={model} paragraph={paragraph} open={open} dismissed={dismissed} hasNotes={notes.length > 0} clipped={clipped} onOpen={openFromSpeech} />
   </div>;
 }
 
@@ -172,10 +185,11 @@ function ActionRow({ model, language, speech, status, listen, sign, onStart }: {
 /** The card of the selected place: a room's, or the small card of a point without a block. */
 export function RoomPopupCard(props: RoomPopupCardProps) {
   const { room, floor, language, onClose, onStart, onDestination, bodyRef } = props;
-  return isPointPlace(room) ? <PointCard place={room} floor={floor} language={language} onClose={onClose} onStart={onStart} onDestination={onDestination} closureNote={props.closureNote} hasSimilar={props.hasSimilar} arrived={props.arrived} bodyRef={bodyRef} /> : <RoomCard {...props} />;
+  return isPointPlace(room) ? <PointCard place={room} floor={floor} language={language} onClose={onClose} onStart={onStart} onDestination={onDestination} closureNote={props.closureNote} hasSimilar={props.hasSimilar} arrived={props.arrived} choice={props.choice} headExtra={props.headExtra} bodyRef={bodyRef} /> : <RoomCard {...props} />;
 }
 
-function RoomCard({ room, content: raw, floor, language, audioSupported = true, voiceMissing = false, voiceAllowed = true, onClose, onDestination, onStart, onSignLanguage, closureNote, hasSimilar, bodyRef, speech: speechProp, arrived }: RoomPopupCardProps) {
+function RoomCard({ room, content: raw, floor, language, audioSupported = true, voiceMissing = false, voiceAllowed = true, onClose, onDestination, onStart, onSignLanguage, closureNote, hasSimilar, bodyRef, speech: speechProp, arrived, choice, headExtra }: RoomPopupCardProps) {
+  const card = useGoFocus(!!choice);
   // The same state as the header mute button and the accessibility panel (a11yStore.voiceMuted); the app mutes the speech service from it.
   const muted = useA11y(setting => setting.voiceMuted);
   const content = raw && isPlaceholderVideo(raw) ? { ...raw, signLanguageVideo: undefined } : raw;
@@ -198,7 +212,7 @@ function RoomCard({ room, content: raw, floor, language, audioSupported = true, 
   const profile = !!logo && logo !== brokenLogo;
   const media = mediaList(content?.media, content?.image, content?.imageAlt);
   const drawing = floor.mapAsset ? <SourceThumbnail room={room} floor={floor} language={language} hero={POPUP.cardW / POPUP.heroH} /> : null;
-  return <aside id="room-details" dir={rtl ? 'rtl' : 'ltr'} className="rp-card" aria-label={t(language, 'roomDetails')} data-testid="room-details" data-tts-state={status}>
+  return <aside ref={card} data-choosing={choice ? '' : undefined} id="room-details" dir={rtl ? 'rtl' : 'ltr'} className="rp-card" aria-label={t(language, 'roomDetails')} data-testid="room-details" data-tts-state={status}>
     <div className="rp-hero" data-empty={!media.length && !drawing ? '' : undefined} style={{ aspectRatio: media.length || drawing ? `${POPUP.cardW} / ${POPUP.heroH}` : undefined }}>
       {media.length
         ? <CardGallery key={room.id} items={media} language={language} alt={content?.imageAlt[language] || roomName(room, language)} speech={speech} muted={muted} fallback={drawing} />
@@ -214,6 +228,7 @@ function RoomCard({ room, content: raw, floor, language, audioSupported = true, 
         <p className="rp-meta"><bdi>{room.code}</bdi><span aria-hidden="true"> · </span>{floor.name[language]}</p>
       </div>
       <OfferMark roomId={room.id} />
+      {headExtra}
     </div>
     <div ref={bodyRef} className="rp-body">
       <div className="rp-scroll">
@@ -223,7 +238,7 @@ function RoomCard({ room, content: raw, floor, language, audioSupported = true, 
         {reason && <p className="rp-reason" data-testid="room-block-reason">{reason}</p>}
       </div>
       <div className="rp-actions">
-        {!arrived && <GoButton disabled={!!blocked} onClick={onDestination}><SignLabel text={blocked || (closureNote && hasSimilar ? closureWords(language).seeSimilar : t(language, 'setDestination'))} language={language} /></GoButton>}
+        {choice ? <WayChoice language={language} {...choice} /> : !arrived && <GoButton disabled={!!blocked} onClick={onDestination}><SignLabel text={blocked || (closureNote && hasSimilar ? closureWords(language).seeSimilar : t(language, 'setDestination'))} language={language} /></GoButton>}
         <ActionRow model={model} language={language} speech={speech} status={status} onStart={onStart}
           listen={speechProp && voiceAllowed ? { disabled: !canSpeak, hint: voiceMissing ? t(language, 'noInstalledVoice') : undefined, speak: listen } : undefined}
           sign={content?.signLanguageVideo?.url ? () => onSignLanguage?.() : undefined} />
