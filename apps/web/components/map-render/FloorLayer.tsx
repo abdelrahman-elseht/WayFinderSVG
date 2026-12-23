@@ -23,14 +23,15 @@ import type { FloorLayerInput } from './floorLayers';
 import { defaultRefPx, viewBoxExtent } from './roofPlan';
 import { buildingFit, equipmentBlocksFor, floorCenter, obstaclesFor, roofBlocksFor, roomBlocksFor } from './sceneModel';
 
-export const FloorLayer = memo(function FloorLayer({ input, active, selectedId, pulseId = null, reducedMotion = false, highlightId = null, forcedColors, onSelect, onDrawingReady, light = false }: {
+export const FloorLayer = memo(function FloorLayer({ input, frame, active, selectedId, pulseId = null, reducedMotion = false, highlightId = null, forcedColors, onSelect, onDrawingReady, light = false }: {
+  /** The free part of the canvas (freeArea.ts): roof text is sized for the view framed in it. */ frame: { width: number; height: number };
   /** Phones: leave out the sofas and the kiosk model (T303). */ light?: boolean;
   input: FloorLayerInput; active: boolean; selectedId: string | null; /** The route destination while a route plays or has arrived (D050): drawn selected and pulsing on its floor, unless another room is selected. */ pulseId?: string | null; reducedMotion?: boolean; /** Low reach room stepping: drawn with the hover colour (D036). */ highlightId?: string | null; forcedColors: boolean;
   /** Stable. Receives the room id a click selected. */
   onSelect: (id: string) => void; onDrawingReady?: (asset: string) => void;
 }) {
   const { floor, rooms, contents, mapFeatures, language } = input;
-  const { size, invalidate } = useThree();
+  const { invalidate } = useThree();
   const center = useMemo(() => floorCenter(floor.viewBox), [floor.viewBox]);
   const blocks = useMemo(() => roomBlocksFor(rooms, contents), [rooms, contents]);
   const equipment = useMemo(() => equipmentBlocksFor(mapFeatures), [mapFeatures]);
@@ -55,8 +56,8 @@ export const FloorLayer = memo(function FloorLayer({ input, active, selectedId, 
   // D053: the visitor's text size raises the roof name size cap too; each name still only grows as far as its own roof allows.
   const textScale = useA11y(settings => TEXT_SCALES[settings.textSize] ?? 1);
   const roofBlocks = useWorkingLogos(useMemo(() => { const list = roofBlocksFor(blocks, rooms, contents, language as Language); return textScale === 1 ? list : list.map(block => ({ ...block, textScale })); }, [blocks, rooms, contents, language, textScale]));
-  const livePx = defaultRefPx(buildingFit(blocks, center) ?? viewBoxExtent(floor.viewBox), size.width, size.height);
-  // A hidden floor re-plans its roof text only after the canvas size has settled (a floor change resizes the canvas several times); the shown floor always uses the live size.
+  const livePx = defaultRefPx(buildingFit(blocks, center) ?? viewBoxExtent(floor.viewBox), frame.width, frame.height);
+  // A hidden floor re-plans its roof text only after the framed size has settled (a floor change can resize it several times); the shown floor always uses the live size.
   const [settledPx, setSettledPx] = useState(livePx);
   useEffect(() => { if (active) return; const timer = setTimeout(() => setSettledPx(livePx), 600); return () => clearTimeout(timer); }, [active, livePx]);
   const refPx = active ? livePx : settledPx;

@@ -19,7 +19,9 @@ const extents: Extents = { minX: 0, maxX: 0, minY: 0, maxY: 0 };
 const otherExtents: Extents = { minX: 0, maxX: 0, minY: 0, maxY: 0 };
 /** A card covering at least this share of another block's outline counts as covering that block. */
 const COVER_SHARE = .1;
-/** Overlap with an edge control or the open drawer is never worth it: this many px squared per px squared. */
+/** The search bar, the bottom row, the edge controls and the open panel are never worth covering: any overlap costs more than every block could,
+ *  so a clear spot always wins; among spots that all overlap, the least overlap does (this many px squared per px squared). */
+const AVOID_ANY = 1e10;
 const AVOID_WEIGHT = 1e3;
 /** Follow view keeps the previous candidate while it costs at most this many px squared more than the best (smoothing sees no jumps). */
 const KEEP_TOLERANCE = 3000;
@@ -140,12 +142,19 @@ export function driveRoomPopup(bridge: PopupBridge, camera: THREE.Camera, size: 
   // D042: the card is searched over positions touching the block edge (placeFree); the cost is the overlap with the other blocks plus a heavy
   // charge for the edge controls, and a centred spot wins ties. When nothing fits the old side order places it clamped on screen.
   const others = otherRects(bridge, id!, camera, size);
-  const cost = (rect: Rect) => overlapArea(rect, others) + AVOID_WEIGHT * overlapArea(rect, bridge.avoid);
+  const cost = (rect: Rect) => { const over = overlapArea(rect, bridge.avoid); return overlapArea(rect, others) + (over && AVOID_ANY + AVOID_WEIGHT * over); };
   const unit = bridge.unit;
   const free = placeFree(extents, box, bridge.bounds, { rtl: bridge.rtl, unit, cost, previousKey: state.fullKey, keepTolerance: follow ? KEEP_TOLERANCE * unit * unit : 0 });
-  const decided = bridge.probe?.useLegacy ? placeCard(extents, box, bridge.bounds, { rtl: bridge.rtl, unit }) : free ?? placeCard(extents, box, bridge.bounds, { rtl: bridge.rtl, unit, previous: state.fullSide });
+  let decided = bridge.probe?.useLegacy ? placeCard(extents, box, bridge.bounds, { rtl: bridge.rtl, unit }) : free ?? placeCard(extents, box, bridge.bounds, { rtl: bridge.rtl, unit, previous: state.fullSide, crowd: cost });
+  // Nothing fits: clamp it clear of the controls (up and down only if the card can stand between the bar and the bottom row).
+  let room = bridge.bounds;
+  if (!decided.fits) {
+    const { clear, bounds } = bridge; const tall = box.h + 2 * POPUP.margin <= clear.bottom - clear.top;
+    room = tall ? clear : { ...clear, top: bounds.top, bottom: bounds.bottom };
+    decided = placeCard(extents, box, room, { rtl: bridge.rtl, unit });
+  }
   const now = { w: bridge.cardW, h: bridge.cardH };
-  const { placement: full, tail } = growDown(decided, extents, now, box.h, bridge.bounds, unit);
+  const { placement: full, tail } = growDown(decided, extents, now, box.h, room, unit);
   if (bridge.probe) {
     const legacy = placeCard(extents, box, bridge.bounds, { rtl: bridge.rtl, unit });
     const rect = cardRect(full, now); const legacyRect = cardRect(legacy, box);

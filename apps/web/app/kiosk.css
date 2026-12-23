@@ -123,6 +123,8 @@
 .main-layout{position:relative}
 .map-workspace{flex:1;min-width:0}
 .map-canvas{inset:0;transition:none}
+/* The part of the canvas the view is framed in (components/map-render/freeArea.ts): all of it, unless the main screen keeps its bars clear (search.css). */
+.map-free{position:absolute;inset:0;visibility:hidden;pointer-events:none}
 
 
 

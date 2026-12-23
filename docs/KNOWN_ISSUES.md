@@ -237,6 +237,9 @@ What is built is described in `docs/mall/`. This list is what is missing, unprov
 - Below 1024 px wide (not the phone page) the written directions do not open after "Go there". The visitor opens the search field and presses Change to see them. The route screen (2A) solves this.
 - The directions panel keeps the older controls (its own pause, stop and reset). They go with the route screen.
 - With enlarged text on a small screen fewer places are visible at once: one full row at 1366x768 and 640x900. The list scrolls.
+- When the destination is off screen after the walk (for example G-06), its card stands at the screen's edge and can cover the end of the route. At 1366x768 in English it also covers part of the zoom buttons. Closing the card clears it.
+- In Follow view the small growing card can pass over the quick places for a moment.
+- In the development server only, the walk bar can stay at 0%: React's strict mode mounts it twice. The production build is right.
 - No category has sub-categories yet, so the second row is tested but not seen in use.
 - Old browser tests: 9 of `wayfinding.qa` fail, 8 as before this work; the ninth (screenshots) now gets further and stops at a check for the Noto Sans Arabic font, which the app does not use (D017). `floor-01.qa` expects a screen without a preset starting point and also failed before.
 

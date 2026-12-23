@@ -144,11 +144,14 @@ export function placeCard(ext: Extents, size: { w: number; h: number }, bounds: 
   const left = bounds.left + margin; const right = bounds.right - margin; const top = bounds.top + margin; const bottom = bounds.bottom - margin;
   const cx = clamp((ext.minX + ext.maxX) / 2, left + inset, right - inset);
   const cy = clamp((ext.minY + ext.maxY) / 2, top + inset, bottom - inset);
+  // How far each side is from fitting: past either bound along its own axis (a block off screen pushes the card out past the far one too), or,
+  // across it, the clamped tail spot missing the block. 0 = the whole card is inside the bounds and touches the block.
+  const missX = Math.max(0, ext.minX - cx, cx - ext.maxX); const missY = Math.max(0, ext.minY - cy, cy - ext.maxY);
   const overflow = {
-    above: Math.max(0, top - (ext.minY - T - h)),
-    below: Math.max(0, ext.maxY + T + h - bottom),
-    right: Math.max(0, ext.maxX + T + w - right),
-    left: Math.max(0, left - (ext.minX - T - w)),
+    above: Math.max(missX, top - (ext.minY - T - h), ext.minY - T - bottom),
+    below: Math.max(missX, ext.maxY + T + h - bottom, top - (ext.maxY + T)),
+    right: Math.max(missY, ext.maxX + T + w - right, left - (ext.maxX + T)),
+    left: Math.max(missY, left - (ext.minX - T - w), ext.minX - T - right),
   } satisfies Record<Side, number>;
   const order: Side[] = rtl ? ['above', 'below', 'left', 'right'] : ['above', 'below', 'right', 'left'];
   // When nothing fits the card still stays on screen (it may then overlap the block; the tail is dropped by the caller).

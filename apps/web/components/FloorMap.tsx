@@ -15,6 +15,7 @@ import { defaultRefPx, viewBoxExtent } from './map-render/roofPlan';
 import { FloorLayer } from './map-render/FloorLayer';
 import { MAX_FLOOR_LAYERS, floorLayersSnapshot, subscribeFloorLayers, type FloorLayerInput } from './map-render/floorLayers';
 import { setSceneEnv, warmFloor, warmRoutePrograms } from './map-render/floorWarmup';
+import { centreOn, useFreeArea, type Area } from './map-render/freeArea';
 import type { VisualRoute } from '../../../packages/routing/src/visual-route';
 import { BorderLine } from './map-render/BorderLine';
 import { blocksAreTransparent } from './map-render/followFade';
@@ -137,10 +138,13 @@ function FollowZoomInput({ enabled, scale, onChange }: { enabled: boolean; scale
   }, [element, enabled, scale, onChange]);
   return null;
 }
-function Scene(props: Props) {
+function Scene(props: Props & { free: Area | null }) {
   const { floor, rooms, language, selectedId, onSelect, route, playbackPhase = 'idle', followCamera = false, followView = false, scrubbing = false, zoom, reset } = props;
   const live = playbackPhase === 'playing' || scrubbing;
   const { size, camera, invalidate, gl } = useThree();
+  // Everything is framed and sized in the free part of the canvas (map-render/freeArea.ts); without one it is the whole canvas.
+  const area = useMemo<Area>(() => props.free ?? { left: 0, top: 0, width: size.width, height: size.height }, [props.free, size.width, size.height]);
+  useLayoutEffect(() => { centreOn(camera as THREE.OrthographicCamera, area, size.width, size.height); invalidate(); }, [camera, area, size.width, size.height, invalidate]);
   const theme = useMapTheme();
   // Colour theme swaps write colours in child effects; one more frame shows them (the loop is on demand).
   useEffect(() => { invalidate(); }, [theme, invalidate]);
@@ -154,7 +158,7 @@ function Scene(props: Props) {
   const center = useMemo<Point>(() => floorCenter(floor.viewBox), [floor.viewBox]);
   const width = floor.viewBox[2] / SCALE; const depth = floor.viewBox[3] / SCALE;
   // Idle warm-up needs the renderer and the canvas size the Scene lays out for.
-  useEffect(() => { setSceneEnv({ width: size.width, height: size.height, gl }); return () => setSceneEnv(null); }, [gl, size.width, size.height]);
+  useEffect(() => { setSceneEnv({ width: area.width, height: area.height, gl }); return () => setSceneEnv(null); }, [gl, area.width, area.height]);
   useEffect(() => { warmRoutePrograms({ width: size.width, height: size.height, gl }); }, [gl, size.width, size.height]);
   // Floor layers: the shown floor, every floor shown before and every floor the idle warm-up prepared stay mounted; only the shown one is visible.
   const warmed = useSyncExternalStore(subscribeFloorLayers, floorLayersSnapshot, floorLayersSnapshot);
@@ -194,9 +198,9 @@ function Scene(props: Props) {
   }, [framePoints, center]);
   // D041: the default view frames the building tightly (buildingFit); zoom never drops below the whole building (minimum zoom).
   const fit = useMemo(() => buildingFit(blocks, center) ?? { ...viewBoxExtent(floor.viewBox), x: 0, z: 0 }, [blocks, center, floor.viewBox]);
-  const fitZoom = defaultRefPx(fit, size.width, size.height) * (props.margin ?? 1);
+  const fitZoom = defaultRefPx(fit, area.width, area.height) * (props.margin ?? 1);
   const minZoom = Math.max(MAP_MIN_ZOOM, fitZoom * MIN_ZOOM_OF_FIT);
-  const baseZoom = routeFrame ? Math.min(size.width / routeFrame.width, size.height / routeFrame.height) : fitZoom;
+  const baseZoom = routeFrame ? Math.min(area.width / routeFrame.width, area.height / routeFrame.height) : fitZoom;
   const appliedZoom = useRef<{ base: number; zoom: number; frame: unknown } | null>(null);
   useLayoutEffect(() => {
     const orthographic = camera as THREE.OrthographicCamera;
@@ -251,13 +255,13 @@ function Scene(props: Props) {
   useEffect(() => { if (process.env.NODE_ENV !== 'production') (window as unknown as { __followZoom?: unknown }).__followZoom = () => followZoom.current; }, []);
   return <>
     <ambientLight intensity={1.4} /><directionalLight position={[-12, 24, -8]} intensity={1.7} />
-    {layers.map(item => <FloorLayer key={item.floor.id} input={item} active={item.floor.id === floor.id} selectedId={selectedId} pulseId={props.pulseId ?? null} reducedMotion={props.reducedMotion ?? false} highlightId={props.highlightId ?? null} forcedColors={forcedColors} onSelect={onSelect} onDrawingReady={props.onDrawingReady} light={props.light} />)}
+    {layers.map(item => <FloorLayer key={item.floor.id} input={item} frame={area} active={item.floor.id === floor.id} selectedId={selectedId} pulseId={props.pulseId ?? null} reducedMotion={props.reducedMotion ?? false} highlightId={props.highlightId ?? null} forcedColors={forcedColors} onSelect={onSelect} onDrawingReady={props.onDrawingReady} light={props.light} />)}
     {points.length > 0 && <PointMarkers places={points} center={center} selectedId={selectedId} forcedColors={forcedColors} onSelect={onSelect} />}
     {!!props.closureMarks?.length && <ClosureMarks marks={props.closureMarks} center={center} />}
     <RouteOverlay route={props.visualRoute?.points ?? route} fullRoute={route} visual={props.visualRoute} reveal={props.reveal ?? 1} liveReveal={props.liveReveal} playing={live} tip={routeTip} whole={props.light} center={center} forcedColors={forcedColors} />
     {props.here && !route.length && <RouteEndpointPin role="origin" position={[(props.here[0] - center[0]) / SCALE, .095, (props.here[1] - center[1]) / SCALE]} forcedColors={forcedColors} />}
     {props.popupBridge && <RoomPopupDriver bridge={props.popupBridge} rooms={popupPlaces} blocks={blocks} center={center} />}
-    {followMounted && props.liveReveal && <Suspense fallback={null}><FollowCamera active={followActive} zoomScale={followZoom} visual={props.visualRoute} liveReveal={props.liveReveal} tip={routeTip} center={center} blocks={blocks} floorId={floor.id} popup={props.popupBridge} onSettled={settleFollow} /></Suspense>}
+    {followMounted && props.liveReveal && <Suspense fallback={null}><FollowCamera active={followActive} frame={area} zoomScale={followZoom} visual={props.visualRoute} liveReveal={props.liveReveal} tip={routeTip} center={center} blocks={blocks} floorId={floor.id} popup={props.popupBridge} onSettled={settleFollow} /></Suspense>}
     {props.padBridge && <PadCamera bridge={props.padBridge} controls={controls} center={center} width={width} depth={depth} cameraOffset={CAMERA_OFFSET} disabled={followMounted} />}
     <OrbitControls ref={controls} enabled={!followMounted} enableRotate={false} enableDamping={false} minZoom={minZoom} maxZoom={MAP_MAX_ZOOM} mouseButtons={{ LEFT: THREE.MOUSE.PAN, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.PAN }} touches={{ ONE: THREE.TOUCH.PAN, TWO: THREE.TOUCH.DOLLY_PAN }} />
     <PinchGuard controls={controls} />
@@ -274,6 +278,7 @@ export default function FloorMap(props: Props) {
   const [supported, setSupported] = useState<boolean | null>(null);
   const onSelectRef = useRef(props.onSelect); onSelectRef.current = props.onSelect;
   const select = useCallback((id: string) => onSelectRef.current(id), []);
+  const [freeBox, free] = useFreeArea(props.language);
   useEffect(() => { try { const canvas = document.createElement('canvas'); const gl = canvas.getContext('webgl2'); setSupported(Boolean(gl)); gl?.getExtension('WEBGL_lose_context')?.loseContext(); } catch { setSupported(false); } }, []);
   const showFallback = () => props.onDrawingReady?.(props.floor.mapAsset);
   useEffect(() => {
@@ -284,5 +289,5 @@ export default function FloorMap(props: Props) {
   if (supported === null) return null;
   // Under the ads the map draws nothing at all; the change back to 'demand' draws one frame by itself (spec 004 T107).
   const frameloop = props.asleep ? 'never' : props.playbackPhase === 'playing' || props.scrubbing ? 'always' : 'demand';
-  return <MapBoundary fallback={fallback} onFallback={showFallback}><KioskCanvas frameloop={frameloop} orthographic camera={CAMERA_PROPS} gl={{ antialias: true, alpha: true }} dpr={[1, 2]} aria-label={t(props.language, 'map')}><Suspense fallback={null}><Scene {...props} onSelect={select} /></Suspense></KioskCanvas></MapBoundary>;
+  return <MapBoundary fallback={fallback} onFallback={showFallback}><span ref={freeBox} className="map-free" aria-hidden="true" /><KioskCanvas frameloop={frameloop} orthographic camera={CAMERA_PROPS} gl={{ antialias: true, alpha: true }} dpr={[1, 2]} aria-label={t(props.language, 'map')}><Suspense fallback={null}><Scene {...props} free={free} onSelect={select} /></Suspense></KioskCanvas></MapBoundary>;
 }

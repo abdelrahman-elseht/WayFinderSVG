@@ -57,6 +57,16 @@ describe('placeCard', () => {
     expect(placeCard(near, card, bounds, { previous: 'above' }).side).toBe('above');
     expect(placeCard(block(750, 380), card, bounds, { previous: 'above' }).side).toBe('below'); // 43 px over the margin: flips
   });
+  it.each([false, true])('never leaves the bounds for a block beyond any edge, and drops the tail (rtl: %s)', rtl => {
+    const beyond = { right: block(2300, 400), left: block(-500, 400), bottom: block(700, 1400), top: block(700, -600) };
+    for (const [edge, ext] of Object.entries(beyond)) for (const previous of [null, 'above', 'below', 'left', 'right'] as const) {
+      const place = placeCard(ext, card, bounds, { rtl, previous });
+      const rect = cardRect(place, card); const at = `${edge}, previous ${previous}`;
+      expect(rect.left, at).toBeGreaterThanOrEqual(bounds.left); expect(rect.right, at).toBeLessThanOrEqual(bounds.right);
+      expect(rect.top, at).toBeGreaterThanOrEqual(bounds.top); expect(rect.bottom, at).toBeLessThanOrEqual(bounds.bottom);
+      expect(place.fits, at).toBe(false);
+    }
+  });
   it('uses the side with least overflow and reports it does not fit when nothing does', () => {
     const place = placeCard(block(750, 450, 1400, 800), { w: 1400, h: 900 }, bounds);
     expect(place.fits).toBe(false);

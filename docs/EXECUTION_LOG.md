@@ -168,3 +168,10 @@ Branch `opt/optimisation01-search-labels`. Decision record: D061.
 
   Times are on a small cloud machine with other work running.
 - Not checked: a real voice, a real kiosk or phone, Safari, a card with a sign-language video in the browser.
+
+## Main screen - 23 December 2026
+- Branch `claude/wonderful-cerf-crhvdn`. Decision D162; open points in `KNOWN_ISSUES.md`.
+- Type check, production build, `validate:data` and `test:data` pass. Full Vitest: 1,843 tests, 21 fail, against 28 of 1,598 on 6eff7c3; none is new.
+- Production build in a browser, English and Arabic, no page errors: 1920x1080, 3840x2160, 1366x768, 1080x1920, 820x1180, phone 390 and 320. Search, categories, floor filter, closing, keyboard, Low reach, Accessibility and reduced motion pass.
+- Found there and fixed: the card of a room past the screen's edge stood off screen (`placeCard` checked one bound per side, older than this work), and the zoomed map stopped at a line under the search bar (it is now drawn behind the bars, D162).
+- Not checked: a real kiosk or phone, Safari, a real voice.

@@ -10,6 +10,6 @@ The main screen's search field and the panel under it (kiosk; the phone has its 
 - `PlaceThumb.tsx`: photo, else logo, else a piece of the floor drawing.
 - `useMore.ts`: marks a scrolling box that has more below, for the soft fade.
 - `useRoving.ts`: arrow, Home and End keys for a row with one Tab stop.
-- `search.css`: the tokens and layout of the main screen, including the bottom row.
+- `search.css`: the tokens and layout of the main screen, including the bottom row and the part of the map the view is framed in (`.map-free`, used by `../map-render/freeArea.ts`).
 
 Categories come from `../../lib/place-categories.ts`, the thumbnail's picture and crop from `../../lib/place-thumb.ts`.

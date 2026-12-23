@@ -105,9 +105,17 @@ export function RoomPopup({ bridge, takeFocus, destinationLabel, minimized = fal
       const [docked, inlineStart] = dock && dock.width > 1 ? [true, rtl ? space.right - dock.left : dock.right - space.left] : [false, 0];
       const start = Math.max(48, docked ? inlineStart : 0);
       bridge.bounds = { left: rtl ? 0 : start, top: 0, right: space.width - (rtl ? start : 0), bottom: Math.min(space.height, ...strips) };
-      // Edge controls and the open directory drawer: the card is placed off them.
-      bridge.avoid = [...workspace.querySelectorAll('.map-control-stack,.search-bar,.search-layer[data-open] .place-panel,.qa-button,.lr-toggle,.quick-places')].map(item => item.getBoundingClientRect())
-        .filter(r => r.width > 1 && r.height > 1).map(r => ({ left: r.left - space.left, top: r.top - space.top, right: r.right - space.left, bottom: r.bottom - space.top }));
+      // The search bar, the bottom row, the edge controls and the open panel: the card is placed off them. The bar and Low reach stand outside the workspace.
+      const rects = (selector: string) => [...document.querySelectorAll(selector)].filter(item => item.checkVisibility?.({ visibilityProperty: true }) !== false)
+        .map(item => item.getBoundingClientRect()).filter(r => r.width > 1 && r.height > 1).map(r => ({ left: r.left - space.left, top: r.top - space.top, right: r.right - space.left, bottom: r.bottom - space.top }));
+      const bar = rects('.search-bar'); const row = rects('.quick-places,.map-floor-switch,.qa-button,.lr-toggle'); const zoom = rects('.map-control-stack');
+      bridge.avoid = [...bar, ...row, ...zoom, ...rects('.search-layer[data-open] .place-panel')];
+      // Where a card that no side of its block can hold (the block is off screen) is clamped: between the bar and the bottom row, beside the zoom buttons.
+      const { left, top, right, bottom } = bridge.bounds;
+      bridge.clear = {
+        left: rtl ? Math.max(left, ...zoom.map(r => r.right)) : left, right: rtl ? right : Math.min(right, ...zoom.map(r => r.left)),
+        top: Math.max(top, ...bar.map(r => r.bottom)), bottom: Math.min(bottom, ...row.map(r => r.top)),
+      };
       bridge.canvasLeft = canvas ? canvas.left - space.left : 0; bridge.canvasTop = canvas ? canvas.top - space.top : 0;
       const maxHeight = Math.max(240, bridge.bounds.bottom - 2 * POPUP.margin);
       shell.current?.style.setProperty('--popup-max-h', `${maxHeight}px`);

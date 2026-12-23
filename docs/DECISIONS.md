@@ -714,7 +714,7 @@ User report: the voice is cut, above all at a floor change; the floor notice sho
 
 Chosen by the product owner from drawings (main screen 1A, search panel C). Code: `components/search/`, `components/language/`; layout and tokens in `search.css`.
 
-- The map fills the screen. At the top a search field with "All places"; at the bottom one row: Low reach and Accessibility, quick places, floor buttons. The side panel and its tab are gone.
+- The map fills the screen: it is drawn behind the bars and the directions panel, and its view (default, route, follow) is framed in the free part between them. At the top a search field with "All places"; at the bottom one row: Low reach and Accessibility, quick places, floor buttons. The side panel and its tab are gone.
 - **Language:** both names, English and العربية, always visible opposite the logo, on every screen. One component, `LanguageSwitch`.
 - **Search panel:** the floor choice is a dropdown in the field, beside the close button. Categories are one row that slides and never wraps; a category's own sub-categories get a second row when it has some. Places stand three across (two or one on narrow screens) under floor headings, the visitor's floor first.
 - **The dropdown filters the list only.** The buttons at the bottom change the map. The panel opens on "All floors", so nobody misses a place because it is on another floor.

@@ -1,5 +1,5 @@
 /* Owns: the main screen's frame (design 1A): the search bar at the top, the panel under it, the bottom row (accessibility and Low reach at the start,
-   quick places in the middle, floor switch at the end) and the room the map keeps clear of both. Sizes, gaps and type are the tokens below. */
+   quick places in the middle, floor switch at the end) and the part of the map the view keeps clear of them. Sizes, gaps and type are the tokens below. */
 :root{--bar-gap:16px;--bar-w:900px;--bar-h:80px;--dock-w:400px;--dock-real:min(calc(var(--dock-w) * var(--a11y-text,1)),40vw);--bar-fs:clamp(16px,1.2vw,22px);--row-fs:18px;--meta-fs:15px;--pic:48px;--pic-w:84px;--pic-h:68px;--cat-w:240px;--tile-w:300px;--thumb-near:#C6D1E3;--panel-gap:12px;--chip-pad:20px;--drop-w:260px;--panel-h:820px;--name-lh:1.6;--spill:calc(var(--bar-gap) * -3);--shadow:0 8px 28px color-mix(in srgb,var(--sel) 18%,transparent);--bottom-h:calc(max(72px,72px * min(var(--k,1),1.6)) + 16px * var(--a11y-text,1) + var(--lr-g,12px) * 3)}
 .search-layer{position:absolute;inset-inline:var(--bar-gap);inset-block:var(--bar-gap) var(--panel-bottom,var(--bottom-h));z-index:60;display:flex;flex-direction:column;align-items:center;pointer-events:none;font-family:var(--font-ui)}
 .search-bar{box-sizing:border-box;width:min(var(--bar-w),100%);min-height:var(--bar-h);display:flex;align-items:stretch;gap:var(--sel-gap);padding:calc(var(--sel-gap) * 2);border-radius:var(--radius);background:var(--white);box-shadow:var(--shadow);pointer-events:auto}
@@ -40,8 +40,8 @@
 .place-panel .directory-footer{display:block;min-height:0;margin:var(--panel-gap) 0 0;padding:var(--sel-gap) 0 0;border-top:1px solid var(--line)}
 .place-panel .directory-footer p{font-size:calc(var(--meta-fs) * .85);color:var(--muted)}
 .wayfinding-app[data-low-reach] .search-layer,.wayfinding-app[data-phone] .search-layer{display:none}
-/* The map keeps clear of the search bar and the bottom row at the default view. */
-.wayfinding-app:not([data-low-reach],[data-phone]) .map-canvas{inset:calc(var(--bar-h) + var(--bar-gap) * 2) 0 var(--bottom-h)}
+/* The map is drawn behind the search bar and the bottom row; its view (and the flat picture) keeps clear of both (map-render/freeArea.ts). */
+.wayfinding-app:not([data-low-reach],[data-phone]) .map-canvas :is(.map-free,.map-fallback,.map-loading){position:absolute;height:auto;inset:calc(var(--bar-h) + var(--bar-gap) * 2) 0 var(--bottom-h)}
 @media(prefers-reduced-motion:reduce){.search-layer :is(button){transition:none;scale:none}}
 @media(forced-colors:active){.search-bar,.place-panel{border:1px solid CanvasText;background:Canvas}.place-panel :is(.directory-room.active,.cat-tab[aria-selected=true],.cat-children button[aria-pressed=true],.floor-drop-list li[aria-selected=true]){background:Highlight;color:HighlightText}}
 @media(max-width:800px){:root{--bar-gap:8px}.search-all span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.search-all{min-width:var(--touch);justify-content:center}}
@@ -141,8 +141,8 @@
   html[data-a11y-text] .search-layer:not([data-docked]) .place-panel .floor-drop{order:0;flex-basis:auto}
   html[data-a11y-text] .search-layer:not([data-docked]) .place-panel .search-box input{flex-basis:0}
 }
-/* A route's directions stand at the start side: the map and the bottom row's route controls keep clear of them. */
-.wayfinding-app:not([data-low-reach],[data-phone]):has(.search-layer[data-open][data-docked]) .map-canvas{inset-block-start:0;inset-inline-start:calc(var(--dock-real) + var(--bar-gap) * 2)}
+/* A route's directions stand at the start side: the map's view and the bottom row's route controls keep clear of them. */
+.wayfinding-app:not([data-low-reach],[data-phone]):has(.search-layer[data-open][data-docked]) .map-canvas :is(.map-free,.map-fallback,.map-loading){inset-block-start:0;inset-inline-start:calc(var(--dock-real) + var(--bar-gap) * 2)}
 .wayfinding-app:not([data-low-reach],[data-phone]):has(.search-layer[data-open][data-docked]) .route-dock{padding-inline-start:max(0px,calc(var(--dock-real) + var(--bar-gap) * 2 - var(--qa-gutter)))}
 /* The directions scroll under the search field, which stays. */
 .search-layer[data-docked] .place-panel>.navigation-panel{flex:1 1 auto;min-height:0;max-height:none;overflow-y:auto;overscroll-behavior:contain}
