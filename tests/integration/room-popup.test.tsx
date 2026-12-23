@@ -245,3 +245,30 @@ describe('the measured closed height', () => {
     } finally { height.mockRestore(); globalThis.ResizeObserver = Observer; }
   });
 });
+
+describe('a room card above the route card', () => {
+  // jsdom lays nothing out: the route card's top edge and the card's least height are given.
+  it('keeps only the label while the whole card does not fit, and gives the card back when it does', () => {
+    let routeTop = 300;
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
+      const top = this.classList.contains('route-card') ? routeTop : 0;
+      return { top, bottom: top + 100, left: 0, right: 1000, width: 1000, height: 1200, x: 0, y: top, toJSON() {} } as DOMRect;
+    });
+    vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockImplementation(function (this: HTMLElement) { return this.hasAttribute('data-measure-least') ? 400 : 0; });
+    const bridge = createPopupBridge(); const expand = vi.fn();
+    const popup = (layoutKey: string) => <div>
+      <div className="route-card" />
+      <RoomPopup bridge={bridge} room={room} content={content} floor={floor.floor as Floor} language="en" takeFocus={false} destinationLabel={false} minimized onExpand={expand} reducedMotion={false} layoutKey={layoutKey} onClose={() => {}} />
+    </div>;
+    const view = render(popup('short'));
+    // Nothing to press: the label is not a button, and the loop is told to keep the card closed.
+    expect(bridge.tight).toBe(true);
+    expect(screen.queryByTestId('room-popup-chip')).toBeNull();
+    expect(bridge.labelShell?.textContent).toContain(room.code);
+    expect(bridge.labelShell?.isConnected).toBe(true);
+    routeTop = 900; view.rerender(popup('tall'));
+    expect(bridge.tight).toBe(false);
+    fireEvent.click(screen.getByTestId('room-popup-chip'));
+    expect(expand).toHaveBeenCalledOnce();
+  });
+});

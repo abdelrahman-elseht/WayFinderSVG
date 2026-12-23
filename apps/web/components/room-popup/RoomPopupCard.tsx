@@ -1,7 +1,7 @@
 'use client';
 // Owns: the room pop-up card's markup (D035): the picture across the top fading into the navy card (close button; the gallery's bars and play button),
 // the identity row (round logo, name, code and floor, offers), the description with a 3-line More toggle (it also holds the route notes), the word-by-word
-// speech highlight with tap-to-seek, one main "Go there" button and a row of small actions under it: Listen (Pause / Continue while speaking), Sign
+// speech highlight with tap-to-seek, one main "Go there" button (left out once the visitor has arrived at this place, D164) and a row of small actions under it: Listen (Pause / Continue while speaking), Sign
 // language (only with a sign-language video, and there for the whole time the card speaks), Start again (while speaking or paused) and Start from there.
 // Does not own: placement, scale and fades (popupModel.ts, ../map-render/RoomPopupDriver.tsx), focus and Escape (RoomPopup.tsx), the look (room-popup.css),
 // the spoken text, word split and playback store (cardSpeech.ts), the speech engine (packages/audio), the CMS preview card (../DestinationDetails.tsx,
@@ -13,6 +13,7 @@ import { Hand, MapPin, Pause, Play, RotateCcw, Volume2, X } from 'lucide-react';
 import { t } from '@wayfinding/i18n';
 import { mediaList } from '@wayfinding/map-engine';
 import { CardGallery } from './CardGallery';
+import { GoButton } from './GoButton';
 import { pauseCardMedia } from './media-playback';
 import { SourceThumbnail, type DestinationDetailsProps } from '../DestinationDetails';
 import { isPlaceholderVideo } from '../RoomContentPresentation';
@@ -36,6 +37,8 @@ export type RoomPopupCardProps = Omit<DestinationDetailsProps, 'collapsed' | 'pr
   voiceAllowed?: boolean;
   /** The speech store and commands (cardSpeech.ts, created by WayfindingApp). Without it the card shows plain text and no Listen button. */
   speech?: CardSpeechController;
+  /** The route to this place is complete: "Go there" would only replay it, so the card leaves it out ("Play again" in the route card does that). */
+  arrived?: boolean;
 };
 
 /** Words of one speech part as spans (whole words, trailing whitespace inside). `spoken` is the highlight state, only meaningful while playing or paused. */
@@ -169,10 +172,10 @@ function ActionRow({ model, language, speech, status, listen, sign, onStart }: {
 /** The card of the selected place: a room's, or the small card of a point without a block. */
 export function RoomPopupCard(props: RoomPopupCardProps) {
   const { room, floor, language, onClose, onStart, onDestination, bodyRef } = props;
-  return isPointPlace(room) ? <PointCard place={room} floor={floor} language={language} onClose={onClose} onStart={onStart} onDestination={onDestination} closureNote={props.closureNote} hasSimilar={props.hasSimilar} bodyRef={bodyRef} /> : <RoomCard {...props} />;
+  return isPointPlace(room) ? <PointCard place={room} floor={floor} language={language} onClose={onClose} onStart={onStart} onDestination={onDestination} closureNote={props.closureNote} hasSimilar={props.hasSimilar} arrived={props.arrived} bodyRef={bodyRef} /> : <RoomCard {...props} />;
 }
 
-function RoomCard({ room, content: raw, floor, language, audioSupported = true, voiceMissing = false, voiceAllowed = true, onClose, onDestination, onStart, onSignLanguage, closureNote, hasSimilar, bodyRef, speech: speechProp }: RoomPopupCardProps) {
+function RoomCard({ room, content: raw, floor, language, audioSupported = true, voiceMissing = false, voiceAllowed = true, onClose, onDestination, onStart, onSignLanguage, closureNote, hasSimilar, bodyRef, speech: speechProp, arrived }: RoomPopupCardProps) {
   // The same state as the header mute button and the accessibility panel (a11yStore.voiceMuted); the app mutes the speech service from it.
   const muted = useA11y(setting => setting.voiceMuted);
   const content = raw && isPlaceholderVideo(raw) ? { ...raw, signLanguageVideo: undefined } : raw;
@@ -220,7 +223,7 @@ function RoomCard({ room, content: raw, floor, language, audioSupported = true, 
         {reason && <p className="rp-reason" data-testid="room-block-reason">{reason}</p>}
       </div>
       <div className="rp-actions">
-        <button type="button" className="rp-btn rp-go" disabled={!!blocked} onClick={onDestination}><SignLabel text={blocked || (closureNote && hasSimilar ? closureWords(language).seeSimilar : t(language, 'setDestination'))} language={language} /></button>
+        {!arrived && <GoButton disabled={!!blocked} onClick={onDestination}><SignLabel text={blocked || (closureNote && hasSimilar ? closureWords(language).seeSimilar : t(language, 'setDestination'))} language={language} /></GoButton>}
         <ActionRow model={model} language={language} speech={speech} status={status} onStart={onStart}
           listen={speechProp && voiceAllowed ? { disabled: !canSpeak, hint: voiceMissing ? t(language, 'noInstalledVoice') : undefined, speak: listen } : undefined}
           sign={content?.signLanguageVideo?.url ? () => onSignLanguage?.() : undefined} />

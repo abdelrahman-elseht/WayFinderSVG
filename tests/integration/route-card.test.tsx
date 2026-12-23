@@ -122,3 +122,63 @@ it('keeps the bilingual partial-route note on the card without opening anything,
   fireEvent.click(otherLanguage());
   expect(screen.getByTestId('partial-route-note').textContent).not.toBe(english);
 });
+
+/** "Go there" on the room card that is open, if any. */
+const goThere = () => screen.queryByTestId('room-details')?.querySelector<HTMLButtonElement>('.rp-go') ?? null;
+const slider = () => screen.getByTestId('route-scrubber-slider');
+
+it('takes "Go there" off the destination card at arrival, and brings it back on Play again, a drag back and Done', async () => {
+  corner();
+  await screen.findByTestId('room-details');
+  run(playback().duration() * .3);
+  expect(goThere()).not.toBeNull();
+  goThere()!.focus();
+  run(playback().duration() + 100);
+  expect(card().hasAttribute('data-arrived')).toBe(true);
+  expect(goThere()).toBeNull();
+  // The keyboard was on the button: it goes to the card's next action, not to the page.
+  expect((document.activeElement as HTMLElement).classList.contains('rp-act')).toBe(true);
+  fireEvent.click(screen.getByTestId('route-replay'));
+  expect(goThere()).not.toBeNull();
+  run(now + playback().duration() + 100);
+  expect(goThere()).toBeNull();
+  fireEvent.keyDown(slider(), { key: 'Home' }); // dragged back
+  expect(goThere()).not.toBeNull();
+  fireEvent.keyDown(slider(), { key: 'End' });
+  expect(goThere()).toBeNull();
+  fireEvent.click(screen.getByTestId('route-toggle')); // Done
+  expect(screen.queryByTestId('route-card')).toBeNull();
+  const open = screen.queryByTestId('room-details');
+  if (open) expect(goThere()).not.toBeNull();
+});
+
+it('keeps "Go there" on another place\'s card, and leaves it off at the end of a partial route and with reduced motion', async () => {
+  const floor = corner(() => {}, data => { data.rooms[0].navigationPartial = true; data.rooms[0].navigationNote = { en: 'Mapped approach only', ar: 'المدخل الموضح فقط' }; });
+  run(playback().duration() + 100);
+  await screen.findByTestId('room-details');
+  expect(goThere()).toBeNull();
+  expect(screen.getByTestId('partial-route-note')).toBeTruthy();
+  fireEvent.click(screen.getByTestId('search-open'));
+  const other = [...document.querySelectorAll<HTMLElement>('#directory [data-room-id]')].find(item => item.dataset.roomId !== floor.rooms[0].id)!;
+  fireEvent.click(other);
+  await screen.findByText(floor.rooms.find(item => item.id === other.dataset.roomId)!.code, { selector: '.rp-meta bdi' });
+  expect(goThere()).not.toBeNull();
+  cleanup();
+  a11yStore.set({ reducedMotion: true });
+  corner();
+  await screen.findByTestId('room-details');
+  expect(card().hasAttribute('data-arrived')).toBe(true);
+  expect(goThere()).toBeNull();
+});
+
+it('draws a long sentence smaller, on the shown step and on its unseen sizer alike, and leaves short ones large', () => {
+  const long = (selector: string) => [...card().querySelectorAll(selector)].map(item => [item.textContent, item.hasAttribute('data-long')] as const);
+  corner(() => {}, floor => { floor.rooms[0].navigationPartial = true; }); // its last sentence carries the "not"
+  const sizers = long('.route-sizer .caption-current');
+  expect(sizers.length).toBeGreaterThan(0);
+  for (const [text, marked] of sizers) expect(marked).toBe(text!.length > 44);
+  expect(sizers.some(([text, marked]) => marked && text!.includes('not shown'))).toBe(true);
+  expect(sizers.some(([, marked]) => !marked)).toBe(true);
+  for (const [text, marked] of long('[data-testid=route-captions] .caption-current')) expect(marked).toBe(text!.length > 44);
+});
+

@@ -149,7 +149,7 @@
 .wayfinding-app[data-phone] .map-floor-switch{min-height:0;gap:0;padding:var(--sel-gap);max-width:calc(100% - var(--lr-g,12px) * 2);overflow-x:auto}
 .wayfinding-app[data-phone] .floor-choice{padding-inline:calc(var(--sel-gap) * 2);font-size:var(--lang-fs)}
 @media(prefers-reduced-motion:reduce){.floor-choice,.map-bottom-row .quick-button,.wayfinding-app .qa-button{transition:none}.floor-choice:active,.map-bottom-row .quick-button:active,.wayfinding-app:not([data-low-reach],[data-phone]) .qa-button:active{scale:none}}
-@media(forced-colors:active){.floor-choice{border:1px solid ButtonText}.floor-choice[aria-pressed=true]{background:Highlight;color:HighlightText}}
+@media(forced-colors:active){.floor-choice{border:1px solid ButtonText}.floor-choice[aria-pressed=true]{forced-color-adjust:none;background:Highlight;color:HighlightText}}
 /* The header: the logo at the start, mute and the language switch at the end. */
 .app-header{flex-wrap:wrap}
 .app-header .header-actions{margin-inline-start:auto;flex:0 1 auto;flex-wrap:wrap;justify-content:flex-end;max-width:100%}

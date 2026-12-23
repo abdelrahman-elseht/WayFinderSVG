@@ -8,4 +8,6 @@ The "on the way" card of the main kiosk screen (design 2A, decision D164). It ta
 
 Step sentences come from `../RouteCaptions.tsx` and `../../lib/route-steps.ts`, the slider from `../RouteScrubber.tsx`, playback from `../WayfindingApp.tsx`.
 
+On arrival the destination's room card loses "Go there": `../WayfindingApp.tsx` passes `arrived` to the pop-up, `../room-popup/GoButton.tsx` owns the focus.
+
 Tests: `tests/integration/route-card.test.tsx`.

@@ -126,7 +126,8 @@ export function driveRoomPopup(bridge: PopupBridge, camera: THREE.Camera, size: 
   // Growth: 1 (full card) unless Follow view is heading for this room; the chase blend fades the effect in with the camera.
   let growth = 1;
   let opening = false;
-  if (follow && id === bridge.growthId) {
+  if (bridge.tight) growth = 0; // no room for the whole card above the route card: the label only
+  else if (follow && id === bridge.growthId) {
     growth = lerp(1, approachGrowth(follow.remaining, follow.routeLength), smoothstep(0, 1, follow.k));
     // Paused half way through the morph the card would be an empty plate: it goes on by itself to the full card, at the morph's own pace.
     if (bridge.paused && (state.held > 0 || popupLook(growth, bridge.reducedMotion).plateOpacity > .002)) {
@@ -161,8 +162,10 @@ export function driveRoomPopup(bridge: PopupBridge, camera: THREE.Camera, size: 
     Object.assign(bridge.probe, { side: full.side, key: full.key ?? null, covered: coverCount(rect, others), legacySide: legacy.side, legacyCovered: coverCount(legacyRect, others), coveredShare: coveredShare(rect, others), legacyShare: coveredShare(legacyRect, others), others: others.length, rect, block: { left: extents.minX, top: extents.minY, right: extents.maxX, bottom: extents.maxY } });
   }
   const { ax, ay, ox, oy, side } = full;
-  const lx = Math.min(Math.max((extents.minX + extents.maxX) / 2, bridge.bounds.left + 90), bridge.bounds.right - 90);
-  const ly = Math.max(extents.minY, bridge.bounds.top + 56);
+  // The label sits above its anchor and is centred on it: the anchor is held so that the whole pill stays in the free part of the map, not under the header or the route card.
+  const half = Math.max(90, bridge.labelW / 2 + POPUP.margin);
+  const lx = Math.min(Math.max((extents.minX + extents.maxX) / 2, bridge.bounds.left + half), bridge.bounds.right - half);
+  const ly = Math.max(Math.min(extents.minY, bridge.bounds.bottom), bridge.bounds.top + Math.max(56, bridge.labelH + POPUP.margin));
 
   // Smoothing: Follow view only. A new target, the first frame or a big jump snaps; otherwise each output follows a critically damped spring.
   const goal = { ax, ay, ox, oy, lx, ly };
@@ -182,7 +185,8 @@ export function driveRoomPopup(bridge: PopupBridge, camera: THREE.Camera, size: 
   shell.style.transform = `translate3d(${px(state.ax.value)}px,${px(state.ay.value)}px,0) scale(${round3(look.scale)})`;
   bridge.card.style.transform = `translate(${px(state.ox.value)}px,${px(state.oy.value)}px)`;
   const cardShown = look.plateOpacity > .002;
-  if (cardShown !== state.cardVisible) {
+  // Also when the loop's memory was cleared (a new layout) under a card still on screen: it must not stay there unseen and pressable.
+  if (cardShown !== state.cardVisible || (!cardShown && shell.style.visibility !== 'hidden')) {
     shell.style.visibility = cardShown ? 'visible' : 'hidden'; state.cardVisible = cardShown;
     // A card that appears already whole (normal view) gets the quick open animation of room-popup.css; one that grows in (Follow view) does not.
     if (cardShown && look.plateOpacity > .99) shell.setAttribute('data-pop', ''); else shell.removeAttribute('data-pop');
@@ -197,14 +201,15 @@ export function driveRoomPopup(bridge: PopupBridge, camera: THREE.Camera, size: 
   const head = content?.previousElementSibling?.classList.contains('rp-head') ? content.previousElementSibling as HTMLElement : null;
   for (const item of [content, head]) if (item) { item.style.opacity = round3(look.contentOpacity); item.style.transform = look.rise > .01 ? `translate3d(0,${px(look.rise)}px,0)` : ''; }
   const live = look.contentOpacity > .6;
-  if (live !== state.live) { state.live = live; if (live) shell.setAttribute('data-live', ''); else shell.removeAttribute('data-live'); }
+  if (live !== state.live || (!live && shell.hasAttribute('data-live'))) { state.live = live; if (live) shell.setAttribute('data-live', ''); else shell.removeAttribute('data-live'); }
 
   const label = bridge.labelShell;
   if (label) {
-    const labelShown = look.labelOpacity > .002;
+    // Where not even the label fits between the header and the route card, it goes too: nothing half hidden.
+    const labelShown = look.labelOpacity > .002 && (!bridge.tight || bridge.bounds.bottom - bridge.bounds.top >= bridge.labelH + POPUP.margin);
     label.style.transform = `translate3d(${px(state.lx.value)}px,${px(state.ly.value)}px,0) scale(${round3(look.labelScale)})`;
-    if (labelShown !== state.labelVisible) { label.style.visibility = labelShown ? 'visible' : 'hidden'; state.labelVisible = labelShown; }
-    label.style.opacity = round3(look.labelOpacity);
+    if (labelShown !== state.labelVisible || (!labelShown && label.style.visibility !== 'hidden')) { label.style.visibility = labelShown ? 'visible' : 'hidden'; state.labelVisible = labelShown; }
+    label.style.opacity = labelShown ? round3(look.labelOpacity) : '0';
   }
   return moving;
 }

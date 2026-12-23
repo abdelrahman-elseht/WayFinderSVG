@@ -28,6 +28,8 @@ export interface PopupBridge {
   growthId: string | null;
   /** D039: a route is in progress and the visitor has not opened the card: the loop keeps the compact label (a chip) instead of the card when Follow view does not drive the growth. */
   minimized: boolean;
+  /** The whole card does not fit above the route card: the loop keeps the label, whatever the Follow view says, until it fits. */
+  tight: boolean;
   rtl: boolean; reducedMotion: boolean;
   /** The visitor has paused the route (not while dragging the route bar): a card that has begun to grow finishes opening. */
   paused: boolean;
@@ -39,6 +41,8 @@ export interface PopupBridge {
   baseH: number;
   /** The card's CSS zoom (4K scale times text size): measured card width over the 320 px design width. The tail gap follows it. */
   unit: number;
+  /** The label pill's measured width, and how far it reaches above its anchor: the loop keeps all of it between the bounds. */
+  labelW: number; labelH: number;
   /** True from the moment RoomPopup defers its measurement to the next frame until it has run (D038): the loop waits instead of placing the card with stale bounds. */
   measurePending?: boolean;
   /** Every block footprint of the floor, set by the Scene's driver: the card keeps off the blocks it is not about (D042). */
@@ -64,8 +68,8 @@ export interface PopupBridge {
 const damper = (): Damper => ({ value: 0, velocity: 0 });
 export function createPopupBridge(): PopupBridge {
   return {
-    shell: null, card: null, plate: null, content: null, tail: null, labelShell: null, targetId: null, growthId: null, minimized: false, rtl: false, reducedMotion: false, paused: false,
-    avoid: [], bounds: { left: 0, top: 0, right: 0, bottom: 0 }, clear: { left: 0, top: 0, right: 0, bottom: 0 }, canvasLeft: 0, canvasTop: 0, cardW: 320, cardH: 500, baseH: 0, unit: 1,
+    shell: null, card: null, plate: null, content: null, tail: null, labelShell: null, targetId: null, growthId: null, minimized: false, tight: false, rtl: false, reducedMotion: false, paused: false,
+    avoid: [], bounds: { left: 0, top: 0, right: 0, bottom: 0 }, clear: { left: 0, top: 0, right: 0, bottom: 0 }, canvasLeft: 0, canvasTop: 0, cardW: 320, cardH: 500, baseH: 0, unit: 1, labelW: 180, labelH: 44,
     resolve: null, all: null, invalidate: null, followMounted: false,
     state: { held: 0, side: null, fullSide: null, fullKey: null, fits: true, targetId: null, live: false, labelVisible: false, cardVisible: false, ax: damper(), ay: damper(), ox: damper(), oy: damper(), lx: damper(), ly: damper(), seeded: false },
   };

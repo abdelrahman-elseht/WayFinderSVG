@@ -41,16 +41,26 @@ describe('Go there on the route that is already shown', () => {
     await goHere(OTHER); await routeOk(); await waitFor(() => expect(phase()).toBe('playing'));
   });
 
-  it('normal mode with reduced motion: the line is complete again after asking twice', async () => {
+  it('normal mode with reduced motion: the destination card has no "Go there" at the end; after Done the same route completes again', async () => {
     a11yStore.set({ reducedMotion: true } as never);
     mount();
-    const goHere = async (id: string) => {
+    const pick = (id: string) => {
       if (!screen.queryByTestId('room-directory')) openPlaces();
       fireEvent.click(screen.getByTestId('room-directory').querySelector(`[data-room-id="${id}"]`)!);
+    };
+    const goHere = async (id: string) => {
+      pick(id);
       fireEvent.click(within(await screen.findByTestId('room-details')).getByRole('button', { name: 'Go there' }));
     };
     await goHere(ROOM); await routeOk(); await waitFor(() => expect(phase()).toBe('complete'));
+    // The route is complete at once, so "Go there" on the destination's own card would only show the same line again (D164).
+    pick(ROOM);
+    await waitFor(() => expect(within(screen.getByTestId('room-details')).queryByRole('button', { name: 'Go there' })).toBeNull());
+    expect(phase()).toBe('complete');
+    fireEvent.click(screen.getByTestId('route-toggle')); // Done
     await goHere(ROOM); await routeOk(); await waitFor(() => expect(phase()).toBe('complete'));
+    // Another place's card keeps the button while this route stands complete.
+    await goHere(OTHER); await routeOk(); await waitFor(() => expect(phase()).toBe('complete'));
   });
 
   it('Low reach mode: Go there again on the same room restarts playback instead of leaving it idle', async () => {

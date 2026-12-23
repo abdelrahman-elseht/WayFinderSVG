@@ -114,7 +114,8 @@ export function RouteScrubber({ parts, language, rtl, value, handle, floorLabel,
       data-testid="route-scrubber-slider" onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={event => finish(event, true)} onPointerCancel={event => finish(event, false)}
       onLostPointerCapture={event => finish(event, false)} onKeyDown={onKeyDown}>
       <div ref={track} className="scrubber-track">
-        <span ref={fill} className="scrubber-fill" />
+        {/* The painted line has its own box: the route card clips it to its rounded top corners without clipping the thumb. */}
+        <span className="scrubber-line"><span ref={fill} className="scrubber-fill" /></span>
         {marks.map(mark => <span key={`${mark.floorId}-${mark.progress}`} className="scrubber-mark" data-testid="scrubber-floor-mark" style={{ left: `${trackFraction(mark.progress, rtl) * 100}%` }} title={t(language, 'scrubberFloorChange')}>
           <b>{floorLabel(mark.floorId)}</b>
         </span>)}

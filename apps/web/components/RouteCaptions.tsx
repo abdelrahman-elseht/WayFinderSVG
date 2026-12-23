@@ -23,6 +23,8 @@ export function iconFor(step: RouteStep): LucideIcon {
   }
 }
 export const mirror = (step: RouteStep) => step.side === 'left' ? 'is-left' : undefined;
+/** A sentence too long for the large size: the route card draws it smaller (route-card.css `--rc-long`), so it is never cut and takes less of the map. */
+export const longStep = (text: string) => text.length > 44 || undefined;
 
 export function RouteCaptions({ steps, index, language, rtl, onward = false, quiet = false, icons = true, nextLabel }: { steps: readonly RouteStep[]; index: number; language: Language; rtl: boolean; /** Step `index` has been passed and the next is not due yet. */ onward?: boolean; /** The keyboard panel announces steps itself (D029). */ quiet?: boolean; /** The route card shows the current step's arrow in its own square. */ icons?: boolean; /** The word before the next step. */ nextLabel?: string }) {
   const current = steps[Math.min(Math.max(index, 0), steps.length - 1)];
@@ -30,9 +32,10 @@ export function RouteCaptions({ steps, index, language, rtl, onward = false, qui
   if (!current) return null;
   // "Continue straight" uses the right arrow turned to point ahead; like the turn arrows it is a direction on the plan, so Arabic keeps it.
   const Icon = onward ? ArrowRight : iconFor(current), NextIcon = next ? iconFor(next) : null;
+  const text = onward ? t(language, 'stepContinue') : current.text[language];
   return <div className="route-captions" dir={rtl ? 'rtl' : 'ltr'} lang={language} role="status" aria-live={quiet ? 'off' : 'polite'} aria-atomic="true"
     aria-label={t(language, 'captionsLabel')} data-testid="route-captions" data-step={index} data-onward={onward ? '' : undefined}>
-    <p className="caption-current" data-testid="caption-current">{icons && <Icon size={34} aria-hidden="true" className={onward ? 'is-onward' : mirror(current)} />}<span><AltText text={onward ? t(language, 'stepContinue') : current.text[language]} language={language} /></span></p>
+    <p className="caption-current" data-testid="caption-current" data-long={longStep(text)}>{icons && <Icon size={34} aria-hidden="true" className={onward ? 'is-onward' : mirror(current)} />}<span><AltText text={text} language={language} /></span></p>
     {!onward && current.note && <p className="caption-note" data-testid="caption-note">{current.note[language]}</p>}
     {next && NextIcon && <p className="caption-next" data-testid="caption-next"><small>{nextLabel ?? t(language, 'captionNext')}</small>{icons && <NextIcon size={20} aria-hidden="true" className={mirror(next)} />}<span><AltText text={next.text[language]} language={language} /></span></p>}
   </div>;

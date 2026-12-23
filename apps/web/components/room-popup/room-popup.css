@@ -67,6 +67,13 @@
 .rp-hint-kept::before{content:attr(data-hint)}
 /* The floating card ends inside its bounds however tall the name makes the identity row: the body takes what is left. */
 .room-popup .rp-card{max-height:calc(var(--popup-max-h,var(--rp-max-h)) / var(--rp-zoom))}
+/* Where the room is short (a narrow screen with large text) the picture gives way first, down to the close button's strip, so "Go there" and the actions stay inside the card. */
+.room-popup .rp-hero{flex-shrink:1000;min-height:calc(var(--rp-close) + var(--rp-gap) * 2)}
+/* On the main screen without a route an open card lies in front of the search bar, so all its buttons can be pressed; the open search panel stays on top. */
+.wayfinding-app:not([data-route-screen]):not(:has(.search-layer[data-open])) .room-popup{z-index:61}
+/* The shortest the whole card can be, switched on only while RoomPopup.tsx measures it (with the closed look). */
+.room-popup [data-measure-least] .rp-card{max-height:none}
+.room-popup [data-measure-least] .rp-hero{height:0}
 .rp-note{margin:0 0 4px;font-size:var(--rp-fs-meta);line-height:1.4;color:var(--rp-on-soft)}
 /* One main button, and under it equal small actions with the icon above the label. Each has room for a label on two lines, so nothing moves when they change. */
 .rp-actions{flex:none;display:grid;gap:var(--rp-gap-s);padding:var(--rp-gap) var(--rp-pad)}

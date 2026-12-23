@@ -5,6 +5,7 @@
 import type { Ref } from 'react';
 import { MapPin, X } from 'lucide-react';
 import type { Floor, Language } from '@wayfinding/map-engine';
+import { GoButton } from './GoButton';
 import { t } from '@wayfinding/i18n';
 import { POINT_ICON_PATHS } from '../../lib/facility-icons';
 import { pointIcon, type PointPlace } from '../../lib/places';
@@ -13,8 +14,8 @@ import { closureWords } from '../closures/closure-text';
 import '../closures/closures.css';
 import './point-card.css';
 
-export function PointCard({ place, floor, language, onClose, onStart, onDestination, closureNote, hasSimilar, bodyRef }: {
-  place: PointPlace; floor: Floor; language: Language; onClose?: () => void; onStart?: () => void; onDestination?: () => void; closureNote?: string; hasSimilar?: boolean; bodyRef?: Ref<HTMLDivElement>;
+export function PointCard({ place, floor, language, onClose, onStart, onDestination, closureNote, hasSimilar, arrived, bodyRef }: {
+  place: PointPlace; floor: Floor; language: Language; onClose?: () => void; onStart?: () => void; onDestination?: () => void; closureNote?: string; hasSimilar?: boolean; /** As on a room's card: no "Go there" at the end of the route here. */ arrived?: boolean; bodyRef?: Ref<HTMLDivElement>;
 }) {
   return <aside id="room-details" dir={language === 'ar' ? 'rtl' : 'ltr'} className="rp-card pc-card" aria-label={t(language, 'pointDetails')} data-testid="point-details">
     <div className="pc-head">
@@ -25,7 +26,7 @@ export function PointCard({ place, floor, language, onClose, onStart, onDestinat
     <div ref={bodyRef} className="rp-body">
       {closureNote && <p className="rp-closure" role="status" data-testid="room-closure">{closureNote}</p>}
       <div className="rp-actions">
-        <button type="button" className="rp-btn rp-go" onClick={onDestination}><SignLabel text={closureNote && hasSimilar ? closureWords(language).seeSimilar : t(language, 'setDestination')} language={language} /></button>
+        {!arrived && <GoButton onClick={onDestination}><SignLabel text={closureNote && hasSimilar ? closureWords(language).seeSimilar : t(language, 'setDestination')} language={language} /></GoButton>}
         <div className="rp-row">
           <button type="button" className="rp-act rp-start" onClick={onStart}><MapPin aria-hidden="true" /><span><SignLabel text={t(language, 'setStart')} language={language} /></span></button>
         </div>

@@ -6,4 +6,4 @@
 .lang-choice:active{background:var(--sel-press);color:var(--white);scale:var(--sel-scale)}
 .lang-choice:focus-visible{outline:var(--sel-ring) solid var(--brand-blue,var(--brand));outline-offset:var(--sel-gap)}
 @media(prefers-reduced-motion:reduce){.lang-choice{transition:none}.lang-choice:active{scale:none}}
-@media(forced-colors:active){.lang-choice{border:1px solid ButtonText;background:ButtonFace;color:ButtonText}.lang-choice[aria-pressed=true]{background:Highlight;color:HighlightText}}
+@media(forced-colors:active){.lang-choice{border:1px solid ButtonText;background:ButtonFace;color:ButtonText}.lang-choice[aria-pressed=true]{forced-color-adjust:none;background:Highlight;color:HighlightText}}

@@ -12,7 +12,7 @@ import type { Language } from '@wayfinding/map-engine';
 import { getDirection, t, type TranslationKey } from '@wayfinding/i18n';
 import type { RouteStep } from '../../lib/route-steps';
 import type { PlaybackPhase } from '../routePlayback';
-import { RouteCaptions, iconFor, mirror } from '../RouteCaptions';
+import { RouteCaptions, iconFor, longStep, mirror } from '../RouteCaptions';
 import { ClosureLine } from '../closures/ClosureLine';
 import { AltText, SignLabel } from '../a11y/AltText';
 import { RouteSteps, type RouteNotes } from './RouteSteps';
@@ -77,6 +77,11 @@ export function RouteCard(props: RouteCardProps) {
   const name = t(language, arrived ? 'routeDone' : phase === 'playing' ? 'playbackPause' : label === 'ttsPlay' ? 'playbackStart' : 'playbackContinue');
   const MainIcon = arrived ? Check : phase === 'playing' ? Pause : Play;
   const word = (key: TranslationKey) => <SignLabel text={t(language, key)} language={language} />;
+  // "To {place} · Step n of m": a long place name is cut with an ellipsis, the step number is always whole and never starts or ends a line.
+  const meta = (at: number, testId?: string) => <p className="route-meta">
+    <span className="route-place" title={props.placeName}>{t(language, 'routeTo')} <bdi><SignLabel text={props.placeName} language={language} /></bdi></span>
+    {ready && <span className="route-count">{' · '}<span data-testid={testId}>{fill(t(language, 'routeStepOf'), at + 1, steps.length)}</span></span>}
+  </p>;
   const side = (testId: string, Icon: typeof X, key: TranslationKey, onClick: (press: MouseEvent) => void, more: { 'aria-pressed'?: boolean; 'aria-label'?: string } = {}) =>
     <button type="button" className="route-side" data-testid={testId} onClick={onClick} {...more}><Icon aria-hidden="true" /><span>{word(key)}</span></button>;
 
@@ -89,17 +94,23 @@ export function RouteCard(props: RouteCardProps) {
     <div className="route-main">
       <span className="route-arrow" aria-hidden="true"><Turn className={turn} /></span>
       <div className="route-head">
-        <p className="route-meta">{t(language, 'routeTo')} <SignLabel text={props.placeName} language={language} />{ready && <> · <span data-testid="route-step-number">{fill(t(language, 'routeStepOf'), index + 1, steps.length)}</span></>}</p>
-        {ready && props.captions && <div className="route-step-box">
-          <RouteCaptions steps={steps} index={index} onward={onward} language={language} rtl={rtl} quiet={props.quiet} icons={false} nextLabel={t(language, 'routeThen')} />
-          {steps.flatMap((step, at) => [false, true].map(passed => <div key={`${at}-${passed}`} className="route-captions route-sizer" aria-hidden="true">
-            <p className="caption-current"><span><AltText text={passed ? t(language, 'stepContinue') : step.text[language]} language={language} /></span></p>
-            {!passed && step.note && <p className="caption-note">{step.note[language]}</p>}
-            {steps[at + 1] && <p className="caption-next"><small>{t(language, 'routeThen')}</small><span><AltText text={steps[at + 1].text[language]} language={language} /></span></p>}
+        {/* The shown group and one unseen copy for every step share one cell: the card keeps the tallest one's height and the shown group sits in its middle. */}
+        <div className="route-stack">
+          <div className="route-group">
+            {meta(index, 'route-step-number')}
+            {ready && props.captions && <RouteCaptions steps={steps} index={index} onward={onward} language={language} rtl={rtl} quiet={props.quiet} icons={false} nextLabel={t(language, 'routeThen')} />}
+            {state === 'finding' && <p className="route-big" role="status">{t(language, 'loading')}</p>}
+            {state === 'failed' && <><p className="route-big">{t(language, 'routeNotFound')}</p><p className="route-reason">{props.reason || t(language, 'noConnectingRoute')}</p></>}
+          </div>
+          {ready && props.captions && steps.flatMap((step, at) => [false, true].map(passed => <div key={`${at}-${passed}`} className="route-group route-sizer" aria-hidden="true">
+            {meta(at)}
+            <div className="route-captions">
+              <p className="caption-current" data-long={longStep(passed ? t(language, 'stepContinue') : step.text[language])}><span><AltText text={passed ? t(language, 'stepContinue') : step.text[language]} language={language} /></span></p>
+              {!passed && step.note && <p className="caption-note">{step.note[language]}</p>}
+              {steps[at + 1] && <p className="caption-next"><small>{t(language, 'routeThen')}</small><span><AltText text={steps[at + 1].text[language]} language={language} /></span></p>}
+            </div>
           </div>))}
-        </div>}
-        {state === 'finding' && <p className="route-big" role="status">{t(language, 'loading')}</p>}
-        {state === 'failed' && <><p className="route-big">{t(language, 'routeNotFound')}</p><p className="route-reason">{props.reason || t(language, 'noConnectingRoute')}</p></>}
+        </div>
         {ready && <button ref={toggle} type="button" className="route-all-toggle" data-testid="route-all-steps" aria-expanded={open} aria-controls="route-all-steps" aria-label={t(language, 'routeAllSteps')} onClick={() => setOpen(value => !value)}><ChevronUp aria-hidden="true" /></button>}
       </div>
       <div className="route-buttons" role="group" aria-label={t(language, 'mapControls')}>

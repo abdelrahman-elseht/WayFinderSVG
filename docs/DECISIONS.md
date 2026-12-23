@@ -751,3 +751,17 @@ Chosen by the product owner from a drawing (route screen 2A). Main kiosk screen 
 - **End** clears the route and returns to the default view. A starting point the visitor chose stays, as with "Clear route".
 - **Removed:** the Stop and Reset playback buttons (drag to the start, Play again or End instead), the second mute button of the panel (the header has one) and the docked panel.
 - The card's room is measured and left free below the map (`--route-room`), so the route is framed above it.
+
+Changed after the first review:
+
+- The progress line runs the full width of the card and follows its rounded corners. The thumb stays inside the card at both ends. The keyboard ring is on the thumb, not on the 56 px touch area.
+- Place, current step and "Then:" stand together as one group beside the arrow. "Step n of m" never breaks; a long place name ends in "...".
+- All steps: every row has its number and they share one left edge.
+- Enlarged text makes the card tighter (smaller arrow, buttons one touch target high with the icon beside the word). On a wide but short screen the card takes the whole width.
+- **The step sentence is never cut and never scrolls** (the hidden last line of the partial route holds the word "not"). A sentence over 44 characters is drawn at three quarters of the step size, at every text setting (`longStep` in `RouteCaptions.tsx`, `--rc-long`).
+- A note under a step is never larger than the "Then:" line, and on narrow screens with enlarged text the three buttons stay in one row, so the card stays under the header.
+- **A whole room card or none above the route card.** Where name, place, More and the action row do not fit, only the small label shows, and it cannot be pressed; where not even the label fits, it goes too.
+- On the main screen an open room card lies in front of the search bar.
+- The room card stays clear of the Low reach and Accessibility buttons, and the destination label stays under the header and above the route card.
+- High contrast: chosen and hovered buttons are drawn in the accent colour with white text, at least 7:1.
+- **On arrival the destination's room card has no "Go there"** (decided by the product owner): the route card's Play again replaces it. Also at the end of a partial route and with reduced motion. It comes back when the route is no longer complete, and after End or Done. Keyboard focus moves to the card's next button. Low reach and phones are not changed by this.

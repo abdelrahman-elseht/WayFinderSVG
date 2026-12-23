@@ -38,6 +38,7 @@
 .scrubber-readout{min-width:3em;font-size:calc(12 * var(--u,1px));font-weight:700;text-align:center;direction:ltr;font-variant-numeric:tabular-nums}
 .scrubber-hit{flex:1;min-width:0;height:calc(38 * var(--u,1px));display:flex;align-items:center;padding-inline:calc(16 * var(--u,1px));touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer;border-radius:var(--radius);direction:ltr}
 .scrubber-track{position:relative;flex:1;height:calc(7.7 * var(--u,1px));border-radius:calc(4 * var(--u,1px));background:var(--line)}
+.scrubber-line{position:absolute;inset:0;border-radius:inherit}
 .scrubber-fill{position:absolute;inset:0;border-radius:calc(4 * var(--u,1px));background:var(--green);transform:scaleX(0);transform-origin:left center}
 .is-rtl .scrubber-fill{transform-origin:right center}
 .scrubber-rider{position:absolute;inset:0;pointer-events:none}
