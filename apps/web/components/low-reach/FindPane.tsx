@@ -6,7 +6,7 @@
 // (lib/place-categories.ts), a place's button (../search/PlaceRow.tsx) or the quick places (../quick/QuickPlaces.tsx).
 // Tests: tests/integration/low-reach.test.tsx
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
-import { ArrowLeft, ArrowRight, ChevronDown, ChevronUp, Search, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, ChevronDown, ChevronUp, Search, X } from 'lucide-react';
 import type { Language, Room, RoomContent } from '@wayfinding/map-engine';
 import { getDirection, t } from '@wayfinding/i18n';
 import { categoryTree } from '../../lib/place-categories';
@@ -17,13 +17,14 @@ import { PlaceGroups } from '../search/PlaceGroups';
 import { PlaceRow, type PlaceRowData } from '../search/PlaceRow';
 import { rowKeys } from '../search/useRoving';
 
-export function FindPane({ language, lang, quick, query, onQuery, category, onCategory, places, results, floors, floorId, selectedId, highlightId, onChoose, content, floorRooms }: {
+export function FindPane({ language, lang, quick, query, onQuery, category, onCategory, places, results, floors, floorId, selectedId, highlightId, onChoose, content, floorRooms, accessibleOnly, onAccessibleOnly }: {
   language: Language; /** The language switch. */ lang: ReactNode; quick: ReactNode;
   query: string; onQuery: (value: string) => void; category: string; onCategory: (value: string) => void;
   /** The listed places of the floor shown: they name the categories. */ places: readonly PlaceRowData[];
   /** What is listed: the floor's places of the chosen category, or what the query finds on every floor. */ results: readonly PlaceRowData[];
   floors: readonly { id: string; name: string }[]; floorId: string;
   selectedId: string | null; highlightId: string | null; onChoose: (id: string) => void;
+  /** Routes use verified accessible ways only; unknown accessibility is excluded (the app's filter). */ accessibleOnly: boolean; onAccessibleOnly: (value: boolean) => void;
   content: (room: PlaceRowData) => RoomContent | undefined; floorRooms: (floorId: string) => readonly Room[];
 }) {
   const searching = query.trim() !== '';
@@ -67,10 +68,15 @@ export function FindPane({ language, lang, quick, query, onQuery, category, onCa
     <div className="lr-find-body">
       {quick}
       <div className="lr-browse">
+        <div className="lr-cats">
         {!searching && (subs ? <div className="cat-children lr-subs" role="group" aria-label={top!.name[language]} onKeyDown={rowKeys(language, at, index => onCategory(subs[index].id))} data-testid="lr-subcategories">
           <button type="button" className="lr-subs-back" data-testid="lr-category-back" onClick={() => onCategory('all')}><Arrow className="lr-icon" aria-hidden="true" /><SignLabel text={top!.name[language]} language={language} /></button>
           {subs.map((item, index) => <button key={item.id} type="button" data-choice="" data-category={item.id} aria-pressed={index === at} tabIndex={index === at ? 0 : -1} onClick={() => onCategory(item.id)}><SignLabel text={item.label} language={language} /></button>)}
         </div> : <CategoryList language={language} items={[all, ...tree]} chosen={top?.id ?? 'all'} onChoose={onCategory} />)}
+        <button type="button" className="lr-accessible" aria-pressed={accessibleOnly} onClick={() => onAccessibleOnly(!accessibleOnly)} data-testid="lr-accessible">
+          <span className="lr-check" aria-hidden="true"><Check className="lr-icon" /></span><span><SignLabel text={t(language, 'accessibleOnly')} language={language} /></span>
+        </button>
+        </div>
         <div className="lr-results">
           <div ref={list} className="lr-list" onScroll={measure} data-testid="lr-room-list" {...(searching || subs ? { role: 'group', 'aria-label': t(language, 'searchResults') } : { id: PLACES_ID, role: 'tabpanel', 'aria-labelledby': categoryTabId(top?.id ?? 'all') })}>
             <PlaceGroups groups={groups} row={room => <PlaceRow key={room.id} language={language} room={room} selected={selectedId === room.id} highlighted={highlightId === room.id} onChoose={onChoose}

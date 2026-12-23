@@ -10,6 +10,8 @@
   --lr-z-strip:90;--lr-z-overlay:97;--lr-z-toggle:98;
   --lr-strip-pct:45;
   --lr-t:calc(var(--lr-target-base) * var(--qa-scale,1));--lr-g:calc(var(--lr-gap-base) * var(--qa-scale,1));
+  /* The bottom row grows with the text setting, so a two-word button keeps both words. */
+  --lr-fh:calc(var(--lr-t) * (.3 + .7 * var(--a11y-text,1)));
   --lr-slot:calc(112px * var(--qa-scale,1) * var(--a11y-text,1));
   --lr-rail-w:calc(var(--lr-rail-base) * var(--qa-scale,1) * var(--a11y-text,1));--lr-r:calc(var(--lr-radius-base) * var(--qa-scale,1));
   --lr-bw:calc(var(--lr-border-base) * var(--qa-scale,1));--lr-ring:calc(var(--lr-focus-base) * var(--qa-scale,1));
@@ -51,7 +53,7 @@
 /* The bottom row. The first two places are kept for the Full screen and accessibility buttons, which are fixed over them. The first line of a
    wrapped row is the lowest, so those two stay where they are. */
 .lr-foot{flex:none;display:flex;flex-wrap:wrap-reverse;align-items:stretch;gap:var(--lr-g);padding:0 var(--lr-g) var(--lr-g)}
-.lr-slot,.lr-tile{box-sizing:border-box;flex:none;width:var(--lr-slot);min-height:var(--lr-t)}
+.lr-slot,.lr-tile{box-sizing:border-box;flex:none;width:var(--lr-slot);min-height:var(--lr-fh)}
 .lr-tile,.wayfinding-app[data-low-reach] :is(.lr-toggle,.qa-button){flex-direction:column;gap:2px;padding:4px;font-size:var(--lr-small);overflow-wrap:anywhere}
 .lr-foot-end{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:var(--lr-g);margin-inline-start:auto}
 .lr-foot .map-floor-switch{box-shadow:none;background:var(--brand-soft);padding:0;pointer-events:auto}
@@ -68,12 +70,25 @@
 .lr-search:focus-within{outline:var(--lr-ring) solid var(--qa-focus);outline-offset:2px}
 .lr-clear{padding:0;background:none}
 .lr-find-body{flex:1;display:flex;gap:calc(var(--lr-g) * 2);min-height:calc(var(--lr-t) * 2 + var(--lr-g))}
-.lr-find .quick-places{flex:none;display:grid;grid-template-columns:repeat(3,calc(var(--lr-t) * 1.5 * var(--a11y-text,1)));grid-auto-rows:minmax(var(--lr-t),auto);gap:var(--lr-g);align-content:start;justify-content:start;min-height:0;overflow-y:auto;padding:var(--lr-ring)}
+/* The quick places make a tidy block of two rows for any number of them (four: two by two); the last of an odd number is two rows high. */
+.lr-find .quick-places{flex:none;display:grid;grid-auto-flow:column;grid-template-rows:repeat(2,minmax(var(--lr-t),auto));grid-auto-columns:calc(var(--lr-t) * 1.5 * var(--a11y-text,1));gap:var(--lr-g);align-content:start;justify-content:start;min-height:0;overflow-y:auto;padding:var(--lr-ring)}
+.lr-find .quick-places .quick-button:last-child:nth-child(odd){grid-row:span 2}
+/* Asking which kind: the question, then the choices. */
+.lr-find .quick-places[data-asking]{grid-auto-flow:row;grid-template-rows:none;grid-template-columns:repeat(3,calc(var(--lr-t) * 1.5 * var(--a11y-text,1)))}
+.lr-find .quick-places[data-asking] .quick-button{grid-row:auto}
 .lr-find .quick-places .quick-button{min-width:0;max-width:none;min-height:var(--lr-t);border:0;background:var(--brand-soft);box-shadow:none;font-size:var(--lr-small);overflow-wrap:break-word}
 .lr-find .quick-places .quick-button:hover{background:var(--sel-hover);color:var(--white)}
 .lr-find .quick-places .quick-choice{background:var(--brand);color:var(--white)}
 .lr-find .quick-ask{grid-column:1/-1;box-shadow:none;font-size:var(--lr-small)}
 .lr-browse{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;gap:var(--lr-g)}
+/* The categories and, at the row's end, the one route filter. */
+.lr-cats{display:flex;align-items:center;justify-content:flex-end;gap:var(--lr-g);flex:none;min-width:0}
+.lr-cats>:not(.lr-accessible){flex:1;min-width:0}
+.lr-accessible{flex:none;display:flex;align-items:center;gap:var(--lr-g);max-width:calc(var(--lr-t) * 3.6 * var(--a11y-text,1));min-height:var(--lr-t);padding:4px var(--lr-g);border:2px solid var(--line);border-radius:var(--lr-r);background:var(--white);color:var(--brand-navy);font-size:var(--lr-small);font-weight:700;line-height:1.2;text-align:start;cursor:pointer}
+.lr-check{flex:none;display:grid;place-items:center;border:2px solid currentColor;border-radius:6px}
+.lr-check .lr-icon{visibility:hidden;width:calc(20px * var(--qa-scale,1));height:calc(20px * var(--qa-scale,1))}
+.lr-accessible[aria-pressed=true]{border-color:var(--brand-navy);background:var(--brand-soft)}
+.lr-accessible[aria-pressed=true] .lr-check .lr-icon{visibility:visible}
 .lr-subs.cat-children{flex:none;flex-wrap:nowrap;margin:0;overflow-x:auto;scrollbar-width:none;padding:var(--lr-ring)}
 .lr-subs-back{display:flex;align-items:center;gap:var(--sel-gap);padding-inline:var(--lr-g)}
 .lr-results{flex:1 1 0;display:flex;gap:var(--lr-g);min-height:calc(var(--lr-t) * 1.25)}
@@ -122,11 +137,13 @@
 .lr-dock .lang-switch{pointer-events:auto}
 /* Asking how to go up: the question takes the description's place, and the icons stay under it. */
 .lr-dock .rp-card[data-choosing] .rp-scroll{display:none}
+.lr-dock .rp-card[data-choosing] .rp-body{justify-content:flex-end}
+.lr-dock .rp-choice-note{order:-1}
 /* Sideways screens: the bottom row lies over the foot of the picture, and the card has the strip's whole height. */
 @media(orientation:landscape){
   .lr-strip[data-view=place]:has(.rp-card:not(.pc-card)){--lr-photo:max(38%,calc(var(--lr-slot) * 4 + var(--lr-g) * 4))}
   .lr-strip[data-view=place]:has(.rp-card:not(.pc-card)) .lr-foot{position:absolute;inset-inline-start:0;bottom:0;z-index:5}
-  .lr-strip[data-view=place] .lr-dock .rp-card:not(.pc-card) .rp-hero{height:auto!important;margin-block-end:calc(var(--lr-t) + var(--lr-g))}
+  .lr-strip[data-view=place] .lr-dock .rp-card:not(.pc-card) .rp-hero{height:auto!important;margin-block-end:calc(var(--lr-fh) + var(--lr-g))}
 }
 .lr-dock .rp-hero{aspect-ratio:auto!important;min-height:0;border-radius:0}
 .lr-dock .rp-body{flex:1 1 0}
@@ -138,8 +155,8 @@
 .lr-dock :is(.rp-round,.rp-more,.rp-btn,.rp-act):focus-visible{outline:var(--lr-ring) solid var(--qa-focus);outline-offset:2px}
 
 /* The quick-actions button lives in the map workspace; here it is moved onto the second place of the bottom row, and its panel fills the strip. */
-.wayfinding-app[data-low-reach] .lr-toggle{width:var(--lr-slot);height:var(--lr-t);border:0;box-shadow:none;background:var(--brand-soft);color:var(--brand-navy)}
-.wayfinding-app[data-low-reach] .qa-button{display:flex;align-items:center;justify-content:center;position:fixed;inset-block-start:auto;inset-block-end:var(--lr-g);inset-inline-start:calc(var(--lr-g) * 2 + var(--lr-slot));z-index:var(--lr-z-toggle);width:var(--lr-slot);height:var(--lr-t);border-radius:var(--lr-r);border:0;background:var(--brand-soft);color:var(--brand-navy);transform:none;font-weight:700;box-shadow:none}
+.wayfinding-app[data-low-reach] .lr-toggle{width:var(--lr-slot);height:var(--lr-fh);border:0;box-shadow:none;background:var(--brand-soft);color:var(--brand-navy)}
+.wayfinding-app[data-low-reach] .qa-button{display:flex;align-items:center;justify-content:center;position:fixed;inset-block-start:auto;inset-block-end:var(--lr-g);inset-inline-start:calc(var(--lr-g) * 2 + var(--lr-slot));z-index:var(--lr-z-toggle);width:var(--lr-slot);height:var(--lr-fh);border-radius:var(--lr-r);border:0;background:var(--brand-soft);color:var(--brand-navy);transform:none;font-weight:700;box-shadow:none}
 .wayfinding-app[data-low-reach] :is(.lr-toggle,.qa-button):hover{background:var(--sel-hover);color:var(--white)}
 .wayfinding-app[data-low-reach] .qa-button[data-active=true]{background:var(--sel);color:var(--white);box-shadow:0 0 0 2px var(--white)}
 .wayfinding-app[data-low-reach] .qa-button .qa-label{display:block;line-height:1.2}
@@ -152,24 +169,48 @@
 
 /* Colour modes: the strip is filtered like the other DOM regions (a11y-modes.css lists it); high contrast and forced colours below. */
 [data-a11y-contrast=high] :is(.lr-strip,.lr-toggle){background:var(--qa-hc-bg);color:var(--qa-hc-fg);border-color:var(--qa-hc-fg)}
-[data-a11y-contrast=high] .wayfinding-app[data-low-reach] :is(.lr-btn,.lr-tile,.lr-search,.lr-toggle,.qa-button,.quick-button,.directory-room,.cat-tab,.cat-children button){background:var(--qa-hc-bg);color:var(--qa-hc-fg);border:2px solid var(--qa-hc-fg)}
-[data-a11y-contrast=high] .wayfinding-app[data-low-reach] :is(.lr-btn.lr-primary,.qa-button[data-active=true],.directory-room.active,.cat-tab[aria-selected=true],.cat-children button[aria-pressed=true]){background:var(--qa-hc-accent);color:var(--qa-on-ink);border-color:var(--qa-hc-accent)}
-[data-a11y-contrast=high] .wayfinding-app[data-low-reach] :is(.lr-btn.lr-primary,.qa-button[data-active=true],.directory-room.active,.cat-tab[aria-selected=true],.cat-children button[aria-pressed=true]) :is(span,small,strong,bdi,svg){color:var(--qa-on-ink)}
+[data-a11y-contrast=high] .wayfinding-app[data-low-reach] :is(.lr-btn,.lr-tile,.lr-search,.lr-accessible,.lr-toggle,.qa-button,.quick-button,.directory-room,.cat-tab,.cat-children button){background:var(--qa-hc-bg);color:var(--qa-hc-fg);border:2px solid var(--qa-hc-fg)}
+[data-a11y-contrast=high] .wayfinding-app[data-low-reach] :is(.lr-btn.lr-primary,.lr-accessible[aria-pressed=true],.qa-button[data-active=true],.directory-room.active,.cat-tab[aria-selected=true],.cat-children button[aria-pressed=true]){background:var(--qa-hc-accent);color:var(--qa-on-ink);border-color:var(--qa-hc-accent)}
+[data-a11y-contrast=high] .wayfinding-app[data-low-reach] :is(.lr-btn.lr-primary,.lr-accessible[aria-pressed=true],.qa-button[data-active=true],.directory-room.active,.cat-tab[aria-selected=true],.cat-children button[aria-pressed=true]) :is(span,small,strong,bdi,svg){color:var(--qa-on-ink)}
 [data-a11y-contrast=high] .lr-strip :is(.lr-search-limit p,.lr-step-readout,.lr-head-text p,.lr-empty){color:var(--qa-hc-fg)}
 [data-a11y-contrast=high] .lr-dock{--rp-ink:var(--qa-hc-fg);--rp-muted:var(--qa-hc-fg)}
 [data-a11y-contrast=high] .lr-dock .rp-card{border-color:var(--qa-hc-fg)}
 @media(prefers-reduced-motion:reduce){.lr-btn,.lr-tile,.lr-toggle{transition:none}:is(.lr-btn,.lr-tile):active:not(:disabled){scale:none}}
 @media(forced-colors:active){
-  .lr-strip,.lr-toggle,.lr-btn,.lr-tile,.lr-search{background:Canvas;color:CanvasText;border:1px solid CanvasText;forced-color-adjust:auto}
+  .lr-strip,.lr-toggle,.lr-btn,.lr-tile,.lr-search,.lr-accessible{background:Canvas;color:CanvasText;border:1px solid CanvasText;forced-color-adjust:auto}
   .lr-btn.lr-primary{background:Highlight;color:HighlightText;border-color:Highlight}
   .wayfinding-app[data-low-reach] :is(.qa-button,.quick-button,.directory-room,.cat-tab,.cat-children button){border:1px solid ButtonText}
   .lr-list .directory-room[data-highlight]{outline-color:Highlight}
 }
 
-/* Upright screens: the quick places sit above the list instead of beside it. */
+/* Upright screens: the quick places sit in one row above the list instead of beside it. */
 @media(orientation:portrait){
   .lr-find-body{flex-direction:column}
-  .lr-find .quick-places{grid-template-columns:repeat(3,minmax(0,1fr));overflow:visible}
+  .lr-find .quick-places{grid-template-rows:auto;grid-auto-columns:minmax(0,1fr);justify-content:stretch;overflow:visible}
+  .lr-find .quick-places .quick-button:last-child:nth-child(odd){grid-row:auto}
+  .lr-find .quick-places[data-asking]{grid-template-columns:repeat(3,minmax(0,1fr))}
   .lr-results{min-height:calc(var(--lr-t) * 2)}
+  /* The way stands on the bottom row, within reach: the route card takes the free height with all its steps listed, its step and buttons at its foot.
+     While there is no list (finding, no route) the card itself sits at the foot. A code to scan, if any, is above it. */
+  .lr-view>.lr-way{flex:1 0 auto;height:100%}
+  .lr-way .handoff[data-docked]{order:-1}
+  .lr-way-lang{order:-2}
+  .lr-strip .route-card{margin-block-start:auto}
+  .lr-strip .route-card.ok{flex:1 0 auto}
+  .lr-strip .route-card .route-all,.lr-strip .route-card .route-all[hidden]{display:block;flex:1 0 auto;height:0;min-height:var(--lr-t);max-height:none;scrollbar-width:none}
+  .lr-strip .route-card .route-scrubber~.route-all{margin-block-start:calc(var(--rc-touch) / 2)}
+  .lr-strip .route-card .route-all-toggle{display:none}
+  .lr-strip .route-card .route-head{padding-inline-end:0}
 }
 .lr-strip .scrubber-hit{min-height:var(--lr-t)}
+/* A short sideways screen (1366 x 768): smaller targets and gaps, still a larger share of its height than 72px is of 1080, so nothing is cut. */
+@media(orientation:landscape) and (max-height:56.25em){
+  :root{--lr-target-base:56px;--lr-gap-base:8px}
+  /* The language switch stands beside the route card, not above it; each way up is one row, its picture beside its name. */
+  .lr-way{flex-direction:row;align-items:flex-start}
+  .lr-way .lr-way-lang{order:1}
+  /* The room above is for the floor names on the progress line. */
+  .lr-strip .route-card{flex:1;min-width:0;margin-block-start:var(--lr-g)}
+  .lr-dock .rp-way{flex-direction:row;flex-wrap:wrap}
+  .lr-dock .rp-way img{width:auto;height:calc(var(--lr-t) * .7)}
+}

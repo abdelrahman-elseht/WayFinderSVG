@@ -2,6 +2,7 @@
 
 Low reach mode (D036): every control a visitor needs sits in a strip along the bottom of the screen, for wheelchair users and people of short stature who cannot reach the top of a tall kiosk screen. State is the `lowReach` field of the a11y store (`../a11y/settings-model.ts`), so the existing idle reset turns it off. The strip height is the CMS kiosk setting `lowReachStripHeight` (percent of screen height, 30 to 60, default 45; `../../lib/kiosk-settings-store.ts`), set on the app root as `--lr-strip-pct`.
 
+- `FindPane.tsx` also holds the "Verified accessible routes only" toggle at the end of the category row. On an upright screen the way view lists all steps and stands on the bottom row (low-reach.css).
 - `LowReachToggle.tsx`: the fixed corner button (inline-start side), always visible, `aria-pressed`.
 - `LowReachStrip.tsx`: the strip shell: rail (language, start over, slots for the toggle and the quick actions button), section buttons, the open section.
 - `RoomsPane.tsx`: the floor buttons (the one place that chooses floor and room in Low reach, D061), search, category, accessible-routes switch, room list. `MapPane.tsx`: pad, stepper. `RoutePane.tsx`: playback, steps, voice, captions, scrubber slot. `DockedRoomCard.tsx` (also gets the card's Rewind / Pause-Play buttons, word highlight and the 20/80 Start / Go row from the shared card): the selected room's `RoomPopupCard` docked in the strip.
