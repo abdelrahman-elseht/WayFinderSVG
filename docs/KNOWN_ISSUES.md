@@ -341,3 +341,7 @@ What is built is described in `docs/mall/`. This list is what is missing, unprov
 - In the dark and yellow modes the page's colour filter also covers the panel, so the small before/after pictures on the cards show filtered colours.
 - With the wheelchair card on, a route to another floor relies on a mapped lift link; nothing verifies that the way to it is step-free.
 - Not checked on a real touch kiosk, with a screen reader or a Braille display, or with a real closure published from the CMS.
+
+## Floor-change notice (D049)
+
+- During the "Going to First Floor" notice the first tap on Pause/Continue may only close the notice. Not reproduced on the big screen at 1920×1080 (2026-12-23): Continue continued and the notice closed. Not checked on the phone page, in Low reach or in portrait.

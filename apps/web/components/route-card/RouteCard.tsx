@@ -7,7 +7,7 @@
 // The card's height is the same for every step: all steps are laid out on top of each other, unseen, and only the current one shows.
 // Tests: tests/integration/route-card.test.tsx
 import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react';
-import { ArrowRight, Check, ChevronUp, CornerUpRight, Map as MapIcon, MapPin, Navigation, Pause, Play, RotateCcw, X } from 'lucide-react';
+import { ArrowRight, Check, ChevronUp, CornerUpRight, Map as MapIcon, MapPin, Navigation, Pause, Play, RotateCcw, Route as RouteIcon, X } from 'lucide-react';
 import type { Language } from '@wayfinding/map-engine';
 import { getDirection, t, type TranslationKey } from '@wayfinding/i18n';
 import type { RouteStep } from '../../lib/route-steps';
@@ -106,7 +106,7 @@ export function RouteCard(props: RouteCardProps) {
     <span className="route-place" title={props.placeName}>{t(language, 'routeTo')} <bdi><SignLabel text={props.placeName} language={language} /></bdi></span>
     {ready && <span className="route-count">{' · '}<span data-testid={testId}>{fill(t(language, 'routeStepOf'), at + 1, steps.length)}</span></span>}
   </p>;
-  const side = (testId: string, Icon: typeof X, key: TranslationKey, onClick: (press: MouseEvent) => void, more: { 'aria-pressed'?: boolean; 'aria-label'?: string } = {}) =>
+  const side = (testId: string, Icon: typeof X, key: TranslationKey, onClick: (press: MouseEvent) => void, more: { 'aria-label'?: string } = {}) =>
     <button type="button" className="route-side" data-testid={testId} onClick={onClick} {...more}><Icon aria-hidden="true" /><span>{word(key)}</span></button>;
 
   return <section ref={card} className={`route-card ${state === 'ready' ? 'ok' : state}`} data-testid="route-card" data-arrived={arrived ? '' : undefined} dir={rtl ? 'rtl' : 'ltr'} lang={language} aria-label={t(language, 'directions')}
@@ -146,7 +146,11 @@ export function RouteCard(props: RouteCardProps) {
           </button>
           {arrived && !props.reducedMotion && side('route-replay', RotateCcw, 'routeAgain', props.onReplay)}
           {/* With reduced motion the map is always whole: there is nothing to switch. */}
-          {!props.reducedMotion && side('whole-map-toggle', MapIcon, 'wholeMap', props.onWholeMap, { 'aria-pressed': props.wholeMap })}
+          {/* It says what the next press does, not a state. Both labels hold one place, so nothing moves when they change. */}
+          {!props.reducedMotion && <button type="button" className="route-side" data-testid="whole-map-toggle" onClick={props.onWholeMap}>
+            {props.wholeMap ? <RouteIcon aria-hidden="true" /> : <MapIcon aria-hidden="true" />}
+            <span className="route-toggle-label">{(['wholeMap', 'followRoute'] as const).map(key => { const off = (key === 'followRoute') !== props.wholeMap; return <span key={key} data-off={off ? '' : undefined} aria-hidden={off}>{word(key)}</span>; })}</span>
+          </button>}
           {!arrived && side('route-end', X, 'routeEnd', props.onEnd, { 'aria-label': t(language, 'routeEndName') })}
         </> : <button ref={main} type="button" className="route-main-button" data-testid="route-end" aria-label={t(language, 'routeEndName')} onClick={props.onEnd}><X aria-hidden="true" /><span>{word('routeEnd')}</span></button>}
       </div>

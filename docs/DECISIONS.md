@@ -774,3 +774,11 @@ Changed after the first review:
 - Several cards can be on. Pale colours plus bright light is the dark mode; "can hardly see" wins the colours over both. Turning a card off undoes only what it set; a change made by hand stays (`a11y/cards-model.ts`).
 - Lift rule: with the wheelchair card on, a route between floors takes the lift without asking (`liftOnly` in `lib/journey.ts`, so the page, nearest place and similar places agree). A closed or unmapped lift is said; the escalator is never used instead. Low reach alone does not turn the rule on. On a phone the card is only the lift rule. No wheelchair-accessibility claim is made; the partial-route note stays.
 - A chosen or hovered card is the dark blue (`--sel`), flat, smaller when pressed.
+
+## D168 - Quick places follow the floor on screen and ask before leaving it (2026-12-23)
+
+- A quick button goes to the place of its type on the floor shown, by the shortest walk from the start. The route still starts at the kiosk.
+- When that floor has none to reach, the bar becomes a question: one button (go to the nearest) when the nearest to the visitor and to the shown floor are the same place, else two, and a close button. Nothing is drawn until a choice.
+- Exits are never asked about: the press goes to the nearest one from the start, as before.
+- The phone page has no quick buttons, so nothing changes there.
+- Also: the place card shows no scroll bar (a fade while text continues), More opens as speech starts and the highlight never moves backwards; the accessibility panel has one Reset in its header, a universal-access icon, and the wheelchair icon is Low reach's; the route card's button reads Whole map or Follow the route without a pressed state; hover never looks like the chosen state.

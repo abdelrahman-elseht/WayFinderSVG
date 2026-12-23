@@ -28,7 +28,7 @@ describe('Low reach toggle', () => {
   it('is always present as a labelled pressed-state button and turns the strip on and off', () => {
     mount();
     const toggle = screen.getByTestId('low-reach-toggle');
-    expect(toggle.getAttribute('aria-pressed')).toBe('false'); expect(toggle.textContent).toContain('Low reach'); expect(toggle.querySelector('svg')).toBeTruthy();
+    expect(toggle.getAttribute('aria-pressed')).toBe('false'); expect(toggle.textContent).toContain('Low reach'); expect(toggle.querySelector('svg.lucide-accessibility')).toBeTruthy();
     expect(screen.queryByTestId('low-reach-strip')).toBeNull();
     const strip = turnOn();
     expect(screen.getByTestId('low-reach-toggle').getAttribute('aria-pressed')).toBe('true');

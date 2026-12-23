@@ -67,7 +67,7 @@
 .qa-card:has(.qa-card-hit:focus-visible){outline:var(--acc-ring) solid var(--brand);outline-offset:var(--acc-line)}
 
 /* More options. */
-/* Balanced columns, read down then across (the DOM order); a group stays whole and the count with Reset runs under all of them. */
+/* Balanced columns, read down then across (the DOM order); a group stays whole and the count runs under all of them. */
 .qa-more{column-width:22em;column-gap:var(--acc-gap)}
 .qa-section{display:grid;gap:var(--acc-half);min-width:0;break-inside:avoid;margin-bottom:var(--acc-gap)}
 .qa-section h3{display:flex;align-items:center;gap:var(--acc-half);font-size:var(--acc-fs-name)}
@@ -79,7 +79,10 @@
 .qa-segmented button[data-on=true]{background:var(--sel);color:var(--white);font-weight:700}
 .qa-note{font-size:var(--acc-fs-small);line-height:var(--acc-lh);color:var(--acc-soft)}
 .qa-footer{column-span:all;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--acc-gap)}
-.qa-reset{font-weight:700;padding-inline:var(--acc-pad)}.qa-reset:disabled{opacity:.5;cursor:not-allowed}
+/* Reset sits in the header, outlined so it never competes with Done. */
+.qa-reset{flex:none;display:flex;align-items:center;justify-content:center;gap:var(--acc-half);max-width:100%;padding-inline:var(--acc-gap);border:var(--acc-line) solid var(--acc-edge-line);background:var(--white);color:var(--brand);font-weight:700}
+.qa-reset svg{flex:none;width:var(--acc-icon);height:var(--acc-icon)}
+.qa-reset:disabled{opacity:.5;cursor:not-allowed}
 
 /* Buttons: hovered takes the dark blue, pressed shrinks a little. */
 .qa-panel :is(.qa-row.qa-switch,.qa-step,.qa-segmented button,.qa-reset,.qa-picks button,.qa-done){transition:background-color var(--sel-time),color var(--sel-time),scale var(--sel-time)}
@@ -93,6 +96,13 @@
   .qa-quick>:first-child{grid-column:1/-1}
   .qa-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+@container qa (max-width:48em){
+  /* Tight (large text, Low reach): Reset keeps its icon and its name for screen readers, so the header gets no extra line. */
+  .qa-reset{width:var(--acc-target);padding:0}
+  .qa-reset-label{position:absolute;width:var(--acc-line);height:var(--acc-line);overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+}
+/* Between the narrow and the wide layout the title may take two lines so the buttons stay on its row (the Low reach strip is short). */
+@container qa (min-width:30em) and (max-width:48em){.qa-header h2{flex-basis:5em}}
 @container qa (max-width:44em){
   .qa-quick{grid-template-columns:minmax(0,1fr)}
   .qa-header{padding:var(--acc-gap) var(--acc-gap) var(--acc-half)}
@@ -112,6 +122,7 @@
   .qa-header{padding:.75em .75em var(--acc-half)}
   .qa-header{gap:var(--acc-half)}
   .qa-header .lang-switch{--lang-fs:min(var(--acc-u),5cqi);--lang-pad:.5em;--touch:var(--acc-min-touch)}
+  .qa-reset{width:var(--acc-min-touch);min-height:var(--acc-min-touch)}
   .qa-done{min-height:var(--acc-min-touch);padding-inline:1em;font-size:min(var(--acc-fs-value),6cqi)}
   .qa-body{padding-inline:.75em}
   .qa-row-icon,.qa-card-icon{display:none}
