@@ -17,7 +17,7 @@ const nothing = () => {};
 describe('phone route', () => {
   it('names the destination floor as the destination, and says where you are and go next at a floor change', () => {
     const route: PhoneSheetProps['route'] = { state: 'ready', name: 'Lab', meta: 'First floor', floor: 'Ground floor', steps: [step('Take the stairs.')], index: 0, notes: [], change: { now: 'Ground floor', next: 'First floor' }, onStep: nothing, onEnd: nothing, onListen: null };
-    render(<PhoneSheet language="en" here={null} startName="Entrance" startNote={null} notice={null} resume={null} floors={[]} floorId="GF" onFloor={nothing} query="" onQuery={nothing} places={[]} placeMeta={() => ''} onPlace={nothing} accessibleOnly={false} onAccessibleOnly={nothing} card={null} route={route} ad={null} quick={null} offers={null} />);
+    render(<PhoneSheet language="en" herePoint={null} here="GF" startName="Entrance" startNote={null} notice={null} resume={null} floors={[]} query="" onQuery={nothing} places={[]} found={[]} content={() => undefined} floorRooms={() => []} selectedId={null} onShown={nothing} onPlace={nothing} accessibleOnly={false} onAccessibleOnly={nothing} card={null} route={route} ad={null} quick={null} offers={null} />);
     expect(screen.getByTestId('phone-step').querySelector('header small')!.textContent).toBe('Destination: First floor');
     expect(screen.getByTestId('phone-floor-change').textContent).toBe('Now: Ground floor, next: First floor');
   });

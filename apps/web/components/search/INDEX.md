@@ -1,6 +1,6 @@
 # apps/web/components/search
 
-The main screen's search field and the panel under it (kiosk; the phone has its own sheet). Decision D162.
+The main screen's search field and the panel under it (kiosk; the phone's search is `../phone/PhoneSearch.tsx`, D171, which reuses `FloorDropdown`, `PlaceList`, `PlaceRow` and `useMore`). Decision D162.
 
 - `PlaceSearch.tsx`: the closed field, "All places", opening, closing and the focus.
 - `PlacePanel.tsx`: the open panel: field, which floors are listed, categories and places, results, the "Start: … · Change" line, offers and planning views.

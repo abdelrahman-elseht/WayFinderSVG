@@ -379,6 +379,10 @@ What is built is described in `docs/mall/`. This list is what is missing, unprov
 - The "take it on your phone" code inside the preview leads to the published `/r` page.
 - Pictures and videos are served by the public `/api/media/<name>` address, as before: a draft upload is readable by anyone who has its name.
 
+## Phone place card (fixed, 23 December 2026)
+
+- Since the Low reach redesign the place card on phones shrank to its picture: the text, "Go there" and the lift or escalator question were cut off and could not be pressed. The strip gave the card its height; the phone page now gives its own (`phone.css`). Checked at 390x844 in English and Arabic, at 320x640 and with 150% text. Component tests do not measure layout, so a change to the card's size in `low-reach.css` needs a look on a phone size too.
+
 ## Map paths editor (D170, open)
 
 - Fixed with D170: checking Ground Floor paths ("Run in admin"; publishing was not affected) stopped with "None", because G-02 (Corridor 1) lost its point in an earlier publication and `reconstruct_centerline_graph.py` expected one for every room. Such rooms are now listed as `roomsWithoutApproach`. `opt/optimisation01` still has the old check.
@@ -390,3 +394,8 @@ What is built is described in `docs/mall/`. This list is what is missing, unprov
 - A status message keeps the language it was written in until the next message.
 - History entries (Expert tools) are the only record of each step; Undo and Redo have no names on their buttons.
 - `tests/integration/admin-floor-view.test.tsx` still fails on names that did not exist before D170 ("Build source candidate", "Save isolated draft only").
+
+## Phone search (D171)
+
+- Not checked on a real phone or with a screen reader; enlarged text was tried by setting the page's text factor to 2 in the browser.
+- On a phone, "Go there" to another floor leaves the lift or stairs choice clipped out of the card, so it cannot be seen (seen 2026-12-23, also before D171).

@@ -145,6 +145,7 @@ describe('the route card takes the screen', () => {
   it('is not there on a phone, which has its own sheet', async () => {
     layout.phone = true; mount();
     await act(async () => { fireEvent.click(screen.getByTestId('phone-where')); });
+    await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'All places' })); });
     await act(async () => { fireEvent.click(screen.getByTestId('phone-search').querySelector('[data-room-id="B03-GF-G-05"]')!); });
     await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Go there' })); });
     expect(app().hasAttribute('data-phone')).toBe(true); expect(screen.queryByTestId('route-card')).toBeNull(); expect(panel()).toBeNull();

@@ -841,3 +841,12 @@ Points (D166): choose (floor, type filter; points visitors cannot reach are list
 - The "Move" tool was removed: it behaved exactly as "Select".
 - Server requests, stored data, geometry logic and safety checks are unchanged. 
 - Step 3 has the visitor preview (D169). It shows the paths as the check rebuilds them, with the floor data Publish would send; a change that was not checked is checked first. Nothing is saved by it.
+
+## D171 - Phone search: categories first (2026-12-23)
+
+- Search takes the whole screen under the header: field with the floor choice and close, the accessible-routes box, the visitor categories as buttons two across (one across with enlarged text) and "All places".
+- A category or "All places" opens its places of every floor, the visitor's floor first, with Back; sub-categories as on the big screen. Typing searches everything; clearing returns to where the visitor was.
+- The keyboard no longer opens by itself: opening puts the focus on a hidden heading.
+- The floor buttons that stood in the search also moved the map. The floor choice now only filters the list; the map's floor switch, seen once search is closed, moves the map.
+- The floor choice, sub-categories and place rows are the big screen's parts; the big screen and Low reach are unchanged.
+- The accessible-routes box affects routes only, as before; it does not filter the lists.

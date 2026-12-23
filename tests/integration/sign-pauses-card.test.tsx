@@ -32,7 +32,7 @@ describe('the sign-language dialog pauses the card voice', () => {
     render(<WayfindingApp floorData={floor as unknown as FloorData} graph={graph as unknown as NavigationGraph} contents={video} audioService={audio} />);
     if (surface === 'card') { openPlaces(); fireEvent.click(screen.getByTestId('room-directory').querySelector(`[data-room-id="${ROOM}"]`)!); }
     if (surface === 'low reach') fireEvent.click(screen.getByTestId('lr-room-list').querySelector(`[data-room-id="${ROOM}"]`)!);
-    if (surface === 'phone') { fireEvent.click(screen.getByTestId('phone-where')); fireEvent.click(screen.getByTestId('phone-search').querySelector(`[data-room-id="${ROOM}"]`)!); }
+    if (surface === 'phone') { fireEvent.click(screen.getByTestId('phone-where')); fireEvent.click(screen.getByRole('button', { name: 'All places' })); fireEvent.click(screen.getByTestId('phone-search').querySelector(`[data-room-id="${ROOM}"]`)!); }
     const card = () => screen.getByTestId('room-details');
     if (card().getAttribute('data-tts-state') !== 'playing') fireEvent.click(screen.getByTestId('tts-toggle'));
     expect(card().getAttribute('data-tts-state')).toBe('playing');

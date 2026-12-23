@@ -1,35 +1,27 @@
 'use client';
-// Owns: the bottom sheet of the phone page (T302): one thing at a time, within reach of a thumb: where you are and the search button, the search list, the offers, a place's card, or the
-// current step in large type with Back and Next. The map above it takes the rest of the screen and is never covered.
+// Owns: the bottom sheet of the phone page (T302): one thing at a time, within reach of a thumb: where you are and the search button, the search (PhoneSearch.tsx, which takes the whole screen below the header), the offers, a place's card, or the
+// current step in large type with Back and Next. Outside search the map above it takes the rest of the screen and is never covered.
 // Does not own: any state of the route or the search (WayfindingApp passes it), the card's content (../room-popup), the saved route (../../lib/saved-route.ts) or the ad (PhoneAd.tsx).
-// Tests: tests/e2e/phone-qr.qa.spec.ts
+// Tests: tests/e2e/phone-qr.qa.spec.ts, tests/integration/phone-search.test.tsx
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { ArrowRight, ArrowUpRight, Check, Layers, ListOrdered, MapPin, Navigation, Search, Tag, Volume2, X, type LucideIcon } from 'lucide-react';
-import type { Language, Room } from '@wayfinding/map-engine';
+import type { Language } from '@wayfinding/map-engine';
 import { t } from '@wayfinding/i18n';
 import type { RouteStep } from '../../lib/route-steps';
-import { roomName } from '../../lib/display-name';
-import { blockLabel } from '../../lib/destination-block';
-import { PlaceLogo } from '../PlaceLogo';
 import { OfferList, type ShownOffer } from '../offers/OfferList';
-import { OfferMark } from '../offers/OfferMark';
+import { PhoneSearch, type PhoneSearchProps } from './PhoneSearch';
 import { p } from './strings';
 import './phone.css';
 
-type ListPlace = Pick<Room, 'id' | 'code' | 'name' | 'category' | 'floorId' | 'place' | 'availability'>;
 export type PhoneRoute =
   | { state: 'none' }
   | { state: 'waiting'; name: string; onGo: () => void }
   | { state: 'finding' | 'failed'; name: string; reason?: string; onEnd: () => void }
   | { state: 'ready'; name: string; meta: string; /** The floor the map shows for this step. */ floor: string; /** At a step that changes floor. */ change?: { now: string; next: string } | null; steps: readonly RouteStep[]; index: number; notes: readonly string[]; onStep: (index: number) => void; onEnd: () => void; onListen: (() => void) | null };
-export interface PhoneSheetProps {
-  language: Language;
-  /** The scanned point, only while it is still the start. */
-  here: string | null; startName: string; startNote: string | null; notice: string | null;
+/** `here` is the floor the search lists first; `herePoint` the scanned point, only while it is still the start. */
+export interface PhoneSheetProps extends PhoneSearchProps {
+  herePoint: string | null; startName: string; startNote: string | null; notice: string | null;
   resume: { name: string; onContinue: () => void; onForget: () => void } | null;
-  floors: readonly { id: string; name: string }[]; floorId: string; onFloor: (id: string) => void;
-  query: string; onQuery: (value: string) => void; places: readonly ListPlace[]; placeMeta: (place: ListPlace) => string; onPlace: (id: string) => void;
-  accessibleOnly: boolean; onAccessibleOnly: (value: boolean) => void;
   card: ReactNode; route: PhoneRoute; ad: ReactNode; /** The quick buttons (feature 5). */ quick: ReactNode;
   /** null while no offer is live (feature 8). */
   offers: { label: string; items: readonly ShownOffer[]; onChoose: (roomId: string) => void } | null;
@@ -61,21 +53,6 @@ function StepCard({ language, route }: { language: Language; route: Extract<Phon
   </section>;
 }
 
-function SearchList({ onClose, ...props }: PhoneSheetProps & { onClose: () => void }) {
-  const { language } = props; const input = useRef<HTMLInputElement>(null);
-  useEffect(() => { input.current?.focus({ preventScroll: true }); }, []);
-  return <section className="ph-search" data-testid="phone-search" onKeyDown={event => { if (event.key === 'Escape') onClose(); }}>
-    <div className="ph-search-bar"><label className="sr-only" htmlFor="phone-search-input">{t(language, 'search')}</label><Search aria-hidden="true" />
-      <input ref={input} id="phone-search-input" type="search" enterKeyHint="search" autoComplete="off" value={props.query} placeholder={p(language, 'searchPlaceholder')} onChange={event => props.onQuery(event.target.value)} />
-      <button type="button" className="ph-icon" aria-label={p(language, 'closeSearch')} onClick={onClose} data-testid="phone-search-close"><X aria-hidden="true" /></button></div>
-    <div className="ph-floors" role="group" aria-label={t(language, 'floor')}>{props.floors.map(floor => <button key={floor.id} type="button" aria-pressed={floor.id === props.floorId} onClick={() => props.onFloor(floor.id)}>{floor.name}</button>)}</div>
-    <label className="ph-check"><input type="checkbox" checked={props.accessibleOnly} onChange={event => props.onAccessibleOnly(event.target.checked)} />{t(language, 'accessibleOnly')}</label>
-    <div className="ph-list" role="group" aria-label={p(language, 'results')}>{props.places.map(place => <button key={place.id} type="button" data-room-id={place.id} onClick={() => { onClose(); props.onPlace(place.id); }}>
-      <PlaceLogo room={place} className="ph-logo" fallback={<MapPin aria-hidden="true" />} /><span><strong>{roomName(place, language)}</strong><small>{props.placeMeta(place)}{blockLabel(place, language) && <> <span className="place-mark">{blockLabel(place, language)}</span></>}<OfferMark roomId={place.id} /></small></span></button>)}
-      {!props.places.length && <p className="ph-note">{t(language, 'noResults')}</p>}</div>
-  </section>;
-}
-
 function Offers({ language, offers, onClose }: { language: Language; offers: NonNullable<PhoneSheetProps['offers']>; onClose: () => void }) {
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => { heading.current?.focus({ preventScroll: true }); }, []);
@@ -89,14 +66,14 @@ export function PhoneSheet(props: PhoneSheetProps) {
   const { language, route, resume, offers } = props; const [searching, setSearching] = useState(false); const [showOffers, setShowOffers] = useState(false);
   const close = () => { setSearching(false); props.onQuery(''); };
   const body = props.card ? <div className="ph-card">{props.card}</div>
-    : searching ? <SearchList {...props} onClose={close} />
+    : searching ? <PhoneSearch {...props} onClose={close} />
     : showOffers && offers ? <Offers language={language} offers={offers} onClose={() => setShowOffers(false)} />
     : route.state === 'ready' ? <StepCard key={route.name} language={language} route={route} />
     : route.state === 'finding' || route.state === 'failed' ? <section className="ph-route"><header className="ph-route-head"><p role="status"><strong>{p(language, 'to', { name: route.name })}</strong><small>{route.state === 'failed' ? route.reason || p(language, 'failed') : p(language, 'finding')}</small></p><button type="button" className="ph-icon" aria-label={p(language, 'end')} onClick={route.onEnd} data-testid="phone-end"><X aria-hidden="true" /></button></header></section>
     : <section className="ph-home" data-testid="phone-home">
       {props.notice && <p className="ph-notice" role="status" data-testid="phone-notice">{props.notice}</p>}
-      <p className="ph-here" data-here={props.here ? '' : undefined} data-testid="phone-start"><MapPin aria-hidden="true" /><span><small>{p(language, props.here ? 'here' : 'startsAt')}</small><strong>{props.here ?? props.startName}</strong></span></p>
-      {!props.here && props.startNote && <p className="ph-note">{props.startNote}</p>}
+      <p className="ph-here" data-here={props.herePoint ? '' : undefined} data-testid="phone-start"><MapPin aria-hidden="true" /><span><small>{p(language, props.herePoint ? 'here' : 'startsAt')}</small><strong>{props.herePoint ?? props.startName}</strong></span></p>
+      {!props.herePoint && props.startNote && <p className="ph-note">{props.startNote}</p>}
       {resume && <div className="ph-resume" data-testid="phone-resume"><button type="button" className="ph-button ph-main" onClick={resume.onContinue} data-testid="phone-resume-go">{p(language, 'resume', { name: resume.name })}</button><button type="button" className="ph-button" onClick={resume.onForget} data-testid="phone-resume-forget">{p(language, 'forget')}</button></div>}
       {route.state === 'waiting' && <button type="button" className="ph-button ph-main" onClick={route.onGo} data-testid="phone-go">{p(language, 'go', { name: route.name })}</button>}
       <button type="button" className={`ph-button ph-where${resume || route.state === 'waiting' ? '' : ' ph-main'}`} onClick={() => setSearching(true)} data-testid="phone-where"><Search aria-hidden="true" />{p(language, 'where')}</button>

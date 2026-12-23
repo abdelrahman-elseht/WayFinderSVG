@@ -197,3 +197,7 @@ Branch `opt/optimisation01-search-labels`. Decision record: D061.
 - Type check, `validate:data`, `test:data` and the production build pass. Full Vitest: 1,967 tests, 22 fail, all known map-data failures. `admin_editor_test.py`: 11 of 11, against 4 errors before.
 - Browser, production build with throwaway data, English 1366x768 and Arabic 820x1180: a point moved, a floor change asks first, the preview takes a route on the unpublished paths, the public paths change only after Publish.
 - Not checked: a real kiosk, drawing an area and placing a lift in a browser, high contrast in the editor.
+
+## Phone search with categories - 23 December 2026
+- Decision D171; the phone place card fix is in `KNOWN_ISSUES.md`. Browser, production build: 390x844 English and Arabic, 320x640 English and 150% text: category, place, card, lift, route.
+- Not checked: a real phone, a screen reader, forced colours.
