@@ -21,7 +21,7 @@ export function ClosuresMap({ floor, area, closing, closed, points, onChange }: 
   const [zoom, setZoom] = useState(1);
   const drag = useRef<number | null>(null);
   const paths = useMemo(() => floor?.graph.edges.filter(edge => edge.pathType === 'corridor' || edge.pathType === 'door').map(edge => pathOf(edge.geometry)).join('') ?? '', [floor]);
-  if (!floor) return <div className="points-map points-map-empty" role="status">{label('Loading the floor…', 'جارٍ تحميل الطابق…')}</div>;
+  if (!floor) return <div className="points-map points-map-empty" role="status">{label('Loading the floor…', 'جارٍ تحميل الدور…')}</div>;
   const [x, y, width, height] = floor.floorData.floor.viewBox;
   const unit = width / 900 / ZOOMS[zoom];
   const at = (event: { clientX: number; clientY: number }): Point | null => {
@@ -52,7 +52,7 @@ export function ClosuresMap({ floor, area, closing, closed, points, onChange }: 
     </div>
     <div className="points-map">
       <div className="points-zoom" role="group" aria-label="Zoom / التكبير"><button type="button" aria-label="Zoom in / تكبير" disabled={zoom === ZOOMS.length - 1} onClick={() => setZoom(value => value + 1)}>+</button><button type="button" aria-label="Zoom out / تصغير" disabled={zoom === 0} onClick={() => setZoom(value => value - 1)}>−</button></div>
-      <div className="points-frame" dir="ltr" tabIndex={0} role="region" aria-label="Floor drawing / رسم الطابق">
+      <div className="points-frame" dir="ltr" tabIndex={0} role="region" aria-label="Floor drawing / رسم الدور">
         <div className="points-sheet" style={{ width: `${ZOOMS[zoom] * 100}%`, aspectRatio: `${width} / ${height}` }}><img src={floor.floorData.floor.mapAsset} alt="" draggable={false} />
           <svg ref={svg} viewBox={`${x} ${y} ${width} ${height}`} data-placing data-testid="closures-drawing" onClick={event => { const spot = at(event); if (spot) add(spot); }}>
             <path d={paths} className="points-paths" strokeWidth={3 * unit} />

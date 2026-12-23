@@ -354,7 +354,6 @@ What is built is described in `docs/mall/`. This list is what is missing, unprov
 - During the "Going to First Floor" notice the first tap on Pause/Continue may only close the notice. Not reproduced on the big screen at 1920×1080 (2026-12-23): Continue continued and the notice closed. Not checked on the phone page, in Low reach or in portrait.
 
 ## Staff pages redesign, part 1 (D166)
-- Reports still has its old content, partly bilingual and with small controls, inside the new frame.
 - Offers, Ads, Closures: date fields show the browser's own format; upload status and server problem messages can be in English on the Arabic page; the floor drawing's zoom labels are bilingual; the `idle-ads` and `offers` browser tests were not run after the redesign.
 - A release from before D166 does not know `places[].signLanguageVideo`. Before going back to one, remove it from `draft` and `published` in the venue file.
 - A shop's sign-language video has no web link and no caption tracks.
@@ -366,3 +365,9 @@ What is built is described in `docs/mall/`. This list is what is missing, unprov
 - Map colours preview is a flat plan of the floor's public rooms, not the visitor's 3D map; the chosen-rooms list has no pictures.
 - The Settings page has no floor choice: to change floor, open a page that has one.
 - The old `.cms-colours` / `.cms-color-group` rules are still in `cms.css` and `cms-studio.css`, and `CmsEditor.tsx` still has a header Save and Publish for room content that no page shows.
+
+## CMS Home and Reports (D166, open)
+
+- Home: a "rooms need text" line for another floor opens that floor's Rooms page, not one room (a floor change reloads the studio). Points, categories and settings open at page level.
+- Home: a change to kiosk settings made and saved on the Kiosk page shows the next time Home is opened.
+- Home counts every room record without text, corridors included, as the Rooms page does.

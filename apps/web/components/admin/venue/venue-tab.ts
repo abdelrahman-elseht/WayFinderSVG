@@ -16,5 +16,5 @@ export type VenueTab = {
   ownActions?: boolean;
   /** True for a page drawn as numbered steps: it fills the frame and shows one interface language. */
   steps?: boolean;
-  Panel: ComponentType<{ /** True when the studio holds saving back. */ hold?: () => boolean; /** False while another page is open. */ shown?: boolean; onCategories?: () => void }>;
+  Panel: ComponentType<{ /** True when the studio holds saving back. */ hold?: () => boolean; /** False while another page is open. */ shown?: boolean; /** An item to open, asked for by Home. A new object each time it is asked. */ target?: { id: string }; onCategories?: () => void }>;
 };

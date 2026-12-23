@@ -167,7 +167,7 @@ export function RoomsPage(props: RoomsPageProps) {
   return <div className="studio" data-page="rooms" dir={language === 'ar' ? 'rtl' : 'ltr'} lang={language}>
     <Step number={1} title={bulk ? say('Choose the rooms', 'اختر الغرف') : say('Choose a room', 'اختر غرفة')}>
       <div className="st-find"><Search size={20} aria-hidden="true" /><input type="search" aria-label={say('Find a room', 'ابحث عن غرفة')} placeholder={say('Find a room', 'ابحث عن غرفة')} value={query} onChange={event => setQuery(event.target.value)} /></div>
-      <Segmented label={say('Floor', 'الطابق')} testid="rooms-floor" value={floorId} disabled={props.saving} onChange={props.onFloor} options={(Object.keys(FLOOR_NAMES) as FloorId[]).map(id => ({ value: id, label: say(FLOOR_NAMES[id].short[0], FLOOR_NAMES[id].short[1]) }))} />
+      <Segmented label={say('Floor', 'الدور')} testid="rooms-floor" value={floorId} disabled={props.saving} onChange={props.onFloor} options={(Object.keys(FLOOR_NAMES) as FloorId[]).map(id => ({ value: id, label: say(FLOOR_NAMES[id].short[0], FLOOR_NAMES[id].short[1]) }))} />
       <select aria-label={say('Filter by category', 'تصفية حسب الفئة')} value={category} onChange={event => setCategory(event.target.value as typeof category)}><option value="all">{say('All categories', 'كل الفئات')}</option>{[...new Set(rooms.map(room => room.category))].map(value => <option key={value} value={value}>{t(language, categoryKey(value))}</option>)}</select>
       <div data-testid="room-list">{bulk
         ? <>{group1(say('Chosen', 'المختارة'), rooms.filter(room => selected.has(room.id)), tickRow)}{group1(say('Not chosen', 'غير المختارة'), visible.filter(room => !selected.has(room.id)), tickRow)}</>

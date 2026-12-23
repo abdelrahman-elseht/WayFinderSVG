@@ -54,7 +54,7 @@ export function ColoursPage({ floorId, floor, rooms, contents, setContents, grou
   const changed = [
     ...(colourChanges ? [say(colourChanges === 1 ? '1 colour' : `${colourChanges} colours`, `${colourChanges} ألوان`)] : []),
     ...(moved ? [say(`the colour of ${moved === 1 ? '1 room' : `${moved} rooms`}`, `لون ${moved} غرف`)] : []),
-    ...(unpublished && strip(contents) !== strip(published.contents) ? [say('room texts or pictures on this floor', 'نصوص أو صور غرف في هذا الطابق')] : []),
+    ...(unpublished && strip(contents) !== strip(published.contents) ? [say('room texts or pictures on this floor', 'نصوص أو صور غرف في هذا الدور')] : []),
   ];
   const inChosen = chosen ? rooms.filter(room => groupOf(room) === chosen.id) : [];
   const drawn = rooms.flatMap(room => room.polygon ? [{ room, polygon: room.polygon.filter(point => !!point) as [number, number][] }] : []);
@@ -65,7 +65,7 @@ export function ColoursPage({ floorId, floor, rooms, contents, setContents, grou
 
   return <div className="studio" dir={getDirection(language)} data-testid="colours-page">
     <Step number={1} title={say('Choose a colour', 'اختر لونًا')}>
-      <Segmented label={say('Floor', 'الطابق')} testid="colours-floor" value={floorId} disabled={saving} onChange={onFloor} options={[{ value: 'GF', label: say('Ground', 'الأرضي') }, { value: '01', label: say('First', 'الأول') }, { value: '02', label: say('Second', 'الثاني') }]} />
+      <Segmented label={say('Floor', 'الدور')} testid="colours-floor" value={floorId} disabled={saving} onChange={onFloor} options={[{ value: 'GF', label: say('Ground', 'الأرضي') }, { value: '01', label: say('First', 'الأول') }, { value: '02', label: say('Second', 'الثاني') }]} />
       {groups.length ? <div className="st-group"><ul data-testid="colour-list">{groups.map(group => <li key={group.id}><button type="button" className="st-item" aria-pressed={group.id === chosenId} onClick={() => choose(group.id)}>
         <span className="colour-chip" style={{ background: group.color }} aria-hidden="true" /><span className="st-text"><b><bdi>{group.name || say('No name', 'بلا اسم')}</bdi></b><small>{count(assigned(group.id))}</small></span></button></li>)}</ul></div>
         : <p className="st-help">{say('No colours yet. One colour can be used by many rooms.', 'لا توجد ألوان بعد. يمكن استخدام اللون الواحد لغرف كثيرة.')}</p>}
@@ -94,7 +94,7 @@ export function ColoursPage({ floorId, floor, rooms, contents, setContents, grou
       {problem && <p className="st-error" role="alert" dir="auto">{problem}</p>}
     </Step>
     <Step number={3} title={say('Check and publish', 'راجع وانشر')} reached={adding || !!chosen || unsaved || unpublished}>
-      {points.length > 0 && <svg className="colour-map" data-testid="colour-map" role="img" aria-label={say('The floor with these colours', 'الطابق بهذه الألوان')} viewBox={`${left} ${top} ${right - left} ${bottom - top}`}>
+      {points.length > 0 && <svg className="colour-map" data-testid="colour-map" role="img" aria-label={say('The floor with these colours', 'الدور بهذه الألوان')} viewBox={`${left} ${top} ${right - left} ${bottom - top}`}>
         {drawn.map(({ room, polygon }) => <polygon key={room.id} points={polygon.map(point => `${point[0]},${point[1]}`).join(' ')} data-chosen={chosen && groupOf(room) === chosen.id || undefined}
           fill={presentationColor(contents.find(item => item.id === room.contentRef), groups) || categoryColors[room.category]} />)}
       </svg>}

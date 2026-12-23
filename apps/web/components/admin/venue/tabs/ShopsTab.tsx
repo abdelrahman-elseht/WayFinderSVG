@@ -2,7 +2,7 @@
 // Owns: the "Shops" page of the CMS (feature 4, T403) in three steps: choose a shop (or a block without one), change it, check the visitor card and publish.
 // Draft, saving and publishing come from useVenueCms() (../venue-cms.tsx); rules of the data are in lib/venue/places.ts; what visitors then see is lib/apply-places.ts.
 // Tests: tests/integration/shops-tab.test.tsx
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Search } from 'lucide-react';
 import { mediaList, storeMedia, type Floor, type Room, type RoomCategory, type RoomContent } from '@wayfinding/map-engine';
 import { t } from '@wayfinding/i18n';
@@ -53,12 +53,16 @@ function blockData(info: CurationRoomInfo, floorId: VenueFloorId, drawing: Place
   return { room, content, floor };
 }
 
-function Panel({ hold, shown = true, onCategories }: { hold?: () => boolean; shown?: boolean; onCategories?: () => void }) {
+function Panel({ hold, shown = true, onCategories, target }: { hold?: () => boolean; shown?: boolean; onCategories?: () => void; target?: { id: string } }) {
   const venue = useVenueCms(); const { draft, published, rooms, drawing, problems } = venue;
   const { language, say } = useSay();
   const [floorId, setFloorId] = useState<VenueFloorId>('GF');
   const [query, setQuery] = useState(''); const [adding, setAdding] = useState(false);
   const [activeId, setActiveId] = useState('');
+  useEffect(() => {
+    const place = target && draft.places.find(item => item.roomId === target.id);
+    if (place) { setFloorId(place.floorId); setActiveId(place.roomId); }
+  }, [target]);
   const places = new Map(draft.places.map(place => [place.roomId, place]));
   const blocks = rooms[floorId].filter(room => shouldDisplayMapLabel(room.id)); // corridors are not blocks a shop can stand on
   const wanted = query.trim().toLowerCase();
@@ -99,10 +103,10 @@ function Panel({ hold, shown = true, onCategories }: { hold?: () => boolean; sho
   return <div className="studio shops" data-testid="shops-tab" data-page="shops" dir={language === 'ar' ? 'rtl' : 'ltr'} lang={language}>
     <Step number={1} title={say('Choose a shop', 'اختر محلًا')}>
       <div className="st-find"><Search size={20} aria-hidden="true" /><input type="search" value={query} aria-label={say('Find a shop', 'ابحث عن محل')} placeholder={say('Find a shop', 'ابحث عن محل')} onChange={event => setQuery(event.target.value)} /></div>
-      <Segmented label={say('Floor', 'الطابق')} testid="shops-floor" value={floorId} onChange={id => { setFloorId(id); setActiveId(''); }} options={VENUE_FLOORS.map(id => ({ value: id, label: say(...FLOORS[id]) }))} />
+      <Segmented label={say('Floor', 'الدور')} testid="shops-floor" value={floorId} onChange={id => { setFloorId(id); setActiveId(''); }} options={VENUE_FLOORS.map(id => ({ value: id, label: say(...FLOORS[id]) }))} />
       <div data-testid="shop-list">
         {PLACE_STATUSES.map(status => { const here = found.filter(room => places.get(room.id)?.status === status); return here.length > 0 && <Group key={status} title={say(...STATUS[status])}>{here.map(row)}</Group>; })}
-        {!found.some(room => places.has(room.id)) && <p className="st-help">{wanted ? say('No shop matches.', 'لا يوجد محل مطابق.') : say('No shop on this floor yet.', 'لا يوجد محل في هذا الطابق بعد.')}</p>}
+        {!found.some(room => places.has(room.id)) && <p className="st-help">{wanted ? say('No shop matches.', 'لا يوجد محل مطابق.') : say('No shop on this floor yet.', 'لا يوجد محل في هذا الدور بعد.')}</p>}
       </div>
       <button type="button" className="st-btn" aria-expanded={adding || !!wanted} data-testid="shop-new" onClick={() => setAdding(!adding)}>{say('Add a new shop', 'إضافة محل جديد')}</button>
       {(adding || !!wanted) && bare.length > 0 && <Group title={say('Blocks without a shop', 'بلوكات بلا محل')}>{bare.map(row)}</Group>}

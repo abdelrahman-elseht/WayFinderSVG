@@ -97,7 +97,7 @@ export default function KioskSettingsPanel({ initial, revision: initialRevision,
       </div>
     </Step>
     <Step number={2} title={say('Check and publish', 'راجع وانشر')}>
-      <p className="st-help" data-testid="kiosk-settings-scope">{say('These settings apply to all floors and are published separately from room content.', 'تنطبق هذه الإعدادات على كل الطوابق وتُنشر بشكل منفصل عن محتوى الغرف.')}</p>
+      <p className="st-help" data-testid="kiosk-settings-scope">{say('These settings apply to all floors and are published separately from room content.', 'تنطبق هذه الإعدادات على كل الأدوار وتُنشر بشكل منفصل عن محتوى الغرف.')}</p>
       <Finish say={say} testid="settings" changed={changed} unsaved={unsaved} unpublished={changed.length > 0} busy={busy || !heightValid} onPublish={() => void submit('publish')} onSave={() => void submit('save')}>
         {unsaved && <p className="st-help" data-testid="kiosk-unsaved">{say('Not saved yet.', 'لم يُحفظ بعد.')}</p>}
         {error && <p className="st-error" role="alert" dir="auto">{error}</p>}

@@ -44,14 +44,14 @@ export default function LowReachRoomsEditor({ value, rooms, onChange }: { value:
 
   return <div className="lrr" data-testid="lrr">
     <p className="st-help">{say('The rooms the Previous and Next buttons go through in Low reach mode. Search and the room list still show every room.', 'الغرف التي يمر بها زرا السابق والتالي في وضع الوصول المنخفض. يبقى البحث وقائمة الغرف كاملين.')}</p>
-    <Segmented label={say('Floor', 'الطابق')} testid="lrr-floor" value={floor} options={CURATION_FLOORS.map(id => ({ value: id, label: say(...FLOOR_NAMES[id]) }))} onChange={id => { setFloor(id); setQuery(''); }} />
+    <Segmented label={say('Floor', 'الدور')} testid="lrr-floor" value={floor} options={CURATION_FLOORS.map(id => ({ value: id, label: say(...FLOOR_NAMES[id]) }))} onChange={id => { setFloor(id); setQuery(''); }} />
     <fieldset><legend>{say('Kinds of rooms', 'أنواع الغرف')}</legend>
       {CURATION_CATEGORIES.map(category => <label key={category} className="lrr-check">
         <input type="checkbox" checked={curation.categories[category]} data-testid={`lrr-cat-${category}`} onChange={event => setCategory(category, event.target.checked)} />
         <span>{say(...CATEGORY[category])} (<span data-testid={`lrr-count-${category}`}>{counts[category]}</span>)</span>
       </label>)}
     </fieldset>
-    <p role="status" aria-live="polite" data-testid="lrr-summary">{say(`${stepped} rooms will be stepped on this floor`, `${stepped} غرفة سيتم التنقل بينها في هذا الطابق`)}</p>
+    <p role="status" aria-live="polite" data-testid="lrr-summary">{say(`${stepped} rooms will be stepped on this floor`, `${stepped} غرفة سيتم التنقل بينها في هذا الدور`)}</p>
     <div className="st-field"><label htmlFor="lrr-search">{say('Find a room', 'ابحث عن غرفة')}</label>
       <input id="lrr-search" type="search" value={query} onChange={event => setQuery(event.target.value)} data-testid="lrr-search" /></div>
     <ul className="lrr-rooms" data-testid="lrr-rooms">

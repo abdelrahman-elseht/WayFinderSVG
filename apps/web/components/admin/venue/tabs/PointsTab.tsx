@@ -102,7 +102,7 @@ function Panel({ hold, shown = true }: { /** True when the studio holds saving b
 
   return <div className="studio points-page" data-testid="points-tab" data-page="points" dir={language === 'ar' ? 'rtl' : 'ltr'} lang={language}>
     <Step number={1} title={say('Choose a point', 'اختر نقطة')}>
-      <Segmented label={say('Floor', 'الطابق')} testid="points-floor" value={floorId} onChange={id => { setFloorId(id); setPlacing(false); select(null); }} options={VENUE_FLOORS.map(id => ({ value: id, label: say(...SHORT[id]) }))} />
+      <Segmented label={say('Floor', 'الدور')} testid="points-floor" value={floorId} onChange={id => { setFloorId(id); setPlacing(false); select(null); }} options={VENUE_FLOORS.map(id => ({ value: id, label: say(...SHORT[id]) }))} />
       <select aria-label={say('Type', 'النوع')} data-testid="points-filter" value={type} onChange={event => setType(event.target.value as typeof type)}>
         <option value="">{say('All types', 'كل الأنواع')}</option><option value="none">{say('No type', 'بدون نوع')}</option>{FACILITIES.map(id => <option key={id} value={id}>{FACILITY_NAMES[id][language]}</option>)}
       </select>
@@ -111,12 +111,12 @@ function Panel({ hold, shown = true }: { /** True when the studio holds saving b
           <p className="st-warn">{say('Visitors do not see these. Move each one closer to a corridor.', 'الزوار لا يرونها. انقل كلًا منها أقرب إلى ممر.')}</p></div>}
         {working.length > 0 && <Group title={say('Working', 'تعمل')}>{working.map(row)}</Group>}
         {hidden.length > 0 && <Group title={say('Hidden from visitors', 'مخفية عن الزوار')}>{hidden.map(row)}</Group>}
-        {!lost.length && !working.length && !hidden.length && <p className="st-help">{points.length ? say('No point like this on this floor.', 'لا توجد نقطة كهذه في هذا الطابق.') : say('No points yet.', 'لا توجد نقاط بعد.')}</p>}
+        {!lost.length && !working.length && !hidden.length && <p className="st-help">{points.length ? say('No point like this on this floor.', 'لا توجد نقطة كهذه في هذا الدور.') : say('No points yet.', 'لا توجد نقاط بعد.')}</p>}
       </div>
       <button type="button" className="st-btn" aria-pressed={placing} disabled={!floors[floorId]} data-testid="points-add" onClick={() => { setPlacing(value => !value); select(null); }}>{placing ? say('Cancel', 'إلغاء') : say('Add a point', 'إضافة نقطة')}</button>
     </Step>
     <Step number={2} title={say('Place it and describe it', 'ضعها وصِفها')}>
-      {failed && <p className="st-error" role="alert">{say("A floor's paths could not be loaded. Reload the page.", 'تعذّر تحميل مسارات أحد الطوابق. أعد تحميل الصفحة.')}</p>}
+      {failed && <p className="st-error" role="alert">{say("A floor's paths could not be loaded. Reload the page.", 'تعذّر تحميل مسارات أحد الأدوار. أعد تحميل الصفحة.')}</p>}
       <PointsMap floor={floors[floorId]} points={points.filter(point => point.floorId === floorId)} links={links} linkOf={point => linkOf(floorId, point)} selectedId={selectedId} placing={placing} nameOf={nameOf} onPlace={add} onMove={move} onSelect={select} />
       {selected ? <PointEditor key={selected.id} point={selected} blocked={state(selected) === 'blocked'} onDeleted={() => select(null)} />
         : <p className="st-help">{say('Choose a point from the list or on the drawing, or add one.', 'اختر نقطة من القائمة أو من الرسم، أو أضف نقطة.')}</p>}

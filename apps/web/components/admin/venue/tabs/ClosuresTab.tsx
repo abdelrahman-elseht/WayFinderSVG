@@ -104,7 +104,7 @@ function Panel({ shown = true }: { shown?: boolean }) {
   return <div className="studio closures" data-testid="closures-tab" data-page="closures" dir={language === 'ar' ? 'rtl' : 'ltr'} lang={language}>
     <Step number={1} title={say('Choose what to close', 'اختر ما تريد إغلاقه')}>
       <div className="closures-kinds" role="group" aria-label={say('What to close', 'ما الذي تريد إغلاقه')}>{KINDS.map(item => <button key={item.kind} type="button" className="st-btn" aria-pressed={kind === item.kind} data-testid={`closures-kind-${item.kind}`} onClick={() => choose(item.kind)}>{t(item.name)}</button>)}</div>
-      {failed && <p className="st-error" role="alert">{say("A floor's paths could not be loaded. Reload the page.", 'تعذّر تحميل مسارات أحد الطوابق. أعد تحميل الصفحة.')}</p>}
+      {failed && <p className="st-error" role="alert">{say("A floor's paths could not be loaded. Reload the page.", 'تعذّر تحميل مسارات أحد الأدوار. أعد تحميل الصفحة.')}</p>}
       <div className="st-group"><h4>{say('Closed now', 'مغلق الآن')}</h4>
         {closures.length ? <ul className="closures-list" data-testid="closures-list">{closures.map(closure => <ClosedItem key={closure.id} closure={closure} name={nameOf(closure)} today={today} busy={busy} day={days[closure.id] ?? closure.expectedEnd} words={day}
           onDay={value => setDays(current => ({ ...current, [closure.id]: value }))} send={send} onShow={closure.kind === 'corridor' ? () => { setKind('corridor'); setFloorId(closure.floorId); setArea([]); } : undefined} />)}</ul>
@@ -117,7 +117,7 @@ function Panel({ shown = true }: { shown?: boolean }) {
           const already = closures.some(closure => closure.kind !== 'corridor' && closure.transitionId === item.transitionId);
           return <button key={item.transitionId} type="button" className="st-btn" aria-pressed={transitionId === item.transitionId} disabled={already} data-testid={`closures-place-${item.transitionId}`} onClick={() => { forget(); setTransitionId(item.transitionId); }}>{t(landingName(item))}{already && say(' · closed', ' · مغلق')}</button>;
         })}{!ready && !failed && <p className="st-help">{say('Loading…', 'جارٍ التحميل…')}</p>}</div> : <>
-          <Segmented label={say('Floor', 'الطابق')} testid="closures-floor" value={floorId} onChange={id => { setFloorId(id); setArea([]); }} options={VENUE_FLOORS.map(id => ({ value: id, label: t(FLOOR_NAMES[id]) }))} />
+          <Segmented label={say('Floor', 'الدور')} testid="closures-floor" value={floorId} onChange={id => { setFloorId(id); setArea([]); }} options={VENUE_FLOORS.map(id => ({ value: id, label: t(FLOOR_NAMES[id]) }))} />
           {shown && <ClosuresMap floor={floors[floorId]} area={area} closing={closing} closed={closures.flatMap(item => item.kind === 'corridor' && item.floorId === floorId ? [{ id: item.id, area: item.area }] : [])} points={published.points.filter(point => point.floorId === floorId && point.active && (point.screenId || point.qr))} onChange={setArea} />}
           {!target && missing && <p className="st-help" data-testid="closures-hint">{t(missing)}</p>}
           {target && <p className="st-help">{say(`${closing.length === 1 ? '1 path closes' : `${closing.length} paths close`}, shown in red.`, `${closing.length === 1 ? 'سيُغلق مسار واحد' : `عدد المسارات التي ستُغلق: ${closing.length}`}، باللون الأحمر.`)}</p>}

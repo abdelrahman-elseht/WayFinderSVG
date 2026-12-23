@@ -28,7 +28,7 @@ export function PointsMap({ floor, points, links, linkOf, selectedId, placing, n
   const press = useRef<{ id: string; x: number; y: number; offset: Point; moved: boolean } | null>(null);
   const frame = useRef(0);
   const paths = useMemo(() => floor?.graph.edges.filter(edge => edge.pathType === 'corridor').map(edge => edge.geometry.map((point, i) => `${i ? 'L' : 'M'}${round(point[0])} ${round(point[1])}`).join('')).join('') ?? '', [floor]);
-  if (!floor) return <div className="points-map points-map-empty" role="status">{say('Loading the floor…', 'جارٍ تحميل الطابق…')}</div>;
+  if (!floor) return <div className="points-map points-map-empty" role="status">{say('Loading the floor…', 'جارٍ تحميل الدور…')}</div>;
   const [x, y, width, height] = floor.floorData.floor.viewBox;
   // Signs keep their size on screen while the drawing grows.
   const unit = width / 900 / ZOOMS[zoom];
@@ -78,7 +78,7 @@ export function PointsMap({ floor, points, links, linkOf, selectedId, placing, n
   };
 
   return <div className="points-map">
-    <div className="points-frame" dir="ltr" tabIndex={0} role="region" aria-label={say('Floor drawing', 'رسم الطابق')}>
+    <div className="points-frame" dir="ltr" tabIndex={0} role="region" aria-label={say('Floor drawing', 'رسم الدور')}>
       {/* The drawing is its own layer: inside the svg it would be drawn again for every step of a drag, which is slow. */}
       <div className="points-sheet" style={{ width: `${ZOOMS[zoom] * 100}%`, aspectRatio: `${width} / ${height}` }}><img src={floor.floorData.floor.mapAsset} alt="" draggable={false} />
       <svg ref={svg} viewBox={`${x} ${y} ${width} ${height}`} data-placing={placing || undefined} data-testid="points-drawing"

@@ -59,7 +59,7 @@ export const SourceEvidencePicker = memo(function SourceEvidencePicker({ referen
       if (event.key === 'Escape') { event.preventDefault(); setQuery(''); setPage(0); }
     }} /></label>
     <label>{ar ? 'مرجع مصدر التحرير' : 'Authoring source reference'}<select data-authoring-source dir="ltr" value={value} disabled={disabled} onChange={event => onChange(event.target.value)}>
-      <option value="">{ar ? 'اختر دليلاً من مخطط الطابق' : 'Choose supplied floor evidence'}</option>
+      <option value="">{ar ? 'اختر دليلاً من مخطط الدور' : 'Choose supplied floor evidence'}</option>
       {options.map(reference => <option title={reference} value={reference} key={reference}>{sourceLabel(reference)} - {reference}</option>)}
     </select></label>
     <p className="muted" aria-live="polite">{ar ? `نتائج البحث: ${matches.length} من ${references.length}. الصفحة ${currentPage + 1} من ${lastPage + 1}.` : `${matches.length} of ${references.length} references. Page ${currentPage + 1} of ${lastPage + 1}.`}</p>
@@ -446,7 +446,7 @@ export default function NavigationEditor({ floorId = 'GF' }: { floorId?: 'GF' | 
     }
     const a = graph.nodes.find(n => n.id === from), b = graph.nodes.find(n => n.id === to);
     if (!a || !b || a.floorId !== floorId || b.floorId !== floorId || from === to) {
-      setMessage(t('Choose two distinct nodes on this floor.', 'اختر عقدتين مختلفتين في هذا الطابق.'));
+      setMessage(t('Choose two distinct nodes on this floor.', 'اختر عقدتين مختلفتين في هذا الدور.'));
       return;
     }
     const distance = Math.hypot(b.point[0] - a.point[0], b.point[1] - a.point[1]);
@@ -547,7 +547,7 @@ export default function NavigationEditor({ floorId = 'GF' }: { floorId?: 'GF' | 
     if (polygon.length < 3 || polygon.length > 256 || !polygon.every(point => point.every(Number.isFinite))) return fail(t('A walkable mask needs 3-256 finite polygon vertices.', 'يحتاج قناع المشي إلى 3-256 رأس مضلع بإحداثيات محدودة.'));
     const area = polygon.reduce((sum, point, i) => { const next = polygon[(i + 1) % polygon.length]; return sum + point[0] * next[1] - next[0] * point[1]; }, 0);
     if (Math.abs(area) < 1e-9) return fail(t('The mask polygon must enclose a non-zero area.', 'يجب أن يحيط مضلع القناع بمساحة غير صفرية.'));
-    if (!sourceReferences.includes(authorSource)) return fail(t('Choose supplied floor source evidence for this walkable mask.', 'اختر دليل مصدر الطابق المتاح لقناع المشي.'), 'source');
+    if (!sourceReferences.includes(authorSource)) return fail(t('Choose supplied floor source evidence for this walkable mask.', 'اختر دليل مصدر الدور المتاح لقناع المشي.'), 'source');
     if (!authorNote.trim() || authorNote.trim().length > 2000) return fail(t('Enter an authoring review note (1-2000 characters) for this walkable mask.', 'أدخل ملاحظة مراجعة التحرير (1-2000 حرف) لقناع المشي.'), 'note');
     const mask: NavigableAreaEdit = { id: editingMaskId || `B03-${floorId}-mask-${crypto.randomUUID().replaceAll('-', '')}`, operation: maskOperation, polygon: polygon.map(point => [...point] as Point), sourceReference: authorSource, note: authorNote.trim() };
     const next = { ...authored, navigableAreaEdits: editingMaskId ? authored.navigableAreaEdits.map(item => item.id === editingMaskId ? mask : item) : [...authored.navigableAreaEdits, mask] };
