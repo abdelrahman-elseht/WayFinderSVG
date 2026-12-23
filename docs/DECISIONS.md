@@ -788,6 +788,10 @@ The product owner approved drawings of the Content studio. This is the first par
 - A shop's or room's categories are shown in its page and changed on the Categories page, which publishes with the venue draft.
 - Hover on the step pages and the menu is a light tint on pointer devices only, so it never looks chosen (as D168). The leave question uses the studio's one interface language.
 
+Categories (D166): the same three steps in the shared frame (it had its own). Order by mouse, finger or arrow keys, in both reading directions; groups and places as before. Step 3 shows the visitor's own category row (`search/CategoryList.tsx`), inert, with the chosen category's group buttons and first three places. The drawing's icon choice is not built: a category has no icon and visitors see none.
+
+Points (D166): choose (floor, type filter; points visitors cannot reach are listed first, from every floor; the others under their floor), place and describe on the drawing, then check and publish. The "cannot be reached" warning stays in the list, beside the form and in step 3, and publishing is still refused. The QR code appears in step 3 only while "Has a QR sticker" is on. Deleting and the screen name are one line each.
+
 ## D167 - Low reach shows one view at a time (2026-12-23, replaces the three section buttons of D036)
 
 - The strip shows one of: find a place, the place's card, the way, move the map, offers. Each has its own way back; there are no Rooms / Map / Route sections.

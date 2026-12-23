@@ -8,7 +8,7 @@ import type { PointLink } from '../../../../../packages/routing/src/attach-point
 import { POINT_ICON_PATHS } from '../../../lib/facility-icons';
 import { pointIcon } from '../../../lib/places';
 import type { VenuePoint } from '../../../lib/venue';
-import { Bi } from '../CmsFields';
+import { useSay } from '../studio/language';
 
 const ZOOMS = [1, 1.5, 2.25, 3.5, 5];
 /** Arrow keys move a point this many drawing units, with Shift the smaller step. */
@@ -21,13 +21,14 @@ export function PointsMap({ floor, points, links, linkOf, selectedId, placing, n
   floor: FloorBundle | undefined; points: readonly VenuePoint[]; links: ReadonlyMap<string, PointLink | null | undefined>; linkOf: (point: Point) => PointLink | null | undefined;
   selectedId: string | null; placing: boolean; nameOf: (point: VenuePoint) => string; onPlace: (at: Point) => void; onMove: (id: string, to: Point) => void; onSelect: (id: string) => void;
 }) {
+  const { say } = useSay();
   const svg = useRef<SVGSVGElement>(null);
   const [zoom, setZoom] = useState(0);
   const [drag, setDrag] = useState<{ id: string; point: Point; link: PointLink | null | undefined } | null>(null);
   const press = useRef<{ id: string; x: number; y: number; offset: Point; moved: boolean } | null>(null);
   const frame = useRef(0);
   const paths = useMemo(() => floor?.graph.edges.filter(edge => edge.pathType === 'corridor').map(edge => edge.geometry.map((point, i) => `${i ? 'L' : 'M'}${round(point[0])} ${round(point[1])}`).join('')).join('') ?? '', [floor]);
-  if (!floor) return <div className="points-map points-map-empty" role="status"><Bi en="Loading the floor…" ar="جارٍ تحميل الطابق…" /></div>;
+  if (!floor) return <div className="points-map points-map-empty" role="status">{say('Loading the floor…', 'جارٍ تحميل الطابق…')}</div>;
   const [x, y, width, height] = floor.floorData.floor.viewBox;
   // Signs keep their size on screen while the drawing grows.
   const unit = width / 900 / ZOOMS[zoom];
@@ -77,8 +78,7 @@ export function PointsMap({ floor, points, links, linkOf, selectedId, placing, n
   };
 
   return <div className="points-map">
-    <div className="points-zoom" role="group" aria-label="Zoom / التكبير"><button type="button" aria-label="Zoom in / تكبير" disabled={zoom === ZOOMS.length - 1} onClick={() => setZoom(value => value + 1)}>+</button><button type="button" aria-label="Zoom out / تصغير" disabled={zoom === 0} onClick={() => setZoom(value => value - 1)}>−</button></div>
-    <div className="points-frame" dir="ltr" tabIndex={0} role="region" aria-label="Floor drawing / رسم الطابق">
+    <div className="points-frame" dir="ltr" tabIndex={0} role="region" aria-label={say('Floor drawing', 'رسم الطابق')}>
       {/* The drawing is its own layer: inside the svg it would be drawn again for every step of a drag, which is slow. */}
       <div className="points-sheet" style={{ width: `${ZOOMS[zoom] * 100}%`, aspectRatio: `${width} / ${height}` }}><img src={floor.floorData.floor.mapAsset} alt="" draggable={false} />
       <svg ref={svg} viewBox={`${x} ${y} ${width} ${height}`} data-placing={placing || undefined} data-testid="points-drawing"
@@ -89,7 +89,7 @@ export function PointsMap({ floor, points, links, linkOf, selectedId, placing, n
           const [px, py] = shown.point; const state = shown.link === undefined ? 'loading' : shown.link ? 'linked' : 'blocked';
           return <g key={point.id} className="points-point" data-state={state} data-active={point.active || undefined} data-selected={point.id === selectedId || undefined}>
             {shown.link && <line x1={px} y1={py} x2={shown.link.at[0]} y2={shown.link.at[1]} strokeWidth={3 * unit} strokeDasharray={`${6 * unit} ${4 * unit}`} />}
-            <g role="button" tabIndex={0} aria-label={`${nameOf(point)}: ${state === 'blocked' ? 'cannot be reached / لا يمكن الوصول إليها' : state === 'linked' ? 'linked / متصلة' : '…'}`} aria-pressed={point.id === selectedId} data-testid={`point-${point.id}`}
+            <g role="button" tabIndex={0} aria-label={`${nameOf(point)}: ${state === 'blocked' ? say('cannot be reached', 'لا يمكن الوصول إليها') : state === 'linked' ? say('linked', 'متصلة') : '…'}`} aria-pressed={point.id === selectedId} data-testid={`point-${point.id}`}
               transform={`translate(${px} ${py}) scale(${unit})`} onPointerDown={event => down(event, point)} onPointerMove={moveTo} onPointerUp={up} onPointerCancel={cancel} onKeyDown={event => key(event, point)} onClick={event => event.stopPropagation()}>
               <circle r={22} className="points-target" /><circle r={15} className="points-disc" />
               <path d={POINT_ICON_PATHS[pointIcon(point)]} transform="translate(-9.6 -9.6) scale(.8)" />
@@ -97,6 +97,10 @@ export function PointsMap({ floor, points, links, linkOf, selectedId, placing, n
           </g>;
         })}
       </svg></div>
+    </div>
+    <div className="points-under">
+      <p className="st-help">{placing ? say('Press the spot on the drawing where it stands.', 'اضغط على مكانها في الرسم.') : say('Press a point to choose it, or drag it to move it. Arrow keys move the focused point.', 'اضغط على نقطة لاختيارها، أو اسحبها لنقلها. أزرار الأسهم تحرّك النقطة المحددة.')}</p>
+      <div className="points-zoom" role="group" aria-label={say('Zoom', 'التكبير')}><button type="button" aria-label={say('Zoom out', 'تصغير')} disabled={zoom === 0} onClick={() => setZoom(value => value - 1)}>−</button><button type="button" aria-label={say('Zoom in', 'تكبير')} disabled={zoom === ZOOMS.length - 1} onClick={() => setZoom(value => value + 1)}>+</button></div>
     </div>
   </div>;
 }

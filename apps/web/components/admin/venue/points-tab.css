@@ -1,9 +1,7 @@
-/* The Points tab (tabs/PointsTab.tsx, PointsMap.tsx). Shared panel, field and switch styles are in venue-cms.css. */
-.points-bar{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;margin:0 0 14px}
+/* The floor drawing of the Points page (PointsMap.tsx), then the page itself on the step frame (studio/studio.css).
+   The first block (frame, paths, zoom, floor buttons) is also the Closures tab's drawing. */
 .points-floors{display:flex;flex-wrap:wrap;gap:8px}
-.venue-panel .points-floors button[aria-pressed=true],.venue-panel .points-add{background:#006e70;color:#fff}
-.venue-panel .points-add[aria-pressed=true]{background:#fff;color:#006e70}
-.points-layout{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:24px;align-items:start}
+.venue-panel .points-floors button[aria-pressed=true]{background:#006e70;color:#fff}
 .points-map{position:relative;border:1px solid #c9d6d3;border-radius:6px;background:#f5f9fa}
 .points-map-empty{display:grid;place-items:center;min-height:420px}
 .points-frame{overflow:auto;max-height:72vh}
@@ -25,19 +23,23 @@ svg[data-placing] .points-point g{pointer-events:none}
 .points-disc{fill:var(--sign);stroke:#fff;stroke-width:2.5}
 .points-point path{fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .points-point[data-selected] .points-target,.points-point g:focus-visible .points-target{fill:none;stroke:var(--sign);stroke-width:3}
-.points-side{display:grid;gap:14px}
-.points-side h3{margin:12px 0 0}
-.points-form{display:grid;gap:14px}
-.points-state{margin:0;padding:10px 12px;border-radius:6px;background:#e6eeec;font-weight:700}
-.points-state[data-state=linked]{background:#dff1e6;color:#14532d}
-.points-state[data-state=blocked]{background:#fbe4e4;color:#8a1c1c}
-.points-warning{margin:0 0 14px;padding:10px 14px;border-radius:6px;background:#fff3cd;color:#5c3a00}
-.points-warning p{margin:2px 0}
-.points-confirm{display:flex;flex-wrap:wrap;gap:8px;padding:12px;border:1px solid #a12525;border-radius:6px}.points-confirm>div{flex-basis:100%}
-.venue-panel .points-danger{border-color:#a12525;color:#a12525}
-.points-list{list-style:none;margin:0;padding:0;display:grid;gap:6px;max-height:320px;overflow:auto}
-.venue-panel .points-list button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;width:100%;padding:8px 12px;text-align:start;font-weight:400;color:#17343b;border-color:#c9d6d3}
-.points-list button>span:last-child{grid-column:1/-1;font-size:13px}
-.venue-panel .points-list button[aria-pressed=true]{border-color:#006e70;box-shadow:inset 0 0 0 1px #006e70}
-.points-list button[data-state=blocked]>span:last-child{color:#a12525;font-weight:700}
-@media(max-width:1000px){.points-layout{grid-template-columns:minmax(0,1fr)}}
+/* The Points page. */
+.points-page .points-map{min-width:0;border:0;border-radius:var(--st-round-l);background:var(--st-side);overflow:hidden}
+.points-page .points-frame{max-height:56vh}
+.points-page .points-under{display:flex;flex-wrap:wrap;align-items:center;gap:var(--st-gap);padding:8px;background:var(--white)}
+.points-page .points-under p{flex:1;min-width:180px}
+.points-page .points-zoom{position:static;display:flex;gap:8px}
+.studio.points-page .points-zoom button{width:var(--st-touch);background:var(--st-soft);font-size:22px}
+.points-page .points-frame:focus-visible{outline:var(--sel-ring) solid var(--brand);outline-offset:calc(var(--sel-ring) * -1)}
+.points-page .points-point{--sign:var(--st-ink)}
+.points-page .points-point[data-state=blocked]{--sign:var(--st-danger)}
+.points-page .points-disc{fill:var(--white);stroke:var(--sign)}
+.points-page .points-point path{stroke:var(--sign)}
+.points-page .points-point[data-selected] .points-disc{fill:var(--sel);stroke:var(--white)}
+.points-page .points-point[data-selected] path{stroke:var(--white)}
+.points-page .points-point[data-selected][data-state=blocked] .points-disc{fill:var(--st-danger)}
+.points-page .st-state{font-size:var(--st-fs)}.points-page .st-state[data-state=blocked]{color:var(--st-danger);font-weight:700}
+.points-page .points-name{margin:0;font:700 var(--st-fs-h)/1.3 var(--font-ui)}
+@media(max-width:700px){.points-page [data-testid=points-list]{max-height:55dvh;overflow-y:auto}}
+@media(forced-colors:active){.points-page .points-point[data-selected] .points-disc{fill:Highlight}.points-page .points-point[data-selected] path{stroke:HighlightText}}
+.studio.points-page .st-item[aria-pressed=true] small{color:var(--white)}

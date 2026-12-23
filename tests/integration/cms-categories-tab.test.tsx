@@ -134,7 +134,7 @@ describe('the Categories tab', () => {
   });
   it('asks before leaving with a half-typed name', () => {
     mount(); choose('laboratory'); type('en', 'Worksh');
-    fireEvent.change(screen.getByLabelText('CMS floor'), { target: { value: '01' } });
+    fireEvent.click(screen.getByRole('link', { name: 'Map paths editor' }));
     expect(screen.getByRole('alertdialog')).toBeTruthy();
   });
 });

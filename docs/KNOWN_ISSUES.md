@@ -354,8 +354,11 @@ What is built is described in `docs/mall/`. This list is what is missing, unprov
 - During the "Going to First Floor" notice the first tap on Pause/Continue may only close the notice. Not reproduced on the big screen at 1920×1080 (2026-12-23): Continue continued and the notice closed. Not checked on the phone page, in Low reach or in portrait.
 
 ## Staff pages redesign, part 1 (D166)
-- Categories, Points, Offers, Ads, Closures, Map colours, Kiosk, Settings and Reports still have their old content, partly bilingual and with small controls, inside the new frame.
+- Offers, Ads, Closures, Map colours, Kiosk, Settings and Reports still have their old content, partly bilingual and with small controls, inside the new frame.
 - A release from before D166 does not know `places[].signLanguageVideo`. Before going back to one, remove it from `draft` and `published` in the venue file.
 - A shop's sign-language video has no web link and no caption tracks.
 - Dragging a tile does not scroll the page: use the arrow keys for a place off the screen.
+- Categories have no icons (drawn in cms4-06, no field or visitor design for them yet).
+- On a 1366 px screen the Points drawing is small (about 390 px wide): use the zoom buttons.
+- QR codes are downloaded or printed as before (SVG, A4, A6), not by one "Download to print" button as drawn.
 - The room block preview shows the block alone, without its surroundings as in the drawing.

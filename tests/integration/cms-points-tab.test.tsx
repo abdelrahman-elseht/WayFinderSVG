@@ -44,6 +44,8 @@ describe('Points tab', () => {
     expect(Math.hypot(draft.points[0].point[0] - spot[0], draft.points[0].point[1] - spot[1])).toBeLessThan(.1);
     expect(await stateOf()).toBe('linked');
     fireEvent.change(screen.getByTestId('point-name-en'), { target: { value: 'TEST ATM' } }); fireEvent.change(screen.getByTestId('point-type'), { target: { value: 'atm' } });
+    // A secondary setting: one line that opens in place.
+    expect(screen.queryByTestId('point-screen')).toBeNull(); fireEvent.click(screen.getByTestId('point-row-screen'));
     fireEvent.change(screen.getByTestId('point-screen'), { target: { value: 'Main Hall!' } });
     expect(draft.points[0]).toMatchObject({ name: { en: 'TEST ATM' }, facility: 'atm', screenId: 'mainhall' });
     fireEvent.change(screen.getByTestId('point-type'), { target: { value: '' } }); fireEvent.change(screen.getByTestId('point-screen'), { target: { value: '' } });

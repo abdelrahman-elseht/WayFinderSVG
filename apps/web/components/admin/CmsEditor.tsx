@@ -48,6 +48,8 @@ const PAGES: { id: CmsTabId; en: string; ar: string; gap?: boolean }[] = [
 const STEP_PAGES: Partial<Record<CmsTabId, { en: [string, string]; ar: [string, string] }>> = {
   shops: { en: ['Edit a shop', 'Choose it, change it, then publish.'], ar: ['تعديل محل', 'اختره، عدّله، ثم انشر.'] },
   rooms: { en: ['Edit a room', 'Choose it, change it, then publish.'], ar: ['تعديل غرفة', 'اختر الغرفة، عدّلها، ثم انشر.'] },
+  categories: { en: ['Edit a category', 'Visitors use categories to find a place.'], ar: ['تعديل فئة', 'يستخدم الزوار الفئات للعثور على مكان.'] },
+  points: { en: ['Edit a point', 'Exits, ATMs, desks, QR stickers and screens.'], ar: ['تعديل نقطة', 'المخارج والصرافات والمكاتب وملصقات QR والشاشات.'] },
 };
 const BULK_TITLE = { en: ['Edit several rooms', 'Choose them, choose what changes, then apply it to all of them.'], ar: ['تعديل عدة غرف', 'اخترها، اختر ما يتغير، ثم طبّقه عليها كلها.'] } as const;
 const LANGUAGE_KEY = 'wayfinding-cms-language';
@@ -219,7 +221,7 @@ function ContentStudio({ floorId, rooms, floor, contents: initial, published: in
     <div className="cms-body">
       <header className="cms-head" ref={headRef}>
         <button ref={menuButton} type="button" className="cms-menu-button" aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}><Menu aria-hidden="true" />{say('Menu', 'القائمة')}</button>
-        <div className="cms-head-title">{steps ? <><h2>{steps[0]}</h2><p>{steps[1]}</p></> : tab === 'categories' ? null : <h2>{say(current.en, current.ar)}</h2>}</div>
+        <div className="cms-head-title">{steps ? <><h2>{steps[0]}</h2><p>{steps[1]}</p></> : <h2>{say(current.en, current.ar)}</h2>}</div>
         {!steps && <div className="cms-head-tools" dir="ltr">
           <label className="cms-bar-floor"><Bi en="Floor" ar="الطابق" /><select aria-label="CMS floor" value={floorId} disabled={saving} onChange={event => leave(`/cms?floorId=${event.target.value}&tab=${tab}`)}>{FLOOR_OPTIONS.map(([value, name]) => <option key={value} value={value}>{name}</option>)}</select></label>
           <nav className="cms-bar-actions" aria-label="Content actions / إجراءات المحتوى">{venueOpen ? !own?.ownActions && <VenueActions hold={holdForPending} /> : <><button type="button" disabled={saving} onClick={() => persist('save')}><Bi en="Save draft" ar="حفظ المسودة" /></button><button type="button" disabled={saving} className="cms-publish" onClick={() => persist('publish')}><Bi en="Publish" ar="نشر" /></button></>}</nav>
@@ -265,7 +267,7 @@ function ContentStudio({ floorId, rooms, floor, contents: initial, published: in
       </div>
 
       <StudioChoice.Provider value={[language, setLanguage]}>
-        {venueTabs.map(({ id, Panel, steps: stepped }) => <div key={id} role="tabpanel" id={tabPanelId(id)} aria-labelledby={tabButtonId(id)} hidden={tab !== id} className={stepped ? 'cms-tabpanel' : 'cms-tabpanel cms-tabpanel-venue'} dir={stepped || id === 'categories' ? undefined : 'ltr'}>
+        {venueTabs.map(({ id, Panel, steps: stepped }) => <div key={id} role="tabpanel" id={tabPanelId(id)} aria-labelledby={tabButtonId(id)} hidden={tab !== id} className={stepped ? 'cms-tabpanel' : 'cms-tabpanel cms-tabpanel-venue'} dir={stepped ? undefined : 'ltr'}>
           {openedVenueTabs.has(id) && (stepped
             ? <OneLanguage value={language}><Panel hold={holdForPending} shown={tab === id} onCategories={() => selectTab('categories')} /></OneLanguage>
             : <Panel hold={holdForPending} />)}
