@@ -59,7 +59,7 @@
 /* How many options are on: a quiet number beside the icon. */
 .wayfinding-app:not([data-phone]) .qa-button .qa-badge{position:static;min-width:0;height:auto;padding:0;border:0;border-radius:0;background:none;color:inherit;font-size:inherit;line-height:inherit}
 .wayfinding-app:not([data-low-reach],[data-phone]) :is(.lr-toggle,.qa-button) svg{width:calc(var(--pic) * .5);height:calc(var(--pic) * .5);flex:none}
-.wayfinding-app:not([data-low-reach],[data-phone]) :is(.lr-toggle,.qa-button):hover{background:var(--sel-hover);color:var(--white)}
+@media(hover:hover){.wayfinding-app:not([data-low-reach],[data-phone]) :is(.lr-toggle,.qa-button:not([data-active=true],[aria-expanded=true])):hover{background:var(--brand-soft)}}
 .wayfinding-app:not([data-low-reach],[data-phone]) .qa-button[aria-expanded=true]{background:var(--sel);color:var(--white)}
 .wayfinding-app:not([data-low-reach],[data-phone]) :is(.lr-toggle,.qa-button):active{background:var(--sel-press);color:var(--white);scale:var(--sel-scale)}
 .map-floor-switch{box-sizing:border-box;flex:none;display:flex;align-items:stretch;gap:var(--sel-gap);min-height:var(--tile-h,56px);padding:calc(var(--sel-gap) * 2);border-radius:var(--radius);background:var(--white);box-shadow:var(--shadow);font-family:var(--font-ui)}
