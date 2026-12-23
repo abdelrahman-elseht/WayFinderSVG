@@ -184,5 +184,7 @@ omit that connector.
 ### Low reach (D-academy-4)
 
 - Not checked on the real kiosk, by touch or with a screen reader.
-- The lift names in the lift/escalator choice come from the floor data and show in English in Arabic ("Second Floor lift lobby").
+- Lifts and escalators have English names only in the floor data, so the lift/escalator choice shows their name in English and leaves it out in Arabic. The route directions may still use it.
+- The browser specs for Low reach and Second Floor in `tests/e2e` still look for the old buttons and were not run.
+- `escalator-ride-real-data` now rides to F-32: F-22 is a lobby, and lobbies are not offered as a destination.
 - A place without a photograph shows a crop of the drawing on its card, which can be mostly empty.
