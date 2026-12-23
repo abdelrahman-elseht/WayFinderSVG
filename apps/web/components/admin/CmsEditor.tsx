@@ -12,7 +12,7 @@ import { DIFFERENT, shared, useBulkFields, type Field } from './bulk-fields';
 import { LeaveDialog, leaveTo, useLeaveGuard, useLeaveReset } from './leave-guard';
 import { MediaListEditor, type MediaChange } from './media-list/MediaListEditor';
 import { isVenueTab, tabButtonId, tabPanelId, type CmsTabId } from './cms-tab-ids';
-import { useOptionalVenueCms, VenueActions, VenueCmsProvider, VenueStatus, type VenueRooms } from './venue/venue-cms';
+import { useOptionalVenueCms, VenueActions, VenueCmsProvider, VenueStatus, type PlaceDrawing, type VenueRooms } from './venue/venue-cms';
 import { VENUE_CMS_TABS } from './venue/venue-tabs';
 import { OverdueClosures } from './venue/closures/OverdueClosures';
 import type { VenueAdminState } from '../../lib/venue-admin';
@@ -33,7 +33,7 @@ const RoomBlockPreview = dynamic(() => import('../RoomBlockPreview'), { ssr: fal
 type KioskProps = { initial: SettingsStoreState; revision: string; curationRooms: Record<CurationFloor, CurationRoomInfo[]> };
 const PENDING_NOT_APPLIED = 'A change for several rooms is typed but not applied. Press Apply or Cancel first. / هناك تغيير لعدة غرف مكتوب ولم يُطبَّق. اضغط «تطبيق» أو «إلغاء» أولًا.';
 
-type Props = { floorId: 'GF' | '01' | '02'; rooms: Room[]; floor: Floor; contents: RoomContent[]; published: RoomContent[]; revision: string; colorGroups?: ColorGroup[]; initialTab?: CmsTabId; kiosk?: KioskProps; /** Shops, points, ads and venue settings (D064). Without it only the room content tabs show. */ venue?: { initial: VenueAdminState; rooms: VenueRooms } };
+type Props = { floorId: 'GF' | '01' | '02'; rooms: Room[]; floor: Floor; contents: RoomContent[]; published: RoomContent[]; revision: string; colorGroups?: ColorGroup[]; initialTab?: CmsTabId; kiosk?: KioskProps; /** Shops, points, ads and venue settings (D064). Without it only the room content tabs show. */ venue?: { initial: VenueAdminState; rooms: VenueRooms; drawing?: PlaceDrawing } };
 const CATEGORY_AR: Record<string, string> = { laboratory: 'مختبرات', restroom: 'دورات المياه', office: 'مكاتب', circulation: 'ممرات', service: 'خدمات', public: 'أماكن عامة', other: 'أخرى' };
 const categoryLabel = (value: string) => CATEGORY_AR[value] ? `${value} / ${CATEGORY_AR[value]}` : value;
 const emptyLocalized = (): Localized => ({ en: '', ar: '' });
@@ -119,7 +119,7 @@ function validate(contents: RoomContent[]) {
 }
 
 export default function CmsEditor(props: Props) {
-  return props.venue ? <VenueCmsProvider initial={props.venue.initial} rooms={props.venue.rooms}><ContentStudio {...props} /></VenueCmsProvider> : <ContentStudio {...props} />;
+  return props.venue ? <VenueCmsProvider initial={props.venue.initial} rooms={props.venue.rooms} drawing={props.venue.drawing}><ContentStudio {...props} /></VenueCmsProvider> : <ContentStudio {...props} />;
 }
 
 function ContentStudio({ floorId, rooms, floor, contents: initial, revision: initialRevision, colorGroups: initialGroups = [], initialTab = 'rooms', kiosk }: Props) {
@@ -310,7 +310,7 @@ function ContentStudio({ floorId, rooms, floor, contents: initial, revision: ini
       <div className="cms-bar-row">
         <div className="cms-bar-title"><span className="cms-kicker">B03 / {floorId}</span><h1><Bi en="Content studio" ar="استوديو المحتوى" /></h1></div>
         <label className="cms-bar-floor"><Bi en="Floor" ar="الطابق" /><select aria-label="CMS floor" value={floorId} disabled={saving} onChange={event => leave(`/cms?floorId=${event.target.value}&tab=${tab}`)}>{FLOOR_OPTIONS.map(([value, name]) => <option key={value} value={value}>{name}</option>)}</select></label>
-        <nav className="cms-bar-actions" aria-label="Content actions / إجراءات المحتوى"><a href="/admin" onClick={event => { if (!unsaved || event.metaKey || event.ctrlKey || event.shiftKey) return; event.preventDefault(); leave('/admin'); }}><Bi en="Navigation editor" ar="محرر التنقل" /></a>{venueOpen ? <VenueActions hold={holdForPending} /> : <><button type="button" disabled={saving} onClick={() => persist('save')}><Bi en="Save draft" ar="حفظ المسودة" /></button><button type="button" disabled={saving} className="cms-publish" onClick={() => persist('publish')}><Bi en="Publish" ar="نشر" /></button></>}</nav>
+        <nav className="cms-bar-actions" aria-label="Content actions / إجراءات المحتوى"><a href="/admin" onClick={event => { if (!unsaved || event.metaKey || event.ctrlKey || event.shiftKey) return; event.preventDefault(); leave('/admin'); }}><Bi en="Navigation editor" ar="محرر التنقل" /></a>{venueOpen ? !venueTabs.find(item => item.id === tab)?.ownActions && <VenueActions hold={holdForPending} /> : <><button type="button" disabled={saving} onClick={() => persist('save')}><Bi en="Save draft" ar="حفظ المسودة" /></button><button type="button" disabled={saving} className="cms-publish" onClick={() => persist('publish')}><Bi en="Publish" ar="نشر" /></button></>}</nav>
       </div>
       {(heldBack ? PENDING_NOT_APPLIED : venueOpen ? venue?.error : error) && <div className="cms-error" role="alert">{heldBack ? PENDING_NOT_APPLIED : venueOpen ? venue?.error : error}</div>}
       <div className="cms-bar-tabrow"><CmsTabs tabs={tabs} active={tab} onSelect={selectTab} />
@@ -417,7 +417,7 @@ function ContentStudio({ floorId, rooms, floor, contents: initial, revision: ini
     </div>
 
     {venueTabs.map(({ id, Panel }) => <div key={id} role="tabpanel" id={tabPanelId(id)} aria-labelledby={tabButtonId(id)} hidden={tab !== id} className="cms-tabpanel cms-tabpanel-venue">
-      {openedVenueTabs.has(id) && <Panel />}
+      {openedVenueTabs.has(id) && <Panel hold={holdForPending} />}
     </div>)}
     {leavingFor && <LeaveDialog busy={leaveBusy} error={leaveError === null ? '' : leaveError || error || venue?.error || ''} onSave={() => void saveAndLeave()} onDiscard={() => leaveTo(leavingFor)} onStay={() => setLeavingFor(null)} />}
   </main>;

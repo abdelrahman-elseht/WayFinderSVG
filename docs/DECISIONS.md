@@ -409,7 +409,7 @@ T804, plan section 11 rule 7. Code: `similarCandidates()` in `lib/similar-places
 
 - **Type first, then category, but not every category is a kind.** "Other" mixes the skylight, recording rooms and the Chairman's office, so a closed phone shop in it led there. Now it leads nowhere and the message stands alone.
 - **Rooms drawn as service, office or circulation are never offered**: they are staff rooms and private offices, yet lists show some of them (HVAC cabinet, control room, D061), and a coffee shop in "service" would have led to one. The lists themselves are unchanged.
-- **No finer categories**: that would change the data format and every filter for this one message.
+- **No finer categories**: that would change the data format and every filter for this one message. (D163 adds a staff-edited visitor list; similar places still go by type and `Room.category`.)
 
 ## D070 - A point without a block is linked to the nearest corridor, and only the points of a route join its graph (2026-12-22)
 
@@ -723,3 +723,15 @@ Chosen by the product owner from drawings (main screen 1A, search panel C). Code
 - **After "Go there"** the written directions open at the side by themselves, from 1024 px wide. Closed by the visitor, they stay closed for that route. The full route screen (2A) replaces this later.
 - Escape, the close button and a tap on the map close the panel, and the keyboard goes back to the field.
 - Categories still come from `Room.category` through `lib/place-categories.ts`. The names and groups that staff can edit come next; that will reverse "No finer categories" in D067.
+
+## D163 - Staff edit the visitor's categories (2026-12-23, changes "No finer categories" of D067 for the lists)
+
+Asked for by the product owner (categories and sub-categories in the search; drawing cms4-06). Code: `lib/venue/categories.ts`, `lib/place-categories.ts`, the Categories tab of the CMS.
+
+- **A separate list, not `Room.category`.** The drawing's category still drives colours, heights, stepping and similar places. The list only decides what visitors see and search in the place panel and the Low reach choices.
+- **A section of the venue file**, so it has the same draft, revision, Publish and problems as shops and offers. Publishing from the tab also publishes the other unpublished venue changes, and the tab says which.
+- **Nothing saved, nothing changes.** The CMS starts from the list visitors see now; the first change saves the whole list. Deleting every category brings the automatic list back.
+- **After that the list is staff's.** A new shop or point stands in no category until staff add it; search still finds it, and the tab says how many there are.
+- **Search by name** takes the staff names and still the built-in words, so no word that found a place before stops finding it.
+- **No icons** (the drawing had an icon choice): the visitor panel shows none. **Order** by dragging the handle or with the arrow keys on it (`components/admin/useReorder.ts`, meant for pictures and videos too).
+- The tab is the first one with its own language switch and its own Publish and Save for later; the studio bar shows no second pair there. The other tabs keep their look.

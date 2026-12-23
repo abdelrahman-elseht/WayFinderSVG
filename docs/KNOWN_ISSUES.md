@@ -320,3 +320,11 @@ What is built is described in `docs/mall/`. This list is what is missing, unprov
 - A speech engine that never reports that it started gets no hold, so a cue can still be cut there (D156). Not seen; the check used a stand-in voice.
 - The reason for missing speech is written only in the Accessibility panel. On the card the buttons are off and the reason is a tooltip and screen reader text, which a touch screen does not show.
 - With the floor sentence, the floor notice lasts about 7 to 10 s with a slow voice instead of 4 s. A tap skips it.
+
+## Categories (D163)
+- Once a list is published, a new shop or point joins no category by itself, and changing a shop's Category field in Shops no longer moves it in the lists. The Categories tab shows how many places are in none.
+- A release from before D163 reads a venue file with published or drafted categories as damaged (shops, offers, ads and closures off). Before going back to one, remove `categories` from `draft` and `published` in the file.
+- Dragging does not scroll the page: to move an item past the edge of the screen, drop it, scroll and drag again, or use the arrow keys.
+- A name is found from its start only: "kites" does not find a group named "Box kites".
+- Low reach still shows the tree as one select; its own design is a later part.
+

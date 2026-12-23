@@ -63,7 +63,7 @@ Building-level kiosk switches, separate from per-floor content. File `.data/sett
 ## Venue file
 Shops, points, ads, offers, closures and venue settings (D064). File `.data/venue/B03.json` (override: env `WAYFINDING_VENUE_STORE`), written under a `.lock` file with a synced temporary file and rename. Room content and kiosk settings keep their own files, so the previous release simply ignores this one. Types: `apps/web/lib/venue/types.ts`; rules: one file per section in `apps/web/lib/venue/`; store: `apps/web/lib/venue-store.ts`.
 
-Shape: `{ "schemaVersion": 1, "draft": V, "published": V, "closures": [C] }`. `V` holds seven sections:
+Shape: `{ "schemaVersion": 1, "draft": V, "published": V, "closures": [C] }`. `V` holds seven sections, and an eighth once staff save it:
 
 | Section | Content | Rules |
 | --- | --- | --- |
@@ -74,6 +74,7 @@ Shape: `{ "schemaVersion": 1, "draft": V, "published": V, "closures": [C] }`. `V
 | `roomTags` | `{ roomId: { facility?, offers?, logo?, roofLogo? } }` | Kept apart from `places` because they must survive a change of shop. `logo`: a CMS upload for a block without a shop. `roofLogo` is only ever `false`: no logo on that roof (D130). Starts with the B03 toilets, prayer rooms, Security, Reception and Main Entrance |
 | `ads` | `id, name, kind, url, poster, durationSeconds, active`, in play order | 3 to 120 whole seconds. `url` must be a CMS upload |
 | `offers` | `id, roomId, title, details, image, firstDay, lastDay`, in display order | Days are `YYYY-MM-DD` in `settings.timeZone`, both included. Visitors get those of shops with `roomTags[roomId].offers`; which are live is worked out on the page (D110) |
+| `categories` | optional: `[{ id, name, places, groups: [{ id, name, places }] }]`, in visitor order (D163) | Two levels only. A place is a room id or `point:<point id>`; it may stand in several, and one in a group belongs to the category too. At most 40 categories, 30 groups each. Ids unique across both levels. Publishing wants both names and rooms that exist, and drops deleted points; reading ignores a place that is gone. Never stored empty: without it the lists follow `Room.category`, which this section never changes |
 
 `C` is `{ id, kind, reason, expectedEnd, createdAt }` with `transitionId` for `lift` and `escalator`, or `floorId` and `area` for `corridor`. **Closures have no draft**: they apply at once and Publish neither sends nor waits for them. Visitors get them without `expectedEnd` and `createdAt`.
 

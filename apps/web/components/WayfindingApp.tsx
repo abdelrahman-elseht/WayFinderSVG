@@ -31,7 +31,7 @@ import { FloorSwitch } from './FloorSwitch';
 import { LanguageSwitch } from './language/LanguageSwitch';
 import { PlaceSearch } from './search/PlaceSearch';
 import { PlacePanel } from './search/PlacePanel';
-import { placesInCategoryNamed } from '../lib/place-categories';
+import { categoryChoices, categoryTree, placesInCategoryNamed } from '../lib/place-categories';
 import { FloorChangeNotice } from './FloorChangeNotice';
 import { onwardAt, planSteps, progressAtStep, stepIndexAt, voiceIndexAt, type RouteStep } from '../lib/route-steps';
 import { playbackFor, prepareChoiceSteps } from '../lib/choice-prep';
@@ -242,7 +242,7 @@ export function WayfindingApp({ entry, floorData, graph, contents, floorBundle, 
   // A scanned address names "elevator" or "escalator"; one made before D094 names one lift, which nothing here matches, so the visitor is asked.
   const [selectedTransitionId, setSelectedTransitionId] = useState<TransitionChoice['transitionId'] | null>((entry?.transitionId ?? null) as TransitionChoice['transitionId'] | null); const scannedTransition = useRef(!!entry?.transitionId);
   const [signLanguageRoomId, setSignLanguageRoomId] = useState<string | null>(null);
-  const [query, setQuery] = useState(''); const [category, setCategory] = useState<RoomCategory | 'all'>('all'); const [mode, setMode] = useState<'browse' | 'navigate' | 'offers'>('navigate');
+  const [query, setQuery] = useState(''); const [category, setCategory] = useState('all'); /* a Room.category, or a category of the published list (D163) */ const [mode, setMode] = useState<'browse' | 'navigate' | 'offers'>('navigate');
   const [journeyStarted, setJourneyStarted] = useState(false);
   const [playbackPhase, setPlaybackPhase] = useState<PlaybackPhase>('idle'); const [playbackProgress, setPlaybackProgress] = useState(0); const [followCamera, setFollowCamera] = useState(true); const [followView, setFollowView] = useState(true); const [cardExpanded, setCardExpanded] = useState(false);
   const [playbackRouteKey, setPlaybackRouteKey] = useState('');
@@ -322,9 +322,14 @@ export function WayfindingApp({ entry, floorData, graph, contents, floorBundle, 
     const here = [...listedFloorRooms, ...floorMarkers];
     const places = searching ? [...here, ...(listedAllRooms as Room[]).filter(room => room.floorId !== floorId)] : here;
     const hits = searchRooms(places, query, language); const ids = new Set(hits.map(room => room.id));
-    return [...hits, ...placesInCategoryNamed(places, query).filter(room => !ids.has(room.id))];
-  }, [listedFloorRooms, floorMarkers, listedAllRooms, floorId, searching, query, language]);
-  const results = useMemo(() => found.filter(room => category === 'all' || category === room.category), [found, category]);
+    return [...hits, ...placesInCategoryNamed(places, query, venue.categories).filter(room => !ids.has(room.id))];
+  }, [listedFloorRooms, floorMarkers, listedAllRooms, floorId, searching, query, language, venue.categories]);
+  const results = useMemo(() => {
+    if (category === 'all') return found;
+    if (!venue.categories?.length) return found.filter(room => category === room.category);
+    const inChosen = new Set(categoryChoices(categoryTree(found, venue.categories), 'en').find(item => item.id === category)?.places);
+    return found.filter(room => inChosen.has(room));
+  }, [found, category, venue.categories]);
   const categories = useMemo(() => [...new Set([...listedFloorRooms, ...floorMarkers].map(room => room.category))], [listedFloorRooms, floorMarkers]);
   const kiosk = originDirectory.kiosks.find(item => item.buildingId === buildingId && item.floorId === originFloorId && (configuredKioskId ? item.id === configuredKioskId : originDirectory.kiosks.length === 1));
   const kioskNode = kiosk?.status === 'confirmed' ? kiosk.nodeId : null;
@@ -988,7 +993,10 @@ export function WayfindingApp({ entry, floorData, graph, contents, floorBundle, 
     else scrubberHandle.current?.set(liveProgress.current);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lowReach, low.tab, routeReady, playbackPhase === 'idle']);
-  const categoryOptions = useMemo(() => categories.map(item => ({ id: item, label: t(language, categoryKeys[item]) })), [categories, language]);
+  // With a published list the options are its tree (D163); without one they are the floor's room categories, as before.
+  const categoryOptions = useMemo(() => venue.categories?.length
+    ? categoryChoices(categoryTree([...listedFloorRooms, ...floorMarkers], venue.categories), language).map(({ id, label }) => ({ id, label }))
+    : categories.map(item => ({ id: item, label: t(language, categoryKeys[item]) })), [categories, listedFloorRooms, floorMarkers, venue.categories, language]);
   const popupCardProps = popupRoom ? { room: popupRoom, content: popupContent, floor: activeFloor.floor, language, audioSupported, voiceMissing, voiceAllowed: settings.voiceEnabled, onClose: () => { setSelectedId(null); setSignLanguageRoomId(null); setFollowPopupClosed(true); }, onDestination: () => goToRoom(popupRoom.id), closureNote: closureNoteFor(popupRoom.id), hasSimilar: similarTo(popupRoom).length > 0, onStart: () => { changeStart(popupRoom.id); setMode('navigate'); }, speech: cardControls, onSpeak: () => { if (phaseRef.current !== 'playing') cardSpeech.speak(speechText, language); }, onStop: () => cardSpeech.stop(), onSignLanguage: () => setSignLanguageRoomId(popupRoom.id) } : null;
 
   return <OfferMarksProvider value={offerMarks}><div className="wayfinding-app" dir={getDirection(language)} data-language={language} data-low-reach={lowReach ? '' : undefined} data-phone={phone ? '' : undefined} data-floor-notice={floorNotice ? '' : undefined} data-directory-open={directoryCollapsed ? undefined : ''} style={{ '--lr-strip-pct': stripPct } as React.CSSProperties}>
@@ -1040,7 +1048,7 @@ export function WayfindingApp({ entry, floorData, graph, contents, floorBundle, 
     {floorNotice && <FloorChangeNotice floorName={floorName(floorNotice.floorId)} language={language} rtl={getDirection(language) === 'rtl'} reducedMotion={reducedMotion} onContinue={continueAfterNotice} busy={routeVoice.pending} onGone={() => setFloorNotice(null)} />}
     {lowReach && <LowReachStrip language={language} tab={low.tab} onTab={low.setTab} hasRoom={!!popupCardProps} offersLabel={shownOffers.length ? offersLabel : null} onLanguage={setLanguage} onStartOver={resetKiosk} quick={<QuickPlaces key={`quick-lr-${visit}-${reset}`} {...quickProps} />} panes={{
       offers: <OfferList language={language} label={offersLabel} items={shownOffers} onChoose={goToOffer} />,
-      rooms: <RoomsPane language={language} floors={availableFloors.map(option => ({ id: option.id, name: option.name[language] }))} floorId={floorId} onFloor={id => { void changeFloor(id); }} query={query} onQuery={setQuery} category={category} onCategory={value => setCategory(value as RoomCategory | 'all')} categories={categoryOptions} accessibleOnly={accessibleOnly} onAccessibleOnly={setAccessibleOnly} rooms={results} selectedId={selectedId} highlightId={low.highlightId} onSelectRoom={openResult} categoryLabel={room => isPointPlace(room) ? '' : `${t(language, categoryKeys[room.category])}${searching ? ` · ${floorName(room.floorId)}` : ''}`} />,
+      rooms: <RoomsPane language={language} floors={availableFloors.map(option => ({ id: option.id, name: option.name[language] }))} floorId={floorId} onFloor={id => { void changeFloor(id); }} query={query} onQuery={setQuery} category={category} onCategory={setCategory} categories={categoryOptions} accessibleOnly={accessibleOnly} onAccessibleOnly={setAccessibleOnly} rooms={results} selectedId={selectedId} highlightId={low.highlightId} onSelectRoom={openResult} categoryLabel={room => isPointPlace(room) ? '' : `${t(language, categoryKeys[room.category])}${searching ? ` · ${floorName(room.floorId)}` : ''}`} />,
       map: <MapPane language={language} bridge={padBridge} reduced={reducedMotion} onHome={() => { setZoom(1); setReset(value => value + 1); }} highlightName={low.highlighted ? `${roomName(low.highlighted, language)} · ${low.highlighted.code}` : null} canStep={steppable.length > 0} stepReason={steppable.length > 0 ? null : t(language, curatedFloorEmpty ? 'lrStepNoCurated' : 'lrNoRoomsToStep')} onPrevious={() => low.step(-1)} onNext={() => low.step(1)} onSelect={low.selectHighlighted} search={query.trim() ? { query: query.trim(), rooms: steppable.length, onClear: () => setQuery('') } : null} />,
       route: <RoutePane handoff={handoff} language={language} hasRoute={routeReady} playing={playbackPhase === 'playing'} canPlay={playbackPhase !== 'complete'} onToggle={togglePlayback} onStop={stopPlayback} onPreviousStep={() => goToStep(captionIndex - 1)} onNextStep={() => goToStep(captionIndex + 1)} stepsAvailable={routeSteps.length > 0} muted={muted} voiceAllowed={settings.voiceEnabled} audioSupported={audioSupported} onMute={() => setMuted(value => !value)} captionsAllowed={settings.captionsEnabled} captionsOn={captionsOn} onCaptions={() => a11yStore.set({ captions: !captionsOn })} captionSize={captionSize} onCaptionSize={() => a11yStore.set({ captionSize: (captionSize + 1) % 3 })}
         summary={destinationRoom ? <>{roomName(destinationRoom, language)} · <bdi>{destinationRoom.code}</bdi></> : null}

@@ -11,6 +11,7 @@ import { getDirection, t } from '@wayfinding/i18n';
 import { roomName } from '../../lib/display-name';
 import { blockLabel, destinationBlock } from '../../lib/destination-block';
 import { categoryTree } from '../../lib/place-categories';
+import { useVenue } from '../venue/VenueProvider';
 import { SignLabel } from '../a11y/AltText';
 import { OfferMark } from '../offers/OfferMark';
 import { CategoryList, categoryTabId, PLACES_ID } from './CategoryList';
@@ -54,7 +55,8 @@ export function PlacePanel(props: PlacePanelProps) {
   const group = (list: readonly Row[]): FloorGroup<Row>[] => floor !== ALL_FLOORS ? [{ id: floor, name: null, places: list }]
     : [...props.floors].sort((a, b) => Number(b.id === props.here) - Number(a.id === props.here))
       .map(item => ({ id: item.id, name: props.floors.length > 1 ? item.name : null, places: list.filter(room => room.floorId === item.id) })).filter(item => item.places.length);
-  const tree = categoryTree(onFloors(props.places));
+  // Staff's own list once it is published (D163), else by room category.
+  const tree = categoryTree(onFloors(props.places), useVenue().venue.categories);
   const chosen = tree.some(node => node.id === asked) ? asked! : tree[0]?.id ?? '';
   useEffect(() => { if (asked !== null && chosen && asked !== chosen) setAsked(chosen); }, [asked, chosen]);
   const found = searching ? onFloors(props.found) : [];

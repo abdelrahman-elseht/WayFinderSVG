@@ -8,6 +8,7 @@ import { checkPoints, checkRetiredPointIds } from './points';
 import { checkPlaces } from './places';
 import { checkAds } from './ads';
 import { checkOffers } from './offers';
+import { checkCategories } from './categories';
 import { checkRoomTags } from './room-tags';
 import { checkClosures } from './closures';
 
@@ -20,7 +21,7 @@ export function stableText(value: unknown): string {
   return JSON.stringify(value, (_key, item: unknown) => item && typeof item === 'object' && !Array.isArray(item) ? Object.fromEntries(Object.entries(item).sort(([a], [b]) => a < b ? -1 : 1)) : item);
 }
 
-export const VENUE_SECTIONS = ['settings', 'points', 'retiredPointIds', 'places', 'roomTags', 'ads', 'offers'] as const satisfies readonly (keyof VenueData)[];
+export const VENUE_SECTIONS = ['settings', 'points', 'retiredPointIds', 'places', 'roomTags', 'ads', 'offers', 'categories'] as const satisfies readonly (keyof VenueData)[];
 
 /** Checks every section and returns a clean copy with every problem found. The copy is safe to store only when there are no problems. */
 export function checkVenue(value: unknown, ctx: CheckContext): { data: VenueData; problems: VenueProblem[] } {
@@ -31,6 +32,7 @@ export function checkVenue(value: unknown, ctx: CheckContext): { data: VenueData
   if (extra.length) problems.push({ section: 'settings', message: `Unknown section: ${extra.join(', ')}` });
   const settings = run('settings', check => checkSettings(source.settings, check));
   const retiredPointIds = run('retiredPointIds', check => checkRetiredPointIds(source.retiredPointIds, check));
+  const categories = run('categories', check => checkCategories(source.categories, check));
   return {
     data: {
       settings, retiredPointIds,
@@ -39,6 +41,7 @@ export function checkVenue(value: unknown, ctx: CheckContext): { data: VenueData
       roomTags: run('roomTags', check => checkRoomTags(source.roomTags, check)),
       ads: run('ads', check => checkAds(source.ads, check)),
       offers: run('offers', check => checkOffers(source.offers, check)),
+      ...(categories.length ? { categories } : {}),
     },
     problems,
   };

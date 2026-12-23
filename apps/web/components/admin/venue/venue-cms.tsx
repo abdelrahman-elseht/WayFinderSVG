@@ -2,6 +2,7 @@
 // Owns: the one draft that all venue tabs edit: loading it, "unsaved" and "unpublished" state, Save draft, Publish, and the problems the server reports.
 // Does not own: what a tab shows (tabs/*), the rules (lib/venue) or the routes (app/api/admin/venue). Decision D064.
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import type { Room, RoomContent } from '@wayfinding/map-engine';
 import { stableText, type VenueData, type VenueFloorId, type VenueProblem, type VenueSection } from '../../../lib/venue';
 import type { VenueAdminState } from '../../../lib/venue-admin';
 import type { CurationRoomInfo } from '../../../lib/low-reach-room-ids';
@@ -9,6 +10,8 @@ import { Bi } from '../CmsFields';
 import { useLeaveGuard } from '../leave-guard';
 
 export type VenueRooms = Record<VenueFloorId, CurationRoomInfo[]>;
+/** What a place's small picture is made from, of every floor: the outlines of the drawing and the published pictures of the rooms. */
+export type PlaceDrawing = { rooms: Partial<Record<VenueFloorId, Pick<Room, 'id' | 'category' | 'polygon' | 'centroid' | 'contentRef'>[]>>; contents: Pick<RoomContent, 'id' | 'image' | 'media'>[] };
 export type VenueCms = {
   /** The draft being edited, with changes that are not saved yet. */
   draft: VenueData;
@@ -17,6 +20,7 @@ export type VenueCms = {
   closures: VenueAdminState['closures'];
   /** Every public block of the building, for pickers and names. */
   rooms: VenueRooms;
+  drawing?: PlaceDrawing;
   screens: VenueAdminState['screens'];
   /** Server time of the last answer, and since when the server has been listening. */
   now: number;
@@ -51,7 +55,7 @@ export const useOptionalVenueCms = () => useContext(Context);
 
 export const VENUE_CHANNEL = 'wayfinding-navigation-publication';
 
-export function VenueCmsProvider({ initial, rooms, children }: { initial: VenueAdminState; rooms: VenueRooms; children: ReactNode }) {
+export function VenueCmsProvider({ initial, rooms, drawing, children }: { initial: VenueAdminState; rooms: VenueRooms; drawing?: PlaceDrawing; children: ReactNode }) {
   const [server, setServer] = useState(initial);
   const [draft, setDraft] = useState(initial.draft);
   const [busy, setBusy] = useState(false);
@@ -96,9 +100,9 @@ export function VenueCmsProvider({ initial, rooms, children }: { initial: VenueA
   useLeaveGuard(unsaved);
 
   const value = useMemo<VenueCms>(() => ({
-    draft, published: server.published, closures: server.closures, rooms, screens: server.screens, now: server.now, listeningSince: server.listeningSince, passwordIsShort: server.passwordIsShort,
+    draft, published: server.published, closures: server.closures, rooms, drawing, screens: server.screens, now: server.now, listeningSince: server.listeningSince, passwordIsShort: server.passwordIsShort,
     edit, save, publish, accept, busy, unsaved, unpublished: draftText !== publishedText, problems, status, error,
-  }), [draft, server, rooms, edit, save, publish, accept, busy, unsaved, draftText, publishedText, problems, status, error]);
+  }), [draft, server, rooms, drawing, edit, save, publish, accept, busy, unsaved, draftText, publishedText, problems, status, error]);
   return <Context.Provider value={value}>{children}</Context.Provider>;
 }
 

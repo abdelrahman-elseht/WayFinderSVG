@@ -1,4 +1,4 @@
-// Owns: every type of the venue file (D064): settings, points, places (shops), ads, offers, closures, room tags, and the public shape that GET /api/venue returns.
+// Owns: every type of the venue file (D064): settings, points, places (shops), ads, offers, categories, closures, room tags, and the public shape that GET /api/venue returns.
 // Client safe, types only. Validation lives in one file per section beside this one; reading and writing the file is ../venue-store.ts.
 // Shape and rules: docs/DATA_CONTRACTS.md "Venue file".
 import type { Language, Localized, Point, RoomCategory, MediaItem, VideoSource } from '@wayfinding/map-engine';
@@ -80,6 +80,12 @@ export type VenueOffer = {
   lastDay: string;
 };
 
+/** A place as the lists know it: a room id, or `point:<point id>` (lib/places.ts). */
+export type PlaceRef = string;
+export type VenueCategoryGroup = { id: string; name: Localized; places: PlaceRef[] };
+/** The visitor's own list of categories, two levels. Array order is visitor order. A place may be in several; one in a group belongs to the category too. */
+export type VenueCategory = VenueCategoryGroup & { groups: VenueCategoryGroup[] };
+
 /** Facts about a block that must survive adding or clearing a shop on it, so they are kept apart from `places`. */
 export type RoomTag = {
   facility?: FacilityType; offers?: boolean;
@@ -104,6 +110,8 @@ export type VenueData = {
   roomTags: Record<string, RoomTag>;
   ads: VenueAd[];
   offers: VenueOffer[];
+  /** Absent: the lists follow Room.category (lib/place-categories.ts). Never stored empty, so a file without them stays as it was. */
+  categories?: VenueCategory[];
 };
 export type VenueSection = keyof VenueData;
 

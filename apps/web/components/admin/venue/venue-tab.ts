@@ -12,5 +12,7 @@ export type VenueTab = {
   /** Sections this tab edits: publish problems in them put a mark on the tab. */
   sections: (VenueSection | 'closures')[];
   /** Mounted on first open and then kept, so switching tabs loses nothing. Reads and edits the draft with useVenueCms(). */
-  Panel: ComponentType;
+  /** True when the tab has its own Publish and Save buttons, so the studio bar shows none. */
+  ownActions?: boolean;
+  Panel: ComponentType<{ /** True when the studio holds saving back. */ hold?: () => boolean }>;
 };

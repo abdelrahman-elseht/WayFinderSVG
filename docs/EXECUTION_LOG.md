@@ -175,3 +175,8 @@ Branch `opt/optimisation01-search-labels`. Decision record: D061.
 - Production build in a browser, English and Arabic, no page errors: 1920x1080, 3840x2160, 1366x768, 1080x1920, 820x1180, phone 390 and 320. Search, categories, floor filter, closing, keyboard, Low reach, Accessibility and reduced motion pass.
 - Found there and fixed: the card of a room past the screen's edge stood off screen (`placeCard` checked one bound per side, older than this work), and the zoomed map stopped at a line under the search bar (it is now drawn behind the bars, D162).
 - Not checked: a real kiosk or phone, Safari, a real voice.
+
+## Categories edited by staff - 23 December 2026
+- Branch `claude/wonderful-cerf-crhvdn`. Decision D163; open points in `KNOWN_ISSUES.md`.
+- Type check, `validate:data` and `test:data` pass. Full Vitest: 1,871 tests, 21 fail, against 28 of 1,598 on 6eff7c3; none is new.
+- Browser, development server: rename, add with two groups, one place in two categories, order by mouse, touch events and keyboard, publish, the visitor's panel, search in both languages, Low reach choices, delete, leaving with unsaved text. CMS at 1920, 1366 and 820 px wide in both languages.

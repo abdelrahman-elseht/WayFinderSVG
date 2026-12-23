@@ -9,7 +9,8 @@ The Content studio (`/cms`) and the path editor (`/admin`).
 - `leave-guard.tsx`, `navigate.ts`: the question before leaving with unsaved work.
 - `KioskSettingsPanel.tsx`, `LowReachRoomsEditor.tsx`: kiosk settings; the rooms Low reach steps through.
 - `RoofTextControls.tsx`: the name on a room's roof.
+- `useReorder.ts`: ordering a CMS list by dragging or with the arrow keys.
 - `media-list/`: the pictures and videos of a room or shop (own `INDEX.md`).
-- `venue/`: shops, points, ads, closures, offers, reports, venue settings.
+- `venue/`: shops, categories (`tabs/CategoriesTab.tsx`, `categories/`), points, ads, closures, offers, reports, venue settings.
 - `NavigationEditor.tsx`, `AdminFloorView.tsx`, `FirstFloorReadOnly.tsx`, `editor-model.ts`: the path editor.
 - `cms*.css`, `kiosk-settings.css`: studio styles; `editor.css`, `admin-floor-view.css`, `first-floor-read-only.css`: path editor styles.

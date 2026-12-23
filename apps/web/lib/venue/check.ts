@@ -1,11 +1,11 @@
 // Owns: small shared checks for the venue validators: they collect problems instead of throwing, so the CMS can show all of them at once.
-// Client safe. Does not own: the rules of any section (settings.ts, points.ts, places.ts, ads.ts, offers.ts, closures.ts, room-tags.ts).
+// Client safe. Does not own: the rules of any section (settings.ts, points.ts, places.ts, ads.ts, offers.ts, categories.ts, closures.ts, room-tags.ts).
 import type { Localized, Point, VideoSource } from '@wayfinding/map-engine';
 import type { VenueFloorId, VenueProblem } from './types';
 import { VENUE_FLOORS } from './ids';
 export { FACILITIES, VENUE_FLOORS } from './ids';
 
-export const LIMITS = { points: 300, retired: 2000, places: 400, ads: 60, offers: 200, closures: 60, name: 80, text: 1200 } as const;
+export const LIMITS = { points: 300, retired: 2000, places: 400, ads: 60, offers: 200, categories: 40, groups: 30, categoryPlaces: 700, closures: 60, name: 80, text: 1200 } as const;
 
 /** `published` is stricter: what visitors get must be complete, a draft may be half done. */
 export type CheckContext = {
