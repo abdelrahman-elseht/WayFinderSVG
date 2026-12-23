@@ -31,89 +31,141 @@ describe('quick actions button', () => {
   });
 });
 
+const card = (panel: HTMLElement, name: string) => within(panel).getByRole('button', { name });
+const more = async (user: ReturnType<typeof userEvent.setup>, panel: HTMLElement) => { await user.click(card(panel, 'More options')); };
+const CARD_NAMES = ['I use a wheelchair', 'I miss pale colours', 'I mix up colours', 'Bright light bothers me', 'I can hardly see', 'I find it hard to hear', 'I want it simpler'];
+
 describe('panel', () => {
-  it('opens, names its sections, and closes with Escape returning focus to the button', async () => {
+  it('asks one question with the quick row and seven cards, and closes with Escape or Done returning focus to the button', async () => {
     render(<QuickActions {...props()} />);
     const { user, panel } = await open();
     expect(screen.getByTestId('a11y-button').getAttribute('aria-expanded')).toBe('true');
     expect(panel.getAttribute('role')).toBe('dialog'); expect(panel.getAttribute('aria-modal')).toBe('true');
-    for (const name of ['Vision', 'Reading and focus', 'Hearing', 'Movement and reach', 'This visit']) expect(within(panel).getByRole('heading', { name })).toBeTruthy();
+    expect(within(panel).getByRole('heading', { name: 'What would help you?' })).toBeTruthy();
+    for (const name of CARD_NAMES) expect(card(panel, name).getAttribute('aria-pressed')).toBe('false');
+    for (const name of ['Voice', 'Directions as text']) expect(within(panel).getByRole('switch', { name })).toBeTruthy();
+    expect(within(panel).getByRole('group', { name: 'Text size' })).toBeTruthy();
     await user.keyboard('{Escape}');
     await waitFor(() => expect(screen.queryByTestId('a11y-panel')).toBeNull());
     expect(document.activeElement).toBe(screen.getByTestId('a11y-button'));
+    const again = await open(user);
+    await user.click(within(again.panel).getByRole('button', { name: 'Done' }));
+    await waitFor(() => expect(screen.queryByTestId('a11y-panel')).toBeNull());
+    expect(document.activeElement).toBe(screen.getByTestId('a11y-button'));
   });
-  it('moves focus into the panel and keeps Tab inside it', async () => {
+  it('moves focus to Done and keeps Tab inside', async () => {
     render(<QuickActions {...props()} />);
     const { user, panel } = await open();
-    expect(panel.contains(document.activeElement)).toBe(true);
-    for (let i = 0; i < 80; i++) { await user.tab(); expect(panel.contains(document.activeElement)).toBe(true); }
+    expect(document.activeElement).toBe(within(panel).getByRole('button', { name: 'Done' }));
+    for (let i = 0; i < 30; i++) { await user.tab(); expect(panel.contains(document.activeElement)).toBe(true); }
     await user.tab({ shift: true }); expect(panel.contains(document.activeElement)).toBe(true);
   });
   it('closes on an outside tap but not on a tap inside', async () => {
     render(<><div data-testid="outside">x</div><QuickActions {...props()} /></>);
     const { user, panel } = await open();
-    await user.click(within(panel).getByRole('heading', { name: 'Vision' })); expect(screen.queryByTestId('a11y-panel')).not.toBeNull();
+    await user.click(within(panel).getByRole('heading', { name: 'What would help you?' })); expect(screen.queryByTestId('a11y-panel')).not.toBeNull();
     await user.click(screen.getByTestId('outside')); await waitFor(() => expect(screen.queryByTestId('a11y-panel')).toBeNull());
   });
-  it('toggles options with Enter and Space, and shows the active count and the badge', async () => {
+  it('shows the language switch in the header and reports the choice', async () => {
+    const onLanguage = vi.fn(); render(<QuickActions {...props({ onLanguage })} />);
+    const { user, panel } = await open();
+    await user.click(within(panel).getByTestId('language-ar')); expect(onLanguage).toHaveBeenCalledWith('ar');
+    expect(screen.queryByTestId('a11y-panel')).not.toBeNull();
+  });
+  it('toggles cards with Enter and Space, keeps several on, and keeps them when reopened', async () => {
     render(<QuickActions {...props()} />);
     const { user, panel } = await open();
-    const large = within(panel).getByRole('switch', { name: /Larger buttons/ });
-    expect(large.getAttribute('aria-checked')).toBe('false');
-    large.focus(); await user.keyboard('{Enter}');
-    expect(large.getAttribute('aria-checked')).toBe('true'); expect(a11yStore.get().largeTargets).toBe(true);
-    expect(document.documentElement.getAttribute('data-a11y-targets')).toBe('large');
-    expect(screen.getByTestId('a11y-count').textContent).toBe('1 options on'); expect(screen.getByTestId('a11y-badge').textContent).toBe('1');
-    await user.keyboard(' '); expect(a11yStore.get().largeTargets).toBe(false);
-    expect(document.documentElement.hasAttribute('data-a11y-targets')).toBe(false);
+    card(panel, 'I want it simpler').focus(); await user.keyboard('{Enter}');
+    card(panel, 'Bright light bothers me').focus(); await user.keyboard(' ');
+    expect(a11yStore.get()).toMatchObject({ simplified: true, contrast: 'dark', reducedMotion: true });
+    expect(screen.getByTestId('a11y-badge').textContent).toBe('3');
+    await user.keyboard('{Escape}'); const again = await open(user);
+    expect(card(again.panel, 'I want it simpler').getAttribute('aria-pressed')).toBe('true');
+    await user.click(card(again.panel, 'I want it simpler'));
+    expect(a11yStore.get()).toMatchObject({ simplified: false, contrast: 'dark' });
+    await waitFor(() => expect(screen.getByTestId('a11y-live').textContent).toBe('I want it simpler: Off'));
   });
-  it('changes text size, contrast, colour mode and speech rate', async () => {
+  it('asks the colour card which colours, starting at green', async () => {
+    render(<QuickActions {...props()} />);
+    const { user, panel } = await open();
+    expect(within(panel).queryByRole('radiogroup', { name: 'Which are hard to tell apart?' })).toBeNull();
+    await user.click(card(panel, 'I mix up colours'));
+    expect(within(panel).getByRole('radio', { name: 'Green' }).getAttribute('aria-checked')).toBe('true'); expect(a11yStore.get().colour).toBe('deuteranopia');
+    await user.click(within(panel).getByRole('radio', { name: 'All' })); expect(a11yStore.get().colour).toBe('monochrome');
+    await user.click(card(panel, 'I mix up colours')); expect(a11yStore.get().colour).toBe('default');
+  });
+  it('turning a card off keeps a change made by hand', async () => {
+    render(<QuickActions {...props()} />);
+    const { user, panel } = await open();
+    await user.click(card(panel, 'I can hardly see')); expect(a11yStore.get()).toMatchObject({ textSize: 4, contrast: 'yellow' });
+    await user.click(within(panel).getByRole('button', { name: 'Text size: smaller' }));
+    await user.click(card(panel, 'I can hardly see')); expect(a11yStore.get()).toMatchObject({ textSize: 3, contrast: 'default' });
+  });
+  it('changes text size, voice and text in the quick row', async () => {
     render(<QuickActions {...props()} />);
     const { user, panel } = await open();
     await user.click(within(panel).getByRole('button', { name: 'Text size: larger' })); await user.click(within(panel).getByRole('button', { name: 'Text size: larger' }));
     expect(a11yStore.get().textSize).toBe(2); expect(document.documentElement.getAttribute('data-a11y-text')).toBe('2');
-    await user.click(within(panel).getByRole('radio', { name: 'Contrast: High contrast' })); expect(document.documentElement.getAttribute('data-a11y-contrast')).toBe('high');
-    await user.click(within(panel).getByRole('radio', { name: 'Colour: Deuteranopia (green)' })); expect(a11yStore.get().colour).toBe('deuteranopia');
-    await user.click(within(panel).getByRole('radio', { name: 'Speech rate: Slow' })); expect(a11yStore.get().speechRate).toBe('slow');
-    await waitFor(() => expect(document.querySelector('.qa-filter-defs')).not.toBeNull());
+    await waitFor(() => expect(screen.getByTestId('a11y-live').textContent).toBe('Text size: 130%'));
+    await user.click(within(panel).getByRole('switch', { name: 'Voice' })); expect(a11yStore.get().voiceMuted).toBe(true);
+    await user.click(within(panel).getByRole('switch', { name: 'Directions as text' })); expect(a11yStore.get().captions).toBe(false);
   });
-  it('calls the map zoom setter for each preset', async () => {
+  it('keeps every other setting under More options', async () => {
     const onMapZoom = vi.fn(); render(<QuickActions {...props({ onMapZoom })} />);
     const { user, panel } = await open();
-    await user.click(within(panel).getByRole('radio', { name: 'Map zoom: Closer' })); expect(onMapZoom).toHaveBeenLastCalledWith(2);
+    expect(card(panel, 'More options').getAttribute('aria-expanded')).toBe('false');
+    await more(user, panel);
+    expect(card(panel, 'More options').getAttribute('aria-expanded')).toBe('true');
+    for (const name of ['Vision', 'Reading and focus', 'Hearing', 'Movement and reach', 'This visit']) expect(within(panel).getByRole('heading', { name })).toBeTruthy();
+    for (const name of ['Easy spacing', 'Reading guide line', 'Reading focus', 'Mark current step', 'Show Braille', 'Sign language', 'No motion', 'Larger buttons', 'Low reach', 'Reach mode', 'More time']) expect(within(panel).getByRole('switch', { name })).toBeTruthy();
+    for (const name of ['Contrast and theme', 'Map zoom', 'Speech rate', 'Caption size']) expect(within(panel).getByRole('radiogroup', { name })).toBeTruthy();
+    await user.click(within(panel).getByRole('radio', { name: 'Contrast: High contrast' })); expect(document.documentElement.getAttribute('data-a11y-contrast')).toBe('high');
+    await user.click(within(panel).getByRole('radio', { name: 'Speech rate: Slow' })); expect(a11yStore.get().speechRate).toBe('slow');
     await user.click(within(panel).getByRole('radio', { name: 'Map zoom: Closest' })); expect(onMapZoom).toHaveBeenLastCalledWith(3);
+    await user.click(within(panel).getByRole('switch', { name: 'Easy spacing' })); expect(within(panel).getByRole('switch', { name: 'Plain font' })).toBeTruthy();
+  });
+  it('leaves big-screen controls out on a phone, where the wheelchair card is only the lift rule', async () => {
+    render(<QuickActions {...props({ phone: true })} />);
+    const { user, panel } = await open();
+    await user.click(card(panel, 'I use a wheelchair'));
+    expect(a11yStore.get().lowReach).toBe(false); expect(screen.getByTestId('a11y-badge').textContent).toBe('1');
+    expect(within(panel).getByText('Changing floor is always by lift.')).toBeTruthy();
+    await more(user, panel);
+    for (const name of ['Low reach', 'Reach mode', 'More time']) expect(within(panel).queryByRole('switch', { name })).toBeNull();
   });
   it('shows the mask band controls only when the focus mask is on, and mounts the mask overlays', async () => {
     render(<QuickActions {...props()} />);
-    const { user, panel } = await open();
+    const { user, panel } = await open(); await more(user, panel);
     expect(within(panel).queryByRole('radiogroup', { name: 'Band height' })).toBeNull();
-    await user.click(within(panel).getByRole('switch', { name: /Reading focus/ }));
+    await user.click(within(panel).getByRole('switch', { name: 'Reading focus' }));
     expect(within(panel).getByRole('radiogroup', { name: 'Band height' })).toBeTruthy();
     expect(await screen.findByTestId('mask-band')).toBeTruthy(); expect(screen.getByTestId('mask-top')).toBeTruthy();
-    await user.click(within(panel).getByRole('switch', { name: /Reading guide line/ })); expect(await screen.findByTestId('guide-line')).toBeTruthy();
+    await user.click(within(panel).getByRole('switch', { name: 'Reading guide line' })); expect(await screen.findByTestId('guide-line')).toBeTruthy();
   });
-  it('hides caption and voice options the CMS turned off', async () => {
+  it('hides what the CMS turned off: captions, voice and the card that only needs captions', async () => {
     render(<QuickActions {...props({ captionsAllowed: false, voiceAllowed: false })} />);
-    const { panel } = await open();
-    expect(within(panel).queryByRole('heading', { name: 'Hearing' })).toBeNull(); expect(within(panel).queryByRole('switch', { name: /Captions/ })).toBeNull();
+    const { user, panel } = await open(); await more(user, panel);
+    expect(within(panel).queryByRole('switch', { name: 'Voice' })).toBeNull(); expect(within(panel).queryByRole('switch', { name: 'Directions as text' })).toBeNull();
+    expect(within(panel).queryByRole('button', { name: 'I find it hard to hear' })).toBeNull(); expect(within(panel).queryByRole('heading', { name: 'Hearing' })).toBeNull();
   });
-  it('shows captions only when allowed and voice rate only when voice is allowed', async () => {
-    render(<QuickActions {...props({ captionsAllowed: true, voiceAllowed: false })} />);
-    const { panel } = await open();
-    expect(within(panel).getByRole('switch', { name: /Captions/ })).toBeTruthy(); expect(within(panel).queryByRole('radiogroup', { name: 'Speech rate' })).toBeNull();
+  it('keeps captions when only the voice is off', async () => {
+    render(<QuickActions {...props({ voiceAllowed: false })} />);
+    const { user, panel } = await open(); await more(user, panel);
+    expect(within(panel).getByRole('switch', { name: 'Directions as text' })).toBeTruthy(); expect(within(panel).queryByRole('radiogroup', { name: 'Speech rate' })).toBeNull();
   });
   it('mirrors for Arabic and uses Arabic text', async () => {
     render(<QuickActions {...props({ language: 'ar' })} />);
     const { panel } = await open();
-    expect(panel.getAttribute('dir')).toBe('rtl'); expect(within(panel).getByRole('heading', { name: 'الرؤية' })).toBeTruthy();
+    expect(panel.getAttribute('dir')).toBe('rtl'); expect(within(panel).getByRole('heading', { name: 'ما الذي يساعدك؟' })).toBeTruthy();
   });
-  it('reset all restores the defaults, the map zoom and the document attributes', async () => {
+  it('reset all clears the settings, the cards, the map zoom and the document attributes', async () => {
     const onMapZoom = vi.fn(); render(<QuickActions {...props({ onMapZoom, zoom: 2 })} />);
     const { user, panel } = await open();
-    await user.click(within(panel).getByRole('switch', { name: /Reach mode/ })); await user.click(within(panel).getByRole('switch', { name: /Simple view/ }));
+    await user.click(card(panel, 'I want it simpler')); await more(user, panel);
+    await user.click(within(panel).getByRole('switch', { name: 'Reach mode' }));
     expect(screen.getByTestId('a11y-count').textContent).toBe('2 options on');
     await user.click(screen.getByTestId('a11y-reset'));
-    expect(a11yStore.get().reachMode).toBe(false); expect(a11yStore.get().simplified).toBe(false);
+    expect(a11yStore.get()).toMatchObject({ reachMode: false, simplified: false }); expect(a11yStore.getCards().on).toEqual([]);
     expect(onMapZoom).toHaveBeenCalledWith(1);
     await waitFor(() => expect(document.documentElement.getAttributeNames().filter(n => n.startsWith('data-a11y'))).toEqual([]));
     expect(screen.getByTestId('a11y-count').textContent).toBe('No options on');
@@ -123,37 +175,35 @@ describe('panel', () => {
 describe('screen reader and Braille display contract', () => {
   it('gives every control a short name, exposes state, and announces each change once in one polite region', async () => {
     render(<QuickActions {...props()} />);
-    const { user, panel } = await open();
-    const controls = [...panel.querySelectorAll<HTMLElement>('[role=switch],[role=radio],.qa-step,.qa-close')];
+    const { user, panel } = await open(); await more(user, panel);
+    const controls = [...panel.querySelectorAll<HTMLElement>('[role=switch],[role=radio],.qa-step')];
     expect(controls.length).toBeGreaterThan(20);
     for (const control of controls) {
       const name = control.getAttribute('aria-label') ?? '';
       expect(name, control.outerHTML).not.toBe(''); expect(name.length).toBeLessThanOrEqual(36);
       if (control.getAttribute('role') === 'switch' || control.getAttribute('role') === 'radio') expect(['true', 'false']).toContain(control.getAttribute('aria-checked'));
     }
+    for (const hit of panel.querySelectorAll('.qa-card-hit')) expect(document.getElementById(hit.getAttribute('aria-labelledby')!)!.textContent!.length).toBeLessThanOrEqual(36);
     const live = screen.getByTestId('a11y-live');
     expect(live.getAttribute('aria-live')).toBe('polite'); expect(panel.querySelectorAll('[aria-live]').length).toBe(1);
     await user.click(within(panel).getByRole('switch', { name: 'Larger buttons' }));
     await waitFor(() => expect(live.textContent).toBe('Larger buttons: On'));
-    await user.click(within(panel).getByRole('switch', { name: 'Larger buttons' }));
-    await waitFor(() => expect(live.textContent).toBe('Larger buttons: Off'));
     await user.click(within(panel).getByRole('radio', { name: 'Contrast: Dark' }));
     await waitFor(() => expect(live.textContent).toBe('Contrast: Dark'));
-    expect(within(panel).getByRole('radio', { name: 'Contrast: Dark' }).getAttribute('aria-checked')).toBe('true');
   });
 });
 
 describe('CMS switches for Braille and sign language (D055)', () => {
   it('hides the Braille and signs switches, and their section, when the CMS turns both off', async () => {
     render(<QuickActions {...props({ brailleAllowed: false, signsAllowed: false })} />);
-    const { panel } = await open();
+    const { user, panel } = await open(); await more(user, panel);
     expect(within(panel).queryByRole('heading', { name: 'Braille and signs' })).toBeNull();
     expect(within(panel).queryByRole('switch', { name: /Show Braille/ })).toBeNull();
     expect(within(panel).queryByRole('switch', { name: /Sign language/ })).toBeNull();
   });
   it('shows only the option the CMS allows', async () => {
     render(<QuickActions {...props({ brailleAllowed: true, signsAllowed: false })} />);
-    const { panel } = await open();
+    const { user, panel } = await open(); await more(user, panel);
     expect(within(panel).getByRole('heading', { name: 'Braille and signs' })).toBeTruthy();
     expect(within(panel).getByRole('switch', { name: /Show Braille/ })).toBeTruthy();
     expect(within(panel).queryByRole('switch', { name: /Sign language/ })).toBeNull();

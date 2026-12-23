@@ -765,3 +765,10 @@ Changed after the first review:
 - The room card stays clear of the Low reach and Accessibility buttons, and the destination label stays under the header and above the route card.
 - High contrast: chosen and hovered buttons are drawn in the accent colour with white text, at least 7:1.
 - **On arrival the destination's room card has no "Go there"** (decided by the product owner): the route card's Play again replaces it. Also at the end of a partial route and with reduced motion. It comes back when the route is no longer complete, and after End or Done. Keyboard focus moves to the card's next button. Low reach and phones are not changed by this.
+
+## D165 - Accessibility is one question with seven cards (2026-12-23, replaces the panel layout of D042)
+
+- The panel is "What would help you?": Done, the language switch, a row with text size, voice and directions as text, seven cards (wheelchair, pale colours, mix up colours, bright light, can hardly see, hard to hear, simpler) and "More options" with every other setting. Cards use existing modes only.
+- Several cards can be on. Pale colours plus bright light is the dark mode; "can hardly see" wins the colours over both. Turning a card off undoes only what it set; a change made by hand stays (`a11y/cards-model.ts`).
+- Lift rule: with the wheelchair card on, a route between floors takes the lift without asking (`liftOnly` in `lib/journey.ts`, so the page, nearest place and similar places agree). A closed or unmapped lift is said; the escalator is never used instead. Low reach alone does not turn the rule on. On a phone the card is only the lift rule. No wheelchair-accessibility claim is made; the partial-route note stays.
+- A chosen or hovered card is the dark blue (`--sel`), flat, smaller when pressed.
