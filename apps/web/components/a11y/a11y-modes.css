@@ -4,14 +4,13 @@
    globals.css tokens (--font-ui, --ink, --green, --line, --mint, --white, --radius) and the hard-coded kiosk palette of kiosk.css that these modes override.
    Checked by tests/unit/a11y-css-tokens.test.ts: no hex colour or font stack outside this :root block. */
 :root{--font-braille:"Segoe UI Symbol","Apple Braille","DejaVu Sans",var(--font-ui);
-  --qa-scale:1;--qa-panel-scale:1;--qa-button:64px;--qa-target:56px;--qa-panel-w:calc(460px * var(--a11y-text,1));--qa-gap:12px;--qa-pad:20px;--qa-gutter:calc(var(--lr-rail-w,136px) + var(--qa-button) * var(--qa-scale) + 28px);
-  --qa-p-row:calc(44px * var(--a11y-text,1));--qa-p-pad:14px;--qa-p-gap:8px;--qa-p-fs:calc(16px * var(--a11y-text,1));--qa-p-fs-small:calc(13px * var(--a11y-text,1));--qa-p-fs-head:calc(17px * var(--a11y-text,1));--qa-p-fs-title:calc(21px * var(--a11y-text,1));
+  --qa-scale:1;--qa-button:64px;--qa-target:56px;--qa-gap:12px;--qa-pad:20px;--qa-gutter:calc(var(--lr-rail-w,136px) + var(--qa-button) * var(--qa-scale) + 28px);
   --qa-fs-body:18px;--qa-fs-small:15px;--qa-fs-head:20px;--qa-fs-title:26px;
   --qa-z-mask:80;--qa-z-ui:95;--qa-z-panel:99;--qa-z-notice:120;
   --qa-focus:#0B356F;--qa-on-ink:#fff;--qa-hl:#FFE066;--qa-hl-ink:#000;
   --qa-hc-bg:#fff;--qa-hc-fg:#000;--qa-hc-accent:#0B356F;--qa-dark-bg:#0E141A;--qa-yellow-bg:#000;
 }
-@media(min-width:2560px){:root{--qa-scale:1.75;--qa-panel-scale:1.4}}
+@media(min-width:2560px){:root{--qa-scale:1.75}}
 
 /* Button: lower start corner of the map area, beside the Low reach toggle (D042). The scrubber and captions start after both. */
 .qa-button{position:absolute;bottom:var(--lr-g,12px);inset-inline-start:calc(var(--lr-rail-w,136px) + 4px);z-index:var(--qa-z-ui);width:var(--qa-button);height:var(--qa-button);display:grid;place-items:center;border-radius:50%;background:var(--green);color:var(--qa-on-ink);border:3px solid var(--white);box-shadow:0 4px 18px color-mix(in srgb,var(--ink) 35%,transparent);transform:scale(var(--qa-scale));transform-origin:left bottom}

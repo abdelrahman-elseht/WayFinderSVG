@@ -34,7 +34,8 @@ import { curationForFloor, defaultSteppingCuration, filterSteppable } from '../l
 import { multiFloorNavigation, reviewedLiftPair, routeGraphForTransition } from '../lib/multi-floor-navigation';
 import { QuickActions } from './a11y/QuickActions';
 import { KeyboardNav, type KbRouteState } from './a11y/KeyboardNav';
-import { a11yStore, useA11y } from './a11y/a11y-store';
+import { a11yStore, useA11y, useLiftOnly } from './a11y/a11y-store';
+import { NO_LIFT_ROUTE } from './a11y/cards-model';
 import { AltText, DestinationAlt, SignLabel } from './a11y/AltText';
 import { SPEECH_RATES } from './a11y/settings-model';
 import { publicRoomsFor } from '../lib/public-rooms';
@@ -351,19 +352,30 @@ export function WayfindingApp({ floorData, graph, contents, floorBundle, initial
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedId, destinationId, startNode, startFloorId, accessibleOnly, bundles, loadedGraphFloorIds, allRooms, suppliedRouteGraph]);
   // Opening the room directory means a room card is next: read the floor's source drawing now (the card's thumbnail), not at the tap (D032).
-  const showTransitionChoice = routeArmed && crossFloor && transitionChoices.some(option => option.available) && !selectedTransitionId;
+  // The wheelchair card (a11y/cards-model.ts): between floors the shortest mapped lift, without asking. 'no-lift' keeps no floor link at all, so the escalator is never used instead.
+  const liftOnly = useLiftOnly();
+  const liftId = useMemo(() => {
+    if (!liftOnly || !crossFloor) return null;
+    const length = (option: TransitionChoice) => !option.available ? Infinity : findRouteCached(transitionGraphs.get(option.transitionId)!, startNode, destinationNode, { accessibleOnly, unsafeGeometry: startFloorId !== '02' && destinationRoom?.floorId !== '02' }).distance;
+    return transitionChoices.filter(option => option.type === 'elevator').sort((left, right) => length(left) - length(right))[0]?.transitionId ?? 'no-lift';
+  }, [liftOnly, crossFloor, transitionChoices]); // eslint-disable-line react-hooks/exhaustive-deps
+  // The lift counts as the visitor's choice, so switching the card off later does not ask in the middle of the route.
+  useEffect(() => { if (routeArmed && liftId && liftId !== 'no-lift') setSelectedTransitionId(liftId); }, [routeArmed, liftId]);
+  const showTransitionChoice = routeArmed && crossFloor && !liftOnly && transitionChoices.some(option => option.available) && !selectedTransitionId;
   const selectedRoutingGraph = useMemo(() => {
     if (!crossFloor) return routingGraph;
+    if (liftId) return routeGraphForTransition(routeGraph ?? routingGraph, liftId);
     if (liftPair) return transitionGraphs.get(liftPair) ?? routeGraphForTransition(routingGraph, liftPair);
     return (selectedTransitionId && transitionGraphs.get(selectedTransitionId)) || routingGraph;
-  }, [routingGraph, transitionGraphs, crossFloor, selectedTransitionId, liftPair]);
-  const route = useMemo(() => routeArmed && destinationId && graphIsCurrent(startFloorId)
+  }, [routingGraph, transitionGraphs, crossFloor, selectedTransitionId, liftPair, liftId]);
+  const foundRoute = useMemo(() => routeArmed && destinationId && graphIsCurrent(startFloorId)
     && (!crossFloor || (!!routeGraph && graphIsCurrent(destinationRoom!.floorId))) && !showTransitionChoice && !!selectedRoutingGraph
     ? findRouteCached(selectedRoutingGraph, startNode, destinationNode, {
       accessibleOnly, unsafeGeometry: startFloorId !== '02' && destinationRoom?.floorId !== '02',
     })
     : null,
   [selectedRoutingGraph, startNode, destinationNode, accessibleOnly, destinationId, routeArmed, crossFloor, routeGraph, showTransitionChoice, loadedGraphFloorIds, loadedGraphRevisions.current, startFloorId, destinationRoom?.floorId, directories]);
+  const route = useMemo(() => liftId && foundRoute && foundRoute.status !== 'ok' ? { ...foundRoute, reason: NO_LIFT_ROUTE } : foundRoute, [liftId, foundRoute]);
   // With voice on and unmuted the arrow slows by at most 25% where voice cues need room; otherwise the pace is exactly the base pace.
   const voiceActive = settings.voiceEnabled && !muted && audioSupported;
   const floorNameLocalized = useCallback((id: string) => directories.find(directory => directory.floor.id === id)?.floor.name, [directories]);
@@ -744,7 +756,7 @@ export function WayfindingApp({ floorData, graph, contents, floorBundle, initial
         </div>
         <div className="map-control-stack" role="group" aria-label={t(language, 'mapControls')}><button onClick={() => zoomBy(1.2)} aria-label={t(language, 'zoomIn')}><Plus size={20} /></button><button onClick={() => zoomBy(1 / 1.2)} aria-label={t(language, 'zoomOut')}><Minus size={20} /></button><span /><button onClick={() => { setZoom(1); setReset(value => value + 1); }} aria-label={t(language, 'resetView')}><LocateFixed size={19} /></button></div>
         {shownPopupRoom && !lowReach && <RoomPopup bridge={popupBridge} voiceAllowed={settings.voiceEnabled} room={shownPopupRoom} content={shownPopupContent} floor={activeFloor.floor} language={language} audioSupported={audioSupported} takeFocus={shownPopupRoom === selected && shownPopupRoom.id !== destinationId} destinationLabel={followViewOn && shownPopupRoom.id === destinationId && !cardExpanded} minimized={routeInProgress && shownPopupRoom.id === destinationId && !cardExpanded} onExpand={() => setCardExpanded(true)} reducedMotion={reducedMotion} layoutKey={`${playbackPhase}-${directoryCollapsed}`} onClose={() => { setSelectedId(null); setSignLanguageRoomId(null); setFollowPopupClosed(true); }} onDestination={() => goToRoom(shownPopupRoom.id)} onStart={() => { changeStart(shownPopupRoom.id); setMode('navigate'); }} speech={cardControls} onSpeak={() => { if (phaseRef.current !== 'playing') cardSpeech.speak(speechText, language); }} onStop={() => cardSpeech.stop()} onSignLanguage={() => setSignLanguageRoomId(shownPopupRoom.id)} />}
-        <QuickActions language={language} zoom={zoom} onMapZoom={setZoom} captionsAllowed={settings.captionsEnabled} voiceAllowed={settings.voiceEnabled} brailleAllowed={settings.brailleEnabled ?? false} signsAllowed={settings.signsEnabled ?? false} audioSupported={audioSupported} dirty={!!destinationId || !!selectedId || !!customStartId} busy={playbackPhase === 'playing' || !!floorNotice} onIdleReset={resetKiosk} />
+        <QuickActions language={language} onLanguage={setLanguage} zoom={zoom} onMapZoom={setZoom} captionsAllowed={settings.captionsEnabled} voiceAllowed={settings.voiceEnabled} brailleAllowed={settings.brailleEnabled ?? false} signsAllowed={settings.signsEnabled ?? false} audioSupported={audioSupported} dirty={!!destinationId || !!selectedId || !!customStartId} busy={playbackPhase === 'playing' || !!floorNotice} onIdleReset={resetKiosk} />
       </section>
     </main>
     <div className="sr-only" aria-live="polite" aria-atomic="true" data-testid="live-status">{selected ? `${t(language, 'selectedRoom')}: ${roomName(selected, language)}, ${selected.code}.` : ''} {route && route.status !== 'ok' ? route.reason?.[language] : ''} {muted ? t(language, 'audioMuted') : ''} {low.announcement} {floorNotice ? `${t(language, 'floorNoticeGoing')} ${floorName(floorNotice.floorId)}.` : ''}</div>

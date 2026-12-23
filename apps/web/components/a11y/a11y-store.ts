@@ -1,18 +1,21 @@
 // Owns: the one per-visitor accessibility state: a tiny external store (React useSyncExternalStore), kept in sessionStorage with a
 // memory fallback, never sent to a server. Also owns the colour theme handle (a lazy-loaded palette swap) and the root attribute applier.
-// Does not own: option definitions (settings-model.ts), colour maths (colour-modes.ts, imported lazily), UI (QuickActions*.tsx).
+// Does not own: option definitions (settings-model.ts), what a choice card sets (cards-model.ts), colour maths (colour-modes.ts, imported lazily), UI (QuickActions*.tsx).
 // Idle with every option off: no listeners are attached by this file and nothing renders.
 // Tests: tests/unit/a11y-store.test.ts
 import { useSyncExternalStore } from 'react';
 import { mapPalette } from '../palette';
 import { DEFAULT_A11Y, ROOT_ATTRIBUTE_NAMES, needsColourModule, rootAttributes, sanitizeA11y, type A11ySettings } from './settings-model';
 import type { MapTheme } from './colour-modes';
+import { NO_CARDS, handChange, liftOnly, pickColour, sanitizeCards, toggleCard, type CardChange, type CardId, type CardsState, type ColourPick } from './cards-model';
 
 const STORAGE_KEY = 'wayfinding.a11y.v1';
+const CARDS_KEY = 'wayfinding.a11y.cards.v1';
 export const DEFAULT_THEME: MapTheme = { key: 'default|default', palette: mapPalette, color: hex => hex, inkInvert: false };
 
-interface Snapshot { settings: A11ySettings; theme: MapTheme; filter: string | null }
-let snapshot: Snapshot = { settings: DEFAULT_A11Y, theme: DEFAULT_THEME, filter: null };
+interface Snapshot { settings: A11ySettings; cards: CardsState; theme: MapTheme; filter: string | null }
+const EMPTY: Snapshot = { settings: DEFAULT_A11Y, cards: NO_CARDS, theme: DEFAULT_THEME, filter: null };
+let snapshot: Snapshot = EMPTY;
 let hydrated = false;
 const listeners = new Set<() => void>();
 const emit = () => listeners.forEach(listener => listener());
@@ -22,6 +25,19 @@ function readStored(): A11ySettings {
 }
 function writeStored(settings: A11ySettings) {
   try { if (settings === DEFAULT_A11Y) window.sessionStorage.removeItem(STORAGE_KEY); else window.sessionStorage.setItem(STORAGE_KEY, JSON.stringify(settings)); } catch { /* memory only */ }
+}
+
+function readCards(): CardsState {
+  try { const raw = window.sessionStorage.getItem(CARDS_KEY); return raw ? sanitizeCards(JSON.parse(raw)) : NO_CARDS; } catch { return NO_CARDS; }
+}
+function writeCards(cards: CardsState) {
+  try { if (cards === NO_CARDS) window.sessionStorage.removeItem(CARDS_KEY); else window.sessionStorage.setItem(CARDS_KEY, JSON.stringify(cards)); } catch { /* memory only */ }
+}
+function applyCards({ cards, patch }: CardChange) {
+  const next = sanitizeA11y({ ...snapshot.settings, ...patch });
+  const settings = keysEqual(next, snapshot.settings) ? snapshot.settings : next;
+  snapshot = { ...snapshot, settings, cards };
+  refreshTheme(settings); writeStored(settings); writeCards(cards); emit();
 }
 
 /** Loads the colour module only when a contrast or colour mode is on; until it arrives the theme stays as it was. */
@@ -41,26 +57,33 @@ export const a11yStore = {
   hydrate() {
     if (hydrated || typeof window === 'undefined') return;
     hydrated = true;
-    const stored = readStored();
-    if (stored !== DEFAULT_A11Y) { snapshot = { ...snapshot, settings: stored }; refreshTheme(stored); emit(); }
+    const stored = readStored(); const cards = readCards();
+    if (stored !== DEFAULT_A11Y || cards !== NO_CARDS) { snapshot = { ...snapshot, settings: stored, cards }; refreshTheme(stored); emit(); }
   },
   get: () => snapshot.settings,
   getTheme: () => snapshot.theme,
   getFilter: () => snapshot.filter,
+  getCards: () => snapshot.cards,
+  /** A choice card of the panel (cards-model.ts). */
+  toggleCard(id: CardId) { applyCards(toggleCard(snapshot.cards, snapshot.settings, id)); },
+  pickColour(pick: ColourPick) { applyCards(pickColour(snapshot.cards, snapshot.settings, pick)); },
+  /** A change by hand: it takes the setting away from any card that held it. */
   set(patch: Partial<A11ySettings>) {
     const next = sanitizeA11y({ ...snapshot.settings, ...patch });
     if (keysEqual(next, snapshot.settings)) return;
-    snapshot = { ...snapshot, settings: next };
+    const cards = handChange(snapshot.cards, (Object.keys(next) as (keyof A11ySettings)[]).filter(key => next[key] !== snapshot.settings[key]));
+    if (cards !== snapshot.cards) writeCards(cards);
+    snapshot = { ...snapshot, settings: next, cards };
     refreshTheme(next); writeStored(next); emit();
   },
   reset() {
-    if (snapshot.settings === DEFAULT_A11Y) return;
-    snapshot = { ...snapshot, settings: DEFAULT_A11Y };
-    refreshTheme(DEFAULT_A11Y); writeStored(DEFAULT_A11Y); emit();
+    if (snapshot.settings === DEFAULT_A11Y && snapshot.cards === NO_CARDS) return;
+    snapshot = { ...snapshot, settings: DEFAULT_A11Y, cards: NO_CARDS };
+    refreshTheme(DEFAULT_A11Y); writeStored(DEFAULT_A11Y); writeCards(NO_CARDS); emit();
   },
   subscribe(listener: () => void) { listeners.add(listener); return () => { listeners.delete(listener); }; },
   /** Test helper: forgets everything, including the hydration flag. */
-  _resetForTests() { snapshot = { settings: DEFAULT_A11Y, theme: DEFAULT_THEME, filter: null }; hydrated = false; themeRequest++; try { window.sessionStorage.removeItem(STORAGE_KEY); } catch { /* none */ } },
+  _resetForTests() { snapshot = EMPTY; hydrated = false; themeRequest++; try { window.sessionStorage.removeItem(STORAGE_KEY); window.sessionStorage.removeItem(CARDS_KEY); } catch { /* none */ } },
 };
 function keysEqual(a: A11ySettings, b: A11ySettings) { return (Object.keys(a) as (keyof A11ySettings)[]).every(key => a[key] === b[key]); }
 
@@ -70,6 +93,9 @@ export function useA11y<T>(select: (settings: A11ySettings) => T): T {
 }
 export const useA11ySettings = () => useSyncExternalStore(a11yStore.subscribe, a11yStore.get, () => DEFAULT_A11Y);
 export const useMapTheme = () => useSyncExternalStore(a11yStore.subscribe, a11yStore.getTheme, () => DEFAULT_THEME);
+export const useCards = () => useSyncExternalStore(a11yStore.subscribe, a11yStore.getCards, () => NO_CARDS);
+/** The wheelchair card is on: a route to another floor takes the lift without asking. */
+export const useLiftOnly = () => useSyncExternalStore(a11yStore.subscribe, () => liftOnly(snapshot.cards), () => false);
 export const useDomFilter = () => useSyncExternalStore(a11yStore.subscribe, a11yStore.getFilter, () => null);
 
 /** Writes the settings to the document root as data attributes (the CSS keys on them) and removes stale ones. */

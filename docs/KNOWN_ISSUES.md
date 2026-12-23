@@ -167,3 +167,10 @@ omit that connector.
 
 - `TransitionChoiceDialog`'s backdrop closes on `onMouseDown` (tap outside the dialog = cancel). The rest of that tap (click) can reach the map under the finger and select the block there; the floor-change notice had the same flaw and is fixed (D063). The dialog's cancel also clears the destination, so the visible effect is a stray card, not a wrong route. Not changed here (out of scope of the report); the same "stay the target until the click" rule would fix it.
 - Other overlays that remove themselves on pointer-down were not audited beyond these two.
+
+## Accessibility panel (D-academy-2)
+
+- The Arabic wording of the panel and of the lift sentence has not been checked by an Arabic reader.
+- In the dark and yellow modes the page's colour filter also covers the panel, so the small pictures on the cards show filtered colours.
+- With the wheelchair card on, a route to another floor relies on a mapped lift link; nothing verifies that the way to it is step-free.
+- Not checked on a real touch kiosk, with a screen reader or a Braille display.

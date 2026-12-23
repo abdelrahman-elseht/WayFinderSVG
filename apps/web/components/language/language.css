@@ -1,0 +1,9 @@
+/* The language switch. Selected and hovered take the shared dark-blue family (--sel, app/globals.css). */
+.lang-switch{flex:none;display:flex;gap:var(--sel-gap);padding:var(--sel-gap);border-radius:var(--radius);background:var(--brand-soft);font-family:var(--font-ui)}
+.lang-choice{min-height:var(--touch);min-width:var(--touch);padding-inline:var(--lang-pad);border-radius:calc(var(--radius) - var(--sel-gap));color:var(--brand-navy);font-size:var(--lang-fs);font-weight:700;line-height:var(--lang-lh);white-space:nowrap;transition:background-color var(--sel-time),scale var(--sel-time)}
+.lang-choice:hover{background:var(--sel-hover);color:var(--white)}
+.lang-choice[aria-pressed=true]{background:var(--sel);color:var(--white)}
+.lang-choice:active{background:var(--sel-press);color:var(--white);scale:var(--sel-scale)}
+.lang-choice:focus-visible{outline:var(--sel-ring) solid var(--brand-blue,var(--brand));outline-offset:var(--sel-gap)}
+@media(prefers-reduced-motion:reduce){.lang-choice{transition:none}.lang-choice:active{scale:none}}
+@media(forced-colors:active){.lang-choice{border:1px solid ButtonText;background:ButtonFace;color:ButtonText}.lang-choice[aria-pressed=true]{forced-color-adjust:none;background:Highlight;color:HighlightText}}

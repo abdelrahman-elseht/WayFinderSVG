@@ -14,6 +14,11 @@ describe('a11y CSS tokens', () => {
     expect(css.match(/font-family\s*:(?!\s*var\()[^;}]+/g) ?? []).toEqual([]);
     expect(css.match(/font-size\s*:\s*[\d.]+px/g) ?? []).toEqual([]);
   });
+  it('a11y-panel.css keeps its sizes in the :root token block', () => {
+    const raw = read('a11y-panel.css');
+    for (const token of ['--acc-u:', '--acc-target:3.5em', '--acc-gap:1em']) expect(raw).toContain(token);
+    expect(stripRoot(raw).match(/(?:min-height|min-width)\s*:\s*\d+px/g) ?? []).toEqual([]);
+  });
   it('alt-text.css has no hex colour, font stack or px font size', () => {
     const css = stripRoot(read('alt-text.css'));
     expect(css.match(/#[0-9a-fA-F]{3,8}\b/g) ?? []).toEqual([]);
