@@ -2,7 +2,7 @@
 // Ownership: a published category list (D163) through the real WayfindingApp (GF data, map stubbed): the panel's order and second row, one place in two
 // categories, search by a staff name in both languages, and the Low reach choices. Names are invented.
 import React from 'react';
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { FloorBundle, RoomContent } from '@wayfinding/map-engine';
 import { validateFloorBundle } from '@wayfinding/map-engine';
@@ -56,9 +56,14 @@ describe('a published category list', () => {
   });
   it('gives Low reach the same tree as its choices', async () => {
     mount(); await act(async () => { fireEvent.click(screen.getByTestId('low-reach-toggle')); });
-    const select = screen.getByTestId('lr-category') as HTMLSelectElement;
-    expect([...select.options].map(option => option.textContent)).toEqual(['All spaces', 'Drums', 'Kites', 'Kites · String', 'Kites · Paper']);
-    fireEvent.change(select, { target: { value: 'paper' } }); expect(ids(screen.getByTestId('lr-room-list'))).toEqual([OTHER]);
-    fireEvent.change(select, { target: { value: 'all' } }); expect(ids(screen.getByTestId('lr-room-list')).length).toBeGreaterThan(2);
+    const strip = screen.getByTestId('low-reach-strip'); const list = () => ids(screen.getByTestId('lr-room-list'));
+    const names = () => [...strip.querySelectorAll('.lr-browse [role="tab"]')].map(tab => tab.textContent);
+    expect(names()).toEqual(['All', 'Drums', 'Kites']);
+    fireEvent.click(within(strip).getByRole('tab', { name: 'Kites' }));
+    const row = () => [...within(strip).getByTestId('lr-subcategories').querySelectorAll<HTMLElement>('[data-category]')];
+    expect(row().map(button => button.textContent)).toEqual(['All', 'String', 'Paper']);
+    expect(list().sort()).toEqual([OTHER, LAB].sort());
+    fireEvent.click(row()[2]); expect(list()).toEqual([OTHER]);
+    fireEvent.click(within(strip).getByTestId('lr-category-back')); expect(names()).toEqual(['All', 'Drums', 'Kites']); expect(list().length).toBeGreaterThan(2);
   });
 });

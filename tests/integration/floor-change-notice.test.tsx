@@ -40,7 +40,7 @@ async function openFlow(language: 'en' | 'ar' = 'en') {
     audioService={{ speak: vi.fn(), stop: vi.fn(), setMuted: vi.fn(), isSupported: () => true }} />);
   if (language === 'ar') fireEvent.click(otherLanguage());
   fireEvent.change(screen.getByTestId('destination-select'), { target: { value: rooms.find(room => room.code === 'F-23')!.id } });
-  fireEvent.click(await screen.findByTestId('transition-choice-escalator'));
+  fireEvent.click(await screen.findByTestId('way-escalator'));
   await waitFor(() => expect(screen.getByTestId('route-card').className).toContain('ok'));
   const total = playback().duration();
   /** Advances playback by `ms` of fake time, in 20 ms frames, until `until` is true; returns whether it became true. */

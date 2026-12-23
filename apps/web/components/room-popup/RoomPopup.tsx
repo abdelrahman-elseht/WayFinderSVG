@@ -58,6 +58,8 @@ type Props = Omit<DestinationDetailsProps, 'collapsed' | 'preview'> & {
   speech?: CardSpeechController;
   /** Passed through to the card: the route to this room is complete. */
   arrived?: boolean;
+  /** Passed through to the card: the lift or escalator question (D167). */
+  choice?: import('./WayChoice').WayChoiceProps;
   /** Changes when something that limits the card's room appears or goes (route strips); the layout is measured again. */
   layoutKey?: string;
 };

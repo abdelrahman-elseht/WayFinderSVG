@@ -93,7 +93,7 @@ describe('routes with a point', () => {
   });
   it('goes between floors after the lift or escalator is chosen', async () => {
     mount(); choose('destination-select', 'point:exit');
-    fireEvent.click((await within(await screen.findByRole('dialog')).findAllByRole('button')).find(button => /escalator/i.test(button.textContent!))!);
+    fireEvent.click(await screen.findByTestId('way-escalator'));
     await waitFor(() => expect(screen.getByTestId('route-card').className).toContain('ok'));
     await waitFor(() => expect(browser.map.floor.id).toBe('01'));
     expect(last(browser.map.route)).toEqual(points[3].point);

@@ -149,8 +149,8 @@ describe('the route card takes the screen', () => {
     await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Go there' })); });
     expect(app().hasAttribute('data-phone')).toBe(true); expect(screen.queryByTestId('route-card')).toBeNull(); expect(panel()).toBeNull();
   });
-  it('is not there in Low reach, which has its own route screen', async () => {
+  it('stands in the strip in Low reach, once', async () => {
     mount(); await goThere(); act(() => { a11yStore.set({ lowReach: true }); });
-    expect(screen.queryByTestId('route-card')).toBeNull(); expect(screen.getByTestId('lr-play')).toBeTruthy();
+    expect(screen.getAllByTestId('route-card')).toHaveLength(1); expect(screen.getByTestId('low-reach-strip').contains(screen.getByTestId('route-card'))).toBe(true);
   });
 });

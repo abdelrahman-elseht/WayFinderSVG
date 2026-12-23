@@ -61,11 +61,11 @@ for (const journey of [
     await page.getByTestId('start-select').selectOption(journey.start);
     await page.getByTestId('destination-select').selectOption(journey.destination);
 
-    const dialog = page.getByRole('dialog', { name: 'Choose a floor transition' });
-    await expect(dialog).toContainText(`reach ${journey.to}`);
+    const dialog = page.getByTestId('way-choice');
+    await expect(dialog).toContainText(/How would you like to go (up|down)\?/);
     await expect(dialog).toContainText('Public access and step-free suitability are unverified.');
-    await expect(dialog.getByTestId('transition-choice-escalator')).toHaveCount(0);
-    const lift = dialog.getByRole('button', { name: /Lift route/i });
+    await expect(dialog.getByTestId('way-escalator')).toHaveCount(0);
+    const lift = dialog.getByTestId('way-elevator');
     await expect(lift).toHaveCount(1);
     await lift.click();
 

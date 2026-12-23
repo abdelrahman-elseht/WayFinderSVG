@@ -46,7 +46,7 @@ async function playFlow(startCode: string | null, destinationCode: string) {
     audioService={{ speak: vi.fn(), stop: vi.fn(), setMuted: vi.fn(), isSupported: () => true }} />);
   if (startCode) fireEvent.change(screen.getByTestId('start-select'), { target: { value: room(startCode).id } });
   fireEvent.change(screen.getByTestId('destination-select'), { target: { value: room(destinationCode).id } });
-  fireEvent.click(await screen.findByRole('button', { name: /Escalator route/ }));
+  fireEvent.click(await screen.findByTestId('way-escalator'));
   await waitFor(() => expect(screen.getByTestId('route-card').className).toContain('ok'));
   const total = (window as unknown as { __playback: { duration: () => number } }).__playback.duration();
   const frames: { t: number; floor: string; visual: RideVisualRoute; reveal: number; center: [number, number] }[] = [];

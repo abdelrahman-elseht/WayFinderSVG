@@ -24,8 +24,19 @@ type PlaybackHook = { phase: () => string; progress: () => number };
 const phase = (page: Page) => page.evaluate(() => (window as unknown as { __playback: PlaybackHook }).__playback.phase());
 const progress = (page: Page) => page.evaluate(() => (window as unknown as { __playback: PlaybackHook }).__playback.progress());
 const live = (page: Page) => page.getByTestId('live-status').innerText();
-/** Floor buttons in the strip's Rooms section, by position (GF, 01, 02), so the spec does not depend on the floor id strings. */
-const floorButton = (page: Page, index: number) => page.locator('[data-testid^="lr-floor-"]').nth(index);
+/** Floor buttons in the strip's bottom row (find and Move the map), by position (GF, 01, 02), so the spec does not depend on the floor id strings. */
+const floorButton = (page: Page, index: number) => page.getByTestId('low-reach-strip').locator('[data-testid="floor-switch"] button').nth(index);
+/** The strip shows one view at a time (D167): these go to "find a place" and to "Move the map" from wherever the strip is. */
+const view = (page: Page) => page.getByTestId('low-reach-strip').getAttribute('data-view');
+async function toFind(page: Page) {
+  if (await view(page) === 'place') await page.getByTestId('lr-room-card').locator('.rp-close').click();
+  if (await view(page) === 'move' || await view(page) === 'offers') await page.getByTestId('lr-back').click();
+  if (await view(page) === 'way') await page.getByTestId('route-end').or(page.getByTestId('route-toggle').and(page.getByRole('button', { name: /Done|تم/ }))).first().click();
+}
+async function toMove(page: Page) {
+  if (await view(page) === 'place') await page.getByTestId('lr-room-card').locator('.rp-close').click();
+  if (await view(page) !== 'move') await page.getByTestId('lr-move').click();
+}
 
 async function open(page: Page, stored: Record<string, unknown> = {}, language: 'en' | 'ar' = 'en') {
   await page.addInitScript(value => { if (value) sessionStorage.setItem('wayfinding.a11y.v1', JSON.stringify(value)); }, Object.keys(stored).length ? stored : null);
@@ -85,16 +96,16 @@ async function tap(page: Page, locator: Locator, taps?: Taps) {
 }
 const goHere = (page: Page) => page.getByTestId('lr-room-card').getByRole('button', { name: 'Go there', exact: true });
 async function selectRoomByStepping(page: Page, query: string, taps?: Taps) {
-  await tap(page, page.getByTestId('lr-tab-rooms'), taps);
+  await toFind(page);
   const search = page.getByTestId('lr-search'); await tap(page, search, taps); await search.fill(query);
-  await tap(page, page.getByTestId('lr-tab-map'), taps);
+  await tap(page, page.getByTestId('lr-move'), taps);
   await tap(page, page.getByTestId('step-next'), taps);
   await expect.poll(() => live(page)).toContain('Highlighted');
   await tap(page, page.getByTestId('step-select'), taps);
   await expect(page.getByTestId('lr-room-card')).toBeVisible();
 }
 
-test.describe.configure({ mode: 'serial' });
+test.describe.configure({ mode: 'default' });
 
 test('reach check: every visible focusable element is inside the strip (1920x1080 en and ar, 1080x1920 en)', async ({ browser }) => {
   for (const config of [{ width: 1920, height: 1080, language: 'en' as const }, { width: 1920, height: 1080, language: 'ar' as const }, { width: 1080, height: 1920, language: 'en' as const }]) {
@@ -102,7 +113,6 @@ test('reach check: every visible focusable element is inside the strip (1920x108
     const page = await context.newPage(); const tag = `${config.width}x${config.height}-${config.language}`;
     const errors = await open(page, { lowReach: true }, config.language);
     await checkReach(page, `${tag} idle`);
-    await page.getByTestId('lr-tab-rooms').click();
     await page.getByTestId('lr-search').fill(config.language === 'ar' ? 'الاستراحة' : 'Lounge');
     await page.locator('[data-testid="lr-room-list"] [data-room-id]').first().click();
     await expect(page.getByTestId('lr-room-card')).toBeVisible();
@@ -110,8 +120,9 @@ test('reach check: every visible focusable element is inside the strip (1920x108
     await page.getByTestId('lr-room-card').getByRole('button').filter({ hasText: /Go there|اذهب/ }).first().click();
     await expect.poll(() => phase(page)).toMatch(/playing|complete/);
     await checkReach(page, `${tag} route playing`);
-    await page.getByTestId('lr-tab-route').click();
-    await checkReach(page, `${tag} route section`);
+    await page.getByTestId('lr-move').click();
+    await checkReach(page, `${tag} move the map`);
+    await page.getByTestId('lr-back').click();
     await page.getByTestId('a11y-button').click();
     await expect(page.getByTestId('a11y-panel')).toBeVisible();
     await checkReach(page, `${tag} a11y panel open`);
@@ -119,15 +130,16 @@ test('reach check: every visible focusable element is inside the strip (1920x108
     expect(errors, 'console errors').toEqual([]);
     await context.close();
   }
-  // Cross-floor: the stairs/lift choice dialog is docked in the strip too.
+  // Cross-floor: the lift or escalator question stands in the card, in the strip.
   const context = await browser.newContext({ viewport: { width: 1920, height: 1080 } });
   const page = await context.newPage(); await open(page, { lowReach: true });
-  await page.getByTestId('lr-tab-rooms').click(); await floorButton(page, 1).click(); // the floor buttons are in the Rooms section (D061)
+  await floorButton(page, 1).click();
   await expect(floorButton(page, 1)).toHaveAttribute('aria-pressed', 'true');
-  await page.getByTestId('lr-tab-rooms').click(); await page.locator('[data-testid="lr-room-list"] [data-room-id]').first().click();
+  await page.locator('[data-testid="lr-room-list"] [data-room-id]').first().click();
   await goHere(page).click();
-  await expect(page.getByTestId('transition-choice-dialog')).toBeVisible();
-  await checkReach(page, '1920x1080-en route choice dialog open');
+  await expect(page.getByTestId('way-choice')).toBeVisible();
+  await page.waitForTimeout(500);
+  await checkReach(page, '1920x1080-en lift or escalator asked');
   await context.close();
   const total = reachLog.reduce((sum, item) => sum + item.visibleEnabledInteractive, 0); const inside = reachLog.reduce((sum, item) => sum + item.insideStrip, 0);
   writeJson('reach-check.json', { total, insideStrip: inside, percent: Math.round(inside / total * 10000) / 100, exceptionsCount: reachLog.reduce((sum, item) => sum + item.exceptions.length, 0), states: reachLog });
@@ -141,12 +153,11 @@ test('room stepping reaches every room on GF, 01 and 02', async ({ browser }) =>
   const report: Record<string, unknown> = {};
   for (const [index, floor] of ['GF', '01', '02'].entries()) {
     const listed = publicRooms(floor); const expected = floorRooms(floor).filter(room => DEFAULT_STEPPED.includes(room.category)).length;
-    await tap(page, page.getByTestId('lr-tab-rooms'));
+    await toFind(page);
     if (index > 0) { await tap(page, floorButton(page, index)); }
     await expect(floorButton(page, index)).toHaveAttribute('aria-pressed', 'true');
-    await tap(page, page.getByTestId('lr-tab-rooms'));
     await expect(page.getByTestId('lr-count')).toHaveText(`${listed} rooms`);
-    await tap(page, page.getByTestId('lr-tab-map'));
+    await tap(page, page.getByTestId('lr-move'));
     const positions = new Set<number>(); const names = new Set<string>(); let total = 0;
     for (let i = 0; i < expected; i++) {
       await page.getByTestId('step-next').click();
@@ -177,22 +188,21 @@ test('pointer-only journey inside the strip: toggle, step, select, Go there, cro
   await tap(page, goHere(page), taps);
   await expect.poll(() => phase(page)).toMatch(/playing|complete/);
   await step('route-playing-same-floor');
-  await tap(page, page.getByTestId('lr-stop'), taps);
+  await tap(page, page.getByTestId('route-end').or(page.getByTestId('route-toggle')).first(), taps);
   // Cross floor: first floor, a room, Go there, choose how to cross.
-  await tap(page, page.getByTestId('lr-tab-rooms'), taps); await tap(page, floorButton(page, 1), taps);
-  await expect(floorButton(page, 1)).toHaveAttribute('aria-pressed', 'true');
-  await tap(page, page.getByTestId('lr-tab-rooms'), taps);
+  await toFind(page);
   await page.getByTestId('lr-search').fill('');
-  await tap(page, page.getByTestId('lr-tab-map'), taps); await tap(page, page.getByTestId('step-next'), taps); await tap(page, page.getByTestId('step-select'), taps);
+  await tap(page, floorButton(page, 1), taps);
+  await expect(floorButton(page, 1)).toHaveAttribute('aria-pressed', 'true');
+  await tap(page, page.getByTestId('lr-move'), taps); await tap(page, page.getByTestId('step-next'), taps); await tap(page, page.getByTestId('step-select'), taps);
   await tap(page, goHere(page), taps);
-  const dialog = page.getByTestId('transition-choice-dialog'); await expect(dialog).toBeVisible(); await step('transition-choice-stairs-or-lift');
-  const options = dialog.locator('button[data-testid^="transition-choice-"]:not([disabled])');
+  const dialog = page.getByTestId('way-choice'); await expect(dialog).toBeVisible(); await page.waitForTimeout(500); await step('lift-or-escalator-in-the-card');
+  const options = dialog.locator('.rp-way:not([disabled])');
   const optionCount = await options.count(); expect(optionCount).toBeGreaterThan(0);
   const strip = (await page.getByTestId('low-reach-strip').boundingBox())!;
   for (let i = 0; i < optionCount; i++) { const box = (await options.nth(i).boundingBox())!; expect(box.y).toBeGreaterThanOrEqual(strip.y - 1); expect(box.y + box.height).toBeLessThanOrEqual(strip.y + strip.height + 1); }
   await tap(page, options.last(), taps);
   await expect.poll(() => phase(page)).toMatch(/playing|paused|complete/);
-  await tap(page, page.getByTestId('lr-tab-route'), taps);
   await expect(page.getByTestId('route-scrubber-slider')).toBeVisible(); await step('cross-floor-route');
   const slider = page.getByTestId('route-scrubber-slider'); const sliderBox = (await slider.boundingBox())!;
   expect(sliderBox.y).toBeGreaterThanOrEqual(strip.y);
@@ -229,7 +239,7 @@ test('keyboard-only journey: same flow with Tab, Enter, Space and arrow keys', a
   await tabTo(page.getByTestId('low-reach-toggle'), 'toggle'); await page.keyboard.press('Enter');
   await expect(page.getByTestId('low-reach-strip')).toBeVisible(); await step('toggle-on');
   await tabTo(page.getByTestId('lr-search'), 'search'); await page.keyboard.type('Extended Reality Studio');
-  await tabTo(page.getByTestId('lr-tab-map'), 'map section'); await page.keyboard.press('Enter');
+  await tabTo(page.getByTestId('lr-move'), 'move the map'); await page.keyboard.press('Enter');
   await tabTo(page.getByTestId('step-next'), 'next room'); await page.keyboard.press('Space');
   await expect.poll(() => live(page)).toContain('Highlighted');
   await tabTo(page.getByTestId('step-select'), 'select room'); await page.keyboard.press('Enter');
@@ -238,26 +248,26 @@ test('keyboard-only journey: same flow with Tab, Enter, Space and arrow keys', a
   await tabTo(goHere(page), 'go here'); await page.keyboard.press('Enter');
   await expect.poll(() => phase(page)).toMatch(/playing|complete/); await step('route-playing');
   // The pad by keyboard: Enter on a pad button moves the camera one step.
-  await tabTo(page.getByTestId('lr-tab-map'), 'map section again'); await page.keyboard.press('Enter');
+  await tabTo(page.getByTestId('lr-move'), 'move the map again'); await page.keyboard.press('Enter');
   const pose = () => page.evaluate(() => (window as unknown as { __pad: { pose: () => { zoom: number } } }).__pad.pose());
   const before = await pose();
   await tabTo(page.getByTestId('pad-zoom-in'), 'zoom in'); await page.keyboard.press('Enter');
   await expect.poll(async () => (await pose()).zoom).toBeGreaterThan(before.zoom * 1.1);
   // Cross floor by keyboard.
+  await tabTo(page.getByTestId('lr-back'), 'back from the pad'); await page.keyboard.press('Enter');
+  await expect(page.getByTestId('low-reach-strip')).toHaveAttribute('data-view', 'way');
+  await tabTo(page.getByTestId('route-end'), 'end'); await page.keyboard.press('Enter');
+  await page.getByTestId('lr-search').fill('');
   await tabTo(floorButton(page, 1), 'floor 01'); await page.keyboard.press('Enter');
   await expect(floorButton(page, 1)).toHaveAttribute('aria-pressed', 'true');
-  await tabTo(page.getByTestId('lr-tab-rooms'), 'rooms section'); await page.keyboard.press('Enter');
-  await page.getByTestId('lr-search').fill('');
-  await tabTo(page.getByTestId('lr-tab-map'), 'map section 3'); await page.keyboard.press('Enter');
+  await tabTo(page.getByTestId('lr-move'), 'move the map 3'); await page.keyboard.press('Enter');
   await tabTo(page.getByTestId('step-next'), 'next room 01'); await page.keyboard.press('Enter');
   await tabTo(page.getByTestId('step-select'), 'select 01'); await page.keyboard.press('Enter');
   await tabTo(goHere(page), 'go here 01'); await page.keyboard.press('Enter');
-  const dialog = page.getByTestId('transition-choice-dialog'); await expect(dialog).toBeVisible(); await step('transition-choice');
-  const option = dialog.locator('button[data-testid^="transition-choice-"]:not([disabled])').first(); const optionHandle = await option.elementHandle();
-  for (let i = 0; i < 8 && !(await focused(optionHandle)); i++) await page.keyboard.press('Tab');
+  const dialog = page.getByTestId('way-choice'); await expect(dialog).toBeVisible(); await step('lift-or-escalator');
+  const option = dialog.locator('.rp-way:not([disabled])').first(); await tabTo(option, 'first way');
   await page.keyboard.press('Enter');
   await expect(dialog).toHaveCount(0);
-  await tabTo(page.getByTestId('lr-tab-route'), 'route section'); await page.keyboard.press('Enter');
   await tabTo(page.getByTestId('route-scrubber-slider'), 'scrubber');
   await page.keyboard.press('Home'); await page.keyboard.press('ArrowRight'); await page.keyboard.press('ArrowRight'); await page.keyboard.press('PageUp');
   await page.waitForTimeout(500); expect(await progress(page)).toBeGreaterThan(.05); await step('scrubbed-by-keyboard');
@@ -305,8 +315,8 @@ test('screenshot set: 1920x1080 en and ar, plus 1080x1920 portrait', async ({ br
     await shot(page, `${dir}/01-mode-off.png`);
     await page.getByTestId('low-reach-toggle').click(); await expect(page.getByTestId('low-reach-strip')).toBeVisible(); await page.waitForTimeout(800);
     await shot(page, `${dir}/02-mode-on-idle.png`);
-    await page.getByTestId('lr-tab-rooms').click(); await page.getByTestId('lr-search').fill(query);
-    await page.getByTestId('lr-tab-map').click(); await page.getByTestId('step-next').click(); await page.waitForTimeout(700);
+    await page.getByTestId('lr-search').fill(query);
+    await page.getByTestId('lr-move').click(); await page.getByTestId('step-next').click(); await page.waitForTimeout(700);
     await shot(page, `${dir}/03-room-stepped.png`);
     await page.getByTestId('step-select').click(); await page.waitForTimeout(900);
     await shot(page, `${dir}/04-card-docked.png`);
@@ -334,7 +344,7 @@ test('video: the pad moves the map and room stepping, recorded in headed Chrome 
   const videoDir = path.join(OUT, 'video-raw'); fs.rmSync(videoDir, { recursive: true, force: true });
   const context = await browser.newContext({ viewport: { width: 1920, height: 1080 }, recordVideo: { dir: videoDir, size: { width: 1920, height: 1080 } } });
   const page = await context.newPage(); await open(page, { lowReach: true });
-  await page.getByTestId('lr-tab-map').click(); await page.waitForTimeout(600);
+  await page.getByTestId('lr-move').click(); await page.waitForTimeout(600);
   const hold = async (id: string, ms: number) => { const box = (await page.getByTestId(id).boundingBox())!; await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2); await page.mouse.down(); await page.waitForTimeout(ms); await page.mouse.up(); await page.waitForTimeout(500); };
   await page.getByTestId('pad-zoom-in').click(); await page.waitForTimeout(500); await page.getByTestId('pad-zoom-in').click(); await page.waitForTimeout(600);
   await page.getByTestId('pad-right').click(); await page.waitForTimeout(500); await hold('pad-left', 1600); await hold('pad-up', 1000);
@@ -369,7 +379,7 @@ test('curation defaults: stepped counts per floor and no circulation room', asyn
   for (const [index, floor] of ['GF', '01', '02'].entries()) {
     const rooms = floorRooms(floor); const byCode = new Map(rooms.map(room => [room.code, room]));
     const expected = rooms.filter(room => DEFAULT_STEPPED.includes(room.category)).length;
-    await page.getByTestId('lr-tab-map').click();
+    await toMove(page);
     if (index > 0) await floorButton(page, index).click();
     await expect(floorButton(page, index)).toHaveAttribute('aria-pressed', 'true');
     const seen = await walk(page, expected);
@@ -391,7 +401,7 @@ test('curation publish path: exclude one GF office, include one GF service room;
   const EXCLUDED = { id: 'B03-GF-G-15', code: 'G-15', search: 'Translation' }; const INCLUDED = { id: 'B03-GF-G-19', code: 'G-19' };
   const kiosk = await browser.newContext({ viewport: { width: 1920, height: 1080 } });
   const kioskPage = await kiosk.newPage(); const errors = await open(kioskPage, { lowReach: true });
-  const codesOnLap = async (page: Page, total: number) => { await page.getByTestId('lr-tab-map').click(); const seen = await walk(page, total); await page.getByTestId('lr-tab-rooms').click(); return seen.map(item => item.code); };
+  const codesOnLap = async (page: Page, total: number) => { await toMove(page); const seen = await walk(page, total); await toFind(page); return seen.map(item => item.code); };
   const before = await codesOnLap(kioskPage, 15);
   expect(before).toContain(EXCLUDED.code); expect(before).not.toContain(INCLUDED.code);
 
@@ -416,10 +426,10 @@ test('curation publish path: exclude one GF office, include one GF service room;
   await kioskPage.reload({ waitUntil: 'networkidle' }); await expect(kioskPage.getByTestId('low-reach-strip')).toBeVisible();
   const afterPublish = await codesOnLap(kioskPage, 15);
   expect(afterPublish).not.toContain(EXCLUDED.code); expect(afterPublish).toContain(INCLUDED.code); expect(new Set(afterPublish).size).toBe(15);
-  await kioskPage.getByTestId('lr-tab-map').click(); await kioskPage.getByTestId('step-next').click(); await kioskPage.waitForTimeout(600);
+  await toMove(kioskPage); await kioskPage.getByTestId('step-next').click(); await kioskPage.waitForTimeout(600);
   await shot(kioskPage, `${DIR}/kiosk-stepper-after-publish.png`);
-  // Search still finds the excluded room in the Rooms section and it can be opened.
-  await kioskPage.getByTestId('lr-tab-rooms').click(); await kioskPage.getByTestId('lr-search').fill(EXCLUDED.search);
+  // Search still finds the excluded room and it can be opened.
+  await toFind(kioskPage); await kioskPage.getByTestId('lr-search').fill(EXCLUDED.search);
   const hit = kioskPage.locator(`[data-testid="lr-room-list"] [data-room-id="${EXCLUDED.id}"]`); await expect(hit).toHaveCount(1);
   await hit.click(); await expect(kioskPage.getByTestId('lr-room-card')).toBeVisible(); await shot(kioskPage, `${DIR}/kiosk-excluded-room-found-by-search.png`);
   const stored = JSON.parse(fs.readFileSync(SETTINGS_STORE, 'utf8'));

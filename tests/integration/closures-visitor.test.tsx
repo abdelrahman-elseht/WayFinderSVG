@@ -78,7 +78,7 @@ it('works from the Low reach strip as well', async () => {
 
 it('with one lift closed the lift stays on offer and says which one to use; a closed escalator is shown but cannot be chosen', async () => {
   mount([lift(4), up]); goTo(F31);
-  const elevator = await screen.findByTestId('transition-choice-elevator') as HTMLButtonElement; const escalator = screen.getByTestId('transition-choice-escalator') as HTMLButtonElement;
+  const elevator = await screen.findByTestId('way-elevator') as HTMLButtonElement; const escalator = screen.getByTestId('way-escalator') as HTMLButtonElement;
   expect(escalator.disabled).toBe(true); expect(escalator.textContent).toContain('Not available now because of maintenance'); expect(elevator.disabled).toBe(false);
   fireEvent.click(elevator); await waitFor(() => expect(screen.getByTestId('route-card').className).toContain('ok'));
   expect(screen.getByTestId('route-card').textContent).toMatch(/right (elevator|lift)/);
@@ -104,19 +104,19 @@ it('with the wheelchair card on, a route to another floor takes the lift without
   // Low reach is on with the card, so the route stands in the strip.
   await waitFor(() => expect(screen.getByTestId('low-reach-strip')).toBeTruthy());
   act(() => { a11yStore.set({ lowReach: false }); }); await onRoute();
-  expect(screen.queryByTestId('transition-choice-dialog')).toBeNull();
+  expect(screen.queryByTestId('way-choice')).toBeNull();
   expect(screen.getByTestId('route-card').textContent).toMatch(/elevator|lift/i); expect(screen.getByTestId('route-card').textContent).not.toMatch(/escalator/i);
-  wheelchair(); await onRoute(); expect(screen.queryByTestId('transition-choice-dialog')).toBeNull();
+  wheelchair(); await onRoute(); expect(screen.queryByTestId('way-choice')).toBeNull();
 });
 
 it('Low reach alone still asks lift or escalator', async () => {
   mount([]); act(() => { a11yStore.set({ lowReach: true }); }); goTo(F31);
-  expect(await screen.findByTestId('transition-choice-dialog')).toBeTruthy();
+  expect(await screen.findByTestId('way-choice')).toBeTruthy();
 });
 
 it('with the wheelchair card on and the lifts closed, says the lift is closed and never offers the escalator instead', async () => {
   mount([lift(4), lift(5)]); wheelchair(); act(() => { a11yStore.set({ lowReach: false }); }); goTo(F31);
   const dialog = await screen.findByTestId('closure-dialog'); expect(dialog.textContent).toContain('The lift is closed because of maintenance');
-  expect(screen.queryByTestId('transition-choice-dialog')).toBeNull();
+  expect(screen.queryByTestId('way-choice')).toBeNull();
   expect(screen.queryByTestId('route-card')?.className ?? '').not.toContain('ok');
 });

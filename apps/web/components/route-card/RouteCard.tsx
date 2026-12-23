@@ -34,6 +34,7 @@ export interface RouteCardProps {
   /** Why the route goes another way (a closure). */ detour?: string;
   notes: RouteNotes;
   wholeMap: boolean;
+  /** Low reach: "Whole map" puts the view back once; it is not a switch. */ wholeMapAction?: boolean;
   /** The progress line, while there is playback. */ scrubber: ReactNode;
   onToggle: () => void; onReplay: () => void; onWholeMap: () => void;
   /** `detail` is 0 when the keyboard or a screen reader pressed. */ onEnd: (press: MouseEvent) => void;
@@ -122,7 +123,7 @@ export function RouteCard(props: RouteCardProps) {
           </button>
           {arrived && !props.reducedMotion && side('route-replay', RotateCcw, 'routeAgain', props.onReplay)}
           {/* With reduced motion the map is always whole: there is nothing to switch. */}
-          {!props.reducedMotion && side('whole-map-toggle', MapIcon, 'wholeMap', props.onWholeMap, { 'aria-pressed': props.wholeMap })}
+          {!props.reducedMotion && side('whole-map-toggle', MapIcon, 'wholeMap', props.onWholeMap, props.wholeMapAction ? {} : { 'aria-pressed': props.wholeMap })}
           {!arrived && side('route-end', X, 'routeEnd', props.onEnd, { 'aria-label': t(language, 'routeEndName') })}
         </> : <button ref={main} type="button" className="route-main-button" data-testid="route-end" aria-label={t(language, 'routeEndName')} onClick={props.onEnd}><X aria-hidden="true" /><span>{word('routeEnd')}</span></button>}
       </div>
