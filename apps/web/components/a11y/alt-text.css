@@ -22,6 +22,6 @@
 .alt-ui .alt-signs{--alt-size:clamp(18px, 1.35em, 34px);gap:.06em;white-space:normal;max-width:100%}
 .alt-ui .alt-signs img{border-radius:4px}
 .alt-ui .alt-char{font-size:.8em}
-:is(.qa-segmented,.mode-tabs,.playback-controls,.qa-footer,.rp-btn) .alt-ui{align-items:center;text-align:center}
-:is(.qa-segmented,.mode-tabs,.playback-controls,.qa-footer,.rp-btn) .alt-signs{justify-content:center}
+:is(.qa-segmented,.mode-tabs,.playback-controls,.qa-reset,.rp-btn) .alt-ui{align-items:center;text-align:center}
+:is(.qa-segmented,.mode-tabs,.playback-controls,.qa-reset,.rp-btn) .alt-signs{justify-content:center}
 .mode-tabs button{min-width:0}

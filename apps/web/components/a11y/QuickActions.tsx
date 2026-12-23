@@ -4,12 +4,12 @@
 // Does not own: what the panel shows (QuickActionsPanel.tsx, sections.tsx, cards-model.ts), state (a11y-store.ts), the panel shell (QuickActionsPanel.tsx), the kiosk reset (WayfindingApp passes onIdleReset).
 // Tests: tests/integration/a11y-quick-actions.test.tsx. Button and indicator CSS: a11y-modes.css (global, small).
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
-import { Accessibility } from 'lucide-react';
 import type { Language } from '@wayfinding/map-engine';
 import { t } from '@wayfinding/i18n';
 import { a11yStore, applyRootAttributes, useA11ySettings, useCards, useDomFilter } from './a11y-store';
 import { activeCount, createIdleTimer, idleTimings, ROOT_ATTRIBUTE_NAMES } from './settings-model';
 import type { PanelContext } from './sections';
+import { UniversalAccessIcon } from './UniversalAccessIcon';
 
 const Panel = lazy(() => import('./QuickActionsPanel'));
 const ReadingMask = lazy(() => import('./ReadingMask'));
@@ -77,7 +77,7 @@ export function QuickActions({ language, zoom, onMapZoom, captionsAllowed, voice
   return <>
     {filter && <svg className="qa-filter-defs" width="0" height="0" aria-hidden="true" focusable="false" dangerouslySetInnerHTML={{ __html: filter }} />}
     <button ref={button} id="qa-open" type="button" className="qa-button" aria-expanded={open} aria-controls="a11y-panel" aria-haspopup="dialog" aria-label={count ? `${label}, ${count}` : label} data-active={count > 0} data-testid="a11y-button" onClick={() => setOpen(value => !value)}>
-      <Accessibility size={36} aria-hidden="true" />
+      <UniversalAccessIcon size={36} />
       <span className="qa-label" aria-hidden="true">{t(language, 'lrAccess')}</span>
       {count > 0 && <span className="qa-badge" data-testid="a11y-badge" aria-hidden="true">{count}</span>}
     </button>

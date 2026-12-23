@@ -165,6 +165,27 @@ describe('panel', () => {
   });
 });
 
+describe('reset in the header and the button icon', () => {
+  it('shows one reset before More options is opened, disabled until something is on', async () => {
+    render(<QuickActions {...props()} />);
+    const { user, panel } = await open();
+    const reset = within(panel).getByRole('button', { name: 'Reset all options' }) as HTMLButtonElement;
+    expect(reset.closest('.qa-header')).toBeTruthy(); expect(reset.querySelector('svg')).toBeTruthy(); expect(reset.disabled).toBe(true);
+    await user.click(card(panel, 'I want it simpler'));
+    expect(reset.disabled).toBe(false);
+    await more(user, panel);
+    expect(screen.getAllByTestId('a11y-reset')).toHaveLength(1);
+    await user.click(reset);
+    expect(a11yStore.getCards().on).toEqual([]); expect(reset.disabled).toBe(true);
+  });
+  it('marks Accessibility with the universal-access figure and keeps the wheelchair on its card', async () => {
+    render(<QuickActions {...props()} />);
+    expect(screen.getByTestId('a11y-button').querySelector('svg.icon-universal-access')).toBeTruthy();
+    const { panel } = await open();
+    expect(panel.querySelector('[data-card=wheelchair] svg.lucide-accessibility')).toBeTruthy();
+  });
+});
+
 describe('screen reader and Braille display contract', () => {
   it('gives every control a short name, exposes state, and announces each change once in one polite region', async () => {
     render(<QuickActions {...props()} />);
