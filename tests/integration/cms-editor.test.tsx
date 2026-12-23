@@ -38,6 +38,14 @@ const selectBoth = () => { bulk(); rooms.forEach(room => fireEvent.click(screen.
 const on = (section: string) => { const box = screen.getByTestId(`bulk-switch-${section}`) as HTMLInputElement; if (!box.checked) fireEvent.click(box); };
 const openRow = (testid: string) => { const line = screen.getByTestId(testid); if (line.getAttribute('aria-expanded') !== 'true') fireEvent.click(line); };
 const closeRow = (testid: string) => { const line = screen.getByTestId(testid); if (line.getAttribute('aria-expanded') === 'true') fireEvent.click(line); };
+const addColour = (name: string, color?: string) => {
+  fireEvent.click(screen.getByTestId('colour-add'));
+  fireEvent.change(screen.getByTestId('colour-name'), { target: { value: name } });
+  if (color) fireEvent.change(screen.getByTestId('colour-pick'), { target: { value: color } });
+  fireEvent.click(screen.getByTestId('colour-create'));
+};
+const listed = (name: string) => within(screen.getByTestId('colour-list')).getByRole('button', { name: new RegExp(`^${name}`) });
+const deleteColour = () => { openRow('colour-delete-row'); fireEvent.click(screen.getByTestId('colour-delete')); };
 const about = (language: 'en' | 'ar' = 'en') => screen.getByTestId(`room-about-${language}`) as HTMLTextAreaElement;
 const sticker = (language: 'en' | 'ar') => screen.getByTestId(`room-sticker-${language}`) as HTMLInputElement;
 const group = () => screen.getByLabelText('Colour group') as HTMLSelectElement;
@@ -144,9 +152,7 @@ describe('CMS room editing', () => {
   it('creates, renames, recolors and assigns a category to multiple rooms without publishing', () => {
     mount(); selectBoth();
     openTab(COLOURS);
-    fireEvent.change(screen.getByLabelText(/^New category name/), { target: { value: 'Visitor spaces' } });
-    fireEvent.change(screen.getByLabelText(/^New category color/), { target: { value: '#123456' } });
-    fireEvent.click(screen.getByRole('button', { name: /^Create category/ }));
+    addColour('Visitor spaces', '#123456');
     openTab(ROOMS); on('colour');
     const option = screen.getByRole('option', { name: 'Visitor spaces' }) as HTMLOptionElement;
     fireEvent.change(group(), { target: { value: option.value } });
@@ -154,9 +160,9 @@ describe('CMS room editing', () => {
     choose(0); openRow('room-row-map');
     expect(blockPreview().getAttribute('data-color')).toBe('#123456');
     openTab(COLOURS);
-    expect(screen.getByText('2 assigned')).toBeTruthy();
-    fireEvent.change(screen.getByLabelText('Category name: Visitor spaces'), { target: { value: 'Welcome spaces' } });
-    fireEvent.change(screen.getByLabelText('Category hex: Welcome spaces'), { target: { value: '#aa3377' } });
+    expect(listed('Visitor spaces').textContent).toContain('2 rooms');
+    fireEvent.change(screen.getByTestId('colour-name'), { target: { value: 'Welcome spaces' } });
+    fireEvent.change(screen.getByTestId('colour-hex'), { target: { value: '#aa3377' } });
     openTab(ROOMS);
     expect(screen.getByRole('option', { name: 'Welcome spaces' })).toBeTruthy();
     for (const [index] of rooms.entries()) {
@@ -164,14 +170,14 @@ describe('CMS room editing', () => {
       expect(blockPreview().getAttribute('data-color')).toBe('#aa3377');
     }
     openTab(COLOURS);
-    fireEvent.click(screen.getByRole('button', { name: 'Delete category: Welcome spaces' }));
-    expect(screen.getByRole('alert').textContent).toContain('Unassign all rooms');
+    deleteColour();
+    expect(screen.getByRole('alert').textContent).toContain('off all its rooms');
     openTab(ROOMS);
     bulk(); on('colour');
     fireEvent.change(group(), { target: { value: '' } });
     apply();
     openTab(COLOURS);
-    fireEvent.click(screen.getByRole('button', { name: 'Delete category: Welcome spaces' }));
+    deleteColour();
     openTab(ROOMS); on('colour');
     expect(screen.queryByRole('option', { name: 'Welcome spaces' })).toBeNull();
   });
@@ -196,8 +202,7 @@ describe('CMS room editing', () => {
     vi.stubGlobal('fetch', fetcher);
     mount();
     openTab(COLOURS);
-    fireEvent.change(screen.getByLabelText(/^New category name/), { target: { value: 'Draft group' } });
-    fireEvent.click(screen.getByRole('button', { name: /^Create category/ }));
+    addColour('Draft group');
     openTab(ROOMS); choose(0); openRow('room-row-map');
     const option = screen.getByRole('option', { name: 'Draft group' }) as HTMLOptionElement;
     fireEvent.change(group(), { target: { value: option.value } });

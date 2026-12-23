@@ -1,7 +1,7 @@
 'use client';
 // Owns: the frame of the Content studio (/cms): the menu of pages, the header and its interface language; and the room content draft: saving, publishing,
-// floor colour groups and the question before leaving with unsaved work.
-// Does not own: the pages themselves (rooms/RoomsPage.tsx, venue/tabs/*, KioskSettingsPanel.tsx) or the venue draft (venue/venue-cms.tsx).
+// the question before leaving with unsaved work.
+// Does not own: the pages themselves (rooms/RoomsPage.tsx, colours/ColoursPage.tsx, venue/tabs/*, KioskSettingsPanel.tsx) or the venue draft (venue/venue-cms.tsx).
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Menu } from 'lucide-react';
 import { validateColorGroups, type ColorGroup, type Floor, type Language, type Room, type RoomContent } from '@wayfinding/map-engine';
@@ -9,7 +9,8 @@ import { getDirection } from '@wayfinding/i18n';
 import { stableText } from '../../lib/venue';
 import { categoryTree } from '../../lib/place-categories';
 import { LanguageSwitch } from '../language/LanguageSwitch';
-import { Bi, BiNote } from './CmsFields';
+import { Bi } from './CmsFields';
+import { ColoursPage } from './colours/ColoursPage';
 import { CmsTabs } from './CmsTabs';
 import { useBulkFields } from './bulk-fields';
 import { LeaveDialog, leaveTo, useLeaveGuard, useLeaveReset } from './leave-guard';
@@ -48,6 +49,9 @@ const PAGES: { id: CmsTabId; en: string; ar: string; gap?: boolean }[] = [
 const STEP_PAGES: Partial<Record<CmsTabId, { en: [string, string]; ar: [string, string] }>> = {
   shops: { en: ['Edit a shop', 'Choose it, change it, then publish.'], ar: ['تعديل محل', 'اختره، عدّله، ثم انشر.'] },
   rooms: { en: ['Edit a room', 'Choose it, change it, then publish.'], ar: ['تعديل غرفة', 'اختر الغرفة، عدّلها، ثم انشر.'] },
+  colours: { en: ['Change the map colours', 'One colour can be used by many rooms.'], ar: ['غيّر ألوان الخريطة', 'يمكن استخدام اللون الواحد لغرف كثيرة.'] },
+  kiosk: { en: ['Set up the screens', 'What visitors can use on every large screen.'], ar: ['إعداد الشاشات', 'ما يستخدمه الزوار على كل شاشة كبيرة.'] },
+  venue: { en: ['Settings of the whole map', 'You rarely need these. Press one to open it.'], ar: ['إعدادات الخريطة كلها', 'نادرًا ما تحتاجها. اضغط على إعداد لفتحه.'] },
 };
 const BULK_TITLE = { en: ['Edit several rooms', 'Choose them, choose what changes, then apply it to all of them.'], ar: ['تعديل عدة غرف', 'اخترها، اختر ما يتغير، ثم طبّقه عليها كلها.'] } as const;
 const LANGUAGE_KEY = 'wayfinding-cms-language';
@@ -60,8 +64,6 @@ function ContentStudio({ floorId, rooms, floor, contents: initial, published: in
   const [contents, setContents] = useState(initial);
   const [published, setPublished] = useState({ contents: initialPublished, colorGroups: publishedColorGroups });
   const [colorGroups, setColorGroups] = useState(initialGroups);
-  const [groupName, setGroupName] = useState('');
-  const [groupColor, setGroupColor] = useState('#2d7f74');
   const [language, setLanguageState] = useState<Language>('en');
   const [saving, setSaving] = useState(false);
   const [revision, setRevision] = useState(initialRevision);
@@ -174,20 +176,6 @@ function ContentStudio({ floorId, rooms, floor, contents: initial, published: in
     } finally { setSaving(false); }
   }
 
-  function createGroup() {
-    const group = { id: `color-${crypto.randomUUID()}`, name: groupName.trim(), color: groupColor };
-    try { validateColorGroups([...colorGroups, group], contents); }
-    catch (reason) { setError(reason instanceof Error ? reason.message : String(reason)); return; }
-    setColorGroups(groups => [...groups, group]); setGroupName(''); setError('');
-  }
-
-  function deleteGroup(id: string) {
-    if (contents.some(item => item.presentation?.colorGroupId === id)) {
-      setError('Unassign all rooms from this color category before deleting it. Choose "No group" for those rooms.'); return;
-    }
-    setColorGroups(groups => groups.filter(group => group.id !== id)); setError('');
-  }
-
   // The categories a room is in, as visitors have them in the draft: chosen on the Categories page.
   const venueDraft = venue?.draft; const venueRooms = venue?.rooms; const drawing = venue?.drawing;
   const categories = useMemo(() => {
@@ -230,7 +218,7 @@ function ContentStudio({ floorId, rooms, floor, contents: initial, published: in
         </div>}
         <LanguageSwitch language={language} onChange={setLanguage} />
       </header>
-      {alert && tab !== 'rooms' && <div className="cms-error" role="alert" dir="auto">{alert}</div>}
+      {alert && !STEP_PAGES[tab] && <div className="cms-error" role="alert" dir="auto">{alert}</div>}
       {venue && <OverdueClosures onOpen={() => selectTab('closures')} />}
 
       <div role="tabpanel" id={tabPanelId('rooms')} aria-labelledby={tabButtonId('rooms')} hidden={tab !== 'rooms'} className="cms-tabpanel">
@@ -243,25 +231,18 @@ function ContentStudio({ floorId, rooms, floor, contents: initial, published: in
         </OneLanguage>
       </div>
 
-      <div role="tabpanel" id={tabPanelId('colours')} aria-labelledby={tabButtonId('colours')} hidden={tab !== 'colours'} className="cms-tabpanel cms-tabpanel-narrow" dir="ltr">
-      <section className="cms-colours" aria-label="Floor colour categories / فئات ألوان الطابق">
-        <h2><Bi en="Color categories" ar="فئات الألوان" /></h2>
-        <BiNote en="Named presentation colors. Changing a category recolors every assigned room; source room categories stay unchanged." ar="ألوان عرض مسمّاة. تغيير فئة يعيد تلوين كل الغرف المعيّنة لها، وتبقى فئات الغرف الأصلية دون تغيير." />
-        <BiNote className="cms-note" en="Categories belong to this floor's content draft and are saved with Save draft / Publish in the bar above." ar="تنتمي الفئات إلى مسودة محتوى هذا الطابق وتُحفظ بزرّي «حفظ المسودة» و«نشر» في الشريط أعلاه." />
-        <div className="cms-color-group-list">{colorGroups.map(group => <div className="cms-color-group" key={group.id}>
-          <label><Bi en="Category name" ar="اسم الفئة" /><input aria-label={`Category name: ${group.name || 'Unnamed'}`} maxLength={80} value={group.name} onChange={event => setColorGroups(groups => groups.map(item => item.id === group.id ? { ...item, name: event.target.value } : item))} /></label>
-          <label><Bi en="Color" ar="اللون" /><input type="color" aria-label={`Category color: ${group.name || 'Unnamed'}`} value={/^#[0-9a-f]{6}$/i.test(group.color) ? group.color : '#000000'} onChange={event => setColorGroups(groups => groups.map(item => item.id === group.id ? { ...item, color: event.target.value } : item))} /></label>
-          <label className="cms-group-hex"><Bi en="Hex color" ar="رمز اللون السداسي" /><input aria-label={`Category hex: ${group.name || 'Unnamed'}`} maxLength={7} value={group.color} onChange={event => setColorGroups(groups => groups.map(item => item.id === group.id ? { ...item, color: event.target.value } : item))} /></label>
-          <span><Bi en={`${contents.filter(item => item.presentation?.colorGroupId === group.id).length} assigned`} ar={`${contents.filter(item => item.presentation?.colorGroupId === group.id).length} معيّنة`} /></span>
-          <button type="button" aria-label={`Delete category: ${group.name}`} onClick={() => deleteGroup(group.id)}><Bi en="Delete" ar="حذف" /></button>
-        </div>)}
-        {colorGroups.length === 0 && <p className="cms-note-inline">No color categories yet. / لا توجد فئات ألوان بعد.</p>}</div>
-        <div className="cms-new-group"><label><Bi en="New category name" ar="اسم الفئة الجديدة" /><input maxLength={80} value={groupName} onChange={event => setGroupName(event.target.value)} /></label><label><Bi en="New category color" ar="لون الفئة الجديدة" /><input type="color" value={groupColor} onChange={event => setGroupColor(event.target.value)} /></label><button type="button" onClick={createGroup}><Bi en="Create category" ar="إنشاء فئة" /></button></div>
-      </section>
+      <div role="tabpanel" id={tabPanelId('colours')} aria-labelledby={tabButtonId('colours')} hidden={tab !== 'colours'} className="cms-tabpanel">
+        <OneLanguage value={language}>
+          <ColoursPage floorId={floorId} floor={floor} rooms={rooms} contents={contents} setContents={setContents} groups={colorGroups} setGroups={setColorGroups} published={published}
+            unsaved={dirty || pending} unpublished={unpublished} saving={saving} status={tab === 'colours' ? status?.[language] ?? '' : ''} error={tab !== 'colours' ? '' : heldBack ? PENDING_NOT_APPLIED : error}
+            onFloor={id => leave(`/cms?floorId=${id}&tab=${tab}`)} onSave={() => void persist('save')} onPublish={() => void persist('publish')} />
+        </OneLanguage>
       </div>
 
-      <div role="tabpanel" id={tabPanelId('kiosk')} aria-labelledby={tabButtonId('kiosk')} hidden={tab !== 'kiosk'} className="cms-tabpanel cms-tabpanel-narrow" dir="ltr">
-        {kiosk ? <KioskSettingsPanel initial={kiosk.initial} revision={kiosk.revision} curationRooms={kiosk.curationRooms} onUnsavedChange={setKioskUnsaved} saveRef={kioskSave} /> : null}
+      <div role="tabpanel" id={tabPanelId('kiosk')} aria-labelledby={tabButtonId('kiosk')} hidden={tab !== 'kiosk'} className="cms-tabpanel">
+        <OneLanguage value={language}>
+          {kiosk ? <KioskSettingsPanel initial={kiosk.initial} revision={kiosk.revision} curationRooms={kiosk.curationRooms} onUnsavedChange={setKioskUnsaved} saveRef={kioskSave} /> : null}
+        </OneLanguage>
       </div>
 
       <StudioChoice.Provider value={[language, setLanguage]}>

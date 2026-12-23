@@ -787,6 +787,9 @@ The product owner approved drawings of the Content studio. This is the first par
 - A shop may have its own sign-language video (`places[].signLanguageVideo`, uploads only). A room's video describes the room and is still never shown for a shop. Data without the field loads as before.
 - A shop's or room's categories are shown in its page and changed on the Categories page, which publishes with the venue draft.
 - Hover on the step pages and the menu is a light tint on pointer devices only, so it never looks chosen (as D168). The leave question uses the studio's one interface language.
+- Map colours is three steps: choose a floor's colour (or add one); change its name and colour, choose its rooms, or delete it (refused while a room has it); check a flat plan of the floor, drawn from the rooms' own outlines, and publish. Publishing sends the floor's room content, as before, and "You changed" says when room texts would go with it.
+- Kiosk is two steps. The four switches are on the page; the Low reach panel size (slider and number) and the rooms for Next and Previous are one line each. The closed rooms line names the Ground floor's kinds of rooms and how many rooms are set one by one. Its Publish stays separate from room content.
+- Settings is two steps with one line per setting. The ad switches stay on the page, and the short-password warning is shown in full without opening anything. Its Publish sends the whole venue draft (shops, points, offers, ads and settings), and the page says so.
 
 ## D167 - Low reach shows one view at a time (2026-12-23, replaces the three section buttons of D036)
 

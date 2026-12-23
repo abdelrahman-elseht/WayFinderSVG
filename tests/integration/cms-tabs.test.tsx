@@ -80,7 +80,7 @@ describe('CMS tabs', () => {
     expect(tab(/^Kiosk/).getAttribute('aria-selected')).toBe('true');
     expect(screen.getByTestId('kiosk-settings').closest('[role=tabpanel]')!.hasAttribute('hidden')).toBe(false);
     expect(document.querySelector('[data-page=rooms]')!.closest('[role=tabpanel]')!.hasAttribute('hidden')).toBe(true);
-    expect(screen.getByRole('button', { name: /^Save kiosk settings/ })).toBeTruthy();
+    expect(screen.getByTestId('setting-captions')).toBeTruthy();
   });
 
   it('keeps an unsaved description edit, the other panels and the upload status when switching tabs', async () => {
@@ -108,19 +108,16 @@ describe('CMS tabs', () => {
 });
 
 describe('CMS header and menu', () => {
-  it('holds the Save draft and Publish buttons, the floor select and status on the pages without steps, and the path editor link in the menu on every page', () => {
+  it('keeps the header to the title and language on the step pages, and the path editor link in the menu on every page', () => {
     mount();
     for (const name of [/^Rooms/, /^Map colours/, /^Kiosk/]) {
       open(name);
       expect(screen.getByRole('link', { name: 'Map paths editor' }).getAttribute('href')).toBe('/admin');
       expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Content studio');
       expect(within(head()).getByTestId('language-switch')).toBeTruthy();
-      if (name.source.startsWith('^Rooms')) { expect(within(head()).queryByRole('button', { name: /^Publish/ })).toBeNull(); continue; }
-      const header = within(head());
-      expect(header.getByRole('button', { name: /^Save draft/ })).toBeTruthy();
-      expect(header.getByRole('button', { name: /^Publish/ })).toBeTruthy();
-      expect(header.getByLabelText('CMS floor')).toBeTruthy();
-      expect(header.getByRole('status').textContent).toContain('Draft loaded');
+      // All three are drawn as steps: the floor, saving and publishing are in the steps, not in the header.
+      expect(within(head()).queryByRole('button', { name: /^Publish|^Save/ })).toBeNull();
+      expect(within(head()).queryByLabelText('CMS floor')).toBeNull();
     }
   });
 
@@ -164,22 +161,25 @@ describe('CMS Map colours page', () => {
     vi.stubGlobal('fetch', fetcher);
     mount({ colorGroups: [{ id: 'g1', name: 'Labs', color: '#336699' }] }); choose(); openRow('room-row-map');
     const roomsPanel = screen.getByRole('article');
-    expect(within(roomsPanel).queryByLabelText('Category name: Labs')).toBeNull();
+    expect(within(roomsPanel).queryByTestId('colour-name')).toBeNull();
     fireEvent.click(within(roomsPanel).getByRole('button', { name: 'Manage colour groups' }));
     expect(tab(/^Map colours/).getAttribute('aria-selected')).toBe('true');
-    const panel = screen.getByRole('tabpanel');
-    expect(within(panel).getByLabelText('Category name: Labs')).toBeTruthy();
-    expect(within(panel).getByLabelText('Category hex: Labs')).toBeTruthy();
-    expect(within(panel).getByRole('button', { name: 'Delete category: Labs' })).toBeTruthy();
-    fireEvent.change(within(panel).getByLabelText('Category name: Labs'), { target: { value: 'Laboratories' } });
-    fireEvent.change(within(panel).getByLabelText('Category hex: Laboratories'), { target: { value: '#112233' } });
-    fireEvent.change(within(panel).getByLabelText(/^New category name/), { target: { value: 'Quiet' } });
-    fireEvent.click(within(panel).getByRole('button', { name: /^Create category/ }));
-    expect(screen.getByTestId('cms-dirty')).toBeTruthy();
-    fireEvent.click(within(head()).getByRole('button', { name: /^Save draft/ }));
-    await screen.findByText('Draft saved safely; public content is unchanged.');
+    const panel = within(screen.getByRole('tabpanel'));
+    expect(panel.queryByTestId('colours-publish')).toBeNull();
+    fireEvent.click(panel.getByRole('button', { name: /^Labs/ }));
+    fireEvent.change(panel.getByLabelText('Name'), { target: { value: 'Laboratories' } });
+    fireEvent.change(panel.getByLabelText('Colour code'), { target: { value: '#112233' } });
+    fireEvent.click(panel.getByRole('button', { name: 'Choose rooms' }));
+    fireEvent.click(panel.getByTestId(`colour-room-${rooms[0].code}`));
+    openRow('colour-delete-row');
+    fireEvent.click(panel.getByRole('button', { name: 'Add a colour' }));
+    fireEvent.change(panel.getByLabelText('Name'), { target: { value: 'Quiet' } });
+    fireEvent.click(panel.getByRole('button', { name: 'Add this colour' }));
+    fireEvent.click(panel.getByTestId('colours-save'));
+    await waitFor(() => expect(panel.getByTestId('colours-status').textContent).toBe('Draft saved safely; public content is unchanged.'));
     const payload = JSON.parse(fetcher.mock.calls[0][1].body);
     expect(payload.colorGroups.map((group: { name: string; color: string }) => [group.name, group.color])).toEqual([['Laboratories', '#112233'], ['Quiet', '#2d7f74']]);
+    expect(payload.contents[0].presentation.colorGroupId).toBe('g1');
     expect(payload.action).toBe('save');
   });
 });
@@ -231,11 +231,9 @@ describe('CMS Kiosk settings tab', () => {
     vi.stubGlobal('fetch', fetcher);
     mount({ initialTab: 'kiosk' });
     const panel = within(screen.getByTestId('kiosk-settings'));
-    expect(panel.getByTestId('settings-save').textContent).toBe('Save kiosk settings حفظ إعدادات الكشك');
-    expect(panel.getByTestId('settings-publish').textContent).toBe('Publish kiosk settings نشر إعدادات الكشك');
-    expect(panel.queryByRole('button', { name: /^Save draft/ })).toBeNull();
+    expect(panel.queryByTestId('settings-save')).toBeNull(); expect(panel.queryByTestId('settings-publish')).toBeNull(); // nothing has changed
     expect(panel.getByTestId('kiosk-settings-scope').textContent).toMatch(/apply to all floors and are published separately from room content/);
-    expect(panel.getByRole('group', { name: /Stepping categories/ })).toBeTruthy();
+    openRow('kiosk-row-rooms'); expect(panel.getByRole('group', { name: /Kinds of rooms/ })).toBeTruthy();
     expect(panel.queryByText(/Categories on this floor/)).toBeNull();
     expect(screen.queryByTestId('cms-kiosk-dot')).toBeNull();
     fireEvent.click(panel.getByTestId('setting-braille'));
