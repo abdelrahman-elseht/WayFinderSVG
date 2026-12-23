@@ -21,19 +21,23 @@ vi.mock('next/dynamic', () => ({ default: () => () => <div /> }));
 afterEach(() => { cleanup(); a11yStore._resetForTests(); vi.unstubAllGlobals(); });
 
 // Test tags on real rooms: men's toilets on all floors, or without the Second Floor; women's toilet on Ground only; one exit on Ground.
-function mount({ upstairs = true } = {}) {
+// With `slow` the Second Floor's graph is fetched when it is chosen, and arrives when the returned function is called.
+function mount({ upstairs = true, slow = false } = {}) {
   vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener() {}, removeEventListener() {} }));
   vi.stubGlobal('requestAnimationFrame', () => 1); vi.stubGlobal('cancelAnimationFrame', () => {});
-  vi.stubGlobal('fetch', vi.fn(async () => new Response(null, { status: 204 })));
   globalThis.ResizeObserver = class { observe() {} unobserve() {} disconnect() {} } as unknown as typeof ResizeObserver;
   const bundles: FloorBundle[] = ([[gf, gfGraph, gfContent], [first, firstGraph, firstContent], [second, secondGraph, secondContent]] as const)
     .map(([floor, graph, content], at) => validateFloorBundle(structuredClone(floor), structuredClone(graph), structuredClone(content), { allowUnsafeGeometry: at < 2 }));
+  let arrive = () => {};
+  vi.stubGlobal('fetch', vi.fn((input: RequestInfo | URL) => String(input).includes('/api/navigation/02') ? new Promise<Response>(resolve => { arrive = () => resolve(new Response(JSON.stringify({ revision: 'r2', bundle: bundles[2] }), { status: 200 })); }) : Promise.resolve(new Response(null, { status: 204 }))));
+  const directories = slow ? bundles.map((bundle, at) => ({ floor: bundle.floorData.floor, rooms: bundle.floorData.rooms, kiosks: bundle.floorData.kiosks, navigationDefaults: bundle.floorData.navigationDefaults, revision: `r${at}` })) : undefined;
   const tags: Record<string, string> = { 'B03-GF-G-13': 'toilet-men', 'B03-01-F-24': 'toilet-men', 'B03-GF-G-12': 'toilet-women', 'B03-GF-G-05': 'exit', ...(upstairs ? { 'B03-02-S-07': 'toilet-men' } : {}) };
   const venue = publicVenue({ ...emptyVenue(), roomTags: Object.fromEntries(Object.entries(tags).map(([id, facility]) => [id, { facility }])) as never });
   const initial: VenueResponse = { revision: 'r', build: 'dev', floors: { GF: '', '01': '', '02': '' }, kioskSettings: '', venue };
-  render(<VenueProvider initial={initial}><WayfindingApp floorData={bundles[0].floorData} graph={bundles[0].graph} contents={bundles[0].contents as RoomContent[]} floorBundles={bundles}
+  render(<VenueProvider initial={initial}><WayfindingApp floorData={bundles[0].floorData} graph={bundles[0].graph} contents={bundles[0].contents as RoomContent[]} floorBundles={slow ? bundles.slice(0, 2) : bundles} floorDirectories={directories}
     routeGraph={multiFloorNavigation(bundles)} floorOptions={bundles.map(bundle => bundle.floorData.floor)}
     audioService={{ speak: vi.fn(), stop: vi.fn(), setMuted: vi.fn(), isSupported: () => true }} /></VenueProvider>);
+  return () => act(async () => { arrive(); });
 }
 const press = async (id: string) => { await act(async () => { fireEvent.click(screen.getAllByTestId(id)[0]); }); };
 const toilet = async (type: string) => { await press('quick-toilets'); await press(`quick-type-${type}`); };
@@ -81,6 +85,17 @@ describe('quick buttons and the shown floor', () => {
       await press('floor-01'); await toilet('toilet-women'); await waitFor(() => expect(question()).not.toBe(''));
       await press(away); expect(screen.queryByTestId('quick-ask'), away).toBeNull();
     }
+  });
+  it('keeps a press made while the chosen floor is still loading, and drops it when the visitor did something else', async () => {
+    const arrive = mount({ slow: true }); await press('floor-02'); await toilet('toilet-women');
+    expect(question()).toBe(''); expect(destination()).toBe('');
+    await arrive();
+    await waitFor(() => expect(question()).toBe('There is no women’s toilet on Second Floor.'));
+    cleanup();
+    const later = mount({ slow: true }); await press('floor-02'); await toilet('toilet-women');
+    await act(async () => { fireEvent.change(screen.getByTestId('destination-select'), { target: { value: 'B03-GF-G-05' } }); });
+    await later(); await act(async () => { await new Promise(done => setTimeout(done, 50)); });
+    expect(question()).toBe(''); expect(destination()).toBe('');
   });
   it('goes straight to the exit from any shown floor', async () => {
     mount(); await press('floor-02'); await press('quick-exit');

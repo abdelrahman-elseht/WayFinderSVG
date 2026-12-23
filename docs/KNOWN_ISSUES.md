@@ -335,6 +335,13 @@ What is built is described in `docs/mall/`. This list is what is missing, unprov
 - Low reach still shows the tree as one select; its own design is a later part.
 
 
+## Low reach (D167)
+
+- `tests/e2e/low-reach.spec.ts` was updated for the new views but has not been run: it needs headed Chrome with throwaway stores.
+- Not checked: high contrast, a keyboard-only walk, a phone hand-off from the way view, a screen reader, a real kiosk, 4K, or a place with a logo or sign language video. Largest text was seen on an upright screen in Arabic only.
+- On a wide screen the way view leaves an empty band between the card and the bottom row.
+- The Arabic wording of the new labels has not been checked by an Arabic reader.
+
 ## Accessibility panel (D165)
 
 - The Arabic wording of the panel and of the two lift sentences has not been checked by an Arabic reader.

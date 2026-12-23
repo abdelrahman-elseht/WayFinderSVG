@@ -775,10 +775,21 @@ Changed after the first review:
 - Lift rule: with the wheelchair card on, a route between floors takes the lift without asking (`liftOnly` in `lib/journey.ts`, so the page, nearest place and similar places agree). A closed or unmapped lift is said; the escalator is never used instead. Low reach alone does not turn the rule on. On a phone the card is only the lift rule. No wheelchair-accessibility claim is made; the partial-route note stays.
 - A chosen or hovered card is the dark blue (`--sel`), flat, smaller when pressed.
 
+## D167 - Low reach shows one view at a time (2026-12-23, replaces the three section buttons of D036)
+
+- The strip shows one of: find a place, the place's card, the way, move the map, offers. Each has its own way back; there are no Rooms / Map / Route sections.
+- The bottom row stays in place: Full screen, Accessibility, Start over, sound, Move the map, floors. The Low reach button reads Full screen while the mode is on.
+- Find has the same categories, sub-categories, quick places and pictures as the main search, and keeps the "Verified accessible routes only" filter.
+- Lift or escalator is chosen on the place's card, in Low reach and on the main screen: the card changes to the question and back. Lift comes first. Low reach alone asks; the wheelchair card goes by lift without asking (D165).
+- The way is the main screen's route card. When no route can be made, it gives the reason.
+- On an upright screen the step, its buttons and the lift or escalator choice stand at the bottom, within reach; the list of steps fills the space above.
+- In Low reach "Whole map" puts the view back once; it does not become Follow the route.
+
 ## D168 - Quick places follow the floor on screen and ask before leaving it (2026-12-23)
 
 - A quick button goes to the place of its type on the floor shown, by the shortest walk from the start. The route still starts at the kiosk.
 - When that floor has none to reach, the bar becomes a question: one button (go to the nearest) when the nearest to the visitor and to the shown floor are the same place, else two, and a close button. Nothing is drawn until a choice.
+- A quick press made while a chosen floor is still loading waits for that floor and then acts on it, unless the visitor does something else first.
 - Exits are never asked about: the press goes to the nearest one from the start, as before.
 - The phone page has no quick buttons, so nothing changes there.
 - Also: the place card shows no scroll bar (a fade while text continues), More opens as speech starts and the highlight never moves backwards; the accessibility panel has one Reset in its header, a universal-access icon, and the wheelchair icon is Low reach's; the route card's button reads Whole map or Follow the route without a pressed state; hover never looks like the chosen state.

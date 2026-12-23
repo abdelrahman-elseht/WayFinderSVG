@@ -79,6 +79,11 @@
 .lr-find .quick-places .quick-button{min-width:0;max-width:none;min-height:var(--lr-t);border:0;background:var(--brand-soft);box-shadow:none;font-size:var(--lr-small);overflow-wrap:break-word}
 @media(hover:hover){.lr-find .quick-places .quick-button:hover{box-shadow:inset 0 0 0 1px var(--brand)}}
 .lr-find .quick-places .quick-choice{background:var(--brand);color:var(--white)}
+/* The question about another floor (D168): the sentence and its close button, then the answers one under the other. */
+.lr-find .quick-places.quick-question{grid-auto-flow:row;grid-template:auto auto/minmax(0,1fr) auto;width:calc((var(--lr-t) * 4.5 + var(--lr-g) * 2) * var(--a11y-text,1));align-items:center;font-size:var(--lr-small);font-weight:700}
+.lr-find .quick-question .quick-ask-choices{flex-flow:column;gap:var(--lr-g)}
+.lr-find .quick-question .quick-button{grid-row:auto;flex:none;width:100%}
+.lr-find .quick-question .quick-button:not([data-quiet]){background:var(--brand);color:var(--white)}
 .lr-find .quick-ask{grid-column:1/-1;box-shadow:none;font-size:var(--lr-small)}
 .lr-browse{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;gap:var(--lr-g)}
 /* The categories and, at the row's end, the one route filter. */
@@ -188,6 +193,7 @@
   .lr-find-body{flex-direction:column}
   .lr-find .quick-places{grid-template-rows:auto;grid-auto-columns:minmax(0,1fr);justify-content:stretch;overflow:visible}
   .lr-find .quick-places .quick-button:last-child:nth-child(odd){grid-row:auto}
+  .lr-find .quick-places.quick-question{width:auto}
   .lr-find .quick-places[data-asking]{grid-template-columns:repeat(3,minmax(0,1fr))}
   .lr-results{min-height:calc(var(--lr-t) * 2)}
   /* The way stands on the bottom row, within reach: the route card takes the free height with all its steps listed, its step and buttons at its foot.

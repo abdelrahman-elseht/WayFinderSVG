@@ -214,12 +214,12 @@ describe('public cross-floor route playback', () => {
     fireEvent.click(await screen.findByTestId('way-escalator'));
     await waitFor(() => expect(screen.getByTestId('route-card').className).toContain('ok'));
     expect((browser.map as { followView?: boolean }).followView).toBe(true);
-    expect(screen.getByTestId('whole-map-toggle').getAttribute('aria-pressed')).toBe('false');
+    expect(screen.getByTestId('whole-map-toggle').querySelector('[aria-hidden="false"]')?.textContent).toBe('Whole map'); // following: the button offers the whole map
     now = 1000;
     act(() => tick(now));
     await waitFor(() => expect(browser.map.floor.id).toBe('01'));
     expect((browser.map as { followView?: boolean }).followView).toBe(true);
-    expect(screen.getByTestId('whole-map-toggle').getAttribute('aria-pressed')).toBe('false');
+    expect(screen.getByTestId('whole-map-toggle').querySelector('[aria-hidden="false"]')?.textContent).toBe('Whole map'); // following: the button offers the whole map
     expect(screen.queryByTestId('room-popup-chip')).not.toBeNull(); // the destination card is the chip while the route plays
   });
 
