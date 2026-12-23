@@ -185,3 +185,9 @@ Branch `opt/optimisation01-search-labels`. Decision record: D061.
 - Branch `claude/wonderful-cerf-crhvdn`. Decisions D167 and D168; open points in `KNOWN_ISSUES.md`.
 - Type check, `validate:data`, `test:data` and the production build pass. Full Vitest: 1,931 tests, 23 failed; one was a test that read the old pressed state of Whole map (updated, passes), the other 22 are the known map-data failures. After the last edits (question layout, waiting quick press) the related files were run again, not the full suite.
 - Browser, production build, English 1920x1080 and Arabic 1080x1920: Low reach on, floor question with a floor that loads 2.5 s late, lift or escalator on the card, the way, Whole map, End, Low reach off.
+
+## CMS pages finished - 23 December 2026
+- Branch `claude/wonderful-cerf-crhvdn`. Decision D166; open points in `KNOWN_ISSUES.md`. Home, Categories, Points, Offers, Ads, Closures, Map colours, Kiosk, Settings and Reports join Shops and Rooms in the same frame. Only the map paths editor keeps its old look.
+- Type check, `validate:data`, `test:data` and the production build pass. Full Vitest: 1,954 tests, 22 fail, all known map-data failures. After it only unused styles and one unused context were removed; the CMS tests were run again.
+- Browser, production build with throwaway data: all 12 pages opened in English at 1366 px and Arabic at 820 px with no page error, failed request or sideways scroll.
+- Not checked: a real video upload, a visitor's screen after an ad or a closure, the browser specs in `tests/e2e`.

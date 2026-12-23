@@ -20,26 +20,13 @@
 .cms-body>.cms-error{margin:8px 24px;padding:8px 12px;border-radius:5px;background:#ffe0d8;color:#812d22;font-size:13px;overflow-wrap:anywhere}
 .cms-tabpanel[hidden]{display:none!important}
 .cms-tabpanel-narrow{max-width:1100px;margin:0 auto;padding:22px clamp(18px,4vw,40px) 48px}
-.cms-colours h2{font:700 24px/1.2 var(--font-ui);margin:0 0 10px}
-.cms-colours .cms-note-inline{margin:8px 0}
-.cms-colours .cms-note{margin-top:12px}
-.cms-colours label{display:block;font-size:12px;font-weight:700;margin:8px 0}
-.cms-colours input,.cms-colours select{display:block;width:100%;margin-top:5px;padding:9px;border:1px solid #b9c9c5;border-radius:4px;background:#fff;color:#17343b}
-.cms-colours input[type=color]{height:44px;padding:3px;cursor:pointer}
-.cms-colours .cms-color-group-list{margin-top:18px}
-.cms-colours .cms-color-group{grid-template-columns:minmax(0,2fr) 90px minmax(0,1fr) auto auto;gap:0 14px;padding-block:10px}
-.cms-colours .cms-color-group .cms-group-hex{grid-column:auto}
-.cms-colours .cms-color-group>span{font-size:12px;white-space:nowrap}
-.cms-colours .cms-new-group{grid-template-columns:minmax(0,2fr) 90px auto;gap:0 14px;align-items:end;margin-top:18px;padding-top:14px;border-top:2px solid #d8d1c4}
-.cms-colours .cms-new-group button{grid-column:auto;margin-bottom:8px}
 .cms-tabpanel .kiosk-settings{border:1px solid #c9d6d3;border-radius:8px;padding:20px 24px}
 .cms-tabpanel-venue{max-width:1500px;margin:0 auto;padding:22px clamp(18px,3vw,40px) 48px}
 .kiosk-settings-scope{margin:0 0 20px;padding:10px 12px;background:#eef3f0;border-inline-start:4px solid #78a695;font-size:13px}
 .kiosk-settings-actions{align-items:center;flex-wrap:wrap}
 .kiosk-settings-unsaved{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:#8a5a00}
 .kiosk-settings-unsaved i{width:9px;height:9px;border-radius:50%;background:#e5ad4a}
-@media(max-width:1100px){.cms-colours .cms-color-group{grid-template-columns:minmax(0,1fr) 90px}.cms-colours .cms-color-group .cms-group-hex{grid-column:1/-1}}
-@media(max-width:800px){.cms-bar-actions{width:100%}.cms-colours .cms-new-group{grid-template-columns:minmax(0,1fr) 90px}.cms-colours .cms-new-group button{grid-column:1/-1}}
+@media(max-width:800px){.cms-bar-actions{width:100%}}
 
 .cms-leave{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:16px;background:rgba(23,52,59,.55)}
 .cms-leave-box{width:min(440px,100%);padding:24px;border-radius:16px;background:var(--white);color:var(--studio-ink);box-shadow:0 18px 40px rgba(23,52,59,.35)}
@@ -54,7 +41,7 @@
 @media(prefers-reduced-motion:reduce){.cms-leave-actions button{transition:none;scale:none!important}}
 @media(forced-colors:active){.cms-leave-actions button{border:1px solid ButtonText}}
 .cms-leave-box .cms-error{margin:0 0 10px;color:#812d22}
-.cms-shell :where(.cms-colours) :is(fieldset,label,button,input,select),.cms-shell .kiosk-settings :is(h2,h3,fieldset,label,button,input){scroll-margin-top:calc(var(--studio-head-h) + 16px)}
+.cms-shell .kiosk-settings :is(h2,h3,fieldset,label,button,input){scroll-margin-top:calc(var(--studio-head-h) + 16px)}
 .cms-tabs{display:flex;flex-direction:column;gap:2px}
 .cms-shell .cms-tab,.cms-side-link{display:flex;align-items:center;gap:8px;flex:none;min-height:44px;padding:0 14px;border:0;border-radius:11px;background:transparent;color:var(--studio-ink);font:inherit;text-align:start;text-decoration:none;cursor:pointer;transition:background-color var(--sel-time),scale var(--sel-time)}
 .cms-shell .cms-tab[data-gap]{margin-top:22px}.cms-side-link{margin-top:22px}

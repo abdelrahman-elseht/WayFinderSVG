@@ -17,7 +17,7 @@ import { LeaveDialog, leaveTo, useLeaveGuard, useLeaveReset } from './leave-guar
 import { RoomsPage } from './rooms/RoomsPage';
 import { HomePage } from './home/HomePage';
 import { validate } from './rooms/room-fields';
-import { OneLanguage, StudioChoice } from './studio/language';
+import { OneLanguage } from './studio/language';
 import { isVenueTab, tabButtonId, tabPanelId, type CmsTabId } from './cms-tab-ids';
 import { useOptionalVenueCms, VenueActions, VenueCmsProvider, VenueStatus, type PlaceDrawing, type VenueRooms } from './venue/venue-cms';
 import { VENUE_CMS_TABS } from './venue/venue-tabs';
@@ -263,13 +263,11 @@ function ContentStudio({ floorId, rooms, floor, contents: initial, published: in
         </OneLanguage>
       </div>
 
-      <StudioChoice.Provider value={[language, setLanguage]}>
         {venueTabs.map(({ id, Panel, steps: stepped }) => <div key={id} role="tabpanel" id={tabPanelId(id)} aria-labelledby={tabButtonId(id)} hidden={tab !== id} className={stepped ? 'cms-tabpanel' : 'cms-tabpanel cms-tabpanel-venue'} dir={stepped ? undefined : 'ltr'}>
           {openedVenueTabs.has(id) && (stepped
             ? <OneLanguage value={language}><Panel hold={holdForPending} shown={tab === id} target={target?.page === id ? target : undefined} onCategories={() => selectTab('categories')} /></OneLanguage>
             : <Panel hold={holdForPending} />)}
         </div>)}
-      </StudioChoice.Provider>
     </div>
     {leavingFor && <LeaveDialog language={language} busy={leaveBusy} error={leaveError === null ? '' : leaveError || error || venue?.error || ''} onSave={() => void saveAndLeave()} onDiscard={() => leaveTo(leavingFor)} onStay={() => setLeavingFor(null)} />}
   </main>;

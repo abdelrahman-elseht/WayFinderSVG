@@ -1,19 +1,11 @@
 /* The older CMS pages (map colours, kiosk, venue tabs): base controls and notes. The frame is cms-studio.css; the step pages are studio/studio.css. */
 .cms-shell{min-height:100vh;background:#f5f1e8;color:#17343b;font-family:var(--font-ui)}
 .cms-shell *{box-sizing:border-box}
-.cms-shell :where(.cms-colours) button,.cms-shell input,.cms-shell select,.cms-shell textarea{font:inherit}
-.cms-shell :where(.cms-colours) button{border:1px solid #9bb4b4;border-radius:5px;background:#fff;padding:9px 13px;cursor:pointer;color:#17343b}
+.cms-shell input,.cms-shell select,.cms-shell textarea{font:inherit}
 .cms-shell button:focus-visible,.cms-shell input:focus-visible,.cms-shell select:focus-visible,.cms-shell textarea:focus-visible{outline:3px solid #e4a63e;outline-offset:2px}
 .cms-note{margin-top:24px;padding:12px;background:#eef3f0;border-inline-start:4px solid #78a695;font-size:13px}
 .cms-note-inline{font-size:13px;margin:8px 0}
 .cms-field-error{display:block;color:#812d22;font-size:11px;margin-top:5px}
-.cms-color-group{display:grid;grid-template-columns:minmax(0,1fr) 65px;gap:0 10px;border-top:1px solid #d8d1c4;padding-block:8px;align-items:center}
-.cms-color-group label{margin:4px 0}
-.cms-color-group>span{font-size:11px}
-.cms-group-hex{grid-column:1/-1}
-.cms-color-group>button{font-size:11px;padding:5px}
-.cms-new-group{display:grid;grid-template-columns:minmax(0,1fr) 65px;gap:0 10px;align-items:center}
-.cms-new-group button{grid-column:1/-1}
 .cms-block-preview{height:300px;flex:0 0 300px;border:1px solid #ccd9d1;border-radius:14px;overflow:hidden;background:radial-gradient(ellipse at center,#fff,#e0eae5);position:relative}
 .cms-block-preview>div{height:100%}
 .cms-block-fallback{padding:10px}

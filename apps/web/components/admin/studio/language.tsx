@@ -5,8 +5,6 @@ import { createContext, useContext, type ReactNode } from 'react';
 import type { Language } from '@wayfinding/map-engine';
 import { Bi } from '../CmsFields';
 
-/** The studio's switch, for a page that keeps its own header (Categories): the choice and how to change it. None outside the studio. */
-export const StudioChoice = createContext<readonly [Language, (language: Language) => void] | null>(null);
 const Context = createContext<Language | null>(null);
 export const OneLanguage = ({ value, children }: { value: Language; children: ReactNode }) => <Context.Provider value={value}>{children}</Context.Provider>;
 

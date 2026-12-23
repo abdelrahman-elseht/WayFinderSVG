@@ -364,7 +364,7 @@ What is built is described in `docs/mall/`. This list is what is missing, unprov
 - The room block preview shows the block alone, without its surroundings as in the drawing.
 - Map colours preview is a flat plan of the floor's public rooms, not the visitor's 3D map; the chosen-rooms list has no pictures.
 - The Settings page has no floor choice: to change floor, open a page that has one.
-- The old `.cms-colours` / `.cms-color-group` rules are still in `cms.css` and `cms-studio.css`, and `CmsEditor.tsx` still has a header Save and Publish for room content that no page shows.
+- `CmsEditor.tsx` still has a header Save and Publish for room content that no page shows.
 
 ## CMS Home and Reports (D166, open)
 
