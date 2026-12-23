@@ -1,9 +1,13 @@
 // Owns: the pure maths of turning the map about the vertical axis (D-academy-5): angle wrapping, the two-finger twist threshold, the 180 degree
 // flip that keeps roof names readable, with a margin so nothing flickers at the edge.
+// Also the whole-building view at a turned direction (the "Turn the map" button refits it), by the default view's own maths (sceneModel.ts).
 // No React, no three.js objects, no DOM.
 // Does not own: the camera and its input (MapTurn.tsx), the pad (padModel.ts) or the roof mesh (roofNamesModel.ts).
 // Tests: tests/unit/map-turn-model.test.ts
-import { CAMERA_OFFSET_XYZ } from './roofPlan';
+import type { Point } from '@wayfinding/map-engine';
+import type { MapBlock } from '../mapBlocks';
+import { CAMERA_OFFSET_XYZ, defaultRefPx, type FitExtent } from './roofPlan';
+import { buildingFit } from './sceneModel';
 import type { RoofLabelLayout } from './roofTextLayout';
 
 const [OX, OY, OZ] = CAMERA_OFFSET_XYZ;
@@ -37,7 +41,27 @@ export function createTwist(start: number) {
   } };
 }
 
-const atDefault = (azimuth: number) => Math.abs(wrapAngle(azimuth - DEFAULT_AZIMUTH)) < 1e-3;
+export const atDefault = (azimuth: number) => Math.abs(wrapAngle(azimuth - DEFAULT_AZIMUTH)) < 1e-3;
+
+/** The camera target on the ground and the zoom that show the whole building. */
+export interface HomeView { x: number; z: number; zoom: number }
+/**
+ * The default view seen from `azimuth`: the same fit and margin in the same free area, and never closer than the default direction's.
+ * `fallback` is the extent used when a floor has no blocks.
+ */
+export function homeView(blocks: readonly MapBlock[], center: Point, fallback: FitExtent, area: { width: number; height: number }, azimuth: number, margin = 1): HomeView {
+  const base = buildingFit(blocks, center) ?? { ...fallback, x: 0, z: 0 };
+  const most = defaultRefPx(base, area.width, area.height);
+  const fit = atDefault(azimuth) ? base : buildingFit(blocks, center, 100, azimuth) ?? base;
+  return { x: fit.x, z: fit.z, zoom: Math.min(most, defaultRefPx(fit, area.width, area.height)) * margin };
+}
+/** How much a hand turn may also zoom and slide the map (fingers never keep their distance) and still leave the visitor in the whole-building view. */
+export const HAND_TURN = { zoom: .1, slide: .1 };
+/** Whether a hand turn that began at `from` only turned the map; `span` is the shorter side of the free part in pixels. */
+export const onlyTurned = (zoom: number, x: number, z: number, from: HomeView, span: number) =>
+  Math.abs(zoom / from.zoom - 1) <= HAND_TURN.zoom && Math.hypot(x - from.x, z - from.z) * from.zoom <= span * HAND_TURN.slide;
+/** Whether the visitor still sees the whole-building view: not zoomed, not moved. */
+export const inHomeView = (zoom: number, x: number, z: number, home: HomeView) => Math.abs(zoom / home.zoom - 1) < .01 && Math.hypot(x - home.x, z - home.z) < .05;
 /** Screen direction (x right, y up) of a floor-plan vector (x, z) seen from `azimuth`. */
 const onScreen = (x: number, z: number, azimuth: number, tilt: number) => {
   const sin = Math.sin(azimuth); const cos = Math.cos(azimuth);
