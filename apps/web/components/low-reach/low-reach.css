@@ -51,6 +51,8 @@
 :is(.lr-btn,.lr-tile):active:not(:disabled){background:var(--sel-press);color:var(--white);scale:var(--sel-scale)}
 .lr-btn:disabled{opacity:.5;cursor:default}
 
+/* Sideways screens have a low bottom row: the two-word Arabic labels get the width for one line instead of being cut. */
+@media(orientation:landscape){.wayfinding-app[data-low-reach][dir=rtl]{--lr-slot:calc(140px * var(--qa-scale,1) * var(--a11y-text,1))}}
 /* The bottom row. The first two places are kept for the Full screen and accessibility buttons, which are fixed over them. The first line of a
    wrapped row is the lowest, so those two stay where they are. */
 .lr-foot{flex:none;display:flex;flex-wrap:wrap-reverse;align-items:stretch;gap:var(--lr-g);padding:0 var(--lr-g) var(--lr-g)}

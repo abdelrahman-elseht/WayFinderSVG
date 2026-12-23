@@ -192,3 +192,9 @@ omit that connector.
 ### Map paths editor
 
 - Fixed: checking Ground Floor paths ("Run in admin"; publishing was not affected) stopped with "None", because G-02 (Corridor 1) lost its point in an earlier publication. Rooms without a point are now listed as `roomsWithoutApproach`. `opt/optimisation01` still has the old check.
+
+## Turning the map (D-academy-5)
+
+- The default zoom and the route framing are not refitted when the map is turned (a route framed after turning uses the turned direction): at 90 degrees on a wide screen part of the building can be off screen until zoomed out.
+- Roof text is laid out for the default direction: turned about 90 degrees it reads sideways.
+- Not checked on real touch hardware.

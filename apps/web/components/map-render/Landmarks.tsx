@@ -1,13 +1,15 @@
 'use client';
 // Owns post-paint installation and cleanup of one floor's instance buffers. Models live across floors.
 import { useEffect, useRef } from 'react';
-import { useThree } from '@react-three/fiber';
+import { useFrame, useThree } from '@react-three/fiber';
 import type { Group } from 'three';
 import type { Point } from '@wayfinding/map-engine';
 import { useMapTheme } from '../a11y/a11y-store';
 import type { MapBlock } from '../mapBlocks';
 import type { FloorLayerInput } from './floorLayers';
 import type { RoofNameBlock } from './labelModel';
+import { DEFAULT_AZIMUTH } from './mapTurn';
+import { drawnAzimuth } from './RoofNames';
 import { cancelIdle, enqueueIdle } from '../../lib/idle-queue';
 
 export type LandmarkProps = {
@@ -42,6 +44,11 @@ export function Landmarks(props: LandmarkProps) {
     } }));
     return () => { cancelled = true; cancelAnimationFrame(frame); cancelIdle(key); };
   }, [input.floor, input.mapFeatures, input.language, center, blocks, roofBlocks, refPx, forcedColors, theme, invalidate, width, height, props.liftLobbyId]);
+
+  useFrame(state => {
+    const angle = drawnAzimuth(state.camera) - DEFAULT_AZIMUTH;
+    for (const mesh of group.current?.children ?? []) mesh.userData.turn?.(angle);
+  });
 
   return <group ref={group} name="landmarks" dispose={null}
     onClick={props.liftLobbyId ? event => {

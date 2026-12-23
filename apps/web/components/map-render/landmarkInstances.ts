@@ -40,9 +40,26 @@ export function installLandmarks(parent: Group, props: Omit<LandmarkProps, 'onSe
     batch(kind, (input.mapFeatures ?? []).filter(f => f.kind === kind).map(f => ({ id: f.id, matrix: equipmentMatrix(f, center) })));
   }
   const hidden = new Matrix4().makeScale(0,0,0);
+  const faded = new Set<string>();
+  // D-academy-5: each toilet picture spins about its own centre with the map, so it looks as it does in the default view from every side.
+  const restrooms = batches.find(mesh => mesh.name === 'restroom');
+  if (restrooms) {
+    const planned = [...byId].filter(([, item]) => item.mesh === restrooms).map(([id, item]) => ({ id, item, base: item.matrix.clone() }));
+    const spin = new Matrix4(); let turned = 0;
+    restrooms.userData.turn = (angle: number) => {
+      if (Math.abs(angle - turned) < 1e-4) return;
+      turned = angle; spin.makeRotationY(angle);
+      for (const { id, item, base } of planned) {
+        item.matrix.copy(base).setPosition(0, 0, 0).premultiply(spin).copyPosition(base);
+        if (!faded.has(id)) restrooms.setMatrixAt(item.index, item.matrix);
+      }
+      restrooms.instanceMatrix.needsUpdate = true;
+    };
+  }
   const unregister = registerFadeTarget((id, opacity) => {
     const item = byId.get(id);
     if (!item) return;
+    if (opacity < .999) faded.add(id); else faded.delete(id);
     item.mesh.setMatrixAt(item.index, opacity < .999 ? hidden : item.matrix);
     item.mesh.instanceMatrix.needsUpdate = true;
     invalidate();

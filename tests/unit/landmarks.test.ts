@@ -79,3 +79,17 @@ it('avoids a centered roof name', () => {
   const [x] = plan(matrix,0,0);
   expect(Math.abs(x-80)).toBeGreaterThan(32+matrix.elements[0]*50);
 });
+
+it('spins each toilet picture about its own centre when the map is turned, and puts it back (D-academy-5)', () => {
+  const data = gf as unknown as FloorData; const parent = new Group();
+  const dispose = installLandmarks(parent, { input: { ...data, language:'en' }, blocks: roomBlocksFor(data.rooms,undefined), center, roofBlocks:[], refPx:50, forcedColors:true }, theme, () => {});
+  const mesh = parent.children.find(child => child.name === 'restroom') as InstancedMesh;
+  const before = new Matrix4(); const after = new Matrix4(); mesh.getMatrixAt(0, before);
+  mesh.userData.turn(Math.PI / 2); mesh.getMatrixAt(0, after);
+  expect(plan(after,0,0)[0]).toBeCloseTo(plan(before,0,0)[0], 3); expect(plan(after,0,0)[1]).toBeCloseTo(plan(before,0,0)[1], 3);
+  // A quarter turn takes the picture's top (-z) to -x, the top of a screen seen from +x.
+  expect(plan(after,0,-.5)[0]).toBeCloseTo(plan(before,-.5,0)[0], 3); expect(plan(after,0,-.5)[1]).toBeCloseTo(plan(before,-.5,0)[1], 3);
+  mesh.userData.turn(0); mesh.getMatrixAt(0, after);
+  after.elements.forEach((value, i) => expect(value).toBeCloseTo(before.elements[i], 5));
+  dispose();
+});

@@ -20,7 +20,7 @@ vi.mock('../../apps/web/components/map-render/roofNamesModel', async () => {
     createCanvasMeasure: () => ({ measure: (text: string) => ({ width: text.length * .55, ascent: .72, descent: .2 }), context: {} }),
     buildRoofNamesModel: (tiers: { lines: { text: string }[] }[][]) => {
       built.calls.push({ texts: tiers[0].flatMap(layout => layout.lines.map(line => line.text)), tiers: tiers.length });
-      const model = { geometry: new THREE.BufferGeometry(), material: new THREE.MeshBasicMaterial(), texture: new THREE.Texture(), tierRanges: tiers.map(() => ({ start: 0, count: 6 })), setInk: vi.fn(), dispose: vi.fn(), stats: { quads: 0, atlasWidth: 0, atlasHeight: 0, atlasBytes: 0, strings: 0 } };
+      const model = { geometry: new THREE.BufferGeometry(), material: new THREE.MeshBasicMaterial(), texture: new THREE.Texture(), tierRanges: tiers.map(() => ({ start: 0, count: 6 })), setInk: vi.fn(), turn: vi.fn(() => false), dispose: vi.fn(), stats: { quads: 0, atlasWidth: 0, atlasHeight: 0, atlasBytes: 0, strings: 0 } };
       built.models.push(model); return model;
     },
   };

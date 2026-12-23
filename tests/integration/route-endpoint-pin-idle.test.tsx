@@ -19,7 +19,7 @@ vi.mock('../../apps/web/components/map-render/roofNamesModel', async () => {
   const three = await import('three');
   return {
     createCanvasMeasure: () => ({ measure: (text: string) => ({ width: text.length * .55, ascent: .72, descent: .2 }), context: {} }),
-    buildRoofNamesModel: (tiers: unknown[]) => ({ geometry: new three.BufferGeometry(), material: new three.MeshBasicMaterial(), texture: new three.Texture(), tierRanges: tiers.map(() => ({ start: 0, count: 6 })), setInk: () => {}, dispose: () => {}, stats: {} }),
+    buildRoofNamesModel: (tiers: unknown[]) => ({ geometry: new three.BufferGeometry(), material: new three.MeshBasicMaterial(), texture: new three.Texture(), tierRanges: tiers.map(() => ({ start: 0, count: 6 })), setInk: () => {}, turn: () => false, dispose: () => {}, stats: {} }),
   };
 });
 

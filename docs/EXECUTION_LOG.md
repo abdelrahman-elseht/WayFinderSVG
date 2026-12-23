@@ -126,3 +126,6 @@ Branch `opt/optimisation01-search-labels`. Decision record: D061.
 - Report: GF start, destination Bionics and Rehabilitation Lab (F-11, First Floor), Go here, escalator; on arrival the Library (F-31) card opened. Reproduced in Chromium with touch (dev build, 1080x1920): the tap that dismisses "Going to First Floor" selected the block under the finger (Library), while the destination select, route and playback stayed on F-11. Same result at 7fe3031 (card "LIBRARY"), so it is not from today's list/label commits.
 - Cause and fix: D063 (`FloorChangeNotice` stays the target of the tap that ends it; `.floor-notice.is-closing.is-held` in kiosk.css).
 - Test: `tests/integration/transition-keeps-destination.test.tsx` (6 of 7 failed before the fix, all pass after); `floor-change-notice.test.tsx` unchanged and passing.
+
+## Turning the map, floor message spacing, Low reach labels - 23 December 2026
+- Ported to the academy edition (D-academy-5). The voice test fix of the main version does not apply: that test case is not in this edition.

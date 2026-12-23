@@ -1,6 +1,6 @@
 'use client';
 // Owns: the floor-change notice (D049): a dark translucent overlay over the whole page with a big "Going to <floor>", a smaller hint and an
-// arrow pointing down at the route bar. The title is centred over the map; the hint and the arrow sit just above the caption box (or the bar when
+// arrow pointing down at the route bar. The three are one group with the same gaps on every screen, just above the caption box (or the bar when
 // there is no caption), centred on the route dock, found by measuring the DOM once on mount. It lasts FLOOR_NOTICE_MS (longer while `busy`, at most FLOOR_NOTICE_MAX_MS), then fades out; a tap anywhere or any key ends it early. It renders no
 // live region (WayfindingApp announces the change in its own live-status region, so focus is never moved) and never takes focus.
 // A tap is one gesture: the notice ends at pointer-down (playback continues, the fade starts) but stays the tap's target until its click has been taken, so the click is never
@@ -79,10 +79,8 @@ export function FloorChangeNotice({ floorName, language, rtl, reducedMotion, onC
     onPointerUp={() => { if (gesture.current && graceTimer.current === null) graceTimer.current = window.setTimeout(release, FLOOR_NOTICE_CLICK_GRACE_MS); }}
     onPointerCancel={release}
     onClick={event => { event.preventDefault(); event.stopPropagation(); release(); }}>
-    <div className="floor-notice-body">
-      <p className="floor-notice-title" data-testid="floor-notice-title">{t(language, 'floorNoticeGoing')} {floorName}</p>
-    </div>
     <div className="floor-notice-pointer" data-testid="floor-notice-pointer" style={pointer}>
+      <p className="floor-notice-title" data-testid="floor-notice-title">{t(language, 'floorNoticeGoing')} {floorName}</p>
       <p className="floor-notice-hint" data-testid="floor-notice-hint">{t(language, 'floorNoticeHint')}</p>
       <ArrowDown className="floor-notice-arrow" aria-hidden="true" focusable="false" />
     </div>

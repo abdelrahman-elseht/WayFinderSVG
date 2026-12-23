@@ -375,6 +375,15 @@ User report (real kiosk): GF start, Bionics and Rehabilitation Lab (F-11, 01), G
 - **Not a regression of 2026-12-21:** the notice dates from D049; the same repro gives the Library card at 7fe3031.
 - Tests: `tests/integration/transition-keeps-destination.test.tsx` (GF to F-11 by escalator and lift, F-55, 01 to GF; wait, quick tap, long press; the notice's click hold). Related, not changed: `TransitionChoiceDialog` closes on backdrop `onMouseDown` (tap outside = cancel), which can send the rest of that tap to the map in the same way (logged in KNOWN_ISSUES).
 
+## D-academy-5 - The visitor can turn the map (academy version of D173, 2026-12-23)
+
+- Turning is about the vertical axis only (the tilt is fixed), all the way round, about the middle of the free part of the map.
+- A two-finger twist turns after 9 degrees, so a pinch does not; dragging with the right button turns; one "Turn the map" button (45 degrees a press) is the one-finger and keyboard way. Reset brings back the default direction. No compass. The flat drawing does not turn and has no button.
+- Roof names that would read upside down are turned by 180 degrees, with an 8 degree margin. Vertices are rewritten only when a label changes; draw calls are unchanged (`map-render/mapTurn.ts`). The toilet pictures on the roofs spin with the map, so they stay upright.
+- Low reach's turn buttons lose the 60 degree limit: its reason was upside-down names.
+- A press that travelled more than 10 px is a drag and chooses nothing.
+- With it: the "Going to ... Floor" title, hint and arrow are one group above the route card, with the same gaps on every screen; the Arabic labels of the Low reach bottom row are whole on sideways screens.
+
 ## D-academy-4: the finished Low reach strip (D167) and the lift or escalator choice on the card
 
 The academy edition takes these from the main development branch. Low reach shows one view at a time (find, place, way, move the map) above a fixed bottom row. "Go there" to another floor asks on the place's card, on the main screen and in Low reach, replacing the old dialog; the wheelchair card still takes the lift without asking. This edition keeps its categories, four quick places, place names and 2D drawing; no offers view, closures, shops or phone page.
