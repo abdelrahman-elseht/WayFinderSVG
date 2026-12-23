@@ -69,7 +69,7 @@ test('a stored video publishes, and the card plays the newer copy on this comput
 test('a sign-language video is stored at 720p', async ({ page }) => {
   const uploads: { url: string; type: string }[] = [];
   page.on('response', async response => { if (response.url().endsWith('/api/admin/content/upload') && response.ok()) { const stored = await response.json().catch(() => null); if (stored) uploads.push(stored); /* a large upload: the browser no longer holds the answer */ } });
-  await page.goto('/admin'); await page.goto('/cms');
+  await page.goto('/admin'); await page.goto('/cms?tab=rooms');
   // The video of a room is one line of the room chosen in step 1.
   await page.locator('[data-testid^=room-G-]').first().click(); await page.getByTestId('room-row-sign').click();
   const section = page.getByTestId('cms-media-video');

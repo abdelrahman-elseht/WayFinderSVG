@@ -41,13 +41,13 @@ const openRow = (testid: string) => { const line = screen.getByTestId(testid); i
 const head = () => document.querySelector('.cms-head') as HTMLElement;
 
 describe('CMS tabs', () => {
-  it('renders a tablist with three tabs, one selected, each controlling a tabpanel', () => {
+  it('renders a tablist with the Home page first, one tab selected, each controlling a tabpanel', () => {
     mount();
     const list = screen.getByRole('tablist');
     const tabs = within(list).getAllByRole('tab');
-    expect(tabs.map(item => item.textContent)).toEqual(['Rooms', 'Map colours', 'Kiosk']);
-    expect(tabs.map(item => item.getAttribute('aria-selected'))).toEqual(['true', 'false', 'false']);
-    expect(tabs.map(item => item.tabIndex)).toEqual([0, -1, -1]);
+    expect(tabs.map(item => item.textContent)).toEqual(['Home', 'Rooms', 'Map colours', 'Kiosk']);
+    expect(tabs.map(item => item.getAttribute('aria-selected'))).toEqual(['false', 'true', 'false', 'false']);
+    expect(tabs.map(item => item.tabIndex)).toEqual([-1, 0, -1, -1]);
     for (const item of tabs) {
       const panel = document.getElementById(item.getAttribute('aria-controls')!)!;
       expect(panel.getAttribute('role')).toBe('tabpanel');
@@ -67,12 +67,15 @@ describe('CMS tabs', () => {
     fireEvent.keyDown(tab(/^Map colours/), { key: 'End' });
     expect(tab(/^Kiosk/).getAttribute('aria-selected')).toBe('true');
     fireEvent.keyDown(tab(/^Kiosk/), { key: 'ArrowRight' });
+    expect(tab(/^Home/).getAttribute('aria-selected')).toBe('true');
+    fireEvent.keyDown(tab(/^Home/), { key: 'ArrowDown' });
     expect(tab(/^Rooms/).getAttribute('aria-selected')).toBe('true');
-    fireEvent.keyDown(tab(/^Rooms/), { key: 'ArrowLeft' });
+    fireEvent.keyDown(tab(/^Rooms/), { key: 'ArrowUp' });
+    fireEvent.keyDown(tab(/^Home/), { key: 'ArrowLeft' });
     expect(tab(/^Kiosk/).getAttribute('aria-selected')).toBe('true');
     fireEvent.keyDown(tab(/^Kiosk/), { key: 'Home' });
-    expect(tab(/^Rooms/).getAttribute('aria-selected')).toBe('true');
-    expect(new URLSearchParams(window.location.search).get('tab')).toBe('rooms');
+    expect(tab(/^Home/).getAttribute('aria-selected')).toBe('true');
+    expect(new URLSearchParams(window.location.search).get('tab')).toBe('home');
   });
 
   it('opens the Kiosk tab when the page passes the ?tab=kiosk value', () => {

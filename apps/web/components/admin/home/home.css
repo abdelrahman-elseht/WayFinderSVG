@@ -1,0 +1,20 @@
+/* The first page of the Content studio: tasks, then what needs attention and what is not published. Shared look: ../studio/studio.css */
+.studio.home{display:block;padding:24px 32px 48px}
+.home ul{list-style:none;margin:0;padding:0}
+.home-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--st-gap);max-width:1400px}
+.home-actions li{display:grid}
+.studio .home-action{display:grid;align-content:start;justify-items:start;gap:4px;min-height:132px;padding:18px;border-radius:var(--st-round-l);background:var(--st-soft);color:var(--st-ink);text-align:start;overflow-wrap:anywhere}
+.home-action svg{width:32px;height:32px;margin-bottom:8px;color:var(--brand)}
+.home-action b{font-size:19px;line-height:1.35}.home-action span{color:var(--st-muted);font-size:var(--st-fs-s);line-height:1.5}
+.home-lists{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--st-part);align-items:start;max-width:1400px;margin-top:var(--st-part)}
+.home-list{display:grid;align-content:start;gap:8px;min-width:0}
+.home-list h3{margin:0;font:700 var(--st-fs-h)/1.3 var(--font-ui)}
+.studio .home-line{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:8px 12px;background:none;text-align:start}
+.home-line span{display:grid;flex:1;min-width:0;line-height:1.4;overflow-wrap:anywhere}.home-line small{color:var(--st-muted);font-size:var(--st-fs-s)}
+.home-line svg{flex:none}.studio[dir=rtl] .home-line svg{scale:-1 1}
+.studio .home-action:active,.studio .home-line:active{background:var(--sel-press);color:var(--white)}
+.home-action:active :is(svg,span),.home-line:active small{color:var(--white)}
+@media(hover:hover){.studio .home-action:hover:not(:active),.studio .home-line:hover:not(:active){background:var(--brand-soft)}}
+@media(max-width:1100px){.home-actions{grid-template-columns:repeat(2,minmax(0,1fr))}.home-lists{grid-template-columns:minmax(0,1fr)}.studio.home{padding:16px 20px 40px}}
+@media(max-width:480px){.home-actions{grid-template-columns:minmax(0,1fr)}}
+@media(forced-colors:active){.studio .home-action{border:1px solid ButtonText}}

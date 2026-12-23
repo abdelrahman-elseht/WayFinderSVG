@@ -794,6 +794,10 @@ The product owner approved drawings of the Content studio. This is the first par
 
 **Closures.** Choose (lift, escalator, part of a corridor; "Closed now" with Reopen, a new day and Show on the drawing), mark it and give the reason and last day, then see what could not be reached and press "Close it now". No Publish: it works at once, as before. Nothing is preselected, and the close button appears only once something is chosen. The overdue notice on every page follows the interface language on step pages.
 
+**Home** (`?tab=home`, and `/cms` with no `tab`) is the first page and the first menu item. It shows the usual next actions, then "Needs you" (overdue closures; offers that do not show or end within seven days; rooms without text, per floor; a short password) and "Not published yet" (venue draft, room content and colour groups of every floor, kiosk settings). Only facts the studio has: the other floors and the kiosk settings are read from their admin routes, and nothing claims "all done" until that read succeeded. A line opens its page, and for shops, offers, ads and rooms of the open floor the item. It has no Save or Publish of its own and shows no dates of change (none are stored).
+
+**Reports** uses the same frame without steps, one language at a time, with the same figures, ranges, Refresh and CSV download. A period with nothing counted shows the totals and one sentence instead of empty tables. There was no print option before and none was added.
+
 ## D167 - Low reach shows one view at a time (2026-12-23, replaces the three section buttons of D036)
 
 - The strip shows one of: find a place, the place's card, the way, move the map, offers. Each has its own way back; there are no Rooms / Map / Route sections.

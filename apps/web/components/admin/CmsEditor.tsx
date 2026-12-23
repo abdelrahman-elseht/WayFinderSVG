@@ -14,6 +14,7 @@ import { CmsTabs } from './CmsTabs';
 import { useBulkFields } from './bulk-fields';
 import { LeaveDialog, leaveTo, useLeaveGuard, useLeaveReset } from './leave-guard';
 import { RoomsPage } from './rooms/RoomsPage';
+import { HomePage } from './home/HomePage';
 import { validate } from './rooms/room-fields';
 import { OneLanguage, StudioChoice } from './studio/language';
 import { isVenueTab, tabButtonId, tabPanelId, type CmsTabId } from './cms-tab-ids';
@@ -39,13 +40,16 @@ type Props = { floorId: 'GF' | '01' | '02'; rooms: Room[]; floor: Floor; content
 const FLOOR_OPTIONS = [['GF', 'Ground Floor / الطابق الأرضي'], ['01', 'First Floor / الطابق الأول'], ['02', 'Second Floor / الطابق الثاني']] as const;
 /** The menu, in groups that stand apart. */
 const PAGES: { id: CmsTabId; en: string; ar: string; gap?: boolean }[] = [
-  { id: 'shops', en: 'Shops', ar: 'المحلات' }, { id: 'rooms', en: 'Rooms', ar: 'الغرف' }, { id: 'categories', en: 'Categories', ar: 'الفئات' }, { id: 'points', en: 'Points', ar: 'النقاط' },
+  { id: 'home', en: 'Home', ar: 'الرئيسية' },
+  { id: 'shops', en: 'Shops', ar: 'المحلات', gap: true }, { id: 'rooms', en: 'Rooms', ar: 'الغرف' }, { id: 'categories', en: 'Categories', ar: 'الفئات' }, { id: 'points', en: 'Points', ar: 'النقاط' },
   { id: 'offers', en: 'Offers', ar: 'العروض', gap: true }, { id: 'ads', en: 'Ads', ar: 'الإعلانات' },
   { id: 'closures', en: 'Closures', ar: 'الإغلاقات', gap: true }, { id: 'colours', en: 'Map colours', ar: 'ألوان الخريطة' }, { id: 'kiosk', en: 'Kiosk', ar: 'الكشك' }, { id: 'venue', en: 'Settings', ar: 'الإعدادات' },
   { id: 'reports', en: 'Reports', ar: 'التقارير', gap: true },
 ];
-/** The pages drawn as numbered steps: one interface language, their own save and publish. */
+/** The pages in the studio frame (numbered steps, Home, Reports): one interface language, no shared floor, save or publish in the header. */
 const STEP_PAGES: Partial<Record<CmsTabId, { en: [string, string]; ar: [string, string] }>> = {
+  home: { en: ['What do you want to do?', 'Choose a task, or finish what is waiting.'], ar: ['ماذا تريد أن تفعل؟', 'اختر مهمة، أو أكمل ما ينتظر.'] },
+  reports: { en: ['Reports', 'What visitors searched for and where they went.'], ar: ['التقارير', 'ما بحث عنه الزوار وإلى أين ذهبوا.'] },
   shops: { en: ['Edit a shop', 'Choose it, change it, then publish.'], ar: ['تعديل محل', 'اختره، عدّله، ثم انشر.'] },
   rooms: { en: ['Edit a room', 'Choose it, change it, then publish.'], ar: ['تعديل غرفة', 'اختر الغرفة، عدّلها، ثم انشر.'] },
   offers: { en: ['Edit an offer', 'An offer starts and ends by itself on its days.'], ar: ['تعديل عرض', 'يبدأ العرض وينتهي وحده في أيامه.'] },
@@ -139,6 +143,9 @@ function ContentStudio({ floorId, rooms, floor, contents: initial, published: in
     const observer = new ResizeObserver(measure); observer.observe(head);
     return () => observer.disconnect();
   }, []);
+  // The item another page (Home) asked a page to open.
+  const [target, setTarget] = useState<{ page: CmsTabId; id: string }>();
+  function openPage(page: CmsTabId, id?: string) { setTarget(id ? { page, id } : undefined); selectTab(page); document.getElementById(tabButtonId(page))?.focus(); }
   function selectTab(next: CmsTabId) {
     setTab(next); setMenuOpen(false); setOpenedVenueTabs(current => current.has(next) ? current : new Set(current).add(next));
     const params = new URLSearchParams(window.location.search); params.set('tab', next);
@@ -234,7 +241,13 @@ function ContentStudio({ floorId, rooms, floor, contents: initial, published: in
         <LanguageSwitch language={language} onChange={setLanguage} />
       </header>
       {alert && tab !== 'rooms' && <div className="cms-error" role="alert" dir="auto">{alert}</div>}
-      {venue && (own?.steps ? <OneLanguage value={language}><div dir={dir}><OverdueClosures onOpen={() => selectTab('closures')} /></div></OneLanguage> : <OverdueClosures onOpen={() => selectTab('closures')} />)}
+      {venue && tab !== 'home' && (own?.steps ? <OneLanguage value={language}><div dir={dir}><OverdueClosures onOpen={() => selectTab('closures')} /></div></OneLanguage> : <OverdueClosures onOpen={() => selectTab('closures')} />)}
+
+      <div role="tabpanel" id={tabPanelId('home')} aria-labelledby={tabButtonId('home')} hidden={tab !== 'home'} className="cms-tabpanel">
+        {tab === 'home' && <OneLanguage value={language}><HomePage floorId={floorId} rooms={rooms} contents={contents} published={published.contents} groupsChanged={stableText(colorGroups) !== stableText(published.colorGroups)}
+          roomsUnsaved={dirty || pending} kioskUnsaved={kioskUnsaved} pages={new Set(pages.map(page => page.id))} onOpen={openPage}
+          onRoom={id => { setActiveId(id); setBulk(false); openPage('rooms'); }} onFloor={id => leave(`/cms?floorId=${id}&tab=rooms`)} /></OneLanguage>}
+      </div>
 
       <div role="tabpanel" id={tabPanelId('rooms')} aria-labelledby={tabButtonId('rooms')} hidden={tab !== 'rooms'} className="cms-tabpanel">
         <OneLanguage value={language}>
@@ -270,7 +283,7 @@ function ContentStudio({ floorId, rooms, floor, contents: initial, published: in
       <StudioChoice.Provider value={[language, setLanguage]}>
         {venueTabs.map(({ id, Panel, steps: stepped }) => <div key={id} role="tabpanel" id={tabPanelId(id)} aria-labelledby={tabButtonId(id)} hidden={tab !== id} className={stepped ? 'cms-tabpanel' : 'cms-tabpanel cms-tabpanel-venue'} dir={stepped || id === 'categories' ? undefined : 'ltr'}>
           {openedVenueTabs.has(id) && (stepped
-            ? <OneLanguage value={language}><Panel hold={holdForPending} shown={tab === id} onCategories={() => selectTab('categories')} /></OneLanguage>
+            ? <OneLanguage value={language}><Panel hold={holdForPending} shown={tab === id} target={target?.page === id ? target : undefined} onCategories={() => selectTab('categories')} /></OneLanguage>
             : <Panel hold={holdForPending} />)}
         </div>)}
       </StudioChoice.Provider>

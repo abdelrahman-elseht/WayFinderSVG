@@ -2,7 +2,7 @@
 // Owns: the "Shops" page of the CMS (feature 4, T403) in three steps: choose a shop (or a block without one), change it, check the visitor card and publish.
 // Draft, saving and publishing come from useVenueCms() (../venue-cms.tsx); rules of the data are in lib/venue/places.ts; what visitors then see is lib/apply-places.ts.
 // Tests: tests/integration/shops-tab.test.tsx
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Search } from 'lucide-react';
 import { mediaList, storeMedia, type Floor, type Room, type RoomCategory, type RoomContent } from '@wayfinding/map-engine';
 import { t } from '@wayfinding/i18n';
@@ -53,12 +53,16 @@ function blockData(info: CurationRoomInfo, floorId: VenueFloorId, drawing: Place
   return { room, content, floor };
 }
 
-function Panel({ hold, shown = true, onCategories }: { hold?: () => boolean; shown?: boolean; onCategories?: () => void }) {
+function Panel({ hold, shown = true, onCategories, target }: { hold?: () => boolean; shown?: boolean; onCategories?: () => void; target?: { id: string } }) {
   const venue = useVenueCms(); const { draft, published, rooms, drawing, problems } = venue;
   const { language, say } = useSay();
   const [floorId, setFloorId] = useState<VenueFloorId>('GF');
   const [query, setQuery] = useState(''); const [adding, setAdding] = useState(false);
   const [activeId, setActiveId] = useState('');
+  useEffect(() => {
+    const place = target && draft.places.find(item => item.roomId === target.id);
+    if (place) { setFloorId(place.floorId); setActiveId(place.roomId); }
+  }, [target]);
   const places = new Map(draft.places.map(place => [place.roomId, place]));
   const blocks = rooms[floorId].filter(room => shouldDisplayMapLabel(room.id)); // corridors are not blocks a shop can stand on
   const wanted = query.trim().toLowerCase();

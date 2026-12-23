@@ -1,12 +1,12 @@
 'use client';
 // Owns: the "Offers" page of the CMS (feature 8, T905) in three steps: choose an offer (grouped Now, Coming, Ended) or add one, change it, check the visitor card and publish.
 // Draft, saving and publishing come from useVenueCms() (../venue-cms.tsx); rules of the data are in lib/venue/offers.ts; what shows is lib/live-offers.ts; pure edits in ../offers/offers-model.ts.
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import type { Language, Room } from '@wayfinding/map-engine';
 import { offerBlock, offerPhase, offerText, type OfferBlock, type OfferPhase } from '../../../../lib/live-offers';
 import { roomName } from '../../../../lib/display-name';
 import { placeRoom } from '../../../../lib/apply-places';
-import { isDay, LIMITS, newId, stableText, VENUE_FLOORS, type VenueFloorId, type VenueOffer } from '../../../../lib/venue';
+import { isDay, LIMITS, newId, stableText, VENUE_FLOORS, type VenueData, type VenueFloorId, type VenueOffer } from '../../../../lib/venue';
 import { shouldDisplayMapLabel } from '../../../map-label-policy';
 import { OfferList } from '../../../offers/OfferList';
 import { useSay, type Say } from '../../studio/language';
@@ -17,14 +17,14 @@ import { addDays, byPhase, moveOffer, PHASES } from '../offers/offers-model';
 import { OffersSwitch } from '../offers/OffersSwitch';
 import { uploadMedia } from '../upload-media';
 import type { VenueTab } from '../venue-tab';
-import { useVenueCms } from '../venue-cms';
+import { useVenueCms, type VenueRooms } from '../venue-cms';
 import { oneOf, VenueFinish } from '../VenueFinish';
 import { FLOOR_NAMES } from './PointsTab';
 import '../offers/offers-tab.css';
 
 const IMAGES = 'image/jpeg,image/png,image/webp,image/avif';
 const PHASE: Record<OfferPhase, [string, string]> = { live: ['Now', 'الآن'], coming: ['Coming', 'قادمة'], ended: ['Ended', 'انتهت'] };
-const WHY: Record<OfferBlock, [string, string]> = {
+export const WHY: Record<OfferBlock, [string, string]> = {
   'not-allowed': ['Not shown: this shop may not show offers', 'لا يظهر: المحل غير مسموح له بعرض العروض'],
   'coming-soon': ['Not shown: the shop is "Coming soon"', 'لا يظهر: المحل «قريبًا»'],
   vacant: ['Not shown: the block is vacant', 'لا يظهر: البلوك شاغر'],
@@ -33,16 +33,17 @@ const WHY: Record<OfferBlock, [string, string]> = {
 };
 type Block = Pick<Room, 'id' | 'code' | 'name' | 'floorId' | 'place' | 'availability'>;
 
-/** Every block as visitors see it with the draft's shops on it. */
+/** Every block as visitors see it with the given shops on it. */
+export function blocksOf(places: VenueData['places'], rooms: VenueRooms): Map<string, Block> {
+  const shops = new Map(places.map(place => [place.roomId, place]));
+  return new Map(VENUE_FLOORS.flatMap(floorId => rooms[floorId].filter(room => shouldDisplayMapLabel(room.id)).map(info => {
+    const room = { ...info, floorId, aliases: [] } as unknown as Room; const shop = shops.get(info.id);
+    return [info.id, shop ? placeRoom(room, shop) : room] as const;
+  })));
+}
 function useBlocks(): Map<string, Block> {
   const { draft: { places }, rooms } = useVenueCms();
-  return useMemo(() => {
-    const shops = new Map(places.map(place => [place.roomId, place]));
-    return new Map(VENUE_FLOORS.flatMap(floorId => rooms[floorId].filter(room => shouldDisplayMapLabel(room.id)).map(info => {
-      const room = { ...info, floorId, aliases: [] } as unknown as Room; const shop = shops.get(info.id);
-      return [info.id, shop ? placeRoom(room, shop) : room] as const;
-    })));
-  }, [places, rooms]);
+  return useMemo(() => blocksOf(places, rooms), [places, rooms]);
 }
 const titleOf = (offer: VenueOffer, language: Language) => offerText(offer.title, language).trim();
 const dayWords = (day: string, language: Language) => new Intl.DateTimeFormat(language === 'ar' ? 'ar-u-nu-latn' : 'en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' }).format(Date.parse(`${day}T00:00:00Z`));
@@ -72,11 +73,12 @@ function ShopSelect({ value, label, blocks, onChange }: { value: string; label: 
   </select></label>;
 }
 
-function Panel({ hold, shown = true }: { hold?: () => boolean; shown?: boolean }) {
+function Panel({ hold, shown = true, target }: { hold?: () => boolean; shown?: boolean; target?: { id: string } }) {
   const { draft, published, edit, problems, unsaved, unpublished } = useVenueCms(); const { offers, settings } = draft;
   const { language, say } = useSay();
   const today = useVenueToday(); const blocks = useBlocks();
   const [activeId, setActiveId] = useState(''); const [adding, setAdding] = useState(false);
+  useEffect(() => { if (target) setActiveId(target.id); }, [target]);
   const groups = byPhase(offers, today); const active = offers.find(offer => offer.id === activeId);
   const broken = new Set(problems.filter(problem => problem.section === 'offers').map(problem => problem.id));
   function add(roomId: string) {

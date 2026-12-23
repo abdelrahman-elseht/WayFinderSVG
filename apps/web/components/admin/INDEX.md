@@ -3,6 +3,7 @@
 The Content studio (`/cms`) and the path editor (`/admin`).
 
 - `CmsEditor.tsx`: the studio's frame: menu, header and interface language; save and publish of room content, the leave question, map colours.
+- `home/`: the first page (`HomePage.tsx`): next actions, what needs attention, what is not published.
 - `rooms/`: the Rooms page (`RoomsPage.tsx`) and the fields of a room (`room-fields.ts`).
 - `studio/`: the parts of the step pages: steps, rows, switches, the language pair, the sign-language video fields, the visitor card preview, `studio.css`.
 - `CmsTabs.tsx`, `cms-tab-ids.ts`: the side menu (a vertical tab list) and the page names.

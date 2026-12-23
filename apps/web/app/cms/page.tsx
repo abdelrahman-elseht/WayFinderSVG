@@ -17,7 +17,7 @@ export default async function CmsPage({ searchParams }: { searchParams: Promise<
   if (await adminSignIn(await headers()) !== 'ok') redirect('/admin');
   const params = await searchParams;
   const requested = params.floorId ?? 'GF';
-  const initialTab = isCmsTab(params.tab) ? params.tab : 'rooms';
+  const initialTab = isCmsTab(params.tab) ? params.tab : 'home';
   const floorId = isCmsFloorId(requested) ? requested : 'GF';
   const data = cmsFloorSource(floorId).floor;
   const state = await readContentState(floorId);

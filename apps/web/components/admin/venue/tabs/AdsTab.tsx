@@ -26,13 +26,14 @@ function changes(ads: readonly VenueAd[], before: readonly VenueAd[], say: Say):
   return list.length > 4 ? [...list.slice(0, 4), say(`and ${list.length - 4} more`, `و${list.length - 4} غيرها`)] : list;
 }
 
-function Panel({ hold, shown = true }: { hold?: () => boolean; shown?: boolean }) {
+function Panel({ hold, shown = true, target }: { hold?: () => boolean; shown?: boolean; target?: { id: string } }) {
   const { draft, published, edit, problems } = useVenueCms(); const { ads, settings } = draft;
   const { language, say } = useSay();
   const [busy, setBusy] = useState(''); const [status, setStatus] = useState(''); const [error, setError] = useState('');
   const [chosen, setChosen] = useState(''); const [where, setWhere] = useState(false); const [playing, setPlaying] = useState<number | null>(null);
   const change = (id: string, patch: Partial<VenueAd>) => edit('ads', current => current.map(ad => ad.id === id ? { ...ad, ...patch } : ad));
   const cancel = useCancel();
+  useEffect(() => { if (target) setChosen(target.id); }, [target]);
   async function run(target: string, work: () => Promise<void>) {
     setBusy(target); setError('');
     try { await work(); } catch (reason) {
