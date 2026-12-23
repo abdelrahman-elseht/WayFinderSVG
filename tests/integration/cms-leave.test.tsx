@@ -64,7 +64,7 @@ describe('floor change with unsaved room edits', () => {
       return Response.json({ error: 'The venue changed.' }, { status: 409 });
     }));
     mount({ venue: { initial: state(), rooms: CURATION_ROOMS } });
-    edit(); openTab(/^Settings/); fireEvent.change(screen.getByTestId('venue-idle-seconds'), { target: { value: '45' } });
+    edit(); openTab(/^Settings/); fireEvent.click(screen.getByTestId('venue-row-idle')); fireEvent.change(screen.getByTestId('venue-idle-seconds'), { target: { value: '45' } });
     fireEvent.click(screen.getByRole('link', { name: /^Map paths editor/ })); await press(/^Save draft/);
     await waitFor(() => expect(ask()!.textContent).toContain('Not saved: shops, points and settings / المحلات والنقاط والإعدادات. Saved: room content / محتوى الغرف.'));
     expect(navigate).not.toHaveBeenCalled();
@@ -92,7 +92,7 @@ describe('a change for several rooms that is typed but not applied', () => {
     fireEvent.change(description(), { target: { value: 'Changed' } });
   };
   const singleRoom = () => fireEvent.click(screen.getByTestId('rooms-bulk'));
-  const header = (name: RegExp) => within(screen.getByRole('navigation', { name: /^Content actions/ })).getByRole('button', { name });
+  const footer = (testid: string) => screen.getByTestId(testid);
   const blocked = /typed but not applied.*Change the rooms or cancel first.*مكتوب ولم يُطبَّق/;
 
   it('counts as unsaved: status, browser prompt and the floor change question', async () => {
@@ -104,11 +104,11 @@ describe('a change for several rooms that is typed but not applied', () => {
   it('asks before the path editor link too', () => {
     typed(); fireEvent.click(screen.getByRole('link', { name: /^Map paths editor/ })); expect(ask()).toBeTruthy();
   });
-  it('is not saved or published by the header buttons, which say why and show the fields', async () => {
+  it('is not saved or published by the Map colours page buttons, which say why and show the fields', async () => {
     const fetcher = okFetch(); typed(); singleRoom();
-    for (const name of [/^Save draft/, /^Publish/]) {
+    for (const testid of ['colours-save', 'colours-publish']) {
       openTab(/^Map colours/);
-      await act(async () => { fireEvent.click(header(name)); });
+      await act(async () => { fireEvent.click(footer(testid)); });
       expect(screen.getByRole('alert').textContent).toMatch(blocked);
       expect(screen.getByRole('tab', { selected: true }).textContent).toBe('Rooms');
       expect(screen.getByTestId('rooms-bulk').getAttribute('aria-pressed')).toBe('true'); expect(description().value).toBe('Changed');
@@ -129,9 +129,10 @@ describe('unsaved venue and kiosk edits', () => {
     const sent: { action: string }[] = [];
     vi.stubGlobal('fetch', vi.fn(async (_url: string, init: RequestInit) => { const body = JSON.parse(String(init.body)); sent.push(body); return Response.json(state(body.draft)); }));
     mount({ initialTab: 'venue', venue: { initial: state(), rooms: CURATION_ROOMS } });
-    fireEvent.change(screen.getByTestId('venue-idle-seconds'), { target: { value: '45' } }); expect(unloadStopped()).toBe(true);
-    goTo('01'); await press(/^Save draft/);
-    await waitFor(() => expect(navigate).toHaveBeenCalledWith('/cms?floorId=01&tab=venue'));
+    fireEvent.click(screen.getByTestId('venue-row-idle')); fireEvent.change(screen.getByTestId('venue-idle-seconds'), { target: { value: '45' } }); expect(unloadStopped()).toBe(true);
+    openTab(/^Rooms/); goTo('01'); // the settings page has no floor: it is chosen on a page that has one
+    await press(/^Save draft/);
+    await waitFor(() => expect(navigate).toHaveBeenCalledWith('/cms?floorId=01&tab=rooms'));
     expect(sent.map(item => item.action)).toEqual(['save']);
   });
   it('guards unsaved kiosk settings and saves them', async () => {

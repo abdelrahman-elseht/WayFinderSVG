@@ -1,0 +1,11 @@
+/* The Map colours page. The frame and parts are studio/studio.css. */
+.colour-chip{flex:none;width:44px;height:44px;border-radius:10px;box-shadow:inset 0 0 0 1px var(--st-line);forced-color-adjust:none}
+.colour-rooms{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:0 24px;margin:0;padding:0;list-style:none;max-height:60dvh;overflow-y:auto}
+.colour-rooms li{display:grid;min-height:44px;align-content:center;min-width:0}.colour-rooms small{color:var(--st-muted);font-size:var(--st-fs-s)}
+.colour-rooms label{display:flex;align-items:center;gap:12px;cursor:pointer;padding:3px}
+.colour-rooms input{flex:none;width:24px;height:24px;margin:0;accent-color:var(--sel)}
+.colour-rooms label>span{display:grid;min-width:0}
+.colour-map{display:block;width:100%;max-height:360px;direction:ltr;forced-color-adjust:none}
+.colour-map polygon{stroke:var(--white);stroke-width:1px;vector-effect:non-scaling-stroke}
+.colour-map polygon[data-chosen]{stroke:var(--sel);stroke-width:3px}
+.colour-head{display:flex;flex-wrap:wrap;gap:18px 20px}.colour-head>.st-field{flex:1 1 200px}.colour-values{display:flex;gap:8px}.studio .colour-values input[type=color]{flex:none;width:64px}

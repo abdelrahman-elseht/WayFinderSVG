@@ -9,7 +9,7 @@ import type { VenueData } from '../../../lib/venue';
 import './point-code.css';
 
 const REASONS: Record<PrintBlock, { en: string; ar: string }> = {
-  'no-address': { en: 'No code yet: the public address of the map is empty. Set it in Venue settings, publish, and come back.', ar: 'لا يوجد كود بعد: عنوان الخريطة على الإنترنت فارغ. أضفه في إعدادات المكان ثم انشر وارجع هنا.' },
+  'no-address': { en: 'No code yet: the public address of the map is empty. Set it in Settings, publish, and come back.', ar: 'لا يوجد كود بعد: عنوان الخريطة على الإنترنت فارغ. أضفه في الإعدادات ثم انشر وارجع هنا.' },
   'not-published': { en: 'No code yet: publish this point first. A code for a point visitors do not have would only open the map.', ar: 'لا يوجد كود بعد: انشر هذه النقطة أولًا. كود نقطة لا يراها الزوار سيفتح الخريطة فقط.' },
   'unpublished-edit': { en: 'This point has changes that are not published. Publish them, then print.', ar: 'في هذه النقطة تغييرات غير منشورة. انشرها ثم اطبع.' },
 };

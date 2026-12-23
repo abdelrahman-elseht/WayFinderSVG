@@ -16,7 +16,7 @@ import type { VenueTab } from '../venue-tab';
 import { useVenueCms } from '../venue-cms';
 import '../points-tab.css';
 
-export const FLOOR_NAMES: Record<VenueFloorId, { en: string; ar: string }> = { GF: { en: 'Ground floor', ar: 'الطابق الأرضي' }, '01': { en: 'First floor', ar: 'الطابق الأول' }, '02': { en: 'Second floor', ar: 'الطابق الثاني' } };
+export const FLOOR_NAMES: Record<VenueFloorId, { en: string; ar: string }> = { GF: { en: 'Ground floor', ar: 'الدور الأرضي' }, '01': { en: 'First floor', ar: 'الدور الأول' }, '02': { en: 'Second floor', ar: 'الدور الثاني' } };
 
 /** The published paths of the floors asked for, from the same address visitors use. */
 export function useFloors(wanted: readonly VenueFloorId[]) {

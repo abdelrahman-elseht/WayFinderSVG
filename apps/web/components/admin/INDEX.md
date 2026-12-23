@@ -2,17 +2,18 @@
 
 The Content studio (`/cms`) and the path editor (`/admin`).
 
-- `CmsEditor.tsx`: the studio's frame: menu, header and interface language; save and publish of room content, the leave question, map colours.
+- `CmsEditor.tsx`: the studio's frame: menu, header and interface language; save and publish of room content, the leave question.
+- `colours/ColoursPage.tsx`: the Map colours page.
 - `rooms/`: the Rooms page (`RoomsPage.tsx`) and the fields of a room (`room-fields.ts`).
 - `studio/`: the parts of the step pages: steps, rows, switches, the language pair, the sign-language video fields, the visitor card preview, `studio.css`.
 - `CmsTabs.tsx`, `cms-tab-ids.ts`: the side menu (a vertical tab list) and the page names.
 - `CmsFields.tsx`: small shared parts: two-language label, text pair, upload zone.
 - `bulk-fields.tsx`: editing several rooms at once: nothing is written until "Change N rooms"; Cancel, Undo.
 - `leave-guard.tsx`, `navigate.ts`: the question before leaving with unsaved work.
-- `KioskSettingsPanel.tsx`, `LowReachRoomsEditor.tsx`: kiosk settings; the rooms Low reach steps through.
+- `KioskSettingsPanel.tsx`, `LowReachRoomsEditor.tsx`: the Kiosk page; the rooms Low reach steps through.
 - `RoofTextControls.tsx`: the name on a room's roof.
 - `useReorder.ts`: ordering a CMS list by dragging or with the arrow keys.
 - `media-list/`: the pictures and videos of a room or shop (own `INDEX.md`).
 - `venue/`: shops (`tabs/ShopsTab.tsx`, a step page), categories (`tabs/CategoriesTab.tsx`, `categories/`), points, ads, closures, offers, reports, venue settings.
 - `NavigationEditor.tsx`, `AdminFloorView.tsx`, `FirstFloorReadOnly.tsx`, `editor-model.ts`: the path editor.
-- `cms*.css` (frame and older pages), `studio/studio.css` (step pages), `kiosk-settings.css`: studio styles; `editor.css`, `admin-floor-view.css`, `first-floor-read-only.css`: path editor styles.
+- `cms*.css` (frame and older pages), `studio/studio.css` (step pages), `two-steps.css`, `colours/colours.css`, `kiosk-settings.css`: studio styles; `editor.css`, `admin-floor-view.css`, `first-floor-read-only.css`: path editor styles.

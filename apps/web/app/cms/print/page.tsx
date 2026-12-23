@@ -11,14 +11,14 @@ import '../../../components/qr/print.css';
 
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Print a code', robots: { index: false } };
-const FLOORS = { GF: ['Ground floor', 'الطابق الأرضي'], '01': ['First floor', 'الطابق الأول'], '02': ['Second floor', 'الطابق الثاني'] } as const;
+const FLOORS = { GF: ['Ground floor', 'الدور الأرضي'], '01': ['First floor', 'الدور الأول'], '02': ['Second floor', 'الدور الثاني'] } as const;
 
 export default async function PrintPage({ searchParams }: { searchParams: Promise<{ point?: string | string[]; size?: string | string[] }> }) {
   // proxy.ts does not cover /cms, so the sign-in is checked here, as on /cms itself.
   if (await adminSignIn(await headers()) !== 'ok') redirect('/admin');
   const { point, size } = await searchParams; const paper = size === 'a6' ? 'a6' : 'a4';
   const { published } = await readVenueState(); const code = printableCode(typeof point === 'string' ? point : '', published);
-  if ('block' in code) return <main className="print-blocked" data-testid="print-blocked"><h1>This code cannot be printed / لا يمكن طباعة هذا الكود</h1><p>{code.block === 'no-address' ? 'The public address of the map is empty in Venue settings.' : 'The point is not published, or it has no QR sticker.'}</p><p lang="ar" dir="rtl">{code.block === 'no-address' ? 'عنوان الخريطة على الإنترنت فارغ في إعدادات المكان.' : 'النقطة غير منشورة أو ليس عليها ملصق QR.'}</p><p><a href="/cms?tab=points">Back / رجوع</a></p></main>;
+  if ('block' in code) return <main className="print-blocked" data-testid="print-blocked"><h1>This code cannot be printed / لا يمكن طباعة هذا الكود</h1><p>{code.block === 'no-address' ? 'The public address of the map is empty in Venue settings.' : 'The point is not published, or it has no QR sticker.'}</p><p lang="ar" dir="rtl">{code.block === 'no-address' ? 'عنوان الخريطة على الإنترنت فارغ في الإعدادات.' : 'النقطة غير منشورة أو ليس عليها ملصق QR.'}</p><p><a href="/cms?tab=points">Back / رجوع</a></p></main>;
   const { name, floorId } = code.point; const [floorEn, floorAr] = FLOORS[floorId]; const en = name.en || name.ar, ar = name.ar || name.en;
   return <main className="print-page">
     <style>{`@page{size:${paper.toUpperCase()} portrait;margin:0}`}</style>
