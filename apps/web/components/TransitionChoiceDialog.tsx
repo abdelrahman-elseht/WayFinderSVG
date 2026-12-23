@@ -41,11 +41,9 @@ type Props = {
   destinationFloor: string;
   onChoose: (transitionId: string) => void;
   onClose: () => void;
-  /** Why the route goes to another floor than the one that was shown. */
-  notice?: string;
 };
 
-export function TransitionChoiceDialog({ language, options, startLabel, destinationFloor, onChoose, onClose, notice }: Props) {
+export function TransitionChoiceDialog({ language, options, startLabel, destinationFloor, onChoose, onClose }: Props) {
   const closeRef = useRef<HTMLButtonElement>(null);
   const openerRef = useRef<Element | null>(null);
   const labels = copy[language];
@@ -84,12 +82,11 @@ export function TransitionChoiceDialog({ language, options, startLabel, destinat
     if (event.target === event.currentTarget) onClose();
   }}>
     <section className="transition-choice-dialog" role="dialog" aria-modal="true"
-      aria-labelledby="transition-choice-title" aria-describedby={notice ? 'transition-choice-notice transition-choice-description' : 'transition-choice-description'}
+      aria-labelledby="transition-choice-title" aria-describedby="transition-choice-description"
       data-testid="transition-choice-dialog" onMouseDown={event => event.stopPropagation()}>
       <header className="transition-choice-header">
         <div>
           <h2 id="transition-choice-title">{labels.title}</h2>
-          {notice && <p id="transition-choice-notice" data-testid="quick-notice">{notice}</p>}
           <p id="transition-choice-description">{labels.description.replace('{start}', startLabel).replace('{destination}', destinationFloor)}</p>
         </div>
         <button ref={closeRef} type="button" className="icon-button" onClick={onClose} aria-label={labels.close}>
