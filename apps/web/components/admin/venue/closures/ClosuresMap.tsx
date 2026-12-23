@@ -5,7 +5,7 @@
 import { useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import type { FloorBundle, NavigationEdge, Point } from '@wayfinding/map-engine';
 import type { VenuePoint } from '../../../../lib/venue';
-import { Bi } from '../../CmsFields';
+import { useLabel } from '../../studio/language';
 
 const ZOOMS = [1, 1.5, 2.25, 3.5, 5];
 const STEP = 10; const FINE_STEP = 1;
@@ -17,10 +17,11 @@ export function ClosuresMap({ floor, area, closing, closed, points, onChange }: 
   floor: FloorBundle | undefined; area: readonly Point[]; closing: readonly NavigationEdge[]; closed: readonly { id: string; area: Point[] }[]; points: readonly VenuePoint[]; onChange: (area: Point[]) => void;
 }) {
   const svg = useRef<SVGSVGElement>(null);
+  const label = useLabel();
   const [zoom, setZoom] = useState(1);
   const drag = useRef<number | null>(null);
   const paths = useMemo(() => floor?.graph.edges.filter(edge => edge.pathType === 'corridor' || edge.pathType === 'door').map(edge => pathOf(edge.geometry)).join('') ?? '', [floor]);
-  if (!floor) return <div className="points-map points-map-empty" role="status"><Bi en="Loading the floor…" ar="جارٍ تحميل الطابق…" /></div>;
+  if (!floor) return <div className="points-map points-map-empty" role="status">{label('Loading the floor…', 'جارٍ تحميل الطابق…')}</div>;
   const [x, y, width, height] = floor.floorData.floor.viewBox;
   const unit = width / 900 / ZOOMS[zoom];
   const at = (event: { clientX: number; clientY: number }): Point | null => {
@@ -45,9 +46,9 @@ export function ClosuresMap({ floor, area, closing, closed, points, onChange }: 
 
   return <div className="closures-draw">
     <div className="closures-draw-bar">
-      <button type="button" data-testid="closures-add-corner" onClick={addByKey} disabled={area.length >= MAX_CORNERS}><Bi en="Add a corner" ar="إضافة زاوية" /></button>
-      <button type="button" data-testid="closures-undo" onClick={() => onChange(area.slice(0, -1))} disabled={!area.length}><Bi en="Remove the last corner" ar="حذف آخر زاوية" /></button>
-      <button type="button" data-testid="closures-clear" onClick={() => onChange([])} disabled={!area.length}><Bi en="Start again" ar="البدء من جديد" /></button>
+      <button type="button" className="st-btn" data-testid="closures-add-corner" onClick={addByKey} disabled={area.length >= MAX_CORNERS}>{label('Add a corner', 'إضافة زاوية')}</button>
+      <button type="button" className="st-btn" data-testid="closures-undo" onClick={() => onChange(area.slice(0, -1))} disabled={!area.length}>{label('Remove the last corner', 'حذف آخر زاوية')}</button>
+      <button type="button" className="st-btn" data-testid="closures-clear" onClick={() => onChange([])} disabled={!area.length}>{label('Start again', 'البدء من جديد')}</button>
     </div>
     <div className="points-map">
       <div className="points-zoom" role="group" aria-label="Zoom / التكبير"><button type="button" aria-label="Zoom in / تكبير" disabled={zoom === ZOOMS.length - 1} onClick={() => setZoom(value => value + 1)}>+</button><button type="button" aria-label="Zoom out / تصغير" disabled={zoom === 0} onClick={() => setZoom(value => value - 1)}>−</button></div>

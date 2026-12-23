@@ -1,16 +1,5 @@
-/* The Offers tab only; the shared look of the venue tabs is ../venue-cms.css. */
-.offers{display:grid;grid-template-columns:minmax(260px,380px) minmax(0,1fr);gap:28px;align-items:start}
-.offers-side>div>h3{margin:20px 0 6px}
-.offers-side>:is(.cms-note-inline,.venue-field){margin-bottom:14px}
-.offers-rows{list-style:none;margin:0;padding:0;border-top:1px solid #d8e0de}
-.venue-panel .offers-row{display:grid;gap:2px;width:100%;min-height:64px;padding:10px;border:0;border-bottom:1px solid #d8e0de;border-radius:0;text-align:start;color:#17343b;font-weight:400;overflow-wrap:anywhere}
-.offers-row small{color:#435766}
-.offers-row em{font-style:normal;font-size:13px;font-weight:700;color:#7a4a00}
-.venue-panel .offers-row[aria-pressed=true]{background:#e3f1ef;box-shadow:inset 4px 0 #006e70}
-.venue-panel .offers-row[data-problem]{box-shadow:inset 4px 0 #a12525}
-.offers-editor{display:grid;gap:18px}.offers-editor h3{margin:0}
-.offers-editor textarea{display:block;width:100%;margin-top:6px;padding:9px;border:1px solid #6f8b87;border-radius:4px;background:#fff;color:#17343b;font:inherit}
-.offers-actions{display:flex;flex-wrap:wrap;gap:10px}
-.venue-panel .offers-danger{border-color:#a12525;color:#a12525}
-.offers-preview{display:grid;grid-template-columns:repeat(2,minmax(0,340px));gap:20px}
-@media(max-width:900px){.offers,.offers-preview{grid-template-columns:minmax(0,1fr)}}
+/* The Offers page only; the look of a step page is ../../studio/studio.css. */
+.offers-thumb{flex:none;width:var(--st-thumb-w);height:var(--st-thumb-h);border-radius:10px;background:var(--st-soft);object-fit:cover}
+.studio .st-item .offers-why{color:var(--st-warn);font-weight:700}.studio .st-item[aria-pressed=true] .offers-why{color:var(--white)}
+.offers-picture{width:200px;max-width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:var(--st-round)}
+.offers-preview{width:100%;max-width:420px}.offers-preview ul{margin:0}

@@ -777,7 +777,7 @@ Changed after the first review:
 
 ## D166 - The staff pages: a side menu and three numbered steps, starting with Shops and Rooms (2026-12-23)
 
-The product owner approved drawings of the Content studio. This is the first part: the frame, Shops and Rooms. The other pages keep their old content inside the new frame.
+The product owner approved drawings of the Content studio. This is the first part: the frame, Shops and Rooms; Offers, Ads and Closures followed (below). The other pages keep their old content inside the new frame.
 
 - The top tab row is a light menu at the side; below 1200 px it opens from a "Menu" button. Old `/cms?tab=` addresses work. The interface language (English or Arabic) is switched in the header and remembered on that browser; content fields stay English and Arabic side by side.
 - Shops and Rooms are three steps: choose, change, check and publish. A later step is only a heading until it is reached. "Publish" and "Save for later" appear once there is something to do. Secondary settings are one line each, one open at a time. The preview is the visitor's own card, inert; while "Name and colour on the map" is open a room shows its block instead.
@@ -787,6 +787,12 @@ The product owner approved drawings of the Content studio. This is the first par
 - A shop may have its own sign-language video (`places[].signLanguageVideo`, uploads only). A room's video describes the room and is still never shown for a shop. Data without the field loads as before.
 - A shop's or room's categories are shown in its page and changed on the Categories page, which publishes with the venue draft.
 - Hover on the step pages and the menu is a light tint on pointer devices only, so it never looks chosen (as D168). The leave question uses the studio's one interface language.
+
+**Offers.** Three steps. The list is grouped under Now, Coming and Ended; an offer whose shop is gone or may not show offers stays in the list with the reason. "Add an offer" asks for the shop first, so no offer exists without one. Details, order and delete are one line each. The preview shows the card in the interface language only. A publish that also sends other pages' changes says so (`venue/VenueFinish.tsx`).
+
+**Ads.** Two steps. Grouped Playing and Not playing; order by dragging a handle or with the arrow keys, inside a group, with `useReorder` (the same as the other ordered lists). Pressing an ad opens its name, seconds, stop or play, delete and a video's picture for phones. The two ad switches are one line, "Where ads show". "Play all" runs the playing ads once in the preview. The Up and Down buttons are gone.
+
+**Closures.** Choose (lift, escalator, part of a corridor; "Closed now" with Reopen, a new day and Show on the drawing), mark it and give the reason and last day, then see what could not be reached and press "Close it now". No Publish: it works at once, as before. Nothing is preselected, and the close button appears only once something is chosen. The overdue notice on every page follows the interface language on step pages.
 
 ## D167 - Low reach shows one view at a time (2026-12-23, replaces the three section buttons of D036)
 

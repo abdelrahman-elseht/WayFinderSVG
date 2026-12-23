@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { moveAd, nameFromFile, roundSeconds, secondsForVideo } from '../../apps/web/components/admin/venue/tabs/ads-model';
+import { moveAd, placeAd, nameFromFile, roundSeconds, secondsForVideo } from '../../apps/web/components/admin/venue/tabs/ads-model';
 import { AD_SLOT, slotFor } from '../../apps/web/lib/media-compress/constants';
 import { fitSlot } from '../../apps/web/lib/media-compress/plan';
 import type { VenueAd } from '../../apps/web/lib/venue';
@@ -20,4 +20,9 @@ describe('ad picture slot (T412)', () => {
     expect(fitSlot(1920, 1080, AD_SLOT)).toMatchObject({ width: 1920, height: 1080 }); expect(fitSlot(1080, 1920, AD_SLOT)).toMatchObject({ width: 1080, height: 1920 });
     expect(fitSlot(3840, 2160, AD_SLOT)).toMatchObject({ width: 1920, height: 1080 }); expect(fitSlot(2160, 3840, AD_SLOT)).toMatchObject({ width: 1080, height: 1920 }); expect(fitSlot(800, 600, AD_SLOT)).toMatchObject({ width: 800, height: 600 });
   });
+});
+
+it('puts an ad where another one is', () => {
+  const ads = ['a', 'b', 'c'].map(id => ({ id, name: id, kind: 'image' as const, url: '/x', poster: null, durationSeconds: 5, active: true }));
+  expect(placeAd(ads, 'c', 'a').map(ad => ad.id)).toEqual(['c', 'a', 'b']); expect(placeAd(ads, 'a', 'x')).toBe(ads);
 });

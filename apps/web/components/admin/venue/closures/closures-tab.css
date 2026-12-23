@@ -1,12 +1,11 @@
 /* The Closures tab (tabs/ClosuresTab.tsx, ClosuresMap.tsx) and the overdue reminder on every tab. Panel, fields and the drawing's frame are shared: venue-cms.css, points-tab.css. */
-.closures-list{list-style:none;margin:0 0 8px;padding:0;display:grid;gap:12px}
-.closures-list li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px 16px;align-items:end;padding:14px 16px;border:1px solid #c9d6d3;border-inline-start:6px solid #a12525;border-radius:6px}
-.closures-list p{margin:4px 0 0;font-size:14px}
-.closures-list [data-overdue]{color:#7a4a00;font-weight:700}
-.closures-list label{font-size:13px;font-weight:700}
-.closures-list input{display:block;min-height:44px;margin-top:4px;padding:8px;border:1px solid #6f8b87;border-radius:4px;background:#fff;color:#17343b}
-.closures-kinds,.closures-places{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
-.venue-panel .closures-kinds button[aria-pressed=true],.venue-panel .closures-places button[aria-pressed=true]{background:#006e70;color:#fff}
+.closures-kinds{display:grid;gap:10px}
+.studio .closures-kinds .st-btn{align-self:stretch;justify-self:stretch;justify-content:flex-start;min-height:64px}
+.closures-places{display:flex;flex-wrap:wrap;gap:10px}
+.studio :is(.closures-kinds,.closures-places) .st-btn[aria-pressed=true]{background:var(--sel);color:var(--white)}
+.closures-list{list-style:none;margin:0;padding:0;display:grid;gap:24px}
+.closures-list li{display:grid;gap:8px;min-width:0}.closures-list .st-open{padding-inline-start:0}
+.closures-end{max-width:360px}
 .closures-draw{margin:0 0 16px}
 .closures-draw-bar{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
 .closures-draw svg polygon,.closures-draw svg path{pointer-events:none}
@@ -16,13 +15,11 @@
 .closures-start{fill:#0b356f;stroke:#fff}
 .closures-corner{fill:#fff;stroke:#c62828;cursor:grab;touch-action:none;outline:none}
 .closures-corner:focus-visible{fill:#c62828;stroke:#17343b}
-.closures-impact{margin:18px 0;padding:12px 16px;border-radius:6px;background:#fff3cd;color:#5c3a00}
+.closures-impact{padding:12px 16px;border-radius:6px;background:#fff3cd;color:#5c3a00}
 .closures-impact[data-strong]{background:#fbe4e4;color:#8a1c1c;border:2px solid #a12525}
 .closures-impact[data-none]{background:#dff1e6;color:#14532d}
 .closures-impact p{margin:2px 0}.closures-impact ul{margin:8px 0 0;padding-inline-start:20px}
 .closures-impact summary{min-height:32px;cursor:pointer;font-weight:700}
-.closures-submit{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin:20px 0 0}
-.venue-panel .closures-close{background:#a12525;border-color:#a12525;color:#fff}
 .closures-overdue{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 20px;margin:0 0 14px;padding:10px 16px;border:1px solid #c98a00;border-radius:6px;background:#fff3cd;color:#5c3a00;font-weight:700}
 .closures-overdue p{margin:2px 0}
 .closures-overdue button{min-height:44px;padding:0 16px;border:1px solid #7a4a00;border-radius:6px;background:#fff;color:#5c3a00;font-weight:700;cursor:pointer}

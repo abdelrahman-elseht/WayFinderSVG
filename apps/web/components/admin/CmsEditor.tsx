@@ -48,6 +48,9 @@ const PAGES: { id: CmsTabId; en: string; ar: string; gap?: boolean }[] = [
 const STEP_PAGES: Partial<Record<CmsTabId, { en: [string, string]; ar: [string, string] }>> = {
   shops: { en: ['Edit a shop', 'Choose it, change it, then publish.'], ar: ['تعديل محل', 'اختره، عدّله، ثم انشر.'] },
   rooms: { en: ['Edit a room', 'Choose it, change it, then publish.'], ar: ['تعديل غرفة', 'اختر الغرفة، عدّلها، ثم انشر.'] },
+  offers: { en: ['Edit an offer', 'An offer starts and ends by itself on its days.'], ar: ['تعديل عرض', 'يبدأ العرض وينتهي وحده في أيامه.'] },
+  ads: { en: ['Choose what plays on idle screens', 'Press an ad to change it. Drag to change the order.'], ar: ['اختر ما يُعرض على الشاشات', 'اضغط على إعلان لتغييره. اسحب لتغيير الترتيب.'] },
+  closures: { en: ['Close something', 'It works at once, and routes go another way.'], ar: ['إغلاق', 'يعمل فورًا، وتأخذ المسارات طريقًا آخر.'] },
 };
 const BULK_TITLE = { en: ['Edit several rooms', 'Choose them, choose what changes, then apply it to all of them.'], ar: ['تعديل عدة غرف', 'اخترها، اختر ما يتغير، ثم طبّقه عليها كلها.'] } as const;
 const LANGUAGE_KEY = 'wayfinding-cms-language';
@@ -231,7 +234,7 @@ function ContentStudio({ floorId, rooms, floor, contents: initial, published: in
         <LanguageSwitch language={language} onChange={setLanguage} />
       </header>
       {alert && tab !== 'rooms' && <div className="cms-error" role="alert" dir="auto">{alert}</div>}
-      {venue && <OverdueClosures onOpen={() => selectTab('closures')} />}
+      {venue && (own?.steps ? <OneLanguage value={language}><div dir={dir}><OverdueClosures onOpen={() => selectTab('closures')} /></div></OneLanguage> : <OverdueClosures onOpen={() => selectTab('closures')} />)}
 
       <div role="tabpanel" id={tabPanelId('rooms')} aria-labelledby={tabButtonId('rooms')} hidden={tab !== 'rooms'} className="cms-tabpanel">
         <OneLanguage value={language}>

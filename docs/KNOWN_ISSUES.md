@@ -354,7 +354,8 @@ What is built is described in `docs/mall/`. This list is what is missing, unprov
 - During the "Going to First Floor" notice the first tap on Pause/Continue may only close the notice. Not reproduced on the big screen at 1920×1080 (2026-12-23): Continue continued and the notice closed. Not checked on the phone page, in Low reach or in portrait.
 
 ## Staff pages redesign, part 1 (D166)
-- Categories, Points, Offers, Ads, Closures, Map colours, Kiosk, Settings and Reports still have their old content, partly bilingual and with small controls, inside the new frame.
+- Categories, Points, Map colours, Kiosk, Settings and Reports still have their old content, partly bilingual and with small controls, inside the new frame.
+- Offers, Ads, Closures: date fields show the browser's own format; upload status and server problem messages can be in English on the Arabic page; the floor drawing's zoom labels are bilingual; the `idle-ads` and `offers` browser tests were not run after the redesign.
 - A release from before D166 does not know `places[].signLanguageVideo`. Before going back to one, remove it from `draft` and `published` in the venue file.
 - A shop's sign-language video has no web link and no caption tracks.
 - Dragging a tile does not scroll the page: use the arrow keys for a place off the screen.
