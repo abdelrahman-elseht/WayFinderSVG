@@ -48,7 +48,7 @@ import { PlaceSearch } from './search/PlaceSearch';
 import { PlacePanel } from './search/PlacePanel';
 import { QuickPlaces } from './quick/QuickPlaces';
 import { RouteCard } from './route-card/RouteCard';
-import { categoryTree } from '../lib/place-categories';
+import { categoryTree, placesInGroupNamed } from '../lib/place-categories';
 import { QUICK_KINDS, quickRooms, type QuickKind } from '../lib/quick-places';
 import { nearestPlaces } from '../lib/nearest-place';
 import { LowReachToggle } from './low-reach/LowReachToggle';
@@ -97,6 +97,12 @@ const QUICK_NONE = { 'toilet-men': ['quickNoneMen', 'quickBlockedMen'], 'toilet-
 type DirectoryRoom = Pick<Room, 'id' | 'code' | 'buildingId' | 'floorId' | 'name' | 'category' | 'centroid' | 'doorNodeId' | 'aliases' | 'public' | 'navigationPartial' | 'navigationNote' | 'geometryStatus' | 'contentRef'>;
 type FloorDirectory = { floor: Floor; rooms: DirectoryRoom[]; kiosks: FloorData['kiosks']; navigationDefaults: FloorData['navigationDefaults']; revision: string };
 const copy = { en: { brand: 'NAID', wayfinding: 'CAMPUS WAYFINDING', welcome: 'Where would you like to go?', explore: 'Explore the ground floor', all: 'All spaces', spaces: 'spaces', browse: 'Browse', navigate: 'Navigate', floorNote: 'One floor. Every destination.', selectedDetails: 'DESTINATION DETAILS', resetKiosk: 'Reset to kiosk', plan: 'Plan your visit', sourcePreview: 'Drawing detail', category: 'Filter by category' }, ar: { brand: 'الأكاديمية', wayfinding: 'دليل التنقل في الحرم', welcome: 'إلى أين تريد الذهاب؟', explore: 'استكشف الطابق الأرضي', all: 'جميع المساحات', spaces: 'مساحات', browse: 'استكشاف', navigate: 'التنقل', floorNote: 'طابق واحد. جميع الوجهات.', selectedDetails: 'تفاصيل الوجهة', resetKiosk: 'العودة إلى الكشك', plan: 'خطط لزيارتك', sourcePreview: 'تفصيل من الرسم', category: 'تصفية حسب الفئة' } };
+
+/** The places whose name or code matches, then those of a lab group the words name. */
+function withGroupNamed(places: Room[], query: string, language: Language): Room[] {
+  const hits = searchRooms(places, query, language); const ids = new Set(hits.map(room => room.id));
+  return [...hits, ...placesInGroupNamed(places, query).filter(room => !ids.has(room.id))];
+}
 
 export function WayfindingApp({ floorData, graph, contents, floorBundle, initialGraphLoaded = true, floorDirectories, initialRevision, floorBundles: suppliedFloorBundles, routeGraph: suppliedRouteGraph, floorOptions, audioService, configuredKioskId, settings = DEFAULT_SETTINGS }: { floorData?: FloorData; graph?: NavigationGraph; contents?: RoomContent[]; floorBundle?: FloorBundle; initialGraphLoaded?: boolean; floorDirectories?: FloorDirectory[]; initialRevision?: string; floorBundles?: FloorBundle[]; routeGraph?: NavigationGraph; floorOptions?: Floor[]; audioService?: TTSService; configuredKioskId?: string; settings?: KioskSettings }) {
   const router = useRouter();
@@ -261,7 +267,7 @@ export function WayfindingApp({ floorData, graph, contents, floorBundle, initial
   const listedAllRooms = useMemo(() => listedRooms(allRooms), [allRooms]);
   // Low reach's list and stepper: the shown floor's places, or what a search finds on every floor, narrowed to the chosen category or sub-category.
   const results = useMemo(() => {
-    const places = query.trim() ? searchRooms(listedAllRooms as Room[], query, language) : listedFloorRooms;
+    const places = query.trim() ? withGroupNamed(listedAllRooms as Room[], query, language) : listedFloorRooms;
     if (category === 'all') return places;
     const node = categoryTree(places).flatMap(item => [item, ...item.children ?? []]).find(item => item.id === category);
     return node ? node.places : [];
@@ -726,7 +732,7 @@ export function WayfindingApp({ floorData, graph, contents, floorBundle, initial
   // The places' thumbnails are pieces of their floor's drawing: the panel loads the floors it lists.
   useEffect(() => { if (!directoryCollapsed) for (const option of availableFloors) void ensureFloorBundle(option.id).catch(() => {}); }, [directoryCollapsed]); // eslint-disable-line react-hooks/exhaustive-deps
   const searching = query.trim() !== '';
-  const found = useMemo(() => searching ? searchRooms(listedAllRooms as Room[], query, language) : [], [searching, listedAllRooms, query, language]);
+  const found = useMemo(() => searching ? withGroupNamed(listedAllRooms as Room[], query, language) : [], [searching, listedAllRooms, query, language]);
   /** A place chosen in the panel: its floor is shown (that ends any route, as the floor buttons do) and its card opens. */
   async function openResult(id: string) {
     const room = allRooms.find(item => item.id === id);

@@ -14,3 +14,4 @@ Key files for the route and speed work:
 - `kiosk-settings-*`, `low-reach-curation.ts`, `room-stepping.ts`: CMS kiosk settings and Low reach stepping (D026, D036, D037).
 - `media-compress/`: in-browser compression of CMS image and video uploads (SSIM-gated AVIF worker ported from NexTapCodex, WebCodecs video); client only, lazy loaded (D059 and its amendment).
 - `listing-visibility.ts`: which rooms the lists, selects and keyboard search offer (corridors, stairs, lobbies, storage, IT, kitchen and service rooms are not; the map keeps every block). `display-name.ts`: the one formatter for room names on screen (D061).
+- `place-categories.ts`: the lists' category tree and finding a lab group by name; `place-category-groups.ts`: building B03's three lab groups, by room ID (D-academy-4).

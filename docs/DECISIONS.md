@@ -400,3 +400,8 @@ User decision: a separate branch, `claude/academy-new-design`, built on `opt/opt
 - **Out:** the 3D floor, shops, offers, ads, closures, phone page and new CMS pages. The map drawing, names and places are those of production.
 - No sub-categories were made up for the labs. Floor 02 has no prayer room in the data, so the nearest one is on another floor.
 - `lib/idle-queue.ts`: production loops without end in browsers that have no `requestIdleCallback` while a job waits for a download; fixed here (the same fix as on the main development branch).
+
+## D-academy-4 - Labs have three built-in groups (academy version of D172, approved by the owner 2026-12-23)
+
+- Labs has the groups Rehabilitation, Computers and electronics and Engineering; their rooms are in `apps/web/lib/place-category-groups.ts`. `Room.category` and the map data do not change. F-25 and F-32, and any lab added later, show under All only.
+- A search for a group's name, in either language, finds its labs.
