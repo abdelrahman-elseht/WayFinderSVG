@@ -1,6 +1,8 @@
 // D173: the pure maths of turning the map: the twist threshold, wrap-around, and roof names and logos turning over with a margin.
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_AZIMUTH, FLIP_MARGIN, TWIST_START, createTwist, nextFlip, nextQuarter, turnQuad, turnRoofQuads, wrapAngle } from '../../apps/web/components/map-render/mapTurn';
+import { FIT_FILL, buildingFit } from '../../apps/web/components/map-render/sceneModel';
+import { defaultRefPx } from '../../apps/web/components/map-render/roofPlan';
+import { DEFAULT_AZIMUTH, FLIP_MARGIN, TWIST_START, createTwist, homeView, inHomeView, nextFlip, onlyTurned, nextQuarter, turnQuad, turnRoofQuads, wrapAngle } from '../../apps/web/components/map-render/mapTurn';
 import type { RoofLabelLayout } from '../../apps/web/components/map-render/roofTextLayout';
 
 const deg = Math.PI / 180;
@@ -45,5 +47,46 @@ describe('map turn maths', () => {
     expect(turnRoofQuads(position, quads, at(181), [0, 0], 100)).toBe(false);
     turnRoofQuads(position, quads, at(0), [0, 0], 100);
     expect(position).toEqual(start);
+  });
+});
+
+describe('the whole view of a turned map', () => {
+  // A building four times wider than deep.
+  const blocks = [{ polygon: [[0, 0], [4000, 0], [4000, 1000], [0, 1000]], height: .5 }] as unknown as Parameters<typeof homeView>[0];
+  const center: [number, number] = [2000, 500]; const fallback = { width: 45, height: 25 };
+  const areas = [{ width: 1300, height: 600 }, { width: 600, height: 1300 }];
+  /** The building's size on screen, in px. */
+  const size = (zoom: number, azimuth: number) => { const fit = buildingFit(blocks, center, 100, azimuth)!; return [fit.width * FIT_FILL * zoom, fit.height * FIT_FILL * zoom]; };
+  it('is exactly the default view at the default direction, and again a full turn later', () => {
+    for (const area of areas) for (const azimuth of [DEFAULT_AZIMUTH, at(360)]) {
+      const fit = buildingFit(blocks, center)!;
+      expect(homeView(blocks, center, fallback, area, azimuth)).toEqual({ x: fit.x, z: fit.z, zoom: defaultRefPx(fit, area.width, area.height) });
+    }
+  });
+  it('keeps the whole building inside the margin at 45, 90 and 180 degrees, never closer than the default', () => {
+    for (const area of areas) {
+      const most = homeView(blocks, center, fallback, area, DEFAULT_AZIMUTH).zoom;
+      for (const turn of [0, 45, 90, 180]) {
+        const { zoom } = homeView(blocks, center, fallback, area, at(turn)); const [width, height] = size(zoom, at(turn));
+        expect(zoom).toBeLessThanOrEqual(most + 1e-9);
+        expect(width).toBeLessThanOrEqual(area.width * FIT_FILL + 1e-6); expect(height).toBeLessThanOrEqual(area.height * FIT_FILL + 1e-6);
+        // Never smaller than needed: one side reaches the margin, or the default scale caps it.
+        expect(Math.max(width / area.width, height / area.height) > FIT_FILL - 1e-6 || zoom > most - 1e-9).toBe(true);
+      }
+    }
+    expect(homeView(blocks, center, fallback, areas[0], at(90)).zoom).toBeLessThan(homeView(blocks, center, fallback, areas[0], at(0)).zoom);
+  });
+  it('refits from the whole view only: not after zooming in or moving', () => {
+    const home = homeView(blocks, center, fallback, areas[0], DEFAULT_AZIMUTH);
+    expect(inHomeView(home.zoom, home.x, home.z, home)).toBe(true);
+    expect(inHomeView(home.zoom * 1.2, home.x, home.z, home)).toBe(false);
+    expect(inHomeView(home.zoom, home.x + 1, home.z, home)).toBe(false);
+  });
+  it('takes a hand turn with a little finger movement as still whole, and a zoom step or a real move as not', () => {
+    const from = { x: 0, z: 0, zoom: 20 };
+    expect(onlyTurned(20 * 1.06, 1, 1, from, 500)).toBe(true);
+    expect(onlyTurned(20 * 1.2, 0, 0, from, 500)).toBe(false);
+    expect(onlyTurned(20 / 1.2, 0, 0, from, 500)).toBe(false);
+    expect(onlyTurned(20, 5, 0, from, 500)).toBe(false);
   });
 });

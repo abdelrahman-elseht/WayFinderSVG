@@ -28,8 +28,8 @@ import { RoomPopupDriver } from './map-render/RoomPopupDriver';
 import type { PopupBridge } from './room-popup/popupBridge';
 import { PadCamera } from './map-render/PadCamera';
 import type { PadBridge } from './map-render/padBridge';
-import { MapTurn, azimuthOf } from './map-render/MapTurn';
-import { DEFAULT_AZIMUTH, POLAR_ANGLE } from './map-render/mapTurn';
+import { MapTurn, azimuthOf, type TurnFraming } from './map-render/MapTurn';
+import { DEFAULT_AZIMUTH, POLAR_ANGLE, atDefault, homeView, inHomeView, onlyTurned, type HomeView } from './map-render/mapTurn';
 import { MAP_MAX_ZOOM, MAP_MIN_ZOOM } from './map-render/padModel';
 // Loaded only when Follow view first plays; off, nothing of it ships or runs.
 const FollowCamera = lazy(() => import('./map-render/FollowCamera').then(module => ({ default: module.FollowCamera })));
@@ -209,25 +209,79 @@ function Scene(props: Props & { free: Area | null }) {
   const fit = useMemo(() => buildingFit(blocks, center) ?? { ...viewBoxExtent(floor.viewBox), x: 0, z: 0 }, [blocks, center, floor.viewBox]);
   const fitZoom = defaultRefPx(fit, area.width, area.height) * (props.margin ?? 1);
   const minZoom = Math.max(MAP_MIN_ZOOM, fitZoom * MIN_ZOOM_OF_FIT);
+  // D173: the whole-building view from any direction; from the default direction it is exactly `fit` and `fitZoom`.
+  const home = useCallback((azimuth: number): HomeView => {
+    const view = homeView(blocks, center, viewBoxExtent(floor.viewBox), area, azimuth, props.margin ?? 1);
+    return { ...view, zoom: Math.min(MAP_MAX_ZOOM, Math.max(MAP_MIN_ZOOM, view.zoom)) };
+  }, [blocks, center, floor.viewBox, area, props.margin]);
+  const azimuthNow = () => azimuthOf(camera, controls.current?.target);
+  /** The zoom-out limit; a turned whole view may be smaller than the default one, so it goes down with it. */
+  const zoomFloor = (azimuth: number) => atDefault(azimuth) ? minZoom : Math.max(MAP_MIN_ZOOM, Math.min(fitZoom, home(azimuth).zoom) * MIN_ZOOM_OF_FIT);
   const baseZoom = routeFrame ? Math.min(area.width / routeFrame.width, area.height / routeFrame.height) : fitZoom;
-  const appliedZoom = useRef<{ base: number; zoom: number; frame: unknown } | null>(null);
+  const appliedZoom = useRef<{ base: number; zoom: number; frame: unknown; home: typeof home } | null>(null);
   useLayoutEffect(() => {
     const orthographic = camera as THREE.OrthographicCamera;
     const last = appliedZoom.current;
     // Only a new route frame or the zoom buttons set the zoom. A canvas resize alone keeps what the visitor has zoomed to (scaled with the canvas), so a layout change never snaps the map back out.
-    const next = last && last.zoom === zoom && last.frame === routeFrame ? orthographic.zoom * baseZoom / last.base : baseZoom * zoom;
+    // A turned map (D173) goes on from the zoom on screen: it may be the refitted view, or one the turn left as it was.
+    const azimuth = framedReset.current === reset ? azimuthNow() : DEFAULT_AZIMUTH;
+    const turned = !atDefault(azimuth);
+    let next = baseZoom * zoom;
+    if (last && last.frame === routeFrame) {
+      if (last.zoom === zoom) next = orthographic.zoom * (routeFrame ? baseZoom / last.base : home(azimuth).zoom / last.home(azimuth).zoom);
+      else if (turned) next = orthographic.zoom * zoom / last.zoom;
+    } else if (turned && !routeFrame) next = home(azimuth).zoom * zoom;
     // The buttons and the touch/wheel controls share one range (D053): a button never puts the camera below the pinch limit, so the next pinch does not jump.
-    orthographic.zoom = Math.min(MAP_MAX_ZOOM, Math.max(minZoom, next));
-    appliedZoom.current = { base: baseZoom, zoom, frame: routeFrame };
+    const least = zoomFloor(azimuth);
+    if (controls.current) controls.current.minZoom = least;
+    orthographic.zoom = Math.min(MAP_MAX_ZOOM, Math.max(least, next));
+    appliedZoom.current = { base: baseZoom, zoom, frame: routeFrame, home };
     orthographic.updateProjectionMatrix();
-  }, [camera, baseZoom, zoom, routeFrame, minZoom]);
+  }, [camera, baseZoom, zoom, routeFrame, minZoom, home]); // eslint-disable-line react-hooks/exhaustive-deps
   useLayoutEffect(() => {
-    const x = routeFrame ? routeFrame.x : selected ? (selected.centroid[0] - center[0]) / SCALE : fit.x;
-    const z = routeFrame ? routeFrame.z : selected ? (selected.centroid[1] - center[1]) / SCALE : fit.z;
-    const offset = offsetAt(azimuthOf(camera, controls.current?.target));
+    const azimuth = azimuthNow(); const whole = atDefault(azimuth) ? fit : home(azimuth);
+    const x = routeFrame ? routeFrame.x : selected ? (selected.centroid[0] - center[0]) / SCALE : whole.x;
+    const z = routeFrame ? routeFrame.z : selected ? (selected.centroid[1] - center[1]) / SCALE : whole.z;
+    const offset = offsetAt(azimuth);
     controls.current?.target.set(x, 0, z); camera.position.copy(offset).add(new THREE.Vector3(x, 0, z)); camera.lookAt(x, 0, z); controls.current?.update();
   }, [selectedId, camera, center, routeFrame, fit]);
-  useEffect(() => { controls.current?.target.set(fit.x, 0, fit.z); camera.position.copy(CAMERA_OFFSET).add(new THREE.Vector3(fit.x, 0, fit.z)); camera.lookAt(fit.x, 0, fit.z); controls.current?.update(); }, [reset, camera]); // eslint-disable-line react-hooks/exhaustive-deps
+  const resetSeen = useRef(reset);
+  useEffect(() => {
+    controls.current?.target.set(fit.x, 0, fit.z); camera.position.copy(CAMERA_OFFSET).add(new THREE.Vector3(fit.x, 0, fit.z)); camera.lookAt(fit.x, 0, fit.z);
+    // A reset is exactly the default view, also in scale (a turn may have refitted it). Not on mount.
+    if (resetSeen.current !== reset && !routeFrame) {
+      const orthographic = camera as THREE.OrthographicCamera;
+      if (controls.current) controls.current.minZoom = minZoom;
+      orthographic.zoom = Math.min(MAP_MAX_ZOOM, Math.max(minZoom, fitZoom * zoom)); orthographic.updateProjectionMatrix(); invalidate();
+    }
+    resetSeen.current = reset;
+    controls.current?.update();
+  }, [reset, camera]); // eslint-disable-line react-hooks/exhaustive-deps
+  // D173: what the "Turn the map" button asks before it turns and does after each step (map-render/MapTurn.tsx).
+  const framing = useRef<TurnFraming | null>(null);
+  const held = useRef<HomeView | null>(null); // the whole view a twist or right drag began from
+  const wholeNow = () => {
+    const target = controls.current?.target; const { zoom: now } = camera as THREE.OrthographicCamera;
+    if (!target || routeFrame || selected) return null;
+    if (inHomeView(now, target.x, target.z, home(azimuthNow()))) return { x: target.x, z: target.z, zoom: now };
+    return held.current && onlyTurned(now, target.x, target.z, held.current, Math.min(area.width, area.height)) ? held.current : null;
+  };
+  framing.current = {
+    isHome: () => !!wholeNow(),
+    hold: () => { held.current = wholeNow(); },
+    settle: refit => {
+      const current = controls.current; if (!current) return;
+      const orthographic = camera as THREE.OrthographicCamera; const azimuth = azimuthNow();
+      held.current = null;
+      if (refit && !routeFrame && !selected) {
+        const view = home(azimuth);
+        current.target.set(view.x, 0, view.z); camera.position.copy(offsetAt(azimuth)).add(current.target); camera.lookAt(current.target);
+        orthographic.zoom = view.zoom; orthographic.updateProjectionMatrix();
+      }
+      current.minZoom = Math.min(orthographic.zoom, zoomFloor(azimuth));
+      current.update();
+    },
+  };
   useFrame(() => {
     // The tip is the end of the revealed route, written by RouteLine every frame while playing.
     if (!live || !followCamera || followView || !routeTip.valid) return;
@@ -275,7 +329,7 @@ function Scene(props: Props & { free: Area | null }) {
     {props.padBridge && <PadCamera bridge={props.padBridge} controls={controls} center={center} width={width} depth={depth} cameraOffset={CAMERA_OFFSET} disabled={followMounted} />}
     <OrbitControls ref={controls} enabled={!followMounted} minPolarAngle={POLAR_ANGLE} maxPolarAngle={POLAR_ANGLE} enableDamping={false} minZoom={minZoom} maxZoom={MAP_MAX_ZOOM} mouseButtons={{ LEFT: THREE.MOUSE.PAN, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.ROTATE }} touches={{ ONE: THREE.TOUCH.PAN, TWO: THREE.TOUCH.DOLLY_PAN }} />
     <PinchGuard controls={controls} />
-    <MapTurn controls={controls} turn={props.turn ?? 0} reset={reset} reducedMotion={props.reducedMotion ?? false} disabled={followMounted} minPinchGap={PINCH_MIN_GAP} />
+    <MapTurn controls={controls} framing={framing} turn={props.turn ?? 0} reset={reset} reducedMotion={props.reducedMotion ?? false} disabled={followMounted} minPinchGap={PINCH_MIN_GAP} />
     <FollowZoomInput enabled={followMounted} scale={followZoom} onChange={invalidate} />
   </>;
 }

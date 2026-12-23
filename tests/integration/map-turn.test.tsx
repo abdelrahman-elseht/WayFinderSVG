@@ -38,12 +38,12 @@ it('has one turn button that counts presses, the reset button that asks for the 
 });
 
 describe('the scene step', () => {
-  const mount = (reducedMotion: boolean) => {
+  const mount = (reducedMotion: boolean, framing?: { current: { isHome(): boolean; hold(): void; settle(refit: boolean): void } }) => {
     const camera = new THREE.OrthographicCamera(); const target = new THREE.Vector3(1, 0, 2);
     camera.position.set(6, 30, 24); camera.lookAt(target);
     scene.camera = camera; scene.canvas = document.createElement('canvas');
     const controls = { current: { target, update: () => {} } };
-    const hook = renderHook(props => MapTurn({ controls: controls as never, disabled: false, minPinchGap: 64, reducedMotion, ...props }), { initialProps: { turn: 0, reset: 0 } });
+    const hook = renderHook(props => MapTurn({ controls: controls as never, disabled: false, minPinchGap: 64, reducedMotion, framing, ...props }), { initialProps: { turn: 0, reset: 0 } });
     return { hook, angle: () => azimuthOf(camera, target) - DEFAULT_AZIMUTH, target, camera };
   };
   it('turns 45 degrees at once with reduced motion, about the same point and at the same height', () => {
@@ -65,5 +65,25 @@ describe('the scene step', () => {
     view.hook.rerender({ turn: 2, reset: 0 }); view.hook.rerender({ turn: 2, reset: 1 });
     now = 2000; scene.frame();
     expect(view.angle()).toBeCloseTo(TURN_STEP);
+  });
+  it('notes the view a right drag or a second finger begins from, not a left press or one finger', () => {
+    const hold = vi.fn(); mount(true, { current: { isHome: () => true, hold, settle: () => {} } });
+    const canvas = scene.canvas as HTMLCanvasElement;
+    const press = (init: Record<string, unknown>) => { const event = new Event('pointerdown', { bubbles: true }); Object.assign(event, init); canvas.dispatchEvent(event); };
+    press({ pointerType: 'mouse', button: 0 }); press({ pointerType: 'touch', pointerId: 1, clientX: 0, clientY: 0 });
+    expect(hold).not.toHaveBeenCalled();
+    press({ pointerType: 'touch', pointerId: 2, clientX: 200, clientY: 0 });
+    expect(hold).toHaveBeenCalledTimes(1);
+    press({ pointerType: 'mouse', button: 2 });
+    expect(hold).toHaveBeenCalledTimes(2);
+  });
+  it('refits the whole view with the turn, and leaves a zoomed-in one as it is', () => {
+    for (const whole of [true, false]) {
+      const settle = vi.fn();
+      const view = mount(true, { current: { isHome: () => whole, hold: () => {}, settle } });
+      view.hook.rerender({ turn: 1, reset: 0 });
+      expect(settle.mock.calls).toEqual([[whole]]);
+      view.hook.unmount();
+    }
   });
 });

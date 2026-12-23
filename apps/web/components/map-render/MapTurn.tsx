@@ -1,6 +1,7 @@
 'use client';
 // Owns: turning the map about the vertical axis inside the canvas (D173): the two-finger twist, the eased step of the "Turn the map" button,
 // no browser menu on the right button (OrbitControls turns on that drag, ../FloorMap.tsx), and turning about the middle of the free part.
+// A button press that starts from the whole-building view refits it in the same eased step (`framing`); twist and drag only turn, and a press after them still refits.
 // It only writes the camera and the controls target: no React state, and a frame is asked for only while something moves.
 // Does not own: the maths (mapTurn.ts), pan and zoom (OrbitControls), the Low reach pad (PadCamera.tsx) or Follow view (FollowCamera.tsx).
 import { useEffect, useRef, type RefObject } from 'react';
@@ -17,13 +18,17 @@ export function azimuthOf(camera: THREE.Camera, target: THREE.Vector3 | undefine
   return Math.atan2(camera.position.x - (target?.x ?? 0), camera.position.z - (target?.z ?? 0));
 }
 
-export function MapTurn({ controls, turn, reset, reducedMotion, disabled, minPinchGap }: {
+/** The Scene's whole-building framing: whether the camera shows it now, and put it there again for the camera's new direction. */
+export interface TurnFraming { isHome(): boolean; /** A hand turn begins: remember whether the whole building was in view. */ hold(): void; settle(refit: boolean): void }
+
+export function MapTurn({ controls, framing, turn, reset, reducedMotion, disabled, minPinchGap }: {
+  framing?: RefObject<TurnFraming | null>;
   controls: RefObject<OrbitControlsType | null>; /** Count of presses of the button. */ turn: number; reset: number; reducedMotion: boolean;
   /** True while the Follow view chase camera owns the screen. */ disabled: boolean; /** Closer touches are a ghost contact, not a second finger. */ minPinchGap: number;
 }) {
   const { camera, gl, invalidate } = useThree();
   const disabledRef = useRef(disabled); disabledRef.current = disabled;
-  const run = useRef<{ total: number; done: number; startedAt: number } | null>(null);
+  const run = useRef<{ total: number; done: number; startedAt: number; refit: boolean } | null>(null);
   const seen = useRef(turn);
 
   /** Slides the target along the line of sight down to the floor (the same picture), so a turn keeps the middle of the view where it is. */
@@ -47,9 +52,11 @@ export function MapTurn({ controls, turn, reset, reducedMotion, disabled, minPin
     const previous = seen.current; seen.current = turn;
     if (turn === previous || disabledRef.current) return;
     const angle = (turn - previous) * TURN_STEP;
-    if (reducedMotion) { turnRef.current(angle); return; }
+    // Asked before anything moves; a press while one is still running keeps the answer of the first.
+    const refit = run.current ? run.current.refit : (groundRef.current(), framing?.current?.isHome() ?? false);
+    if (reducedMotion) { turnRef.current(angle); framing?.current?.settle(refit); return; }
     // A press while one is still running adds to what is left of it.
-    run.current = { total: angle + (run.current ? run.current.total - run.current.done : 0), done: 0, startedAt: performance.now() };
+    run.current = { total: angle + (run.current ? run.current.total - run.current.done : 0), done: 0, startedAt: performance.now(), refit };
     invalidate();
   }, [turn, reducedMotion, invalidate]);
   useEffect(() => { run.current = null; }, [reset]);
@@ -59,6 +66,7 @@ export function MapTurn({ controls, turn, reset, reducedMotion, disabled, minPin
     const progress = (performance.now() - move.startedAt) / PAD_STEP.durationMs;
     const at = move.total * easeOut(progress);
     turnRef.current(at - move.done); move.done = at;
+    framing?.current?.settle(move.refit);
     if (progress >= 1) run.current = null;
     invalidate();
   });
@@ -68,9 +76,10 @@ export function MapTurn({ controls, turn, reset, reducedMotion, disabled, minPin
     let twist: ReturnType<typeof createTwist> | null = null;
     const pair = () => { const [a, b] = [...points.values()]; return points.size === 2 && Math.hypot(b[0] - a[0], b[1] - a[1]) >= minPinchGap ? Math.atan2(b[1] - a[1], b[0] - a[0]) : null; };
     const down = (event: PointerEvent) => {
-      if (event.pointerType !== 'touch') { if (event.button === 2) groundRef.current(); return; }
+      if (event.pointerType !== 'touch') { if (event.button === 2) { groundRef.current(); framing?.current?.hold(); } return; }
       points.set(event.pointerId, [event.clientX, event.clientY]);
       const angle = pair(); twist = angle === null ? null : createTwist(angle);
+      if (twist) { groundRef.current(); framing?.current?.hold(); }
     };
     const move = (event: PointerEvent) => {
       if (!points.has(event.pointerId)) return;
@@ -83,6 +92,6 @@ export function MapTurn({ controls, turn, reset, reducedMotion, disabled, minPin
     host.addEventListener('pointerdown', down, true); host.addEventListener('contextmenu', menu);
     window.addEventListener('pointermove', move, true); window.addEventListener('pointerup', up, true); window.addEventListener('pointercancel', up, true);
     return () => { host.removeEventListener('pointerdown', down, true); host.removeEventListener('contextmenu', menu); window.removeEventListener('pointermove', move, true); window.removeEventListener('pointerup', up, true); window.removeEventListener('pointercancel', up, true); };
-  }, [gl, minPinchGap]);
+  }, [gl, minPinchGap, framing]);
   return null;
 }
