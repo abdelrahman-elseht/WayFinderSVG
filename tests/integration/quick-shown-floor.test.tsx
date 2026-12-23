@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// D-academy-3: a quick button searches the floor on the screen first, and says so when the route has to leave it; the start does not change.
+// D-academy-3: a quick button goes to the floor on the screen; when that floor has none it asks first, and starts nothing until a choice. The start does not change.
 import React from 'react';
 import { readFileSync } from 'node:fs';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
@@ -18,24 +18,29 @@ vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn(), replace: 
 vi.mock('next/dynamic', () => ({ default: () => () => <div /> }));
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 
-function mount() {
+function mount({ hideSecondToilets = false } = {}) {
   vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener() {}, removeEventListener() {} }));
   vi.stubGlobal('requestAnimationFrame', () => 1); vi.stubGlobal('cancelAnimationFrame', () => {});
   globalThis.ResizeObserver = class { observe() {} unobserve() {} disconnect() {} } as unknown as typeof ResizeObserver;
   const bundles: FloorBundle[] = ([[gf, gfGraph, gfContent], [first, firstGraph, firstContent], [second, secondGraph, secondContent]] as const)
     .map(([floor, graph, content], at) => validateFloorBundle(structuredClone(floor), structuredClone(graph), structuredClone(content), { allowUnsafeGeometry: at < 2 }));
+  // A hidden room is never offered: a name the listing rules hide takes the Second Floor toilets out, for the two-choice question.
+  if (hideSecondToilets) for (const room of bundles[2].floorData.rooms) if (['B03-02-S-06', 'B03-02-S-07'].includes(room.id)) room.name = { en: 'Store', ar: 'مخزن' };
   render(<WayfindingApp floorData={bundles[0].floorData} graph={bundles[0].graph} contents={bundles[0].contents as RoomContent[]} floorBundles={bundles}
     routeGraph={multiFloorNavigation(bundles)} floorOptions={bundles.map(bundle => bundle.floorData.floor)}
     audioService={{ speak: vi.fn(), stop: vi.fn(), setMuted: vi.fn(), isSupported: () => true }} />);
 }
 const press = async (id: string) => { await act(async () => { fireEvent.click(screen.getAllByTestId(id)[0]); }); };
 const showFloor = async (id: string) => { await press(`floor-${id}`); };
-const notice = () => screen.queryByTestId('quick-notice')?.textContent ?? '';
+const question = () => screen.queryAllByTestId('quick-ask-sentence')[0]?.textContent ?? '';
+const choices = () => [...(screen.queryAllByTestId('quick-ask')[0]?.querySelectorAll('.quick-ask-choices button') ?? [])].map(button => button.textContent);
 const destination = () => (screen.getByTestId('destination-select') as HTMLSelectElement).value;
 const start = () => (screen.getByTestId('start-select') as HTMLSelectElement).value;
 const chooseLift = async () => { const lift = screen.queryByTestId('transition-choice-elevator'); if (lift) await act(async () => { fireEvent.click(lift); }); };
-const NONE = 'There is no women’s prayer room on Second Floor. The nearest one is on First Floor.';
-const NONE_AR = 'لا يوجد مصلى للسيدات في الدور الثاني. أقرب مصلى في الدور الأول.';
+const NONE = 'There is no women’s prayer room on Second Floor.';
+const NONE_AR = 'لا يوجد مصلى للسيدات في الدور الثاني.';
+const ask = async () => { await showFloor('02'); await press('quick-prayer-women'); await waitFor(() => expect(question()).toBe(NONE)); };
+const noRoute = () => { expect(destination()).toBe(''); expect(screen.queryByTestId('route-card')).toBeNull(); expect(screen.queryByTestId('transition-choice-dialog')).toBeNull(); };
 
 describe('quick buttons and the shown floor', () => {
   it('has four buttons with every floor listed, named in both languages', () => {
@@ -46,46 +51,79 @@ describe('quick buttons and the shown floor', () => {
     expect([...row.querySelectorAll('button')].map(button => button.textContent)).toEqual(['حمام رجال', 'حمام سيدات', 'مصلى الرجال', 'مصلى السيدات']);
   });
   for (const [floor, kind] of [['GF', 'toilet-men'], ['01', 'toilet-men'], ['01', 'toilet-women'], ['GF', 'prayer-men'], ['01', 'prayer-women'], ['02', 'toilet-men'], ['02', 'toilet-women']]) {
-    it(`goes to the ${kind} of shown floor ${floor}, with nothing to explain`, async () => {
+    it(`goes to the ${kind} of shown floor ${floor}, with no question`, async () => {
       mount(); if (floor !== 'GF') await showFloor(floor);
       await press(`quick-${kind}`);
       await waitFor(() => expect(destination()).toContain(`B03-${floor}-`));
-      expect(notice()).toBe(''); expect(start()).toBe('');
+      expect(screen.queryByTestId('quick-ask')).toBeNull(); expect(start()).toBe('');
     });
   }
-  it('sends a man looking at First Floor down to the men’s prayer room, and says so', async () => {
+  it('asks a man looking at First Floor, then goes down to the men’s prayer room', async () => {
     mount(); await showFloor('01'); await press('quick-prayer-men');
-    await waitFor(() => expect(notice()).toBe('There is no men’s prayer room on First Floor. The nearest one is on Ground Floor.'));
-    expect(destination()).toBe('B03-GF-G-33'); expect(start()).toBe('');
+    await waitFor(() => expect(question()).toBe('There is no men’s prayer room on First Floor.'));
+    noRoute();
+    expect(choices()).toEqual(['Go to the nearest · Ground Floor']);
+    await press('quick-ask-choice-0');
+    await waitFor(() => expect(destination()).toBe('B03-GF-G-33'));
+    expect(screen.queryByTestId('quick-ask')).toBeNull(); expect(start()).toBe('');
   });
-  it('says in the lift question, then on the route card and aloud, that the route leaves the shown floor; End drops it', async () => {
-    mount(); await showFloor('02'); await press('quick-prayer-women');
-    await waitFor(() => expect(notice()).toBe(NONE));
-    expect(screen.getByTestId('transition-choice-dialog').getAttribute('aria-describedby')).toContain('transition-choice-notice');
-    await chooseLift();
-    expect(screen.getByTestId('route-card').querySelector('[data-testid=quick-notice]')!.textContent).toBe(NONE);
-    expect(screen.getByTestId('live-status').textContent).toContain(NONE);
-    expect(destination()).toBe('B03-01-F-39'); expect(start()).toBe('');
+  it('asks first with one button, says it once, translates it, and the choice leads to the lift question and a plain route card', async () => {
+    mount(); await ask(); noRoute();
+    expect(choices()).toEqual(['Go to the nearest · First Floor']);
+    const group = screen.getAllByTestId('quick-ask')[0];
+    expect(group.getAttribute('role')).toBe('group');
+    expect(document.getElementById(group.getAttribute('aria-labelledby')!)!.textContent).toBe(NONE);
+    expect(screen.getByTestId('live-status').textContent!.split(NONE).length).toBe(2);
+    expect(group.querySelector('[aria-live]')).toBeNull();
     fireEvent.click(otherLanguage());
-    expect(notice()).toBe(NONE_AR);
-    await act(async () => { fireEvent.click(screen.getByTestId('route-end')); });
-    expect(notice()).toBe(''); expect(screen.getByTestId('live-status').textContent).not.toContain('مصلى');
+    expect(question()).toBe(NONE_AR); expect(choices()).toEqual(['اذهب إلى الأقرب · الدور الأول']);
+    expect(screen.getAllByTestId('quick-ask-close')[0].getAttribute('aria-label')).toBe('إغلاق السؤال');
+    await press('quick-ask-choice-0');
+    await waitFor(() => expect(screen.getByTestId('transition-choice-dialog').textContent).not.toContain('مصلى للسيدات في الدور الثاني'));
+    await chooseLift();
+    expect(destination()).toBe('B03-01-F-39');
+    expect(screen.getByTestId('route-card').textContent).not.toContain('لا يوجد');
+    expect(screen.getByTestId('live-status').textContent).not.toContain('لا يوجد');
   });
-  it('is dropped by the next choice and by Reset', async () => {
-    mount(); await showFloor('02'); await press('quick-prayer-women');
-    await waitFor(() => expect(notice()).toBe(NONE));
+  it('offers two buttons when the nearest to the visitor and to the shown floor differ', async () => {
+    mount({ hideSecondToilets: true }); await showFloor('02'); await press('quick-toilet-men');
+    await waitFor(() => expect(question()).toBe('There is no men’s toilet on Second Floor.'));
+    noRoute();
+    expect(choices()).toEqual(['Nearest to you · Ground Floor', 'Nearest to Second Floor · First Floor']);
+    fireEvent.click(otherLanguage());
+    expect(choices()).toEqual(['الأقرب إليك · الدور الأرضي', 'الأقرب إلى الدور الثاني · الدور الأول']);
+    await press('quick-ask-choice-1');
     await chooseLift();
-    await act(async () => { fireEvent.change(screen.getByTestId('destination-select'), { target: { value: 'B03-GF-G-05' } }); });
-    expect(screen.getByTestId('live-status').textContent).not.toContain('There is no');
+    await waitFor(() => expect(destination()).toMatch(/^B03-01-F-(24|44)$/));
+  });
+  it('takes the first button to the visitor’s own floor', async () => {
+    mount({ hideSecondToilets: true }); await showFloor('02'); await press('quick-toilet-men');
+    await waitFor(() => expect(choices()).toHaveLength(2));
+    await press('quick-ask-choice-0');
+    await waitFor(() => expect(destination()).toMatch(/^B03-GF-G-(13|42)$/));
+  });
+  it('takes the focus when opened by keyboard; Escape and the close button give it back to the pressed button', async () => {
+    mount(); await ask(); // fireEvent.click has detail 0: a keyboard press
+    expect(screen.getAllByTestId('quick-ask-choice-0')).toContain(document.activeElement);
+    await act(async () => { fireEvent.keyDown(document.activeElement!, { key: 'Escape' }); });
+    expect(screen.queryByTestId('quick-ask')).toBeNull(); noRoute();
+    expect(screen.getAllByTestId('quick-prayer-women')).toContain(document.activeElement);
+    await press('quick-prayer-women');
+    await waitFor(() => expect(question()).toBe(NONE));
+    await press('quick-ask-close');
+    expect(screen.queryByTestId('quick-ask')).toBeNull();
+    expect(screen.getAllByTestId('quick-prayer-women')).toContain(document.activeElement);
+  });
+  it('closes on a floor change, the search, a chosen place and Reset', async () => {
+    mount();
+    const gone = () => { expect(screen.queryByTestId('quick-ask')).toBeNull(); expect(screen.getByTestId('live-status').textContent).not.toContain('prayer room on'); };
+    await ask(); await showFloor('01'); gone();
+    await ask(); await act(async () => { fireEvent.change(screen.getByTestId('destination-select'), { target: { value: 'B03-GF-G-05' } }); }); gone();
     await act(async () => { fireEvent.click(screen.getByTestId('route-end')); });
-    await showFloor('02'); await press('quick-prayer-women');
-    await waitFor(() => expect(notice()).toBe(NONE));
-    await chooseLift();
-    await act(async () => { a11yStore.set({ lowReach: true }); }); // Low reach keeps Reset in the header while a route is shown
-    expect(screen.getByTestId('live-status').textContent).toContain(NONE);
-    await act(async () => { fireEvent.click(screen.getByTestId('reset-kiosk')); });
-    expect(screen.getByTestId('live-status').textContent).not.toContain('There is no');
-    a11yStore.set({ lowReach: false });
+    await ask(); await press('reset-kiosk'); gone(); noRoute();
+    await ask(); await press('search-open'); gone();
+    await ask();
+    await act(async () => { fireEvent.click([...document.querySelectorAll<HTMLElement>('[data-testid=room-directory] [data-room-id]')][0]); }); gone();
   });
 });
 

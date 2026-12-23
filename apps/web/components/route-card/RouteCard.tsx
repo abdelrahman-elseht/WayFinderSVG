@@ -31,7 +31,6 @@ export interface RouteCardProps {
   reducedMotion: boolean;
   /** The route ends at the mapped end of the drawing: the card says so at once, and never says the visitor has arrived. */ partial: boolean;
   notes: RouteNotes;
-  /** Why a quick button leads off the floor that was shown; shown until arrival. */ notice?: string;
   wholeMap: boolean;
   /** The progress line, while there is playback. */ scrubber: ReactNode;
   onToggle: () => void; onReplay: () => void; onWholeMap: () => void;
@@ -113,7 +112,6 @@ export function RouteCard(props: RouteCardProps) {
     {ready && props.scrubber}
     {ready && <RouteSteps id="route-all-steps" open={open} language={language} steps={steps} index={index} current={phase !== 'idle'} partial={partial} notes={props.notes} placeName={props.placeName} />}
     {partial && ready && <p className="route-partial-notice" data-testid="partial-route-note">{t(language, 'partialRouteNote')}</p>}
-    {props.notice && !arrived && <p className="route-quick-notice" data-testid="quick-notice">{props.notice}</p>}
     <div className="route-main">
       <span className="route-arrow" aria-hidden="true"><Turn className={turn} /></span>
       <div className="route-head">

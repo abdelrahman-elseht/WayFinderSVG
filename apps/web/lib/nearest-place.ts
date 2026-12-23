@@ -1,5 +1,5 @@
-// Owns: which of several places a quick button goes to, by the length of the route the app would draw from the start: the floor the visitor is
-// looking at first, and only when none there can be reached, the floor nearest to it (a tie by the shortest way, through any lift or escalator the app would offer).
+// Owns: which of several places a quick button can offer, by the length of the route the app would draw from the start (through any lift or escalator the app would offer):
+// `shown` is on the floor on the screen, else the floor nearest to it (a tie by the shortest way); `visitor` is on the start's floor, else the shortest way of all.
 // Does not own: which places are candidates (quick-places.ts), the route search (route-prep.ts) or the lift/escalator question (WayfindingApp.tsx).
 // Tests: tests/unit/nearest-place.test.ts
 import type { FloorBundle, NavigationGraph, Room } from '@wayfinding/map-engine';
@@ -8,10 +8,10 @@ import { multiFloorNavigation, reviewedLiftPair, routeGraphForTransition } from 
 
 export type NearPlace = Pick<Room, 'id' | 'floorId' | 'doorNodeId'>;
 
-export function nearestPlace<T extends NearPlace>({ bundles, suppliedRouteGraph, startFloorId, shownFloorId, startNode, places, accessibleOnly }: {
+export function nearestPlaces<T extends NearPlace>({ bundles, suppliedRouteGraph, startFloorId, shownFloorId, startNode, places, accessibleOnly }: {
   /** The start's floor, the shown floor and every candidate's floor. */ bundles: readonly FloorBundle[]; suppliedRouteGraph?: NavigationGraph;
   startFloorId: string; /** The floor on the screen. */ shownFloorId: string; startNode: string | null; places: readonly T[]; accessibleOnly: boolean;
-}): T | null {
+}): { shown: T; visitor: T } | null {
   if (!startNode) return null;
   const bundle = (id: string) => bundles.find(item => item.floorData.floor.id === id);
   const distance = (place: T): number => {
@@ -31,6 +31,10 @@ export function nearestPlace<T extends NearPlace>({ bundles, suppliedRouteGraph,
   };
   const level = (id: string) => bundle(id)?.floorData.floor.level ?? Infinity;
   const floorsAway = (place: T) => place.floorId === shownFloorId ? 0 : Math.abs(level(place.floorId) - level(shownFloorId));
-  return places.map(place => ({ place, length: distance(place) })).filter(item => item.length < Infinity)
-    .sort((a, b) => floorsAway(a.place) - floorsAway(b.place) || a.length - b.length)[0]?.place ?? null;
+  const reachable = places.map(place => ({ place, length: distance(place) })).filter(item => item.length < Infinity);
+  if (!reachable.length) return null;
+  const elsewhere = (place: T) => place.floorId === startFloorId ? 0 : 1;
+  const shown = [...reachable].sort((a, b) => floorsAway(a.place) - floorsAway(b.place) || a.length - b.length)[0].place;
+  const visitor = [...reachable].sort((a, b) => elsewhere(a.place) - elsewhere(b.place) || a.length - b.length)[0].place;
+  return { shown, visitor };
 }

@@ -36,12 +36,12 @@
 /* The keyboard ring is on the thumb, not around the whole touch area, which would cover the text under the line. */
 .route-card .scrubber-hit:focus-visible{outline:none}
 .route-card .scrubber-hit:focus-visible .scrubber-thumb{outline:var(--rc-ring) solid var(--brand);outline-offset:var(--rc-ring)}
-.route-card :is(.route-partial-notice,.route-quick-notice){margin:0 calc(var(--rc-pad) * var(--rc-u)) calc(var(--rc-gap-s) * var(--rc-u));padding:calc(var(--rc-gap-s) * var(--rc-u)) calc(var(--rc-gap) * var(--rc-u) / 2);border:0;border-radius:calc(var(--rc-gap-s) * var(--rc-u));background:var(--rc-note-bg);color:var(--brand-navy);font-size:calc(var(--rc-fs-note) * var(--rc-u) * var(--a11y-text,1))}
+.route-card .route-partial-notice{margin:0 calc(var(--rc-pad) * var(--rc-u)) calc(var(--rc-gap-s) * var(--rc-u));padding:calc(var(--rc-gap-s) * var(--rc-u)) calc(var(--rc-gap) * var(--rc-u) / 2);border:0;border-radius:calc(var(--rc-gap-s) * var(--rc-u));background:var(--rc-note-bg);color:var(--brand-navy);font-size:calc(var(--rc-fs-note) * var(--rc-u) * var(--a11y-text,1))}
 .route-card .closure-line{margin-block:calc(var(--rc-gap-s) * var(--rc-u)) 0}
 .route-main{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:calc(var(--rc-gap) * var(--rc-u));padding:calc(var(--rc-gap) * var(--rc-u) * .75) calc(var(--rc-pad) * var(--rc-u))}
 /* The line's touch area already gives the room above. */
 .route-card .route-scrubber~.route-main{padding-block-start:0}
-.route-card :is(.route-partial-notice,.route-quick-notice)~.route-main,.route-card .closure-line~.route-main{padding-block-start:calc(var(--rc-gap-s) * var(--rc-u))}
+.route-card .route-partial-notice~.route-main,.route-card .closure-line~.route-main{padding-block-start:calc(var(--rc-gap-s) * var(--rc-u))}
 .route-arrow{display:grid;place-items:center;align-self:center;width:calc(var(--rc-arrow) * var(--rc-u));height:calc(var(--rc-arrow) * var(--rc-u));border-radius:calc(var(--rc-radius) * var(--rc-u) * .75);background:var(--green);color:var(--rc-on)}
 .route-card:is(.failed,.finding) .route-arrow{background:var(--brand-soft);color:var(--brand-navy)}
 .route-arrow svg{width:calc(var(--rc-arrow-icon) * var(--rc-u));height:calc(var(--rc-arrow-icon) * var(--rc-u))}

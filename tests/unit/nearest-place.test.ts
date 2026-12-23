@@ -1,7 +1,7 @@
 // The quick buttons: the nearest place by the length of the route from the start, the shown floor first, on the real B03 floors.
 import { describe, expect, it } from 'vitest';
 import { createMapRegistry, type FloorBundle, type Room } from '@wayfinding/map-engine';
-import { nearestPlace } from '../../apps/web/lib/nearest-place';
+import { nearestPlaces } from '../../apps/web/lib/nearest-place';
 import { QUICK_KINDS, quickRooms } from '../../apps/web/lib/quick-places';
 import { findRouteCached } from '../../apps/web/lib/route-prep';
 import floor from '../../data/buildings/B03/GF.json';
@@ -23,9 +23,19 @@ const bundles: FloorBundle[] = ['GF', '01', '02'].map(id => registry.getFloor('B
 const rooms: Room[] = bundles.flatMap(bundle => bundle.floorData.rooms);
 const entrance = bundles[0].floorData.rooms.find(room => room.id === 'B03-GF-G-05')!.doorNodeId!;
 const near = (startFloorId: string, startNode: string | null, places: readonly Room[], accessibleOnly = false, shownFloorId = startFloorId) =>
-  nearestPlace({ bundles, startFloorId, shownFloorId, startNode, places, accessibleOnly });
+  nearestPlaces({ bundles, startFloorId, shownFloorId, startNode, places, accessibleOnly })?.shown ?? null;
 
-describe('nearestPlace', () => {
+describe('nearestPlaces', () => {
+  const both = (shownFloorId: string, places: readonly Room[]) => nearestPlaces({ bundles, startFloorId: 'GF', shownFloorId, startNode: entrance, places, accessibleOnly: false })!;
+  it('offers the visitor the start floor first and the shown floor its own neighbour', () => {
+    const tied = quickRooms(rooms, 'toilet-men').filter(room => room.floorId !== '02'); // GF (the start) and 01
+    const answer = both('02', tied);
+    expect([answer.visitor.floorId, answer.shown.floorId]).toEqual(['GF', '01']);
+  });
+  it('offers one room when both answers are the same', () => {
+    const answer = both('02', quickRooms(rooms, 'prayer-women'));
+    expect(answer.visitor.id).toBe(answer.shown.id);
+  });
   it('takes the shortest route on the start floor, for each quick kind, from a ground floor door', () => {
     for (const kind of QUICK_KINDS) {
       const all = quickRooms(rooms, kind);
