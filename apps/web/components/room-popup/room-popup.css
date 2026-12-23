@@ -15,7 +15,7 @@
   --rp-fw-bold:700;--rp-fw-regular:400;--rp-lh-name:1.3;--rp-lh-meta:1.35;--rp-lh-text:1.5;--rp-gap-xs:4px;--rp-mark-gap:6px;--rp-mark-pad:8px;--rp-r-round:999px;
   --rp-logo-size:52px;--rp-logo-inset:.16;--rp-logo-line:#DBDBDB;--rp-logo-dark:#17212B;--rp-logo-edge:rgba(91,103,138,.75);--rp-logo-edge-step:.6px;--rp-logo-row:40px;--rp-logo-lr:44px;
   --rp-line-w:1px;--rp-line-w-strong:2px;--rp-z-head:3;--rp-max-h:640px;--rp-dock-photo:38%;--rp-offer-max:40%;--rp-dock-hero:40%;--rp-phone-hero:34%;
-  --rp-mark-bg:#EBCB7E;--rp-mark-ink:#5C4300;
+  --rp-more-fade:24px;--rp-mask:#000;--rp-mark-bg:#EBCB7E;--rp-mark-ink:#5C4300;
 }
 .room-popup,.room-popup-label{position:absolute;left:0;top:0;width:0;height:0;z-index:38;pointer-events:none;transform-origin:0 0;will-change:transform,opacity;--popup-bg:var(--rp-navy);--popup-line:var(--rp-navy);--popup-bw:1px;--rp-zoom:calc(var(--rp-fit,1) * var(--a11y-text,1));--rp-pill-bg:var(--brand)}
 .room-popup-label{z-index:37}
@@ -38,7 +38,13 @@
 .room-popup :is(.rp-more,.rp-btn,.rp-act):focus-visible{outline:3px solid var(--rp-on);outline-offset:2px}
 .room-popup .rp-round:focus-visible{outline:3px solid var(--rp-on);outline-offset:2px;box-shadow:0 0 0 2px var(--rp-navy)}
 .rp-body:where(.room-popup *,.room-popup-label *){display:flex;flex-direction:column;flex:0 1 auto;min-height:0}
-.rp-scroll:where(.room-popup *,.room-popup-label *){flex:0 1 auto;min-height:0;overflow:auto;padding:0 var(--rp-pad)}
+.rp-scroll:where(.room-popup *,.room-popup-label *){flex:0 1 auto;min-height:0;overflow:auto;padding:0 var(--rp-pad);scrollbar-width:none;mask-image:linear-gradient(var(--rp-mask) calc(100% - var(--rp-cut)),transparent);animation:rp-cut linear both;animation-timeline:scroll(self);animation-range:calc(100% - var(--rp-more-fade)) 100%}
+.rp-scroll:where(.room-popup *,.room-popup-label *)::-webkit-scrollbar{display:none}
+/* Scroll-linked, not motion: the reduced-motion switch keeps it. */
+[data-a11y-motion=reduced] .rp-scroll:where(.room-popup *,.room-popup-label *){animation:rp-cut linear both!important;animation-timeline:scroll(self)!important}
+/* The soft fade shows only while text continues below: with nothing to scroll the timeline is inactive and the cut stays 0. */
+@property --rp-cut{syntax:"<length>";inherits:false;initial-value:0px}
+@keyframes rp-cut{from{--rp-cut:24px}to{--rp-cut:0px}}
 .rp-sr:where(.room-popup *,.room-popup-label *){position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .rp-desc:where(.room-popup *,.room-popup-label *){min-width:0}
 .rp-desc-text:where(.room-popup *,.room-popup-label *){margin:0;font-size:var(--rp-fs-body);line-height:1.45;color:var(--rp-on-soft);white-space:pre-wrap;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;line-clamp:3;overflow:hidden}
@@ -53,7 +59,7 @@
 @media(prefers-reduced-motion:reduce){
   .rp-word:where(.room-popup *,.room-popup-label *){transition:none}
 }
-.rp-more:where(.room-popup *,.room-popup-label *){min-width:0;min-height:44px;margin-block:-6px -4px;padding:8px 0;border:0;background:none;color:var(--rp-on);font-size:var(--rp-fs-body);font-weight:700;text-decoration:underline;cursor:pointer}
+.rp-more:where(.room-popup *,.room-popup-label *){min-width:0;min-height:44px;margin-block:-6px 0;padding:8px 0;border:0;background:none;color:var(--rp-on);font-size:var(--rp-fs-body);font-weight:700;text-decoration:underline;cursor:pointer}
 .rp-notes:where(.room-popup *,.room-popup-label *){margin-top:var(--rp-gap-s)}
 .rp-note-hint:where(.room-popup *,.room-popup-label *),.rp-hint-kept:where(.room-popup *,.room-popup-label *){margin:6px 0 0}
 [data-measure-closed] .rp-desc-text[data-open]:where(.room-popup *,.room-popup-label *){display:-webkit-box;-webkit-line-clamp:3;line-clamp:3;overflow:hidden}

@@ -59,10 +59,12 @@ describe('F5/F4: spoken text and highlighted words are the same text', () => {
     expect(screen.getByTestId('room-details').getAttribute('dir')).toBe('rtl');
   });
 
-  it('marks words spoken as boundary events arrive and shows the notes words after More opens itself when speech reaches them', () => {
+  it('marks words spoken as boundary events arrive and highlights the note words under More, which opens itself as speech starts', () => {
     const { speech, model, card, events, words } = setup('en');
     act(() => speech.speak(model.text, 'en', 0));
     expect(card.getAttribute('data-tts-state')).toBe('playing');
+    // Open from the start: opening later would move the highlighted word up the screen (the card grows upward).
+    expect(card.querySelector('#room-popup-notes')).not.toBeNull();
     expect(words().every(word => word.dataset.spoken === 'false')).toBe(true);
     const second = words().find(word => word.textContent!.startsWith('Second'))!;
     act(() => events().onBoundary?.({ charIndex: Number(second.dataset.start) }));
@@ -71,8 +73,7 @@ describe('F5/F4: spoken text and highlighted words are the same text', () => {
     expect(second.dataset.spoken).toBe('true');
     expect(second.hasAttribute('data-current')).toBe(true);
     expect(words().at(-1)!.dataset.spoken).toBe('false');
-    expect(card.querySelector('#room-popup-notes')).toBeNull();
-    // Speech reaches the notes, which sit under More: the card opens them by itself and highlights the note words.
+    // Speech reaches the notes: their words are highlighted.
     act(() => events().onBoundary?.({ charIndex: model.notes[1].start }));
     expect(card.querySelector('#room-popup-notes')).not.toBeNull();
     expect(within(card).getByRole('button', { name: 'Less' }).getAttribute('aria-expanded')).toBe('true');
@@ -93,6 +94,18 @@ describe('F5/F4: spoken text and highlighted words are the same text', () => {
     fireEvent.click(within(card).getByRole('button', { name: 'Less' }));
     act(() => events().onBoundary?.({ charIndex: model.notes[1].start }));
     expect(card.querySelector('#room-popup-notes')).toBeNull();
+  });
+});
+
+describe('no scroll bar in the card', () => {
+  it('hides the bar of both cards and fades only what scrolls', () => {
+    for (const [file, box] of [['room-popup.css', '.rp-scroll'], ['dock-card.css', '.rp-body']]) {
+      const css = fs.readFileSync(path.resolve(__dirname, '../../apps/web/components/room-popup', file), 'utf8');
+      expect(css).toContain(`${box}:where(`);
+      expect(css).toContain('scrollbar-width:none');
+      expect(css).toContain('::-webkit-scrollbar{display:none}');
+      expect(css).toContain('animation-timeline:scroll(self)');
+    }
   });
 });
 
