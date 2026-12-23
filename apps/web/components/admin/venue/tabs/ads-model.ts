@@ -13,3 +13,9 @@ export function moveAd(ads: VenueAd[], id: string, by: -1 | 1): VenueAd[] {
   const next = [...ads]; [next[from], next[to]] = [next[to], next[from]]; return next;
 }
 export const roundSeconds = (ads: readonly VenueAd[]) => ads.reduce((sum, ad) => sum + (ad.active ? ad.durationSeconds : 0), 0);
+/** Puts one ad where another one is (dragging and the arrow keys). */
+export function placeAd(ads: VenueAd[], id: string, overId: string): VenueAd[] {
+  const from = ads.findIndex(ad => ad.id === id); const to = ads.findIndex(ad => ad.id === overId);
+  if (from < 0 || to < 0 || from === to) return ads;
+  const next = [...ads]; next.splice(to, 0, ...next.splice(from, 1)); return next;
+}

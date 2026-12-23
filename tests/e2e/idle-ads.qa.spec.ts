@@ -43,12 +43,13 @@ async function arrive(page: Page) {
 
 test('staff upload, order and publish ads', async ({ page }) => {
   await page.goto('/admin'); await page.goto('/cms?tab=ads'); const files = await samples(page);
-  const upload = page.getByTestId('ads-tab').locator('.ads-upload input[type=file]'); const rows = page.getByTestId('ads-list').locator('li');
+  const upload = page.getByTestId('ads-add'); const rows = page.getByTestId('ads-list').locator('li');
   await upload.setInputFiles({ name: 'sample_picture.png', mimeType: 'image/png', buffer: Buffer.from(files.picture, 'base64') }); await expect(rows).toHaveCount(1, { timeout: 90_000 });
-  console.log('picture:', await page.locator('.ads-upload .cms-upload-status').textContent());
+  console.log('picture:', await page.locator('.ads-upload .st-status').textContent());
   await upload.setInputFiles({ name: 'sample_video.webm', mimeType: 'video/webm', buffer: Buffer.from(files.video, 'base64') }); await expect(rows).toHaveCount(2, { timeout: 60_000 });
-  console.log('video:', await page.locator('.ads-upload .cms-upload-status').textContent(), 'seconds:', await rows.nth(1).getByLabel(/Shows for/).inputValue(), 'length:', await rows.nth(1).locator('video').evaluate((video: HTMLVideoElement) => video.duration));
-  await rows.nth(0).getByLabel(/Shows for/).fill('4'); await rows.nth(1).getByRole('button', { name: /up/ }).click(); await expect(rows.nth(0)).toContainText('Picture for phones'); await rows.nth(0).getByRole('button', { name: /down/ }).click();
+  console.log('video:', await page.locator('.ads-upload .st-status').textContent(), 'length:', await page.getByTestId('ads-preview').locator('video').evaluate((video: HTMLVideoElement) => video.duration));
+  const picture = rows.nth(0).locator('button[data-testid^=ad-row-]'); await picture.click(); await rows.nth(0).getByLabel(/Shows for/).fill('4');
+  await rows.nth(1).locator('button[data-testid^=ad-handle-]').press('ArrowUp'); await expect(rows.nth(0)).toContainText('Phones skip it'); await rows.nth(0).locator('button[data-testid^=ad-handle-]').press('ArrowDown');
   await shot(page, 'cms-ads');
   await page.getByTestId('venue-publish').click(); await expect(page.getByTestId('venue-status')).toContainText('Published');
   const venue = await (await page.request.get('/api/venue')).json(); expect(venue.venue.ads.map((ad: { kind: string }) => ad.kind)).toEqual(['image', 'video']);

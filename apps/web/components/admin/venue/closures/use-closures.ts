@@ -26,7 +26,9 @@ export function useClosureActions() {
       return false;
     } finally { running.current = false; setBusy(false); }
   }, [accept]);
-  return { send, busy, error, status };
+  /** The member of staff moved on: the last result no longer belongs to what is shown. */
+  const forget = useCallback(() => { setStatus(''); setError(''); }, []);
+  return { send, busy, error, status, forget };
 }
 
 /** Today in the venue, from the server's clock, so a wrong date on the staff computer does not matter. Moves on while the page stays open. */
