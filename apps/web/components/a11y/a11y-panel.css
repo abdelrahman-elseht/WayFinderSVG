@@ -1,40 +1,139 @@
-/* Owns: the look of the lazy quick-actions panel and the reading mask. Fetched with the panel chunk.
-   Tokens come from a11y-modes.css (:root --qa-*) and the shared --font-ui, --ink, --green, --line, --mint, --white, --radius.
-   Checked by tests/unit/a11y-css-tokens.test.ts: no hex colour, font stack or raw px font size in this file. */
-/* D042: the panel is a wide, short sheet: the sections flow in columns (CSS multi-column) and every row is compact, so the whole panel shows without
-   scrolling on a kiosk screen. It sits above the Low reach toggle (--qa-z-panel is higher than the toggle's z-index) and starts above both corner buttons. */
-.qa-panel{position:absolute;bottom:calc(var(--lr-g,12px) * 2 + var(--lr-t,72px));inset-inline-start:var(--lr-g,12px);z-index:var(--qa-z-panel);width:min(calc(var(--qa-panel-w) * 3.4),calc((100% - 2 * var(--lr-g,12px)) / var(--qa-panel-scale)));max-width:none;max-height:calc((100% - 2 * var(--lr-g,12px) - var(--lr-t,72px) - var(--qa-p-pad)) / var(--qa-panel-scale));display:flex;flex-direction:column;background:var(--white);color:var(--ink);border:2px solid var(--ink);border-radius:var(--radius);box-shadow:0 12px 40px color-mix(in srgb,var(--ink) 30%,transparent);font-family:var(--font-ui);font-size:var(--qa-p-fs);transform:scale(var(--qa-panel-scale));transform-origin:left bottom;overflow:hidden}
-.qa-panel[dir=rtl]{transform-origin:right bottom}
-.qa-header{display:flex;align-items:center;justify-content:space-between;gap:var(--qa-p-gap);padding:var(--qa-p-gap) var(--qa-p-pad);border-bottom:1px solid var(--line);flex:none}
-.qa-header h2{margin:0;font-size:var(--qa-p-fs-title);font-weight:700;line-height:1.2}
-.qa-count{margin:2px 0 0;font-size:var(--qa-p-fs-small);color:var(--muted)}
-.qa-close{flex:none;width:var(--qa-p-row);height:var(--qa-p-row);min-height:0;display:grid;place-items:center;border:2px solid var(--ink);border-radius:var(--radius);background:var(--white);color:var(--ink)}
-.qa-body{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 var(--qa-p-pad);column-width:calc(var(--qa-panel-w) * .78);column-gap:calc(var(--qa-p-pad) * 1.5);column-rule:1px solid var(--line)}
-.qa-section{break-inside:avoid;padding:var(--qa-p-gap) 0;border-bottom:1px solid var(--line);display:grid;gap:var(--qa-p-gap)}
-.qa-section:last-child{border-bottom:0}
-.qa-section h3{display:flex;align-items:center;gap:var(--qa-p-gap);margin:0;font-size:var(--qa-p-fs-head);font-weight:700;color:var(--green)}
-.qa-section h3 svg{width:22px;height:22px}
-.qa-row,.qa-segmented button,.qa-step,.qa-reset{min-height:var(--qa-p-row);font-size:var(--qa-p-fs);color:var(--ink);background:var(--white);border:2px solid var(--line);border-radius:var(--radius);text-align:start}
-.qa-row{display:flex;align-items:center;justify-content:space-between;gap:var(--qa-p-gap);width:100%;padding:4px 12px}
-.qa-row-text{display:grid;gap:1px;min-width:0}.qa-row-text strong{font-weight:700;line-height:1.25}.qa-row-text small{font-size:var(--qa-p-fs-small);color:var(--muted);line-height:1.25}
-.qa-switch-track{flex:none;width:44px;height:26px;border-radius:13px;background:var(--line);border:2px solid var(--ink);position:relative}
-.qa-switch-thumb{position:absolute;top:1px;inset-inline-start:1px;width:20px;height:20px;border-radius:50%;background:var(--ink);transition:inset-inline-start .15s}
-.qa-switch[data-on=true]{border-color:var(--green)}.qa-switch[data-on=true] .qa-switch-track{background:var(--green);border-color:var(--green)}
-.qa-switch[data-on=true] .qa-switch-thumb{inset-inline-start:19px;background:var(--white)}
-.qa-field{display:grid;gap:4px}.qa-field-label{font-size:var(--qa-p-fs-small);font-weight:700;color:var(--muted)}
-.qa-segmented{display:grid;gap:6px;grid-template-columns:repeat(auto-fit,minmax(88px,1fr))}
-.qa-segmented button{display:grid;place-items:center;text-align:center;padding:4px 8px;line-height:1.2}
-.qa-segmented button[data-on=true]{background:var(--green);border-color:var(--green);color:var(--qa-on-ink);font-weight:700}
-.qa-stepper{display:grid;grid-template-columns:var(--qa-p-row) 1fr var(--qa-p-row);gap:6px;align-items:center}
-.qa-step{display:grid;place-items:center;padding:0}.qa-step:disabled{opacity:.4}
-.qa-stepper-value{display:grid;justify-items:center;gap:4px;font-size:var(--qa-p-fs-head);font-weight:700}
-.qa-pips{display:flex;gap:6px}.qa-pips i{width:12px;height:12px;border-radius:50%;border:2px solid var(--green);background:var(--white)}.qa-pips i[data-on=true]{background:var(--green)}
-.qa-note{margin:0;font-size:var(--qa-p-fs-small);color:var(--muted);line-height:1.35}
-.qa-footer{flex:none;padding:var(--qa-p-gap) var(--qa-p-pad);border-top:1px solid var(--line);background:var(--mint)}
-.qa-reset{width:100%;text-align:center;font-weight:700;border-color:var(--ink)}.qa-reset:disabled{opacity:.5;cursor:not-allowed}
-.qa-panel :is(button,[role=switch],[role=radio]):focus-visible{outline:4px solid var(--qa-focus);outline-offset:2px}
-.qa-panel :is(.qa-row,.qa-segmented button,.qa-step,.qa-reset,.qa-close):hover:not(:disabled){background:var(--mint)}
-.qa-panel .qa-segmented button[data-on=true]:hover{background:var(--green)}
+/* Owns: the look of the lazy accessibility panel and the reading mask. Fetched with the panel chunk.
+   Tokens: the :root block below, a11y-modes.css (:root --qa-*) and the shared --font-ui, --white, --brand*, --sel*, --touch (app/globals.css).
+   Checked by tests/unit/a11y-css-tokens.test.ts: no hex colour, font stack or raw px font size outside :root.
+   Every size is in em of the panel's own font size (--acc-u: the screen's scale times the text size), so the panel grows as one piece, and the
+   layout follows the panel's width in that same unit (container queries in em): larger text means fewer columns, never a cut word. */
+:root{--acc-u:calc(16px * var(--qa-scale,1) * var(--a11y-text,1));
+  --acc-edge:1.25em;--acc-pad:1.5em;--acc-gap:1em;--acc-half:.625em;--acc-w:87.5em;--acc-r:1.75em;--acc-r-card:1.375em;--acc-r-row:1.125em;--acc-r-small:.875em;
+  --acc-fs-title:2em;--acc-fs-lead:1.125em;--acc-fs-name:1.25em;--acc-fs-text:1.0625em;--acc-fs-small:.875em;--acc-fs-value:1.125em;--acc-fs-step:1.75em;--acc-lh:1.45;--acc-lh-tight:1.25;
+  --acc-target:3.5em;--acc-min-touch:44px;--acc-row:4.75em;--acc-art:7em;--acc-icon:1.625em;--acc-tick:1.875em;--acc-switch-w:4em;--acc-switch-h:2.25em;--acc-knob:1.75em;--acc-line:2px;--acc-ring:4px;
+  --acc-ink:var(--brand-navy);--acc-soft:#4b5674;--acc-row-bg:#F3F6FB;--acc-card:var(--brand-soft);--acc-art-bg:#F8FAFD;--acc-on-soft:#E6EDFA;--acc-pick:#ffffff26;--acc-edge-line:#C9D1DF;--acc-switch-on:#00756b;
+  --acc-scrim:color-mix(in srgb,var(--sel) 55%,transparent);--acc-shadow:0 12px 40px color-mix(in srgb,var(--sel) 30%,transparent);
+}
+.qa-backdrop{position:fixed;inset:0;z-index:var(--qa-z-panel);background:var(--acc-scrim)}
+.qa-panel{position:fixed;inset-inline:0;bottom:var(--acc-edge);margin-inline:auto;z-index:var(--qa-z-panel);box-sizing:border-box;width:min(var(--acc-w),calc(100% - 2 * var(--acc-edge)));max-height:calc(100dvh - 2 * var(--acc-edge));display:flex;flex-direction:column;overflow:hidden;container:qa / inline-size;background:var(--white);color:var(--acc-ink);border-radius:var(--acc-r);box-shadow:var(--acc-shadow);font-family:var(--font-ui);font-size:var(--acc-u);text-align:start;--touch:var(--acc-target);--lang-fs:var(--acc-u);--lang-pad:1em}
+.qa-panel *{box-sizing:border-box}
+.qa-panel :is(h2,h3,p){margin:0}
+.qa-panel strong{font-weight:700}
+.qa-header{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:var(--acc-gap);padding:var(--acc-pad) var(--acc-pad) var(--acc-half)}
+.qa-header h2{flex:1 1 9em;min-width:0;font-size:min(var(--acc-fs-title),9cqi);line-height:var(--acc-lh-tight)}
+.qa-done{flex:none;min-height:var(--acc-target);min-width:var(--acc-target);margin-inline-start:auto;padding-inline:2em;border-radius:var(--acc-r-row);background:var(--brand);color:var(--white);font-size:var(--acc-fs-value);font-weight:700}
+.qa-body{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:var(--acc-gap);padding:var(--acc-line) var(--acc-pad) var(--acc-pad)}
+.qa-body>*{flex:none}
+.qa-lead{font-size:var(--acc-fs-lead);line-height:var(--acc-lh);color:var(--acc-soft)}
+.qa-quick{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:var(--acc-gap)}
+
+/* Rows: the quick row and everything under More options. */
+.qa-row{display:flex;align-items:center;justify-content:space-between;gap:var(--acc-half);min-height:var(--acc-row);min-width:0;width:100%;padding:var(--acc-half) var(--acc-gap);border-radius:var(--acc-r-row);background:var(--acc-row-bg);color:var(--acc-ink);text-align:start}
+.qa-row-icon{flex:none;width:var(--acc-icon);height:var(--acc-icon);color:var(--brand)}
+.qa-row-text{flex:1;display:grid;gap:var(--acc-line);min-width:0}
+.qa-row-text strong{font-size:var(--acc-fs-value);line-height:var(--acc-lh-tight)}
+.qa-row-text small{font-size:var(--acc-fs-small);line-height:var(--acc-lh);color:var(--acc-soft)}
+.qa-switch-track{flex:none;position:relative;width:var(--acc-switch-w);height:var(--acc-switch-h);border-radius:var(--acc-switch-h);background:var(--acc-edge-line)}
+.qa-switch-thumb{position:absolute;top:calc((var(--acc-switch-h) - var(--acc-knob)) / 2);inset-inline-start:calc((var(--acc-switch-h) - var(--acc-knob)) / 2);width:var(--acc-knob);height:var(--acc-knob);border-radius:50%;background:var(--white);transition:inset-inline-start var(--sel-time)}
+.qa-switch[data-on=true] .qa-switch-track{background:var(--acc-switch-on)}
+.qa-switch[data-on=true] .qa-switch-thumb{inset-inline-start:calc(var(--acc-switch-w) - var(--acc-knob) - (var(--acc-switch-h) - var(--acc-knob)) / 2)}
+.qa-stepper{flex-wrap:wrap}
+.qa-steps{display:flex;align-items:center;gap:var(--acc-half);margin-inline-start:auto}
+.qa-step{flex:none;width:var(--acc-target);height:var(--acc-target);display:grid;place-items:center;padding:0;border-radius:var(--acc-r-row);background:var(--white);color:var(--brand);font-size:var(--acc-u)}
+.qa-step svg{width:var(--acc-fs-step);height:var(--acc-fs-step)}
+.qa-stepper-value{min-width:3em;text-align:center;font-size:var(--acc-fs-value);font-weight:700}
+
+/* Choice cards: picture, name, explanation on three shared rows, so cards side by side line up. */
+.qa-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--acc-gap)}
+.qa-card{position:relative;display:grid;grid-row:span 3;grid-template-rows:subgrid;gap:var(--acc-half);min-width:0;padding:.75em;border:var(--acc-line) solid var(--acc-card);border-radius:var(--acc-r-card);background:var(--acc-card);color:var(--acc-ink);transition:background-color var(--sel-time),scale var(--sel-time)}
+.qa-card[data-card=more]{background:var(--white);border-color:var(--acc-edge-line);color:var(--brand)}
+.qa-card-hit{position:absolute;inset:0;z-index:1;width:100%;height:100%;border-radius:inherit}
+.qa-card-hit:focus-visible{outline:none}
+.qa-art{display:grid;place-items:center;height:var(--acc-art);min-width:0;padding:.5em;border-radius:var(--acc-r-small);background:var(--acc-art-bg)}
+.qa-art svg{width:100%;height:100%;min-width:0;min-height:0}
+.qa-card-name{display:flex;align-items:center;gap:var(--acc-half);min-width:0;padding-inline:.25em}
+.qa-card-name strong{flex:1;min-width:0;font-size:var(--acc-fs-name);line-height:var(--acc-lh-tight)}
+.qa-card-icon{flex:none;width:var(--acc-icon);height:var(--acc-icon)}
+.qa-tick{flex:none;display:grid;place-items:center;width:var(--acc-tick);height:var(--acc-tick);border:var(--acc-line) solid color-mix(in srgb,var(--brand) 60%,var(--white));border-radius:50%}
+.qa-tick svg{width:70%;height:70%}
+.qa-card-text{min-width:0;padding:0 .25em .25em}
+.qa-card-text p{font-size:var(--acc-fs-text);line-height:var(--acc-lh);color:var(--acc-soft)}
+.qa-picks{position:relative;z-index:2;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.375em;margin-top:.5em}
+.qa-picks button{min-height:var(--acc-target);min-width:0;padding:.25em;border-radius:var(--acc-r-small);background:var(--acc-pick);color:var(--white);font-size:var(--acc-u);font-weight:700}
+.qa-picks button[aria-checked=true]{background:var(--white);color:var(--sel)}
+.qa-card:is([data-on=true],:hover){background:var(--sel);border-color:var(--sel);color:var(--white)}
+.qa-card:hover{background:var(--sel-hover);border-color:var(--sel-hover)}
+.qa-card:is([data-on=true],:hover) .qa-card-text p{color:var(--acc-on-soft)}
+.qa-card:is([data-on=true],:hover) .qa-art{background:var(--white)}
+.qa-card:is([data-on=true],:hover) .qa-tick{border-color:var(--white)}
+.qa-card[data-on=true] .qa-card-name .qa-tick{background:var(--white);color:var(--sel)}
+.qa-card:has(.qa-card-hit:active){scale:var(--sel-scale)}
+.qa-card:has(.qa-card-hit:focus-visible){outline:var(--acc-ring) solid var(--brand);outline-offset:var(--acc-line)}
+
+/* More options. */
+/* Balanced columns, read down then across (the DOM order); a group stays whole and the count with Reset runs under all of them. */
+.qa-more{column-width:22em;column-gap:var(--acc-gap)}
+.qa-section{display:grid;gap:var(--acc-half);min-width:0;break-inside:avoid;margin-bottom:var(--acc-gap)}
+.qa-section h3{display:flex;align-items:center;gap:var(--acc-half);font-size:var(--acc-fs-name)}
+.qa-section h3 svg{flex:none;width:var(--acc-icon);height:var(--acc-icon);color:var(--brand)}
+.qa-field{display:grid;gap:.25em;min-width:0}.qa-field-label{font-size:var(--acc-fs-small);font-weight:700;color:var(--acc-soft)}
+.qa-segmented{display:grid;gap:.375em;grid-template-columns:repeat(auto-fit,minmax(6em,1fr))}
+.qa-segmented button,.qa-reset{min-height:var(--acc-target);min-width:0;padding:.25em .5em;border-radius:var(--acc-r-row);background:var(--acc-row-bg);color:var(--acc-ink);font-size:var(--acc-u);line-height:var(--acc-lh-tight);text-align:center}
+.qa-segmented button{display:grid;place-items:center}
+.qa-segmented button[data-on=true]{background:var(--sel);color:var(--white);font-weight:700}
+.qa-note{font-size:var(--acc-fs-small);line-height:var(--acc-lh);color:var(--acc-soft)}
+.qa-footer{column-span:all;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--acc-gap)}
+.qa-reset{font-weight:700;padding-inline:var(--acc-pad)}.qa-reset:disabled{opacity:.5;cursor:not-allowed}
+
+/* Buttons: hovered takes the dark blue, pressed shrinks a little. */
+.qa-panel :is(.qa-row.qa-switch,.qa-step,.qa-segmented button,.qa-reset,.qa-picks button,.qa-done){transition:background-color var(--sel-time),color var(--sel-time),scale var(--sel-time)}
+.qa-panel :is(.qa-step,.qa-segmented button,.qa-reset,.qa-done):hover:not(:disabled){background:var(--sel-hover);color:var(--white)}
+.qa-panel :is(.qa-row.qa-switch,.qa-step,.qa-segmented button,.qa-reset,.qa-done):active:not(:disabled){scale:var(--sel-scale)}
+.qa-panel :is(.qa-row,.qa-step,.qa-segmented button,.qa-reset,.qa-done,.qa-picks button):focus-visible{outline:var(--acc-ring) solid var(--brand);outline-offset:var(--acc-line)}
+.qa-step:disabled{opacity:.4}
+
+@container qa (max-width:68em){
+  .qa-quick{grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .qa-quick>:first-child{grid-column:1/-1}
+  .qa-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@container qa (max-width:44em){
+  .qa-quick{grid-template-columns:minmax(0,1fr)}
+  .qa-header{padding:var(--acc-gap) var(--acc-gap) var(--acc-half)}
+  .qa-body{padding-inline:var(--acc-gap);padding-bottom:var(--acc-gap)}
+  .qa-row{min-height:4em}
+  .qa-cards{grid-template-columns:minmax(0,1fr)}
+  .qa-card{grid-row:auto;grid-template-columns:7.5em minmax(0,1fr);grid-template-rows:auto 1fr;column-gap:.75em;row-gap:0}
+  .qa-art{grid-row:1/3;height:auto;min-height:5em}
+  .qa-card-text:has(.qa-picks){grid-column:1/-1;margin-top:.5em}
+}
+@container qa (max-width:30em){
+  .qa-card{grid-template-columns:minmax(0,1fr);grid-template-rows:auto;row-gap:.5em}
+  .qa-art{grid-row:auto;height:6em}
+  .qa-card-text:has(.qa-picks){margin-top:0}
+}
+@container qa (max-width:22em){
+  .qa-header{padding:.75em .75em var(--acc-half)}
+  .qa-header{gap:var(--acc-half)}
+  .qa-header .lang-switch{--lang-fs:min(var(--acc-u),5cqi);--lang-pad:.5em;--touch:var(--acc-min-touch)}
+  .qa-done{min-height:var(--acc-min-touch);padding-inline:1em;font-size:min(var(--acc-fs-value),6cqi)}
+  .qa-body{padding-inline:.75em}
+  .qa-row-icon,.qa-card-icon{display:none}
+  .qa-row{padding-inline:var(--acc-half)}
+  .qa-row-text strong{font-size:min(var(--acc-fs-value),8cqi)}
+  .qa-steps{width:100%;justify-content:space-between;gap:.25em}
+  .qa-step{width:min(var(--acc-target),18cqi);height:min(var(--acc-target),18cqi)}
+  .qa-card{padding:.625em}
+  /* The mark goes to the picture's corner, so the name has the whole line. */
+  .qa-card .qa-tick{position:absolute;top:1.25em;inset-inline-end:1.25em;background:var(--acc-art-bg)}
+  .qa-art{height:5em}
+  .qa-picks{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .qa-segmented{grid-template-columns:minmax(0,1fr)!important}
+  .qa-switch-track{--acc-switch-w:3em;--acc-switch-h:1.75em;--acc-knob:1.25em}
+}
+/* A narrow page: the panel takes all of it. */
+@media(max-width:44rem){.qa-panel{inset:0;width:100%;max-height:none;border-radius:0}}
+/* Low reach: the panel stays within the strip's height, where it can be reached. */
+.wayfinding-app[data-low-reach] .qa-panel{inset:auto 0 0;inset-inline-start:var(--lr-rail-w);margin:0;width:auto;max-height:var(--lr-strip-h);border-radius:var(--acc-r) var(--acc-r) 0 0;z-index:var(--lr-z-overlay,var(--qa-z-panel))}
+.wayfinding-app[data-low-reach] .qa-backdrop{z-index:var(--lr-z-overlay,var(--qa-z-panel))}
+/* A narrow page: the Low reach rail would leave the panel a sliver, so the panel covers the rail too. */
+@media(max-width:44rem){.wayfinding-app[data-low-reach] .qa-panel{inset-inline-start:0;z-index:var(--qa-z-panel)}}
 
 /* Reading focus: two blurred and dimmed blocks around a sharp band, plus a guide line. Positions are transforms only. */
 .qa-mask{position:fixed;inset-inline:0;top:0;height:100vh;z-index:var(--qa-z-mask);pointer-events:none;background:color-mix(in srgb,var(--ink) 55%,transparent);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);will-change:transform}
@@ -42,5 +141,22 @@
 .qa-mask-handle{position:absolute;inset-inline-end:var(--qa-pad);top:50%;margin-top:calc(var(--qa-target) / -2);width:calc(var(--qa-target) * 1.5);height:var(--qa-target);display:grid;place-items:center;pointer-events:auto;touch-action:none;cursor:grab;border-radius:var(--radius);background:var(--green);color:var(--qa-on-ink);border:3px solid var(--white)}
 .qa-mask-handle:active{cursor:grabbing}.qa-mask-handle:focus-visible{outline:4px solid var(--qa-focus);outline-offset:3px}
 .qa-guide{position:fixed;inset-inline:0;top:0;height:4px;margin-top:-2px;z-index:var(--qa-z-mask);pointer-events:none;background:var(--green);will-change:transform}
-
-@media(forced-colors:active){.qa-panel{background:Canvas;color:CanvasText;border-color:CanvasText}.qa-segmented button[data-on=true],.qa-switch[data-on=true] .qa-switch-track{background:Highlight;color:HighlightText;forced-color-adjust:none}.qa-mask{background:Canvas}}
+@media(prefers-reduced-motion:reduce){.qa-panel *{transition:none!important}.qa-panel :active,.qa-card:has(.qa-card-hit:active){scale:none!important}}
+[data-a11y-contrast=high] .wayfinding-app .qa-panel{--acc-ink:var(--qa-hc-fg);--acc-soft:var(--qa-hc-fg);--acc-row-bg:var(--qa-hc-bg);--acc-card:var(--qa-hc-bg);--brand:var(--qa-hc-accent);--sel:var(--qa-hc-accent);--sel-hover:var(--qa-hc-accent);--acc-edge-line:var(--qa-hc-fg);--acc-switch-on:var(--qa-hc-accent);border:var(--acc-line) solid var(--qa-hc-fg)}
+[data-a11y-contrast=high] .wayfinding-app .qa-panel :is(.qa-row,.qa-card,.qa-step,.qa-segmented button,.qa-reset){border:var(--acc-line) solid var(--qa-hc-fg)}
+[data-a11y-contrast=high] .wayfinding-app .qa-panel :is(.qa-done,.qa-card:is([data-on=true],:hover),.qa-segmented button:is([data-on=true],:hover),.qa-step:hover,.qa-reset:hover,.lang-choice:is([aria-pressed=true],:hover)),
+[data-a11y-contrast=high] .wayfinding-app .qa-panel :is(.qa-done,.qa-card:is([data-on=true],:hover) .qa-card-name,.qa-card:is([data-on=true],:hover) .qa-card-text,.qa-segmented button:is([data-on=true],:hover)) :is(span,strong,p,svg){color:var(--qa-on-ink)}
+[data-a11y-contrast=high] .wayfinding-app .qa-panel .qa-card[data-on=true] .qa-card-name .qa-tick,[data-a11y-contrast=high] .wayfinding-app .qa-panel .qa-card[data-on=true] .qa-tick svg{color:var(--qa-hc-accent)}
+[data-a11y-contrast=high] .wayfinding-app .qa-panel .qa-picks button[aria-checked=true]{background:var(--qa-on-ink);color:var(--qa-hc-accent)}
+@media(forced-colors:active){.qa-panel{background:Canvas;color:CanvasText;border:var(--acc-line) solid CanvasText}
+  .qa-panel :is(.qa-row,.qa-card,.qa-done,.qa-step,.qa-segmented button,.qa-reset,.qa-picks button){border:var(--acc-line) solid ButtonText}
+  .qa-panel :is(.qa-card[data-on=true],.qa-segmented button[data-on=true],.qa-picks button[aria-checked=true],.qa-switch[data-on=true] .qa-switch-track,.qa-card[data-on=true] .qa-tick){forced-color-adjust:none;background:Highlight;color:HighlightText;border-color:Highlight}
+  .qa-panel .qa-card[data-on=true] .qa-card-text p{color:HighlightText}
+  .qa-switch-track{border:var(--acc-line) solid ButtonText}.qa-switch-thumb{forced-color-adjust:none;background:ButtonText}
+  .qa-art,.qa-art *{forced-color-adjust:none;background:var(--white)}
+  .qa-card[data-on=true] :is(.qa-card-name,.qa-card-text) :is(span,strong,p,svg){forced-color-adjust:none;color:HighlightText}
+  .qa-card[data-on=true] .qa-card-name .qa-tick,.qa-card[data-on=true] .qa-tick svg{color:Highlight;background:HighlightText}
+  .qa-panel .qa-switch[data-on=true] .qa-switch-thumb{background:HighlightText}
+  .qa-panel .qa-card .qa-picks button{forced-color-adjust:none;background:Highlight;color:HighlightText;border-color:HighlightText}
+  .qa-panel .qa-card .qa-picks button[aria-checked=true]{background:HighlightText;color:Highlight}
+  .qa-mask{background:Canvas}}

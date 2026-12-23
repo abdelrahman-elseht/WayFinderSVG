@@ -374,3 +374,18 @@ User report (real kiosk): GF start, Bionics and Rehabilitation Lab (F-11, 01), G
 - **Fix.** The notice still ends at pointer-down (route continues, fade starts), but now stays the target of that tap until its click arrives (`is-held` keeps `pointer-events: auto`; `onClick` is swallowed; a finger held past the fade keeps it mounted; `FLOOR_NOTICE_CLICK_GRACE_MS` bounds a tap that sends no click). Only the tap that ends the notice is held; a press during the fade, the 4 s timer and keys behave as before. No change to selection, destination, floor-change (D051) or routing code.
 - **Not a regression of 2026-12-21:** the notice dates from D049; the same repro gives the Library card at 7fe3031.
 - Tests: `tests/integration/transition-keeps-destination.test.tsx` (GF to F-11 by escalator and lift, F-55, 01 to GF; wait, quick tap, long press; the notice's click hold). Related, not changed: `TransitionChoiceDialog` closes on backdrop `onMouseDown` (tap outside = cancel), which can send the rest of that tap to the map in the same way (logged in KNOWN_ISSUES).
+
+## D-academy-2 - Accessibility is one question with seven cards (academy version of D165; replaces the panel layout of D042)
+
+- The panel is "What would help you?": Done, the English | العربية switch, a row with text size, voice and directions as text, seven cards (wheelchair, pale colours, mix up colours, bright light, can hardly see, hard to hear, simpler) and "More options" with every other setting. Cards use existing modes only.
+- Several cards can be on. Pale colours plus bright light is the dark mode; "can hardly see" wins the colours over both. Turning a card off undoes only what it set; a change made by hand stays (`a11y/cards-model.ts`). Visitor settings keep their stored shape; the cards have their own sessionStorage key.
+- Lift rule: with the wheelchair card on, a route between floors takes the shortest mapped lift without asking. With no mapped lift the route fails and says so; the escalator is never used instead. Low reach alone does not turn the rule on. No wheelchair-accessibility claim is made; the partial-route note stays.
+
+## D-academy-1 - The academy edition: the chosen parts of the new design on the production version (2026-12-23)
+
+User decision: a separate branch, `claude/academy-new-design`, built on `opt/optimisation01` and never merged into it. Both run side by side on one computer: production on port 3000, this one on 3001 (`run.cmd`, `kiosk.cmd`, `scripts/setup/setup.ps1`).
+
+- **In:** the search bar on top with categories, sub-categories and a floor choice in its panel (no side panel); floor buttons at the bottom; Men's toilet, Women's toilet and Prayer room, each to the nearest one; the place card; the on-the-way card; Accessibility as one question (D-academy-2); voice, directions, pause and camera improvements.
+- **Out:** the 3D floor, shops, offers, ads, closures, phone page and new CMS pages. The map drawing, names and places are those of production.
+- No sub-categories were made up for the labs. Floor 02 has no prayer room in the data, so the nearest one is on another floor.
+- `lib/idle-queue.ts`: production loops without end in browsers that have no `requestIdleCallback` while a job waits for a download; fixed here (the same fix as on the main development branch).

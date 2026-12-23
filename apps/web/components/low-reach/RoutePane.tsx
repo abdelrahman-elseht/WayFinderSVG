@@ -8,12 +8,14 @@ import type { Language } from '@wayfinding/map-engine';
 import { t } from '@wayfinding/i18n';
 import { CAPTION_SCALES } from '../a11y/settings-model';
 
-export function RoutePane({ language, hasRoute, playing, canPlay, onToggle, onStop, onPreviousStep, onNextStep, stepsAvailable, muted, voiceAllowed, audioSupported, onMute, captionsAllowed, captionsOn, onCaptions, captionSize, onCaptionSize, scrubber, summary }: {
+export function RoutePane({ language, hasRoute, playing, canPlay, onToggle, onStop, onPreviousStep, onNextStep, stepsAvailable, muted, voiceAllowed, audioSupported, onMute, captionsAllowed, captionsOn, onCaptions, captionSize, onCaptionSize, scrubber, summary, problem }: {
   language: Language; hasRoute: boolean; playing: boolean; canPlay: boolean; onToggle: () => void; onStop: () => void; onPreviousStep: () => void; onNextStep: () => void; stepsAvailable: boolean;
   muted: boolean; voiceAllowed: boolean; audioSupported: boolean; onMute: () => void; captionsAllowed: boolean; captionsOn: boolean; onCaptions: () => void;
   captionSize: number; onCaptionSize: () => void; scrubber: ReactNode; summary: ReactNode;
+  /** Why the asked route could not be made, in place of "no route yet". */
+  problem?: string;
 }) {
-  if (!hasRoute) return <p className="lr-empty" data-testid="lr-route-none">{t(language, 'lrRouteNone')}</p>;
+  if (!hasRoute) return <p className="lr-empty" data-testid="lr-route-none">{problem ?? t(language, 'lrRouteNone')}</p>;
   return <div className="lr-route">
     <div className="lr-summary" data-testid="lr-route-summary">{summary}</div>
     <div className="lr-route-buttons" role="group" aria-label={t(language, 'lrRouteControls')}>

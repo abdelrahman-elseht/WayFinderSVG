@@ -24,6 +24,7 @@ describe('panel switches', () => {
     render(<QuickActions {...props} />);
     await user.click(screen.getByTestId('a11y-button'));
     const panel = await screen.findByTestId('a11y-panel');
+    await user.click(within(panel).getByRole('button', { name: 'More options' }));
     const braille = within(panel).getByRole('switch', { name: 'Show Braille' }), signs = within(panel).getByRole('switch', { name: 'Sign language' });
     expect(braille.getAttribute('aria-label')!.length).toBeLessThanOrEqual(20); expect(signs.getAttribute('aria-label')!.length).toBeLessThanOrEqual(20);
     expect(braille.getAttribute('aria-checked')).toBe('false');

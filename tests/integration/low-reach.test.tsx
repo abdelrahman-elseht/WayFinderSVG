@@ -42,6 +42,7 @@ describe('Low reach toggle', () => {
     mount();
     fireEvent.click(screen.getByTestId('a11y-button'));
     const panel = await screen.findByTestId('a11y-panel');
+    fireEvent.click(within(panel).getByRole('button', { name: 'More options' }));
     const sw = within(panel).getByRole('switch', { name: /Low reach/ });
     fireEvent.click(sw);
     expect(a11yStore.get().lowReach).toBe(true);

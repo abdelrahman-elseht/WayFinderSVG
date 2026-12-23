@@ -26,6 +26,8 @@ export interface KeyboardNavProps {
   playing: boolean;
   /** Increases on every kiosk reset (idle or button). */
   resetToken: number;
+  /** The last reset was pressed with the keyboard (or a screen reader): only then does focus go to the search, which shows the panel. */
+  resetFocus?: boolean;
   onChoose: (roomId: string) => void;
   /** Move playback to a step and pause there. */
   onStep: (index: number) => void;
@@ -35,7 +37,7 @@ const MAX_MATCHES = 8;
 const fill = (text: string, vars: Record<string, string | number>) => text.replace(/\{(\w+)\}/g, (_, key: string) => String(vars[key] ?? ''));
 const focusSoon = (element: HTMLElement | null) => element?.focus();
 
-export function KeyboardNav({ language, rooms, destination, route, steps, stepIndex, playing, resetToken, onChoose, onStep }: KeyboardNavProps) {
+export function KeyboardNav({ language, rooms, destination, route, steps, stepIndex, playing, resetToken, resetFocus = false, onChoose, onStep }: KeyboardNavProps) {
   const tr = (key: string, vars: Record<string, string | number> = {}) => fill(t(language, key), vars);
   const [query, setQuery] = useState('');
   const [note, setNote] = useState({ text: '', n: 0 });
@@ -83,10 +85,10 @@ export function KeyboardNav({ language, rooms, destination, route, steps, stepIn
     previous.current = route;
   }, [destination?.name, destination?.code, route]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (!destination) previous.current = 'none'; }, [destination]);
-  // Reset (idle or button): clear the form, focus the search field, announce it.
+  // Reset (idle or button): clear the form, announce it, and after a keyboard reset focus the search field.
   useEffect(() => {
     if (!resetToken) return;
-    setQuery(''); pendingFocus.current = false; inside.current = false; focusSoon(input.current); say(t(language, 'kbSessionReset'));
+    setQuery(''); pendingFocus.current = false; inside.current = false; if (resetFocus) focusSoon(input.current); say(t(language, 'kbSessionReset'));
   }, [resetToken]); // eslint-disable-line react-hooks/exhaustive-deps
   // Focus never lost: if the element that had focus here was removed, go to the summary or the search field.
   useEffect(() => {
