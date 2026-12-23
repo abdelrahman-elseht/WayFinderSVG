@@ -823,3 +823,11 @@ Points (D166): choose (floor, type filter; points visitors cannot reach are list
 - Exits are never asked about: the press goes to the nearest one from the start, as before.
 - The phone page has no quick buttons, so nothing changes there.
 - Also: the place card shows no scroll bar (a fade while text continues), More opens as speech starts and the highlight never moves backwards; the accessibility panel has one Reset in its header, a universal-access icon, and the wheelchair icon is Low reach's; the route card's button reads Whole map or Follow the route without a pressed state; hover never looks like the chosen state.
+
+## D169 - A real preview before Publish (2026-12-23)
+
+- Step 3 of the step pages has "Preview" beside "Save for later". It first saves every unsaved draft (room content, venue, kiosk settings) and opens only if that worked.
+- `/cms/preview` (same sign-in as `/cms`, not indexed) draws the visitor app itself, not a copy, from the drafts: room content and colour groups of all floors, the venue draft as Publish would prepare it, the draft kiosk settings. Closures are immediate, so they are the real ones.
+- Drafts are answered only by `/api/admin/preview` and `/api/admin/preview/navigation/<floor>` (`no-store`, sign-in checked by `proxy.ts` and again in the route). Published addresses are unchanged. A draft that cannot be read shows a sentence, never the published map.
+- The preview counts nothing, plays no idle ads, never starts over, and does not read or write the visitor's accessibility settings, saved route or closed phone ad.
+- The dialog (`components/admin/preview/VisitorPreview.tsx`) shows it in a same-origin frame at 1080x1920, 1920x1080 or 390x844, scaled to fit. Map path graphs that are not saved yet are handed to the frame with `postMessage` and shaped on the server like published ones; nothing is written.

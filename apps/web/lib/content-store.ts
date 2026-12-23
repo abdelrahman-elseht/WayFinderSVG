@@ -137,11 +137,18 @@ export async function readContentState(floorId: CmsFloorId = 'GF'): Promise<Requ
   }
 }
 
-function resolvePublished(state: Required<ContentStoreState>): RoomContent[] {
-  return state.published.map(item => {
-    const color = presentationColor(item, state.publishedColorGroups);
+function withGroupColours(items: RoomContent[], groups: ColorGroup[]): RoomContent[] {
+  return items.map(item => {
+    const color = presentationColor(item, groups);
     return color ? { ...item, presentation: { ...item.presentation, blockColor: color } } : item;
   });
+}
+const resolvePublished = (state: Required<ContentStoreState>) => withGroupColours(state.published, state.publishedColorGroups);
+
+/** The saved draft as visitors would get it: for the CMS preview only (D169). Admin routes and pages must be the only callers. */
+export async function draftContent(floorId: CmsFloorId = 'GF'): Promise<RoomContent[]> {
+  const state = await readContentState(floorId);
+  return withGroupColours(state.draft, state.draftColorGroups);
 }
 
 export async function writeContentState(

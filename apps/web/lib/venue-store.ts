@@ -74,6 +74,13 @@ export async function publishedVenue(): Promise<PublicEntry> {
   }
 }
 
+/** The draft as visitors would get it after Publish, with the real closures: for the CMS preview only (D169). Throws when the file is damaged. */
+export async function draftVenue(): Promise<PublicEntry> {
+  const state = await readVenueState();
+  const venue = publicVenue((await runPublishSteps(state.draft)).data, state.closures);
+  return { venue, revision: hash(venue) };
+}
+
 /** Covers draft and published, not closures: closing a lift never makes a colleague's open shop edit stale. */
 export const venueRevision = (state: VenueState): string => hash({ draft: state.draft, published: state.published });
 export const closuresRevision = (state: VenueState): string => hash(state.closures);

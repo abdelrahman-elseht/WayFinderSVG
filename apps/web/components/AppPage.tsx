@@ -20,6 +20,9 @@ import { publishedSettings } from '../lib/kiosk-settings-store';
 import { publicFloorDirectories, publicMapBundle } from '../lib/public-navigation-bundle';
 import { applyPlacesToDirectory } from '../lib/apply-places';
 import type { PhoneEntry } from '../lib/phone-entry';
+import type { ComponentType, ComponentProps } from 'react';
+import type { KioskSettings } from '../lib/kiosk-settings-store';
+import type { VenueResponse } from '../lib/venue';
 import type { PublicVenue } from '../lib/venue';
 import type { FloorBundle } from '@wayfinding/map-engine';
 
@@ -41,7 +44,13 @@ async function loadRegistry() {
   ]);
 }
 export type EntryData = { venue: PublicVenue; buildingId: string; rooms: ReturnType<typeof publicFloorDirectories>['directories'][number]['rooms'] };
-export async function AppPage({ params, entryFor }: { params: { floor?: string | string[]; screen?: string | string[] }; entryFor?: (data: EntryData) => PhoneEntry }) {
+/** What the app is drawn from: the published data, or for the CMS preview the drafts (lib/preview-data.ts, D169). */
+export type AppSource = {
+  load: () => Promise<{ floorBundles: FloorBundle[]; settings: KioskSettings; venue: VenueResponse }>;
+  /** Draws the app in place of the usual provider, so it can be told where to fetch from. */
+  Shell: ComponentType<{ venue: VenueResponse; serverTime: number; app: ComponentProps<typeof WayfindingApp> }>;
+};
+export async function AppPage({ params, entryFor, source }: { params: { floor?: string | string[]; screen?: string | string[] }; entryFor?: (data: EntryData) => PhoneEntry; source?: AppSource }) {
   const buildingId = process.env.WAYFINDING_BUILDING_ID ?? floor.building.id;
   const registry = await (registryPromise ??= loadRegistry());
   const kioskId = process.env.WAYFINDING_KIOSK_ID || undefined;
@@ -50,8 +59,9 @@ export async function AppPage({ params, entryFor }: { params: { floor?: string |
     if (!kiosk || kiosk.buildingId !== buildingId) throw new Error(`Kiosk ${kioskId} is not registered in building ${buildingId}`);
   }
   const diagnosticGround = diagnosticMode ? (contents: FloorBundle['contents']): FloorBundle => ({ ...registry.getFloor(buildingId, 'GF')!, contents }) : undefined;
-  const [floorBundles, settings] = await Promise.all([publishedFloorBundles(diagnosticGround), publishedSettings()]);
-  const venue = await venueResponse({ bundles: floorBundles, settings });
+  const loaded = source ? await source.load() : null;
+  const [floorBundles, settings] = loaded ? [loaded.floorBundles, loaded.settings] : await Promise.all([publishedFloorBundles(diagnosticGround), publishedSettings()]);
+  const venue = loaded ? loaded.venue : await venueResponse({ bundles: floorBundles, settings });
   // Memoised on the identity of the validated bundles, so it is rebuilt only when a floor revision changes.
   const { publicFloorBundles, directories } = publicFloorDirectories(floorBundles);
   const entry = entryFor?.({ venue: venue.venue, buildingId, rooms: directories.flatMap(directory => applyPlacesToDirectory(directory, venue.venue.places).rooms) });
@@ -69,11 +79,13 @@ export async function AppPage({ params, entryFor }: { params: { floor?: string |
   }
   const initialBundle = publicMapBundle(floorBundles.find(item => item.floorData.floor.id === floorId) ?? bundle);
   const initialRevision = directories.find(item => item.floor.id === floorId)?.revision;
+  const app: ComponentProps<typeof WayfindingApp> = { entry, floorBundle: initialBundle, initialGraphLoaded: false, floorDirectories: directories, initialRevision, floorOptions: publicFloorBundles.map(item => item.floorData.floor), configuredKioskId: kioskId, homeFloorId, settings };
+  if (source) return <source.Shell venue={venue} serverTime={Date.now()} app={app} />;
   return <>
     {diagnosticMode && <aside role="status" data-testid="navigation-v2-diagnostic-banner" style={{
       position: 'fixed', top: 8, left: 8, zIndex: 10000, padding: '8px 12px',
       background: '#fff3cd', color: '#422006', border: '2px solid #b45309', fontWeight: 700,
     }}>DEVELOPMENT TEST ONLY | Navigation V2 diagnostic candidate | G-39 and G-40 have no incident edges</aside>}
-    <VenueProvider initial={venue} serverTime={Date.now()}><WayfindingApp entry={entry} floorBundle={initialBundle} initialGraphLoaded={false} floorDirectories={directories} initialRevision={initialRevision} floorOptions={publicFloorBundles.map(item => item.floorData.floor)} configuredKioskId={kioskId} homeFloorId={homeFloorId} settings={settings} /></VenueProvider>
+    <VenueProvider initial={venue} serverTime={Date.now()}><WayfindingApp {...app} /></VenueProvider>
   </>;
 }

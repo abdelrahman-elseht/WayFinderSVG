@@ -2,8 +2,9 @@
 // Owns: the parts every step page is made of: a numbered step (only a faint heading until it is reached), a segmented choice, a switch,
 // a setting on one line that opens in place, a file button and the list heading. Their look is studio.css.
 // Does not own: what a page puts in them, or which line is open (the page keeps one open at a time).
-import { useId, useState, type ReactNode } from 'react';
+import { useContext, useId, useRef, useState, type ReactNode } from 'react';
 import { ChevronRight } from 'lucide-react';
+import { PreviewContext } from '../preview/preview-context';
 import './studio.css';
 
 export function Step({ number, title, reached = true, children, label }: { number: number; title: string; reached?: boolean; children?: ReactNode; label?: string }) {
@@ -53,11 +54,15 @@ export function Finish({ changed, unsaved, unpublished, busy, onPublish, onSave,
   changed: readonly string[]; unsaved: boolean; unpublished: boolean; busy: boolean; onPublish: () => void; onSave: () => void; say: (en: string, ar: string) => string;
   /** `<testid>-publish` and `<testid>-save`. */ testid: string; /** Warnings and errors, above the buttons. */ children?: ReactNode;
 }) {
+  const preview = useContext(PreviewContext);
+  const latestPublish = useRef(onPublish); latestPublish.current = onPublish;
   return <>
     {changed.length ? <p data-testid={`${testid}-changes`}><b>{say('You changed:', 'غيّرت:')}</b> {changed.join(say('; ', '؛ '))}.</p>
       : !unsaved && !unpublished && <p className="st-help">{say('Nothing changed yet.', 'لم يتغير شيء بعد.')}</p>}
     {children}
     {(unsaved || unpublished) && <button type="button" className="st-publish" disabled={busy} onClick={onPublish} data-testid={`${testid}-publish`}>{say('Publish', 'نشر')}</button>}
     {unsaved && <button type="button" className="st-later" disabled={busy} onClick={onSave} data-testid={`${testid}-save`}>{say('Save for later', 'احفظ لوقت لاحق')}</button>}
+    {preview && (unsaved || unpublished) && <><button type="button" className="st-later" disabled={busy} onClick={() => preview(latestPublish)} data-testid={`${testid}-preview-open`}>{say('Preview', 'معاينة')}</button>
+      <p className="st-help">{unsaved ? say('Preview saves your changes first. Visitors still do not see them.', 'المعاينة تحفظ تغييراتك أولًا، ولا يراها الزوار بعد.') : say('See it as visitors will, before you publish.', 'شاهده كما سيراه الزوار قبل النشر.')}</p></>}
   </>;
 }

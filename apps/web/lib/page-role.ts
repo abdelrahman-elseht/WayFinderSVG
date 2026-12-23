@@ -12,6 +12,8 @@ export function screenIdFrom(value: string | string[] | null | undefined): strin
   return typeof value === 'string' && SCREEN_ID.test(value) ? value : null;
 }
 export function pageRole(address: { hostname: string; pathname: string; search: string }): PageRole {
+  // The CMS preview (D169) is the screen or the visitor's phone, as the shape staff chose.
+  if (address.pathname === '/cms/preview') return new URLSearchParams(address.search).get('shape') === 'phone' ? VISITOR : { kind: 'screen', screenId: null };
   // `/q/<point>` and `/r` are opened by a phone's camera, so they are visitor pages even on localhost.
   if (address.pathname !== '/') return VISITOR;
   const screenId = screenIdFrom(new URLSearchParams(address.search).get('screen'));

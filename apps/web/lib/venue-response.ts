@@ -8,7 +8,7 @@ import { publishedSettings, type KioskSettings } from './kiosk-settings-store';
 import { publicFloorDirectories } from './public-navigation-bundle';
 import { publishedFloorBundles } from './published-floors';
 import { reachablePoints } from './venue-points';
-import { publishedVenue } from './venue-store';
+import { draftVenue, publishedVenue } from './venue-store';
 import type { VenueFloorId, VenueResponse } from './venue';
 
 let build: string | undefined;
@@ -52,6 +52,12 @@ export async function venueResponse(rendered?: { bundles: FloorBundle[]; setting
   // Points are checked against the paths published now; a change there is also a change of `floors`, so pages hear of it.
   const points = reachablePoints(published.venue.points, bundles);
   return { revision: published.revision, ...rest, venue: points === published.venue.points ? published.venue : { ...published.venue, points } };
+}
+/** The same body from the drafts, for the CMS preview (D169). Nothing of it is kept or shared with the published answers. */
+export async function draftVenueResponse(bundles: FloorBundle[], settings: KioskSettings): Promise<VenueResponse> {
+  const { venue, revision } = await draftVenue();
+  const { bundles: _bundles, ...rest } = describeRest(bundles, settings);
+  return { revision, ...rest, venue: { ...venue, points: reachablePoints(venue.points, bundles) } };
 }
 export const venueEtag = (body: VenueResponse): string =>
   `"${createHash('sha256').update([body.revision, body.build, body.kioskSettings, ...Object.values(body.floors)].join('|')).digest('hex').slice(0, 32)}"`;

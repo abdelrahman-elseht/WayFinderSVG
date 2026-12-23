@@ -8,6 +8,7 @@ import type { PublicVenue, VenueResponse } from '../../lib/venue';
 import { EMPTY_PUBLIC_VENUE } from '../../lib/venue/public';
 import { pageRole, startAddress, type PageRole } from '../../lib/page-role';
 import { useVenueDay } from './useVenueDay';
+import { usePageSource } from './page-source';
 import { askVenue, IN_USE_CHECK_MS, MIN_GAP_MS, QUIET_BEFORE_UPDATE_MS, RETRY_WHILE_USED_MS, SCREEN_CHECK_MS, updateKind, withClosures } from '../../lib/venue-updates';
 
 type VenueContextValue = {
@@ -39,7 +40,7 @@ function currentRole(): PageRole {
 export function usePageRole(): PageRole | null { return useSyncExternalStore<PageRole | null>(never, currentRole, () => null); }
 
 export function VenueProvider({ initial, serverTime, children }: { initial: VenueResponse; /** When the server made this page. */ serverTime?: number; children: ReactNode }) {
-  const router = useRouter(); const role = usePageRole();
+  const router = useRouter(); const role = usePageRole(); const askWith = usePageSource()?.venueGet;
   const [state, setState] = useState({ initial, current: initial });
   // The server page sent a newer answer (router.refresh): it replaces whatever this page had.
   if (state.initial !== initial) setState({ initial, current: initial });
@@ -65,13 +66,13 @@ export function VenueProvider({ initial, serverTime, children }: { initial: Venu
   const checkNow = useCallback(async (force = false) => {
     if (!force && Date.now() - lastAsk.current < MIN_GAP_MS) return;
     lastAsk.current = Date.now();
-    const next = await askVenue(screenId, undefined, setServerTime);
+    const next = await askVenue(screenId, askWith, setServerTime);
     if (!next) return;
     const closed = withClosures(current.current, next);
     if (closed !== current.current) { current.current = closed; setState(value => ({ ...value, current: closed })); }
     // A phone only takes the closures: its visitor reloads the page themselves, so nothing else is brought in behind their back.
     if (isScreen || force) { waiting.current = next; applyWaiting(force); }
-  }, [screenId, isScreen, applyWaiting, setServerTime]);
+  }, [screenId, askWith, isScreen, applyWaiting, setServerTime]);
   const setInUse = useCallback((value: boolean) => { inUse.current = value; }, []);
 
   useEffect(() => () => clearTimeout(retry.current), []);

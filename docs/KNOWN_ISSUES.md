@@ -371,3 +371,11 @@ What is built is described in `docs/mall/`. This list is what is missing, unprov
 - Home: a "rooms need text" line for another floor opens that floor's Rooms page, not one room (a floor change reloads the studio). Points, categories and settings open at page level.
 - Home: a change to kiosk settings made and saved on the Kiosk page shows the next time Home is opened.
 - Home counts every room record without text, corridors included, as the Rooms page does.
+
+## CMS preview (D169, open)
+
+- The preview shows every saved draft, but "Publish this page" does what the page's own Publish does: drafts of other pages stay unpublished.
+- It opens on the floor of the studio, not on the floor or item chosen inside a page: find the place in the preview.
+- The "take it on your phone" code inside the preview leads to the published `/r` page.
+- Pictures and videos are served by the public `/api/media/<name>` address, as before: a draft upload is readable by anyone who has its name.
+- The map paths editor does not use the preview yet (the component takes its unsaved graphs through `graphs`).

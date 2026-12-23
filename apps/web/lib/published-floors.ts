@@ -10,7 +10,7 @@ import firstContent from '@content/B03/01.json';
 import secondFloor from '@data/buildings/B03/02.json';
 import secondGraph from '@data/buildings/B03/02.graph.json';
 import secondContent from '@content/B03/02.json';
-import { publishedContent } from './content-store';
+import { draftContent, publishedContent } from './content-store';
 import { publishedNavigation } from './navigation-store';
 
 const FLOORS = ['GF', '01', '02'] as const;
@@ -23,4 +23,11 @@ export function publishedFloorBundles(diagnosticGround?: (contents: FloorBundle[
     if (ground && diagnosticGround) return diagnosticGround(contents);
     return publishedNavigation(id, ground ? floor : firstFloor, ground ? graph : firstGraph, contents);
   }));
+}
+
+/** The unpublished floors for the CMS preview (D169): draft room content, and `graphs` (map paths not saved yet) in place of a floor's graph.
+ * A draft that cannot be read throws; it never falls back to what is published. */
+export function draftFloorBundles(graphs: Partial<Record<(typeof FLOORS)[number], unknown>> = {}): Promise<FloorBundle[]> {
+  const sources = { GF: [floor, graph], '01': [firstFloor, firstGraph], '02': [secondFloor, secondGraph] } as const;
+  return Promise.all(FLOORS.map(async id => publishedNavigation(id, sources[id][0], sources[id][1], await draftContent(id), { graph: graphs[id] })));
 }

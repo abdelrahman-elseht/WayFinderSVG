@@ -7,6 +7,7 @@ The Content studio (`/cms`) and the path editor (`/admin`).
 - `home/`: the first page (`HomePage.tsx`): next actions, what needs attention, what is not published.
 - `rooms/`: the Rooms page (`RoomsPage.tsx`) and the fields of a room (`room-fields.ts`).
 - `studio/`: the parts of the step pages: steps, rows, switches, the language pair, the sign-language video fields, the visitor card preview, `studio.css`.
+- `preview/`: the preview before Publish (D169): `VisitorPreview.tsx` (dialog and frame), `PreviewApp.tsx` (the visitor app inside it, on draft data), their messages and context.
 - `CmsTabs.tsx`, `cms-tab-ids.ts`: the side menu (a vertical tab list) and the page names.
 - `CmsFields.tsx`: small shared parts: two-language label, text pair, upload zone.
 - `bulk-fields.tsx`: editing several rooms at once: nothing is written until "Change N rooms"; Cancel, Undo.

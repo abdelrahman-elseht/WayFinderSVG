@@ -23,7 +23,9 @@ const emit = () => listeners.forEach(listener => listener());
 function readStored(): A11ySettings {
   try { return sanitizeA11y(JSON.parse(window.sessionStorage.getItem(STORAGE_KEY) ?? 'null')); } catch { return DEFAULT_A11Y; }
 }
+let stored = true;
 function writeStored(settings: A11ySettings) {
+  if (!stored) return;
   try { if (settings === DEFAULT_A11Y) window.sessionStorage.removeItem(STORAGE_KEY); else window.sessionStorage.setItem(STORAGE_KEY, JSON.stringify(settings)); } catch { /* memory only */ }
 }
 
@@ -31,6 +33,7 @@ function readCards(): CardsState {
   try { const raw = window.sessionStorage.getItem(CARDS_KEY); return raw ? sanitizeCards(JSON.parse(raw)) : NO_CARDS; } catch { return NO_CARDS; }
 }
 function writeCards(cards: CardsState) {
+  if (!stored) return;
   try { if (cards === NO_CARDS) window.sessionStorage.removeItem(CARDS_KEY); else window.sessionStorage.setItem(CARDS_KEY, JSON.stringify(cards)); } catch { /* memory only */ }
 }
 function applyCards({ cards, patch }: CardChange) {
@@ -60,6 +63,8 @@ export const a11yStore = {
     const stored = readStored(); const cards = readCards();
     if (stored !== DEFAULT_A11Y || cards !== NO_CARDS) { snapshot = { ...snapshot, settings: stored, cards }; refreshTheme(stored); emit(); }
   },
+  /** The CMS preview (D169): this page starts from the defaults and never reads or writes the browser's storage. Call before anything draws. */
+  memoryOnly() { if (typeof window !== 'undefined') { hydrated = true; stored = false; } },
   get: () => snapshot.settings,
   getTheme: () => snapshot.theme,
   getFilter: () => snapshot.filter,
@@ -83,7 +88,7 @@ export const a11yStore = {
   },
   subscribe(listener: () => void) { listeners.add(listener); return () => { listeners.delete(listener); }; },
   /** Test helper: forgets everything, including the hydration flag. */
-  _resetForTests() { snapshot = EMPTY; hydrated = false; themeRequest++; try { window.sessionStorage.removeItem(STORAGE_KEY); window.sessionStorage.removeItem(CARDS_KEY); } catch { /* none */ } },
+  _resetForTests() { snapshot = EMPTY; hydrated = false; stored = true; themeRequest++; try { window.sessionStorage.removeItem(STORAGE_KEY); window.sessionStorage.removeItem(CARDS_KEY); } catch { /* none */ } },
 };
 function keysEqual(a: A11ySettings, b: A11ySettings) { return (Object.keys(a) as (keyof A11ySettings)[]).every(key => a[key] === b[key]); }
 

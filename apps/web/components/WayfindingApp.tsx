@@ -80,6 +80,7 @@ import { DockedRoomCard } from './low-reach/DockedRoomCard';
 import { useLowReach } from './low-reach/useLowReach';
 import { createPadBridge } from './map-render/padBridge';
 import { startAddress } from '../lib/page-role';
+import { usePageSource } from './venue/page-source';
 import type { PhoneEntry } from '../lib/phone-entry';
 import { routeLinkPath } from '../lib/route-link';
 import { forgetRoute, savedRoute, saveRoute, type SavedRoute } from '../lib/saved-route';
@@ -168,8 +169,10 @@ export function WayfindingApp({ entry, floorData, graph, contents, floorBundle, 
     const currentRevision = floorRevision(id);
     return !currentRevision || loadedGraphRevisions.current.get(id) === currentRevision;
   };
+  const preview = usePageSource();
   const floorUrl = (id: string) => {
     const revision = floorRevision(id);
+    if (preview) return preview.navigationUrl(id, revision);
     return revision ? `/api/navigation/${id}?revision=${encodeURIComponent(revision)}` : `/api/navigation/${id}`;
   };
   const bundleRequests = useRef(new Map<string, Promise<FloorBundle>>());
@@ -981,13 +984,13 @@ export function WayfindingApp({ entry, floorData, graph, contents, floorBundle, 
   const kbRoute: KbRouteState = !destinationRoom || !routeArmed ? 'none' : showTransitionChoice ? 'choose' : route?.status === 'ok' && routeSteps.length ? 'ready' : route || bundleLoadError ? 'failed' : 'finding';
   // Phone (feature 3): the unfinished destination stays on the phone for a second scan (T308), until the visitor arrives, ends the route or forgets it.
   const [resumeRoute, setResumeRoute] = useState<SavedRoute | null>(null);
-  useEffect(() => { if (entry?.address === 'point') setResumeRoute(savedRoute()); }, [entry?.address]);
-  useEffect(() => { if (phone && routeKey && destinationId) { saveRoute({ destinationId, accessibleOnly }); setResumeRoute(null); } }, [phone, routeKey, destinationId, accessibleOnly]);
-  useEffect(() => { if (phone && playbackPhase === 'complete') forgetRoute(); }, [phone, playbackPhase]);
+  useEffect(() => { if (entry?.address === 'point' && !preview) setResumeRoute(savedRoute()); }, [entry?.address]);
+  useEffect(() => { if (phone && !preview && routeKey && destinationId) { saveRoute({ destinationId, accessibleOnly }); setResumeRoute(null); } }, [phone, routeKey, destinationId, accessibleOnly]);
+  useEffect(() => { if (phone && !preview && playbackPhase === 'complete') forgetRoute(); }, [phone, playbackPhase]);
   const resumePlace = resumeRoute && !destinationId ? allPlaces.find(place => place.id === resumeRoute.destinationId && place.id !== customStartId && !destinationBlock(place)) ?? null : null;
   /** End (and Done): the route goes, the map takes its default view. The start the visitor chose stays. */
   function endRoute() { stopPlayback(); audio.current?.stop(); setDestinationId(null); setRouteArmed(false); setSelectedTransitionId(null); setSelectedId(null); setSignLanguageRoomId(null); setJourneyStarted(false); setPlaybackPhase('idle'); setZoom(1); setReset(value => value + 1); }
-  function endPhoneRoute() { forgetRoute(); setResumeRoute(null); endRoute(); }
+  function endPhoneRoute() { if (!preview) forgetRoute(); setResumeRoute(null); endRoute(); }
   // Pressed by the keyboard or a screen reader: the card is gone, so the focus goes to the search field that takes its place.
   const toSearch = useRef(false);
   function endShownRoute(press: { detail: number }) { toSearch.current = press.detail === 0; endRoute(); }
@@ -1122,8 +1125,9 @@ export function WayfindingApp({ entry, floorData, graph, contents, floorBundle, 
         <MapPane language={language} bridge={padBridge} reduced={reducedMotion} onHome={() => { setZoom(1); setReset(value => value + 1); }} highlightName={low.highlighted ? `${roomName(low.highlighted, language)} · ${low.highlighted.code}` : null} canStep={steppable.length > 0} stepReason={steppable.length > 0 ? null : t(language, curatedFloorEmpty ? 'lrStepNoCurated' : 'lrNoRoomsToStep')} onPrevious={() => low.step(-1)} onNext={() => low.step(1)} onSelect={low.selectHighlighted} search={query.trim() ? { query: query.trim(), rooms: steppable.length, onClear: () => setQuery('') } : null} /></>}
     </LowReachStrip>}
     {signLanguageRoom && signLanguageContent?.signLanguageVideo?.url && <SignLanguageDialog room={signLanguageRoom} video={signLanguageContent.signLanguageVideo} language={language} onClose={closeSignLanguage} />}
-    <UsageTracking scanned={scannedCode} resetMarker={`${visit}:${kioskResets}`} startedRoute={{ destinationId, ready: route?.status === 'ok' }} />
-    <ScreenIdle playing={playbackPhase === 'playing' || !!floorNotice} routeOpen={route?.status === 'ok' && (playbackPhase === 'paused' || playbackPhase === 'complete')} speech={cardSpeech} reducedMotion={reducedMotion} settled={!!readyDrawing} onRest={startOver} onMapAsleep={setMapAsleep} />
+    {/* The CMS preview counts nothing and never starts over or plays ads (D169). */}
+    {!preview && <UsageTracking scanned={scannedCode} resetMarker={`${visit}:${kioskResets}`} startedRoute={{ destinationId, ready: route?.status === 'ok' }} />}
+    {!preview && <ScreenIdle playing={playbackPhase === 'playing' || !!floorNotice} routeOpen={route?.status === 'ok' && (playbackPhase === 'paused' || playbackPhase === 'complete')} speech={cardSpeech} reducedMotion={reducedMotion} settled={!!readyDrawing} onRest={startOver} onMapAsleep={setMapAsleep} />}
     {closureDialogOpen && destinationRoom && <MaintenanceDialog language={language} title={roomName(destinationRoom, language)} message={closureMessage} places={offered} onChoose={goToRoom} onNewRoute={interrupted && !cutOff ? takeNewRoute : undefined} onClose={closeTransitionChoice} />}
   </div></OfferMarksProvider>;
 }

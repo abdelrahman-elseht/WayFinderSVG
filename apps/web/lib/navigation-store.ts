@@ -9,7 +9,7 @@ type SnapshotCacheEntry = { stamp: string; snapshot: {
   graph: unknown; floorData?: unknown;
 } };
 const snapshotCache = new Map<string, SnapshotCacheEntry>();
-const validatedBundles = new Map<NavigationFloorId, {
+const validatedBundles = new Map<NavigationFloorId | `preview:${NavigationFloorId}`, {
   sourceFloor: unknown;
   graph: unknown;
   contentKey: string;
@@ -100,6 +100,8 @@ export async function publishedNavigation(
   floorData: unknown,
   canonicalGraph: unknown,
   contents: unknown,
+  /** The CMS preview (D169): a graph that is not saved yet, in place of the published one. Kept in its own cache slot, so the published one is never touched. */
+  preview?: { graph?: unknown },
 ): Promise<FloorBundle> {
   let resolvedFloor = floorData;
   let graph = canonicalGraph;
@@ -119,15 +121,17 @@ export async function publishedNavigation(
       resolvedFloor = withCanonicalRoomFields(snapshot.floorData, floorData);
     }
   }
+  if (preview?.graph !== undefined) graph = preview.graph;
   // A publication replaces the parsed snapshot. CMS content is returned as a fresh copy,
   // so compare its serialized value before reusing the last validated revision.
   const contentKey = JSON.stringify(contents);
-  const cached = validatedBundles.get(floorId);
+  const slot = preview ? `preview:${floorId}` as const : floorId;
+  const cached = validatedBundles.get(slot);
   if (cached && cached.sourceFloor === resolvedFloor && cached.graph === graph && cached.contentKey === contentKey) return cached.bundle;
   const bundle = validateFloorBundle(
     navigationFloorData(resolvedFloor as FloorBundle['floorData'], graph as FloorBundle['graph']),
     graph, contents, { allowUnsafeGeometry: floorId !== '02' },
   );
-  validatedBundles.set(floorId, { sourceFloor: resolvedFloor, graph, contentKey, bundle });
+  validatedBundles.set(slot, { sourceFloor: resolvedFloor, graph, contentKey, bundle });
   return bundle;
 }

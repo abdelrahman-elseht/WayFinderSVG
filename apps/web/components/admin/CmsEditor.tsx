@@ -28,6 +28,8 @@ import KioskSettingsPanel from './KioskSettingsPanel';
 import type { SettingsStoreState } from '../../lib/kiosk-settings-store';
 import type { CurationFloor } from '../../lib/low-reach-curation';
 import type { CurationRoomInfo } from '../../lib/low-reach-room-ids';
+import { PreviewContext } from './preview/preview-context';
+import { VisitorPreview } from './preview/VisitorPreview';
 import './cms.css';
 import './cms-media.css';
 import './cms-studio.css';
@@ -138,6 +140,22 @@ function ContentStudio({ floorId, rooms, floor, contents: initial, published: in
     if (!lost.length) { setLeavingFor(null); leaveTo(url); return; }
     setLeaveError(saved.length ? `${reason ? `${reason} ` : ''}Not saved: ${lost.join(', ')}. Saved: ${saved.join(', ')}.` : reason);
   }
+  // The preview (D169) shows the saved drafts, so everything unsaved is saved first, as "Save for later" does; it opens only if all of that worked.
+  const [previewing, setPreviewing] = useState<{ publish: { current: () => void }; opener: Element | null } | null>(null);
+  async function openPreview(publish: { current: () => void }) {
+    const opener = document.activeElement;
+    if (holdForPending()) return;
+    if (dirty && !await persist('save')) return;
+    if (venue?.unsaved && !await venue.save()) return;
+    if (kioskUnsaved && (await kioskSave.current?.() ?? null) !== null) return;
+    setPreviewing({ publish, opener });
+  }
+  function closePreview() {
+    const opener = previewing?.opener;
+    setPreviewing(null);
+    // After the dialog has let go of the page. A button that is gone (nothing left to publish) leaves focus where the page puts it.
+    window.requestAnimationFrame(() => { if (opener instanceof HTMLElement && opener.isConnected) opener.focus(); });
+  }
   useEffect(() => {
     const head = headRef.current; const shell = shellRef.current;
     if (!head || !shell) return;
@@ -210,7 +228,7 @@ function ContentStudio({ floorId, rooms, floor, contents: initial, published: in
   const alert = heldBack ? PENDING_NOT_APPLIED : tab === 'rooms' ? error : venueOpen ? (own?.steps ? '' : venue?.error) : error;
   const current = pages.find(page => page.id === tab) ?? pages[0];
 
-  return <main className="cms-shell" dir={dir} ref={shellRef}>
+  return <PreviewContext.Provider value={publish => void openPreview(publish)}><main className="cms-shell" dir={dir} ref={shellRef}>
     <aside className="cms-side" data-open={menuOpen || undefined} onKeyDown={event => { if (event.key === 'Escape' && menuOpen) { setMenuOpen(false); menuButton.current?.focus(); } }}>
       <h1>{say('Content studio', 'استوديو المحتوى')}</h1>
       <CmsTabs label={say('Content studio pages', 'صفحات استوديو المحتوى')} tabs={tabs} active={tab} onSelect={selectTab} />
@@ -270,5 +288,7 @@ function ContentStudio({ floorId, rooms, floor, contents: initial, published: in
         </div>)}
     </div>
     {leavingFor && <LeaveDialog language={language} busy={leaveBusy} error={leaveError === null ? '' : leaveError || error || venue?.error || ''} onSave={() => void saveAndLeave()} onDiscard={() => leaveTo(leavingFor)} onStay={() => setLeavingFor(null)} />}
-  </main>;
+    {previewing && <VisitorPreview floorId={floorId} language={language} publishing={saving || !!venue?.busy} onClose={closePreview}
+      onPublish={() => { closePreview(); previewing.publish.current(); }} />}
+  </main></PreviewContext.Provider>;
 }

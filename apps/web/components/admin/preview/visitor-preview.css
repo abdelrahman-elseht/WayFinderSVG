@@ -1,0 +1,13 @@
+/* The preview dialog (D169): a slim bar in the studio's buttons, then the frame on a quiet ground. */
+.vp{position:fixed;inset:0;z-index:1000;display:flex;flex-direction:column;background:var(--brand-soft);color:var(--ink)}
+.vp-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:8px 16px;background:var(--white);border-bottom:1px solid var(--line)}
+.vp-bar h2{margin:0;font-size:17px;margin-inline-end:auto}
+.vp-shapes,.vp-actions{display:flex;flex-wrap:wrap;gap:var(--sel-gap)}
+.vp-bar button{min-height:48px;padding:4px 16px;border-radius:12px;background:var(--brand-soft);font-weight:700}
+.vp-bar button span{font-weight:400}
+.vp-bar button[aria-pressed=true]{background:var(--sel);color:var(--white)}
+.vp-bar button.vp-publish{background:var(--brand);color:var(--white)}
+.vp-bar button:active{background:var(--sel-press);color:var(--white)}
+.vp-stage{flex:1;min-height:0;display:grid;place-items:center;overflow:hidden;margin:12px}
+.vp-fit{position:relative;overflow:hidden;background:var(--white);direction:ltr}
+.vp-fit iframe{position:absolute;top:0;left:0;border:0;transform-origin:0 0}
