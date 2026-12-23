@@ -30,5 +30,6 @@ Key files for the route and speed work:
 - `analytics.ts` (event types), `analytics-store.ts` (server: hourly counts), `analytics-report.ts` (report and CSV), `track.ts` (the only sender): usage counts (D120 to D122, docs/mall/analytics.md).
 
 Main screen:
-- `place-categories.ts`: the visitor's category tree, from the published list of `venue/categories.ts` or else from `Room.category`, and finding places by a category's name (D163).
+- `place-categories.ts`: the visitor's category tree, from the published list of `venue/categories.ts` or else from `Room.category` with the built-in lab groups, and finding places by a category's name (D163).
+- `place-category-groups.ts`: building B03's three built-in lab groups, by room ID (D172).
 - `place-thumb.ts`: a place's cover picture and the piece of floor drawing shown when it has none.

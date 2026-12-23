@@ -337,7 +337,6 @@ export function WayfindingApp({ entry, floorData, graph, contents, floorBundle, 
   }, [listedFloorRooms, floorMarkers, listedAllRooms, floorId, searching, query, language, venue.categories]);
   const results = useMemo(() => {
     if (category === 'all') return found;
-    if (!venue.categories?.length) return found.filter(room => category === room.category);
     const inChosen = new Set(categoryChoices(categoryTree(found, venue.categories), 'en').find(item => item.id === category)?.places);
     return found.filter(room => inChosen.has(room));
   }, [found, category, venue.categories]);

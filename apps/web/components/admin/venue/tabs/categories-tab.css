@@ -19,7 +19,7 @@
 .cg-choice{display:flex;align-items:center;gap:var(--st-gap);min-height:60px;padding:4px;border-radius:var(--st-round);cursor:pointer}
 .cg-choice:has(input:checked){background:var(--st-soft)}
 .cg-choice input{flex:none;width:24px;height:24px;margin:0 4px;accent-color:var(--sel)}
-.cg-preview{display:grid;gap:var(--st-gap);min-width:0}
+.cg-preview{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--st-gap);min-width:0}
 .cg-preview .cat-children{display:flex;flex-wrap:wrap;gap:var(--sel-gap)}
 .cg-preview .cat-children button{padding-inline:var(--chip-pad)}
 .cg-preview .cat-more{display:none}

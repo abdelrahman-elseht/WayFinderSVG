@@ -38,9 +38,10 @@ export function placeChoices(draft: Pick<VenueData, 'places' | 'points'>, rooms:
   });
 }
 
-/** What the lists show while nothing is saved (by room category), as a list staff can change. */
+/** What the lists show while nothing is saved (by room category, with the built-in lab groups), as a list staff can change. */
 export const startList = (choices: readonly Choice[]): VenueCategory[] =>
-  categoryTree(choices).map(node => ({ id: node.id, name: node.name, places: node.places.map(place => place.id), groups: [] }));
+  categoryTree(choices).map(node => ({ id: node.id, name: node.name, places: node.places.map(place => place.id),
+    groups: (node.children ?? []).map(group => ({ id: group.id, name: group.name, places: group.places.map(place => place.id) })) }));
 export const currentList = (saved: VenueCategory[] | undefined, choices: readonly Choice[]): VenueCategory[] => saved?.length ? saved : startList(choices);
 
 /** Without places that no longer exist at all. A place only hidden for now (a vacant block) stays. */

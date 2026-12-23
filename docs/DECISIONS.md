@@ -850,3 +850,8 @@ Points (D166): choose (floor, type filter; points visitors cannot reach are list
 - The floor buttons that stood in the search also moved the map. The floor choice now only filters the list; the map's floor switch, seen once search is closed, moves the map.
 - The floor choice, sub-categories and place rows are the big screen's parts; the big screen and Low reach are unchanged.
 - The accessible-routes box affects routes only, as before; it does not filter the lists.
+
+## D172 - Labs have three built-in groups (2026-12-23, approved by the owner)
+
+- While staff have published no category list of their own (D163), Labs has three groups: Rehabilitation, Computers and electronics, Engineering. Their rooms are in `apps/web/lib/place-category-groups.ts`; `Room.category` and the map data do not change. F-25 and F-32, and any lab added later, show under All only.
+- A published staff list replaces them completely. The CMS Categories page starts from the built-in list with the groups, so the first staff edit keeps them.
