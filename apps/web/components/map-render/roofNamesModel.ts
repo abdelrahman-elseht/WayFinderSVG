@@ -2,6 +2,7 @@
 // (Arabic shaping and RTL via canvas direction), one merged quad geometry with a draw range per zoom tier, and the text measurer.
 // Does not own: where text goes (roofTextLayout.ts), ink colours (roofInk.ts) or React/camera wiring (RoofNames.tsx).
 import * as THREE from 'three';
+import { turnQuad, turnRoofQuads, type TurnQuad } from './mapTurn';
 import type { LineMetrics, MeasureLine, RoofLabelLayout, TextDir } from './roofTextLayout';
 
 export const ATLAS_FONT_PX = 64;
@@ -37,6 +38,8 @@ export interface RoofNamesModel {
   setInk(blockId: string, ink: string): void;
   /** Follow view: fades the text of one block with its roof (1 = fully shown). */
   setFade(blockId: string, fade: number): void;
+  /** D173: turns over the labels that would read upside down from this camera direction. True when something moved. */
+  turn(azimuth: number): boolean;
   stats: { quads: number; atlasWidth: number; atlasHeight: number; atlasBytes: number; strings: number };
   dispose(): void;
 }
@@ -86,6 +89,7 @@ export function buildRoofNamesModel(tiers: RoofLabelLayout[][], style: (id: stri
   const index = new Uint32Array(quadCount * 6);
   const blockVertices = new Map<string, number[]>();
   const tierRanges: { start: number; count: number }[] = [];
+  const turning: TurnQuad[] = [];
   let quad = 0;
   for (const layouts of tiers) {
     const start = quad * 6;
@@ -105,6 +109,7 @@ export function buildRoofNamesModel(tiers: RoofLabelLayout[][], style: (id: stri
           uv[(base + k) * 2] = uvs[k * 2]; uv[(base + k) * 2 + 1] = uvs[k * 2 + 1];
         }
         index.set([base, base + 1, base + 2, base, base + 2, base + 3], quad * 6);
+        turning.push(turnQuad(position, base, layout));
         const list2 = blockVertices.get(layout.id) ?? []; list2.push(base); blockVertices.set(layout.id, list2);
         quad++;
       }
@@ -125,6 +130,11 @@ export function buildRoofNamesModel(tiers: RoofLabelLayout[][], style: (id: stri
   const material = new THREE.ShaderMaterial({ uniforms: { map: { value: texture } }, vertexShader, fragmentShader, transparent: true, depthWrite: false, toneMapped: false, side: THREE.DoubleSide });
   return {
     geometry, texture, material, tierRanges,
+    turn(azimuth) {
+      const moved = turnRoofQuads(position, turning, azimuth, center, SCALE);
+      if (moved) geometry.getAttribute('position').needsUpdate = true;
+      return moved;
+    },
     setInk(blockId, hex) {
       const bases = blockVertices.get(blockId); if (!bases) return;
       const [r, g, b] = inkBytes(hex);

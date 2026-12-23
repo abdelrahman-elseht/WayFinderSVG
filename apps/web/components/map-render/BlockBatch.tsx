@@ -30,6 +30,8 @@ function batchMaterial(roughness: number, ghost: boolean) {
 }
 const noRaycast = () => {};
 const scratch = new THREE.Color(); const WHITE = new THREE.Color(1, 1, 1);
+/** A press that travelled further than this (CSS px) was a drag. */
+const DRAG_SLOP = 10;
 const pulseRoof = new THREE.Color(); const pulseSide = new THREE.Color();
 
 export class BlockBatchMesh {
@@ -241,7 +243,8 @@ export function BlockBatch({ blocks, center, selectedIds, pulse = false, reduced
   const hoveredId = useRef<string | null>(null);
   return <>
     <primitive object={batch.mesh}
-      onClick={(event: { faceIndex?: number; stopPropagation: () => void }) => {
+      onClick={(event: { faceIndex?: number; delta?: number; stopPropagation: () => void }) => {
+        if ((event.delta ?? 0) > DRAG_SLOP) return; // the end of a drag is not a choice (D173)
         const id = batch.blockIdAtFace(event.faceIndex); const target = id ? pickTarget(id) : null;
         if (!target) return;
         event.stopPropagation(); onSelect(target);

@@ -54,7 +54,7 @@ function Marker({ place, center, selected, disc, ink, onSelect }: { place: Point
     const size = (camera as THREE.OrthographicCamera).isOrthographicCamera ? MARKER_TARGET_PX / (camera as THREE.OrthographicCamera).zoom : FOLLOW_SIZE;
     if (sprite.current && sprite.current.scale.x !== size) sprite.current.scale.set(size, size, 1);
   });
-  return <sprite ref={sprite} name={place.id} position={[(x - center[0]) / SCALE, Y, (y - center[1]) / SCALE]} renderOrder={RENDER_ORDER} onClick={event => { event.stopPropagation(); onSelect(place.id); }}>
+  return <sprite ref={sprite} name={place.id} position={[(x - center[0]) / SCALE, Y, (y - center[1]) / SCALE]} renderOrder={RENDER_ORDER} onClick={event => { event.stopPropagation(); if (!(event.delta > 10)) onSelect(place.id); }}>
     <spriteMaterial map={texture} depthTest={false} depthWrite={false} transparent toneMapped={false} />
   </sprite>;
 }

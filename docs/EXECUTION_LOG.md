@@ -201,3 +201,8 @@ Branch `opt/optimisation01-search-labels`. Decision record: D061.
 ## Phone search with categories - 23 December 2026
 - Decision D171; the phone place card fix is in `KNOWN_ISSUES.md`. Browser, production build: 390x844 English and Arabic, 320x640 English and 150% text: category, place, card, lift, route.
 - Not checked: a real phone, a screen reader, forced colours.
+
+## Lab groups and turning the map - 23 December 2026
+- Decisions D172 (lab groups) and D173 (turning). Checked in a production build: 1366x768 English, 1080x1920 Arabic, phone 390x844; floor and language change while turned, reset, reduced motion, after a route.
+- The "Going to ... Floor" message is one group above the route card: the same gaps between title, hint, arrow and card on every screen (the hint ran into the title on sideways screens).
+- Not checked: real touch hardware.

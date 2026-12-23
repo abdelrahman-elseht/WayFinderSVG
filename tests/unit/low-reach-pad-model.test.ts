@@ -1,6 +1,6 @@
 // Ownership: the Low reach map pad maths (apps/web/components/map-render/padModel.ts, D036): limits, pan basis, clamping, easing.
 import { describe, expect, it } from 'vitest';
-import { MAP_MAX_ZOOM, MAP_MIN_ZOOM, PAD_COMMANDS, PAD_MAX_ROTATION, applyCommand, blendPose, clampPose, easeOut, holdRates, inComfortableView, panBasis, type PadPose, type PadView } from '../../apps/web/components/map-render/padModel';
+import { MAP_MAX_ZOOM, MAP_MIN_ZOOM, PAD_COMMANDS, applyCommand, blendPose, clampPose, easeOut, holdRates, inComfortableView, panBasis, type PadPose, type PadView } from '../../apps/web/components/map-render/padModel';
 
 const azimuth = Math.atan2(5, 22);
 const view: PadView = { viewWidth: 1000, viewHeight: 500, elevation: Math.atan2(30, Math.hypot(5, 22)), defaultAzimuth: azimuth, halfWidth: 40, halfDepth: 20 };
@@ -33,10 +33,17 @@ describe('pad model', () => {
     pose = start; for (let i = 0; i < 80; i++) pose = applyCommand(pose, 'pan-right', view);
     expect(Math.abs(pose.x)).toBeLessThanOrEqual(view.halfWidth); expect(Math.abs(pose.z)).toBeLessThanOrEqual(view.halfDepth);
   });
-  it('turns 15 degrees a step and stops 60 degrees either side of the default view', () => {
+  it('turns 15 degrees a step, all the way round, keeping the angle in (-180, 180] (D173: names turn over, so no limit)', () => {
     expect(applyCommand(start, 'rotate-right', view).azimuth - azimuth).toBeCloseTo(Math.PI / 12);
-    let pose = start; for (let i = 0; i < 20; i++) pose = applyCommand(pose, 'rotate-left', view);
-    expect(azimuth - pose.azimuth).toBeCloseTo(PAD_MAX_ROTATION);
+    let pose = start; for (let i = 0; i < 6; i++) pose = applyCommand(pose, 'rotate-left', view);
+    expect(azimuth - pose.azimuth).toBeCloseTo(Math.PI / 2); // past the old 60 degrees
+    for (let i = 0; i < 18; i++) pose = applyCommand(pose, 'rotate-left', view);
+    expect(Math.cos(pose.azimuth - azimuth)).toBeCloseTo(1); // once round
+    expect(Math.abs(pose.azimuth)).toBeLessThanOrEqual(Math.PI);
+  });
+  it('blends the shorter way round across 180 degrees', () => {
+    const from = { ...start, azimuth: 170 * Math.PI / 180 }; const to = { ...start, azimuth: -170 * Math.PI / 180 };
+    expect(blendPose(from, to, .5).azimuth).toBeCloseTo(Math.PI);
   });
   it('every command changes the pose, and a held command scales with the elapsed time', () => {
     for (const command of PAD_COMMANDS) expect(applyCommand(start, command, view)).not.toEqual(start);

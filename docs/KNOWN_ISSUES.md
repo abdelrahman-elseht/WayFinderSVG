@@ -399,3 +399,8 @@ What is built is described in `docs/mall/`. This list is what is missing, unprov
 
 - Not checked on a real phone or with a screen reader; enlarged text was tried by setting the page's text factor to 2 in the browser.
 - On a phone, "Go there" to another floor leaves the lift or stairs choice clipped out of the card, so it cannot be seen (seen 2026-12-23, also before D171).
+
+## Turning the map (D173)
+
+- The default zoom and the route framing are not refitted when the map is turned (a route framed after turning uses the turned direction): at 90 degrees on a wide screen part of the building can be off screen until zoomed out.
+- Roof text is laid out for the default direction: turned about 90 degrees it reads sideways.

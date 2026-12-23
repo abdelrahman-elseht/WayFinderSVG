@@ -28,6 +28,8 @@ import { RoomPopupDriver } from './map-render/RoomPopupDriver';
 import type { PopupBridge } from './room-popup/popupBridge';
 import { PadCamera } from './map-render/PadCamera';
 import type { PadBridge } from './map-render/padBridge';
+import { MapTurn, azimuthOf } from './map-render/MapTurn';
+import { DEFAULT_AZIMUTH, POLAR_ANGLE } from './map-render/mapTurn';
 import { MAP_MAX_ZOOM, MAP_MIN_ZOOM } from './map-render/padModel';
 // Loaded only when Follow view first plays; off, nothing of it ships or runs.
 const FollowCamera = lazy(() => import('./map-render/FollowCamera').then(module => ({ default: module.FollowCamera })));
@@ -36,7 +38,7 @@ import { useA11y, useMapTheme } from './a11y/a11y-store';
 
 import { categoryColors, highContrastMapPalette, mapPalette } from './palette';
 export { categoryColors } from './palette';
-type Props = { /** D050: the route destination while a route plays or has arrived; its block pulses on its floor. */ pulseId?: string | null; reducedMotion?: boolean; /** A phone (feature 3): no decorative models, and a route shows whole with the walked part greyed. */ light?: boolean; /** The scanned "you are here" point on this floor, pinned while no route shows. */ here?: Point | null; floor: Floor; rooms: Room[]; /** Points without a block on this floor that get a marker (feature 2). */ points?: readonly PointPlace[]; /** Closed areas, lifts and escalators on this floor (feature 7). */ closureMarks?: readonly ClosureMark[]; contents?: RoomContent[]; mapFeatures?: MapFeature[]; language: Language; selectedId: string | null; onSelect: (id: string) => void; onDrawingReady?: (asset: string) => void; route: Point[]; frameRoute?: Point[]; /** Full smoothed route of the active floor part; the map reveals it itself. */ visualRoute?: VisualRoute; /** Reveal 0..1 while not playing. */ reveal?: number; /** Live reveal 0..1 read every frame while playing, so React does not render per frame. */ liveReveal?: MutableRefObject<number>; playbackPhase?: PlaybackPhase; followCamera?: boolean; /** Follow view: chase camera behind the route tip while playing (prototype). */ followView?: boolean; /** The scrubber is being dragged: the map renders every frame and follows the dragged position. */ scrubbing?: boolean; /** Covered by ads: draw nothing (T107). */ asleep?: boolean; /** Below 1 the default view keeps that much more room around the building. */ margin?: number; zoom: number; /** Bumped by each press of the map's + and - buttons, with the step's factor (above 1 zooms in). Follow view uses it to move its own camera, also at the zoom limits. */ zoomNudge?: { n: number; factor: number }; reset: number; /** Room pop-up bridge (D034): the Scene projects the selected block and writes the pop-up's style from the render loop. */ popupBridge?: PopupBridge; /** Low reach (D036): the pad moves the existing camera through this bridge. Absent: no pad code runs. */ padBridge?: PadBridge; /** Low reach room stepping: this room is drawn with the hover colour without being selected. */ highlightId?: string | null };
+type Props = { /** D050: the route destination while a route plays or has arrived; its block pulses on its floor. */ pulseId?: string | null; reducedMotion?: boolean; /** A phone (feature 3): no decorative models, and a route shows whole with the walked part greyed. */ light?: boolean; /** The scanned "you are here" point on this floor, pinned while no route shows. */ here?: Point | null; floor: Floor; rooms: Room[]; /** Points without a block on this floor that get a marker (feature 2). */ points?: readonly PointPlace[]; /** Closed areas, lifts and escalators on this floor (feature 7). */ closureMarks?: readonly ClosureMark[]; contents?: RoomContent[]; mapFeatures?: MapFeature[]; language: Language; selectedId: string | null; onSelect: (id: string) => void; onDrawingReady?: (asset: string) => void; route: Point[]; frameRoute?: Point[]; /** Full smoothed route of the active floor part; the map reveals it itself. */ visualRoute?: VisualRoute; /** Reveal 0..1 while not playing. */ reveal?: number; /** Live reveal 0..1 read every frame while playing, so React does not render per frame. */ liveReveal?: MutableRefObject<number>; playbackPhase?: PlaybackPhase; followCamera?: boolean; /** Follow view: chase camera behind the route tip while playing (prototype). */ followView?: boolean; /** The scrubber is being dragged: the map renders every frame and follows the dragged position. */ scrubbing?: boolean; /** Covered by ads: draw nothing (T107). */ asleep?: boolean; /** Below 1 the default view keeps that much more room around the building. */ margin?: number; zoom: number; /** Bumped by each press of the map's + and - buttons, with the step's factor (above 1 zooms in). Follow view uses it to move its own camera, also at the zoom limits. */ zoomNudge?: { n: number; factor: number }; reset: number; /** Room pop-up bridge (D034): the Scene projects the selected block and writes the pop-up's style from the render loop. */ popupBridge?: PopupBridge; /** Low reach (D036): the pad moves the existing camera through this bridge. Absent: no pad code runs. */ padBridge?: PadBridge; /** Low reach room stepping: this room is drawn with the hover colour without being selected. */ highlightId?: string | null; /** Count of presses of the "Turn the map" button (D173). */ turn?: number; /** The flat drawing is shown instead of the 3D map; it cannot turn. */ onFlat?: () => void };
 const SCALE = 100;
 const NO_POINTS: readonly PointPlace[] = [];
 /** Builds a floor's block geometry, roof names and ground in idle time and mounts it hidden (see map-render/floorWarmup.ts). `front` = the visitor is heading there. */
@@ -58,6 +60,8 @@ export const MIN_ZOOM_OF_FIT = .6;
 export const FOLLOW_ZOOM_LIMITS = [.5, 5] as const;
 const clampFollowZoom = (value: number) => Math.min(FOLLOW_ZOOM_LIMITS[1], Math.max(FOLLOW_ZOOM_LIMITS[0], value));
 /** Stable: a new camera object per render makes fiber re-apply zoom and position (a hidden reset) on every configure. */
+/** CAMERA_OFFSET turned about the vertical axis: the same tilt and distance from another side (D173). */
+const offsetAt = (azimuth: number) => new THREE.Vector3(Math.sin(azimuth), 0, Math.cos(azimuth)).multiplyScalar(Math.hypot(CAMERA_OFFSET.x, CAMERA_OFFSET.z)).setY(CAMERA_OFFSET.y);
 const CAMERA_PROPS = { position: [5, 30, 22] as [number, number, number], zoom: 25, near: .1, far: 150 };
 /** Two touches closer than this (CSS px) are one finger plus a ghost contact, not a pinch. */
 const PINCH_MIN_GAP = 64;
@@ -186,16 +190,21 @@ function Scene(props: Props & { free: Area | null }) {
     };
   }, [camera, gl, size, blocks, center, floor.id]);
   const framePoints = props.frameRoute ?? route;
+  // The route is fitted to the picture as the visitor has turned it; a reset fits it to the default direction, which the reset effect below restores.
+  const framedReset = useRef(reset);
   const routeFrame = useMemo(() => {
+    const azimuth = framedReset.current === reset ? azimuthOf(camera, controls.current?.target) : DEFAULT_AZIMUTH;
+    framedReset.current = reset;
     if (!framePoints.length) return null;
     const xs = framePoints.map(point => (point[0] - center[0]) / SCALE); const zs = framePoints.map(point => (point[1] - center[1]) / SCALE);
     const x = (Math.min(...xs) + Math.max(...xs)) / 2; const z = (Math.min(...zs) + Math.max(...zs)) / 2;
-    const right = new THREE.Vector3(CAMERA_OFFSET.z, 0, -CAMERA_OFFSET.x).normalize();
-    const up = new THREE.Vector3().crossVectors(CAMERA_OFFSET.clone().normalize(), right).normalize();
+    const offset = offsetAt(azimuth);
+    const right = new THREE.Vector3(offset.z, 0, -offset.x).normalize();
+    const up = new THREE.Vector3().crossVectors(offset.normalize(), right).normalize();
     const projected = framePoints.map(([px, py]) => new THREE.Vector3((px - center[0]) / SCALE - x, 0, (py - center[1]) / SCALE - z));
     const horizontal = projected.map(point => point.dot(right)); const vertical = projected.map(point => point.dot(up));
     return { x, z, width: Math.max(...horizontal.map(Math.abs)) * 2 + 4, height: Math.max(...vertical.map(Math.abs)) * 2 + 4 };
-  }, [framePoints, center]);
+  }, [framePoints, center, reset]); // eslint-disable-line react-hooks/exhaustive-deps
   // D041: the default view frames the building tightly (buildingFit); zoom never drops below the whole building (minimum zoom).
   const fit = useMemo(() => buildingFit(blocks, center) ?? { ...viewBoxExtent(floor.viewBox), x: 0, z: 0 }, [blocks, center, floor.viewBox]);
   const fitZoom = defaultRefPx(fit, area.width, area.height) * (props.margin ?? 1);
@@ -215,7 +224,8 @@ function Scene(props: Props & { free: Area | null }) {
   useLayoutEffect(() => {
     const x = routeFrame ? routeFrame.x : selected ? (selected.centroid[0] - center[0]) / SCALE : fit.x;
     const z = routeFrame ? routeFrame.z : selected ? (selected.centroid[1] - center[1]) / SCALE : fit.z;
-    controls.current?.target.set(x, 0, z); camera.position.copy(CAMERA_OFFSET).add(new THREE.Vector3(x, 0, z)); camera.lookAt(x, 0, z); controls.current?.update();
+    const offset = offsetAt(azimuthOf(camera, controls.current?.target));
+    controls.current?.target.set(x, 0, z); camera.position.copy(offset).add(new THREE.Vector3(x, 0, z)); camera.lookAt(x, 0, z); controls.current?.update();
   }, [selectedId, camera, center, routeFrame, fit]);
   useEffect(() => { controls.current?.target.set(fit.x, 0, fit.z); camera.position.copy(CAMERA_OFFSET).add(new THREE.Vector3(fit.x, 0, fit.z)); camera.lookAt(fit.x, 0, fit.z); controls.current?.update(); }, [reset, camera]); // eslint-disable-line react-hooks/exhaustive-deps
   useFrame(() => {
@@ -224,8 +234,8 @@ function Scene(props: Props & { free: Area | null }) {
     // The visitor just used the Low reach pad: the auto-follow waits a moment instead of pulling the camera straight back.
     if (props.padBridge && performance.now() - props.padBridge.lastUsed < 1500) return;
     followTarget.current.set(routeTip.x, 0, routeTip.z);
+    cameraTargetPosition.current.copy(offsetAt(azimuthOf(camera, controls.current?.target))).add(followTarget.current);
     controls.current?.target.lerp(followTarget.current, .18);
-    cameraTargetPosition.current.copy(CAMERA_OFFSET).add(followTarget.current);
     camera.position.lerp(cameraTargetPosition.current, .18);
     camera.lookAt(controls.current?.target ?? followTarget.current);
   });
@@ -263,8 +273,9 @@ function Scene(props: Props & { free: Area | null }) {
     {props.popupBridge && <RoomPopupDriver bridge={props.popupBridge} rooms={popupPlaces} blocks={blocks} center={center} />}
     {followMounted && props.liveReveal && <Suspense fallback={null}><FollowCamera active={followActive} frame={area} zoomScale={followZoom} visual={props.visualRoute} liveReveal={props.liveReveal} tip={routeTip} center={center} blocks={blocks} floorId={floor.id} popup={props.popupBridge} onSettled={settleFollow} /></Suspense>}
     {props.padBridge && <PadCamera bridge={props.padBridge} controls={controls} center={center} width={width} depth={depth} cameraOffset={CAMERA_OFFSET} disabled={followMounted} />}
-    <OrbitControls ref={controls} enabled={!followMounted} enableRotate={false} enableDamping={false} minZoom={minZoom} maxZoom={MAP_MAX_ZOOM} mouseButtons={{ LEFT: THREE.MOUSE.PAN, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.PAN }} touches={{ ONE: THREE.TOUCH.PAN, TWO: THREE.TOUCH.DOLLY_PAN }} />
+    <OrbitControls ref={controls} enabled={!followMounted} minPolarAngle={POLAR_ANGLE} maxPolarAngle={POLAR_ANGLE} enableDamping={false} minZoom={minZoom} maxZoom={MAP_MAX_ZOOM} mouseButtons={{ LEFT: THREE.MOUSE.PAN, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.ROTATE }} touches={{ ONE: THREE.TOUCH.PAN, TWO: THREE.TOUCH.DOLLY_PAN }} />
     <PinchGuard controls={controls} />
+    <MapTurn controls={controls} turn={props.turn ?? 0} reset={reset} reducedMotion={props.reducedMotion ?? false} disabled={followMounted} minPinchGap={PINCH_MIN_GAP} />
     <FollowZoomInput enabled={followMounted} scale={followZoom} onChange={invalidate} />
   </>;
 }
@@ -280,10 +291,10 @@ export default function FloorMap(props: Props) {
   const select = useCallback((id: string) => onSelectRef.current(id), []);
   const [freeBox, free] = useFreeArea(props.language);
   useEffect(() => { try { const canvas = document.createElement('canvas'); const gl = canvas.getContext('webgl2'); setSupported(Boolean(gl)); gl?.getExtension('WEBGL_lose_context')?.loseContext(); } catch { setSupported(false); } }, []);
-  const showFallback = () => props.onDrawingReady?.(props.floor.mapAsset);
+  const showFallback = () => { props.onDrawingReady?.(props.floor.mapAsset); props.onFlat?.(); };
   useEffect(() => {
-    if (supported === false) props.onDrawingReady?.(props.floor.mapAsset);
-  }, [supported, props.onDrawingReady, props.floor.mapAsset]);
+    if (supported === false) { props.onDrawingReady?.(props.floor.mapAsset); props.onFlat?.(); }
+  }, [supported, props.onDrawingReady, props.floor.mapAsset]); // eslint-disable-line react-hooks/exhaustive-deps
   const fallback = <div className="map-fallback"><FlatMap floor={props.floor} rooms={props.rooms} points={props.points} language={props.language} selectedId={props.selectedId} onSelect={select} here={props.here} route={props.route} frameRoute={props.frameRoute} reveal={props.reveal} closureMarks={props.closureMarks} zoom={props.zoom} />{!props.light && <p>{t(props.language, 'mapKeyboardHelp')}</p>}</div>;
   if (supported === false) return fallback;
   if (supported === null) return null;

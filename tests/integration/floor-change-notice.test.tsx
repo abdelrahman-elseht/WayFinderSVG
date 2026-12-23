@@ -149,10 +149,10 @@ it('the route bar row is lifted above the notice while it shows (data-floor-noti
   expect(run(() => !!notice())).toBe(true);
   expect(document.querySelector('.wayfinding-app')!.hasAttribute('data-floor-notice')).toBe(true);
   expect(document.querySelector('.map-bottom-row [data-testid=route-scrubber]')).not.toBeNull();
-  // The title is centred over the map; the hint and the arrow are a separate block anchored to the route dock, just above it.
+  // The title, the hint and the arrow are one group anchored to the route dock, just above it, so their gaps are the same on every screen.
   const pointer = screen.getByTestId('floor-notice-pointer');
   expect(pointer.contains(screen.getByTestId('floor-notice-hint'))).toBe(true); expect(pointer.querySelector('svg.floor-notice-arrow')).not.toBeNull();
-  expect(pointer.contains(screen.getByTestId('floor-notice-title'))).toBe(false);
+  expect(pointer.firstElementChild).toBe(screen.getByTestId('floor-notice-title'));
   expect(pointer.style.bottom).not.toBe(''); expect(pointer.style.left).not.toBe('');
 });
 

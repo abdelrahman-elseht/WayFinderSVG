@@ -259,6 +259,8 @@ describe('a language without an installed voice', () => {
   it('the card says why in the accessibility panel, in the current language only', async () => {
     const flow = await openFlow({ language: 'ar', missing: ['ar'] });
     fireEvent.click(screen.getByTestId('a11y-button'));
+    // Real timers need the real clock too: with it standing still the idle queue's 8 ms slice never ends.
+    vi.mocked(performance.now).mockRestore();
     await act(async () => { vi.useRealTimers(); await new Promise(resolve => setTimeout(resolve, 50)); });
     expect(await screen.findByText(HINT)).toBeTruthy();
     fireEvent.click(otherLanguage());

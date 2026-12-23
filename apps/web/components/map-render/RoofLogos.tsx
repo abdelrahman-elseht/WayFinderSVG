@@ -12,6 +12,7 @@ import { registerFadeTarget } from './followFade';
 import type { RoofLabelLayout } from './roofTextLayout';
 import type { RoofLogosModel } from './roofLogosModel';
 import type { LogoAtlas } from './roofLogoAtlas';
+import { drawnAzimuth } from './RoofNames';
 
 /** Loaded with the first logo, after the map shows. */
 type Tools = Pick<typeof import('./roofLogoAtlas'), 'holdLogoAtlas'> & Pick<typeof import('./roofLogosModel'), 'buildRoofLogosModel'> & Pick<typeof import('three'), 'Mesh'>;
@@ -55,7 +56,9 @@ export function RoofLogos({ tiers, topOf, roofOf, selectedId, selectedRoof, cent
   }, [tiers, topOf, roofOf, center, ready, invalidate]);
   useEffect(() => { shown.current?.model.setSelected(selectedId, selectedRoof); invalidate(); }, [selectedId, selectedRoof, invalidate]);
   useFrame(() => {
-    const now = shown.current; if (!active || !now || now.tier === tier.current) return;
+    const now = shown.current; if (!active || !now) return;
+    now.model.turn(drawnAzimuth(camera)); // writes only when a logo has to move (D173)
+    if (now.tier === tier.current) return;
     now.tier = tier.current; const range = now.model.tierRanges[Math.min(tier.current, now.model.tierRanges.length - 1)];
     now.model.geometry.setDrawRange(range.start, range.count);
   });

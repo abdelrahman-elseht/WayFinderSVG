@@ -2,6 +2,7 @@
 // azimuth, clamping to the floor, easing and the held-button speeds. No React, no three.js objects, no DOM.
 // Does not own: moving the real camera (PadCamera.tsx), the buttons (../low-reach/MapPad.tsx) or the camera itself (../FloorMap.tsx Scene).
 // Tests: tests/unit/low-reach-pad-model.test.ts
+import { wrapAngle } from './mapTurn';
 
 /** The orthographic zoom limits of the kiosk map. FloorMap.tsx passes the same numbers to OrbitControls, so the pad can never go past them. */
 export const MAP_MIN_ZOOM = 8;
@@ -10,8 +11,6 @@ export const MAP_MAX_ZOOM = 160;
 export const PAD_STEP = { panFraction: .25, zoomFactor: 1.25, rotateRad: Math.PI / 12, durationMs: 280 } as const;
 /** Holding a button after the first step: per second. */
 export const PAD_HOLD = { panFraction: .7, zoomFactor: 2, rotateRad: Math.PI / 3, delayMs: 350 } as const;
-/** The plan view may be turned this far either side of the default view; past 60 degrees the roof names would read upside down. */
-export const PAD_MAX_ROTATION = Math.PI / 3;
 
 export type PadCommand = 'pan-up' | 'pan-down' | 'pan-left' | 'pan-right' | 'zoom-in' | 'zoom-out' | 'rotate-left' | 'rotate-right';
 export const PAD_COMMANDS: readonly PadCommand[] = ['pan-up', 'pan-down', 'pan-left', 'pan-right', 'zoom-in', 'zoom-out', 'rotate-left', 'rotate-right'];
@@ -27,12 +26,12 @@ export const clamp = (value: number, min: number, max: number) => Math.min(max, 
 /** Ease-out cubic: a quick start that settles. */
 export const easeOut = (progress: number) => 1 - (1 - clamp(progress, 0, 1)) ** 3;
 
-/** The pose's x and z kept inside the floor's rectangle, zoom inside the map limits and the azimuth inside the rotation limit. */
+/** The pose's x and z kept inside the floor's rectangle, zoom inside the map limits. The azimuth has no limit (roof names turn over, D173): it is only kept in (-pi, pi]. */
 export function clampPose(pose: PadPose, view: PadView): PadPose {
   return {
     x: clamp(pose.x, -view.halfWidth, view.halfWidth), z: clamp(pose.z, -view.halfDepth, view.halfDepth),
     zoom: clamp(pose.zoom, MAP_MIN_ZOOM, MAP_MAX_ZOOM),
-    azimuth: clamp(pose.azimuth, view.defaultAzimuth - PAD_MAX_ROTATION, view.defaultAzimuth + PAD_MAX_ROTATION),
+    azimuth: Math.abs(pose.azimuth) <= Math.PI ? pose.azimuth : wrapAngle(pose.azimuth),
   };
 }
 
@@ -61,9 +60,9 @@ export function applyCommand(pose: PadPose, command: PadCommand, view: PadView, 
 /** Held button: the same command at the per-second hold rates, advanced by `seconds`. */
 export const holdRates = { pan: PAD_HOLD.panFraction, zoom: PAD_HOLD.zoomFactor, rotate: PAD_HOLD.rotateRad };
 
-/** Linear blend of two poses (the azimuth too: the turn is far below 180 degrees). */
+/** Linear blend of two poses (the azimuth too, the shorter way round). */
 export function blendPose(from: PadPose, to: PadPose, progress: number): PadPose {
-  return { x: from.x + (to.x - from.x) * progress, z: from.z + (to.z - from.z) * progress, zoom: from.zoom * (to.zoom / from.zoom) ** progress, azimuth: from.azimuth + (to.azimuth - from.azimuth) * progress };
+  return { x: from.x + (to.x - from.x) * progress, z: from.z + (to.z - from.z) * progress, zoom: from.zoom * (to.zoom / from.zoom) ** progress, azimuth: from.azimuth + wrapAngle(to.azimuth - from.azimuth) * progress };
 }
 
 /** Whether a projected point (normalised device coordinates, -1..1) is comfortably inside the picture, so room stepping pans only when it must. */

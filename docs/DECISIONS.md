@@ -855,3 +855,11 @@ Points (D166): choose (floor, type filter; points visitors cannot reach are list
 
 - While staff have published no category list of their own (D163), Labs has three groups: Rehabilitation, Computers and electronics, Engineering. Their rooms are in `apps/web/lib/place-category-groups.ts`; `Room.category` and the map data do not change. F-25 and F-32, and any lab added later, show under All only.
 - A published staff list replaces them completely. The CMS Categories page starts from the built-in list with the groups, so the first staff edit keeps them.
+
+## D173 - The visitor can turn the map (2026-12-23)
+
+- Turning is about the vertical axis only (the tilt is fixed), all the way round, about the middle of the free part of the map.
+- A two-finger twist turns after 9 degrees, so a pinch does not; dragging with the right button turns; one "Turn the map" button (45 degrees a press) is the one-finger and keyboard way. Reset brings back the default direction. No compass. The flat fallback map does not turn and has no button.
+- Roof names that would read upside down are turned by 180 degrees, with an 8 degree margin; roof logos also turn by quarter turns. Vertices are rewritten only when a label changes; draw calls are unchanged (`map-render/mapTurn.ts`).
+- Low reach's turn buttons lose the 60 degree limit: its reason was upside-down names.
+- A press that travelled more than 10 px is a drag and chooses nothing.

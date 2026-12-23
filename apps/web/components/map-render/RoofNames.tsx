@@ -8,6 +8,7 @@ import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import type { Language, Point } from '@wayfinding/map-engine';
 import { roofInkForState } from './roofInk';
+import { DEFAULT_AZIMUTH } from './mapTurn';
 import { useMapTheme } from '../a11y/a11y-store';
 import { buildRoofNamesModel } from './roofNamesModel';
 import { sharedCanvasMeasure } from './roofMeasure';
@@ -23,6 +24,9 @@ import { highContrastMapPalette } from '../palette';
 /** BlockShape reports pointer hover here; RoofNames installs the handler. */
 export interface RoofHoverHandle { set: (id: string | null) => void }
 const noRaycast = () => {};
+const rightAxis = new THREE.Vector3();
+/** The direction the drawn camera is turned to, from its own right-hand side (also the Follow view's, which borrows this camera's quaternion). */
+export const drawnAzimuth = (camera: THREE.Camera) => { rightAxis.set(1, 0, 0).applyQuaternion(camera.quaternion); return rightAxis.lengthSq() ? Math.atan2(-rightAxis.z, rightAxis.x) : DEFAULT_AZIMUTH; };
 
 export function RoofNames({ blocks, obstacles, floorId, language, center, selectedId, forcedColors, refPx, hover, fixedTier = false, active = true, logosReady = true }: {
   blocks: RoofNameBlock[]; /** Every block's roof on the floor: roof text never covers another roof (D041). Absent: only the label blocks. */ obstacles?: readonly Obstacle[]; floorId: string; language: Language; center: Point; selectedId: string | null; forcedColors: boolean; refPx: number; hover: MutableRefObject<RoofHoverHandle>;
@@ -82,7 +86,15 @@ export function RoofNames({ blocks, obstacles, floorId, language, center, select
     if (range && (t !== tier.current || model.built.geometry.drawRange.count !== range.count)) model.built.geometry.setDrawRange(range.start, range.count);
     tier.current = t;
   };
-  useFrame(() => { if (active) applyTier(); });
+  const turnedTo = useRef<{ model: unknown; azimuth: number }>({ model: null, azimuth: 0 });
+  useFrame(() => {
+    if (!active) return;
+    applyTier();
+    if (!model) return;
+    const azimuth = drawnAzimuth(camera); const last = turnedTo.current;
+    if (last.model === model && Math.abs(azimuth - last.azimuth) < 1e-4) return;
+    turnedTo.current = { model, azimuth }; model.built.turn(azimuth);
+  });
   useEffect(() => { tier.current = 0; lastZoom.current = Number.NaN; applyTier(); invalidate(); }, [plan, model, refPx, active]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Ink follows the roof state: selected is always white, a custom CMS colour applies to the normal and hover roofs, otherwise automatic contrast ink.

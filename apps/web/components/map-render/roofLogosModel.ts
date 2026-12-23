@@ -3,6 +3,7 @@
 // Does not own: placement (roofTextLayout.ts), the pictures (roofLogoAtlas.ts) or when it is built and which tier shows (RoofLogos.tsx).
 import * as THREE from 'three';
 import type { RoofLabelLayout } from './roofTextLayout';
+import { turnQuad, turnRoofQuads, type TurnQuad } from './mapTurn';
 import { OUTLINE_DARK, cellKey, outlineFor, type LogoAtlas } from './roofLogoAtlas';
 
 const SCALE = 100;
@@ -18,16 +19,16 @@ void main(){ vec4 c = texture2D(map, vUv);
     c += (1.0 - c.a) * vec4((vRing > 1.5 ? dark : vec3(1.0)) * a, a); }
   c *= vFade; if (c.a < .02) discard; gl_FragColor = c; }`;
 
-export interface RoofLogosModel { geometry: THREE.BufferGeometry; material: THREE.ShaderMaterial; tierRanges: { start: number; count: number }[]; setFade(blockId: string, fade: number): void; /** The selected block and its roof colour now, or null. */ setSelected(blockId: string | null, roof?: string): void; dispose(): void }
+export interface RoofLogosModel { geometry: THREE.BufferGeometry; material: THREE.ShaderMaterial; tierRanges: { start: number; count: number }[]; setFade(blockId: string, fade: number): void; /** D173: keeps each logo beside its name and upright from this camera direction. */ turn(azimuth: number): boolean; /** The selected block and its roof colour now, or null. */ setSelected(blockId: string | null, roof?: string): void; dispose(): void }
 
 export function buildRoofLogosModel(tiers: readonly (readonly RoofLabelLayout[])[], topOf: (id: string) => number | undefined, center: readonly [number, number], atlas: Pick<LogoAtlas, 'texture' | 'cells' | 'solid' | 'line'>, roofOf: (id: string) => string): RoofLogosModel {
-  const position: number[] = [], uv: number[] = [], index: number[] = []; const tierRanges: RoofLogosModel['tierRanges'] = []; const vertices = new Map<string, number[]>(); const urls = new Map<string, string>();
+  const turnable: [number, RoofLabelLayout][] = []; const position: number[] = [], uv: number[] = [], index: number[] = []; const tierRanges: RoofLogosModel['tierRanges'] = []; const vertices = new Map<string, number[]>(); const urls = new Map<string, string>();
   for (const layouts of tiers) {
     const start = index.length;
-    for (const { id, logo } of layouts) {
+    for (const layout of layouts) { const { id, logo } = layout;
       const solid = logo && atlas.solid.get(logo.url); const cell = solid && atlas.cells.get(cellKey(logo.url, outlineFor(solid, roofOf(id)))); const top = topOf(id); if (!logo || !cell || top === undefined) continue;
       urls.set(id, logo.url);
-      const base = position.length / 3;
+      const base = position.length / 3; turnable.push([base, layout]);
       for (const [x, y] of logo.quad) position.push((x - center[0]) / SCALE, top + ROOF_LIFT, (y - center[1]) / SCALE);
       uv.push(cell.u0, cell.v0, cell.u1, cell.v0, cell.u1, cell.v1, cell.u0, cell.v1);
       index.push(base, base + 1, base + 2, base, base + 2, base + 3);
@@ -37,6 +38,7 @@ export function buildRoofLogosModel(tiers: readonly (readonly RoofLabelLayout[])
   }
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute('position', new THREE.Float32BufferAttribute(position, 3)); geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  const placed = geometry.getAttribute('position') as THREE.BufferAttribute; const points = placed.array as Float32Array; const turning: TurnQuad[] = turnable.map(([base, layout]) => turnQuad(points, base, layout));
   const fade = new Float32Array(position.length / 3).fill(1); const fadeAttribute = new THREE.BufferAttribute(fade, 1); geometry.setAttribute('aFade', fadeAttribute);
   const ring = new Float32Array(position.length / 3); const ringAttribute = new THREE.BufferAttribute(ring, 1); geometry.setAttribute('aRing', ringAttribute); let ringed: string | null = null;
   const paint = (id: string, value: number) => { for (const base of vertices.get(id) ?? []) ring.fill(value, base, base + 4); ringAttribute.needsUpdate = true; };
@@ -45,6 +47,7 @@ export function buildRoofLogosModel(tiers: readonly (readonly RoofLabelLayout[])
   const material = new THREE.ShaderMaterial({ uniforms: { map: { value: atlas.texture }, line: { value: new THREE.Vector2(...atlas.line) }, dark: { value: new THREE.Color().setStyle(OUTLINE_DARK, THREE.LinearSRGBColorSpace) } }, vertexShader, fragmentShader, transparent: true, premultipliedAlpha: true, depthWrite: false, toneMapped: false, side: THREE.DoubleSide });
   return {
     geometry, material, tierRanges,
+    turn(azimuth) { const moved = turnRoofQuads(points, turning, azimuth, center, SCALE, true); if (moved) placed.needsUpdate = true; return moved; },
     setFade(id, value) { const bases = vertices.get(id); if (!bases) return; for (const base of bases) fade.fill(value, base, base + 4); fadeAttribute.needsUpdate = true; },
     setSelected(id, roof) {
       if (ringed) paint(ringed, 0);

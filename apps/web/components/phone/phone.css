@@ -157,3 +157,5 @@ html[data-a11y-text] .ph-cats{grid-template-columns:minmax(0,1fr)}
 /* The flat floor picture (T310) can also show on a big screen without WebGL. */
 .map-fallback .flat-map{flex:1;min-height:0;width:100%}
 .flat-map polygon,.flat-map circle{cursor:pointer}
+/* A short phone has no room for the four map buttons in one column: two columns, same buttons (D173). */
+@media(max-height:700px){.wayfinding-app[data-phone] .map-workspace .map-control-stack:has(button:nth-of-type(4)){display:grid;grid-template-columns:auto auto;width:auto}.wayfinding-app[data-phone] .map-control-stack:has(button:nth-of-type(4))>span{display:none}}
