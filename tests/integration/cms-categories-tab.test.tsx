@@ -37,7 +37,7 @@ function server() {
   return sent;
 }
 beforeEach(() => { window.history.replaceState(null, '', '/cms?floorId=GF&tab=categories'); });
-afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
+afterEach(() => { window.localStorage.clear(); cleanup(); vi.unstubAllGlobals(); });
 
 describe('the Categories tab', () => {
   it('opens with what visitors see now and writes nothing until something is changed', () => {
@@ -82,7 +82,7 @@ describe('the Categories tab', () => {
     expect(screen.getByTestId('category-moved').textContent).toMatch(/moved to position 2 of \d+\./);
     fireEvent.keyDown(handle(first), { key: 'ArrowUp' }); expect(rowIds().slice(0, 2)).toEqual([first, second]);
     fireEvent.keyDown(handle(first), { key: 'ArrowRight' }); expect(rowIds()[1]).toBe(first);
-    fireEvent.click(within(tab()).getByTestId('language-ar')); expect(tab().dir).toBe('rtl');
+    fireEvent.click(screen.getByTestId('language-ar')); expect(tab().dir).toBe('rtl');
     fireEvent.keyDown(handle(first), { key: 'ArrowRight' }); expect(rowIds()[0]).toBe(first);
     expect(screen.getByTestId('category-moved').textContent).toContain('الموضع 1');
   });

@@ -15,7 +15,7 @@ vi.mock('next/dynamic', async () => {
   return { default: () => Preview };
 });
 beforeEach(() => { vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null); window.history.replaceState(null, '', '/cms?floorId=GF'); });
-afterEach(() => { cleanup(); vi.restoreAllMocks(); vi.unstubAllGlobals(); });
+afterEach(() => { cleanup(); window.localStorage.clear(); vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 
 const rooms = floor.rooms.slice(0, 2) as Room[];
 const contents: RoomContent[] = rooms.map((room, index) => ({
@@ -35,15 +35,17 @@ function mount(extra: Partial<React.ComponentProps<typeof CmsEditor>> = {}) {
 }
 const tab = (name: RegExp) => screen.getByRole('tab', { name });
 const open = (name: RegExp) => fireEvent.click(tab(name));
-const descriptionFields = () => within(screen.getByRole('article').querySelector('.cms-localized') as HTMLElement).getAllByRole('textbox') as HTMLTextAreaElement[];
-const bar = () => document.querySelector('.cms-bar') as HTMLElement;
+const choose = () => fireEvent.click(screen.getByTestId(`room-${rooms[0].code}`));
+const about = () => screen.getByTestId('room-about-en') as HTMLTextAreaElement;
+const openRow = (testid: string) => { const line = screen.getByTestId(testid); if (line.getAttribute('aria-expanded') !== 'true') fireEvent.click(line); };
+const head = () => document.querySelector('.cms-head') as HTMLElement;
 
 describe('CMS tabs', () => {
   it('renders a tablist with three tabs, one selected, each controlling a tabpanel', () => {
     mount();
     const list = screen.getByRole('tablist');
     const tabs = within(list).getAllByRole('tab');
-    expect(tabs.map(item => item.textContent)).toEqual(['Rooms / الغرف', 'Floor colours / ألوان الطابق', 'Kiosk settings / إعدادات الكشك']);
+    expect(tabs.map(item => item.textContent)).toEqual(['Rooms', 'Map colours', 'Kiosk']);
     expect(tabs.map(item => item.getAttribute('aria-selected'))).toEqual(['true', 'false', 'false']);
     expect(tabs.map(item => item.tabIndex)).toEqual([0, -1, -1]);
     for (const item of tabs) {
@@ -57,27 +59,27 @@ describe('CMS tabs', () => {
 
   it('moves between tabs with the arrow keys, Home and End and writes ?tab= to the URL while keeping floorId', () => {
     mount();
-    fireEvent.keyDown(tab(/^Rooms/), { key: 'ArrowRight' });
-    expect(tab(/^Floor colours/).getAttribute('aria-selected')).toBe('true');
-    expect(document.activeElement).toBe(tab(/^Floor colours/));
+    fireEvent.keyDown(tab(/^Rooms/), { key: 'ArrowDown' });
+    expect(tab(/^Map colours/).getAttribute('aria-selected')).toBe('true');
+    expect(document.activeElement).toBe(tab(/^Map colours/));
     expect(new URLSearchParams(window.location.search).get('tab')).toBe('colours');
     expect(new URLSearchParams(window.location.search).get('floorId')).toBe('GF');
-    fireEvent.keyDown(tab(/^Floor colours/), { key: 'End' });
-    expect(tab(/^Kiosk settings/).getAttribute('aria-selected')).toBe('true');
-    fireEvent.keyDown(tab(/^Kiosk settings/), { key: 'ArrowRight' });
+    fireEvent.keyDown(tab(/^Map colours/), { key: 'End' });
+    expect(tab(/^Kiosk/).getAttribute('aria-selected')).toBe('true');
+    fireEvent.keyDown(tab(/^Kiosk/), { key: 'ArrowRight' });
     expect(tab(/^Rooms/).getAttribute('aria-selected')).toBe('true');
     fireEvent.keyDown(tab(/^Rooms/), { key: 'ArrowLeft' });
-    expect(tab(/^Kiosk settings/).getAttribute('aria-selected')).toBe('true');
-    fireEvent.keyDown(tab(/^Kiosk settings/), { key: 'Home' });
+    expect(tab(/^Kiosk/).getAttribute('aria-selected')).toBe('true');
+    fireEvent.keyDown(tab(/^Kiosk/), { key: 'Home' });
     expect(tab(/^Rooms/).getAttribute('aria-selected')).toBe('true');
     expect(new URLSearchParams(window.location.search).get('tab')).toBe('rooms');
   });
 
   it('opens the Kiosk tab when the page passes the ?tab=kiosk value', () => {
     mount({ initialTab: 'kiosk' });
-    expect(tab(/^Kiosk settings/).getAttribute('aria-selected')).toBe('true');
+    expect(tab(/^Kiosk/).getAttribute('aria-selected')).toBe('true');
     expect(screen.getByTestId('kiosk-settings').closest('[role=tabpanel]')!.hasAttribute('hidden')).toBe(false);
-    expect(screen.getByRole('article', { hidden: true }).closest('[role=tabpanel]')!.hasAttribute('hidden')).toBe(true);
+    expect(document.querySelector('[data-page=rooms]')!.closest('[role=tabpanel]')!.hasAttribute('hidden')).toBe(true);
     expect(screen.getByRole('button', { name: /^Save kiosk settings/ })).toBeTruthy();
   });
 
@@ -85,67 +87,86 @@ describe('CMS tabs', () => {
     const compressed = new File([new Uint8Array(2048)], 'photo.avif', { type: 'image/avif' });
     vi.doMock('../../apps/web/lib/media-compress', () => ({ compressForUpload: async () => ({ file: compressed, compressed: true, originalBytes: 4096, outputBytes: 2048, format: 'AVIF', width: 800, height: 600, notes: [], durationMs: 1 }) }));
     vi.stubGlobal('fetch', vi.fn(async () => Response.json({ url: `/api/media/${'b'.repeat(64)}.avif`, type: 'image/avif' })));
-    mount();
-    fireEvent.change(descriptionFields()[0], { target: { value: 'Edited but not saved' } });
+    mount(); choose();
+    fireEvent.change(about(), { target: { value: 'Edited but not saved' } });
     fireEvent.change(screen.getByLabelText(/Add pictures or videos/), { target: { files: [new File([new Uint8Array(10)], 'p.jpg', { type: 'image/jpeg' })] } });
     await waitFor(() => expect(screen.getByText(/Uploaded: /)).toBeTruthy());
     const uploadLine = screen.getByText(/Uploaded: /).textContent;
-    open(/^Kiosk settings/);
+    open(/^Kiosk/);
     fireEvent.click(screen.getByTestId('setting-braille'));
     expect((screen.getByTestId('setting-braille') as HTMLInputElement).checked).toBe(true);
-    open(/^Floor colours/); open(/^Rooms/);
-    expect(descriptionFields()[0].value).toBe('Edited but not saved');
+    open(/^Map colours/); open(/^Rooms/);
+    expect(about().value).toBe('Edited but not saved');
     expect(screen.getByText(/Uploaded: /).textContent).toBe(uploadLine);
     // The upload is added after the picture the room has, which stays the cover.
     expect(screen.getAllByTestId('media-item').map(item => item.querySelector('img')!.getAttribute('src'))).toEqual(['/media/room-1.webp', `/api/media/${'b'.repeat(64)}.avif`]);
-    expect((screen.getByLabelText(/^Image URL/) as HTMLInputElement).value).toBe('/media/room-1.webp');
-    open(/^Kiosk settings/);
+    openRow('room-media-link'); expect((screen.getByLabelText(/^Picture link \(the cover\)/) as HTMLInputElement).value).toBe('/media/room-1.webp');
+    open(/^Kiosk/);
     expect((screen.getByTestId('setting-braille') as HTMLInputElement).checked).toBe(true);
     vi.doUnmock('../../apps/web/lib/media-compress');
   });
 });
 
-describe('CMS global bar', () => {
-  it('holds the content Save draft and Publish buttons, the floor select, status and the Navigation editor link on every tab', () => {
+describe('CMS header and menu', () => {
+  it('holds the Save draft and Publish buttons, the floor select and status on the pages without steps, and the path editor link in the menu on every page', () => {
     mount();
-    for (const name of [/^Rooms/, /^Floor colours/, /^Kiosk settings/]) {
+    for (const name of [/^Rooms/, /^Map colours/, /^Kiosk/]) {
       open(name);
-      const header = within(bar());
+      expect(screen.getByRole('link', { name: 'Map paths editor' }).getAttribute('href')).toBe('/admin');
+      expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Content studio');
+      expect(within(head()).getByTestId('language-switch')).toBeTruthy();
+      if (name.source.startsWith('^Rooms')) { expect(within(head()).queryByRole('button', { name: /^Publish/ })).toBeNull(); continue; }
+      const header = within(head());
       expect(header.getByRole('button', { name: /^Save draft/ })).toBeTruthy();
       expect(header.getByRole('button', { name: /^Publish/ })).toBeTruthy();
-      expect(header.getByRole('link', { name: /^Navigation editor/ }).getAttribute('href')).toBe('/admin');
       expect(header.getByLabelText('CMS floor')).toBeTruthy();
       expect(header.getByRole('status').textContent).toContain('Draft loaded');
-      expect(header.getByRole('heading', { level: 1 }).textContent).toBe('Content studio / استوديو المحتوى');
     }
-    expect(screen.getAllByRole('button', { name: /^Save draft/ })).toHaveLength(1);
+  });
+
+  it('switches the interface language, keeps it for the next visit and leaves both content fields side by side', () => {
+    const first = mount(); choose();
+    fireEvent.click(screen.getByTestId('language-ar'));
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('استوديو المحتوى');
+    expect((document.querySelector('.cms-shell') as HTMLElement).dir).toBe('rtl');
+    expect(screen.getByRole('tab', { selected: true }).textContent).toBe('الغرف');
+    expect([about().value, (screen.getByTestId('room-about-ar') as HTMLTextAreaElement).value]).toEqual(['Room 1 description', 'Room 1 Arabic description']);
+    first.unmount(); mount();
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('استوديو المحتوى');
+  });
+
+  it('opens and closes the menu from its button, and closes it when a page is chosen or on Escape', () => {
+    mount();
+    const button = screen.getByRole('button', { name: 'Menu' }); const side = document.querySelector('.cms-side') as HTMLElement;
+    fireEvent.click(button); expect(button.getAttribute('aria-expanded')).toBe('true'); expect(side.hasAttribute('data-open')).toBe(true);
+    open(/^Kiosk/); expect(side.hasAttribute('data-open')).toBe(false);
+    fireEvent.click(button); fireEvent.keyDown(side, { key: 'Escape' }); expect(side.hasAttribute('data-open')).toBe(false); expect(document.activeElement).toBe(button);
   });
 
   it('shows an unsaved-changes marker after an edit and clears it after a successful save', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, json: async () => ({ revision: 'c'.repeat(64) }) }));
-    mount();
+    mount(); choose();
     expect(screen.queryByTestId('cms-dirty')).toBeNull();
-    fireEvent.change(descriptionFields()[0], { target: { value: 'Changed' } });
-    expect(screen.getByTestId('cms-dirty').textContent).toContain('Unsaved changes');
-    fireEvent.change(descriptionFields()[0], { target: { value: contents[0].description.en } });
+    fireEvent.change(about(), { target: { value: 'Changed' } });
+    expect(screen.getByTestId('cms-dirty')).toBeTruthy();
+    fireEvent.change(about(), { target: { value: contents[0].description.en } });
     expect(screen.queryByTestId('cms-dirty')).toBeNull();
-    fireEvent.change(descriptionFields()[0], { target: { value: 'Changed again' } });
-    fireEvent.click(within(bar()).getByRole('button', { name: /^Save draft/ }));
+    fireEvent.change(about(), { target: { value: 'Changed again' } });
+    fireEvent.click(screen.getByTestId('cms-save'));
     await screen.findByText('Draft saved safely; public content is unchanged.');
     expect(screen.queryByTestId('cms-dirty')).toBeNull();
   });
 });
 
-describe('CMS Floor colours tab', () => {
-  it('lists the colour categories, keeps them out of the room form and sends tab edits with the content save', async () => {
+describe('CMS Map colours page', () => {
+  it('lists the colour categories, keeps them out of the room form and sends its edits with the content save', async () => {
     const fetcher = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ revision: 'd'.repeat(64) }) });
     vi.stubGlobal('fetch', fetcher);
-    mount({ colorGroups: [{ id: 'g1', name: 'Labs', color: '#336699' }] });
+    mount({ colorGroups: [{ id: 'g1', name: 'Labs', color: '#336699' }] }); choose(); openRow('room-row-map');
     const roomsPanel = screen.getByRole('article');
     expect(within(roomsPanel).queryByLabelText('Category name: Labs')).toBeNull();
-    expect(within(roomsPanel).getByRole('button', { name: /^Manage colour categories/ })).toBeTruthy();
-    fireEvent.click(within(roomsPanel).getByRole('button', { name: /^Manage colour categories/ }));
-    expect(tab(/^Floor colours/).getAttribute('aria-selected')).toBe('true');
+    fireEvent.click(within(roomsPanel).getByRole('button', { name: 'Manage colour groups' }));
+    expect(tab(/^Map colours/).getAttribute('aria-selected')).toBe('true');
     const panel = screen.getByRole('tabpanel');
     expect(within(panel).getByLabelText('Category name: Labs')).toBeTruthy();
     expect(within(panel).getByLabelText('Category hex: Labs')).toBeTruthy();
@@ -155,7 +176,7 @@ describe('CMS Floor colours tab', () => {
     fireEvent.change(within(panel).getByLabelText(/^New category name/), { target: { value: 'Quiet' } });
     fireEvent.click(within(panel).getByRole('button', { name: /^Create category/ }));
     expect(screen.getByTestId('cms-dirty')).toBeTruthy();
-    fireEvent.click(within(bar()).getByRole('button', { name: /^Save draft/ }));
+    fireEvent.click(within(head()).getByRole('button', { name: /^Save draft/ }));
     await screen.findByText('Draft saved safely; public content is unchanged.');
     const payload = JSON.parse(fetcher.mock.calls[0][1].body);
     expect(payload.colorGroups.map((group: { name: string; color: string }) => [group.name, group.color])).toEqual([['Laboratories', '#112233'], ['Quiet', '#2d7f74']]);
@@ -163,39 +184,44 @@ describe('CMS Floor colours tab', () => {
   });
 });
 
-describe('CMS Rooms tab layout', () => {
-  it('orders Text, Colour and Media in the editor and keeps each upload next to its URL field', () => {
+describe('CMS Rooms page layout', () => {
+  it('is three numbered steps, with later steps as headings only until a room is chosen', () => {
     mount();
-    const editor = screen.getByRole('article');
-    const sections = [...editor.querySelectorAll(':scope > fieldset.cms-section')];
-    expect(sections.map(item => item.querySelector(':scope > legend')!.textContent)).toEqual(['Text / النص', 'Colour / اللون', 'Media / الوسائط']);
-    const text = within(sections[0] as HTMLElement); const colour = within(sections[1] as HTMLElement);
-    expect(text.getByRole('group', { name: /Roof name on the map/ })).toBeTruthy();
-    expect(text.getByRole('button', { name: /^Use source name/ })).toBeTruthy();
-    expect(text.getByLabelText(/Mark as placeholder copy/)).toBeTruthy();
-    expect(colour.getByLabelText(/^Assign color category/)).toBeTruthy();
-    expect(colour.getByLabelText(/Map block color/)).toBeTruthy();
-    const sticker = text.getByText(/Visible map sticker label/).closest('.cms-localized')!;
-    expect(sticker.nextElementSibling!.textContent).toMatch(/^Use source name/);
-
-    const image = within(screen.getByTestId('cms-media-image')); const video = within(screen.getByTestId('cms-media-video'));
-    expect(image.getByLabelText(/Add pictures or videos/)).toBeTruthy();
-    expect(image.getByLabelText(/^Image URL/)).toBeTruthy();
-    expect(image.getByText(/Image alt text/)).toBeTruthy();
-    for (const label of [/Upload sign-language video/, /^Video URL/, /Upload video poster/, /^Poster URL/, /^Caption tracks JSON/]) expect(video.getByLabelText(label)).toBeTruthy();
-    expect(video.getByText(/^Transcript/)).toBeTruthy();
-    const order = [/Upload sign-language video/, /^Video URL/, /Upload video poster/, /^Poster URL/].map(label => video.getByLabelText(label));
-    order.slice(1).forEach((node, index) => expect(order[index].compareDocumentPosition(node) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy());
-    const media = sections[2];
-    expect(media.lastElementChild!.textContent).toMatch(/Upload JPEG, PNG, WebP or AVIF/);
-    expect(media.lastElementChild!.textContent).toContain('الرفع');
+    const steps = () => [...document.querySelectorAll('[data-page=rooms] .st-step')];
+    expect(steps().map(step => step.querySelector('h3')!.textContent)).toEqual(['1Choose a room', '2Change what you need', '3Check and publish']);
+    expect(steps().map(step => step.hasAttribute('data-reached'))).toEqual([true, false, false]);
+    expect(screen.queryByRole('article')).toBeNull();
+    choose();
+    expect(steps().map(step => step.hasAttribute('data-reached'))).toEqual([true, true, true]);
   });
 
-  it('puts Arabic next to the English on the room list controls', () => {
-    mount();
-    expect(screen.getByText(/^Search rooms/).textContent).toBe('Search rooms / بحث عن الغرف');
-    expect(screen.getByText(/^Filter by category/).textContent).toMatch(/^Filter by category \/ تصفية حسب الفئة/);
-    expect(screen.getByRole('button', { name: `Edit ${rooms[0].code}` }).textContent).toBe('Edit / تعديل');
+  it('keeps one secondary setting open at a time, each naming its value', () => {
+    mount(); choose();
+    const rows = () => [...screen.getByRole('article').querySelectorAll<HTMLButtonElement>('.st-row>.st-line')];
+    expect(rows().map(line => line.textContent)).toEqual(['Web link and file rules', 'Status of the textConfirmed', 'Sign language videoHas a video', 'Name and colour on the mapAutomatic']);
+    expect(rows().map(line => line.getAttribute('aria-expanded'))).toEqual(['false', 'false', 'false', 'false']);
+    openRow('room-row-sign'); openRow('room-row-status');
+    expect(rows().map(line => line.getAttribute('aria-expanded'))).toEqual(['false', 'true', 'false', 'false']);
+    const video = within(screen.getByTestId('cms-media-video'));
+    for (const label of ['Video link', 'Picture link', /^What is said in the video \(English\)/]) expect(video.getByLabelText(label)).toBeTruthy();
+    fireEvent.click(video.getByRole('button', { name: 'Captions', hidden: true }));
+    expect(video.getByLabelText('Caption tracks (JSON)')).toBeTruthy();
+    openRow('room-row-map');
+    const map = within(screen.getByRole('article'));
+    expect(map.getByRole('group', { name: 'Name on the map' })).toBeTruthy();
+    expect(map.getByRole('button', { name: 'Use the original name' })).toBeTruthy();
+    expect(map.getByLabelText('Colour group')).toBeTruthy(); expect(map.getByLabelText('Room colour')).toBeTruthy();
+  });
+
+  it('groups the rooms into those that need text and those ready, with a picture on every row', () => {
+    mount({ contents: [{ ...contents[0], placeholder: true }, contents[1]] });
+    const list = screen.getByTestId('room-list');
+    expect([...list.querySelectorAll('h4')].map(node => node.textContent)).toEqual(['Needs text', 'Ready']);
+    expect(list.querySelectorAll('li')).toHaveLength(2);
+    expect(list.querySelectorAll('li img, li svg')).toHaveLength(2);
+    expect(screen.getByRole('button', { name: `Edit ${rooms[0].code} ${rooms[0].name.en}` })).toBeTruthy();
+    fireEvent.change(screen.getByRole('searchbox', { name: 'Find a room' }), { target: { value: rooms[1].code } });
+    expect(list.querySelectorAll('li')).toHaveLength(1);
   });
 });
 

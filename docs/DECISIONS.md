@@ -765,3 +765,15 @@ Changed after the first review:
 - The room card stays clear of the Low reach and Accessibility buttons, and the destination label stays under the header and above the route card.
 - High contrast: chosen and hovered buttons are drawn in the accent colour with white text, at least 7:1.
 - **On arrival the destination's room card has no "Go there"** (decided by the product owner): the route card's Play again replaces it. Also at the end of a partial route and with reduced motion. It comes back when the route is no longer complete, and after End or Done. Keyboard focus moves to the card's next button. Low reach and phones are not changed by this.
+
+## D166 - The staff pages: a side menu and three numbered steps, starting with Shops and Rooms (2026-12-23)
+
+The product owner approved drawings of the Content studio. This is the first part: the frame, Shops and Rooms. The other pages keep their old content inside the new frame.
+
+- The top tab row is a light menu at the side; below 1200 px it opens from a "Menu" button. Old `/cms?tab=` addresses work. The interface language (English or Arabic) is switched in the header and remembered on that browser; content fields stay English and Arabic side by side.
+- Shops and Rooms are three steps: choose, change, check and publish. A later step is only a heading until it is reached. "Publish" and "Save for later" appear once there is something to do. Secondary settings are one line each, one open at a time. The preview is the visitor's own card, inert; while "Name and colour on the map" is open a room shows its block instead.
+- What "publish" sends is unchanged: a room's Publish sends the floor's room content; a shop's Publish sends the whole venue draft, and the page names other sections that would go with it.
+- Pictures and videos are ordered by dragging a tile or with the arrow keys (`useReorder.ts`); the order is the visitor card's order and the first is the cover. The Earlier and Later buttons are gone.
+- Several rooms at once: only the settings switched on change, after one "Change N rooms" button (it replaces one Apply per field), with Undo. Switching a setting off forgets what was typed for it.
+- A shop may have its own sign-language video (`places[].signLanguageVideo`, uploads only). A room's video describes the room and is still never shown for a shop. Data without the field loads as before.
+- A shop's or room's categories are shown in its page and changed on the Categories page, which publishes with the venue draft.

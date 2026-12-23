@@ -35,7 +35,7 @@ describe('venue tabs', () => {
   });
   it('shows one pair of save buttons, for the open tab', () => {
     mount(); expect(screen.getAllByRole('button', { name: /^Publish/ })).toHaveLength(1); expect(button('venue-publish').disabled).toBe(true);
-    fireEvent.click(document.getElementById('cms-tab-rooms')!); expect(screen.queryByTestId('venue-publish')).toBeNull(); expect(screen.getAllByRole('button', { name: /^Publish/ })).toHaveLength(1);
+    fireEvent.click(document.getElementById('cms-tab-rooms')!); expect(screen.queryByTestId('venue-publish')).toBeNull(); expect(screen.queryAllByRole('button', { name: /^Publish/ })).toHaveLength(0); // nothing on the room page has changed
   });
 });
 

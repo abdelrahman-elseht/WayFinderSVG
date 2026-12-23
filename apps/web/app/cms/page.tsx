@@ -24,11 +24,12 @@ export default async function CmsPage({ searchParams }: { searchParams: Promise<
   const settings = await readSettingsState();
   // A damaged venue file must not close the whole studio: the room tabs still open, and /api/admin/venue names the fault.
   const venue = await venueAdminState().catch(error => { console.error(`Venue tabs hidden: ${error}`); return null; });
-  // Outlines and pictures of every floor, for the small pictures of places. Without them the lists show plain boxes.
+  // Outlines, rooms and published content of every floor, for the small pictures of places and the visitor card. Without them the lists show plain boxes.
   const bundles = venue ? await publishedFloorBundles().catch(() => []) : [];
   const drawing = {
-    rooms: Object.fromEntries(bundles.map(bundle => [bundle.floorData.floor.id, bundle.floorData.rooms.map(({ id, category, polygon, centroid, contentRef }) => ({ id, category, polygon, centroid, contentRef }))])),
-    contents: bundles.flatMap(bundle => bundle.contents.map(({ id, image, media }) => ({ id, image, media }))),
+    floors: Object.fromEntries(bundles.map(bundle => [bundle.floorData.floor.id, bundle.floorData.floor])),
+    rooms: Object.fromEntries(bundles.map(bundle => [bundle.floorData.floor.id, bundle.floorData.rooms])),
+    contents: bundles.flatMap(bundle => bundle.contents),
   };
-  return <CmsEditor floorId={floorId} rooms={data.rooms as Room[]} floor={data.floor as Floor} contents={state.draft} published={state.published} colorGroups={state.draftColorGroups} revision={contentRevision(state, floorId)} initialTab={initialTab} kiosk={{ initial: settings, revision: settingsRevision(settings), curationRooms: CURATION_ROOMS }} venue={venue ? { initial: venue, rooms: CURATION_ROOMS, drawing } : undefined} />;
+  return <CmsEditor floorId={floorId} rooms={data.rooms as Room[]} floor={data.floor as Floor} contents={state.draft} published={state.published} colorGroups={state.draftColorGroups} publishedColorGroups={state.publishedColorGroups} revision={contentRevision(state, floorId)} initialTab={initialTab} kiosk={{ initial: settings, revision: settingsRevision(settings), curationRooms: CURATION_ROOMS }} venue={venue ? { initial: venue, rooms: CURATION_ROOMS, drawing } : undefined} />;
 }

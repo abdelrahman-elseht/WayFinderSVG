@@ -1,0 +1,84 @@
+/* The step pages of the Content studio (Shops, Rooms): 1 choose, 2 change, 3 check and publish. Things of one kind stand together by spacing, not boxes;
+   buttons are flat, darker and smaller when pressed; chosen and hovered are the dark blue of the visitor app (--sel, app/globals.css). */
+.studio{--st-gap:12px;--st-space:24px;--st-part:44px;--st-soft:#ECEEF1;--st-side:#F3F4F6;--st-ink:#1B2233;--st-muted:#565F73;--st-line:#AEB6C4;--st-rule:#DFE2E8;--st-danger:#8F1D1D;--st-warn:#7A4A00;--st-round:12px;--st-round-l:16px;--st-badge:40px;--st-touch:48px;
+  --st-fs:17px;--st-fs-s:15px;--st-fs-h:23px;--st-thumb-w:68px;--st-thumb-h:52px;--st-tile-w:176px;--st-tile-h:114px;--st-list:minmax(260px,400px);--st-check:minmax(300px,470px);
+  display:grid;grid-template-columns:var(--st-list) minmax(0,1fr) var(--st-check);align-items:stretch;min-height:calc(100dvh - var(--studio-head-h,104px));background:var(--white);color:var(--st-ink);font-size:var(--st-fs)}
+.studio p{margin:0}
+.st-step{min-width:0;display:flex;flex-direction:column;gap:var(--st-gap);padding:16px 32px 32px;overflow-wrap:anywhere}
+.st-step[data-step="2"]{border-inline-start:1px solid var(--st-rule)}
+.st-step[data-step="3"]{background:var(--st-side)}
+.st-step>h3{display:flex;align-items:center;gap:14px;margin:0 0 8px;font:700 var(--st-fs-h)/1.3 var(--font-ui)}
+.st-step>h3 span{flex:none;display:grid;place-items:center;width:var(--st-badge);height:var(--st-badge);border-radius:50%;background:var(--sel);color:var(--white);font-size:20px}
+.st-step:not([data-reached])>h3{color:var(--st-muted);font-weight:400}.st-step:not([data-reached])>h3 span{background:none;box-shadow:inset 0 0 0 2px var(--st-line);color:var(--st-muted);font-weight:400}
+.studio :is(button,.st-btn):where(:not(.st-preview *)){min-height:var(--st-touch);font:inherit;cursor:pointer;border:0;border-radius:var(--st-round);color:inherit;transition:background-color var(--sel-time),scale var(--sel-time)}
+.studio .st-btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;align-self:flex-start;justify-self:start;padding:0 20px;background:var(--st-soft);color:var(--st-ink);font-weight:700}
+.st-step[data-step="3"] .st-btn{background:var(--white)}
+.studio .st-btn:hover{background:var(--sel-hover);color:var(--white)}
+.studio .st-btn:active{background:var(--sel-press);color:var(--white)}
+.studio :is(button,.st-btn):active:not(:disabled){scale:var(--sel-scale)}
+.studio :is(button,.st-btn):disabled,.studio .st-btn[data-disabled]{opacity:.55;cursor:default}
+.studio :is(button,input,select,textarea,.st-btn):focus-visible,.studio .st-btn:focus-within{outline:var(--sel-ring) solid var(--brand);outline-offset:2px}
+.studio .st-btn[data-danger]:hover,.studio .st-btn[data-danger]:active{background:var(--st-danger);color:var(--white)}.studio .st-btn[data-danger]{color:var(--st-danger)}
+.st-actions{display:flex;flex-wrap:wrap;gap:var(--st-gap)}
+.studio :is(input:not([type=checkbox],[type=color],[type=file]),select,textarea){width:100%;min-width:0;min-height:var(--st-touch);padding:10px 14px;border:1px solid var(--st-line);border-radius:var(--st-round);background:var(--white);color:var(--st-ink);font:inherit}
+.studio textarea{display:block;resize:vertical;line-height:1.5}.studio textarea.st-code{direction:ltr;font:13px/1.5 Consolas,monospace;min-height:130px}
+.studio input[type=color]{width:100%;height:var(--st-touch);padding:4px;border:1px solid var(--st-line);border-radius:var(--st-round);background:var(--white);cursor:pointer}
+.studio [aria-invalid=true]{border-color:var(--st-danger)!important}
+.st-field{display:grid;gap:6px;align-content:start;min-width:0}.st-field>label,.st-field>b,.st-pair label{display:block;font-weight:700;line-height:24px}
+.st-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 20px;min-width:0}.st-pair>div{display:grid;gap:6px;align-content:start;min-width:0}.st-pair>p{grid-column:1/-1}
+.st-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 20px;align-items:start}
+.st-part{display:grid;gap:18px;min-width:0;margin-bottom:calc(var(--st-part) - var(--st-gap))}
+.st-help{color:var(--st-muted);font-size:var(--st-fs-s);line-height:1.5}
+.studio .st-error{color:var(--st-danger);font-weight:700;font-size:var(--st-fs-s)}.st-error ul{margin:4px 0;padding-inline-start:20px}
+.st-warn{color:var(--st-warn);font-weight:700;font-size:var(--st-fs-s)}
+.st-seg{display:flex;flex-wrap:wrap;gap:var(--sel-gap);padding:var(--sel-gap);border-radius:14px;background:var(--st-soft);flex:none}
+.studio .st-seg button{flex:1 0 auto;min-width:var(--st-touch);min-height:44px;padding:4px 8px;white-space:nowrap;background:none;color:var(--st-muted);font-weight:700;border-radius:10px}
+.studio .st-seg button:hover{background:var(--sel-hover);color:var(--white)}.studio .st-seg button[aria-pressed=true]{background:var(--sel);color:var(--white)}
+.st-switch{display:flex;align-items:flex-start;gap:14px;min-height:44px;padding-block:6px;cursor:pointer}
+.st-switch input{appearance:none;flex:none;width:54px;height:32px;margin:0;border-radius:20px;background:#6A7386;position:relative;cursor:pointer}
+.st-switch input::after{content:"";position:absolute;top:4px;inset-inline-start:4px;width:24px;height:24px;border-radius:50%;background:var(--white);transition:inset-inline-start var(--sel-time)}
+.st-switch input:checked{background:var(--sel)}.st-switch input:checked::after{inset-inline-start:26px}
+.st-switch input:indeterminate::after{inset-inline-start:15px}
+.st-switch b{display:block;line-height:32px}.st-switch small{display:block;color:var(--st-muted);font-size:var(--st-fs-s)}
+.st-row{min-width:0}
+.studio .st-line{display:flex;align-items:center;flex-wrap:wrap;gap:4px 12px;width:100%;padding:0;background:none;text-align:start}
+.st-line svg{flex:none}.studio[dir=rtl] .st-line svg{scale:-1 1}.studio .st-line[aria-expanded=true] svg{rotate:90deg}.studio[dir=rtl] .st-line[aria-expanded=true] svg{rotate:-90deg}
+.st-line span{color:var(--st-muted);min-width:0}.studio .st-line:hover{background:var(--st-soft)}.studio .st-line:active{scale:none;background:var(--st-rule)}
+.st-open{display:grid;gap:18px;padding:8px 0 24px;padding-inline-start:36px;min-width:0}.st-open[hidden]{display:none}
+.st-find{position:relative}.st-find svg{position:absolute;inset-inline-start:14px;top:50%;translate:0 -50%;pointer-events:none}.studio .st-find input{padding-inline-start:44px}
+.st-group{min-width:0}.st-group h4{margin:8px 0 4px;color:var(--st-muted);font:700 var(--st-fs-s)/1.5 var(--font-ui)}.st-group ul{list-style:none;margin:0;padding:0}
+.studio .st-item{display:flex;align-items:center;gap:14px;width:100%;min-height:64px;padding:6px 10px;border-radius:var(--st-round);background:none;text-align:start;color:inherit}
+.st-item .st-text{display:grid;min-width:0;line-height:1.4}.st-item small{color:var(--st-muted);font-size:var(--st-fs-s)}
+.st-group li[data-chosen]{background:var(--st-soft);border-radius:var(--st-round)}
+.studio .st-item:hover,.studio .st-item[aria-pressed=true]{background:var(--sel);color:var(--white)}.studio .st-item:hover{background:var(--sel-hover)}.studio .st-item:is(:hover,[aria-pressed=true]) small{color:var(--white)}
+.st-item[data-problem] small:last-child{color:var(--st-danger);font-weight:700}
+.st-check{display:flex;align-items:center;gap:4px}.st-check>label{flex:none;display:grid;place-items:center;width:44px;min-height:44px;cursor:pointer}.st-check input{width:24px;height:24px;margin:0;accent-color:var(--sel)}.st-check .st-item{flex:1;min-width:0}
+.studio .place-thumb{width:var(--st-thumb-w);height:var(--st-thumb-h);border-radius:10px;background-color:var(--st-soft)}
+/* The visitor card, shown as visitors get it; its buttons do nothing here. */
+.st-preview{--rp-zoom:1.2;width:100%;max-width:calc(var(--rp-w) * var(--rp-zoom));border-radius:var(--rp-r-card)}
+.st-preview .room-block-preview,.st-preview .cms-block-preview{width:100%}
+.studio .st-publish,.studio .st-later{min-height:68px;padding:8px 24px;border-radius:var(--st-round-l);font-size:21px;font-weight:700}
+.studio .st-publish{background:var(--brand);color:var(--white)}.studio .st-later{background:var(--white)}
+.studio .st-publish:hover,.studio .st-later:hover{background:var(--sel-hover);color:var(--white)}.studio .st-publish:active,.studio .st-later:active{background:var(--sel-press);color:var(--white)}
+.st-status:empty{display:none}.st-status{color:var(--st-muted);font-size:var(--st-fs-s)}
+.st-wide-only{display:block}.st-narrow-only{display:none}
+@media(min-width:1101px){.st-step[data-step="1"],.st-step[data-step="3"]{position:sticky;top:var(--studio-head-h,104px);align-self:start;height:calc(100dvh - var(--studio-head-h,104px));overflow-y:auto;scrollbar-width:thin}
+  .st-step>*{flex:none}}
+@media(max-width:1500px){.studio{--st-list:minmax(240px,300px);--st-check:minmax(280px,360px);--st-tile-w:148px;--st-tile-h:100px}.st-step{padding-inline:20px}.st-preview{--rp-zoom:1}.studio .st-pair,.studio .st-two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:1100px){.studio{grid-template-columns:minmax(260px,320px) minmax(0,1fr);grid-template-areas:"one two" "one three";grid-template-rows:auto 1fr;align-content:start}
+  .st-step[data-step="1"]{grid-area:one}.st-step[data-step="2"]{grid-area:two}.st-step[data-step="3"]{grid-area:three}}
+/* Two columns: the list scrolls by itself, so the change stays beside it however long the floor is. */
+@media(min-width:701px) and (max-width:1100px){.st-step[data-step="1"]{position:sticky;top:var(--studio-head-h,104px);align-self:start;max-height:calc(100dvh - var(--studio-head-h,104px));overflow-y:auto;scrollbar-width:thin}}
+@media(max-width:700px){.studio{grid-template-columns:minmax(0,1fr);grid-template-areas:"one" "two" "three";grid-template-rows:none}
+  .studio [data-testid=room-list],.studio [data-testid=shop-list]{max-height:55dvh;overflow-y:auto}
+  .st-step{padding:16px}.st-step[data-step="2"]{border:0;border-top:1px solid var(--st-rule)}.st-open{padding-inline-start:0}.studio .st-pair,.studio .st-two{grid-template-columns:minmax(0,1fr)}.st-narrow-only{display:block}}
+@media(prefers-reduced-motion:reduce){.studio :is(button,.st-btn),.st-switch input::after{transition:none}.studio :is(button,.st-btn):active:not(:disabled){scale:none}}
+@media(forced-colors:active){.studio :is(.st-btn,.st-publish,.st-later){border:1px solid ButtonText}.st-seg button[aria-pressed=true],.st-item[aria-pressed=true]{outline:2px solid Highlight}}
+.st-sign{display:grid;gap:18px;min-width:0}.st-sign-files{display:flex;flex-wrap:wrap;gap:28px;align-items:flex-start}.st-sign-files>.st-field{max-width:100%}
+.st-video{width:380px;max-width:100%;aspect-ratio:16/9;border-radius:14px;background:#000}.st-poster{width:200px;max-width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:var(--st-round)}
+.st-sign label.st-field{font-weight:700}
+.st-edit{display:flex;flex-direction:column;gap:var(--st-gap);min-width:0}
+.st-bulk{display:grid;gap:4px}.st-bulk>.st-open{padding-inline-start:68px}
+.studio .st-names{list-style:none;margin:0;padding:0}.studio .st-names .st-item:hover{background:none;color:inherit}.studio .st-names .st-item:hover small{color:var(--st-muted)}
+.cms-roof-text{display:grid;gap:18px}
+@media(max-width:700px){.st-bulk>.st-open{padding-inline-start:0}}

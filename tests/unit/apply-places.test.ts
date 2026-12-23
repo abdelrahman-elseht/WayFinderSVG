@@ -12,7 +12,7 @@ import { isListedDestination } from '../../apps/web/lib/listing-visibility';
 import { BLOCK_HEIGHT, FLAT_BLOCK_HEIGHT, roomBlockHeight } from '../../apps/web/components/blockFootprint';
 import { roofBlocksFor, roomBlocksFor } from '../../apps/web/components/map-render/sceneModel';
 import { buildCardSpeech } from '../../apps/web/components/room-popup/cardSpeech';
-import type { VenuePlace } from '../../apps/web/lib/venue';
+import { checkVenue, emptyVenue, type VenuePlace } from '../../apps/web/lib/venue';
 
 const LAB = 'B03-GF-G-43'; const CLINIC = 'B03-GF-G-28'; const CORRIDOR_LOBBY = 'B03-GF-G-09';
 const bundle = { floorData: gf, graph: gfGraph, contents: gfContent } as unknown as FloorBundle;
@@ -135,5 +135,25 @@ describe('who may be a destination', () => {
     expect(destinationBlock(room(status('open', CLINIC), CLINIC))).toBeNull();
     expect(bundle.floorData.rooms.filter(item => destinationBlock(item)).map(item => item.code)).toEqual(['G-28']);
     expect(destinationBlock(null)).toBeNull();
+  });
+});
+
+describe("a shop's own sign-language video (D166)", () => {
+  const URL_ = `/api/media/${'c'.repeat(64)}.mp4`; const video = { url: URL_, transcript: { en: 'Welcome', ar: '' } };
+  const withRoomVideo = { ...bundle, contents: bundle.contents.map(item => ({ ...item, signLanguageVideo: { url: '/media/room.mp4' } })) } as FloorBundle;
+  const check = (value: unknown) => checkVenue({ ...emptyVenue(), places: [{ ...shop(), signLanguageVideo: value } as VenuePlace] }, { mode: 'published' });
+
+  it("is the video visitors get, and the room's own video is never shown for a shop", () => {
+    expect(content(applyPlaces(withRoomVideo, [shop({ signLanguageVideo: video })])).signLanguageVideo).toEqual(video);
+    expect(content(applyPlaces(withRoomVideo, [shop()])).signLanguageVideo).toBeUndefined();
+    expect(content(applyPlaces(withRoomVideo, [shop({ signLanguageVideo: video, status: 'vacant' })])).signLanguageVideo).toBeUndefined();
+  });
+  it('is stored only as an uploaded file, and a shop without one loads exactly as before', () => {
+    expect(check(video).problems).toEqual([]);
+    expect(check(video).data.places[0].signLanguageVideo).toEqual(video);
+    const old = checkVenue({ ...emptyVenue(), places: [shop()] }, { mode: 'published' });
+    expect(old.problems).toEqual([]); expect(old.data.places[0]).not.toHaveProperty('signLanguageVideo');
+    for (const bad of [{ url: 'https://example.com/a.mp4' }, { url: '/api/media/x.mp4' }, { url: URL_, captions: [] }, { url: URL_, poster: 'https://example.com/p.png' }])
+      expect(check(bad).problems.length, JSON.stringify(bad)).toBeGreaterThan(0);
   });
 });

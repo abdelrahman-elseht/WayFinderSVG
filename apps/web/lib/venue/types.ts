@@ -1,7 +1,7 @@
 // Owns: every type of the venue file (D064): settings, points, places (shops), ads, offers, categories, closures, room tags, and the public shape that GET /api/venue returns.
 // Client safe, types only. Validation lives in one file per section beside this one; reading and writing the file is ../venue-store.ts.
 // Shape and rules: docs/DATA_CONTRACTS.md "Venue file".
-import type { Language, Localized, Point, RoomCategory, MediaItem, VideoSource } from '@wayfinding/map-engine';
+import type { Language, Localized, Point, RoomCategory, MediaItem, VideoSource, SignLanguageVideo } from '@wayfinding/map-engine';
 
 export type VenueFloorId = 'GF' | '01' | '02';
 export type FacilityType = 'atm' | 'exit' | 'security' | 'info' | 'toilet-men' | 'toilet-women' | 'prayer';
@@ -50,8 +50,11 @@ export type VenuePlace = {
   photo: string | null;
   /** Pictures and videos, the first is the cover (@wayfinding/map-engine media.ts). Absent: `photo` alone. When present, `photo` repeats its first picture. */
   media?: MediaItem[];
+  /** The shop's own sign-language video (uploaded files only). A room's video describes the room, so it is never shown for a shop. */
+  signLanguageVideo?: PlaceVideo;
   status: PlaceStatus;
 };
+export type PlaceVideo = Pick<SignLanguageVideo, 'url' | 'sources' | 'poster' | 'transcript'>;
 
 /** Array order is play order. */
 export type VenueAd = {

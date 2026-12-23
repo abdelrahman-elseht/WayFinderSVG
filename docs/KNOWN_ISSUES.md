@@ -335,3 +335,10 @@ What is built is described in `docs/mall/`. This list is what is missing, unprov
 - A name is found from its start only: "kites" does not find a group named "Box kites".
 - Low reach still shows the tree as one select; its own design is a later part.
 
+
+## Staff pages redesign, part 1 (D166)
+- Categories, Points, Offers, Ads, Closures, Map colours, Kiosk, Settings and Reports still have their old content, partly bilingual and with small controls, inside the new frame.
+- A release from before D166 does not know `places[].signLanguageVideo`. Before going back to one, remove it from `draft` and `published` in the venue file.
+- A shop's sign-language video has no web link and no caption tracks.
+- Dragging a tile does not scroll the page: use the arrow keys for a place off the screen.
+- The room block preview shows the block alone, without its surroundings as in the drawing.

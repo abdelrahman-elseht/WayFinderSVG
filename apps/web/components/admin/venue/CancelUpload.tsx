@@ -1,7 +1,7 @@
 'use client';
 // Owns: the "Cancel" button of a video being compressed or uploaded, and the signal it raises.
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Bi } from '../CmsFields';
+import { useLabel } from '../studio/language';
 
 export type Cancel = { running: boolean; start: () => AbortSignal; end: () => void; abort: () => void };
 export function useCancel(): Cancel {
@@ -16,5 +16,6 @@ export function useCancel(): Cancel {
   }), [running]);
 }
 export function CancelUpload({ cancel }: { cancel: Cancel }) {
-  return cancel.running ? <button type="button" className="cms-cancel-upload" data-testid="upload-cancel" onClick={cancel.abort}><Bi en="Cancel" ar="إلغاء" /></button> : null;
+  const label = useLabel();
+  return cancel.running ? <button type="button" className="cms-cancel-upload st-btn" data-testid="upload-cancel" onClick={cancel.abort}>{label('Cancel', 'إلغاء')}</button> : null;
 }

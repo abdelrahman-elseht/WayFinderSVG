@@ -1,8 +1,12 @@
 .media-list{display:grid;gap:12px;min-width:0}
-.media-status{list-style:none;margin:0;padding:0;font-size:12px;color:#176e5e;overflow-wrap:anywhere}.media-status:empty{display:none}.media-status li[data-failed]{color:#a12525}
-.media-items{list-style:none;margin:0;padding:0;display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}.media-items:empty{display:none}
-.media-items li{display:grid;gap:8px;align-content:start;padding:8px;border:1px solid #c9d6d3;border-radius:8px;min-width:0}
-.media-thumb{position:relative;height:112px;border-radius:6px;background:#eef2f1;overflow:hidden}
-.media-thumb :is(img,video){width:100%;height:100%;display:block;object-fit:contain}
-.media-kind{position:absolute;inset-inline-start:4px;bottom:4px;padding:2px 8px;border-radius:999px;background:#17343b;color:#fff;font-size:11px}
-.media-actions{display:flex;flex-wrap:wrap;gap:6px}.media-actions button{min-height:44px;padding:0 10px;border:1px solid #6f8b87;border-radius:6px;background:#fff}
+.media-status{list-style:none;margin:0;padding:0;font-size:13px;color:#176e5e;overflow-wrap:anywhere}.media-status:empty{display:none}.media-status li[data-failed]{color:var(--st-danger,#a12525)}
+.media-items{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start}
+.media-items li{display:grid;gap:5px;align-content:start;width:var(--st-tile-w,148px);min-width:0}
+.studio .media-thumb{position:relative;display:block;width:100%;height:var(--st-tile-h,100px);padding:0;border-radius:12px;background:var(--st-soft);overflow:hidden;touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none}
+.media-thumb :is(img,video){width:100%;height:100%;display:block;object-fit:cover;pointer-events:none}
+.media-thumb i{position:absolute;inset:0;margin:auto;width:46px;height:46px;display:grid;place-items:center;border-radius:50%;background:#0009;color:#fff;pointer-events:none}
+.studio .media-thumb[aria-expanded=true]{box-shadow:0 0 0 var(--sel-ring) var(--sel)}
+.media-items li[data-dragging] .media-thumb{cursor:grabbing;box-shadow:0 8px 20px #0b173c59}
+.media-items small{color:var(--st-muted);font-size:var(--st-fs-s,15px)}
+.studio .media-new .st-btn{width:100%;height:var(--st-tile-h,100px);align-self:stretch}
+.media-detail{display:grid;gap:12px}

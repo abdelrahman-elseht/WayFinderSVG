@@ -4,7 +4,7 @@
 // Does not own: the draft, saving and publishing (../venue-cms.tsx), the rules (lib/venue/categories.ts), the pure edits (../categories/categories-model.ts),
 // choosing places (../categories/PlacePicker.tsx), ordering (../../useReorder.ts) or the visitor's tree (lib/place-categories.ts).
 // Tests: tests/integration/cms-categories-tab.test.tsx
-import { useId, useMemo, useRef, useState } from 'react';
+import { useContext, useId, useMemo, useRef, useState } from 'react';
 import { ChevronRight, GripVertical } from 'lucide-react';
 import type { Language } from '@wayfinding/map-engine';
 import { getDirection } from '@wayfinding/i18n';
@@ -12,6 +12,7 @@ import { categoryTree } from '../../../../lib/place-categories';
 import { LIMITS, newId, stableText, type VenueCategory, type VenueCategoryGroup, type VenueSection } from '../../../../lib/venue';
 import { LanguageSwitch } from '../../../language/LanguageSwitch';
 import { useReorder } from '../../useReorder';
+import { StudioChoice } from '../../studio/language';
 import { changes, currentList, moveTo, placeChoices, pruned, unplacedCount, type Choice } from '../categories/categories-model';
 import { ChoiceThumb, PlacePicker } from '../categories/PlacePicker';
 import type { VenueTab } from '../venue-tab';
@@ -62,7 +63,8 @@ function Step({ number, title, reached, children }: { number: number; title: str
 
 function Panel({ hold }: { /** True when the studio holds saving back (CmsEditor.tsx). */ hold?: () => boolean }) {
   const venue = useVenueCms(); const { draft, published, rooms, drawing, edit, problems } = venue;
-  const [language, setLanguage] = useState<Language>('en'); const dir = getDirection(language);
+  // In the studio the switch is in its header; a page on its own keeps one.
+  const studio = useContext(StudioChoice); const alone = useState<Language>('en'); const [language, setLanguage] = studio ?? alone; const dir = getDirection(language);
   const say: Say = (en, ar) => language === 'ar' ? ar : en;
   const [chosenId, setChosenId] = useState(''); const [open, setOpen] = useState(''); const [fresh, setFresh] = useState(''); const [touched, setTouched] = useState(false);
   const add = useRef<HTMLButtonElement>(null);
@@ -114,7 +116,7 @@ function Panel({ hold }: { /** True when the studio holds saving back (CmsEditor
   return <div className="categories" data-testid="categories-tab" dir={dir} lang={language}>
     <header>
       <div><h2>{chosen ? say('Edit a category', 'تعديل فئة') : say('Categories', 'الفئات')}</h2><p>{say('Visitors use categories to find a place.', 'يستخدم الزوار الفئات للعثور على مكان.')}</p></div>
-      <LanguageSwitch language={language} onChange={setLanguage} />
+      {!studio && <LanguageSwitch language={language} onChange={setLanguage} />}
     </header>
     <p className="sr-only" role="status" aria-live="polite" data-testid="category-moved">{order.announcement || hiddenOrder.announcement}</p>
     <p className="sr-only" role="status" aria-live="polite">{groupOrder.announcement}</p>

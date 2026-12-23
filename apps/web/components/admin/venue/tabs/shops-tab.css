@@ -1,17 +1,5 @@
-.shops{display:grid;grid-template-columns:minmax(260px,360px) minmax(0,1fr);gap:28px;align-items:start}
-.shops-list{display:grid;gap:14px;position:sticky;top:calc(var(--cms-bar-h,0px) + 16px);max-height:calc(100dvh - var(--cms-bar-h,0px) - 80px);grid-template-rows:auto auto auto auto minmax(0,1fr)}
-.shops-list ul{list-style:none;margin:0;padding:0;overflow:auto;border-top:1px solid #d8e0de}
-.venue-panel .shops-block{display:flex;gap:12px;align-items:center;width:100%;min-height:56px;padding:8px;border:0;border-bottom:1px solid #d8e0de;border-radius:0;text-align:start;color:#17343b;font-weight:400}
-.shops-block b{min-width:44px}.shops-block span{flex:1;min-width:0;overflow-wrap:anywhere}.shops-block strong,.shops-block small{display:block}.shops-block small{color:#435766}
-.shops-block em{font-style:normal;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;background:#EBCB7E;color:#5C4300}
-.venue-panel .shops-block[aria-pressed=true]{background:#e3f1ef;box-shadow:inset 4px 0 #006e70}
-.shops-block[data-problem]{box-shadow:inset 4px 0 #a12525}
-.shops-editor{display:grid;gap:18px}.shops-editor h3{margin:0}.shops-drawing{margin:-10px 0 0;color:#435766;font-size:14px}
-.shops-editor textarea{display:block;width:100%;margin-top:6px;padding:9px;border:1px solid #6f8b87;border-radius:4px;background:#fff;color:#17343b;font:inherit}
-.shops-editor>button{justify-self:start}
-.shops-media{display:grid;gap:10px;align-content:start}.shops-media h4{margin:0;font-size:14px}.shops-media>button{justify-self:start}
-.shops-picture{display:grid;place-items:center;height:112px;border:1px solid #c9d6d3;border-radius:8px;background:repeating-conic-gradient(#eef2f1 0 25%,#fff 0 50%) 0 0/16px 16px;overflow:hidden}
+/* The logo's preview and the list of what removing a shop removes; the page itself is ../../studio/studio.css. */
+.shops-media{display:grid;gap:12px;align-content:start;min-width:0}
+.shops-picture{display:grid;place-items:center;width:180px;max-width:100%;height:112px;border:1px solid var(--st-rule,#c9d6d3);border-radius:12px;background:repeating-conic-gradient(#eef2f1 0 25%,#fff 0 50%) 0 0/16px 16px;overflow:hidden}
 .shops-picture img{max-width:100%;height:110px;object-fit:contain}
-.venue-panel .shops-danger{border-color:#a12525;color:#a12525}
-.shops-clear{padding:16px;border:1px solid #a12525;border-radius:8px}.shops-clear ul{margin:8px 0 14px}
-@media(max-width:900px){.shops{grid-template-columns:minmax(0,1fr)}.shops-list{position:static;max-height:none}.shops-list ul{max-height:300px}}
+.shops-clear{display:grid;gap:12px}.shops-clear ul{margin:0}

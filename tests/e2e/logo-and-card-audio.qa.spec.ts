@@ -40,7 +40,7 @@ function drawSample(kind: 'script' | 'colours' | 'photo') {
 test('the CMS: three big PNG logos are stored under 5001 bytes at 192 px', async ({ page }) => {
   test.setTimeout(240_000);
   await page.goto('/admin'); await page.goto('/cms?tab=shops'); await page.getByTestId('shops-tab').waitFor(); // the first page after signing in is always /admin
-  await page.getByTestId(`shop-block-${BOOKS}`).click(); const field = page.getByTestId('shop-logo'); const picture = field.locator('img');
+  await page.getByTestId(`shop-block-${BOOKS}`).click(); await page.getByTestId('shop-row-logo').click(); const field = page.getByTestId('shop-logo'); const picture = field.locator('img');
   for (const kind of ['script', 'colours', 'photo'] as const) {
     const png = await page.evaluate(drawSample, kind); const old = await picture.getAttribute('src');
     await field.locator('input[type=file]').setInputFiles({ name: `${kind}.png`, mimeType: 'image/png', buffer: Buffer.from(png, 'base64') });

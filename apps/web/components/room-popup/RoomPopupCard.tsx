@@ -4,8 +4,8 @@
 // speech highlight with tap-to-seek, one main "Go there" button (left out once the visitor has arrived at this place, D164) and a row of small actions under it: Listen (Pause / Continue while speaking), Sign
 // language (only with a sign-language video, and there for the whole time the card speaks), Start again (while speaking or paused) and Start from there.
 // Does not own: placement, scale and fades (popupModel.ts, ../map-render/RoomPopupDriver.tsx), focus and Escape (RoomPopup.tsx), the look (room-popup.css),
-// the spoken text, word split and playback store (cardSpeech.ts), the speech engine (packages/audio), the CMS preview card (../DestinationDetails.tsx,
-// which also supplies the drawing crop used while a room has no photo).
+// the spoken text, word split and playback store (cardSpeech.ts), the speech engine (packages/audio), the CMS preview (../admin/studio/VisitorPreview.tsx renders this card),
+// or the drawing crop used while a room has no photo (../DestinationDetails.tsx).
 // Photo slot: the room's pictures and videos (CardGallery.tsx; `content.media`, else `content.image`) fill the hero; without one it shows the source-drawing
 // crop, and without a drawing it is a short navy strip for the close button.
 import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState, useId, useSyncExternalStore, type MouseEvent, type Ref } from 'react';

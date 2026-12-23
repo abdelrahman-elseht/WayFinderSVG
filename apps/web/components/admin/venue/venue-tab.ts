@@ -14,5 +14,7 @@ export type VenueTab = {
   /** Mounted on first open and then kept, so switching tabs loses nothing. Reads and edits the draft with useVenueCms(). */
   /** True when the tab has its own Publish and Save buttons, so the studio bar shows none. */
   ownActions?: boolean;
-  Panel: ComponentType<{ /** True when the studio holds saving back. */ hold?: () => boolean }>;
+  /** True for a page drawn as numbered steps: it fills the frame and shows one interface language. */
+  steps?: boolean;
+  Panel: ComponentType<{ /** True when the studio holds saving back. */ hold?: () => boolean; /** False while another page is open. */ shown?: boolean; onCategories?: () => void }>;
 };

@@ -12,7 +12,7 @@ test.use({ httpCredentials: { username, password }, baseURL: `http://localhost:$
 const results: Record<string, unknown>[] = [];
 const openShop = async (page: import('@playwright/test').Page) => {
   await page.goto('/admin'); await page.goto('/cms?tab=shops'); await page.getByTestId('shops-tab').waitFor({ timeout: 90_000 });
-  await page.getByTestId('shop-block-B03-GF-G-43').click(); await page.getByTestId('shop-add').click();
+  await page.getByTestId('shop-new').click(); await page.getByTestId('shop-block-B03-GF-G-43').click(); await page.getByTestId('shop-add').click();
 };
 
 test('cancelling stops the compressor and adds nothing', async ({ page }) => {
@@ -70,6 +70,8 @@ test('a sign-language video is stored at 720p', async ({ page }) => {
   const uploads: { url: string; type: string }[] = [];
   page.on('response', async response => { if (response.url().endsWith('/api/admin/content/upload') && response.ok()) { const stored = await response.json().catch(() => null); if (stored) uploads.push(stored); /* a large upload: the browser no longer holds the answer */ } });
   await page.goto('/admin'); await page.goto('/cms');
+  // The video of a room is one line of the room chosen in step 1.
+  await page.locator('[data-testid^=room-G-]').first().click(); await page.getByTestId('room-row-sign').click();
   const section = page.getByTestId('cms-media-video');
   await section.locator('input[type="file"]').first().setInputFiles(path.join(folder!, 'a.mov'));
   await expect(section).toContainText("Uploaded:", { timeout: 200_000 });

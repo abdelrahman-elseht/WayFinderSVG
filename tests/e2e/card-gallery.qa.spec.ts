@@ -45,9 +45,9 @@ async function drag(page: Page, from: { x: number; y: number }, dx: number) {
 
 test('the CMS: several files at once, their order, and publishing', async ({ page }) => {
   await page.goto('/admin'); await page.goto('/cms?tab=shops'); await page.getByTestId('shops-tab').waitFor({ timeout: 90_000 });
-  await page.getByTestId(`shop-block-${SHOP}`).click(); await page.getByTestId('shop-add').click();
+  await page.getByTestId('shop-new').click(); await page.getByTestId(`shop-block-${SHOP}`).click(); await page.getByTestId('shop-add').click();
   await page.getByTestId('shop-name-en').fill('Gallery Sample'); await page.getByTestId('shop-name-ar').fill('معرض تجريبي');
-  await page.getByLabel('Description in English').fill(LONG.en); await page.getByLabel('Description in Arabic').fill(LONG.ar);
+  await page.getByTestId('shop-about-en').fill(LONG.en); await page.getByTestId('shop-about-ar').fill(LONG.ar);
   const files = [
     { name: 'red.png', mimeType: 'image/png', buffer: Buffer.from(await picture(page, '#8a2b3a'), 'base64') },
     path.resolve('scripts/demo/demo-clip.webm'),
@@ -58,7 +58,14 @@ test('the CMS: several files at once, their order, and publishing', async ({ pag
   await expect(page.getByTestId('shop-photo').getByTestId('media-item')).toHaveCount(2, { timeout: 90_000 });
   await input.setInputFiles(files[1] as string);
   await expect(page.getByTestId('shop-photo').getByTestId('media-item')).toHaveCount(3, { timeout: 120_000 });
-  await page.getByRole('button', { name: /^Move item 3 earlier/ }).click();
+  // The order is changed on the tiles themselves: the third (the video) is dragged onto the second with the mouse; the arrow keys move it back and forth.
+  const tiles = page.getByTestId('shop-photo').getByTestId('media-item');
+  await tiles.first().scrollIntoViewIfNeeded();
+  const from = (await tiles.nth(2).boundingBox())!; const to = (await tiles.nth(1).boundingBox())!;
+  await drag(page, { x: from.x + from.width / 2, y: from.y + 40 }, to.x - from.x - 30); // past the middle of the other tile
+  await expect.poll(() => tiles.evaluateAll(items => items.map(item => (item as HTMLElement).dataset.kind))).toEqual(['image', 'video', 'image']);
+  await tiles.nth(1).locator('.media-thumb').press('ArrowRight'); await expect(page.getByTestId('media-moved')).toHaveText('Moved to position 3 of 3.');
+  await tiles.nth(2).locator('.media-thumb').press('ArrowLeft'); await expect(page.getByTestId('media-moved')).toHaveText('Moved to position 2 of 3.');
   await expect.poll(() => page.getByTestId('shop-photo').getByTestId('media-item').evaluateAll(items => items.map(item => (item as HTMLElement).dataset.kind))).toEqual(['image', 'video', 'image']);
   // The video got a still picture of its own, taken here.
   await expect(page.getByTestId('shop-photo').getByTestId('media-item').nth(1).locator('.media-thumb img')).toHaveAttribute('src', /\/api\/media\/[a-f0-9]{64}\.(avif|webp|png)$/);

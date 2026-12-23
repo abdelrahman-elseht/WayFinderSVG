@@ -54,6 +54,8 @@ export function placeContent(content: RoomContent, place: VenuePlace): RoomConte
     id: content.id, placeholder: false, description: vacant ? NOTHING : place.description,
     image: photo, imageAlt: photo ? mediaAlt('image', name) : NOTHING,
     ...(media ? { media } : {}),
+    // The shop's own video only: the room's one describes the room.
+    ...(!vacant && place.signLanguageVideo ? { signLanguageVideo: place.signLanguageVideo } : {}),
     presentation: {
       ...(presentation?.blockColor ? { blockColor: presentation.blockColor } : {}), ...(presentation?.colorGroupId ? { colorGroupId: presentation.colorGroupId } : {}),
       ...(Object.keys(roofText).length ? { roofText } : {}),

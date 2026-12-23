@@ -69,7 +69,7 @@ describe('Offers tab', () => {
     expect((await screen.findByRole('alert')).textContent).toBe('title is needed'); expect(screen.getByTestId('offer-row-one').dataset.problem).toBe('true');
   });
   it('has the same switch in the Shops tab; off keeps the offers and what the block is used for', () => {
-    mount({ offers: [offer('one')], roomTags: { [LAB]: { facility: 'info', offers: true } } }, shopsTab.Panel); fireEvent.click(screen.getByTestId(`shop-block-${LAB}`));
+    mount({ offers: [offer('one')], roomTags: { [LAB]: { facility: 'info', offers: true } } }, shopsTab.Panel); fireEvent.click(screen.getByTestId('shop-new')); fireEvent.click(screen.getByTestId(`shop-block-${LAB}`)); fireEvent.click(screen.getByTestId('shop-row-offers'));
     fireEvent.click(screen.getByTestId('offers-allowed')); expect(draft.roomTags).toEqual({ [LAB]: { facility: 'info' } }); expect(draft.offers).toHaveLength(1);
   });
 });

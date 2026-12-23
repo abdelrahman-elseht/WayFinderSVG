@@ -39,8 +39,9 @@ test('a logo whose file is missing gives the roof back to the name', async ({ pa
 });
 test('the CMS: switch one off, replace another, publish, and the map follows', async ({ page }) => {
   await page.goto('/admin'); await page.goto('/cms?tab=shops'); await page.getByTestId('shops-tab').waitFor(); // the first page after signing in is always /admin
-  await page.getByTestId(`shop-block-${BOOKS}`).click(); await page.getByTestId('roof-logo-shown').click(); await shot(page, '5-cms-shop');
-  await page.getByTestId(`shop-block-${LOUNGE}`).click(); const picture = page.getByTestId('roof-logo').locator('img'); const old = await picture.getAttribute('src');
+  await page.getByTestId(`shop-block-${BOOKS}`).click(); await page.getByTestId('shop-row-logo').click(); await page.getByTestId('roof-logo-shown').click(); await shot(page, '5-cms-shop');
+  // A block without a shop is behind "Add a new shop"; its logo is on one line.
+  await page.getByTestId('shop-new').click(); await page.getByTestId(`shop-block-${LOUNGE}`).click(); await page.getByTestId('shop-row-logo').click(); const picture = page.getByTestId('roof-logo').locator('img'); const old = await picture.getAttribute('src');
   const png = await page.evaluate(async () => { const c = document.createElement('canvas'); c.width = 400; c.height = 160; const g = c.getContext('2d')!; g.fillStyle = '#b3123a'; g.fillRect(20, 60, 360, 40); g.beginPath(); g.arc(200, 80, 60, 0, 7); g.fill(); return c.toDataURL('image/png').split(',')[1]; });
   await page.getByTestId('roof-logo').locator('input[type=file]').setInputFiles({ name: 'sample.png', mimeType: 'image/png', buffer: Buffer.from(png, 'base64') });
   await expect.poll(() => picture.getAttribute('src'), { timeout: 30_000 }).not.toBe(old); await shot(page, '6-cms-place'); const next = await picture.getAttribute('src');

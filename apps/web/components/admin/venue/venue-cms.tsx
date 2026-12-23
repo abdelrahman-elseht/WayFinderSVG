@@ -2,7 +2,7 @@
 // Owns: the one draft that all venue tabs edit: loading it, "unsaved" and "unpublished" state, Save draft, Publish, and the problems the server reports.
 // Does not own: what a tab shows (tabs/*), the rules (lib/venue) or the routes (app/api/admin/venue). Decision D064.
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import type { Room, RoomContent } from '@wayfinding/map-engine';
+import type { Floor, Room, RoomContent } from '@wayfinding/map-engine';
 import { stableText, type VenueData, type VenueFloorId, type VenueProblem, type VenueSection } from '../../../lib/venue';
 import type { VenueAdminState } from '../../../lib/venue-admin';
 import type { CurationRoomInfo } from '../../../lib/low-reach-room-ids';
@@ -11,7 +11,7 @@ import { useLeaveGuard } from '../leave-guard';
 
 export type VenueRooms = Record<VenueFloorId, CurationRoomInfo[]>;
 /** What a place's small picture is made from, of every floor: the outlines of the drawing and the published pictures of the rooms. */
-export type PlaceDrawing = { rooms: Partial<Record<VenueFloorId, Pick<Room, 'id' | 'category' | 'polygon' | 'centroid' | 'contentRef'>[]>>; contents: Pick<RoomContent, 'id' | 'image' | 'media'>[] };
+export type PlaceDrawing = { rooms: Partial<Record<VenueFloorId, (Pick<Room, 'id' | 'category' | 'polygon' | 'centroid' | 'contentRef'> & Partial<Room>)[]>>; contents: (Pick<RoomContent, 'id' | 'image' | 'media'> & Partial<RoomContent>)[]; floors?: Partial<Record<VenueFloorId, Floor>> };
 export type VenueCms = {
   /** The draft being edited, with changes that are not saved yet. */
   draft: VenueData;
