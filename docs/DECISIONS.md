@@ -761,6 +761,8 @@ Changed after the first review:
 - **The step sentence is never cut and never scrolls** (the hidden last line of the partial route holds the word "not"). A sentence over 44 characters is drawn at three quarters of the step size, at every text setting (`longStep` in `RouteCaptions.tsx`, `--rc-long`).
 - A note under a step is never larger than the "Then:" line, and on narrow screens with enlarged text the three buttons stay in one row, so the card stays under the header.
 - **A whole room card or none above the route card.** Where name, place, More and the action row do not fit, only the small label shows, and it cannot be pressed; where not even the label fits, it goes too.
+- **All steps stays under the header.** The list gets the height that is free and scrolls inside it. Where that is less than about three rows, it takes the step's place (the current row is highlighted); the toggle, the buttons and the partial-route lines stay. Opening it does not move the map.
+- With enlarged text, and in Arabic, the last line of the step leaves a quarter of its own size above the buttons, so the dots under Arabic letters stay clear of them.
 - On the main screen an open room card lies in front of the search bar.
 - The room card stays clear of the Low reach and Accessibility buttons, and the destination label stays under the header and above the route card.
 - High contrast: chosen and hovered buttons are drawn in the accent colour with white text, at least 7:1.

@@ -5,7 +5,7 @@
   --rc-u:calc(var(--k,1) * 1px);
   --rc-w:1200;--rc-radius:24;--rc-pad:28;--rc-gap:24;--rc-gap-s:8;--rc-arrow:104;--rc-arrow-icon:56;
   --rc-main-w:190;--rc-main-h:88;--rc-side-w:104;--rc-side-h:80;--rc-icon:28;--rc-touch:56px;--rc-line:8;--rc-thumb:30;--rc-thumb-border:3px;--rc-ring:3px;
-  --rc-fs:18;--rc-fs-big:40;--rc-fs-big-max:76;--rc-long:.75;--rc-fs-next-max:40;--rc-fs-big-narrow:7vw;--rc-fs-next-narrow:4.5vw;--rc-fs-small-narrow:3.5vw;--rc-fs-next:20;--rc-fs-note:16;--rc-fs-button:22;--rc-fs-side:16;--rc-fw:700;--rc-fw-regular:400;--rc-lh:1.3;
+  --rc-fs:18;--rc-fs-big:40;--rc-fs-big-max:76;--rc-long:.75;--rc-under:.25em;--rc-fs-next-max:40;--rc-fs-big-narrow:7vw;--rc-fs-next-narrow:4.5vw;--rc-fs-small-narrow:3.5vw;--rc-fs-next:20;--rc-fs-note:16;--rc-fs-button:22;--rc-fs-side:16;--rc-fw:700;--rc-fw-regular:400;--rc-lh:1.3;
   --rc-shadow:0 8px 28px color-mix(in srgb,var(--sel) 18%,transparent);
   --rc-on:var(--white);--rc-meta:var(--muted);--rc-note-bg:var(--brand-soft);--rc-list-max:40dvh;
 }
@@ -93,6 +93,12 @@
 .route-all li{position:relative;counter-increment:route-step;padding:calc(var(--rc-gap-s) * var(--rc-u) / 2) calc(var(--rc-gap-s) * var(--rc-u));padding-inline-start:2.4em;border-radius:calc(var(--rc-gap-s) * var(--rc-u));line-height:var(--rc-lh)}
 .route-all li[aria-current=step]{background:var(--sel);color:var(--rc-on);font-weight:var(--rc-fw)}
 .route-all li::before{content:counter(route-step) ".";position:absolute;inset-inline-start:.5em}
+/* Too little room for both (RouteCard.tsx `fitList`): the list stands where the step was. The step is only hidden from sight, so it is still announced. */
+.route-card[data-list-only] .route-arrow{display:none}
+.route-card[data-list-only] .route-head{grid-column:1/3;min-height:var(--rc-touch)}
+.route-card[data-list-only] .route-stack{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+/* Large text and Arabic reach below their line (the dots under it): the last line leaves a quarter of its own size above the buttons. */
+html[data-a11y-text] .route-group .route-captions>:last-child,[dir=rtl] .route-group .route-captions>:last-child{padding-block-end:var(--rc-under)}
 /* Enlarged text, or a narrow card: the buttons take their own row, so the step keeps the width. */
 html[data-a11y-text] .route-main{grid-template-columns:auto minmax(0,1fr)}
 html[data-a11y-text] .route-buttons{grid-column:1/-1;justify-content:stretch}

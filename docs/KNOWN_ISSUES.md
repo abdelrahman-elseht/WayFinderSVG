@@ -312,9 +312,8 @@ What is built is described in `docs/mall/`. This list is what is missing, unprov
 
 ## Route card (D164)
 - With reduced motion a route is complete at once, so the card opens on "You have arrived". The other steps are under All steps and on the progress line.
-- The card stays at or under 45% of the screen height for a route on one floor. With the largest text some long ones go over it: a partial route up to 64% (1366x768), a lift route to another floor up to 58% (1366x768). On narrow screens the card's text stops growing at a share of the screen's width.
+- The card stays at or under 45% of the screen height for a route on one floor. With the largest text some go over it: a one-floor route 46% (1366x768, English), a partial route up to 65% (1366x768), a lift route to another floor up to 59% (1366x768). On narrow screens the card's text stops growing at a share of the screen's width.
 - With the largest text, the room card of the destination often does not fit above the route card (1366x768, 640x900, and long routes on larger screens): only the label shows. In the worst cases not even the label fits.
-- With the largest text at 1366x768 and 640x900, the top of an opened All steps list goes under the header.
 - On arrival Low reach still shows "Go there" on the destination's card (seen in the browser). The phone's route sheet shows no destination card, so it has no such button.
 - A floor button pressed in Whole map ends the route, as a floor change did before.
 - Not checked on a touch screen or with a screen reader.

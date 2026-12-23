@@ -39,6 +39,23 @@ export interface RouteCardProps {
   /** `detail` is 0 when the keyboard or a screen reader pressed. */ onEnd: (press: MouseEvent) => void;
 }
 
+/** The least room left between the header and the opened card, px. */
+const CARD_GAP = 8;
+/** "All steps" never takes the card above the header: the list gets the height that is free and scrolls inside it.
+ *  Where that is less than about three rows, it takes the step's place (route-card.css `[data-list-only]`); its current row says the same. */
+function fitList(card: HTMLElement, list: HTMLElement, space: HTMLElement) {
+  const scroll = list.scrollTop;
+  const header = card.closest('.wayfinding-app')?.querySelector('.app-header')?.getBoundingClientRect().bottom ?? 0;
+  const limit = Math.max(header, space.getBoundingClientRect().top) + CARD_GAP;
+  const free = () => { list.style.maxHeight = ''; return list.offsetHeight && list.offsetHeight - Math.max(0, limit - card.getBoundingClientRect().top); };
+  card.removeAttribute('data-list-only');
+  let height = free();
+  if (!list.offsetHeight) return; // nothing is laid out
+  const rows = list.querySelectorAll('li').length;
+  if (height < 3 * list.querySelector('ol')!.offsetHeight / rows) { card.setAttribute('data-list-only', ''); height = free(); }
+  list.style.maxHeight = `${Math.max(0, Math.floor(height))}px`;
+  list.scrollTop = scroll;
+}
 const LABELS: readonly TranslationKey[] = ['ttsPause', 'ttsContinue', 'ttsPlay', 'routeDone'];
 const fill = (text: string, n: number, total: number) => text.replace('{n}', String(n)).replace('{total}', String(total));
 
@@ -55,21 +72,28 @@ export function RouteCard(props: RouteCardProps) {
 
   // Chosen from the planning panel, which hides as the card appears: the keyboard comes here instead of being dropped.
   useLayoutEffect(() => { if (document.activeElement?.closest('.search-layer')) main.current?.focus({ preventScroll: true }); }, []);
+  const fit = useRef(() => {});
   // The map is framed above the card (route-card.css `.map-free`). Measured when the card or its row changes size, never per frame.
   useLayoutEffect(() => {
     const element = card.current; const space = element?.closest<HTMLElement>('.map-workspace');
     if (!element || !space) return;
     const measure = () => {
-      // "All steps" opens over the map and does not move it.
+      // "All steps" opens over the map and does not move it: the room is measured only while the list is closed.
       const list = element.querySelector<HTMLElement>('.route-all');
-      const room = space.getBoundingClientRect().bottom - element.getBoundingClientRect().top - (list && !list.hidden ? list.offsetHeight : 0);
+      if (list && !list.hidden) return fitList(element, list, space);
+      element.removeAttribute('data-list-only'); list?.style.removeProperty('max-height');
+      const room = space.getBoundingClientRect().bottom - element.getBoundingClientRect().top;
       space.style.setProperty('--route-room', `${Math.max(0, Math.round(room))}px`);
     };
+    fit.current = measure;
     measure();
     const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure);
     for (const item of [element, element.closest('.map-bottom-row'), space]) if (item) observer?.observe(item);
     return () => { observer?.disconnect(); space.style.removeProperty('--route-room'); };
   }, []);
+
+  // Opening and closing are fitted before the frame is painted.
+  useLayoutEffect(() => fit.current(), [open]);
 
   const Turn = !current ? Navigation : onward ? ArrowRight : arrived ? (partial ? MapPin : Check) : current.type === 'left' || current.type === 'right' ? CornerUpRight : iconFor(current);
   const turn = onward ? 'is-onward' : current && mirror(current);
