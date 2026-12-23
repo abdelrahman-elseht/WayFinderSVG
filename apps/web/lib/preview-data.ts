@@ -2,11 +2,11 @@
 // kiosk settings, the real closures, and map path graphs that are not saved yet. Server only; every caller must have checked the admin sign-in.
 import type { FloorBundle } from '@wayfinding/map-engine';
 import { publicFloorDirectories, publicMapBundle } from './public-navigation-bundle';
-import { draftFloorBundles } from './published-floors';
+import { draftFloorBundles, type PreviewPaths } from './published-floors';
 import { readSettingsState } from './kiosk-settings-store';
 import { draftVenueResponse } from './venue-response';
 
-export type PreviewGraphs = Partial<Record<'GF' | '01' | '02', unknown>>;
+export type PreviewGraphs = Partial<Record<'GF' | '01' | '02', PreviewPaths>>;
 
 /** Throws when a draft cannot be read or a graph is not valid: the preview then says so and shows nothing. */
 export async function previewData(graphs?: PreviewGraphs) {

@@ -132,7 +132,12 @@ def reconstruct():
         else: excluded.append({'coordinates': list(map(list, line.coords)), 'tests': e.tests(line)})
     search = ConnectorSearch(e)
     links, unresolved, approach_records = [], [], []
+    without_approach = []
     for room in e.floor['rooms']:
+        if room.get('doorNodeId') is None:
+            # An editor removed this room's point (navigation_persistence.py): it has no way in to attach. Reported, never invented.
+            without_approach.append(room['code'])
+            continue
         node = e.approaches[room['doorNodeId']]
         if room['code'] in ('G-39', 'G-40'):
             record = {'id': node['id'], 'room': room['code'], 'point': node['point'],
@@ -222,7 +227,7 @@ def reconstruct():
         'roomApproachesRepresented':len(e.approaches),'roomApproachesWithEdges':sum(n in connected for n in e.approaches),
         'approachComponents':[sorted(r['room'] for r in approach_records if r['id'] in group) for group in groups],
         'cycleRank':len(edges)-len(nodes)+len(groups),'excludedSpinePieces':excluded,'rejectedSerializedEdges':rejected,
-        'unresolved':unresolved,'approaches':approach_records,'edgeEvidence':evidence_records,
+        'unresolved':unresolved,'roomsWithoutApproach':without_approach,'approaches':approach_records,'edgeEvidence':evidence_records,
         'parameters':{'inwardDomainMarginMapUnits':NUMERICAL_INSET,'pointIdentificationTolerance':POINT_TOLERANCE,
             'astarStep':ASTAR_STEP,'astarPadding':ASTAR_PADDING,'astarMaxVisited':ASTAR_MAX_VISITED,'astarMaxTargets':ASTAR_MAX_TARGETS},
         'astarAttempts':search.attempts,'astarCache':search.search.cache_info()._asdict(),

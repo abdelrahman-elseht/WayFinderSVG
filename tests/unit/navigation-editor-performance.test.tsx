@@ -8,6 +8,16 @@ import { Profiler, type ComponentType } from 'react';
 import NavigationEditor from '../../apps/web/components/admin/NavigationEditor';
 import * as model from '../../apps/web/components/admin/editor-model';
 
+/** Presses a control of one job, choosing that job first when another is open. */
+function inJob(job: string, find: () => HTMLElement | null): HTMLElement {
+  if (!find()) {
+    const other = screen.queryByRole('button', { name: 'Choose another job' });
+    if (other) fireEvent.click(other);
+    fireEvent.click(screen.getByRole('button', { name: new RegExp(`^${job}`) }));
+  }
+  return find()!;
+}
+
 vi.mock('../../apps/web/components/admin/editor-model', async importOriginal => {
   const actual = await importOriginal<typeof model>();
   return {
@@ -64,7 +74,7 @@ async function setup(floorId: 'GF' | '01') {
   const loaded = fixture(floorId);
   vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, json: async () => loaded }));
   const result = render(<NavigationEditor floorId={floorId} />);
-  await screen.findByRole('button', { name: 'Graph node west' });
+  await screen.findByRole('button', { name: 'Point west' });
   return { ...result, loaded, canvas: screen.getByRole('application') };
 }
 
@@ -82,11 +92,12 @@ describe.each(['GF', '01'] as const)('navigation editor derivation cache on %s',
     fireEvent.pointerDown(canvas, { button: 0, clientX: 40, clientY: 10 });
     fireEvent.pointerMove(canvas, { clientX: 60, clientY: 20 });
     fireEvent.pointerUp(canvas, { button: 0, clientX: 60, clientY: 20 });
-    fireEvent.click(screen.getByRole('button', { name: /Collapse layers/ }));
-    fireEvent.click(screen.getByLabelText('Original geometry overlay'));
-    fireEvent.change(screen.getByLabelText('Authoring review note'), { target: { value: 'Inspector-only typing' } });
-    fireEvent.change(screen.getByLabelText('Inspect graph edge'), { target: { value: 'corridor' } });
-    expect(screen.getByLabelText('Navigation edge inspector').textContent).toContain('corridor');
+    fireEvent.click(screen.getByRole('button', { name: 'Bigger map' }));
+    fireEvent.click(screen.getByLabelText('Show the lines as they were'));
+    inJob('Join two places', () => screen.queryByText('Use different source evidence'));
+    fireEvent.change(screen.getByLabelText('Review note text'), { target: { value: 'Inspector-only typing' } });
+    fireEvent.change(screen.getByLabelText('Choose a path'), { target: { value: 'corridor' } });
+    expect(screen.getByLabelText('Path details').textContent).toContain('corridor');
     expect(calls()).toEqual(initial);
     expect(model.pointSegmentDistance).not.toHaveBeenCalled();
     expect(fetch).toHaveBeenCalledTimes(1);
@@ -95,21 +106,22 @@ describe.each(['GF', '01'] as const)('navigation editor derivation cache on %s',
   it('skips wall diagnostics without a graph node and reuses them until its geometry changes', async () => {
     const { loaded, canvas } = await setup(floorId);
     expect(model.pointSegmentDistance).not.toHaveBeenCalled();
-    fireEvent.keyDown(screen.getByRole('button', { name: 'Source control spine:0/0' }), { key: 'Enter' });
+    fireEvent.keyDown(screen.getByRole('button', { name: 'Line handle spine:0/0' }), { key: 'Enter' });
     expect(model.pointSegmentDistance).not.toHaveBeenCalled();
-    fireEvent.keyDown(screen.getByRole('button', { name: 'Graph node west' }), { key: 'Enter' });
+    fireEvent.keyDown(screen.getByRole('button', { name: 'Point west' }), { key: 'Enter' });
     expect(model.pointSegmentDistance).toHaveBeenCalledTimes(loaded.graph.walls.length);
-    expect(screen.getByText('Nearest wall').nextElementSibling?.textContent).toBe('50.000 du');
+    expect(screen.getByText('Nearest wall').nextElementSibling?.textContent).toBe('50.000 drawing units');
     const selected = calls();
     fireEvent.wheel(canvas, { clientX: 50, clientY: 50, deltaY: -100 });
-    fireEvent.change(screen.getByLabelText('Authoring review note'), { target: { value: 'Still the same node' } });
+    fireEvent.change(screen.getByLabelText('Review note text'), { target: { value: 'Still the same node' } });
     expect(calls()).toEqual(selected);
     expect(model.pointSegmentDistance).toHaveBeenCalledTimes(loaded.graph.walls.length);
-    fireEvent.change(screen.getByLabelText('Graph node Y'), { target: { value: 45 } });
-    expect(screen.getByText('Nearest wall').nextElementSibling?.textContent).toBe('45.000 du');
+    fireEvent.change(screen.getByLabelText('Point Y'), { target: { value: 45 } });
+    fireEvent.blur(screen.getByLabelText('Point Y'));
+    expect(screen.getByText('Nearest wall').nextElementSibling?.textContent).toBe('45.000 drawing units');
     expect(model.pointSegmentDistance).toHaveBeenCalledTimes(loaded.graph.walls.length * 2);
     fireEvent.click(screen.getByLabelText('Clear selection'));
-    fireEvent.change(screen.getByLabelText('Inspect graph edge'), { target: { value: 'corridor' } });
+    fireEvent.change(screen.getByLabelText('Choose a path'), { target: { value: 'corridor' } });
     fireEvent.wheel(canvas, { clientX: 50, clientY: 50, deltaY: 100 });
     expect(model.pointSegmentDistance).toHaveBeenCalledTimes(loaded.graph.walls.length * 2);
   });
@@ -162,8 +174,8 @@ it('invalidates cached graphs when loading a different floor session', async () 
   upstairs.graph.edges[0] = { ...upstairs.graph.edges[0], from: 'upstairs', geometry: [[20, 50], [90, 50]], distance: 70 };
   vi.mocked(fetch).mockResolvedValue({ ok: true, json: async () => upstairs } as Response);
   rerender(<NavigationEditor floorId="01" />);
-  await screen.findByRole('button', { name: 'Graph node upstairs' });
-  expect(screen.queryByRole('button', { name: 'Graph node west' })).toBeNull();
+  await screen.findByRole('button', { name: 'Point upstairs' });
+  expect(screen.queryByRole('button', { name: 'Point west' })).toBeNull();
   expect(screen.getByRole('application').querySelector('[data-edge="corridor"]')?.getAttribute('points')).toBe('20,50 90,50');
   expect(calls().every((count, index) => count > initial[index])).toBe(true);
   expect(canvas.isConnected).toBe(false);
@@ -203,10 +215,10 @@ it.runIf(process.env.NAV_EDITOR_BENCHMARK === '1')('reports same-process baselin
       vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, json: async () => loaded }));
       const renderDurations: number[] = [];
       render(<Profiler id="editor" onRender={(_id, phase, duration) => { if (phase === 'update') renderDurations.push(duration); }}><Editor floorId={floorId} /></Profiler>);
-      await screen.findByRole('button', { name: `Graph node ${graph.nodes[0].id}` });
+      await screen.findByRole('button', { name: `Point ${graph.nodes[0].id}` });
       const canvas = screen.getByRole('application');
-      const note = screen.getByLabelText('Authoring review note');
-      const edges = screen.getByLabelText('Inspect graph edge');
+      const note = screen.getByLabelText('Review note text');
+      const edges = screen.getByLabelText('Choose a path');
       const results: Record<string, unknown> = { floorId, version, descendants: canvas.querySelectorAll('*').length };
       const actions = {
         zoom: (index: number) => fireEvent.wheel(canvas, { clientX: x + width / 2, clientY: y + height / 2, deltaY: index % 2 ? 100 : -100 }),

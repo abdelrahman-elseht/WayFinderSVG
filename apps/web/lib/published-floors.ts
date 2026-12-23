@@ -25,9 +25,12 @@ export function publishedFloorBundles(diagnosticGround?: (contents: FloorBundle[
   }));
 }
 
-/** The unpublished floors for the CMS preview (D169): draft room content, and `graphs` (map paths not saved yet) in place of a floor's graph.
+/** Map paths of one floor that are not saved yet: what Publish would store. */
+export type PreviewPaths = { graph: unknown; floorData?: unknown };
+
+/** The unpublished floors for the CMS preview (D169): draft room content, and `graphs` (map paths not saved yet) in place of a floor's own.
  * A draft that cannot be read throws; it never falls back to what is published. */
-export function draftFloorBundles(graphs: Partial<Record<(typeof FLOORS)[number], unknown>> = {}): Promise<FloorBundle[]> {
+export function draftFloorBundles(graphs: Partial<Record<(typeof FLOORS)[number], PreviewPaths>> = {}): Promise<FloorBundle[]> {
   const sources = { GF: [floor, graph], '01': [firstFloor, firstGraph], '02': [secondFloor, secondGraph] } as const;
-  return Promise.all(FLOORS.map(async id => publishedNavigation(id, sources[id][0], sources[id][1], await draftContent(id), { graph: graphs[id] })));
+  return Promise.all(FLOORS.map(async id => publishedNavigation(id, sources[id][0], sources[id][1], await draftContent(id), { graph: graphs[id]?.graph, floorData: graphs[id]?.floorData })));
 }

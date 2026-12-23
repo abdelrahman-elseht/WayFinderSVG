@@ -45,16 +45,18 @@ describe('authenticated admin floor view', () => {
     vi.stubGlobal('fetch', fetcher);
     render(<AdminFloorView />);
 
-    await screen.findByText('B03 / GF');
+    await screen.findByRole('button', { name: 'Ground', pressed: true });
+    await screen.findByRole('application');
     expect(screen.getByRole('button', { name: 'Build source candidate' })).toBeTruthy();
-    fireEvent.change(screen.getByRole('combobox', { name: 'Floor' }), { target: { value: '01' } });
+    fireEvent.click(screen.getByRole('button', { name: 'First' }));
 
-    await screen.findByText('B03 / 01');
+    await screen.findByRole('button', { name: 'First', pressed: true });
+    await screen.findByRole('application');
     expect(screen.getByRole('button', { name: 'Save isolated draft only' })).toBeTruthy();
     expect(screen.getByText('Draft only; does not publish canonical configuration.')).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Build source candidate' })).toBeNull();
-    expect(screen.queryByRole('button', { name: 'G-37 / G-42 regression' })).toBeNull();
-    expect(screen.getByRole('button', { name: 'Draw corridor' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Try G-37 to G-42' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Draw a corridor line' })).toBeTruthy();
     for (const label of ['Starting room', 'Destination room']) {
       const selector = screen.getByRole('combobox', { name: label });
       expect([...selector.querySelectorAll('option')].every(option => !option.value.includes('-GF-'))).toBe(true);
@@ -65,8 +67,9 @@ describe('authenticated admin floor view', () => {
       body: expect.stringContaining('"floorId":"01","action":"draft"'),
     })));
 
-    fireEvent.change(screen.getByRole('combobox', { name: 'Floor' }), { target: { value: 'GF' } });
-    await screen.findByText('B03 / GF');
+    fireEvent.click(screen.getByRole('button', { name: 'Ground' }));
+    await screen.findByRole('button', { name: 'Ground', pressed: true });
+    await screen.findByRole('application');
     expect(screen.getByRole('button', { name: 'Build source candidate' })).toBeTruthy();
   });
 });

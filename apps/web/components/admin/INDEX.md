@@ -17,5 +17,5 @@ The Content studio (`/cms`) and the path editor (`/admin`).
 - `useReorder.ts`: ordering a CMS list by dragging or with the arrow keys.
 - `media-list/`: the pictures and videos of a room or shop (own `INDEX.md`).
 - `venue/`: shops (`tabs/ShopsTab.tsx`, a step page), categories (`tabs/CategoriesTab.tsx`, `categories/`), points, ads, closures, offers, reports, venue settings.
-- `NavigationEditor.tsx`, `AdminFloorView.tsx`, `FirstFloorReadOnly.tsx`, `editor-model.ts`: the path editor.
-- `cms*.css` (frame and older pages), `studio/studio.css` (step pages), `two-steps.css`, `colours/colours.css`, `kiosk-settings.css`: studio styles; `editor.css`, `admin-floor-view.css`, `first-floor-read-only.css`: path editor styles.
+- `NavigationEditor.tsx`, `AdminFloorView.tsx`: the map paths editor screen (D170) and its floor; `editor-model.ts`: its data logic; `paths/` (own `INDEX.md`): its parts. `FirstFloorReadOnly.tsx`: the older read-only view.
+- `cms*.css` (frame and older pages), `studio/studio.css` (step pages), `two-steps.css`, `colours/colours.css`, `kiosk-settings.css`: studio styles; `editor.css`, `first-floor-read-only.css`: path editor styles.

@@ -4,9 +4,19 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import NavigationEditor from '../../apps/web/components/admin/NavigationEditor';
 import type { Session } from '../../apps/web/components/admin/editor-model';
 
+/** Presses a control of one job, choosing that job first when another is open. */
+function inJob(job: string, find: () => HTMLElement | null): HTMLElement {
+  if (!find()) {
+    const other = screen.queryByRole('button', { name: 'Choose another job' });
+    if (other) fireEvent.click(other);
+    fireEvent.click(screen.getByRole('button', { name: new RegExp(`^${job}`) }));
+  }
+  return find()!;
+}
+
 const matrix = { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0, inverse: () => matrix };
 const vertices = [[20, 10], [70, 10], [70, 40]];
-const warning = 'Finish or cancel the active polygon/bend drawing before previewing or saving.';
+const warning = 'Finish or cancel the drawing before checking or saving.';
 
 beforeEach(() => {
   vi.stubGlobal('PointerEvent', MouseEvent);
@@ -37,7 +47,7 @@ async function setup(floorId: 'GF' | '01') {
     return Promise.resolve({ ok: true, json: async () => ({ valid: true, graph, saved: requests.at(-1)?.action === 'save', revision: 'saved' }) });
   }));
   render(<NavigationEditor floorId={floorId} />);
-  await screen.findByRole('button', { name: 'Graph node west' });
+  await screen.findByRole('button', { name: 'Point west' });
   const canvas = screen.getByRole('application');
   const clickMap = (x: number, y: number) => {
     fireEvent.pointerDown(canvas, { button: 0, clientX: x, clientY: y, pointerId: 1 });
@@ -45,11 +55,12 @@ async function setup(floorId: 'GF' | '01') {
     fireEvent.click(canvas, { clientX: x, clientY: y });
   };
   const review = () => {
+    inJob('Join two places', () => screen.queryByText('Use different source evidence'));
     fireEvent.change(screen.getByLabelText('Authoring source reference'), { target: { value: source } });
-    fireEvent.change(screen.getByLabelText('Authoring review note'), { target: { value: 'Test fixture administrator review, access unknown.' } });
+    fireEvent.change(screen.getByLabelText('Review note text'), { target: { value: 'Test fixture administrator review, access unknown.' } });
   };
   const draw = () => {
-    fireEvent.click(screen.getByRole('button', { name: 'Start walkable polygon' }));
+    fireEvent.click(inJob('Draw where people can walk', () => screen.queryByRole('button', { name: 'Start drawing' })));
     vertices.forEach(([x, y]) => clickMap(x, y));
   };
   return { canvas, clickMap, requests, review, draw, source };
@@ -59,9 +70,9 @@ describe.each(['GF', '01'] as const)('polygon completion state on %s', floorId =
   it.each(['first vertex', 'double-click', 'Enter', 'Finish button'])('closes with %s, clears the pending state and publishes exactly one mask', async method => {
     const { canvas, clickMap, requests, review, draw } = await setup(floorId);
     // Reproduce the screenshot's unrelated "1 selected" count during authoring.
-    fireEvent.keyDown(screen.getByRole('button', { name: 'Graph node west' }), { key: 'Enter' });
+    fireEvent.keyDown(screen.getByRole('button', { name: 'Point west' }), { key: 'Enter' });
     review(); draw();
-    expect(screen.getByText('Draw walkable mask / 1 selected')).toBeTruthy();
+    expect(screen.getByText('Drawing an area · 1 chosen')).toBeTruthy();
     if (method === 'first vertex') {
       clickMap(20, 10);
       // Remaining browser click/double-click events must not restart a draft.
@@ -73,12 +84,12 @@ describe.each(['GF', '01'] as const)('polygon completion state on %s', floorId =
       fireEvent.doubleClick(canvas, { clientX: 70, clientY: 40 });
     }
     if (method === 'Enter') fireEvent.keyDown(canvas, { key: 'Enter' });
-    if (method === 'Finish button') fireEvent.click(screen.getByRole('button', { name: 'Finish walkable mask' }));
+    if (method === 'Finish button') fireEvent.click(screen.getByRole('button', { name: 'Finish area' }));
     expect(screen.queryByTestId('active-mask-polygon')).toBeNull();
     expect(canvas.querySelectorAll('[data-mask]')).toHaveLength(1);
-    expect((screen.getAllByRole('button', { name: 'Save preview draft' })[0] as HTMLButtonElement).disabled).toBe(false);
-    expect((screen.getByRole('button', { name: 'Save and publish' }) as HTMLButtonElement).disabled).toBe(false);
-    fireEvent.click(screen.getByRole('button', { name: 'Save and publish' }));
+    expect((screen.getAllByRole('button', { name: 'Save a draft now' })[0] as HTMLButtonElement).disabled).toBe(false);
+    expect((screen.getByRole('button', { name: 'Publish' }) as HTMLButtonElement).disabled).toBe(false);
+    fireEvent.click(screen.getByRole('button', { name: 'Publish' }));
     await waitFor(() => expect(requests).toHaveLength(1));
     expect(requests[0]).toMatchObject({ action: 'save', navigableAreaEdits: [expect.objectContaining({ polygon: vertices })] });
     expect(screen.getAllByRole('status').some(status => status.textContent?.includes(warning))).toBe(false);
@@ -87,21 +98,21 @@ describe.each(['GF', '01'] as const)('polygon completion state on %s', floorId =
   it('keeps a visually unfinished polygon blocked for preview and both saves, even with a committed mask selected', async () => {
     const { canvas, requests, review, draw, clickMap } = await setup(floorId);
     review(); draw();
-    fireEvent.click(screen.getByRole('button', { name: 'Finish walkable mask' }));
-    const selected = screen.getByLabelText<HTMLSelectElement>('Draft walkable mask').value;
-    fireEvent.click(screen.getByRole('button', { name: 'Start walkable polygon' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Finish area' }));
+    const selected = screen.getByLabelText<HTMLSelectElement>('Drawn area').value;
+    fireEvent.click(inJob('Draw where people can walk', () => screen.queryByRole('button', { name: 'Start drawing' })));
     clickMap(30, 20);
-    expect(screen.getByLabelText<HTMLSelectElement>('Draft walkable mask').value).toBe(selected);
+    expect(screen.getByLabelText<HTMLSelectElement>('Drawn area').value).toBe(selected);
     expect(screen.getByTestId('active-mask-polygon').tagName.toLowerCase()).toBe('polyline');
-    for (const name of ['Run in admin', 'Save preview draft', 'Save and publish']) {
+    for (const name of ['Check the change', 'Save a draft now', 'Publish']) {
       fireEvent.click(screen.getAllByRole('button', { name })[0]);
-      expect(screen.getByRole('alert').textContent).toContain('3-256 finite polygon vertices');
+      expect(screen.getByRole('alert').textContent).toContain('3 to 256 corners');
       expect(requests).toHaveLength(0);
       expect(screen.getByTestId('active-mask-polygon').getAttribute('points')).toBe('30,20');
     }
-    fireEvent.click(screen.getByRole('button', { name: 'Cancel mask' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel area' }));
     expect(canvas.querySelectorAll('[data-mask]')).toHaveLength(1);
-    fireEvent.click(screen.getByRole('button', { name: 'Run in admin' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Check the change' }));
     await waitFor(() => expect(requests).toHaveLength(1));
   });
 
@@ -110,70 +121,70 @@ describe.each(['GF', '01'] as const)('polygon completion state on %s', floorId =
     draw(); clickMap(20, 10);
     expect(screen.getByTestId('active-mask-polygon').getAttribute('points')).toBe('20,10 70,10 70,40');
     expect(screen.getByRole('status').textContent).toContain('source evidence');
-    fireEvent.click(screen.getByRole('button', { name: 'Save and publish' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Publish' }));
     expect(requests).toHaveLength(0);
     review(); fireEvent.keyDown(screen.getByRole('application'), { key: 'Enter' });
     expect(screen.queryByTestId('active-mask-polygon')).toBeNull();
   });
 
   it.each([
-    ['Save and publish', 'save'], ['Save preview draft', 'draft'], ['Run in admin', 'preview'],
+    ['Publish', 'save'], ['Save a draft now', 'draft'], ['Check the change', 'preview'],
   ])('finishes a pending polygon in the same %s request without explicit Finish', async (button, action) => {
     const { canvas, requests, review, draw, clickMap, source } = await setup(floorId);
     review(); draw();
     clickMap(70, 40);
     expect(screen.getByTestId('active-mask-polygon').getAttribute('points')).toBe('20,10 70,10 70,40');
-    expect((screen.getAllByRole('button', { name: 'Save preview draft' })[0] as HTMLButtonElement).disabled).toBe(false);
-    expect(screen.queryByText(/Source unchanged/)).toBeNull();
-    expect(screen.getAllByText('Pending drawing: 3 mask vertices').length).toBeGreaterThan(0);
+    expect((screen.getAllByRole('button', { name: 'Save a draft now' })[0] as HTMLButtonElement).disabled).toBe(false);
+    expect(screen.queryByText(/No changes/)).toBeNull();
+    expect(screen.getAllByText('Corners: 3').length).toBeGreaterThan(0);
     fireEvent.click(screen.getAllByRole('button', { name: button })[0]);
     await waitFor(() => expect(requests).toHaveLength(1));
     expect(requests[0]).toMatchObject({ floorId, action, navigableAreaEdits: [expect.objectContaining({ polygon: vertices, sourceReference: source, note: 'Test fixture administrator review, access unknown.' })] });
     expect(requests[0].navigableAreaEdits).toHaveLength(1);
     expect(screen.queryByTestId('active-mask-polygon')).toBeNull();
-    await waitFor(() => expect((screen.getByRole('button', { name: 'Save and publish' }) as HTMLButtonElement).disabled).toBe(false));
+    await waitFor(() => expect((screen.getByTestId(`paths-floor-${floorId}`) as HTMLButtonElement).disabled).toBe(false));
     if (action !== 'save') {
       expect(canvas.querySelectorAll('[data-mask]')).toHaveLength(1);
       fireEvent.keyDown(canvas, { key: 'Enter' });
       fireEvent.doubleClick(canvas, { clientX: 70, clientY: 40 });
-      fireEvent.click(screen.getAllByRole('button', { name: 'Save preview draft' })[0]);
+      fireEvent.click(screen.getAllByRole('button', { name: 'Save a draft now' })[0]);
       await waitFor(() => expect(requests).toHaveLength(2));
       expect(requests[1].navigableAreaEdits).toHaveLength(1);
     }
   });
 
-  it.each(['Save and publish', 'Save preview draft', 'Run in admin'])('retains missing provenance and focuses its supplied field on %s', async button => {
+  it.each(['Publish', 'Save a draft now', 'Check the change'])('retains missing provenance and focuses its supplied field on %s', async button => {
     const { requests, draw, source } = await setup(floorId);
     draw();
-    fireEvent.click(screen.getByRole('button', { name: /Collapse layers/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Bigger map' }));
     fireEvent.click(screen.getAllByRole('button', { name: button })[0]);
     expect(requests).toHaveLength(0);
-    expect(screen.getByRole('alert').textContent).toContain('Choose supplied floor source evidence');
-    expect(screen.getByRole('button', { name: /Collapse layers/ }).getAttribute('aria-expanded')).toBe('true');
+    expect(screen.getByRole('alert').textContent).toContain('Choose the drawing source evidence');
+    expect(screen.getByRole('button', { name: 'Bigger map' }).getAttribute('aria-pressed')).toBe('true');
     expect(document.activeElement).toBe(screen.getByLabelText('Authoring source reference'));
     fireEvent.change(screen.getByLabelText('Authoring source reference'), { target: { value: source } });
     fireEvent.click(screen.getAllByRole('button', { name: button })[0]);
     expect(requests).toHaveLength(0);
     expect(screen.getByRole('alert').textContent).toContain('review note (1-2000 characters)');
-    expect(document.activeElement).toBe(screen.getByLabelText('Authoring review note'));
+    expect(document.activeElement).toBe(screen.getByLabelText('Review note text'));
     expect(screen.getByTestId('active-mask-polygon').getAttribute('points')).toBe('20,10 70,10 70,40');
-    fireEvent.change(screen.getByLabelText('Authoring review note'), { target: { value: '  Reviewed with unknown access.  ' } });
+    fireEvent.change(screen.getByLabelText('Review note text'), { target: { value: '  Reviewed with unknown access.  ' } });
     fireEvent.click(screen.getAllByRole('button', { name: button })[0]);
     await waitFor(() => expect(requests).toHaveLength(1));
     expect(requests[0].navigableAreaEdits).toEqual([expect.objectContaining({ note: 'Reviewed with unknown access.', sourceReference: source })]);
   });
 
-  it.each(['Save and publish', 'Save preview draft', 'Run in admin'])('retains short and collinear polygons with specific errors on %s', async button => {
+  it.each(['Publish', 'Save a draft now', 'Check the change'])('retains short and collinear polygons with specific errors on %s', async button => {
     const { requests, review, clickMap } = await setup(floorId);
     review();
-    fireEvent.click(screen.getByRole('button', { name: 'Start walkable polygon' }));
+    fireEvent.click(inJob('Draw where people can walk', () => screen.queryByRole('button', { name: 'Start drawing' })));
     clickMap(20, 10); clickMap(40, 10);
     fireEvent.click(screen.getAllByRole('button', { name: button })[0]);
-    expect(screen.getByRole('alert').textContent).toContain('3-256 finite polygon vertices');
+    expect(screen.getByRole('alert').textContent).toContain('3 to 256 corners');
     expect(screen.getByTestId('active-mask-polygon').getAttribute('points')).toBe('20,10 40,10');
     clickMap(70, 10);
     fireEvent.click(screen.getAllByRole('button', { name: button })[0]);
-    expect(screen.getByRole('alert').textContent).toContain('non-zero area');
+    expect(screen.getByRole('alert').textContent).toContain('close around some space');
     expect(screen.getByTestId('active-mask-polygon').getAttribute('points')).toBe('20,10 40,10 70,10');
     expect(requests).toHaveLength(0);
   });
@@ -181,13 +192,12 @@ describe.each(['GF', '01'] as const)('polygon completion state on %s', floorId =
   it('keeps drawing controls outside both collapsed sidebars and cancels without a request', async () => {
     const { requests, draw } = await setup(floorId);
     draw();
-    fireEvent.click(screen.getByRole('button', { name: /Collapse layers/ }));
-    fireEvent.click(screen.getByRole('button', { name: /Collapse inspector/ }));
-    const bar = screen.getByRole('region', { name: 'Walkable mask drawing controls' });
+    fireEvent.click(screen.getByRole('button', { name: 'Bigger map' }));
+    const bar = screen.getByRole('region', { name: 'Area drawing' });
     expect(bar.closest('aside')).toBeNull();
-    expect(within(bar).getByText('Pending drawing: 3 mask vertices')).toBeTruthy();
-    expect(within(bar).getByRole('button', { name: 'Finish walkable mask' })).toBeTruthy();
-    fireEvent.click(within(bar).getByRole('button', { name: 'Cancel mask' }));
+    expect(within(bar).getByText('Corners: 3')).toBeTruthy();
+    expect(within(bar).getByRole('button', { name: 'Finish area' })).toBeTruthy();
+    fireEvent.click(within(bar).getByRole('button', { name: 'Cancel area' }));
     expect(screen.queryByTestId('active-mask-polygon')).toBeNull();
     expect(requests).toHaveLength(0);
   });
@@ -195,12 +205,12 @@ describe.each(['GF', '01'] as const)('polygon completion state on %s', floorId =
   it('does not finish while Enter is used in note, coordinate or source-picker inputs', async () => {
     const { requests, review, draw } = await setup(floorId);
     review(); draw();
-    for (const label of ['Authoring review note', 'Mask vertex 1 X', 'Search source evidence', 'Authoring source reference']) {
+    for (const label of ['Review note text', 'Corner 1 X', 'Search source evidence', 'Authoring source reference']) {
       fireEvent.keyDown(screen.getByLabelText(label), { key: 'Enter' });
       expect(screen.getByTestId('active-mask-polygon')).toBeTruthy();
     }
     expect(requests).toHaveLength(0);
-    fireEvent.click(screen.getByRole('button', { name: 'Finish walkable mask' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Finish area' }));
     fireEvent.keyDown(screen.getByRole('application'), { key: 'Enter' });
     fireEvent.doubleClick(screen.getByRole('application'), { clientX: 70, clientY: 40 });
     expect(screen.getByRole('application').querySelectorAll('[data-mask]')).toHaveLength(1);
@@ -210,17 +220,18 @@ describe.each(['GF', '01'] as const)('polygon completion state on %s', floorId =
     const { requests, draw, review } = await setup(floorId);
     review(); draw();
     fireEvent.keyDown(screen.getByRole('application'), { key: 'Enter' });
-    fireEvent.click(screen.getByRole('button', { name: 'Edit draft mask' }));
-    fireEvent.change(screen.getByLabelText('Mask vertex 1 X'), { target: { value: 22 } });
-    fireEvent.click(screen.getByRole('button', { name: 'Finish walkable mask' }));
+    fireEvent.click(inJob('Draw where people can walk', () => screen.queryByRole('button', { name: 'Change this area' })));
+    fireEvent.change(screen.getByLabelText('Corner 1 X'), { target: { value: 22 } });
+    fireEvent.blur(screen.getByLabelText('Corner 1 X'));
+    fireEvent.click(screen.getByRole('button', { name: 'Finish area' }));
     expect(screen.queryByTestId('active-mask-polygon')).toBeNull();
-    fireEvent.change(screen.getByLabelText('Inspect graph edge'), { target: { value: 'edge' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Edit edge bends' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Save and publish' }));
+    fireEvent.change(screen.getByLabelText('Choose a path'), { target: { value: 'edge' } });
+    fireEvent.click(inJob('Move a path', () => screen.queryByRole('button', { name: 'Change the bends' })));
+    fireEvent.click(screen.getByRole('button', { name: 'Publish' }));
     expect(requests).toHaveLength(0);
     expect(screen.getByRole('status').textContent).toContain(warning);
     fireEvent.click(screen.getByRole('button', { name: 'Cancel bends' }));
-    fireEvent.click(screen.getAllByRole('button', { name: 'Save preview draft' })[0]);
+    fireEvent.click(screen.getAllByRole('button', { name: 'Save a draft now' })[0]);
     await waitFor(() => expect(requests).toHaveLength(1));
     expect(requests[0].navigableAreaEdits).toEqual([expect.objectContaining({ polygon: [[22, 10], [70, 10], [70, 40]] })]);
   });

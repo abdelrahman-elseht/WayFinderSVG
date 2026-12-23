@@ -64,7 +64,7 @@ describe('CMS preview access', () => {
   it('draws an unsaved map path graph in the preview only, shaped as visitors would get it', async () => {
     const before = await (await publicFloor(get('/api/navigation/GF'), floor('GF'))).text();
     const graph = { ...groundGraph, edges: groundGraph.edges.slice(1) };
-    const response = await draftAll(post({ graphs: { GF: graph } }));
+    const response = await draftAll(post({ graphs: { GF: { graph } } }));
     expect(response.status).toBe(200);
     const data = await response.json() as { floors: Record<string, { bundle: { graph: { edges: unknown[]; adminAuthoring?: unknown } } }> };
     expect(data.floors.GF.bundle.graph.edges).toHaveLength(groundGraph.edges.length - 1);
@@ -73,7 +73,7 @@ describe('CMS preview access', () => {
   });
 
   it('says so, and shows nothing, when a draft cannot be read', async () => {
-    const response = await draftAll(post({ graphs: { GF: { nodes: 'broken' } } }));
+    const response = await draftAll(post({ graphs: { GF: { graph: { nodes: 'broken' } } } }));
     expect(response.status).toBe(422);
     expect(await response.json()).toEqual({ error: 'The draft could not be loaded.' });
     expect((await draftAll(post({}, { ...signedIn, 'x-cms-editor': '' }))).status).toBe(403);

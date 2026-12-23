@@ -180,7 +180,9 @@ class EditorTests(unittest.TestCase):
             self.assertEqual(result['lostRoomPairs'], [('prior-room-a', 'prior-room-b')])
             self.assertEqual(result['requiredRouteFailures'], [])
             self.assertEqual(result['unattachedSupportedRooms'], [])
-            self.assertEqual(sum(connection['connected'] for connection in result['roomConnections']), 52)
+                # G-02 (Corridor 1) lost its point in an editor publication: it is reported, and every other room but G-39 and G-40 is connected.
+            self.assertEqual(result['report']['roomsWithoutApproach'], ['G-02'])
+            self.assertEqual(sum(connection['connected'] for connection in result['roomConnections']), 51)
             self.assertIsInstance(result['validation']['wallContacts'], list)
             self.assertIsInstance(result['validation']['roomInteriorCrossings'], list)
             self.assertEqual(result['validation']['acceptance'], 'FAIL')

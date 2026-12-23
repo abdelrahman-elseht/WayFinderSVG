@@ -4,6 +4,16 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import NavigationEditor from '../../apps/web/components/admin/NavigationEditor';
 import { mergeGraphNodes, moveGraphNodes, type Session } from '../../apps/web/components/admin/editor-model';
 
+/** Presses a control of one job, choosing that job first when another is open. */
+function inJob(job: string, find: () => HTMLElement | null): HTMLElement {
+  if (!find()) {
+    const other = screen.queryByRole('button', { name: 'Choose another job' });
+    if (other) fireEvent.click(other);
+    fireEvent.click(screen.getByRole('button', { name: new RegExp(`^${job}`) }));
+  }
+  return find()!;
+}
+
 const session = {
   revision: 'selection-test',
   spines: [{ id: 'spine:0', index: 0, kind: 'spine', coordinates: [[10, 10], [30, 10], [80, 10]], sourceReferences: ['source'] }],
@@ -32,8 +42,8 @@ afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 
 async function setup(floorId: 'GF' | '01' = 'GF') {
   render(<NavigationEditor floorId={floorId} />);
-  const source = await screen.findByRole('button', { name: 'Source control spine:0/0' });
-  const graph = screen.getByRole('button', { name: 'Graph node junction' });
+  const source = await screen.findByRole('button', { name: 'Line handle spine:0/0' });
+  const graph = screen.getByRole('button', { name: 'Point junction' });
   const canvas = screen.getByRole('application');
   const click = (x = 10, y = 10) => {
     fireEvent.pointerDown(canvas, { button: 0, clientX: x, clientY: y, pointerId: 1 });
@@ -62,23 +72,24 @@ describe.each(['GF', '01'] as const)('navigation editor point selection on %s', 
       return Promise.resolve({ ok: true, json: async () => ({ saved: true, valid: true, revision: 'saved', graph, runtimeGraph: graph, floor: authoredSession.floor }) });
     }));
     render(<NavigationEditor floorId={floorId} />);
-    await screen.findByRole('button', { name: 'Graph node junction' });
+    await screen.findByRole('button', { name: 'Point junction' });
+    inJob('Join two places', () => screen.queryByText('Use different source evidence'));
     fireEvent.change(screen.getByLabelText('Authoring source reference'), { target: { value: 'maps/B03/source.svg#plan' } });
-    fireEvent.change(screen.getByLabelText('Authoring review note'), { target: { value: 'Reviewed position against the supplied floor drawing.' } });
-    fireEvent.change(screen.getByLabelText('Entry / approach room'), { target: { value: room.id } });
-    fireEvent.click(screen.getByRole('button', { name: 'Place room approach' }));
+    fireEvent.change(screen.getByLabelText('Review note text'), { target: { value: 'Reviewed position against the supplied floor drawing.' } });
+    fireEvent.change(inJob('Join two places', () => screen.queryByLabelText('Entrance room')), { target: { value: room.id } });
+    fireEvent.click(inJob('Join two places', () => screen.queryByRole('button', { name: 'Add this room entrance' })));
     const canvas = screen.getByRole('application');
     fireEvent.pointerDown(canvas, { button: 0, clientX: 20, clientY: 20, pointerId: 1 });
     fireEvent.pointerUp(canvas, { button: 0, clientX: 20, clientY: 20, pointerId: 1 });
-    expect(screen.getByRole('button', { name: /Graph node B03-.*admin-node-/ })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Point B03-.*admin-node-/ })).toBeTruthy();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Start walkable polygon' }));
+    fireEvent.click(inJob('Draw where people can walk', () => screen.queryByRole('button', { name: 'Start drawing' })));
     for (const [clientX, clientY] of [[40, 40], [60, 40], [60, 60]]) {
       fireEvent.pointerDown(canvas, { button: 0, clientX, clientY, pointerId: 1 });
       fireEvent.pointerUp(canvas, { button: 0, clientX, clientY, pointerId: 1 });
     }
-    fireEvent.click(screen.getByRole('button', { name: 'Finish walkable mask' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Save and publish' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Finish area' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Publish' }));
     await waitFor(() => expect(submitted).toBeDefined());
     expect((submitted!.addedNodes as Array<{ status: string; type: string }>)[0]).toMatchObject({ status: 'candidate', type: 'entrance' });
     expect((submitted!.roomEntryBindings as Array<{ roomId: string }>)[0].roomId).toBe(room.id);
@@ -96,7 +107,7 @@ describe.each(['GF', '01'] as const)('navigation editor point selection on %s', 
     expect(source.getAttribute('aria-pressed')).toBe('false');
     expect(source.getAttribute('cx')).toBe('10');
     expect(screen.getByRole('button', { name: 'Undo' }).hasAttribute('disabled')).toBe(true);
-    expect(screen.getByLabelText('Selection targets').textContent).toContain('Graph node junction');
+    expect(screen.getByLabelText('Selection targets').textContent).toContain('Point junction');
     click();
     expect(source.getAttribute('aria-pressed')).toBe('true');
   });
@@ -113,14 +124,14 @@ describe.each(['GF', '01'] as const)('navigation editor point selection on %s', 
     expect(source.getAttribute('cx')).toBe('11');
     expect(graph.getAttribute('cx')).toBe('13');
     fireEvent.keyDown(source, { key: 'Delete' });
-    expect(screen.queryByRole('button', { name: 'Graph node junction' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Point junction' })).toBeNull();
     expect(source.getAttribute('cx')).toBe('11');
     expect(screen.getAllByRole('status').some(status => status.textContent?.includes('Source endpoints retained: spine:0/0'))).toBe(true);
   });
   it('drags the selected group instead of cycling on a repeated pointer down', async () => {
     const { source, graph, canvas, click } = await setup(floorId);
     click();
-    const other = screen.getByRole('button', { name: 'Source control spine:0/2' });
+    const other = screen.getByRole('button', { name: 'Line handle spine:0/2' });
     fireEvent.keyDown(other, { key: 'Enter', ctrlKey: true });
     // Keyboard selection resets click cycling; establish the pointer target again.
     click();
@@ -134,38 +145,38 @@ describe.each(['GF', '01'] as const)('navigation editor point selection on %s', 
   });
   it('excludes locked and filtered handles from pointer and keyboard selection', async () => {
     const { graph, click } = await setup(floorId);
-    const row = screen.getByText('Junction nodes').closest<HTMLElement>('.layer-row')!;
+    const row = screen.getByRole('group', { name: 'Points' });
     fireEvent.click(within(row).getByRole('button', { name: /lock/i }));
     expect(graph.getAttribute('tabindex')).toBe('-1');
     fireEvent.keyDown(graph, { key: 'Enter' });
     click(); click();
     expect(graph.getAttribute('aria-pressed')).toBe('false');
-    fireEvent.change(screen.getByLabelText('Node type'), { target: { value: 'junction' } });
+    fireEvent.change(screen.getByLabelText('Kind of point'), { target: { value: 'junction' } });
     click();
-    expect(screen.getByLabelText('Selection targets').textContent).toContain('targets: 0');
+    expect(screen.getByLabelText('Selection targets').textContent).toContain('Chosen to move or remove: 0');
   });
   it('keeps unrelated selected points while cycling and does not delete hidden nodes', async () => {
     const { source, graph, click } = await setup(floorId);
-    const other = screen.getByRole('button', { name: 'Source control spine:0/2' });
+    const other = screen.getByRole('button', { name: 'Line handle spine:0/2' });
     fireEvent.keyDown(other, { key: 'Enter' });
     fireEvent.keyDown(source, { key: 'Enter', ctrlKey: true });
     click(); click();
     expect(graph.getAttribute('aria-pressed')).toBe('true');
     expect(source.getAttribute('aria-pressed')).toBe('false');
     expect(other.getAttribute('aria-pressed')).toBe('true');
-    fireEvent.click(screen.getByLabelText('Junction nodes visibility'));
+    fireEvent.click(screen.getByLabelText('Points visibility'));
     fireEvent.keyDown(screen.getByRole('application'), { key: 'Delete' });
-    fireEvent.click(screen.getByLabelText('Junction nodes visibility'));
-    expect(screen.getByRole('button', { name: 'Graph node junction' }).getAttribute('cx')).toBe('12');
+    fireEvent.click(screen.getByLabelText('Points visibility'));
+    expect(screen.getByRole('button', { name: 'Point junction' }).getAttribute('cx')).toBe('12');
   });
   it('leaves draw and lasso gestures in charge rather than picking nearby handles', async () => {
     const { source, graph, canvas, click } = await setup(floorId);
-    fireEvent.click(screen.getByRole('button', { name: 'Draw corridor' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Draw a corridor line' }));
     click();
     expect(source.getAttribute('aria-pressed')).toBe('false');
     expect(graph.getAttribute('aria-pressed')).toBe('false');
-    expect(screen.getByText('1 intermediate points')).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Lasso' }));
+    expect(screen.getByText('1 points in between')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Circle to choose' }));
     fireEvent.pointerDown(canvas, { button: 0, clientX: 8, clientY: 8 });
     for (const [clientX, clientY] of [[15, 8], [15, 15], [8, 15], [8, 8]]) fireEvent.pointerMove(canvas, { clientX, clientY });
     fireEvent.pointerUp(canvas, { clientX: 8, clientY: 8 });
@@ -186,11 +197,11 @@ describe.each(['GF', '01'] as const)('navigation editor point selection on %s', 
     fireEvent.keyUp(canvas, { key: ' ', code: 'Space' });
     expect(canvas.getAttribute('viewBox')).toBe('-5 0 100 100');
     expect(source.getAttribute('cx')).toBe('10');
-    fireEvent.click(screen.getByRole('button', { name: /^Multi-select$/ }));
+    fireEvent.click(screen.getByRole('button', { name: /^Choose several$/ }));
     click();
     expect(source.getAttribute('aria-pressed')).toBe('false');
     expect(graph.getAttribute('aria-pressed')).toBe('true');
-    fireEvent.click(screen.getByRole('button', { name: /^Select$/ }));
+    fireEvent.click(screen.getByRole('button', { name: /^Choose$/ }));
     fireEvent.pointerDown(canvas, { button: 0, clientX: 12, clientY: 10 });
     fireEvent.pointerMove(canvas, { clientX: 18, clientY: 10 });
     fireEvent.pointerCancel(canvas);
@@ -208,17 +219,17 @@ describe.each(['GF', '01'] as const)('navigation editor point selection on %s', 
       return Promise.resolve({ ok: true, json: async () => ({ saved: true, valid: true, revision: 'saved', graph, runtimeGraph: graph }) });
     }));
     render(<NavigationEditor floorId={floorId} />);
-    const first = await screen.findByRole('button', { name: 'Graph node junction' });
-    const second = screen.getByRole('button', { name: 'Graph node junction-2' });
+    const first = await screen.findByRole('button', { name: 'Point junction' });
+    const second = screen.getByRole('button', { name: 'Point junction-2' });
     fireEvent.keyDown(first, { key: 'Enter' });
     fireEvent.keyDown(second, { key: 'Enter', shiftKey: true });
-    const connect = screen.getByRole('button', { name: 'Connect nodes' });
+    const connect = inJob('Join two places', () => screen.queryByRole('button', { name: 'Join these points' }));
     expect(connect.hasAttribute('disabled')).toBe(false);
     fireEvent.click(connect);
     await waitFor(() => expect(screen.getAllByRole('application')[0].querySelector('polyline[data-edge]')).toBeTruthy());
     expect(screen.getByRole('status').textContent).toContain('Accessibility remains unknown');
-    fireEvent.click(screen.getByRole('button', { name: 'Save and publish' }));
-    await screen.findByText(/Saved source overrides/);
+    fireEvent.click(screen.getByRole('button', { name: 'Publish' }));
+    await screen.findByText(/Visitors now use these paths on floor/);
     expect(submitted).toBeDefined();
     const request = submitted as Record<string, unknown>;
     expect(request.action).toBe('save');
@@ -228,7 +239,7 @@ describe.each(['GF', '01'] as const)('navigation editor point selection on %s', 
       status: 'candidate', bidirectional: true,
     });
     expect(added.geometry).toEqual([[12, 10], [90, 90]]);
-    expect(screen.getByRole('button', { name: 'Connect nodes' }).hasAttribute('disabled')).toBe(true);
+    expect(inJob('Join two places', () => screen.queryByRole('button', { name: 'Join these points' })).hasAttribute('disabled')).toBe(true);
   });
   it('merges overlapping junctions with pending branches, undo/redo, restore, preview and post-save export', async () => {
     const point = [40, 40] as [number, number];
@@ -257,47 +268,47 @@ describe.each(['GF', '01'] as const)('navigation editor point selection on %s', 
       return Promise.resolve({ ok: true, json: async () => result });
     }));
     render(<NavigationEditor floorId={floorId} />);
-    await screen.findByRole('button', { name: 'Graph node a' });
-    const select = (id: string, additive = false) => fireEvent.keyDown(screen.getByRole('button', { name: `Graph node ${id}` }), { key: 'Enter', shiftKey: additive });
+    await screen.findByRole('button', { name: 'Point a' });
+    const select = (id: string, additive = false) => fireEvent.keyDown(screen.getByRole('button', { name: `Point ${id}` }), { key: 'Enter', shiftKey: additive });
     select('c'); select('north', true);
-    fireEvent.click(screen.getByRole('button', { name: 'Connect nodes' }));
+    fireEvent.click(inJob('Join two places', () => screen.queryByRole('button', { name: 'Join these points' })));
     fireEvent.click(screen.getByRole('button', { name: 'Clear selection' }));
     select('c'); select('b', true); select('a', true);
-    fireEvent.click(screen.getByRole('button', { name: 'Merge nodes' }));
-    expect(screen.queryByRole('button', { name: 'Graph node b' })).toBeNull();
-    expect(screen.queryByRole('button', { name: 'Graph node c' })).toBeNull();
+    fireEvent.click(inJob('Join two places', () => screen.queryByRole('button', { name: 'Merge points in the same spot' })));
+    expect(screen.queryByRole('button', { name: 'Point b' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Point c' })).toBeNull();
     expect(screen.getByRole('application').querySelectorAll('polyline[data-edge]')).toHaveLength(3);
     fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
-    expect(screen.getByRole('button', { name: 'Graph node b' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Point b' })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Redo' }));
-    expect(screen.queryByRole('button', { name: 'Graph node b' })).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'Restore loaded configuration' }));
-    expect(screen.getByRole('button', { name: 'Graph node b' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Point b' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Put everything back as opened' }));
+    expect(screen.getByRole('button', { name: 'Point b' })).toBeTruthy();
     expect(screen.getByRole('application').querySelectorAll('polyline[data-edge]')).toHaveLength(2);
     fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
-    expect(screen.queryByRole('button', { name: 'Graph node b' })).toBeNull();
-    fireEvent.click(screen.getAllByRole('button', { name: 'Save preview draft' })[0]);
+    expect(screen.queryByRole('button', { name: 'Point b' })).toBeNull();
+    fireEvent.click(screen.getAllByRole('button', { name: 'Save a draft now' })[0]);
     await waitFor(() => expect(requests.some(r => r.action === 'draft')).toBe(true));
-    await screen.findByText(/Preview draft synthetic-draft saved/);
+    await screen.findByText(/Saved for later as synthetic-draft/);
     await waitFor(() => expect(screen.getByRole('button', { name: 'Undo' }).hasAttribute('disabled')).toBe(false));
     fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
-    fireEvent.change(screen.getByLabelText('Saved candidate'), { target: { value: 'synthetic-draft' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Restore candidate into draft' }));
-    await waitFor(() => expect(screen.queryByRole('button', { name: 'Graph node b' })).toBeNull());
-    fireEvent.click(screen.getByRole('button', { name: 'Run in admin' }));
-    await screen.findByText(/Admin preview generated/);
+    fireEvent.change(screen.getByLabelText('Saved draft'), { target: { value: 'synthetic-draft' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Open this draft' }));
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'Point b' })).toBeNull());
+    fireEvent.click(screen.getByRole('button', { name: 'Check the change' }));
+    await screen.findByText(/Checked\. Nothing is saved/);
     expect(requests.find(r => r.action === 'preview')?.nodeMerges).toEqual({ b: 'a', c: 'a' });
-    fireEvent.click(screen.getByRole('button', { name: 'Save and publish' }));
-    await screen.findByText(/Saved source overrides/);
+    fireEvent.click(screen.getByRole('button', { name: 'Publish' }));
+    await screen.findByText(/Visitors now use these paths on floor/);
     expect(requests.find(r => r.action === 'save')?.nodeMerges).toEqual({ b: 'a', c: 'a' });
     expect(loaded.graph.edges).toHaveLength(3);
     expect(loaded.graph.edges.find(e => e.id === 'right')).toMatchObject({ from: 'a', bidirectional: false });
-    fireEvent.click(screen.getByRole('button', { name: 'Preview edited route here' }));
-    expect(screen.queryByRole('button', { name: 'Graph node b' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Show the walk on the new paths' }));
+    expect(screen.queryByRole('button', { name: 'Point b' })).toBeNull();
     expect(screen.getByRole('button', { name: 'Undo' }).hasAttribute('disabled')).toBe(true);
     select('a');
-    fireEvent.keyDown(screen.getByRole('button', { name: 'Graph node a' }), { key: 'ArrowRight' });
-    fireEvent.click(screen.getByRole('button', { name: 'Preview edited route here' }));
-    expect(screen.getByRole('button', { name: 'Graph node a' }).getAttribute('cx')).toBe('41');
+    fireEvent.keyDown(screen.getByRole('button', { name: 'Point a' }), { key: 'ArrowRight' });
+    fireEvent.click(screen.getByRole('button', { name: 'Show the walk on the new paths' }));
+    expect(screen.getByRole('button', { name: 'Point a' }).getAttribute('cx')).toBe('41');
   });
 });

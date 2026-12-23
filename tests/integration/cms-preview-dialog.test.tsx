@@ -53,7 +53,7 @@ describe('preview dialog', () => {
   });
 
   it('hands the graphs only to its own frame on the same origin, and closes when the frame asks', () => {
-    const graphs = { GF: { nodes: [] } };
+    const graphs = { GF: { graph: { nodes: [] } } };
     onClose.mockClear();
     open({ graphs });
     const posted = vi.spyOn(frame().contentWindow!, 'postMessage').mockImplementation(() => {});

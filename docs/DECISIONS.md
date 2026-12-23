@@ -830,4 +830,14 @@ Points (D166): choose (floor, type filter; points visitors cannot reach are list
 - `/cms/preview` (same sign-in as `/cms`, not indexed) draws the visitor app itself, not a copy, from the drafts: room content and colour groups of all floors, the venue draft as Publish would prepare it, the draft kiosk settings. Closures are immediate, so they are the real ones.
 - Drafts are answered only by `/api/admin/preview` and `/api/admin/preview/navigation/<floor>` (`no-store`, sign-in checked by `proxy.ts` and again in the route). Published addresses are unchanged. A draft that cannot be read shows a sentence, never the published map.
 - The preview counts nothing, plays no idle ads, never starts over, and does not read or write the visitor's accessibility settings, saved route or closed phone ad.
-- The dialog (`components/admin/preview/VisitorPreview.tsx`) shows it in a same-origin frame at 1080x1920, 1920x1080 or 390x844, scaled to fit. Map path graphs that are not saved yet are handed to the frame with `postMessage` and shaped on the server like published ones; nothing is written.
+- The dialog (`components/admin/preview/VisitorPreview.tsx`) shows it in a same-origin frame at 1080x1920, 1920x1080 or 390x844, scaled to fit. Map paths that are not saved yet (graph and floor data) are handed to the frame with `postMessage` and shaped on the server like published ones; nothing is written.
+
+## D170 - Map paths editor in the studio frame: jobs and three steps beside the map (2026-12-23)
+
+- `/admin` keeps its route and uses the studio's menu, header, one interface language and steps. Step 1 chooses the floor and one of five jobs (move, join, fix, walking area, lift or escalator); pressing a point or path starts "Move a path". Step 2 shows only that job's controls. Step 3 gives the check in plain words, a trial walk, then Publish and Save for later once something changed. Saved drafts, layers, exact numbers and expert tools are closed groups. No function was removed.
+- Ctrl+S saves for later only. Publishing is only the Publish button.
+- Leaving a floor or the page with unsaved work asks first (`leave-guard.tsx`). A saved draft no longer counts as unsaved.
+- A typed position applies on Enter or on leaving the field.
+- The "Move" tool was removed: it behaved exactly as "Select".
+- Server requests, stored data, geometry logic and safety checks are unchanged. 
+- Step 3 has the visitor preview (D169). It shows the paths as the check rebuilds them, with the floor data Publish would send; a change that was not checked is checked first. Nothing is saved by it.

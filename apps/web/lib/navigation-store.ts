@@ -101,7 +101,7 @@ export async function publishedNavigation(
   canonicalGraph: unknown,
   contents: unknown,
   /** The CMS preview (D169): a graph that is not saved yet, in place of the published one. Kept in its own cache slot, so the published one is never touched. */
-  preview?: { graph?: unknown },
+  preview?: { graph?: unknown; floorData?: unknown },
 ): Promise<FloorBundle> {
   let resolvedFloor = floorData;
   let graph = canonicalGraph;
@@ -122,6 +122,7 @@ export async function publishedNavigation(
     }
   }
   if (preview?.graph !== undefined) graph = preview.graph;
+  if (preview?.floorData !== undefined) resolvedFloor = withCanonicalRoomFields(preview.floorData, floorData);
   // A publication replaces the parsed snapshot. CMS content is returned as a fresh copy,
   // so compare its serialized value before reusing the last validated revision.
   const contentKey = JSON.stringify(contents);

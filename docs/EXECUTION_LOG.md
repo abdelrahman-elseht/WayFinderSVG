@@ -191,3 +191,9 @@ Branch `opt/optimisation01-search-labels`. Decision record: D061.
 - Type check, `validate:data`, `test:data` and the production build pass. Full Vitest: 1,954 tests, 22 fail, all known map-data failures. After it only unused styles and one unused context were removed; the CMS tests were run again.
 - Browser, production build with throwaway data: all 12 pages opened in English at 1366 px and Arabic at 820 px with no page error, failed request or sideways scroll.
 - Not checked: a real video upload, a visitor's screen after an ad or a closure, the browser specs in `tests/e2e`.
+
+## Map paths editor and visitor preview - 23 December 2026
+- Branch `claude/wonderful-cerf-crhvdn`. Decisions D169 and D170; open points in `KNOWN_ISSUES.md`.
+- Type check, `validate:data`, `test:data` and the production build pass. Full Vitest: 1,967 tests, 22 fail, all known map-data failures. `admin_editor_test.py`: 11 of 11, against 4 errors before.
+- Browser, production build with throwaway data, English 1366x768 and Arabic 820x1180: a point moved, a floor change asks first, the preview takes a route on the unpublished paths, the public paths change only after Publish.
+- Not checked: a real kiosk, drawing an area and placing a lift in a browser, high contrast in the editor.

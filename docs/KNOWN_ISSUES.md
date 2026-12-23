@@ -378,4 +378,15 @@ What is built is described in `docs/mall/`. This list is what is missing, unprov
 - It opens on the floor of the studio, not on the floor or item chosen inside a page: find the place in the preview.
 - The "take it on your phone" code inside the preview leads to the published `/r` page.
 - Pictures and videos are served by the public `/api/media/<name>` address, as before: a draft upload is readable by anyone who has its name.
-- The map paths editor does not use the preview yet (the component takes its unsaved graphs through `graphs`).
+
+## Map paths editor (D170, open)
+
+- Fixed with D170: checking or publishing Ground Floor paths stopped with "None", because G-02 (Corridor 1) lost its point in an earlier publication and `reconstruct_centerline_graph.py` expected one for every room. Such rooms are now listed as `roomsWithoutApproach`. The production branch still has the old behaviour.
+- `tests/qa/*_test.py`: `floor_01_admin_editor_test` (3) and `floor_01_simplify_protected_test` (1) fail, as before D170. They write `data/buildings/B03/01.graph.json`: run them one at a time and restore it.
+- Publishing from the editor also rewrites `data/buildings/B03/<floor>.graph.json` in the project folder, as before.
+- The browser specs `floor-01-admin-editor.qa` and `floor-02.qa` in `tests/e2e` still use the old names and were not run.
+- The preview shows the unpublished paths of the floor being edited; paths saved for later on another floor are not in it.
+- Room, point and line identifiers, server error texts, history entries from older drafts and the JSON reports are shown as they are, in English.
+- A status message keeps the language it was written in until the next message.
+- History entries (Expert tools) are the only record of each step; Undo and Redo have no names on their buttons.
+- `tests/integration/admin-floor-view.test.tsx` still fails on names that did not exist before D170 ("Build source candidate", "Save isolated draft only").

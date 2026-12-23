@@ -4,6 +4,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { PREVIEW_CLOSE, PREVIEW_GRAPHS, PREVIEW_READY } from './messages';
+import type { PreviewGraphs } from '../../../lib/preview-data';
 import './visitor-preview.css';
 
 export const SHAPES = [
@@ -11,7 +12,7 @@ export const SHAPES = [
   { id: 'wide', width: 1920, height: 1080, en: 'Wide', ar: 'شاشة عريضة' },
   { id: 'phone', width: 390, height: 844, en: 'Phone', ar: 'هاتف' },
 ] as const;
-type Props = { floorId: string; language: 'en' | 'ar'; graphs?: Partial<Record<'GF' | '01' | '02', unknown>>; onClose(): void; onPublish?(): void; publishing?: boolean };
+type Props = { floorId: string; language: 'en' | 'ar'; graphs?: PreviewGraphs; onClose(): void; onPublish?(): void; publishing?: boolean };
 
 export function VisitorPreview({ floorId, language, graphs, onClose, onPublish, publishing }: Props) {
   const say = (en: string, ar: string) => language === 'ar' ? ar : en;
