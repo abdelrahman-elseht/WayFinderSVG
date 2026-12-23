@@ -188,3 +188,7 @@ omit that connector.
 - The browser specs for Low reach and Second Floor in `tests/e2e` still look for the old buttons and were not run.
 - `escalator-ride-real-data` now rides to F-32: F-22 is a lobby, and lobbies are not offered as a destination.
 - A place without a photograph shows a crop of the drawing on its card, which can be mostly empty.
+
+### Map paths editor
+
+- Fixed: checking Ground Floor paths ("Run in admin"; publishing was not affected) stopped with "None", because G-02 (Corridor 1) lost its point in an earlier publication. Rooms without a point are now listed as `roomsWithoutApproach`. `opt/optimisation01` still has the old check.
