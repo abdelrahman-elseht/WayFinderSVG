@@ -371,3 +371,11 @@ What is built is described in `docs/mall/`. This list is what is missing, unprov
 - Home: a "rooms need text" line for another floor opens that floor's Rooms page, not one room (a floor change reloads the studio). Points, categories and settings open at page level.
 - Home: a change to kiosk settings made and saved on the Kiosk page shows the next time Home is opened.
 - Home counts every room record without text, corridors included, as the Rooms page does.
+
+## Map paths editor (D170, open)
+
+- The visitor preview is not built: `onPreview` and `onChecked` are unused by `/admin`.
+- Room, point and line identifiers, server error texts, history entries from older drafts and the JSON reports are shown as they are, in English.
+- A status message keeps the language it was written in until the next message.
+- History entries (Expert tools) are the only record of each step; Undo and Redo have no names on their buttons.
+- `tests/integration/admin-floor-view.test.tsx` still fails on names that did not exist before D170 ("Build source candidate", "Save isolated draft only").

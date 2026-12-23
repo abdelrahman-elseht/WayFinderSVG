@@ -4,6 +4,16 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import NavigationEditor from '../../apps/web/components/admin/NavigationEditor';
 import type { Session } from '../../apps/web/components/admin/editor-model';
 
+/** Presses a control of one job, choosing that job first when another is open. */
+function inJob(job: string, find: () => HTMLElement | null): HTMLElement {
+  if (!find()) {
+    const other = screen.queryByRole('button', { name: 'Choose another job' });
+    if (other) fireEvent.click(other);
+    fireEvent.click(screen.getByRole('button', { name: new RegExp(`^${job}`) }));
+  }
+  return find()!;
+}
+
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 
 describe.each(['GF', '01'] as const)('walkable layer on %s', floorId => {
@@ -24,10 +34,10 @@ describe.each(['GF', '01'] as const)('walkable layer on %s', floorId => {
     const fetch = vi.fn().mockResolvedValue({ ok: true, json: async () => loaded });
     vi.stubGlobal('fetch', fetch);
     render(<NavigationEditor floorId={floorId} />);
-    await screen.findByRole('button', { name: 'Graph node west' });
+    await screen.findByRole('button', { name: 'Point west' });
 
-    fireEvent.click(screen.getByLabelText('Walkable areas visibility'));
-    const preview = screen.getByLabelText('Walkable area preview');
+    fireEvent.click(screen.getByLabelText('Areas people can walk in visibility'));
+    const preview = screen.getByLabelText('Walking area on the map');
     expect(preview.getAttribute('pointer-events')).toBe('none');
     expect(preview.querySelectorAll('polygon')).toHaveLength(2);
     for (const polygon of preview.querySelectorAll('polygon')) {
@@ -37,17 +47,17 @@ describe.each(['GF', '01'] as const)('walkable layer on %s', floorId => {
     }
     expect(preview.querySelector('polygon')?.getAttribute('points')).toBe('0,0 100,0 100,100');
 
-    fireEvent.click(screen.getByLabelText('Side-by-side comparison'));
+    fireEvent.click(screen.getByLabelText('Show before and after side by side'));
     const original = screen.getByLabelText('Original route comparison').querySelectorAll('polygon');
     expect(original).toHaveLength(2);
     for (const polygon of original) expect(polygon.getAttribute('stroke')).toBe('none');
 
-    const edge = screen.getByRole('button', { name: 'Navigation edge edge' });
+    const edge = screen.getByRole('button', { name: 'Path edge' });
     expect(edge.getAttribute('data-edge')).toBe('edge');
     expect(edge.getAttribute('pointer-events')).toBe('stroke');
     fireEvent.keyDown(edge, { key: 'Enter' });
-    expect(screen.getByLabelText('Navigation edge inspector')).toBeTruthy();
-    expect((screen.getByRole('button', { name: 'Edit edge bends' }) as HTMLButtonElement).disabled).toBe(false);
+    expect(screen.getByLabelText('Path details')).toBeTruthy();
+    expect((inJob('Move a path', () => screen.queryByRole('button', { name: 'Change the bends' })) as HTMLButtonElement).disabled).toBe(false);
     expect(fetch).toHaveBeenCalledTimes(1);
   });
 });

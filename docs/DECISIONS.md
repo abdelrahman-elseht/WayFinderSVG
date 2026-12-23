@@ -823,3 +823,12 @@ Points (D166): choose (floor, type filter; points visitors cannot reach are list
 - Exits are never asked about: the press goes to the nearest one from the start, as before.
 - The phone page has no quick buttons, so nothing changes there.
 - Also: the place card shows no scroll bar (a fade while text continues), More opens as speech starts and the highlight never moves backwards; the accessibility panel has one Reset in its header, a universal-access icon, and the wheelchair icon is Low reach's; the route card's button reads Whole map or Follow the route without a pressed state; hover never looks like the chosen state.
+
+## D170 - Map paths editor in the studio frame: jobs and three steps beside the map (2026-12-23)
+
+- `/admin` keeps its route and uses the studio's menu, header, one interface language and steps. Step 1 chooses the floor and one of five jobs (move, join, fix, walking area, lift or escalator); pressing a point or path starts "Move a path". Step 2 shows only that job's controls. Step 3 gives the check in plain words, a trial walk, then Publish and Save for later once something changed. Saved drafts, layers, exact numbers and expert tools are closed groups. No function was removed.
+- Ctrl+S saves for later only. Publishing is only the Publish button.
+- Leaving a floor or the page with unsaved work asks first (`leave-guard.tsx`). A saved draft no longer counts as unsaved.
+- A typed position applies on Enter or on leaving the field.
+- The "Move" tool was removed: it behaved exactly as "Select".
+- Server requests, stored data, geometry logic and safety checks are unchanged. `NavigationEditor` takes `onPreview` and `onChecked` for a later visitor preview.

@@ -4,6 +4,16 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import NavigationEditor from '../../apps/web/components/admin/NavigationEditor';
 import { anchoredEdgeGeometryEdits, applyEdgeGeometryEdits, applyRoomEntryBindings, authoringPayload, emptyAuthoringEdits, type AuthoringEdits, type Session } from '../../apps/web/components/admin/editor-model';
 
+/** Presses a control of one job, choosing that job first when another is open. */
+function inJob(job: string, find: () => HTMLElement | null): HTMLElement {
+  if (!find()) {
+    const other = screen.queryByRole('button', { name: 'Choose another job' });
+    if (other) fireEvent.click(other);
+    fireEvent.click(screen.getByRole('button', { name: new RegExp(`^${job}`) }));
+  }
+  return find()!;
+}
+
 const matrix = { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0, inverse: () => matrix };
 const sourceForFloor = (floorId: 'GF' | '01') => `maps/B03/${floorId}/master.svg`;
 const source = sourceForFloor('GF');
@@ -53,23 +63,24 @@ async function setup(floorId: 'GF' | '01', restored: Partial<AuthoringEdits> = e
     return Promise.resolve({ ok: true, json: async () => ({ valid: true, candidate: body.action === 'draft' ? 'draft-new' : undefined, graph: loaded.graph, floor: loaded.floor }) });
   }));
   render(<NavigationEditor floorId={floorId} />);
-  await screen.findByRole('button', { name: 'Graph node west' });
+  await screen.findByRole('button', { name: 'Point west' });
   const canvas = screen.getByRole('application');
   const clickMap = (x: number, y: number) => {
     fireEvent.pointerDown(canvas, { button: 0, clientX: x, clientY: y, pointerId: 1 });
     fireEvent.pointerUp(canvas, { button: 0, clientX: x, clientY: y, pointerId: 1 });
   };
   const setReview = () => {
+    inJob('Join two places', () => screen.queryByText('Use different source evidence'));
     fireEvent.click(screen.getByText('Use different source evidence'));
     fireEvent.change(screen.getByLabelText('Authoring source reference'), { target: { value: sourceForFloor(floorId) } });
     fireEvent.click(screen.getByText('Review note'));
-    fireEvent.change(screen.getByLabelText('Authoring review note'), { target: { value: review } });
+    fireEvent.change(screen.getByLabelText('Review note text'), { target: { value: review } });
   };
   const saveDraft = async () => {
     const before = requests.length;
-    fireEvent.click(screen.getAllByRole('button', { name: 'Save preview draft' })[0]);
+    fireEvent.click(screen.getAllByRole('button', { name: 'Save a draft now' })[0]);
     await waitFor(() => expect(requests.length).toBe(before + 1));
-    await waitFor(() => expect(screen.getByRole('button', { name: 'Run in admin' }).hasAttribute('disabled')).toBe(false));
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Check the change' }).hasAttribute('disabled')).toBe(false));
     return requests.at(-1)!;
   };
   return { canvas, loaded, requests, clickMap, setReview, saveDraft };
@@ -78,20 +89,21 @@ async function setup(floorId: 'GF' | '01', restored: Partial<AuthoringEdits> = e
 describe.each(['GF', '01'] as const)('admin-authoring interactions on %s', floorId => {
   it('puts transition setup one click away and focuses its first choice', async () => {
     await setup(floorId);
-    fireEvent.click(screen.getByRole('button', { name: 'Set up lift / escalator' }));
-    await waitFor(() => expect(document.activeElement).toBe(screen.getByLabelText('Transition kind')));
+    fireEvent.click(screen.getByRole('button', { name: /^Add a lift or escalator/ }));
+    await waitFor(() => expect(document.activeElement).toBe(inJob('Add a lift or escalator', () => screen.queryByLabelText('Lift or escalator'))));
   });
 
   it('uses the visible floor drawing without opening or choosing a path', async () => {
     const { clickMap, requests } = await setup(floorId);
+    inJob('Join two places', () => screen.queryByText('Use different source evidence'));
     expect(screen.getByText('Use different source evidence').closest('details')!.open).toBe(false);
-    fireEvent.change(screen.getByLabelText('Transition name'), { target: { value: 'Main escalator' } });
-    fireEvent.change(screen.getByLabelText('Direction'), { target: { value: 'up' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Place landing on drawing' }));
-    expect((screen.getByLabelText('Walkable areas visibility') as HTMLInputElement).checked).toBe(true);
-    expect(screen.getByText(/Click inside the green walkable area/).textContent).toContain('inside the green walkable area');
+    fireEvent.change(inJob('Add a lift or escalator', () => screen.queryByLabelText('Lift or escalator name')), { target: { value: 'Main escalator' } });
+    fireEvent.change(inJob('Add a lift or escalator', () => screen.queryByLabelText('Direction')), { target: { value: 'up' } });
+    fireEvent.click(inJob('Add a lift or escalator', () => screen.queryByRole('button', { name: 'Place it on the map' })));
+    expect((screen.getByLabelText('Areas people can walk in visibility') as HTMLInputElement).checked).toBe(true);
+    expect(screen.getByText(/Press inside the green walking area/).textContent).toContain('inside the green walking area');
     clickMap(70, 50);
-    fireEvent.click(screen.getByRole('button', { name: 'Save and publish' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Publish' }));
     await waitFor(() => expect(requests).toHaveLength(1));
     expect(requests[0].addedNodes).toEqual(expect.arrayContaining([
       expect.objectContaining({
@@ -103,39 +115,41 @@ describe.each(['GF', '01'] as const)('admin-authoring interactions on %s', floor
 
   it('rejects transition landings outside supported walkable areas before saving', async () => {
     const { clickMap, requests } = await setup(floorId);
-    fireEvent.change(screen.getByLabelText('Transition name'), { target: { value: 'Main escalator' } });
-    fireEvent.change(screen.getByLabelText('Direction'), { target: { value: 'up' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Place landing on drawing' }));
+    fireEvent.change(inJob('Add a lift or escalator', () => screen.queryByLabelText('Lift or escalator name')), { target: { value: 'Main escalator' } });
+    fireEvent.change(inJob('Add a lift or escalator', () => screen.queryByLabelText('Direction')), { target: { value: 'up' } });
+    fireEvent.click(inJob('Add a lift or escalator', () => screen.queryByRole('button', { name: 'Place it on the map' })));
     clickMap(2, 50);
-    expect(screen.queryByRole('button', { name: /Graph node B03-.*admin-node-/ })).toBeNull();
-    expect(document.querySelector('.editor-status')?.textContent).toContain('Do not add a walkable mask to extend this area.');
+    expect(screen.queryByRole('button', { name: /Point B03-.*admin-node-/ })).toBeNull();
+    expect(document.querySelector('.editor-status')?.textContent).toContain('Do not draw a new area to make this one bigger.');
     expect(requests).toHaveLength(0);
   });
 
   it('requires source review, finishes/edits/subtracts masks, cancels without changes and supports undo/redo', async () => {
     const { canvas, requests, clickMap, setReview, saveDraft } = await setup(floorId);
-    fireEvent.click(screen.getByRole('button', { name: 'Start walkable polygon' }));
+    fireEvent.click(inJob('Draw where people can walk', () => screen.queryByRole('button', { name: 'Start drawing' })));
     clickMap(20, 10); clickMap(40, 10); clickMap(40, 30);
-    fireEvent.click(screen.getByRole('button', { name: 'Finish walkable mask' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Finish area' }));
     expect(canvas.querySelectorAll('[data-mask]')).toHaveLength(0);
     expect(screen.getByRole('status').textContent).toContain('review note');
-    fireEvent.click(screen.getByRole('button', { name: 'Run in admin' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Check the change' }));
     expect(requests).toHaveLength(0);
     setReview();
-    fireEvent.click(screen.getByRole('button', { name: 'Finish walkable mask' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Finish area' }));
     expect(canvas.querySelectorAll('[data-mask]')).toHaveLength(1);
-    fireEvent.click(screen.getByRole('button', { name: 'Edit draft mask' }));
-    fireEvent.change(screen.getByLabelText('Mask vertex 1 X'), { target: { value: 22 } });
-    fireEvent.click(screen.getByRole('button', { name: 'Cancel mask' }));
+    fireEvent.click(inJob('Draw where people can walk', () => screen.queryByRole('button', { name: 'Change this area' })));
+    fireEvent.change(screen.getByLabelText('Corner 1 X'), { target: { value: 22 } });
+    fireEvent.blur(screen.getByLabelText('Corner 1 X'));
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel area' }));
     expect(canvas.querySelector('[data-mask]')?.getAttribute('points')).toBe('20,10 40,10 40,30');
-    fireEvent.click(screen.getByRole('button', { name: 'Edit draft mask' }));
-    fireEvent.change(screen.getByLabelText('Mask vertex 1 X'), { target: { value: 22 } });
-    fireEvent.click(screen.getByRole('button', { name: 'Finish walkable mask' }));
+    fireEvent.click(inJob('Draw where people can walk', () => screen.queryByRole('button', { name: 'Change this area' })));
+    fireEvent.change(screen.getByLabelText('Corner 1 X'), { target: { value: 22 } });
+    fireEvent.blur(screen.getByLabelText('Corner 1 X'));
+    fireEvent.click(screen.getByRole('button', { name: 'Finish area' }));
     expect(canvas.querySelector('[data-mask]')?.getAttribute('points')).toBe('22,10 40,10 40,30');
-    fireEvent.change(screen.getByLabelText('Walkable mask operation'), { target: { value: 'subtract' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Start walkable polygon' }));
+    fireEvent.click(inJob('Draw where people can walk', () => screen.queryByRole('button', { name: 'Cut area' })));
+    fireEvent.click(inJob('Draw where people can walk', () => screen.queryByRole('button', { name: 'Start drawing' })));
     clickMap(25, 15); clickMap(35, 15); clickMap(35, 25);
-    fireEvent.click(screen.getByRole('button', { name: 'Finish walkable mask' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Finish area' }));
     expect(canvas.querySelectorAll('[data-mask]')).toHaveLength(2);
     fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
     expect(canvas.querySelectorAll('[data-mask]')).toHaveLength(1);
@@ -146,30 +160,31 @@ describe.each(['GF', '01'] as const)('admin-authoring interactions on %s', floor
       expect.objectContaining({ operation: 'add', polygon: [[22, 10], [40, 10], [40, 30]], sourceReference: sourceForFloor(floorId), note: review }),
       expect.objectContaining({ operation: 'subtract', polygon: [[25, 15], [35, 15], [35, 25]], sourceReference: sourceForFloor(floorId), note: review }),
     ]);
-    fireEvent.click(screen.getByRole('button', { name: 'Restore loaded configuration' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Put everything back as opened' }));
     expect(canvas.querySelectorAll('[data-mask]')).toHaveLength(0);
-    expect(screen.getAllByRole('button', { name: 'Save preview draft' })[0].hasAttribute('disabled')).toBe(true);
+    expect(screen.getAllByRole('button', { name: 'Save a draft now' })[0].hasAttribute('disabled')).toBe(true);
   });
 
   it('places/moves/connects junctions and room approaches, keeps candidates distinct, then clears overlays after publish', async () => {
     const { canvas, clickMap, setReview, requests } = await setup(floorId);
     setReview();
-    fireEvent.click(screen.getByRole('button', { name: 'Place junction' })); clickMap(40, 50);
-    let additions = screen.getAllByRole('button', { name: /Graph node B03-.*admin-node-/ });
+    fireEvent.click(inJob('Join two places', () => screen.queryByRole('button', { name: 'Add a point' }))); clickMap(40, 50);
+    let additions = screen.getAllByRole('button', { name: /Point B03-.*admin-node-/ });
     const junctionId = additions[0].getAttribute('data-node')!;
     expect(additions[0].getAttribute('data-node-role')).toBe('junction');
-    fireEvent.change(screen.getByLabelText('Graph node X'), { target: { value: 45 } });
-    fireEvent.click(screen.getByRole('button', { name: 'Place room approach' })); clickMap(55, 50);
-    additions = screen.getAllByRole('button', { name: /Graph node B03-.*admin-node-/ });
+    fireEvent.change(screen.getByLabelText('Point X'), { target: { value: 45 } });
+    fireEvent.blur(screen.getByLabelText('Point X'));
+    fireEvent.click(inJob('Join two places', () => screen.queryByRole('button', { name: 'Add this room entrance' }))); clickMap(55, 50);
+    additions = screen.getAllByRole('button', { name: /Point B03-.*admin-node-/ });
     const entry = additions.find(element => element.getAttribute('data-node') !== junctionId)!;
     const entryId = entry.getAttribute('data-node')!;
     expect(entry.getAttribute('data-node-role')).toBe('room-approach');
-    fireEvent.keyDown(screen.getByRole('button', { name: `Graph node ${junctionId}` }), { key: 'Enter', shiftKey: true });
-    fireEvent.click(screen.getByRole('button', { name: 'Connect nodes' }));
-    fireEvent.change(screen.getByLabelText('Node type'), { target: { value: 'candidate-entry' } });
-    expect(screen.queryByRole('button', { name: `Graph node ${junctionId}` })).toBeNull();
-    expect(screen.getByRole('button', { name: `Graph node ${entryId}` })).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Save and publish' }));
+    fireEvent.keyDown(screen.getByRole('button', { name: `Point ${junctionId}` }), { key: 'Enter', shiftKey: true });
+    fireEvent.click(inJob('Join two places', () => screen.queryByRole('button', { name: 'Join these points' })));
+    fireEvent.change(screen.getByLabelText('Kind of point'), { target: { value: 'candidate-entry' } });
+    expect(screen.queryByRole('button', { name: `Point ${junctionId}` })).toBeNull();
+    expect(screen.getByRole('button', { name: `Point ${entryId}` })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Publish' }));
     await waitFor(() => expect(requests).toHaveLength(1));
     const body = requests[0];
     expect(body.addedNodes).toEqual(expect.arrayContaining([
@@ -179,7 +194,7 @@ describe.each(['GF', '01'] as const)('admin-authoring interactions on %s', floor
     expect(body.nodeMoves).toEqual({});
     expect(body.roomEntryBindings).toEqual([expect.objectContaining({ roomId: 'lab', nodeId: entryId })]);
     expect(body.addedEdges).toEqual([expect.objectContaining({ accessibility: 'unknown', status: 'candidate', from: expect.any(String), to: expect.any(String) })]);
-    await waitFor(() => expect(screen.getByText('Draft: 0 nodes, 0 room bindings, 0 masks, 0 edge edits.')).toBeTruthy());
+    await waitFor(() => expect(screen.getByText('In this change: 0 new points, 0 room entrances, 0 areas, 0 bent paths.')).toBeTruthy());
     expect(screen.getByRole('button', { name: 'Undo' }).hasAttribute('disabled')).toBe(true);
     expect(canvas.querySelector(`[data-node="${entryId}"]`)).toBeTruthy();
   });
@@ -187,16 +202,16 @@ describe.each(['GF', '01'] as const)('admin-authoring interactions on %s', floor
   it('places a named candidate escalator landing for a later opposite-floor pair', async () => {
     const { clickMap, setReview, requests } = await setup('GF');
     setReview();
-    fireEvent.change(screen.getByLabelText('Transition name'), { target: { value: 'Main escalator' } });
-    fireEvent.change(screen.getByLabelText('Direction'), { target: { value: 'up' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Place landing on drawing' }));
+    fireEvent.change(inJob('Add a lift or escalator', () => screen.queryByLabelText('Lift or escalator name')), { target: { value: 'Main escalator' } });
+    fireEvent.change(inJob('Add a lift or escalator', () => screen.queryByLabelText('Direction')), { target: { value: 'up' } });
+    fireEvent.click(inJob('Add a lift or escalator', () => screen.queryByRole('button', { name: 'Place it on the map' })));
     clickMap(70, 50);
-    const landing = screen.getByRole('button', { name: /Graph node B03-GF-admin-node-/ });
+    const landing = screen.getByRole('button', { name: /Point B03-GF-admin-node-/ });
     expect(landing.getAttribute('data-node-role')).toBe('escalator');
-    expect(screen.getByRole('button', { name: 'Multi-select' }).getAttribute('aria-pressed')).toBe('true');
-    fireEvent.keyDown(screen.getByRole('button', { name: 'Graph node east' }), { key: 'Enter' });
-    fireEvent.click(screen.getByRole('button', { name: 'Connect nodes' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Save and publish' }));
+    expect(screen.getByRole('button', { name: 'Choose several' }).getAttribute('aria-pressed')).toBe('true');
+    fireEvent.keyDown(screen.getByRole('button', { name: 'Point east' }), { key: 'Enter' });
+    fireEvent.click(inJob('Join two places', () => screen.queryByRole('button', { name: 'Join these points' })));
+    fireEvent.click(screen.getByRole('button', { name: 'Publish' }));
     await waitFor(() => expect(requests).toHaveLength(1));
     expect(requests[0].addedNodes).toEqual(expect.arrayContaining([
       expect.objectContaining({
@@ -212,11 +227,11 @@ describe.each(['GF', '01'] as const)('admin-authoring interactions on %s', floor
       transitionAccessibility: 'confirmed' as const, transitionRestriction: 'open' as const, floorId: 'GF', id: 'B03-GF-admin-node-lift' };
     const { clickMap, setReview, requests } = await setup('01', emptyAuthoringEdits(), [candidate]);
     setReview();
-    fireEvent.change(screen.getByLabelText('Transition kind'), { target: { value: 'elevator' } });
-    fireEvent.change(screen.getByLabelText('Pair with landing'), { target: { value: candidate.transitionId } });
-    fireEvent.click(screen.getByRole('button', { name: 'Place landing on drawing' }));
+    fireEvent.change(inJob('Add a lift or escalator', () => screen.queryByLabelText('Lift or escalator')), { target: { value: 'elevator' } });
+    fireEvent.change(inJob('Add a lift or escalator', () => screen.queryByLabelText('Pair with landing')), { target: { value: candidate.transitionId } });
+    fireEvent.click(inJob('Add a lift or escalator', () => screen.queryByRole('button', { name: 'Place it on the map' })));
     clickMap(70, 50);
-    fireEvent.click(screen.getByRole('button', { name: 'Save and publish' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Publish' }));
     await waitFor(() => expect(requests).toHaveLength(1));
     expect(requests[0].addedNodes).toEqual(expect.arrayContaining([
       expect.objectContaining({
@@ -229,20 +244,22 @@ describe.each(['GF', '01'] as const)('admin-authoring interactions on %s', floor
   it('selects graph edges, edits anchored bends, cancels, and submits edited geometry without changing direction', async () => {
     const { canvas, clickMap, saveDraft, setReview } = await setup(floorId);
     setReview();
-    fireEvent.change(screen.getByLabelText('Inspect graph edge'), { target: { value: 'corridor' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Edit edge bends' }));
-    expect(screen.getByLabelText('Edge point 0 X').hasAttribute('disabled')).toBe(true);
+    fireEvent.change(screen.getByLabelText('Choose a path'), { target: { value: 'corridor' } });
+    fireEvent.click(inJob('Move a path', () => screen.queryByRole('button', { name: 'Change the bends' })));
+    expect(screen.getByLabelText('Bend 0 X').hasAttribute('disabled')).toBe(true);
     clickMap(50, 40);
-    fireEvent.change(screen.getByLabelText('Edge point 1 Y'), { target: { value: 35 } });
+    fireEvent.change(screen.getByLabelText('Bend 1 Y'), { target: { value: 35 } });
+    fireEvent.blur(screen.getByLabelText('Bend 1 Y'));
     fireEvent.click(screen.getByRole('button', { name: 'Cancel bends' }));
     expect(canvas.querySelector('[data-testid="active-edge-bends"]')).toBeNull();
     expect(canvas.querySelector('[data-edge="corridor"]')?.getAttribute('points')).toBe('10,50 90,50');
-    fireEvent.click(screen.getByRole('button', { name: 'Edit edge bends' }));
+    fireEvent.click(inJob('Move a path', () => screen.queryByRole('button', { name: 'Change the bends' })));
     clickMap(50, 40);
-    fireEvent.click(screen.getByRole('button', { name: 'Finish edge bends' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Finish bends' }));
     expect(canvas.querySelector('[data-edge="corridor"]')?.getAttribute('points')).toBe('10,50 50,40 90,50');
-    fireEvent.keyDown(screen.getByRole('button', { name: 'Graph node west' }), { key: 'Enter' });
-    fireEvent.change(screen.getByLabelText('Graph node X'), { target: { value: 15 } });
+    fireEvent.keyDown(screen.getByRole('button', { name: 'Point west' }), { key: 'Enter' });
+    fireEvent.change(screen.getByLabelText('Point X'), { target: { value: 15 } });
+    fireEvent.blur(screen.getByLabelText('Point X'));
     const body = await saveDraft();
     expect(body.edgeGeometryEdits).toEqual({ corridor: { geometry: [[15, 50], [50, 40], [90, 50]], sourceReference: sourceForFloor(floorId), note: review } });
     expect(body.addedEdges).toEqual([]);
@@ -259,27 +276,27 @@ describe.each(['GF', '01'] as const)('admin-authoring interactions on %s', floor
     edits.navigableAreaEdits = [{ id: 'mask', operation: 'subtract', polygon: [[20, 10], [30, 10], [30, 20]], sourceReference: sourceForFloor(floorId), note: review }];
     edits.edgeGeometryEdits = { corridor: { geometry: [[10, 50], [50, 45], [90, 50]], sourceReference: sourceForFloor(floorId), note: review } };
     const { requests, canvas, saveDraft } = await setup(floorId, edits);
-    fireEvent.change(screen.getByLabelText('Saved candidate'), { target: { value: 'draft-test' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Restore candidate into draft' }));
-    await screen.findByText('Draft: 1 nodes, 1 room bindings, 1 masks, 1 edge edits.');
+    fireEvent.change(screen.getByLabelText('Saved draft'), { target: { value: 'draft-test' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Open this draft' }));
+    await screen.findByText('In this change: 1 new points, 1 room entrances, 1 areas, 1 bent paths.');
     const body = await saveDraft();
     for (const key of Object.keys(edits) as Array<keyof AuthoringEdits>) expect(body[key]).toEqual(edits[key]);
-    fireEvent.click(screen.getByRole('button', { name: 'Run in admin' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Check the change' }));
     await waitFor(() => expect(requests.at(-1)?.action).toBe('preview'));
     expect(requests.at(-1)).toMatchObject(edits);
-    await waitFor(() => expect(screen.getByRole('button', { name: 'Run in admin' }).hasAttribute('disabled')).toBe(false));
-    fireEvent.click(screen.getByRole('button', { name: 'Restore loaded configuration' }));
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Check the change' }).hasAttribute('disabled')).toBe(false));
+    fireEvent.click(screen.getByRole('button', { name: 'Put everything back as opened' }));
     expect(canvas.querySelectorAll('[data-mask]')).toHaveLength(0);
-    expect(screen.queryByRole('button', { name: `Graph node ${edits.addedNodes[0].id}` })).toBeNull();
-    expect(screen.getByText('Draft: 0 nodes, 0 room bindings, 0 masks, 0 edge edits.')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: `Point ${edits.addedNodes[0].id}` })).toBeNull();
+    expect(screen.getByText('In this change: 0 new points, 0 room entrances, 0 areas, 0 bent paths.')).toBeTruthy();
   });
 
   it('removes a pending node and its endpoint binding without sending an unknown tombstone', async () => {
     const { setReview, clickMap, saveDraft } = await setup(floorId);
-    setReview(); fireEvent.click(screen.getByRole('button', { name: 'Place room approach' })); clickMap(50, 50);
-    fireEvent.click(screen.getByRole('button', { name: /^Delete$/ }));
-    expect(screen.getByText('Draft: 0 nodes, 0 room bindings, 0 masks, 0 edge edits.')).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Place junction' })); clickMap(60, 50);
+    setReview(); fireEvent.click(inJob('Join two places', () => screen.queryByRole('button', { name: 'Add this room entrance' }))); clickMap(50, 50);
+    fireEvent.click(inJob('Fix a blocked way', () => screen.queryByRole('button', { name: /^Remove$/ })));
+    expect(screen.getByText('In this change: 0 new points, 0 room entrances, 0 areas, 0 bent paths.')).toBeTruthy();
+    fireEvent.click(inJob('Join two places', () => screen.queryByRole('button', { name: 'Add a point' }))); clickMap(60, 50);
     const body = await saveDraft();
     expect(body.deletedNodes).toEqual([]);
     expect(body.roomEntryBindings).toEqual([]);
@@ -288,12 +305,12 @@ describe.each(['GF', '01'] as const)('admin-authoring interactions on %s', floor
 
   it('replaces current authoring with empty collections when restoring a legacy draft', async () => {
     const { setReview, clickMap, saveDraft } = await setup(floorId, {});
-    setReview(); fireEvent.click(screen.getByRole('button', { name: 'Place junction' })); clickMap(50, 50);
-    expect(screen.getByText('Draft: 1 nodes, 0 room bindings, 0 masks, 0 edge edits.')).toBeTruthy();
-    fireEvent.change(screen.getByLabelText('Saved candidate'), { target: { value: 'draft-test' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Restore candidate into draft' }));
-    await screen.findByText('Draft: 0 nodes, 0 room bindings, 0 masks, 0 edge edits.');
-    fireEvent.click(screen.getByRole('button', { name: 'Place junction' })); clickMap(60, 50);
+    setReview(); fireEvent.click(inJob('Join two places', () => screen.queryByRole('button', { name: 'Add a point' }))); clickMap(50, 50);
+    expect(screen.getByText('In this change: 1 new points, 0 room entrances, 0 areas, 0 bent paths.')).toBeTruthy();
+    fireEvent.change(screen.getByLabelText('Saved draft'), { target: { value: 'draft-test' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Open this draft' }));
+    await screen.findByText('In this change: 0 new points, 0 room entrances, 0 areas, 0 bent paths.');
+    fireEvent.click(inJob('Join two places', () => screen.queryByRole('button', { name: 'Add a point' }))); clickMap(60, 50);
     const body = await saveDraft();
     expect(body.addedNodes).toHaveLength(1);
     expect(body.navigableAreaEdits).toEqual([]);
@@ -303,13 +320,13 @@ describe.each(['GF', '01'] as const)('admin-authoring interactions on %s', floor
 
   it('retains all authoring history and displays backend rejection without pretending to publish', async () => {
     const { setReview, clickMap } = await setup(floorId);
-    setReview(); fireEvent.click(screen.getByRole('button', { name: 'Place junction' })); clickMap(50, 50);
+    setReview(); fireEvent.click(inJob('Join two places', () => screen.queryByRole('button', { name: 'Add a point' }))); clickMap(50, 50);
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false, json: async () => ({ error: 'Authored connection touches a supplied wall: corridor' }) }));
-    fireEvent.click(screen.getByRole('button', { name: 'Save and publish' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Publish' }));
     await waitFor(() => expect(screen.getByRole('status').textContent).toContain('touches a supplied wall'));
-    expect(screen.getByText('Draft: 1 nodes, 0 room bindings, 0 masks, 0 edge edits.')).toBeTruthy();
+    expect(screen.getByText('In this change: 1 new points, 0 room entrances, 0 areas, 0 bent paths.')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Undo' }).hasAttribute('disabled')).toBe(false);
-    expect(screen.getAllByRole('button', { name: 'Save preview draft' })[0].hasAttribute('disabled')).toBe(false);
+    expect(screen.getAllByRole('button', { name: 'Save a draft now' })[0].hasAttribute('disabled')).toBe(false);
   });
 });
 
