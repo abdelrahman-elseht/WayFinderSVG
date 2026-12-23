@@ -58,7 +58,7 @@ describe('independent React UI state with real data and isolated map rendering',
   fireEvent.click(screen.getByText('Start from there'));
   expect((screen.getByTestId('start-select') as HTMLSelectElement).value).toBe('B03-GF-G-45');
   fireEvent.change(screen.getByTestId('destination-select'),{target:{value:'B03-GF-G-46'}});
-  expect(screen.getByTestId('route-status').className).toContain('ok');
+  expect(screen.getByTestId('route-card').className).toContain('ok');
   fireEvent.click(screen.getByText('Use default starting point'));
   expect((screen.getByTestId('start-select') as HTMLSelectElement).value).toBe('');
   expect(screen.getByTestId('kiosk-status').textContent).toContain('not your current location');
@@ -83,11 +83,11 @@ describe('independent React UI state with real data and isolated map rendering',
   mount(open);
   openPlanning();
   fireEvent.change(screen.getByTestId('destination-select'),{target:{value:'B03-GF-G-28'}});
-  expect(screen.getByTestId('route-status').className).toContain('ok');
+  expect(screen.getByTestId('route-card').className).toContain('ok');
   expect(screen.getByTestId('arrival-note').textContent).toContain('Reception');
-  expect(screen.getByTestId('route-status').textContent).not.toContain('You have arrived at your destination.');
+  expect(screen.getByTestId('route-card').textContent).not.toContain('You have arrived at your destination.');
   fireEvent.click(otherLanguage());
-  expect(screen.getByTestId('route-status').textContent).not.toContain('لقد وصلت إلى وجهتك.');
+  expect(screen.getByTestId('route-card').textContent).not.toContain('لقد وصلت إلى وجهتك.');
  });
  it('retains configured kiosk precedence in an explicitly synthetic fixture',()=>{
   const data=structuredClone(floor);
@@ -97,10 +97,10 @@ describe('independent React UI state with real data and isolated map rendering',
   mount(data,syntheticCorner());
   openPlanning();
   fireEvent.change(screen.getByTestId('destination-select'),{target:{value:data.rooms[0].id}});
-  expect(screen.getByTestId('route-status').textContent).toContain('Route on floor plan');
-  expect(screen.getByTestId('route-status').textContent).toContain('Your destination is on the right');
+  expect(screen.getByTestId('route-card').textContent).toContain('Route on floor plan');
+  expect(screen.getByTestId('route-card').textContent).toContain('Your destination is on the right');
   fireEvent.click(otherLanguage());
-  expect(screen.getByTestId('route-status').textContent).toContain('وجهتك على اليمين');
+  expect(screen.getByTestId('route-card').textContent).toContain('وجهتك على اليمين');
  });
  it('shows sign language media only when configured and restores focus after closing',()=>{
   const videoContents=structuredClone(contents);

@@ -155,6 +155,7 @@ describe('the floor is chosen in one place per UI', () => {
     mount(); navigate();
     fireEvent.change(screen.getByTestId('start-select'), { target: { value: 'B03-GF-G-05' } });
     fireEvent.change(screen.getByTestId('destination-select'), { target: { value: 'B03-GF-G-24' } });
+    fireEvent.click(screen.getByTestId('whole-map-toggle')); // the floor buttons are part of Whole map while a route is shown
     chooseFloor('01'); await waitFor(() => expect(floorValue()).toBe('01'));
     navigate();
     expect((screen.getByTestId('destination-select') as HTMLSelectElement).value).toBe('');

@@ -16,7 +16,7 @@ Lazy (fetched on first use):
 - `colour-modes.ts`: colour-vision and monochrome matrices, dark and yellow-on-black map palettes, DOM filter markup. Loaded only when a contrast or colour mode is on.
 
 Alternative formats (slice 2, decision D028; evidence `artifacts/perf/a11y-braille-sign-2026-12-13`):
-- `AltText.tsx` (always loaded, tiny): renders plain text while "Show Braille" and "Sign language" are off, else lazy-loads `AltRender.tsx`. Used by `../RouteCaptions.tsx` and the step list and destination line in `../WayfindingApp.tsx`.
+- `AltText.tsx` (always loaded, tiny): renders plain text while "Show Braille" and "Sign language" are off, else lazy-loads `AltRender.tsx`. Used by `../RouteCaptions.tsx` and the step list and destination line in `../route-card/RouteSteps.tsx`.
 - `AltRender.tsx` + `alt-text.css` (lazy): Braille line (`dir="ltr"`, `aria-hidden`) and/or sign pictures (`aria-hidden`, real text kept visually hidden). Recomputes only when text or language changes.
 - `braille.ts` (lazy): UEB grade 1 and Arabic grade 1 transliteration, tables cited in its header.
 - `sign-tokens.ts` (lazy): word sign, fingerspelling or plain character; fetches `public/sign/manifest.json` once. Pictures, licences and missing words: `apps/web/public/sign/` (ATTRIBUTION.md, sources.json). Signs need a Deaf reviewer (docs/KNOWN_ISSUES.md).

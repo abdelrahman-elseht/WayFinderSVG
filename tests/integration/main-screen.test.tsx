@@ -112,36 +112,45 @@ describe('everything keeps a home', () => {
   });
 });
 
-describe('written directions when a route starts', () => {
-  const screenOf = (wide: boolean) => vi.stubGlobal('matchMedia', (query: string) => ({ matches: wide && query.includes('min-width: 1024px'), addEventListener() {}, removeEventListener() {} }));
+describe('the route card takes the screen', () => {
+  /** A floor on which the route to the chosen place can be drawn. */
+  const mount = () => {
+    const floor = structuredClone(floorJson) as unknown as FloorData; const graph = syntheticCorner();
+    graph.edges[1].pathType = 'corridor'; graph.navigableAreas = [[[-1, -1], [11, -1], [11, 11], [-1, 11]]];
+    floor.kiosks[0].nodeId = 'a'; floor.kiosks[0].status = 'confirmed'; floor.rooms.find(room => room.id === 'B03-GF-G-05')!.doorNodeId = 'c';
+    return render(<WayfindingApp floorData={floor} graph={graph} contents={contentJson as RoomContent[]} audioService={{ speak: vi.fn(), stop: vi.fn(), setMuted: vi.fn(), isSupported: () => true }} />);
+  };
   /** Choose a place from the panel, then "Go there" on its card. */
   const goThere = async () => {
     await act(async () => { open(); });
     await act(async () => { fireEvent.click(panel().querySelector('[data-room-id="B03-GF-G-05"]')!); });
     await act(async () => { fireEvent.click(within(screen.getByTestId('room-details')).getByRole('button', { name: 'Go there' })); });
   };
-  const layer = () => document.querySelector<HTMLElement>('.search-layer')!;
-  it('opens the docked panel on Go there, and leaves it closed once the visitor closes it', async () => {
-    screenOf(true); mount(); await goThere();
-    expect(isOpen()).toBe(true); expect(layer().hasAttribute('data-docked')).toBe(true); expect(within(panel()).getByTestId('route-status')).toBeTruthy();
-    expect(panel().contains(document.activeElement)).toBe(false); // the keyboard stays where it was
-    await act(async () => { fireEvent.click(screen.getByTestId('search-close')); });
-    await act(async () => { fireEvent.click(otherLanguage()); });
-    expect(isOpen()).toBe(false);
+  it('closes the search panel, hides Reset and the floor and zoom buttons, and brings them back with Whole map and End', async () => {
+    mount(); await goThere();
+    expect(isOpen()).toBe(false); expect(screen.getByTestId('route-card')).toBeTruthy();
+    expect(within(screen.getByRole('banner')).queryByTestId('reset-kiosk')).toBeNull();
+    expect(screen.queryByTestId('floor-switch')).toBeNull(); expect(screen.queryByRole('button', { name: 'Zoom in' })).toBeNull(); expect(screen.queryAllByTestId('quick-places')).toHaveLength(0);
+    expect(screen.getByTestId('low-reach-toggle')).toBeTruthy(); expect(screen.getByTestId('a11y-button')).toBeTruthy();
+    fireEvent.click(screen.getByTestId('whole-map-toggle'));
+    expect(screen.getByTestId('floor-switch')).toBeTruthy(); expect(screen.getByRole('button', { name: 'Zoom in' })).toBeTruthy();
+    await act(async () => { fireEvent.click(screen.getByTestId('route-end')); });
+    expect(screen.queryByTestId('route-card')).toBeNull(); expect(field()).toBeTruthy(); expect(screen.getByTestId('floor-switch')).toBeTruthy();
   });
-  it('stays closed where the panel would cover the map', async () => {
-    screenOf(false); mount(); await goThere(); expect(isOpen()).toBe(false);
+  it('End by the keyboard leaves the focus in the search field', async () => {
+    mount(); await goThere(); (document.activeElement as HTMLElement).blur();
+    await act(async () => { fireEvent.click(screen.getByTestId('route-end'), { detail: 0 }); });
+    expect(document.activeElement).toBe(field());
   });
-  it('does not open on a phone, which has its own sheet', async () => {
-    screenOf(true); layout.phone = true; mount();
+  it('is not there on a phone, which has its own sheet', async () => {
+    layout.phone = true; mount();
     await act(async () => { fireEvent.click(screen.getByTestId('phone-where')); });
     await act(async () => { fireEvent.click(screen.getByTestId('phone-search').querySelector('[data-room-id="B03-GF-G-05"]')!); });
     await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Go there' })); });
-    expect(app().hasAttribute('data-phone')).toBe(true); expect(isOpen()).toBe(false); expect(panel()).toBeNull();
+    expect(app().hasAttribute('data-phone')).toBe(true); expect(screen.queryByTestId('route-card')).toBeNull(); expect(panel()).toBeNull();
   });
-  it('does not open in Low reach', async () => {
-    screenOf(true); mount(); await goThere(); await act(async () => { fireEvent.click(screen.getByTestId('search-close')); });
-    act(() => { a11yStore.set({ lowReach: true }); });
-    expect(isOpen()).toBe(false);
+  it('is not there in Low reach, which has its own route screen', async () => {
+    mount(); await goThere(); act(() => { a11yStore.set({ lowReach: true }); });
+    expect(screen.queryByTestId('route-card')).toBeNull(); expect(screen.getByTestId('lr-play')).toBeTruthy();
   });
 });

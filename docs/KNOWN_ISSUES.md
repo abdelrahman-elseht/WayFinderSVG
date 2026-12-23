@@ -234,14 +234,14 @@ What is built is described in `docs/mall/`. This list is what is missing, unprov
 - **Seen, cause not found:** at 3840x2160 in English the card closed by itself just after Listen, in 2 of 3 automated runs on a slow machine without a graphics card. Not seen in 6 further runs of the same steps (2 of them slowed down 3 and 6 times), nor at 1920x1080. Steps: demo screen, open G-24, More twice, swipe three times, open and close the large picture, Listen. Watch for it on a real 4K kiosk.
 
 ### Main screen (D162)
-- Below 1024 px wide (not the phone page) the written directions do not open after "Go there". The visitor opens the search field and presses Change to see them. The route screen (2A) solves this.
-- The directions panel keeps the older controls (its own pause, stop and reset). They go with the route screen.
 - With enlarged text on a small screen fewer places are visible at once: one full row at 1366x768 and 640x900. The list scrolls.
 - When the destination is off screen after the walk (for example G-06), its card stands at the screen's edge and can cover the end of the route. At 1366x768 in English it also covers part of the zoom buttons. Closing the card clears it.
 - In Follow view the small growing card can pass over the quick places for a moment.
 - In the development server only, the walk bar can stay at 0%: React's strict mode mounts it twice. The production build is right.
 - No category has sub-categories yet, so the second row is tested but not seen in use.
-- Old browser tests: 9 of `wayfinding.qa` fail, 8 as before this work; the ninth (screenshots) now gets further and stops at a check for the Noto Sans Arabic font, which the app does not use (D017). `floor-01.qa` expects a screen without a preset starting point and also failed before.
+- Old browser tests: 8 of `wayfinding.qa` fail, all of them also without the route card (D164). `floor-01.qa` expects a screen without a preset starting point and also failed before.
+- At 640x900 with the largest text, the Accessibility button covers "Go there" on the room card, so a touch opens Accessibility instead.
+- With high contrast, the words on the Low reach button and on the chosen language and floor buttons cannot be read.
 
 ### Content studio (D160)
 - Pictures and videos are put in order with the Earlier and Later buttons. Drag and drop comes with the redesign.
@@ -311,6 +311,12 @@ What is built is described in `docs/mall/`. This list is what is missing, unprov
 - One server process is assumed. Two servers on one folder would overwrite each other's counts.
 - Month files are kept for ever; nothing deletes old ones.
 - A point deleted from the venue shows in reports by its id, not its name.
+
+## Route card (D164)
+- With reduced motion a route is complete at once, so the card opens on "You have arrived". The other steps are under All steps and on the progress line.
+- With enlarged text on a small screen the card takes up to 44% of the height (400 of 900 px at 640x900, Arabic, largest text) and little of the map is left. On narrow screens the card's text stops growing at a share of the screen's width.
+- A floor button pressed in Whole map ends the route, as a floor change did before.
+- Not checked on a touch screen or with a screen reader.
 
 ## Directions (D154)
 - The 01 graph still holds fragments of 0.2 to 1 unit where edges meet. The step list ignores them; the source instructions in `packages/routing` still count them as turns, so do not show those directly.

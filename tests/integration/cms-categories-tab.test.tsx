@@ -117,6 +117,17 @@ describe('the Categories tab', () => {
     await waitFor(() => expect(within(tab()).getByRole('alert').textContent).toContain('Reload before saving'));
     expect(screen.getByTestId('venue-unsaved')).toBeTruthy();
   });
+  it('takes "Needs a name" away as soon as both names are filled again', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => Response.json({ error: 'name is needed', problems: [{ section: 'categories', id: 'laboratory', field: 'name', message: 'name is needed in English and Arabic' }] }, { status: 422 })));
+    mount(); choose('laboratory'); type('ar', ''); await press('category-publish');
+    await waitFor(() => expect(screen.getByTestId('cms-problem-categories')).toBeTruthy());
+    type('ar', 'ورش');
+    expect(screen.queryByTestId('cms-problem-categories')).toBeNull();
+    expect(within(tab()).queryByText('Every category and group needs a name in English and Arabic.')).toBeNull();
+    expect(nameBox('ar').getAttribute('aria-invalid')).not.toBe('true');
+    type('en', ''); // emptied again: said again
+    expect(screen.getByTestId('cms-problem-categories')).toBeTruthy();
+  });
   it('says when Publish also sends another tab\'s changes', () => {
     const draft = emptyVenue(); draft.settings.idleSeconds = 45; mount(state(draft)); choose('laboratory'); type('en', 'Workshops');
     expect(screen.getByTestId('category-others').textContent).toContain('Settings');

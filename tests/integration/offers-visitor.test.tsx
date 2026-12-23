@@ -37,7 +37,7 @@ function mount(data: Partial<VenueData>, { serverTime = NOON, closures = [] as V
     floorOptions={bundles.map(bundle => bundle.floorData.floor)} audioService={{ speak: vi.fn(), stop: vi.fn(), setMuted: vi.fn(), isSupported: () => true }} /></VenueProvider>);
 }
 const chosen = () => (screen.getByTestId('destination-select') as HTMLSelectElement).value;
-const routeText = async () => { await waitFor(() => expect(screen.getByTestId('route-status').className).toContain('ok')); return screen.getByTestId('route-steps').textContent; };
+const routeText = async () => { await waitFor(() => expect(screen.getByTestId('route-card').className).toContain('ok')); return screen.getByTestId('route-steps').textContent; };
 const openTab = () => fireEvent.click(screen.getAllByTestId('quick-offers')[0]);
 
 it('asks for no picture before the tab opens, and one touch gives the same route as "Go there"', async () => {
@@ -45,7 +45,7 @@ it('asks for no picture before the tab opens, and one touch gives the same route
   expect(document.querySelector(`img[src="${PICTURE}"]`)).toBeNull(); openTab();
   const card = screen.getByTestId('offer'); expect(card.querySelector('img')!.getAttribute('src')).toBe(PICTURE); expect(card.textContent).toContain('SAMPLE one'); expect(card.textContent).toContain('Until noon'); expect(card.textContent).toContain('G-43 · Ground Floor');
   fireEvent.click(card); expect(chosen()).toBe(LAB); const fromOffer = await routeText();
-  fireEvent.click(screen.getByTestId('reset-kiosk')); expect(chosen()).toBe('');
+  fireEvent.click(screen.getByTestId('route-end')); expect(chosen()).toBe('');
   openPlaces(); fireEvent.click(document.querySelector(`[data-testid="room-directory"] [data-room-id="${LAB}"]`)!);
   fireEvent.click(within(await screen.findByTestId('room-details')).getByRole('button', { name: 'Go there' }));
   expect(await routeText()).toBe(fromOffer);

@@ -1,6 +1,5 @@
 // @vitest-environment jsdom
-// The Pause / Continue button on the route bar (apps/web/components/WayfindingApp.tsx), beside Follow view: it drives the same playback as the
-// side panel's button, which is hidden while the panel is closed. Standard screen layout only.
+// The main button of the route card (apps/web/components/route-card/): Pause / Continue / Play / Done on the one playback. Main screen only.
 import React from 'react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
@@ -48,13 +47,12 @@ function start() {
   return { floor, go: () => fireEvent.change(screen.getByTestId('destination-select'), { target: { value: floor.rooms[0].id } }) };
 }
 
-it('is not there before a route; then it sits on the bar just before Follow view', () => {
+it('is not there before a route; then it sits in the route card just before Whole map', () => {
   const { go } = start();
   expect(query()).toBeNull();
   go();
-  expect(button().closest('[data-testid=route-scrubber]')).not.toBeNull();
-  expect(button().nextElementSibling).toBe(screen.getByTestId('follow-view-toggle'));
-  expect(button().classList.contains('view-switch')).toBe(true);
+  expect(button().closest('[data-testid=route-card]')).not.toBeNull();
+  expect(button().nextElementSibling).toBe(screen.getByTestId('whole-map-toggle'));
 });
 
 it('pause holds the progress and continue goes on from there, never from the start', () => {
@@ -85,11 +83,15 @@ it('speaks Arabic, and in both languages the accessible name holds the visible l
   expect(button().getAttribute('aria-label')).toBe('متابعة تشغيل المسار');
 });
 
-it('is disabled once the route is complete', () => {
+it('says Done once the route is complete, and Done ends the route', () => {
   const { go } = start(); go();
   run(playback().duration() + 100);
   expect(playback().phase()).toBe('complete');
-  expect(button().disabled).toBe(true);
+  expect(shown()).toBe('Done'); expect(button().getAttribute('aria-label')).toBe('Done');
+  expect(screen.queryByTestId('route-end')).toBeNull(); // Done is End
+  fireEvent.click(button());
+  expect(screen.queryByTestId('route-card')).toBeNull(); expect(playback().phase()).toBe('idle');
+  expect((screen.getByTestId('destination-select') as HTMLSelectElement).value).toBe('');
 });
 
 it('is not used in Low reach or on a phone, which have their own controls', () => {
@@ -99,10 +101,12 @@ it('is not used in Low reach or on a phone, which have their own controls', () =
   expect(query()).toBeNull();
 });
 
-it('says Play after Stop, which goes back to the start', () => {
+it('says Play after a stop in Low reach, and Play starts from the beginning', () => {
   const { go } = start(); go();
   run(playback().duration() * .3);
-  fireEvent.click(screen.getByTestId('playback-stop'));
+  act(() => a11yStore.set({ lowReach: true }));
+  fireEvent.click(screen.getByTestId('lr-stop'));
+  act(() => a11yStore.set({ lowReach: false }));
   expect(playback().progress()).toBe(0);
   expect(shown()).toBe('Play'); expect(button().getAttribute('aria-label')).toBe('Start route playback');
   fireEvent.click(button()); expect(playback().phase()).toBe('playing');

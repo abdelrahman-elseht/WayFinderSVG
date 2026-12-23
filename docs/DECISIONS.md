@@ -649,6 +649,8 @@ Asked for by the product owner. Replaces the plate of D130 and the white box of 
 
 ## D153 - Pause and Continue on the route bar (2026-12-22)
 
+(On the main screen the button now stands in the route card and says Done at the end: D164.)
+
 Agreed with the product owner: the only Pause of a route was in the side panel, which is closed when a visitor taps a block and then Go here.
 
 - The button stands beside Follow view and does what the panel's button does. Low reach and phones keep their own controls.
@@ -720,7 +722,7 @@ Chosen by the product owner from drawings (main screen 1A, search panel C). Code
 - **The dropdown filters the list only.** The buttons at the bottom change the map. The panel opens on "All floors", so nobody misses a place because it is on another floor.
 - **Small picture of the place:** photo, else logo, else the piece of the floor drawing with the room dark, else a dot. Nothing is invented for a place without a photo.
 - "Reset route / start" shows only when there is something to reset.
-- **After "Go there"** the written directions open at the side by themselves, from 1024 px wide. Closed by the visitor, they stay closed for that route. The full route screen (2A) replaces this later.
+- **After "Go there"** the written directions open at the side by themselves, from 1024 px wide. Closed by the visitor, they stay closed for that route. The route card replaced this (D164).
 - Escape, the close button and a tap on the map close the panel, and the keyboard goes back to the field.
 - Categories still come from `Room.category` through `lib/place-categories.ts`. The names and groups that staff can edit come next; that will reverse "No finer categories" in D067.
 
@@ -735,3 +737,17 @@ Asked for by the product owner (categories and sub-categories in the search; dra
 - **Search by name** takes the staff names and still the built-in words, so no word that found a place before stops finding it.
 - **No icons** (the drawing had an icon choice): the visitor panel shows none. **Order** by dragging the handle or with the arrow keys on it (`components/admin/useReorder.ts`, meant for pictures and videos too).
 - The tab is the first one with its own language switch and its own Publish and Save for later; the studio bar shows no second pair there. The other tabs keep their look.
+
+## D164 - On the way: one card at the bottom (2026-12-23, replaces the route bar of D153 and the directions beside the map of D162)
+
+Chosen by the product owner from a drawing (route screen 2A). Main kiosk screen only; Low reach and phones keep their own route screens. Code: `components/route-card/`.
+
+- **One card** holds what were the caption strip, the route bar and the directions panel. Its top edge is the progress line: the same slider as before (drag, keys, floor marks, right to left), with a touch area of 56 px. The thumb shows on touch, focus and hover.
+- It shows the arrow, "To {place} · Step n of m", the current step large, "Then:", and three buttons: **Pause / Continue / Play** (one width, D153), **Whole map** (replaces Follow view; the choice still holds until the kiosk resets) and **End**. Step texts and arrival wording are those of D154 and D161.
+- **All steps** opens upwards in the same card: the list with the current step, the notes and the distance. The partial-route and detour lines are on the card without opening anything.
+- **On arrival:** Done (same as End), Play again, Whole map. With reduced motion there is no Play again and no Whole map: the route is already whole.
+- **One height for every step:** all steps lie unseen on top of each other in the card. Enlarged text moves the buttons to their own row; the large step text stops growing at 76 design px, and on narrow screens at a share of the width, so the card stays on the screen.
+- **The screen belongs to the route:** the search field, quick places and the header's Reset are gone; End replaces Reset. Floor buttons and zoom show in Whole map only. To change start or destination: End, then the search field ("Start: … Change").
+- **End** clears the route and returns to the default view. A starting point the visitor chose stays, as with "Clear route".
+- **Removed:** the Stop and Reset playback buttons (drag to the start, Play again or End instead), the second mute button of the panel (the header has one) and the docked panel.
+- The card's room is measured and left free below the map (`--route-room`), so the route is framed above it.

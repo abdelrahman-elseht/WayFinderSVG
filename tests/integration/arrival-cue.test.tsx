@@ -48,7 +48,7 @@ async function toTheEnd() {
   const offered = new Set([...(screen.getByTestId('destination-select') as HTMLSelectElement).options].filter(option => !option.disabled).map(option => option.value));
   const [first, second] = lateArrivals().filter(item => offered.has(item.id));
   choose(first.id);
-  await waitFor(() => expect(screen.getByTestId('route-status').className).toContain('ok'));
+  await waitFor(() => expect(screen.getByTestId('route-card').className).toContain('ok'));
   const playback = (window as unknown as { __playback: { phase(): string } }).__playback;
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
   for (let spent = 0; spent < 30_000 && playback.phase() !== 'complete'; spent += 20) { now += 20; act(() => tick(now)); }
@@ -67,9 +67,9 @@ it('speaks the arrival once, after the wait', async () => {
 });
 
 it.each([
-  ['Stop', () => fireEvent.click(screen.getByTestId('playback-stop'))],
+  ['Done', () => fireEvent.click(screen.getByTestId('route-toggle'))],
   ['a drag back', () => fireEvent.keyDown(screen.getByTestId('route-scrubber-slider'), { key: 'Home' })],
-  ['mute', () => fireEvent.click(screen.getByTestId('voice-mute-toggle'))],
+  ['mute', () => fireEvent.click(document.querySelector('.header-audio')!)],
 ])('drops the waiting arrival on %s', async (_, act_) => {
   const { said, wait } = await toTheEnd();
   act_(); wait();

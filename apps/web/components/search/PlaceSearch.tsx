@@ -9,8 +9,8 @@ import type { Language } from '@wayfinding/map-engine';
 import { t } from '@wayfinding/i18n';
 import './search.css';
 
-export function PlaceSearch({ language, title, open, docked, onOpen, onClose, children }: {
-  language: Language; /** The question in the field, also the page's heading. */ title: string; open: boolean; /** A route's directions are showing: the panel stands at the start side, so the map stays in view. */ docked: boolean; onOpen: () => void; onClose: () => void;
+export function PlaceSearch({ language, title, open, onOpen, onClose, children }: {
+  language: Language; /** The question in the field, also the page's heading. */ title: string; open: boolean; onOpen: () => void; onClose: () => void;
   /** The panel; it gets the close that gives the focus back. */ children: (close: () => void) => ReactNode;
 }) {
   const field = useRef<HTMLButtonElement>(null); const layer = useRef<HTMLDivElement>(null);
@@ -34,7 +34,7 @@ export function PlaceSearch({ language, title, open, docked, onOpen, onClose, ch
     document.addEventListener('keydown', key); document.addEventListener('pointerdown', tap, true);
     return () => { document.removeEventListener('keydown', key); document.removeEventListener('pointerdown', tap, true); };
   });
-  return <div ref={layer} className="search-layer" data-open={open ? '' : undefined} data-docked={docked ? '' : undefined}>
+  return <div ref={layer} className="search-layer" data-open={open ? '' : undefined}>
     <h1 className="sr-only">{title}</h1>
     <div className="search-bar">
       <button ref={field} type="button" className="search-open" aria-expanded={open} aria-controls="directory" data-testid="search-open" onClick={openByField}><Search aria-hidden="true" /><span>{title}</span></button>

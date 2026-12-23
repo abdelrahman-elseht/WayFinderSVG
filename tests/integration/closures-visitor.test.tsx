@@ -48,7 +48,7 @@ it('says why a place cannot be reached, aloud too, and leads to a similar one', 
   // The place stays in the lists.
   expect([...(screen.getByTestId('destination-select') as HTMLSelectElement).options].find(item => item.value === S11)!.disabled).toBe(false);
   fireEvent.click(offered[0]); await waitFor(() => expect(screen.queryByTestId('closure-dialog')).toBeNull());
-  expect(chosen()).not.toBe(S11); await waitFor(() => expect(screen.getByTestId('route-status').className).toContain('ok'));
+  expect(chosen()).not.toBe(S11); await waitFor(() => expect(screen.getByTestId('route-card').className).toContain('ok'));
 });
 
 it('a place with nothing like it gets the message alone, at once, and its card does not promise similar places', async () => {
@@ -80,12 +80,12 @@ it('with one lift closed the lift stays on offer and says which one to use; a cl
   mount([lift(4), up]); goTo(F31);
   const elevator = await screen.findByTestId('transition-choice-elevator') as HTMLButtonElement; const escalator = screen.getByTestId('transition-choice-escalator') as HTMLButtonElement;
   expect(escalator.disabled).toBe(true); expect(escalator.textContent).toContain('Not available now because of maintenance'); expect(elevator.disabled).toBe(false);
-  fireEvent.click(elevator); await waitFor(() => expect(screen.getByTestId('route-status').className).toContain('ok'));
-  expect(screen.getByTestId('route-status').textContent).toMatch(/right (elevator|lift)/);
+  fireEvent.click(elevator); await waitFor(() => expect(screen.getByTestId('route-card').className).toContain('ok'));
+  expect(screen.getByTestId('route-card').textContent).toMatch(/right (elevator|lift)/);
 });
 
 it('marks what is closed on the map, and tells the visitor whose route has just been cut', async () => {
-  mount([]); goTo(G30); await waitFor(() => expect(screen.getByTestId('route-status').className).toContain('ok')); expect(browser.map.closureMarks ?? []).toHaveLength(0);
+  mount([]); goTo(G30); await waitFor(() => expect(screen.getByTestId('route-card').className).toContain('ok')); expect(browser.map.closureMarks ?? []).toHaveLength(0);
   answered = [{ id: 'hall', kind: 'corridor', floorId: 'GF', area: [[1978, 1428], [2022, 1428], [2022, 1472], [1978, 1472]], reason }];
   document.dispatchEvent(new Event('visibilitychange'));
   // Starting a route asks the server as well; two questions within 2 s are one.

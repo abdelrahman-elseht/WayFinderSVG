@@ -13,8 +13,8 @@ import { chooseFloor, openPlaces } from '../fixtures/main-screen';
 type MapProps = { visualRoute: VisualRoute; reveal: number; liveReveal: { current: number }; playbackPhase?: string };
 // The map reveals the route itself: static `reveal` while not playing, the live ref while playing.
 const revealOf = (props: MapProps) => props.playbackPhase === 'playing' ? props.liveReveal.current : props.reveal;
-// Overall playback progress as the user sees it in the progress bar (written per frame, outside React state).
-const overallProgress = () => Number(document.querySelector('progress.playback-progress')?.getAttribute('value') ?? (document.querySelector('progress.playback-progress') as HTMLProgressElement | null)?.value);
+// Overall playback progress, read from the playback's own hook (it moves per frame, outside React state).
+const overallProgress = () => (window as unknown as { __playback: { progress(): number } }).__playback.progress();
 const visibleOf = (props: MapProps) => clipVisualRouteAtProgress(props.visualRoute, revealOf(props));
 const browser = vi.hoisted(() => ({
   map: {} as { floor: { id: string; mapAsset: string }; route: Point[]; frameRoute: Point[] } & Partial<MapProps>,
@@ -107,9 +107,9 @@ describe('public cross-floor route playback', () => {
     await waitFor(() => expect(screen.getByRole('dialog')).toBeTruthy());
     const transitionType = _direction === 'GF to 01' ? 'escalator' : 'elevator';
     fireEvent.click(screen.getByRole('button', { name: new RegExp(transitionType === 'elevator' ? 'Lift route' : 'Escalator route', 'i') }));
-    await waitFor(() => expect(screen.getByTestId('route-status').className).toContain('ok'));
+    await waitFor(() => expect(screen.getByTestId('route-card').className).toContain('ok'));
     const instruction = transitionType === 'elevator' ? 'Take the elevator' : 'Take the escalator';
-    expect(screen.getByTestId('route-status').textContent).toContain(`${instruction} to floor ${destinationFloor}.`);
+    expect(screen.getByTestId('route-card').textContent).toContain(`${instruction} to floor ${destinationFloor}.`);
     await waitFor(() => expect(browser.map.floor.id).toBe(startFloor));
     expect(browser.map.floor.mapAsset).toBe(`/maps/SYNTHETIC_TEST_BUILDING/${startFloor}/master.svg`);
 
@@ -213,14 +213,14 @@ describe('public cross-floor route playback', () => {
       }} />);
     fireEvent.change(screen.getByTestId('destination-select'), { target: { value: 'destination' } });
     fireEvent.click(await screen.findByRole('button', { name: /Escalator route/ }));
-    await waitFor(() => expect(screen.getByTestId('route-status').className).toContain('ok'));
+    await waitFor(() => expect(screen.getByTestId('route-card').className).toContain('ok'));
     expect((browser.map as { followView?: boolean }).followView).toBe(true);
-    expect(screen.getByTestId('follow-view-toggle').getAttribute('aria-pressed')).toBe('true');
+    expect(screen.getByTestId('whole-map-toggle').getAttribute('aria-pressed')).toBe('false');
     now = 1000;
     act(() => tick(now));
     await waitFor(() => expect(browser.map.floor.id).toBe('01'));
     expect((browser.map as { followView?: boolean }).followView).toBe(true);
-    expect(screen.getByTestId('follow-view-toggle').getAttribute('aria-pressed')).toBe('true');
+    expect(screen.getByTestId('whole-map-toggle').getAttribute('aria-pressed')).toBe('false');
     expect(screen.queryByTestId('room-popup-chip')).not.toBeNull(); // the destination card is the chip while the route plays
   });
 
@@ -241,7 +241,7 @@ describe('public cross-floor route playback', () => {
       }} />);
     fireEvent.change(screen.getByTestId('destination-select'), { target: { value: 'destination' } });
     fireEvent.click(await screen.findByRole('button', { name: /Escalator route/ }));
-    await waitFor(() => expect(screen.getByTestId('route-status').className).toContain('ok'));
+    await waitFor(() => expect(screen.getByTestId('route-card').className).toContain('ok'));
 
     now = 1000;
     act(() => tick(now));

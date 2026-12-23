@@ -31,13 +31,13 @@ export function CategoryList({ language, items, chosen, onChoose }: { language: 
     const watcher = new ResizeObserver(measure); watcher.observe(row.current);
     return () => watcher.disconnect();
   }, [measure, items.length, language]);
-  // The chosen tab is brought into the row's own view; nothing around the row moves.
+  // The chosen tab is brought into the row's own view; nothing around the row moves. Again when an arrow appears or goes: it changes the row's width.
   useEffect(() => {
     const list = row.current; const tab = list?.querySelector<HTMLElement>('[aria-selected="true"]'); if (!list || !tab) return;
     const view = list.getBoundingClientRect(); const box = tab.getBoundingClientRect();
     const by = box.left < view.left ? box.left - view.left : box.right > view.right ? box.right - view.right : 0;
     if (by) list.scrollBy?.({ left: by });
-  }, [chosen, language, items.length]);
+  }, [chosen, language, items.length, more.start, more.end]);
   const step = (way: 1 | -1) => row.current?.scrollBy?.({ left: way * (rtl ? -1 : 1) * row.current.clientWidth * .7 });
   const Back = rtl ? ChevronRight : ChevronLeft; const Onward = rtl ? ChevronLeft : ChevronRight;
   return <div className="cat-row">

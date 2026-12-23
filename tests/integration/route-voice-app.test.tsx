@@ -73,7 +73,7 @@ async function openFlow({ language = 'en' as 'en' | 'ar', wps = 2, missing = [] 
   if (language === 'ar') fireEvent.click(otherLanguage());
   fireEvent.change(screen.getByTestId('destination-select'), { target: { value: rooms.find(room => room.code === 'F-23')!.id } });
   fireEvent.click(await screen.findByTestId('transition-choice-escalator'));
-  await waitFor(() => expect(screen.getByTestId('route-status').className).toContain('ok'));
+  await waitFor(() => expect(screen.getByTestId('route-card').className).toContain('ok'));
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
   const step = () => { now += 20; voice.frame(); act(() => { const run = [...due.values()]; due.clear(); run.forEach(callback => callback(now)); }); act(() => { vi.advanceTimersByTime(20); }); };
   const run = (until: () => boolean, limit = 120_000) => { for (let spent = 0; spent <= limit; spent += 20) { if (until()) return true; step(); } return until(); };
@@ -155,7 +155,7 @@ describe('the arrow waits for the voice', () => {
     const flow = await openFlow({ wps: 0 });
     const count = flow.toSecondCue();
     flow.run(() => held(flow));
-    fireEvent.click(screen.getByTestId('voice-mute-toggle'));
+    fireEvent.click(document.querySelector('.header-audio')!);
     expect(flow.voice.current()).toBeNull();
     const at = playback().progress(); flow.wait(200);
     expect(playback().progress()).toBeGreaterThan(at);
@@ -169,12 +169,12 @@ describe('the arrow waits for the voice', () => {
     expect(flow.run(() => !!flow.voice.current(), 1000)).toBe(true);
     expect(flow.voice.current()!.language).toBe('ar');
   });
-  it('Stop silences the cue', async () => {
+  it('End silences the cue', async () => {
     const flow = await openFlow({ wps: 0 });
     const count = flow.toSecondCue();
     flow.run(() => held(flow));
-    fireEvent.click(screen.getByTestId('playback-stop'));
-    expect(flow.voice.current()).toBeNull(); expect(playback().phase()).toBe('stopped');
+    fireEvent.click(screen.getByTestId('route-end'));
+    expect(flow.voice.current()).toBeNull(); expect(playback().phase()).toBe('idle');
   });
   it('a card closed while a route cue is spoken does not cut it', async () => {
     const flow = await openFlow({ wps: 0 });
@@ -228,8 +228,8 @@ describe('the floor sentence', () => {
     expect(flow.voice.texts().filter(isReached)).toEqual([]);
   });
   it.each([
-    ['Stop', () => fireEvent.click(screen.getByTestId('playback-stop'))],
-    ['mute', () => fireEvent.click(screen.getByTestId('voice-mute-toggle'))],
+    ['End', () => fireEvent.click(screen.getByTestId('route-end'))],
+    ['mute', () => fireEvent.click(document.querySelector('.header-audio')!)],
     ['a language switch', () => fireEvent.click(otherLanguage())],
     ['a drag', () => fireEvent.keyDown(screen.getByTestId('route-scrubber-slider'), { key: 'Home' })],
   ])('stops on %s and is not said again', async (_, action) => {

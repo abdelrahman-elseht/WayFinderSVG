@@ -31,6 +31,13 @@ async function chooseAuditorium(user: ReturnType<typeof userEvent.setup>) {
   await waitFor(() => expect(screen.getByRole('button', { name: 'Start route' })).toBeTruthy());
 }
 
+/** While a route is shown End stands in for Reset; with the route ended, another starting point gives Reset something to do. */
+async function endThenChangeStart(user: ReturnType<typeof mount>) {
+  await user.click(screen.getByTestId('route-end'));
+  const start = screen.getByTestId('start-select') as HTMLSelectElement;
+  fireEvent.change(start, { target: { value: [...start.options].find(option => option.value && !option.disabled)!.value } });
+}
+
 describe('keyboard access', () => {
   it('has three short skip links first in the tab order', async () => {
     const user = mount();
@@ -92,7 +99,7 @@ describe('keyboard access', () => {
     expect(live()).toBe(afterPrev);
     expect(document.getElementById('kb-current')!.textContent).toBe(afterPrev);
     // the playback sits on the same step and is paused
-    expect(screen.getByTestId('playback-toggle').textContent).toMatch(/Start|Resume|Play/i);
+    expect(screen.getByTestId('route-toggle').getAttribute('aria-label')).toMatch(/Start|Continue|Play/i);
   });
 
   it('says first and last step at the ends', async () => {
@@ -109,7 +116,7 @@ describe('keyboard access', () => {
   it('returns focus to the search field and announces after a reset', async () => {
     const user = mount();
     await chooseAuditorium(user);
-    screen.getByTestId('reset-kiosk').focus(); await user.keyboard('{Enter}'); // by keyboard: a tap leaves focus alone (next test)
+    await endThenChangeStart(user); screen.getByTestId('reset-kiosk').focus(); await user.keyboard('{Enter}'); // by keyboard: a tap leaves focus alone (next test)
     await waitFor(() => expect(document.activeElement).toBe(screen.getByLabelText('Find destination')));
     expect(live()).toBe('Session reset');
     expect(screen.queryByRole('button', { name: 'Start route' })).toBeNull();
@@ -118,7 +125,7 @@ describe('keyboard access', () => {
   it('does not move focus to its hidden search, which would open over the header, when Reset is tapped', async () => {
     const user = mount();
     await chooseAuditorium(user);
-    await user.click(screen.getByTestId('reset-kiosk'));
+    await endThenChangeStart(user); await user.click(screen.getByTestId('reset-kiosk'));
     await waitFor(() => expect(live()).toBe('Session reset'));
     expect(document.querySelector('.kb-nav')!.contains(document.activeElement)).toBe(false);
     expect(screen.queryByRole('button', { name: 'Start route' })).toBeNull();

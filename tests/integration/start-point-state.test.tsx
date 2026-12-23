@@ -38,10 +38,10 @@ const setDestination = (id: string) => fireEvent.change(screen.getByTestId('dest
 const goFloor = async (id: string) => { chooseFloor(id); await waitFor(() => expect(shownFloor()).toBe(id)); };
 const openCard = (roomId: string) => { openPlaces(); fireEvent.click(screen.getByTestId('room-directory').querySelector(`[data-room-id="${roomId}"]`)!); return screen.findByTestId('room-details'); };
 const card = async (roomId: string, action: 'Start from there' | 'Go there') => { const details = await openCard(roomId); fireEvent.click(within(details).getByRole('button', { name: action })); };
-const playingSameFloorRoute = async () => { setDestination(GF.exhibition); await waitFor(() => expect(screen.getByTestId('route-status').className).toContain('ok')); await waitFor(() => expect(phase()).toBe('playing')); };
+const playingSameFloorRoute = async () => { setDestination(GF.exhibition); await waitFor(() => expect(screen.getByTestId('route-card').className).toContain('ok')); await waitFor(() => expect(phase()).toBe('playing')); };
 const expectNoRoute = async () => {
   await act(async () => { await new Promise(resolve => setTimeout(resolve, 50)); });
-  expect(phase()).not.toBe('playing'); expect(screen.queryByTestId('route-status')).toBeNull(); expect(screen.queryByRole('dialog')).toBeNull();
+  expect(phase()).not.toBe('playing'); expect(screen.queryByTestId('route-card')).toBeNull(); expect(screen.queryByRole('dialog')).toBeNull();
   expect(value('destination-select')).toBe(GF.exhibition);
 };
 
@@ -50,17 +50,17 @@ describe('Bug 1: changing the start does not start a route by itself', () => {
     mount(); await playingSameFloorRoute();
     setStart(GF.lobbyless); await expectNoRoute();
     fireEvent.click(screen.getByTestId('route-go'));
-    await waitFor(() => expect(screen.getByTestId('route-status').className).toContain('ok')); await waitFor(() => expect(phase()).toBe('playing'));
+    await waitFor(() => expect(screen.getByTestId('route-card').className).toContain('ok')); await waitFor(() => expect(phase()).toBe('playing'));
   });
   it('room card Start from there stops the route and waits for Go', async () => {
     mount(); await playingSameFloorRoute();
     await card(GF.other, 'Start from there'); expect(value('start-select')).toBe(GF.other); await expectNoRoute();
-    fireEvent.click(screen.getByTestId('route-go')); await waitFor(() => expect(screen.getByTestId('route-status').className).toContain('ok'));
+    fireEvent.click(screen.getByTestId('route-go')); await waitFor(() => expect(screen.getByTestId('route-card').className).toContain('ok'));
   });
   it('Use default starting point stops the route and waits for Go', async () => {
     mount(); setStart(GF.lobbyless); await playingSameFloorRoute();
     fireEvent.click(screen.getByText('Use default starting point')); expect(value('start-select')).toBe(''); await expectNoRoute();
-    fireEvent.click(screen.getByTestId('route-go')); await waitFor(() => expect(screen.getByTestId('route-status').className).toContain('ok'));
+    fireEvent.click(screen.getByTestId('route-go')); await waitFor(() => expect(screen.getByTestId('route-card').className).toContain('ok'));
   });
   it('a cross-floor start change shows the route choice only after Go', async () => {
     mount(); await playingSameFloorRoute();
@@ -70,7 +70,7 @@ describe('Bug 1: changing the start does not start a route by itself', () => {
   });
   it('Go there on the already chosen destination also computes the route', async () => {
     mount(); await playingSameFloorRoute(); setStart(GF.lobbyless); await expectNoRoute();
-    await card(GF.exhibition, 'Go there'); await waitFor(() => expect(screen.getByTestId('route-status').className).toContain('ok'));
+    await card(GF.exhibition, 'Go there'); await waitFor(() => expect(screen.getByTestId('route-card').className).toContain('ok'));
   });
 });
 
@@ -80,7 +80,7 @@ describe('Bug 2: an explicit start is kept across floors and Go there', () => {
     mount(); await goFloor('01'); await card(L1.lobby, 'Start from there'); await goFloor('GF');
     expect(value('start-select')).toBe(L1.lobby); await card(GF.exhibition, 'Go there');
     expect(value('start-select')).toBe(L1.lobby); await dialogStart('Library');
-    fireEvent.click(screen.getByRole('button', { name: /Escalator route/ })); await waitFor(() => expect(screen.getByTestId('route-status').className).toContain('ok'));
+    fireEvent.click(screen.getByRole('button', { name: /Escalator route/ })); await waitFor(() => expect(screen.getByTestId('route-card').className).toContain('ok'));
     await waitFor(() => expect((window as unknown as { __playback: { floor: () => string } }).__playback.floor()).toBe('01'));
   });
   it('01 start from the select, switch to GF, destination from the select (down)', async () => {

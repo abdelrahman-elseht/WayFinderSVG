@@ -40,16 +40,14 @@
 :is([data-a11y-text],[data-a11y-caption]) .caption-current svg{width:calc(34px * var(--a11y-text,1) * var(--a11y-capx,1));height:calc(34px * var(--a11y-text,1) * var(--a11y-capx,1))}
 
 /* Contrast and colour: one SVG filter on the DOM regions that sit beside the canvas, never on the 3D canvas (its colours are swapped in JS). */
-:is([data-a11y-contrast=dark],[data-a11y-contrast=yellow],[data-a11y-colour]) :is(.app-header,.directory-shell,.app-footer,.map-topline,.map-bottom,.map-control-stack,.map-welcome,.map-evidence,.detail-card,.room-popup-plate,.room-popup-tail,.room-popup-pill,.route-captions,.qa-panel,.lr-strip,.lr-toggle,.map-floor-switch){filter:url(#a11y-dom)}
-/* .route-scrubber sits inside .lr-strip in Low reach mode, so it is filtered only where it is a top-level region of the map workspace. */
-:is([data-a11y-contrast=dark],[data-a11y-contrast=yellow],[data-a11y-colour]) .route-dock>.route-scrubber{filter:url(#a11y-dom)}
+:is([data-a11y-contrast=dark],[data-a11y-contrast=yellow],[data-a11y-colour]) :is(.app-header,.directory-shell,.app-footer,.map-topline,.map-bottom,.map-control-stack,.map-welcome,.map-evidence,.detail-card,.room-popup-plate,.room-popup-tail,.room-popup-pill,.route-captions,.route-card,.qa-panel,.lr-strip,.lr-toggle,.map-floor-switch){filter:url(#a11y-dom)}
 [data-a11y-contrast=dark] .map-workspace{background-color:var(--qa-dark-bg);background-image:none}
 [data-a11y-contrast=yellow] .map-workspace{background-color:var(--qa-yellow-bg);background-image:none}
 [data-a11y-contrast=high]{--muted:var(--qa-hc-fg);--line:var(--qa-hc-fg);--ink:var(--qa-hc-fg);--green:var(--qa-hc-fg);--mint:var(--qa-hc-bg);--canvas:var(--qa-hc-bg);--brand-gold:var(--qa-hc-fg)}
-[data-a11y-contrast=high] .wayfinding-app :is(.app-header,.directory-shell,.place-panel,.map-workspace,.app-footer,.detail-card,.room-preview,.map-welcome,.map-control-stack,.search-box,.route-result,.directory-room,.secondary-button,.route-scrubber,.route-captions,.map-evidence,.floor-select,.language-button,select,input){background:var(--qa-hc-bg);background-image:none;color:var(--qa-hc-fg);border:2px solid var(--qa-hc-fg)}
+[data-a11y-contrast=high] .wayfinding-app :is(.app-header,.directory-shell,.place-panel,.map-workspace,.app-footer,.detail-card,.room-preview,.map-welcome,.map-control-stack,.search-box,.route-card,.directory-room,.secondary-button,.route-scrubber,.route-captions,.map-evidence,.floor-select,.language-button,select,input){background:var(--qa-hc-bg);background-image:none;color:var(--qa-hc-fg);border:2px solid var(--qa-hc-fg)}
 [data-a11y-contrast=high] .wayfinding-app :is(p,span,small,strong,h1,h2,h3,label,li,b,bdi,a,div,button,select,input,legend){color:var(--qa-hc-fg)}
-[data-a11y-contrast=high] .wayfinding-app :is(.primary-button,.directory-room.active,.mode-tabs button.active,.panel-collapse-control,.qa-button){background:var(--qa-hc-accent);color:var(--qa-on-ink);border-color:var(--qa-hc-accent)}
-[data-a11y-contrast=high] .wayfinding-app :is(.primary-button,.directory-room.active,.mode-tabs button.active,.panel-collapse-control) :is(span,small,strong,b,bdi,svg){color:var(--qa-on-ink)}
+[data-a11y-contrast=high] .wayfinding-app :is(.primary-button,.directory-room.active,.mode-tabs button.active,.panel-collapse-control,.qa-button,.route-main-button,.route-arrow,.route-side[aria-pressed=true],.route-all li[aria-current=step]){background:var(--qa-hc-accent);color:var(--qa-on-ink);border-color:var(--qa-hc-accent)}
+[data-a11y-contrast=high] .wayfinding-app :is(.primary-button,.directory-room.active,.mode-tabs button.active,.panel-collapse-control,.route-main-button,.route-arrow,.route-side[aria-pressed=true],.route-all li[aria-current=step]) :is(span,small,strong,b,bdi,svg){color:var(--qa-on-ink)}
 [data-a11y-contrast=high] .wayfinding-app :is(button,a,select,input):focus-visible{outline:4px solid var(--qa-hc-accent);outline-offset:2px}
 [data-a11y-contrast=high] .route-scrubber .scrubber-fill{background:var(--qa-hc-fg)}[data-a11y-contrast=high] .scrubber-thumb{border-color:var(--qa-hc-fg)}
 [data-a11y-contrast=high] .map-control-stack>span{background:var(--qa-hc-fg)}

@@ -15,7 +15,7 @@ import { multiFloorNavigation } from '../../apps/web/lib/multi-floor-navigation'
 import gf from '../../data/buildings/B03/GF.json'; import gfGraph from '../../data/buildings/B03/GF.graph.json'; import gfContent from '../../content/B03/GF.json';
 import first from '../../data/buildings/B03/01.json'; import firstGraph from '../../data/buildings/B03/01.graph.json'; import firstContent from '../../content/B03/01.json';
 
-import { openPlaces, otherLanguage } from '../fixtures/main-screen';
+import { openPlaces, otherLanguage, chooseFloor } from '../fixtures/main-screen';
 const mapProps = vi.hoisted(() => ({ asleep: [] as (boolean | undefined)[] }));
 vi.mock('next/navigation', () => { const router = { push: () => {}, replace: () => {}, refresh: () => {} }; return { useRouter: () => router }; });
 vi.mock('next/dynamic', () => ({ default: () => function FloorMap({ asleep, floor, onDrawingReady }: { asleep?: boolean; floor: { mapAsset: string }; onDrawingReady?: (asset: string) => void }) { mapProps.asleep.push(asleep); React.useEffect(() => onDrawingReady?.(floor.mapAsset), [floor, onDrawingReady]); return <div data-testid="floor-map" />; } }));
@@ -67,7 +67,7 @@ describe('a screen left alone', () => {
     fireEvent.click(otherLanguage()); await pass(1000); expect(document.documentElement.lang).toBe('en'); await pass(20_000); expect(document.documentElement.lang).toBe('ar');
   });
   it('keeps the language on the Reset button (T103)', async () => {
-    mount(); await pass(100); fireEvent.click(otherLanguage()); await goTo(EXHIBITION); fireEvent.click(screen.getByTestId('reset-kiosk')); await pass(100);
+    mount(); await pass(100); fireEvent.click(otherLanguage()); await goTo(EXHIBITION); fireEvent.click(screen.getByTestId('route-end')); chooseFloor('01'); fireEvent.click(screen.getByTestId('reset-kiosk')); await pass(100);
     expect(document.documentElement.lang).toBe('ar'); expect(destination()).toBe('');
   });
   it('never expires while a route plays, and counts 20 s from arrival, with the notice in the last 5 (T108)', async () => {

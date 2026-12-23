@@ -80,21 +80,21 @@ describe('routes with a point', () => {
   it('goes to a point from its card, on the same floor', async () => {
     mount(); act(() => browser.map.onSelect('point:atm'));
     fireEvent.click(await within(await screen.findByTestId('point-details')).findByRole('button', { name: 'Go there' }));
-    await waitFor(() => expect(screen.getByTestId('route-status').className).toContain('ok'));
+    await waitFor(() => expect(screen.getByTestId('route-card').className).toContain('ok'));
     expect(last(browser.map.route)).toEqual(points[0].point);
   });
   it('starts at a point and goes to a room, then the same route again starts at the default place', async () => {
     mount(); choose('start-select', 'point:atm'); choose('destination-select', 'B03-GF-G-05');
-    await waitFor(() => expect(screen.getByTestId('route-status').className).toContain('ok'));
+    await waitFor(() => expect(screen.getByTestId('route-card').className).toContain('ok'));
     expect(browser.map.route[0]).toEqual(points[0].point);
     choose('start-select', ''); fireEvent.click(screen.getByTestId('route-go'));
-    await waitFor(() => expect(screen.getByTestId('route-status').className).toContain('ok'));
+    await waitFor(() => expect(screen.getByTestId('route-card').className).toContain('ok'));
     expect(browser.map.route[0]).not.toEqual(points[0].point);
   });
   it('goes between floors after the lift or escalator is chosen', async () => {
     mount(); choose('destination-select', 'point:exit');
     fireEvent.click((await within(await screen.findByRole('dialog')).findAllByRole('button')).find(button => /escalator/i.test(button.textContent!))!);
-    await waitFor(() => expect(screen.getByTestId('route-status').className).toContain('ok'));
+    await waitFor(() => expect(screen.getByTestId('route-card').className).toContain('ok'));
     await waitFor(() => expect(browser.map.floor.id).toBe('01'));
     expect(last(browser.map.route)).toEqual(points[3].point);
   });
@@ -107,7 +107,7 @@ describe('a screen with a point of its own', () => {
     expect(start.options[0].textContent).toContain('TEST screen'); expect(screen.queryByTestId('kiosk-status')).toBeNull();
     choose('start-select', 'B03-GF-G-05'); fireEvent.click(screen.getByTestId('reset-kiosk')); expect(start.value).toBe('');
     choose('destination-select', 'B03-GF-G-05');
-    await waitFor(() => expect(screen.getByTestId('route-status').className).toContain('ok'));
+    await waitFor(() => expect(screen.getByTestId('route-card').className).toContain('ok'));
     expect(browser.map.route[0]).toEqual(points[2].point);
   });
   it('keeps the entrance for a screen nobody has placed', () => {

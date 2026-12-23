@@ -1,11 +1,11 @@
 'use client';
-// Owns: the draggable route-preview bar over the map: pointer (touch and mouse) and keyboard seeking, the slider semantics, thumb and
+// Owns: the draggable route-preview bar (the progress line of the route card, and Low reach's bar): pointer (touch and mouse) and keyboard seeking, the slider semantics, thumb and
 // fill position, and the floor-change marks. The thumb moves by writing transforms and ARIA attributes straight to the DOM (and gliding on the compositor during playback), so a drag
 // or a playback causes no React render; the parent keeps the real progress in refs (WayfindingApp.tsx).
 // Does not own: playback timing or what a seek does to the map (callbacks), the pure maths (scrubberModel.ts).
 // Direction: matches the sidebar <progress>: in Arabic (dir=rtl) progress grows from the right edge. Left/Right keys follow the screen.
-// Tests: tests/unit/scrubber-model.test.ts, tests/integration/route-scrubber.test.tsx
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, type KeyboardEvent, type MutableRefObject, type ReactNode, type PointerEvent as ReactPointerEvent } from 'react';
+// Tests: tests/unit/scrubber-model.test.ts, tests/integration/route-scrubber.test.tsx, route-card.test.tsx
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, type KeyboardEvent, type MutableRefObject, type PointerEvent as ReactPointerEvent } from 'react';
 import type { Language } from '@wayfinding/map-engine';
 import { t } from '@wayfinding/i18n';
 import type { RoutePlaybackPart } from './routePlayback';
@@ -14,13 +14,11 @@ import { floorAtProgress, floorMarks, percentOf, progressFromPixel, stepForKey, 
 /** The parent moves the thumb without rendering: `set` parks it, `run` glides it to the end over the remaining playback time. */
 export interface ScrubberHandle { set: (progress: number) => void; run: (progress: number, remainingMs: number) => void }
 
-export function RouteScrubber({ parts, language, rtl, value, handle, floorLabel, onScrubStart, onScrub, onScrubEnd, trailing }: {
+export function RouteScrubber({ parts, language, rtl, value, handle, floorLabel, onScrubStart, onScrub, onScrubEnd }: {
   parts: readonly RoutePlaybackPart[]; language: Language; rtl: boolean;
   /** Progress while nothing is drawing frames (paused, complete): applied when it changes. */
   value: number; handle: MutableRefObject<ScrubberHandle | null>; floorLabel: (floorId: string) => string;
   onScrubStart: () => void; onScrub: (progress: number) => void; onScrubEnd: () => void;
-  /** Controls placed at the inline end of the bar (Pause / Continue, then the view switch), outside the slider. */
-  trailing?: ReactNode;
 }) {
   const fill = useRef<HTMLSpanElement>(null); const rider = useRef<HTMLSpanElement>(null); const root = useRef<HTMLDivElement>(null); const track = useRef<HTMLDivElement>(null); const readout = useRef<HTMLSpanElement>(null);
   const animations = useRef<Animation[]>([]); const timer = useRef<number | null>(null); const announced = useRef({ percent: -1, floorId: '' }); const current = useRef(value); const pointer = useRef<number | null>(null); const box = useRef({ left: 0, width: 1 });
@@ -124,6 +122,5 @@ export function RouteScrubber({ parts, language, rtl, value, handle, floorLabel,
         <span ref={rider} className="scrubber-rider"><span className="scrubber-thumb" /></span>
       </div>
     </div>
-    {trailing}
   </div>;
 }

@@ -98,17 +98,14 @@ export function RoomPopup({ bridge, takeFocus, destinationLabel, minimized = fal
       workspace.style.setProperty('--rp-fit', String(fitZoom(window.innerWidth, window.innerHeight)));
       const canvas = workspace.querySelector('[data-testid="floor-map"]')?.getBoundingClientRect();
       // The directory's tab sits on the workspace edge on the inline-start side, so that side keeps 48 px clear.
-      // While a route plays, the caption and scrubber strips stay uncovered: the card's room ends above them.
-      const strips = [...workspace.querySelectorAll('.route-captions,.route-scrubber')].map(strip => strip.getBoundingClientRect().top - space.top);
-      // The docked directions panel lies over the start side of the map, outside the workspace's own elements: the card's room starts after it.
-      const dock = document.querySelector('.search-layer[data-open][data-docked] .place-panel')?.getBoundingClientRect();
-      const [docked, inlineStart] = dock && dock.width > 1 ? [true, rtl ? space.right - dock.left : dock.right - space.left] : [false, 0];
-      const start = Math.max(48, docked ? inlineStart : 0);
+      // While a route is shown, the route card (in Low reach the caption strip and the bar) stays uncovered: the card's room ends above it.
+      const strips = [...workspace.querySelectorAll('.route-card,.route-captions,.route-scrubber')].map(strip => strip.getBoundingClientRect().top - space.top);
+      const start = 48;
       bridge.bounds = { left: rtl ? 0 : start, top: 0, right: space.width - (rtl ? start : 0), bottom: Math.min(space.height, ...strips) };
       // The search bar, the bottom row, the edge controls and the open panel: the card is placed off them. The bar and Low reach stand outside the workspace.
       const rects = (selector: string) => [...document.querySelectorAll(selector)].filter(item => item.checkVisibility?.({ visibilityProperty: true }) !== false)
         .map(item => item.getBoundingClientRect()).filter(r => r.width > 1 && r.height > 1).map(r => ({ left: r.left - space.left, top: r.top - space.top, right: r.right - space.left, bottom: r.bottom - space.top }));
-      const bar = rects('.search-bar'); const row = rects('.quick-places,.map-floor-switch,.qa-button,.lr-toggle'); const zoom = rects('.map-control-stack');
+      const bar = rects('.search-bar'); const row = rects('.route-card,.quick-places,.map-floor-switch,.qa-button,.lr-toggle'); const zoom = rects('.map-control-stack');
       bridge.avoid = [...bar, ...row, ...zoom, ...rects('.search-layer[data-open] .place-panel')];
       // Where a card that no side of its block can hold (the block is off screen) is clamped: between the bar and the bottom row, beside the zoom buttons.
       const { left, top, right, bottom } = bridge.bounds;

@@ -38,18 +38,18 @@ async function openFlow(reduced = false) {
   const destination = rooms.find(room => room.code === 'F-23')!.id;
   fireEvent.change(screen.getByTestId('destination-select'), { target: { value: destination } });
   fireEvent.click(await screen.findByTestId('transition-choice-escalator'));
-  await waitFor(() => expect(screen.getByTestId('route-status').className).toContain('ok'));
+  await waitFor(() => expect(screen.getByTestId('route-card').className).toContain('ok'));
   const run = (until: () => boolean) => { for (let i = 0; i < 20000 && !until(); i++) { now += 20; act(() => tick(now)); if (screen.queryByTestId('floor-notice')) act(() => { fireEvent.keyDown(window, { key: 'Enter' }); }); } };
   return { run, destination, rooms };
 }
 const phase = () => (window as unknown as { __playback: { phase: () => string } }).__playback.phase();
 
-it('pulses the destination while playing and after arrival, and stops on reset', async () => {
+it('pulses the destination while playing and after arrival, and stops on Done', async () => {
   const { run, destination } = await openFlow();
   expect(browser.map.pulseId).toBe(destination); expect(browser.map.reducedMotion).toBe(false);
   run(() => phase() === 'complete');
   expect(browser.map.playbackPhase).toBe('complete'); expect(browser.map.pulseId).toBe(destination);
-  fireEvent.click(screen.getByTestId('reset-kiosk'));
+  fireEvent.click(screen.getByTestId('route-toggle')); // Done
   expect(browser.map.pulseId ?? null).toBeNull();
 });
 

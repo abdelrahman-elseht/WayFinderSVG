@@ -41,7 +41,7 @@ async function openFlow(language: 'en' | 'ar' = 'en') {
   if (language === 'ar') fireEvent.click(otherLanguage());
   fireEvent.change(screen.getByTestId('destination-select'), { target: { value: rooms.find(room => room.code === 'F-23')!.id } });
   fireEvent.click(await screen.findByTestId('transition-choice-escalator'));
-  await waitFor(() => expect(screen.getByTestId('route-status').className).toContain('ok'));
+  await waitFor(() => expect(screen.getByTestId('route-card').className).toContain('ok'));
   const total = playback().duration();
   /** Advances playback by `ms` of fake time, in 20 ms frames, until `until` is true; returns whether it became true. */
   const run = (until: () => boolean, limit = total + 5000) => {
@@ -72,11 +72,11 @@ it('shows "Going to First Floor" at the ride start, pauses, and continues by its
 it('Pause and then Play continues the route from the same progress', async () => {
   const { run, total } = await openFlow();
   run(() => playback().progress() > 0.1, total);
-  fireEvent.click(screen.getByTestId('playback-toggle'));
+  fireEvent.click(screen.getByTestId('route-toggle'));
   expect(playback().phase()).toBe('paused');
   const at = playback().progress();
   expect(at).toBeGreaterThan(0.1);
-  fireEvent.click(screen.getByTestId('playback-toggle'));
+  fireEvent.click(screen.getByTestId('route-toggle'));
   expect(playback().phase()).toBe('playing'); expect(playback().progress()).toBeCloseTo(at, 5);
   run(() => playback().progress() > at, 500);
   expect(playback().progress()).toBeGreaterThan(at); expect(playback().progress()).toBeLessThan(at + 0.1);

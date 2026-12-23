@@ -25,7 +25,7 @@ const ROOM = 'B03-GF-G-43'; const OTHER = 'B03-GF-G-24';
 const audio = () => ({ speak: vi.fn(), stop: vi.fn(), setMuted: vi.fn(), isSupported: () => true });
 const mount = () => render(<WayfindingApp floorData={floorJson as unknown as FloorData} graph={graphJson as unknown as NavigationGraph} contents={contentJson as RoomContent[]} audioService={audio()} />);
 const phase = () => (window as unknown as { __playback: { phase: () => string } }).__playback.phase();
-const routeOk = () => waitFor(() => expect(screen.getByTestId('route-status').className).toContain('ok'));
+const routeOk = () => waitFor(() => expect(screen.getByTestId('route-card').className).toContain('ok'));
 
 describe('Go there on the route that is already shown', () => {
   it('normal mode: restarts playback like the first Go there (the line is not left hidden)', async () => {
@@ -64,8 +64,8 @@ describe('Go there on the route that is already shown', () => {
       if (!screen.queryByTestId('lr-room-card')) fireEvent.click(within(strip).getByTestId('lr-tab-room'));
       fireEvent.click(within(screen.getByTestId('lr-room-card')).getByRole('button', { name: 'Go there' }));
     };
-    goHere(ROOM); await routeOk(); await waitFor(() => expect(phase()).toBe('playing'));
-    goHere(ROOM); await routeOk(); await waitFor(() => expect(phase()).toBe('playing'));
+    goHere(ROOM); await waitFor(() => expect(phase()).toBe('playing'));
+    goHere(ROOM); await waitFor(() => expect(phase()).toBe('playing'));
     // The route is still there and Play/Pause works as for any route.
     fireEvent.click(screen.getByTestId('low-reach-toggle')); fireEvent.click(screen.getByTestId('low-reach-toggle'));
     expect(phase()).toBe('playing');

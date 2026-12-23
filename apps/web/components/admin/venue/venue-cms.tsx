@@ -99,10 +99,18 @@ export function VenueCmsProvider({ initial, rooms, drawing, children }: { initia
   const save = useCallback(() => submit('save'), [submit]); const publish = useCallback(() => submit('publish'), [submit]);
   useLeaveGuard(unsaved);
 
+  // A refused save or publish is remembered until the next one, so a missing category name stops being reported once both names are written.
+  const standing = useMemo(() => {
+    const named = new Set((draft.categories ?? []).flatMap(category => [category, ...category.groups]).filter(node => node.name.en.trim() && node.name.ar.trim()).map(node => node.id));
+    const rest = problems.filter(problem => !(problem.section === 'categories' && problem.field === 'name' && problem.id && named.has(problem.id)));
+    return rest.length === problems.length ? problems : rest;
+  }, [draft.categories, problems]);
+  const settled = problems.length > 0 && !standing.length;
+
   const value = useMemo<VenueCms>(() => ({
     draft, published: server.published, closures: server.closures, rooms, drawing, screens: server.screens, now: server.now, listeningSince: server.listeningSince, passwordIsShort: server.passwordIsShort,
-    edit, save, publish, accept, busy, unsaved, unpublished: draftText !== publishedText, problems, status, error,
-  }), [draft, server, rooms, drawing, edit, save, publish, accept, busy, unsaved, draftText, publishedText, problems, status, error]);
+    edit, save, publish, accept, busy, unsaved, unpublished: draftText !== publishedText, problems: standing, status: settled ? '' : status, error: settled ? '' : error,
+  }), [draft, server, rooms, drawing, edit, save, publish, accept, busy, unsaved, draftText, publishedText, standing, settled, status, error]);
   return <Context.Provider value={value}>{children}</Context.Provider>;
 }
 

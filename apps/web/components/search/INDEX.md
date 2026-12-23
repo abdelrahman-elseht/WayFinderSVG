@@ -12,4 +12,6 @@ The main screen's search field and the panel under it (kiosk; the phone has its 
 - `useRoving.ts`: arrow, Home and End keys for a row with one Tab stop.
 - `search.css`: the tokens and layout of the main screen, including the bottom row and the part of the map the view is framed in (`.map-free`, used by `../map-render/freeArea.ts`).
 
+While a route is shown the search field is hidden and `../route-card/` takes the bottom of the screen.
+
 Categories come from `../../lib/place-categories.ts`, the thumbnail's picture and crop from `../../lib/place-thumb.ts`.

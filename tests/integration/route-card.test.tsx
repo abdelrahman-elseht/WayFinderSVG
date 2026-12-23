@@ -1,0 +1,124 @@
+// @vitest-environment jsdom
+// Covers apps/web/components/route-card/ (D164) inside WayfindingApp.tsx: what the card says, All steps, the notes of a partial route,
+// no route, arrival with Done and Play again, captions off and Arabic.
+import React from 'react';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import type { FloorData, NavigationGraph, RoomContent } from '@wayfinding/map-engine';
+import { WayfindingApp } from '../../apps/web/components/WayfindingApp';
+import { a11yStore } from '../../apps/web/components/a11y/a11y-store';
+import { validateFloorBundle } from '@wayfinding/map-engine';
+import gfGraph from '../../data/buildings/B03/GF.graph.json';
+import { syntheticCorner } from '../fixtures/routing';
+import floorJson from '../../data/buildings/B03/GF.json';
+import contentJson from '../../content/B03/GF.json';
+import { otherLanguage } from '../fixtures/main-screen';
+
+vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn(), replace: vi.fn() }) }));
+vi.mock('next/dynamic', () => ({ default: () => () => <div /> }));
+
+let tick: FrameRequestCallback = () => {};
+let now = 0;
+beforeEach(() => {
+  now = 0;
+  vi.spyOn(performance, 'now').mockImplementation(() => now);
+  vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => { tick = callback; return 1; });
+  vi.stubGlobal('cancelAnimationFrame', () => {});
+  vi.stubGlobal('matchMedia', () => ({ matches: false }));
+  globalThis.ResizeObserver = class { observe() {} unobserve() {} disconnect() {} } as unknown as typeof ResizeObserver;
+});
+afterEach(() => { cleanup(); vi.restoreAllMocks(); vi.unstubAllGlobals(); a11yStore.set({ reducedMotion: false, captions: true }); });
+
+const playback = () => (window as unknown as { __playback: { phase(): string; duration(): number } }).__playback;
+const run = (ms: number) => { now = ms; act(() => tick(now)); };
+const card = () => screen.getByTestId('route-card');
+const choose = (id: string) => fireEvent.change(screen.getByTestId('destination-select'), { target: { value: id } });
+const current = () => card().querySelector('[data-testid=route-captions] .caption-current')!.textContent;
+const audio = () => ({ speak: vi.fn(), stop: vi.fn(), setMuted: vi.fn(), isSupported: () => true });
+
+/** The real Ground Floor, where a route has several steps. */
+function ground(code: string) {
+  const bundle = validateFloorBundle(structuredClone(floorJson), structuredClone(gfGraph), structuredClone(contentJson), { allowUnsafeGeometry: true });
+  render(<WayfindingApp floorData={bundle.floorData} graph={bundle.graph} contents={bundle.contents as RoomContent[]} floorBundles={[bundle]} audioService={audio()} />);
+  const room = bundle.floorData.rooms.find(item => item.code === code)!;
+  choose(room.id);
+  return room;
+}
+
+function corner(edit: (graph: NavigationGraph) => void = () => {}, rooms: (floor: FloorData) => void = () => {}) {
+  const floor = structuredClone(floorJson) as unknown as FloorData;
+  const graph = syntheticCorner();
+  graph.edges[1].pathType = 'corridor';
+  graph.navigableAreas = [[[-1, -1], [11, -1], [11, 11], [-1, 11]]];
+  floor.kiosks[0].nodeId = 'a'; floor.kiosks[0].status = 'confirmed'; floor.rooms[0].doorNodeId = 'c';
+  edit(graph); rooms(floor);
+  render(<WayfindingApp floorData={floor} graph={graph} contents={contentJson as RoomContent[]} audioService={audio()} />);
+  choose(floor.rooms[0].id);
+  return floor;
+}
+
+it('shows the place, the step number, the current and the next step, and keeps All steps closed until asked', () => {
+  const room = ground('G-05');
+  const steps = [...screen.getByTestId('route-steps').querySelectorAll('li')].map(item => item.textContent);
+  expect(card().querySelector('.route-meta')!.textContent).toContain(`To ${room.name.en}`);
+  expect(screen.getByTestId('route-step-number').textContent).toBe(`Step 1 of ${steps.length}`);
+  expect(current()).toBe(steps[0]);
+  expect(card().querySelector('[data-testid=route-captions] .caption-next')!.textContent).toBe(`Then:${steps[1]}`);
+  expect(screen.getByTestId('route-all').hidden).toBe(true);
+  const opener = screen.getByRole('button', { name: 'All steps' });
+  expect(opener.getAttribute('aria-expanded')).toBe('false');
+  fireEvent.click(opener);
+  expect(screen.getByTestId('route-all').hidden).toBe(false); expect(opener.getAttribute('aria-expanded')).toBe('true');
+  expect(screen.getByTestId('route-steps').querySelector('[aria-current=step]')!.textContent).toBe(steps[0]);
+  fireEvent.keyDown(screen.getByTestId('route-all'), { key: 'Escape' });
+  expect(screen.getByTestId('route-all').hidden).toBe(true); expect(document.activeElement).toBe(opener);
+});
+
+it('on arrival says so, offers Done and Play again, and Play again starts the route over', () => {
+  corner();
+  run(playback().duration() + 100);
+  expect(current()).toMatch(/^You have arrived/);
+  expect(card().hasAttribute('data-arrived')).toBe(true);
+  expect(screen.getByTestId('route-toggle').getAttribute('aria-label')).toBe('Done');
+  expect(screen.queryByTestId('route-end')).toBeNull();
+  fireEvent.click(screen.getByTestId('route-replay'));
+  expect(playback().phase()).toBe('playing'); expect(screen.getByTestId('route-step-number').textContent).toContain('Step 1 of');
+});
+
+it('without captions keeps the place, the step number and the buttons, with no step sentences', () => {
+  a11yStore.set({ captions: false });
+  corner();
+  expect(screen.queryByTestId('route-captions')).toBeNull();
+  expect(screen.getByTestId('route-step-number')).toBeTruthy();
+  for (const id of ['route-toggle', 'whole-map-toggle', 'route-end', 'route-all-steps', 'route-scrubber']) expect(within(card()).getByTestId(id)).toBeTruthy();
+});
+
+it('speaks Arabic and lays the card out right to left', () => {
+  corner();
+  fireEvent.click(otherLanguage());
+  expect(card().getAttribute('dir')).toBe('rtl');
+  expect(card().querySelector('.route-meta')!.textContent).toContain('إلى');
+  expect(screen.getByTestId('route-step-number').textContent).toMatch(/^الخطوة 1 من \d+$/);
+  expect(screen.getByTestId('route-end').textContent).toBe('إنهاء');
+});
+
+it('says there is no route, with End and no playback', () => {
+  corner(graph => { graph.edges.splice(1); });
+  expect(card().classList.contains('failed')).toBe(true);
+  expect(card().textContent).toContain('Route unavailable');
+  expect(screen.queryByTestId('route-scrubber')).toBeNull(); expect(screen.queryByTestId('route-toggle')).toBeNull();
+  fireEvent.click(screen.getByTestId('route-end'));
+  expect(screen.queryByTestId('route-card')).toBeNull();
+});
+
+it('keeps the bilingual partial-route note on the card without opening anything, and never says arrived', () => {
+  corner(() => {}, floor => { floor.rooms[0].navigationPartial = true; floor.rooms[0].navigationNote = { en: 'Mapped approach only', ar: 'المدخل الموضح فقط' }; });
+  const note = screen.getByTestId('partial-route-note');
+  expect(note.closest('.route-all')).toBeNull();
+  expect(note.textContent!.length).toBeGreaterThan(20);
+  const english = note.textContent;
+  run(playback().duration() + 100);
+  expect(card().querySelector('[data-testid=route-captions]')!.textContent).not.toMatch(/You have arrived/);
+  fireEvent.click(otherLanguage());
+  expect(screen.getByTestId('partial-route-note').textContent).not.toBe(english);
+});

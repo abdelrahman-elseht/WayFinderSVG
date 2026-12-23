@@ -1,6 +1,6 @@
 /* Owns: the main screen's frame (design 1A): the search bar at the top, the panel under it, the bottom row (accessibility and Low reach at the start,
    quick places in the middle, floor switch at the end) and the part of the map the view keeps clear of them. Sizes, gaps and type are the tokens below. */
-:root{--bar-gap:16px;--bar-w:900px;--bar-h:80px;--dock-w:400px;--dock-real:min(calc(var(--dock-w) * var(--a11y-text,1)),40vw);--bar-fs:clamp(16px,1.2vw,22px);--row-fs:18px;--meta-fs:15px;--pic:48px;--pic-w:84px;--pic-h:68px;--cat-w:240px;--tile-w:300px;--thumb-near:#C6D1E3;--panel-gap:12px;--chip-pad:20px;--drop-w:260px;--panel-h:820px;--name-lh:1.6;--spill:calc(var(--bar-gap) * -3);--shadow:0 8px 28px color-mix(in srgb,var(--sel) 18%,transparent);--bottom-h:calc(max(72px,72px * min(var(--k,1),1.6)) + 16px * var(--a11y-text,1) + var(--lr-g,12px) * 3)}
+:root{--bar-gap:16px;--bar-w:900px;--bar-h:80px;--bar-fs:clamp(16px,1.2vw,22px);--row-fs:18px;--meta-fs:15px;--pic:48px;--pic-w:84px;--pic-h:68px;--cat-w:240px;--tile-w:300px;--thumb-near:#C6D1E3;--panel-gap:12px;--chip-pad:20px;--drop-w:260px;--panel-h:820px;--name-lh:1.6;--spill:calc(var(--bar-gap) * -3);--shadow:0 8px 28px color-mix(in srgb,var(--sel) 18%,transparent);--bottom-h:calc(max(72px,72px * min(var(--k,1),1.6)) + 16px * var(--a11y-text,1) + var(--lr-g,12px) * 3)}
 .search-layer{position:absolute;inset-inline:var(--bar-gap);inset-block:var(--bar-gap) var(--panel-bottom,var(--bottom-h));z-index:60;display:flex;flex-direction:column;align-items:center;pointer-events:none;font-family:var(--font-ui)}
 .search-bar{box-sizing:border-box;width:min(var(--bar-w),100%);min-height:var(--bar-h);display:flex;align-items:stretch;gap:var(--sel-gap);padding:calc(var(--sel-gap) * 2);border-radius:var(--radius);background:var(--white);box-shadow:var(--shadow);pointer-events:auto}
 .search-open,.search-all{display:flex;align-items:center;gap:var(--bar-gap);min-height:var(--touch);border-radius:calc(var(--radius) - var(--sel-gap));font-weight:400;font-size:calc(var(--bar-fs) * var(--a11y-text,1));line-height:1.3;text-align:start}
@@ -20,7 +20,6 @@
 .place-panel:has(.room-directory){height:min(100%,var(--panel-h))}
 @media(min-width:1181px),(orientation:portrait) and (min-width:901px){:root{--bar-w:1000px}}
 @media(min-width:1600px){:root{--bar-w:1100px}}
-.search-layer[data-docked] .place-panel{inset-inline-start:0;width:min(calc(var(--dock-real) / var(--a11y-text,1)),100%)}
 .place-panel>*{flex:none}
 .place-panel .search-box{min-height:var(--touch);border:2px solid var(--brand);border-radius:var(--radius);background:var(--white);padding:var(--sel-gap);padding-inline-start:var(--bar-gap);gap:var(--sel-gap)}
 .place-panel .search-box input{flex:1;min-width:0;height:var(--touch);font-size:calc(var(--row-fs))}
@@ -94,7 +93,7 @@
 /* Up to 900 px the floor switch still shares the tiles' row, at its end, with the quick places above; under 600 px it takes its own row above them. */
 @media(max-width:900px){.wayfinding-app:not([data-low-reach],[data-phone]) .map-control-stack{inset-block-start:40%}}
 /* The open panel reaches over the zoom buttons here: they step aside, not half covered and still in the Tab order. */
-@media(max-width:1180px){.wayfinding-app:has(.search-layer[data-open]:not([data-docked])) .map-control-stack{visibility:hidden}}
+@media(max-width:1180px){.wayfinding-app:has(.search-layer[data-open]) .map-control-stack{visibility:hidden}}
 @media(min-width:600px) and (max-width:800px){
   .wayfinding-app:not([data-low-reach],[data-phone]) .quick-phone{bottom:calc(var(--tile-h) + var(--lr-g,12px) * 2)}
   .wayfinding-app:not([data-low-reach],[data-phone]){--bottom-h:calc(var(--tile-h) * 2 + var(--lr-g,12px) * 3)}
@@ -106,21 +105,21 @@
 }
 /* Where the rows stack, the open panel may lie over the quick places, which are then hidden and out of reach, so the list keeps its height. */
 @media(max-width:900px), (max-width:1180px) and (max-height:1000px){
-  .wayfinding-app:not([data-low-reach],[data-phone]) .search-layer[data-open]:not([data-docked]){--panel-bottom:calc(var(--tile-h) + var(--lr-g,12px) * 2)}
-  .wayfinding-app:not([data-low-reach],[data-phone]):has(.search-layer[data-open]:not([data-docked])) :is(.quick-wide,.quick-phone){visibility:hidden}
+  .wayfinding-app:not([data-low-reach],[data-phone]) .search-layer[data-open]{--panel-bottom:calc(var(--tile-h) + var(--lr-g,12px) * 2)}
+  .wayfinding-app:not([data-low-reach],[data-phone]):has(.search-layer[data-open]) :is(.quick-wide,.quick-phone){visibility:hidden}
 }
 @media(max-width:599px){
-  .wayfinding-app:not([data-low-reach],[data-phone]) .search-layer[data-open]:not([data-docked]){--panel-bottom:calc(var(--tile-h) * 2 + var(--lr-g,12px) * 3)}
+  .wayfinding-app:not([data-low-reach],[data-phone]) .search-layer[data-open]{--panel-bottom:calc(var(--tile-h) * 2 + var(--lr-g,12px) * 3)}
 }
 @media(min-width:901px) and (max-width:1400px){
-  html[data-a11y-text] .wayfinding-app:not([data-low-reach],[data-phone]) .search-layer[data-open]:not([data-docked]){--panel-bottom:calc(var(--tile-h) + var(--lr-g,12px) * 2)}
-  html[data-a11y-text] .wayfinding-app:not([data-low-reach],[data-phone]):has(.search-layer[data-open]:not([data-docked])) .quick-wide{visibility:hidden}
+  html[data-a11y-text] .wayfinding-app:not([data-low-reach],[data-phone]) .search-layer[data-open]{--panel-bottom:calc(var(--tile-h) + var(--lr-g,12px) * 2)}
+  html[data-a11y-text] .wayfinding-app:not([data-low-reach],[data-phone]):has(.search-layer[data-open]) .quick-wide{visibility:hidden}
 }
 /* With enlarged text the switch and the tiles no longer fit side by side up to 900 px. */
 @media(max-width:900px){
   html[data-a11y-text] .wayfinding-app:not([data-low-reach],[data-phone]) .map-floor-switch{margin-bottom:calc(var(--tile-h) + var(--lr-g,12px));align-self:center}
   html[data-a11y-text] .wayfinding-app:not([data-low-reach],[data-phone]){--bottom-h:calc(var(--tile-h) * (2 + var(--a11y-text,1)) + var(--lr-g,12px) * 3)}
-  html[data-a11y-text] .wayfinding-app:not([data-low-reach],[data-phone]) .search-layer[data-open]:not([data-docked]){--panel-bottom:calc(var(--tile-h) * 2 + var(--lr-g,12px) * 3)}
+  html[data-a11y-text] .wayfinding-app:not([data-low-reach],[data-phone]) .search-layer[data-open]{--panel-bottom:calc(var(--tile-h) * 2 + var(--lr-g,12px) * 3)}
 }
 @media(max-width:800px){
   html[data-a11y-text] .wayfinding-app:not([data-low-reach],[data-phone]) .quick-phone{bottom:calc(var(--tile-h) * 2 + var(--lr-g,12px) * 3)}
@@ -128,8 +127,8 @@
 }
 /* Narrow, short and enlarged: the open panel also lies over the floor switch (it has its own floor choice), so a row of places shows. */
 @media(max-width:900px) and (max-height:900px){
-  html[data-a11y-text] .wayfinding-app:not([data-low-reach],[data-phone]) .search-layer[data-open]:not([data-docked]){--panel-bottom:calc(var(--tile-h) + var(--lr-g,12px) * 2)}
-  html[data-a11y-text] .wayfinding-app:not([data-low-reach],[data-phone]):has(.search-layer[data-open]:not([data-docked])) .map-floor-switch{visibility:hidden}
+  html[data-a11y-text] .wayfinding-app:not([data-low-reach],[data-phone]) .search-layer[data-open]{--panel-bottom:calc(var(--tile-h) + var(--lr-g,12px) * 2)}
+  html[data-a11y-text] .wayfinding-app:not([data-low-reach],[data-phone]):has(.search-layer[data-open]) .map-floor-switch{visibility:hidden}
 }
 /* Enlarged text on a short screen: the panel's parts give up space, keeping a 56 px touch height, so a row of places and "Change" both show. */
 @media(max-height:900px){
@@ -137,23 +136,9 @@
 }
 /* There the floor choice also keeps to the field's line. */
 @media(max-height:900px) and (min-width:600px){
-  html[data-a11y-text] .search-layer:not([data-docked]) .place-panel .search-box{flex-wrap:nowrap}
-  html[data-a11y-text] .search-layer:not([data-docked]) .place-panel .floor-drop{order:0;flex-basis:auto}
-  html[data-a11y-text] .search-layer:not([data-docked]) .place-panel .search-box input{flex-basis:0}
-}
-/* A route's directions stand at the start side: the map's view and the bottom row's route controls keep clear of them. */
-.wayfinding-app:not([data-low-reach],[data-phone]):has(.search-layer[data-open][data-docked]) .map-canvas :is(.map-free,.map-fallback,.map-loading){inset-block-start:0;inset-inline-start:calc(var(--dock-real) + var(--bar-gap) * 2)}
-.wayfinding-app:not([data-low-reach],[data-phone]):has(.search-layer[data-open][data-docked]) .route-dock{padding-inline-start:max(0px,calc(var(--dock-real) + var(--bar-gap) * 2 - var(--qa-gutter)))}
-/* The directions scroll under the search field, which stays. */
-.search-layer[data-docked] .place-panel>.navigation-panel{flex:1 1 auto;min-height:0;max-height:none;overflow-y:auto;overscroll-behavior:contain}
-@media(min-height:900px){
-  .search-layer[data-docked] .place-panel .search-box{flex-wrap:wrap}
-  .search-layer[data-docked] .place-panel .search-box input{flex-basis:calc(100% - var(--touch) * 3)}
-  .search-layer[data-docked] .place-panel .floor-drop{order:1;flex-basis:100%}
-}
-@media(max-width:1180px){
-  .wayfinding-app:not([data-low-reach],[data-phone]) .search-layer[data-open][data-docked]{--panel-bottom:calc(var(--tile-h) + var(--lr-g,12px) * 2)}
-  .wayfinding-app:not([data-low-reach],[data-phone]):has(.search-layer[data-open][data-docked]) .route-dock{padding-inline-start:calc(var(--dock-real) + var(--bar-gap))}
+  html[data-a11y-text] .place-panel .search-box{flex-wrap:nowrap}
+  html[data-a11y-text] .place-panel .floor-drop{order:0;flex-basis:auto}
+  html[data-a11y-text] .place-panel .search-box input{flex-basis:0}
 }
 /* A short wide screen: smaller thumbnails and names, so that three rows of places show. */
 @media(min-width:901px) and (max-height:800px){:root{--pic-w:64px;--pic-h:52px;--row-fs:16px;--name-lh:1.5;--meta-fs:14px}}
@@ -190,6 +175,9 @@
 .cat-list{flex:1;min-width:0;display:flex;gap:var(--sel-gap);overflow-x:auto;scrollbar-width:none}
 .cat-tab,.cat-children button,.cat-more{flex:none;min-height:var(--touch);min-width:var(--touch);border-radius:var(--radius);background:var(--brand-soft);color:var(--brand-navy);font-family:var(--font-ui);font-weight:700;white-space:nowrap}
 .cat-tab{padding-inline:var(--chip-pad);font-size:var(--row-fs)}
+/* A name longer than the row: the tab is never wider than the row, and the name takes two lines. The whole name stays the accessible name. */
+.cat-tab{max-width:100%;white-space:normal}
+.cat-name{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
 .cat-more{display:grid;place-items:center}
 .cat-children{display:flex;flex-wrap:wrap;gap:var(--sel-gap);margin-block-end:var(--panel-gap)}
 .cat-children button{padding-inline:var(--panel-gap);font-size:var(--meta-fs)}

@@ -46,6 +46,7 @@ async function walk(page: Page): Promise<string[]> {
 test('a route between floors moves to a phone and matches the screen step for step', async ({ page, browser }) => {
   await publish(page); await page.setViewportSize({ width: 1920, height: 1080 }); await routeOnScreen(page, 'B03-01-F-31', 'elevator');
   const code = page.getByTestId('qr-code'); await expect(code).toBeVisible({ timeout: 30_000 }); expect((await code.boundingBox())!.width).toBeGreaterThan(200); await page.waitForTimeout(800); await shot(page, 'screen-handoff');
+  await page.getByTestId('route-all-steps').click(); // the written list is closed at first (D164)
   const steps = (await page.getByTestId('route-steps').locator('li').allInnerTexts()).map(text => text.split('\n')[0]); /* the arrival note is a second line, under the step */ const address = (await code.getAttribute('data-qr'))!; expect(address.startsWith(`${BASE}/r?`)).toBe(true); await page.close();
   const context = await newPhone(browser); const phone = await context.newPage(); const errors: string[] = []; phone.on('pageerror', error => errors.push(error.message));
   await phone.goto(address.replace(BASE, PHONE)); await ready(phone); expect(await walk(phone)).toEqual(steps); await phone.waitForTimeout(800); await shot(phone, 'phone-arrived');

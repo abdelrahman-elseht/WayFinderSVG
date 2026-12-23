@@ -48,6 +48,13 @@ describe('a11y CSS tokens', () => {
     // 0, 50% and 100% are shapes, not sizes; anything else in percent is a token too.
     expect((css.match(/[\d.]+%/g) ?? []).filter(value => !['0%', '50%', '100%'].includes(value))).toEqual([]);
   });
+  it('route-card.css (D164) keeps colours, font stacks, px font sizes and durations in its :root token block', () => {
+    const css = stripRoot(fs.readFileSync(path.resolve('apps/web/components/route-card/route-card.css'), 'utf8'));
+    expect(css.match(/#[0-9a-fA-F]{3,8}\b|rgba?\(|hsla?\(/g) ?? []).toEqual([]);
+    expect(css.match(/font-family\s*:(?!\s*var\()[^;}]+/g) ?? []).toEqual([]);
+    expect(css.match(/font-size\s*:\s*[\d.]+px/g) ?? []).toEqual([]);
+    expect(css.match(/[\d.]+m?s\b/g) ?? []).toEqual([]);
+  });
   it('gallery.css (the card\'s pictures and videos and their large view) keeps colours, font stacks, px font sizes and durations in its :root token block', () => {
     const css = stripRoot(fs.readFileSync(path.resolve('apps/web/components/room-popup/gallery.css'), 'utf8'));
     expect(css.match(/#[0-9a-fA-F]{3,8}\b|rgba?\(|hsla?\(/g) ?? []).toEqual([]);
