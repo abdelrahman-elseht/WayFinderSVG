@@ -40,10 +40,11 @@ describe('language switch', () => {
     fireEvent.click(ar); expect(app().dataset.language).toBe('ar'); // pressing the shown language changes nothing
     fireEvent.click(en); expect(app().dataset.language).toBe('en');
   });
-  it('is not on the page in Low reach, which keeps its own language button', () => {
+  it('is the only one on the page in Low reach, in the strip', () => {
     a11yStore.set({ lowReach: true }); mount();
-    expect(screen.queryByTestId('language-switch')).toBeNull();
-    expect(screen.getByTestId('lr-language')).toBeTruthy();
+    expect(screen.getAllByTestId('language-switch')).toHaveLength(1);
+    expect(screen.getByTestId('low-reach-strip').contains(screen.getByTestId('language-switch'))).toBe(true);
+    expect(screen.queryByTestId('lr-language')).toBeNull();
   });
 });
 
@@ -136,9 +137,10 @@ describe('the route card takes the screen', () => {
     await act(async () => { fireEvent.click(screen.getByTestId('route-end'), { detail: 0 }); });
     expect(document.activeElement).toBe(field());
   });
-  it('is not there in Low reach, which has its own route screen', async () => {
+  it('is the same card in Low reach, once, in the strip', async () => {
     mount(); await goThere(); act(() => { a11yStore.set({ lowReach: true }); });
-    expect(screen.queryByTestId('route-card')).toBeNull(); expect(screen.getByTestId('lr-play')).toBeTruthy();
+    expect(screen.getAllByTestId('route-card')).toHaveLength(1);
+    expect(screen.getByTestId('low-reach-strip').contains(screen.getByTestId('route-card'))).toBe(true); expect(screen.queryByTestId('lr-play')).toBeNull();
   });
 });
 

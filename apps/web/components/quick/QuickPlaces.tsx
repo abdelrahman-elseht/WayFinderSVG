@@ -22,8 +22,8 @@ export type QuickAsk = {
 function Question({ language, ask }: { language: Language; ask: QuickAsk }) {
   const label = useId(); const first = useRef<HTMLButtonElement>(null);
   // The bar is mounted twice (wide and phone layouts); focus() does nothing on the hidden one, and the second never takes it from the first.
-  useEffect(() => { if (ask.keyboard && !document.activeElement?.closest('.quick-ask')) first.current?.focus({ preventScroll: true }); }, [ask.keyboard]);
-  return <div className="quick-places quick-ask" role="group" aria-labelledby={label} dir={getDirection(language)} data-testid="quick-ask">
+  useEffect(() => { if (ask.keyboard && !document.activeElement?.closest('.quick-question')) first.current?.focus({ preventScroll: true }); }, [ask.keyboard]);
+  return <div className="quick-places quick-question" role="group" aria-labelledby={label} dir={getDirection(language)} data-testid="quick-ask">
     <p id={label} data-testid="quick-ask-sentence">{ask.sentence}</p>
     <button type="button" className="quick-ask-close" aria-label={t(language, 'quickAskClose')} data-testid="quick-ask-close" onClick={ask.onClose}><X size={24} aria-hidden="true" /></button>
     <div className="quick-ask-choices">{ask.choices.map((choice, at) => <button key={choice.id} ref={at ? undefined : first} type="button" className="quick-button" data-quiet={at ? '' : undefined} data-testid={`quick-ask-choice-${at}`} onClick={() => ask.onPick(choice.id)}>{choice.label}</button>)}</div>

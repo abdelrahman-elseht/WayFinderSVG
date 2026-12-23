@@ -1,0 +1,23 @@
+'use client';
+// Owns: one place as a button: its picture, name and code. The main search panel (PlacePanel.tsx)
+// and the Low reach search (../low-reach/FindPane.tsx) list places with it; each styles it under its own container.
+// Does not own: which places are listed, their order or what choosing one does.
+// Tests: tests/integration/place-panel.test.tsx, low-reach.test.tsx
+import type { Language, Room, RoomContent } from '@wayfinding/map-engine';
+import { roomName } from '../../lib/display-name';
+import { SignLabel } from '../a11y/AltText';
+import { PlaceThumb } from './PlaceThumb';
+
+export type PlaceRowData = Pick<Room, 'id' | 'code' | 'name' | 'category' | 'floorId' | 'contentRef' | 'centroid'> & { polygon?: Room['polygon'] };
+
+export function PlaceRow({ language, room, selected, onChoose, thumb, floorName, highlighted }: {
+  language: Language; room: PlaceRowData; selected: boolean; onChoose: (id: string) => void;
+  /** Absent: the list is out of sight, so nothing is loaded for it. */ thumb?: { content: RoomContent | undefined; floorRooms: readonly Room[] };
+  /** Said after the name when the list holds more than one floor. */ floorName?: string;
+  /** Low reach stepping is on this place. */ highlighted?: boolean;
+}) {
+  return <button type="button" data-room-id={room.id} data-highlight={highlighted || undefined} className={`directory-room ${selected ? 'active' : ''}`} aria-pressed={selected} onClick={() => onChoose(room.id)}>
+    {thumb && <PlaceThumb place={room} content={thumb.content} floorRooms={thumb.floorRooms} />}
+    <span className="room-text"><strong><SignLabel text={roomName(room, language)} language={language} /></strong><small><bdi>{room.code}</bdi></small>{floorName && <span className="sr-only">, {floorName}</span>}</span>
+  </button>;
+}

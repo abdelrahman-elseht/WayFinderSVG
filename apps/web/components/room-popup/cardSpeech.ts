@@ -81,7 +81,7 @@ export function wordStart(text: string, charIndex: number): number {
 }
 
 /**
- * Rewind target of the Low reach card (DockCard.tsx): the start of the sentence BEFORE the one being spoken; in the first sentence, the beginning (0).
+ * Rewind target of the Low reach card (DockedRoomCard.tsx): the start of the sentence BEFORE the one being spoken; in the first sentence, the beginning (0).
  */
 export function rewindTarget(sentenceStarts: readonly number[], charIndex: number): number {
   if (charIndex < 0) return 0;

@@ -1,6 +1,6 @@
 'use client';
 // Owns: the map pad and room stepper buttons of the Low reach strip (D036): pan up/down/left/right, zoom in/out, turn left/right and back to the
-// start view (a 3x3 grid), and Previous room / Next room / Select. A pad press makes one eased step (or an instant one under reduced motion), and a
+// start view (rows: turn and arrows, closer and further, whole map; D167), and Previous room / Next room / Select. A pad press makes one eased step (or an instant one under reduced motion), and a
 // button held down keeps moving smoothly (reduced motion: repeated instant steps). Keyboard Enter/Space is one step per press.
 // Does not own: moving the camera (../map-render/PadCamera.tsx through the PadBridge), room order (../../lib/room-stepping.ts), the highlight state
 // (useLowReach.ts) or the look (low-reach.css). No React state per press or per frame.
@@ -12,17 +12,17 @@ import { t } from '@wayfinding/i18n';
 import type { PadBridge } from '../map-render/padBridge';
 import { PAD_HOLD, type PadCommand } from '../map-render/padModel';
 
-type Cell = { command: PadCommand | 'home'; label: string; icon: LucideIcon; testId: string };
+type Cell = { command: PadCommand | 'home'; label: string; /** The words are on the button; the arrows speak for themselves. */ word?: boolean; icon: LucideIcon; testId: string };
 const cells = (language: Language): Cell[] => [
-  { command: 'rotate-left', label: t(language, 'lrRotateLeft'), icon: RotateCcw, testId: 'pad-rotate-left' },
+  { command: 'rotate-left', label: t(language, 'lrTurnLeft'), word: true, icon: RotateCcw, testId: 'pad-rotate-left' },
   { command: 'pan-up', label: t(language, 'lrPanUp'), icon: ChevronUp, testId: 'pad-up' },
-  { command: 'rotate-right', label: t(language, 'lrRotateRight'), icon: RotateCw, testId: 'pad-rotate-right' },
+  { command: 'rotate-right', label: t(language, 'lrTurnRight'), word: true, icon: RotateCw, testId: 'pad-rotate-right' },
   { command: 'pan-left', label: t(language, 'lrPanLeft'), icon: ChevronLeft, testId: 'pad-left' },
-  { command: 'home', label: t(language, 'resetView'), icon: LocateFixed, testId: 'pad-home' },
-  { command: 'pan-right', label: t(language, 'lrPanRight'), icon: ChevronRight, testId: 'pad-right' },
-  { command: 'zoom-out', label: t(language, 'zoomOut'), icon: Minus, testId: 'pad-zoom-out' },
   { command: 'pan-down', label: t(language, 'lrPanDown'), icon: ChevronDown, testId: 'pad-down' },
-  { command: 'zoom-in', label: t(language, 'zoomIn'), icon: Plus, testId: 'pad-zoom-in' },
+  { command: 'pan-right', label: t(language, 'lrPanRight'), icon: ChevronRight, testId: 'pad-right' },
+  { command: 'zoom-in', label: t(language, 'lrCloser'), word: true, icon: Plus, testId: 'pad-zoom-in' },
+  { command: 'zoom-out', label: t(language, 'lrFurther'), word: true, icon: Minus, testId: 'pad-zoom-out' },
+  { command: 'home', label: t(language, 'wholeMap'), word: true, icon: LocateFixed, testId: 'pad-home' },
 ];
 
 function PadButton({ cell, bridge, reduced, onHome }: { cell: Cell; bridge: PadBridge; reduced: boolean; onHome: () => void }) {
@@ -44,11 +44,11 @@ function PadButton({ cell, bridge, reduced, onHome }: { cell: Cell; bridge: PadB
       else bridge.hold(command);
     }, PAD_HOLD.delayMs);
   };
-  return <button type="button" className="lr-btn lr-pad-btn" data-testid={cell.testId} aria-label={cell.label} title={cell.label}
+  return <button type="button" className="lr-btn lr-pad-btn" data-testid={cell.testId} aria-label={cell.word ? undefined : cell.label} title={cell.word ? undefined : cell.label}
     onPointerDown={down} onPointerUp={stop} onPointerCancel={stop} onLostPointerCapture={stop} onContextMenu={event => event.preventDefault()}
     // A click with no pointer press (detail 0) is the keyboard: one step. A pointer click was already handled on pointerdown.
     onClick={event => { if (command === 'home') onHome(); else if (event.detail === 0) bridge.step(command, reduced); }}>
-    <cell.icon className="lr-icon" strokeWidth={2.5} aria-hidden="true" />
+    <cell.icon className="lr-icon" strokeWidth={2.5} aria-hidden="true" />{cell.word && <span>{cell.label}</span>}
   </button>;
 }
 

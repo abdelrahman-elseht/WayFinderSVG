@@ -180,3 +180,9 @@ omit that connector.
 - Low reach is still production's own version; its new design follows as an update.
 - Not checked on a real touch screen, with a screen reader, or on Windows. Checked mainly at 1920x1080 and 1080x1920; smaller windows are not reviewed.
 - While the "Going to First Floor" notice shows, the first tap on Pause or Continue may only close the notice.
+
+### Low reach (D-academy-4)
+
+- Not checked on the real kiosk, by touch or with a screen reader.
+- The lift names in the lift/escalator choice come from the floor data and show in English in Arabic ("Second Floor lift lobby").
+- A place without a photograph shows a crop of the drawing on its card, which can be mostly empty.

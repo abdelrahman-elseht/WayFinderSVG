@@ -25,15 +25,15 @@
 .search-clear,.search-close{flex:none;min-height:var(--touch);border-radius:calc(var(--radius) - var(--sel-gap));background:var(--brand-soft);color:var(--brand-navy);font-weight:700}
 .place-panel .search-box .search-clear{padding-inline:var(--bar-gap);font-size:calc(var(--meta-fs))}
 .place-panel .search-box .search-close{width:var(--touch);display:grid;place-items:center}
-.place-panel .directory-room .place-mark{background:none;border:0;padding:0;margin:0;color:inherit;font:inherit}
-.place-panel .directory-room{box-sizing:border-box;width:auto;min-width:0;max-height:none;display:flex;align-items:center;gap:var(--bar-gap);padding:calc(var(--sel-gap) * 2) calc(var(--bar-gap) * .75);border:1px solid var(--line);border-radius:var(--radius);color:var(--brand-navy)}
-@media(hover:hover){.place-panel .directory-room:not(.active):hover{background:var(--brand-soft)}}
-.place-panel .directory-room.active{background:var(--sel);color:var(--white)}
-.place-panel .directory-room:active{background:var(--sel-press);color:var(--white);scale:var(--sel-scale)}
-.place-panel .directory-room :is(.room-text small,.room-text bdi){color:inherit}
-.place-panel .directory-room .room-text{flex:1;min-width:0}
-.place-panel .room-text strong{font-size:calc(var(--row-fs));font-weight:700;line-height:1.3}
-.place-panel .room-text small{font-size:calc(var(--meta-fs))}
+:is(.place-panel,.lr-list) .directory-room .place-mark{background:none;border:0;padding:0;margin:0;color:inherit;font:inherit}
+:is(.place-panel,.lr-list) .directory-room{box-sizing:border-box;width:auto;min-width:0;max-height:none;display:flex;align-items:center;gap:var(--bar-gap);padding:calc(var(--sel-gap) * 2) calc(var(--bar-gap) * .75);border:1px solid var(--line);border-radius:var(--radius);color:var(--brand-navy)}
+@media(hover:hover){:is(.place-panel,.lr-list) .directory-room:not(.active):hover{background:var(--brand-soft)}}
+:is(.place-panel,.lr-list) .directory-room.active{background:var(--sel);color:var(--white)}
+:is(.place-panel,.lr-list) .directory-room:active{background:var(--sel-press);color:var(--white);scale:var(--sel-scale)}
+:is(.place-panel,.lr-list) .directory-room :is(.room-text small,.room-text bdi){color:inherit}
+:is(.place-panel,.lr-list) .directory-room .room-text{flex:1;min-width:0}
+:is(.place-panel,.lr-list) .room-text strong{font-size:calc(var(--row-fs));font-weight:700;line-height:1.3}
+:is(.place-panel,.lr-list) .room-text small{font-size:calc(var(--meta-fs))}
 .place-panel .empty-search{font-size:calc(var(--row-fs))}
 .place-panel .directory-footer{display:block;min-height:0;margin:var(--panel-gap) 0 0;padding:var(--sel-gap) 0 0;border-top:1px solid var(--line)}
 .place-panel .directory-footer p{font-size:calc(var(--meta-fs) * .85);color:var(--muted)}
@@ -59,7 +59,7 @@
 /* How many options are on: a quiet number beside the icon. */
 .wayfinding-app:not([data-phone]) .qa-button .qa-badge{position:static;min-width:0;height:auto;padding:0;border:0;border-radius:0;background:none;color:inherit;font-size:inherit;line-height:inherit}
 .wayfinding-app:not([data-low-reach],[data-phone]) :is(.lr-toggle,.qa-button) svg{width:calc(var(--pic) * .5);height:calc(var(--pic) * .5);flex:none}
-.wayfinding-app:not([data-low-reach],[data-phone]) :is(.lr-toggle,.qa-button):hover{background:var(--sel-hover);color:var(--white)}
+@media(hover:hover){.wayfinding-app:not([data-low-reach],[data-phone]) :is(.lr-toggle,.qa-button:not([data-active=true],[aria-expanded=true])):hover{background:var(--brand-soft)}}
 .wayfinding-app:not([data-low-reach],[data-phone]) .qa-button[aria-expanded=true]{background:var(--sel);color:var(--white)}
 .wayfinding-app:not([data-low-reach],[data-phone]) :is(.lr-toggle,.qa-button):active{background:var(--sel-press);color:var(--white);scale:var(--sel-scale)}
 .map-floor-switch{box-sizing:border-box;flex:none;display:flex;align-items:stretch;gap:var(--sel-gap);min-height:var(--tile-h,56px);padding:calc(var(--sel-gap) * 2);border-radius:var(--radius);background:var(--white);box-shadow:var(--shadow);font-family:var(--font-ui)}
@@ -182,7 +182,7 @@
 .cat-children button{padding-inline:var(--panel-gap);font-size:var(--meta-fs)}
 @media(hover:hover){:is(.cat-tab,.cat-children button,.cat-more):not([aria-selected=true],[aria-pressed=true]):hover{background:var(--brand-soft)}}
 .cat-tab[aria-selected=true],.cat-children button[aria-pressed=true]{background:var(--sel);color:var(--white)}
-.place-panel :is(.cat-tab,.cat-children button):focus-visible{outline-offset:calc(var(--sel-ring) * -1)}
+:is(.place-panel,.lr-browse) :is(.cat-tab,.cat-children button):focus-visible{outline-offset:calc(var(--sel-ring) * -1)}
 /* The places scroll inside; while there is more below, the last of them fades into the panel's white. */
 .place-panel .room-directory{position:relative;display:block;max-height:none;flex:1 1 auto;min-height:calc(var(--pic-h) + var(--panel-gap) * 2);margin:0;padding:0;overflow-y:auto;overscroll-behavior:contain;background:none}
 .place-panel .room-directory[data-more]{mask-image:linear-gradient(#000 calc(100% - var(--panel-gap) * 3),transparent)}
@@ -199,8 +199,8 @@
 .thumb-map{display:block;background:var(--brand-soft)}
 .thumb-map polygon{fill:var(--thumb-near);stroke:var(--white);stroke-width:4}
 .thumb-map :is(polygon[data-self],circle){fill:var(--sel)}
-.place-panel .directory-room{min-height:calc(var(--pic-h) + var(--panel-gap))}
-.place-panel .room-text strong{line-height:var(--name-lh);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:normal}
+:is(.place-panel,.lr-list) .directory-room{min-height:calc(var(--pic-h) + var(--panel-gap))}
+:is(.place-panel,.lr-list) .room-text strong{line-height:var(--name-lh);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:normal}
 /* The floor choice in the field. */
 .floor-drop{position:relative;flex:none;font-family:var(--font-ui)}
 .place-panel .floor-drop-button{display:flex;align-items:center;gap:var(--sel-gap);min-height:var(--touch);width:100%;padding-inline:var(--panel-gap);border-radius:calc(var(--radius) - var(--sel-gap));background:var(--brand-soft);color:var(--brand-navy);font-weight:700;font-size:var(--meta-fs);white-space:nowrap}

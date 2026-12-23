@@ -32,12 +32,12 @@ const wheelchair = () => act(() => { a11yStore.toggleCard('wheelchair'); });
 const go = () => fireEvent.change(screen.getByTestId('destination-select'), { target: { value: F11 } });
 // The wheelchair card also turns Low reach on, where the route is shown in the strip and not in the route card.
 const shown = () => document.querySelector('.wayfinding-app')!.textContent ?? '';
-const dialog = () => screen.queryByTestId('transition-choice-dialog');
+const dialog = () => screen.queryByTestId('way-choice');
 
 describe('lift rule', () => {
   it('without the card the visitor is asked, also in Low reach alone', async () => {
     mount(); act(() => { a11yStore.set({ lowReach: true }); }); go();
-    expect(await screen.findByTestId('transition-choice-dialog')).toBeTruthy();
+    expect(await screen.findByTestId('way-choice')).toBeTruthy();
   });
   it('with the card the route takes the lift without asking, and switching the card off does not ask in the middle of it', async () => {
     mount(); wheelchair(); go();
@@ -47,7 +47,7 @@ describe('lift rule', () => {
     expect(shown()).toMatch(/Take the elevator/i); expect(dialog()).toBeNull(); expect(shown()).not.toMatch(/Take the escalator/i);
   });
   it('closes the open question when the card is turned on', async () => {
-    mount(); go(); await screen.findByTestId('transition-choice-dialog');
+    mount(); go(); await screen.findByTestId('way-choice');
     wheelchair();
     await waitFor(() => expect(shown()).toMatch(/Take the elevator/i));
     expect(dialog()).toBeNull(); expect(shown()).not.toMatch(/Take the escalator/i);

@@ -18,7 +18,8 @@ vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn(), replace: 
 vi.mock('next/dynamic', () => ({ default: () => () => <div /> }));
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 
-function mount({ hideSecondToilets = false } = {}) {
+// With `slow` the Second Floor's graph is fetched when it is chosen, and arrives when the returned function is called.
+function mount({ hideSecondToilets = false, slow = false } = {}) {
   vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener() {}, removeEventListener() {} }));
   vi.stubGlobal('requestAnimationFrame', () => 1); vi.stubGlobal('cancelAnimationFrame', () => {});
   globalThis.ResizeObserver = class { observe() {} unobserve() {} disconnect() {} } as unknown as typeof ResizeObserver;
@@ -26,9 +27,13 @@ function mount({ hideSecondToilets = false } = {}) {
     .map(([floor, graph, content], at) => validateFloorBundle(structuredClone(floor), structuredClone(graph), structuredClone(content), { allowUnsafeGeometry: at < 2 }));
   // A hidden room is never offered: a name the listing rules hide takes the Second Floor toilets out, for the two-choice question.
   if (hideSecondToilets) for (const room of bundles[2].floorData.rooms) if (['B03-02-S-06', 'B03-02-S-07'].includes(room.id)) room.name = { en: 'Store', ar: 'مخزن' };
-  render(<WayfindingApp floorData={bundles[0].floorData} graph={bundles[0].graph} contents={bundles[0].contents as RoomContent[]} floorBundles={bundles}
+  let arrive = () => {};
+  if (slow) vi.stubGlobal('fetch', vi.fn((input: RequestInfo | URL) => String(input).includes('/api/navigation/02') ? new Promise<Response>(resolve => { arrive = () => resolve(new Response(JSON.stringify({ revision: 'r2', bundle: bundles[2] }), { status: 200 })); }) : Promise.resolve(new Response(null, { status: 204 }))));
+  const directories = slow ? bundles.map((bundle, at) => ({ floor: bundle.floorData.floor, rooms: bundle.floorData.rooms, kiosks: bundle.floorData.kiosks, navigationDefaults: bundle.floorData.navigationDefaults, revision: `r${at}` })) : undefined;
+  render(<WayfindingApp floorData={bundles[0].floorData} graph={bundles[0].graph} contents={bundles[0].contents as RoomContent[]} floorBundles={slow ? bundles.slice(0, 2) : bundles} floorDirectories={directories}
     routeGraph={multiFloorNavigation(bundles)} floorOptions={bundles.map(bundle => bundle.floorData.floor)}
     audioService={{ speak: vi.fn(), stop: vi.fn(), setMuted: vi.fn(), isSupported: () => true }} />);
+  return () => act(async () => { arrive(); });
 }
 const press = async (id: string) => { await act(async () => { fireEvent.click(screen.getAllByTestId(id)[0]); }); };
 const showFloor = async (id: string) => { await press(`floor-${id}`); };
@@ -36,11 +41,11 @@ const question = () => screen.queryAllByTestId('quick-ask-sentence')[0]?.textCon
 const choices = () => [...(screen.queryAllByTestId('quick-ask')[0]?.querySelectorAll('.quick-ask-choices button') ?? [])].map(button => button.textContent);
 const destination = () => (screen.getByTestId('destination-select') as HTMLSelectElement).value;
 const start = () => (screen.getByTestId('start-select') as HTMLSelectElement).value;
-const chooseLift = async () => { const lift = screen.queryByTestId('transition-choice-elevator'); if (lift) await act(async () => { fireEvent.click(lift); }); };
+const chooseLift = async () => { const lift = screen.queryByTestId('way-elevator'); if (lift) await act(async () => { fireEvent.click(lift); }); };
 const NONE = 'There is no women’s prayer room on Second Floor.';
 const NONE_AR = 'لا يوجد مصلى للسيدات في الدور الثاني.';
 const ask = async () => { await showFloor('02'); await press('quick-prayer-women'); await waitFor(() => expect(question()).toBe(NONE)); };
-const noRoute = () => { expect(destination()).toBe(''); expect(screen.queryByTestId('route-card')).toBeNull(); expect(screen.queryByTestId('transition-choice-dialog')).toBeNull(); };
+const noRoute = () => { expect(destination()).toBe(''); expect(screen.queryByTestId('route-card')).toBeNull(); expect(screen.queryByTestId('way-choice')).toBeNull(); };
 
 describe('quick buttons and the shown floor', () => {
   it('has four buttons with every floor listed, named in both languages', () => {
@@ -58,6 +63,16 @@ describe('quick buttons and the shown floor', () => {
       expect(screen.queryByTestId('quick-ask')).toBeNull(); expect(start()).toBe('');
     });
   }
+  it('keeps a press made while the chosen floor is still loading, and drops it when the visitor did something else', async () => {
+    const arrive = mount({ slow: true }); await showFloor('02'); await press('quick-prayer-women');
+    expect(question()).toBe(''); expect(destination()).toBe('');
+    await arrive(); await waitFor(() => expect(question()).toBe(NONE));
+    cleanup();
+    const later = mount({ slow: true }); await showFloor('02'); await press('quick-prayer-women');
+    await act(async () => { fireEvent.change(screen.getByTestId('destination-select'), { target: { value: 'B03-GF-G-05' } }); });
+    await later(); await act(async () => { await new Promise(done => setTimeout(done, 50)); });
+    expect(question()).toBe('');
+  });
   it('asks a man looking at First Floor, then goes down to the men’s prayer room', async () => {
     mount(); await showFloor('01'); await press('quick-prayer-men');
     await waitFor(() => expect(question()).toBe('There is no men’s prayer room on First Floor.'));
@@ -79,7 +94,7 @@ describe('quick buttons and the shown floor', () => {
     expect(question()).toBe(NONE_AR); expect(choices()).toEqual(['اذهب إلى الأقرب · الدور الأول']);
     expect(screen.getAllByTestId('quick-ask-close')[0].getAttribute('aria-label')).toBe('إغلاق السؤال');
     await press('quick-ask-choice-0');
-    await waitFor(() => expect(screen.getByTestId('transition-choice-dialog').textContent).not.toContain('مصلى للسيدات في الدور الثاني'));
+    await waitFor(() => expect(screen.getByTestId('way-choice').textContent).not.toContain('مصلى للسيدات في الدور الثاني'));
     await chooseLift();
     expect(destination()).toBe('B03-01-F-39');
     expect(screen.getByTestId('route-card').textContent).not.toContain('لا يوجد');

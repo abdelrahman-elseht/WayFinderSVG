@@ -375,6 +375,10 @@ User report (real kiosk): GF start, Bionics and Rehabilitation Lab (F-11, 01), G
 - **Not a regression of 2026-12-21:** the notice dates from D049; the same repro gives the Library card at 7fe3031.
 - Tests: `tests/integration/transition-keeps-destination.test.tsx` (GF to F-11 by escalator and lift, F-55, 01 to GF; wait, quick tap, long press; the notice's click hold). Related, not changed: `TransitionChoiceDialog` closes on backdrop `onMouseDown` (tap outside = cancel), which can send the rest of that tap to the map in the same way (logged in KNOWN_ISSUES).
 
+## D-academy-4: the finished Low reach strip (D167) and the lift or escalator choice on the card
+
+The academy edition takes these from the main development branch. Low reach shows one view at a time (find, place, way, move the map) above a fixed bottom row. "Go there" to another floor asks on the place's card, on the main screen and in Low reach, replacing the old dialog; the wheelchair card still takes the lift without asking. This edition keeps its categories, four quick places, place names and 2D drawing; no offers view, closures, shops or phone page.
+
 ## D-academy-3 - Quick buttons follow the shown floor; Whole map says what it does next (user decisions 2026-12-23)
 
 - A quick button searches the floor on the screen first and goes straight there when it has a reachable one. With none there it starts no route: it asks first. The quick bar turns into the sentence "There is no ... on {floor}." with the choice and a close button. Offered: the nearest to the visitor (shortest route from the start, the start's floor winning) and the nearest to the shown floor (floors away, then shortest route); one button when both are the same room. No message follows the choice in the lift/escalator question or on the route card. The question closes on a floor change, the search, a chosen place, a changed start or mode, Escape, Reset and idle. With none reachable anywhere the card still says why. The route's start does not change.

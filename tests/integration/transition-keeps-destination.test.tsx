@@ -78,7 +78,7 @@ async function journey(flow: Flow, gesture: 'quick-tap' | 'long-press' | 'wait')
   const destination = byCode(flow.destination);
   if (flow.start) fireEvent.change(screen.getByTestId('start-select'), { target: { value: byCode(flow.start).id } });
   fireEvent.change(screen.getByTestId('destination-select'), { target: { value: destination.id } });
-  fireEvent.click(await screen.findByTestId(`transition-choice-${flow.option}`));
+  fireEvent.click(await screen.findByTestId(`way-${flow.option}`));
   await waitFor(() => expect(screen.getByTestId('route-card').className).toContain('ok'));
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] }); // only the notice's own timers; the frame loop is driven by hand
   expect(run(() => !!notice())).toBe(true);
@@ -140,7 +140,7 @@ describe('the notice owns the whole tap', () => {
   it('stays on screen until the click of the tap that ended it has been taken, then goes', async () => {
     const { run } = await open();
     fireEvent.change(screen.getByTestId('destination-select'), { target: { value: byCode('F-11').id } });
-    fireEvent.click(await screen.findByTestId('transition-choice-escalator'));
+    fireEvent.click(await screen.findByTestId('way-escalator'));
     await waitFor(() => expect(screen.getByTestId('route-card').className).toContain('ok'));
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
     expect(run(() => !!notice())).toBe(true);

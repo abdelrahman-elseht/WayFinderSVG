@@ -1,0 +1,28 @@
+/* The lift or escalator question in the place card (D167). Colours and sizes are the card's own tokens (room-popup.css). */
+.rp-choice{display:grid;gap:var(--rp-gap-s);min-width:0}
+.rp-choice-head{display:flex;align-items:center;gap:var(--rp-gap-s);min-width:0}
+.rp-choice-back{flex:none;display:flex;align-items:center;gap:var(--rp-gap-xs);min-height:max(var(--rp-btn-h),44px);min-width:44px;padding:4px var(--rp-gap);border:0;border-radius:var(--rp-r-btn);background:var(--rp-off);color:var(--rp-on);font-family:var(--font-ui);font-size:var(--rp-fs-act);font-weight:var(--rp-fw-bold);cursor:pointer}
+.rp-choice-back svg{width:var(--rp-act-icon);height:var(--rp-act-icon)}
+.rp-choice h3{flex:1;min-width:0;margin:0;font-family:var(--font-ui);font-size:var(--rp-fs-btn);font-weight:var(--rp-fw-bold);line-height:var(--rp-lh-name);color:var(--rp-on)}
+.rp-choice h3:focus-visible{outline:3px solid var(--rp-on);outline-offset:2px}
+.rp-choice-ways{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:var(--rp-gap-s)}
+.rp-way{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--rp-gap-xs);min-width:0;min-height:var(--rp-btn-h);padding:var(--rp-gap-s) var(--rp-gap-xs);border:2px solid var(--white);border-radius:var(--rp-r-btn);background:var(--white);color:var(--brand);font-family:var(--font-ui);text-align:center;cursor:pointer;transition:scale var(--sel-time),background-color var(--sel-time)}
+.rp-way img{width:100%;max-width:120px;height:auto;aspect-ratio:8/5;object-fit:contain}
+.rp-way strong{font-size:var(--rp-fs-btn);font-weight:var(--rp-fw-bold);line-height:var(--rp-lh-name)}
+.rp-way small{font-size:var(--rp-fs-act);line-height:var(--rp-lh-name);color:var(--rp-ink)}
+.rp-way:hover:not(:disabled){background:var(--sel);color:var(--white);border-color:var(--sel)}
+.rp-way:hover:not(:disabled) small{color:var(--white)}
+.rp-way:active:not(:disabled){scale:var(--sel-scale)}
+.rp-way:disabled{cursor:default;background:var(--brand-soft);border-color:var(--brand-soft);color:var(--rp-ink)}
+.rp-way:disabled img{filter:grayscale(1)}
+.rp-way:focus-visible,.rp-choice-back:focus-visible{outline:3px solid var(--rp-on);outline-offset:2px}
+.rp-choice-note{margin:0;font-size:var(--rp-fs-act);line-height:var(--rp-lh-name);color:var(--rp-on-soft)}
+/* The two grow upwards out of "Go there". */
+.rp-choice-ways{animation:rp-grow var(--rp-grow-ms,320ms) ease-out}
+.rp-choice-head,.rp-choice-note{animation:rp-fade var(--rp-grow-ms,320ms) ease-out}
+@keyframes rp-grow{from{clip-path:inset(calc(100% - var(--rp-btn-h)) 0 0 0 round var(--rp-r-btn))}to{clip-path:inset(0 0 0 0 round var(--rp-r-btn))}}
+[data-a11y-motion=reduced] :is(.rp-choice-ways,.rp-choice-head,.rp-choice-note){animation:none}
+@media(prefers-reduced-motion:reduce){.rp-choice-ways,.rp-choice-head,.rp-choice-note{animation:none}.rp-way{transition:none}.rp-way:active:not(:disabled){scale:none}}
+[data-a11y-contrast=high] :is(.room-popup,.lr-dock) .rp-card :is(.rp-way,.rp-choice-back){background:var(--qa-hc-bg);color:var(--qa-hc-fg);border:2px solid var(--qa-hc-fg)}
+[data-a11y-contrast=high] :is(.room-popup,.lr-dock) .rp-card :is(.rp-way,.rp-choice-back) :is(span,strong,small,svg){color:var(--qa-hc-fg)}
+@media(forced-colors:active){.rp-way,.rp-choice-back{background:ButtonFace;color:ButtonText;border:2px solid ButtonText}.rp-way small{color:ButtonText}.rp-way:disabled{color:GrayText;border-color:GrayText}}

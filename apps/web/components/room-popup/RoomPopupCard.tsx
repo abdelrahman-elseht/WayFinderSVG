@@ -5,11 +5,12 @@
 // speaking), Sign language (only with a sign-language video), Start again (while speaking or paused) and Start from there.
 // Does not own: placement, scale and fades (popupModel.ts, ../map-render/RoomPopupDriver.tsx), focus and Escape (RoomPopup.tsx), the look (room-popup.css),
 // the spoken text, word split and playback store (cardSpeech.ts), the speech engine (packages/audio), the drawing crop (../DestinationDetails.tsx).
-// Low reach keeps the earlier card (DockCard.tsx).
-import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState, useId, useSyncExternalStore, type MouseEvent, type Ref } from 'react';
+// Low reach shows the same card in its strip (../low-reach/DockedRoomCard.tsx). A place on another floor asks lift or escalator here (WayChoice.tsx).
+import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState, useId, useSyncExternalStore, type MouseEvent, type ReactNode, type Ref } from 'react';
 import { Hand, MapPin, Pause, Play, RotateCcw, Volume2, X } from 'lucide-react';
 import { t } from '@wayfinding/i18n';
 import { GoButton } from './GoButton';
+import { WayChoice, type WayChoiceProps } from './WayChoice';
 import { SourceThumbnail, type DestinationDetailsProps } from '../DestinationDetails';
 import { isPlaceholderVideo } from '../RoomContentPresentation';
 import { a11yStore, useA11y } from '../a11y/a11y-store';
@@ -29,7 +30,20 @@ export type RoomPopupCardProps = Omit<DestinationDetailsProps, 'collapsed' | 'pr
   speech?: CardSpeechController;
   /** The route to this place is complete: "Go there" would only replay it, so the card leaves it out ("Play again" in the route card does that). */
   arrived?: boolean;
+  /** The place is on another floor and the visitor has pressed "Go there": the button is the lift or escalator question (D167). */
+  choice?: WayChoiceProps;
+  /** At the end of the identity row (Low reach: the language switch). */
+  headExtra?: ReactNode;
 };
+/** Back from the question returns the keyboard to "Go there". */
+function useGoFocus(choosing: boolean) {
+  const card = useRef<HTMLElement>(null); const was = useRef(choosing);
+  useLayoutEffect(() => {
+    if (was.current && !choosing && (document.activeElement === document.body || card.current?.contains(document.activeElement))) card.current?.querySelector<HTMLElement>('.rp-go:not(:disabled)')?.focus({ preventScroll: true });
+    was.current = choosing;
+  }, [choosing]);
+  return card;
+}
 
 /** Words of one speech part as spans (whole words, trailing whitespace inside). `spoken` is the highlight state, only meaningful while playing or paused. */
 const Word = memo(function Word({ start, text, spoken, current }: { start: number; text: string; spoken: boolean | undefined; current: boolean }) {
@@ -158,7 +172,8 @@ function ActionRow({ model, language, speech, status, listen, sign, onStart }: {
   </div>;
 }
 
-export function RoomPopupCard({ room, content: raw, floor, language, audioSupported = true, voiceMissing = false, voiceAllowed = true, onClose, onDestination, onStart, onSignLanguage, bodyRef, speech: speechProp, arrived }: RoomPopupCardProps) {
+export function RoomPopupCard({ room, content: raw, floor, language, audioSupported = true, voiceMissing = false, voiceAllowed = true, onClose, onDestination, onStart, onSignLanguage, bodyRef, speech: speechProp, arrived, choice, headExtra }: RoomPopupCardProps) {
+  const card = useGoFocus(!!choice);
   // The same state as the header mute button and the accessibility panel (a11yStore.voiceMuted); the app mutes the speech service from it.
   const muted = useA11y(setting => setting.voiceMuted);
   const content = raw && isPlaceholderVideo(raw) ? { ...raw, signLanguageVideo: undefined } : raw;
@@ -178,7 +193,7 @@ export function RoomPopupCard({ room, content: raw, floor, language, audioSuppor
   const [broken, setBroken] = useState<string | null>(null);
   const photo = content?.image && content.image !== broken ? content.image : null;
   const drawing = floor.mapAsset ? <SourceThumbnail room={room} floor={floor} language={language} hero={POPUP.cardW / POPUP.heroH} /> : null;
-  return <aside id="room-details" dir={rtl ? 'rtl' : 'ltr'} className="rp-card" aria-label={t(language, 'roomDetails')} data-testid="room-details" data-tts-state={status}>
+  return <aside ref={card} data-choosing={choice ? '' : undefined} id="room-details" dir={rtl ? 'rtl' : 'ltr'} className="rp-card" aria-label={t(language, 'roomDetails')} data-testid="room-details" data-tts-state={status}>
     <div className="rp-hero" data-empty={!photo && !drawing ? '' : undefined} style={{ aspectRatio: photo || drawing ? `${POPUP.cardW} / ${POPUP.heroH}` : undefined }}>
       {photo ? <img className="rp-photo" data-testid="popup-photo" src={photo} alt={content?.imageAlt[language] || roomName(room, language)} onError={() => setBroken(photo)} /> : drawing}
       <button type="button" className="rp-round rp-close" aria-label={t(language, 'close')} onClick={onClose}><X size={20} strokeWidth={2.5} aria-hidden="true" /></button>
@@ -189,6 +204,7 @@ export function RoomPopupCard({ room, content: raw, floor, language, audioSuppor
         <h2 className="rp-title"><SignLabel text={roomName(room, language)} language={language} /></h2>
         <p className="rp-meta"><bdi>{room.code}</bdi><span aria-hidden="true"> · </span>{floor.name[language]}</p>
       </div>
+      {headExtra}
     </div>
     <div ref={bodyRef} className="rp-body">
       <div className="rp-scroll">
@@ -196,7 +212,7 @@ export function RoomPopupCard({ room, content: raw, floor, language, audioSuppor
         <Description key={room.id} model={model} language={language} routeNote={!!(room.navigationPartial || room.navigationNote)} speech={speech} seekable={seekable} onSeek={speakFrom} />
       </div>
       <div className="rp-actions">
-        {!arrived && <GoButton onClick={onDestination}><SignLabel text={t(language, 'cardGoThere')} language={language} /></GoButton>}
+        {choice ? <WayChoice language={language} {...choice} /> : !arrived && <GoButton onClick={onDestination}><SignLabel text={t(language, 'cardGoThere')} language={language} /></GoButton>}
         <ActionRow model={model} language={language} speech={speech} status={status} onStart={onStart}
           listen={speechProp && voiceAllowed ? { disabled: !canSpeak, hint: voiceMissing ? t(language, 'noInstalledVoice') : undefined, speak: listen } : undefined}
           sign={content?.signLanguageVideo?.url ? () => onSignLanguage?.() : undefined} />

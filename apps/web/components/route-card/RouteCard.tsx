@@ -32,6 +32,7 @@ export interface RouteCardProps {
   /** The route ends at the mapped end of the drawing: the card says so at once, and never says the visitor has arrived. */ partial: boolean;
   notes: RouteNotes;
   wholeMap: boolean;
+  /** Low reach: "Whole map" puts the view back once; it is not a switch. */ wholeMapAction?: boolean;
   /** The progress line, while there is playback. */ scrubber: ReactNode;
   onToggle: () => void; onReplay: () => void; onWholeMap: () => void;
   /** `detail` is 0 when the keyboard or a screen reader pressed. */ onEnd: (press: MouseEvent) => void;
@@ -145,8 +146,8 @@ export function RouteCard(props: RouteCardProps) {
           {/* With reduced motion the map is always whole: there is nothing to switch. */}
           {/* It says what the next press does, not a state. Both labels hold one place, so nothing moves when they change. */}
           {!props.reducedMotion && <button type="button" className="route-side" data-testid="whole-map-toggle" onClick={props.onWholeMap}>
-            {props.wholeMap ? <RouteIcon aria-hidden="true" /> : <MapIcon aria-hidden="true" />}
-            <span className="route-toggle-label">{(['wholeMap', 'followRoute'] as const).map(key => { const off = (key === 'followRoute') !== props.wholeMap; return <span key={key} data-off={off ? '' : undefined} aria-hidden={off}>{word(key)}</span>; })}</span>
+            {props.wholeMap && !props.wholeMapAction ? <RouteIcon aria-hidden="true" /> : <MapIcon aria-hidden="true" />}
+            <span className="route-toggle-label">{(['wholeMap', 'followRoute'] as const).map(key => { const off = (key === 'followRoute') !== (props.wholeMap && !props.wholeMapAction); return <span key={key} data-off={off ? '' : undefined} aria-hidden={off}>{word(key)}</span>; })}</span>
           </button>}
           {!arrived && side('route-end', X, 'routeEnd', props.onEnd, { 'aria-label': t(language, 'routeEndName') })}
         </> : <button ref={main} type="button" className="route-main-button" data-testid="route-end" aria-label={t(language, 'routeEndName')} onClick={props.onEnd}><X aria-hidden="true" /><span>{word('routeEnd')}</span></button>}

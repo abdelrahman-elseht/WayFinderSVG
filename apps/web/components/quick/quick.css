@@ -11,24 +11,21 @@
   .quick-phone .quick-button{flex:1 1 0;min-width:0;padding:4px 2px;font-size:13px;overflow-wrap:normal}
   .quick-phone .quick-places{flex:1;flex-wrap:nowrap;gap:4px}
 }
-/* Low reach: in the row of section buttons, at their height. */
-.lr-tabs .quick-places{flex:1 1 auto;justify-content:flex-end;margin-inline-start:12px}
 /* Four in a row leave no room for a whole word at 13px on the narrowest screens. */
 @media(max-width:359px){.quick-phone .quick-places{flex-wrap:wrap}.quick-phone .quick-button{flex-basis:40%}}
-.lr-tabs .quick-button{box-shadow:none;min-height:var(--lr-t,64px);min-width:0}
-[data-a11y-contrast=high] .wayfinding-app .quick-button{background:var(--qa-hc-bg);color:var(--qa-hc-fg);border:2px solid var(--qa-hc-fg)}
+[data-a11y-contrast=high] .wayfinding-app .quick-button,[data-a11y-contrast=high] .wayfinding-app .quick-ask{background:var(--qa-hc-bg);color:var(--qa-hc-fg);border:2px solid var(--qa-hc-fg)}
 @media(forced-colors:active){.quick-button{border-color:ButtonText;background:ButtonFace;color:ButtonText}}
-/* The question takes the bar's place: sentence and close button, then the choices (D-academy-3). The first is the main blue, the second is quiet. */
-.quick-places.quick-ask{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:var(--sel-gap,4px) calc(8px * min(var(--k,1),1.6));animation:quick-ask-in var(--sel-time,.15s) ease-out}
-.quick-ask p{margin:0;padding-inline:8px;text-align:center;color:var(--brand-navy);font-weight:700;font-size:calc(16px * min(var(--k,1),1.6) * var(--a11y-text,1));line-height:1.35}
+/* The question takes the bar's place: sentence and close button, then the choices (D168). The first is the main blue, the second is quiet. */
+.quick-places.quick-question{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:var(--sel-gap,4px) calc(8px * min(var(--k,1),1.6));animation:quick-ask-in var(--sel-time,.15s) ease-out}
+.quick-question p{margin:0;padding-inline:8px;text-align:center;color:var(--brand-navy);font-weight:700;font-size:calc(16px * min(var(--k,1),1.6) * var(--a11y-text,1));line-height:1.35}
 .quick-ask-close{display:grid;place-items:center;min-width:var(--touch,56px);min-height:var(--touch,56px);border-radius:var(--radius);color:var(--brand-navy);cursor:pointer}
 .quick-ask-choices{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:center;gap:var(--sel-gap,4px)}
 .quick-ask-choices .quick-button,.map-bottom-row .quick-ask-choices .quick-button{flex:1 1 auto;border-color:var(--brand);background:var(--brand);color:var(--white);padding-inline:16px}
 .quick-ask-choices .quick-button[data-quiet],.map-bottom-row .quick-ask-choices .quick-button[data-quiet]{background:var(--white);color:var(--brand-navy)}
 .quick-ask-close:focus-visible{outline:4px solid var(--brand-blue);outline-offset:3px}
 @keyframes quick-ask-in{from{opacity:0;transform:scale(.96)}}
-@media(max-width:800px){.quick-phone .quick-places.quick-ask{padding:var(--sel-gap,4px);border-radius:var(--radius);background:var(--white);box-shadow:var(--shadow)}.quick-phone .quick-ask-choices .quick-button{flex:1 1 40%}}
-@media(prefers-reduced-motion:reduce){.quick-places.quick-ask{animation:none}}
+@media(max-width:800px){.quick-phone .quick-places.quick-question{padding:var(--sel-gap,4px);border-radius:var(--radius);background:var(--white);box-shadow:var(--shadow)}.quick-phone .quick-ask-choices .quick-button{flex:1 1 40%}}
+@media(prefers-reduced-motion:reduce){.quick-places.quick-question{animation:none}}
 [data-a11y-contrast=high] .wayfinding-app .quick-ask-choices .quick-button[data-quiet],[data-a11y-contrast=high] .wayfinding-app .quick-ask-close{background:var(--qa-hc-bg);color:var(--qa-hc-fg);border:2px solid var(--qa-hc-fg)}
 [data-a11y-contrast=high] .wayfinding-app .quick-ask-choices .quick-button:not([data-quiet]){background:var(--qa-hc-fg);color:var(--qa-hc-bg)}
-[data-a11y-contrast=high] .wayfinding-app .quick-ask p{background:var(--qa-hc-bg);color:var(--qa-hc-fg)}
+[data-a11y-contrast=high] .wayfinding-app .quick-question p{background:var(--qa-hc-bg);color:var(--qa-hc-fg)}

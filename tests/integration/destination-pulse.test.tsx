@@ -37,7 +37,7 @@ async function openFlow(reduced = false) {
     audioService={{ speak: vi.fn(), stop: vi.fn(), setMuted: vi.fn(), isSupported: () => true }} />);
   const destination = rooms.find(room => room.code === 'F-23')!.id;
   fireEvent.change(screen.getByTestId('destination-select'), { target: { value: destination } });
-  fireEvent.click(await screen.findByTestId('transition-choice-escalator'));
+  fireEvent.click(await screen.findByTestId('way-escalator'));
   await waitFor(() => expect(screen.getByTestId('route-card').className).toContain('ok'));
   const run = (until: () => boolean) => { for (let i = 0; i < 20000 && !until(); i++) { now += 20; act(() => tick(now)); if (screen.queryByTestId('floor-notice')) act(() => { fireEvent.keyDown(window, { key: 'Enter' }); }); } };
   return { run, destination, rooms };

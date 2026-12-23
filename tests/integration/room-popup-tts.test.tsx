@@ -98,10 +98,10 @@ describe('F5/F4: spoken text and highlighted words are the same text', () => {
 });
 
 describe('no scroll bar in the card', () => {
-  it('hides the bar of both cards and fades only what scrolls', () => {
-    for (const [file, box] of [['room-popup.css', '.rp-scroll'], ['dock-card.css', '.rp-body']]) {
+  it('hides the bar of the card and fades only what scrolls', () => {
+    for (const [file, box] of [['room-popup.css', '.rp-scroll']]) {
       const css = fs.readFileSync(path.resolve(__dirname, '../../apps/web/components/room-popup', file), 'utf8');
-      expect(css).toContain(`${box}:where(`);
+      expect(css).toContain(`${box}{`);
       expect(css).toContain('scrollbar-width:none');
       expect(css).toContain('::-webkit-scrollbar{display:none}');
       expect(css).toContain('animation-timeline:scroll(self)');

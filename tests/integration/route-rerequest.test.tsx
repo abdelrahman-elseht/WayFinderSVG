@@ -68,11 +68,10 @@ describe('Go there on the route that is already shown', () => {
     fireEvent.click(screen.getByTestId('low-reach-toggle'));
     const strip = screen.getByTestId('low-reach-strip');
     const goHere = (id: string) => {
-      fireEvent.click(within(strip).getByTestId('lr-tab-rooms'));
+      // From the way, End leads back to the places.
+      const end = screen.queryByTestId('route-end'); if (end) fireEvent.click(end);
       fireEvent.click(strip.querySelector(`[data-room-id="${id}"]`)!);
-      // Choosing the room that is already selected keeps the Rooms section open: the card is one tap away on the Room tab.
-      if (!screen.queryByTestId('lr-room-card')) fireEvent.click(within(strip).getByTestId('lr-tab-room'));
-      fireEvent.click(within(screen.getByTestId('lr-room-card')).getByRole('button', { name: 'Go here' }));
+      fireEvent.click(within(screen.getByTestId('lr-room-card')).getByRole('button', { name: 'Go there' }));
     };
     goHere(ROOM); await waitFor(() => expect(phase()).toBe('playing'));
     goHere(ROOM); await waitFor(() => expect(phase()).toBe('playing'));

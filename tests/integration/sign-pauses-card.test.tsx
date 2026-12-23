@@ -33,10 +33,8 @@ describe('the sign-language dialog pauses the card voice', () => {
     const spoken = audio.speak.mock.calls.length, stopped = audio.stop.mock.calls.length;
     fireEvent.click(screen.getByTestId('sign-language-action'));
     expect(screen.getByRole('dialog', { name: /./ })).toBeTruthy();
-    // The docked card of Low reach has no paused state: it shows as stopped, silent.
-    const quiet = surface === 'low reach' ? 'stopped' : 'paused';
-    expect(card().getAttribute('data-tts-state')).toBe(quiet); expect(audio.stop.mock.calls.length).toBeGreaterThan(stopped);
+    expect(card().getAttribute('data-tts-state')).toBe('paused'); expect(audio.stop.mock.calls.length).toBeGreaterThan(stopped);
     fireEvent.keyDown(document, { key: 'Escape' });
-    expect(card().getAttribute('data-tts-state')).toBe(quiet); expect(audio.speak).toHaveBeenCalledTimes(spoken);
+    expect(card().getAttribute('data-tts-state')).toBe('paused'); expect(audio.speak).toHaveBeenCalledTimes(spoken);
   });
 });

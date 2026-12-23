@@ -74,7 +74,7 @@ async function openFlow({ language = 'en' as 'en' | 'ar', wps = 2, missing = [] 
     routeGraph={multiFloorNavigation(bundles)} floorOptions={bundles.map(bundle => bundle.floorData.floor)} audioService={voice.service} />);
   if (language === 'ar') fireEvent.click(otherLanguage());
   fireEvent.change(screen.getByTestId('destination-select'), { target: { value: rooms.find(room => room.code === 'F-23')!.id } });
-  fireEvent.click(await screen.findByTestId('transition-choice-escalator'));
+  fireEvent.click(await screen.findByTestId('way-escalator'));
   await waitFor(() => expect(screen.getByTestId('route-card').className).toContain('ok'));
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
   const step = () => { now += 20; voice.frame(); act(() => { const run = [...due.values()]; due.clear(); run.forEach(callback => callback(now)); }); act(() => { vi.advanceTimersByTime(20); }); };
