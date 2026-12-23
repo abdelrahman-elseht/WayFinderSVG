@@ -1,6 +1,6 @@
 # a11y
 
-The visitor accessibility quick actions (slice 1): a round button in the lower start corner of the map area that opens a panel of options, per visitor, kept in `sessionStorage` only (never sent anywhere). Decision: D027 in `docs/DECISIONS.md`. Evidence: `artifacts/perf/a11y-quick-actions-2026-12-13`.
+The visitor accessibility quick actions (slice 1): a round button in the lower start corner of the map area that opens the panel "What would help you?" (D165), per visitor, kept in `sessionStorage` only (never sent anywhere). Decision: D027 in `docs/DECISIONS.md`. Evidence: `artifacts/perf/a11y-quick-actions-2026-12-13`.
 
 Boundaries: nothing here owns routing, the map scene, captions text or the CMS switches. The kiosk reads settings through `a11y-store.ts` hooks; the CMS captions/voice switches still win (a visitor option is hidden when the building turned the feature off).
 
@@ -10,8 +10,11 @@ Always loaded (small):
 - `settings-model.ts`: option types, scales, defaults, sanitising, root data attributes, idle timer (pure).
 - `a11y-modes.css`: tokens (`--qa-*`) and the effect of every option, keyed on `data-a11y-*` attributes (no attribute, no rule).
 
+Always loaded also: `cards-model.ts` (pure): what each of the seven choice cards sets, how cards combine, what turning one off undoes (only what the card set; a change by hand stays), the colour pick and the lift rule. The store keeps the card state under its own sessionStorage key; `a11yStore.set` is the "by hand" path, `toggleCard`/`pickColour` the card path.
+
 Lazy (fetched on first use):
-- `QuickActionsPanel.tsx` + `sections.tsx` + `controls.tsx` + `strings.ts` + `a11y-panel.css`: panel shell and content. D042: wide multi-column panel with compact rows, above the Low reach button (`--qa-z-panel`). Add a section by appending an object to `SECTIONS` in `sections.tsx` and its strings to `strings.ts`; the shell is not touched.
+- `QuickActionsPanel.tsx` + `card-art.tsx` + `strings.ts` + `a11y-panel.css`: dialog shell, header (language switch, Done), quick row (text size, voice, directions as text), the cards and the "More options" tile.
+- `sections.tsx` + `controls.tsx`: everything under "More options". A rare setting is added by appending to `SECTIONS` and `strings.ts`. All sizes are em of `--acc-u`, layout steps are container queries, so larger text means fewer columns.
 - `ReadingMask.tsx`: focus mask and guide line (transform-only updates from one passive pointermove listener).
 - `colour-modes.ts`: colour-vision and monochrome matrices, dark and yellow-on-black map palettes, DOM filter markup. Loaded only when a contrast or colour mode is on.
 
@@ -24,5 +27,7 @@ Alternative formats (slice 2, decision D028; evidence `artifacts/perf/a11y-brail
 Keyboard and Braille-display access (slice 3, decision D029; evidence `artifacts/perf/a11y-orbit-keyboard-2026-12-13`):
 - `KeyboardNav.tsx` + `kb-nav.css` (always loaded, about 2 KB gzip): skip links, destination search (input + button list), route summary with Start route, directions region (Next/Previous/Repeat/Where am I), polite announcements, focus recovery after reset. Mounted first in `../WayfindingApp.tsx`, which supplies `goToStep`. Strings: `kb*` keys in `packages/i18n`. Hidden until focus is inside it. `IdleDialog.tsx` closes on Escape and restores focus.
 
-Tests: `tests/integration/a11y-keyboard-nav.test.tsx`, `tests/unit/a11y-*.test.ts` (braille, sign-tokens included), `tests/integration/a11y-alt-text.test.tsx`, `tests/integration/a11y-quick-actions.test.tsx`. CSS token check: `tests/unit/a11y-css-tokens.test.ts`.
-- `lowReach` (D036): stored option (default off, one root attribute `data-a11y-low-reach`), switch in the Movement section and the quick-actions button label `lrAccess`. The mode itself lives in `components/low-reach/`; the old `reachMode` is separate.
+The lift rule: `useLiftOnly()` is read by `../WayfindingApp.tsx` and passed as `liftOnly` to `../../lib/journey.ts`.
+
+Tests: `tests/unit/a11y-cards-model.test.ts`, `tests/integration/closures-visitor.test.tsx` (lift rule), `tests/integration/a11y-keyboard-nav.test.tsx`, `tests/unit/a11y-*.test.ts` (braille, sign-tokens included), `tests/integration/a11y-alt-text.test.tsx`, `tests/integration/a11y-quick-actions.test.tsx`. CSS token check: `tests/unit/a11y-css-tokens.test.ts`.
+- `lowReach` (D036): stored option (default off, one root attribute `data-a11y-low-reach`), switch under More options (Movement), set by the wheelchair card, and the quick-actions button label `lrAccess`. The mode itself lives in `components/low-reach/`; the old `reachMode` is separate.

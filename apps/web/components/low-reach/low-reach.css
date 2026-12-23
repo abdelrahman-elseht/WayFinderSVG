@@ -109,8 +109,6 @@
 .wayfinding-app[data-low-reach] .qa-button .qa-label{display:block;line-height:1.2}
 .wayfinding-app[data-low-reach] .qa-button svg{width:calc(28px * var(--qa-scale,1));height:calc(28px * var(--qa-scale,1))}
 .qa-button .qa-label{display:none}
-.wayfinding-app[data-low-reach] .qa-panel{position:fixed;inset-block:auto 0;inset-inline:var(--lr-rail-w) 0;width:auto;max-width:none;height:var(--lr-strip-h);max-height:none;transform:none;border-radius:0;border-width:var(--lr-bw);z-index:var(--lr-z-overlay)}
-.wayfinding-app[data-low-reach] .qa-body{display:grid;grid-template-columns:repeat(auto-fit,minmax(calc(var(--lr-rail-w) * 3.2),1fr));gap:0 var(--lr-g);align-content:start}
 .wayfinding-app[data-low-reach] :is(.transition-choice-backdrop,.sign-language-backdrop){inset:auto 0 0 0;height:var(--lr-strip-h);padding:var(--lr-g);z-index:var(--lr-z-overlay)}
 .wayfinding-app[data-low-reach] :is(.transition-choice-dialog,.sign-language-dialog){max-height:100%;width:min(100%,calc(var(--lr-rail-w) * 6))}
 .wayfinding-app[data-low-reach] .transition-choice-option{min-height:var(--lr-t)}

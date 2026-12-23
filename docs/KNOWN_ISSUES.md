@@ -334,3 +334,10 @@ What is built is described in `docs/mall/`. This list is what is missing, unprov
 - A name is found from its start only: "kites" does not find a group named "Box kites".
 - Low reach still shows the tree as one select; its own design is a later part.
 
+
+## Accessibility panel (D165)
+
+- The Arabic wording of the panel and of the two lift sentences has not been checked by an Arabic reader.
+- In the dark and yellow modes the page's colour filter also covers the panel, so the small before/after pictures on the cards show filtered colours.
+- With the wheelchair card on, a route to another floor relies on a mapped lift link; nothing verifies that the way to it is step-free.
+- Not checked on a real touch kiosk, with a screen reader or a Braille display, or with a real closure published from the CMS.
