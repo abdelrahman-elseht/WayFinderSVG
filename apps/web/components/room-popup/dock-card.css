@@ -23,7 +23,10 @@
 .rp-round:disabled:where(.lr-dock *){opacity:.6;cursor:default}
 .rp-round:where(.lr-dock *)::before{content:"";position:absolute;inset:-6px}
 .rp-round:focus-visible:where(.lr-dock *){box-shadow:0 0 0 2px var(--white)}
-.rp-body:where(.lr-dock *){padding:var(--rp-gap-m) var(--rp-pad) var(--rp-pad);max-height:calc(var(--popup-max-h,640px) / var(--rp-zoom) - var(--rp-hero-h));overflow:auto}
+.rp-body:where(.lr-dock *){padding:var(--rp-gap-m) var(--rp-pad) var(--rp-pad);max-height:calc(var(--popup-max-h,640px) / var(--rp-zoom) - var(--rp-hero-h));overflow:auto;scrollbar-width:none;mask-image:linear-gradient(var(--rp-mask) calc(100% - var(--rp-cut)),transparent);animation:rp-cut linear both;animation-timeline:scroll(self);animation-range:calc(100% - var(--rp-more-fade)) 100%}
+.rp-body:where(.lr-dock *)::-webkit-scrollbar{display:none}
+/* Scroll-linked, not motion: the reduced-motion switch keeps it. */
+[data-a11y-motion=reduced] .rp-body:where(.lr-dock *){animation:rp-cut linear both!important;animation-timeline:scroll(self)!important}
 .rp-sr:where(.lr-dock *){position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .rp-info:where(.lr-dock *){display:grid;grid-template-columns:minmax(0,1fr);gap:var(--rp-gap);align-items:start}
 .rp-info[data-sign]:where(.lr-dock *){grid-template-columns:minmax(0,1fr) var(--rp-tile)}

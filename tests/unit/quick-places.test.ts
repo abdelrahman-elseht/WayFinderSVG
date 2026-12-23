@@ -18,6 +18,9 @@ describe('quick places', () => {
     const missed = rooms.filter(room => (room.category === 'restroom' || /pray/i.test(room.name.en)) && !listed.has(room.id));
     expect(missed.map(room => `${room.id} ${room.name.en}`)).toEqual([]);
   });
+  it('splits the two prayer rooms as the user said: G-33 for men, F-39 for women (D-academy-3)', () => {
+    expect([QUICK_ROOM_IDS['prayer-men'], QUICK_ROOM_IDS['prayer-women']]).toEqual([['B03-GF-G-33'], ['B03-01-F-39']]);
+  });
   it('offers only the rooms it is given, so a hidden one is never offered', () => {
     for (const kind of QUICK_KINDS) expect(quickRooms([], kind)).toEqual([]);
     expect(quickRooms(rooms.filter(room => room.id !== 'B03-GF-G-13'), 'toilet-men').map(room => room.id)).not.toContain('B03-GF-G-13');
