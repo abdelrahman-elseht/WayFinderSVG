@@ -7,7 +7,7 @@
 // The card's height is the same for every step: all steps are laid out on top of each other, unseen, and only the current one shows.
 // Tests: tests/integration/route-card.test.tsx
 import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react';
-import { ArrowRight, Check, ChevronUp, CornerUpRight, Map as MapIcon, MapPin, Navigation, Pause, Play, RotateCcw, X } from 'lucide-react';
+import { ArrowRight, Check, ChevronUp, CornerUpRight, Map as MapIcon, MapPin, Navigation, Pause, Play, RotateCcw, Route as RouteIcon, X } from 'lucide-react';
 import type { Language } from '@wayfinding/map-engine';
 import { getDirection, t, type TranslationKey } from '@wayfinding/i18n';
 import type { RouteStep } from '../../lib/route-steps';
@@ -40,6 +40,23 @@ export interface RouteCardProps {
   /** `detail` is 0 when the keyboard or a screen reader pressed. */ onEnd: (press: MouseEvent) => void;
 }
 
+/** The least room left between the header and the opened card, px. */
+const CARD_GAP = 8;
+/** "All steps" never takes the card above the header: the list gets the height that is free and scrolls inside it.
+ *  Where that is less than about three rows, it takes the step's place (route-card.css `[data-list-only]`); its current row says the same. */
+function fitList(card: HTMLElement, list: HTMLElement, space: HTMLElement) {
+  const scroll = list.scrollTop;
+  const header = card.closest('.wayfinding-app')?.querySelector('.app-header')?.getBoundingClientRect().bottom ?? 0;
+  const limit = Math.max(header, space.getBoundingClientRect().top) + CARD_GAP;
+  const free = () => { list.style.maxHeight = ''; return list.offsetHeight && list.offsetHeight - Math.max(0, limit - card.getBoundingClientRect().top); };
+  card.removeAttribute('data-list-only');
+  let height = free();
+  if (!list.offsetHeight) return; // nothing is laid out
+  const rows = list.querySelectorAll('li').length;
+  if (height < 3 * list.querySelector('ol')!.offsetHeight / rows) { card.setAttribute('data-list-only', ''); height = free(); }
+  list.style.maxHeight = `${Math.max(0, Math.floor(height))}px`;
+  list.scrollTop = scroll;
+}
 const LABELS: readonly TranslationKey[] = ['ttsPause', 'ttsContinue', 'ttsPlay', 'routeDone'];
 const fill = (text: string, n: number, total: number) => text.replace('{n}', String(n)).replace('{total}', String(total));
 
@@ -56,21 +73,28 @@ export function RouteCard(props: RouteCardProps) {
 
   // Chosen from the planning panel, which hides as the card appears: the keyboard comes here instead of being dropped.
   useLayoutEffect(() => { if (document.activeElement?.closest('.search-layer')) main.current?.focus({ preventScroll: true }); }, []);
+  const fit = useRef(() => {});
   // The map is framed above the card (route-card.css `.map-free`). Measured when the card or its row changes size, never per frame.
   useLayoutEffect(() => {
     const element = card.current; const space = element?.closest<HTMLElement>('.map-workspace');
     if (!element || !space) return;
     const measure = () => {
-      // "All steps" opens over the map and does not move it.
+      // "All steps" opens over the map and does not move it: the room is measured only while the list is closed.
       const list = element.querySelector<HTMLElement>('.route-all');
-      const room = space.getBoundingClientRect().bottom - element.getBoundingClientRect().top - (list && !list.hidden ? list.offsetHeight : 0);
+      if (list && !list.hidden) return fitList(element, list, space);
+      element.removeAttribute('data-list-only'); list?.style.removeProperty('max-height');
+      const room = space.getBoundingClientRect().bottom - element.getBoundingClientRect().top;
       space.style.setProperty('--route-room', `${Math.max(0, Math.round(room))}px`);
     };
+    fit.current = measure;
     measure();
     const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure);
     for (const item of [element, element.closest('.map-bottom-row'), space]) if (item) observer?.observe(item);
     return () => { observer?.disconnect(); space.style.removeProperty('--route-room'); };
   }, []);
+
+  // Opening and closing are fitted before the frame is painted.
+  useLayoutEffect(() => fit.current(), [open]);
 
   const Turn = !current ? Navigation : onward ? ArrowRight : arrived ? (partial ? MapPin : Check) : current.type === 'left' || current.type === 'right' ? CornerUpRight : iconFor(current);
   const turn = onward ? 'is-onward' : current && mirror(current);
@@ -83,7 +107,7 @@ export function RouteCard(props: RouteCardProps) {
     <span className="route-place" title={props.placeName}>{t(language, 'routeTo')} <bdi><SignLabel text={props.placeName} language={language} /></bdi></span>
     {ready && <span className="route-count">{' · '}<span data-testid={testId}>{fill(t(language, 'routeStepOf'), at + 1, steps.length)}</span></span>}
   </p>;
-  const side = (testId: string, Icon: typeof X, key: TranslationKey, onClick: (press: MouseEvent) => void, more: { 'aria-pressed'?: boolean; 'aria-label'?: string } = {}) =>
+  const side = (testId: string, Icon: typeof X, key: TranslationKey, onClick: (press: MouseEvent) => void, more: { 'aria-label'?: string } = {}) =>
     <button type="button" className="route-side" data-testid={testId} onClick={onClick} {...more}><Icon aria-hidden="true" /><span>{word(key)}</span></button>;
 
   return <section ref={card} className={`route-card ${state === 'ready' ? 'ok' : state}`} data-testid="route-card" data-arrived={arrived ? '' : undefined} dir={rtl ? 'rtl' : 'ltr'} lang={language} aria-label={t(language, 'directions')}
@@ -123,7 +147,11 @@ export function RouteCard(props: RouteCardProps) {
           </button>
           {arrived && !props.reducedMotion && side('route-replay', RotateCcw, 'routeAgain', props.onReplay)}
           {/* With reduced motion the map is always whole: there is nothing to switch. */}
-          {!props.reducedMotion && side('whole-map-toggle', MapIcon, 'wholeMap', props.onWholeMap, props.wholeMapAction ? {} : { 'aria-pressed': props.wholeMap })}
+          {/* It says what the next press does, not a state. Both labels hold one place, so nothing moves when they change. */}
+          {!props.reducedMotion && <button type="button" className="route-side" data-testid="whole-map-toggle" onClick={props.onWholeMap}>
+            {props.wholeMap && !props.wholeMapAction ? <RouteIcon aria-hidden="true" /> : <MapIcon aria-hidden="true" />}
+            <span className="route-toggle-label">{(['wholeMap', 'followRoute'] as const).map(key => { const off = (key === 'followRoute') !== (props.wholeMap && !props.wholeMapAction); return <span key={key} data-off={off ? '' : undefined} aria-hidden={off}>{word(key)}</span>; })}</span>
+          </button>}
           {!arrived && side('route-end', X, 'routeEnd', props.onEnd, { 'aria-label': t(language, 'routeEndName') })}
         </> : <button ref={main} type="button" className="route-main-button" data-testid="route-end" aria-label={t(language, 'routeEndName')} onClick={props.onEnd}><X aria-hidden="true" /><span>{word('routeEnd')}</span></button>}
       </div>

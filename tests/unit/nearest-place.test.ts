@@ -3,7 +3,7 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import type { FloorBundle } from '@wayfinding/map-engine';
 import { publishedFloorBundles } from '../../apps/web/lib/published-floors';
-import { nearestPlace, walkTo, type NearestInput } from '../../apps/web/lib/nearest-place';
+import { nearestPlace, nearestPlaces, walkTo, type NearestInput } from '../../apps/web/lib/nearest-place';
 import { facilityPlaces } from '../../apps/web/lib/quick-places';
 import { pointPlaces } from '../../apps/web/lib/places';
 import { routeEnds } from '../../apps/web/lib/point-graph';
@@ -40,6 +40,13 @@ describe('quick buttons: nearest place', () => {
   it('goes to another floor only when its own has none', () => {
     expect(floorOfAnswer(from('F-55', 'security'))).toBe('GF');
     expect(floorOfAnswer(from('S-11', 'prayer'))).toBeDefined();
+  });
+
+  it('also answers for the floor on the screen, else the floor nearest to it', () => {
+    const on = (input: NearestInput, shownFloorId: string) => { const near = nearestPlaces({ ...input, shownFloorId })!; return [near.shown, near.visitor].map(item => input.candidates.find(place => place.id === item.id)!.floorId); };
+    expect(on(from('G-01', 'toilet-men'), '01')).toEqual(['01', 'GF']);
+    expect(on(from('G-01', 'atm'), '02')).toEqual(['01', 'GF']); // ATMs on GF and 01 only
+    expect(on(from('G-01', 'toilet-men'), 'GF')).toEqual(['GF', 'GF']);
   });
 
   it('measures the very route that Go there draws', () => {

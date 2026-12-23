@@ -80,16 +80,15 @@ function Words({ speech, model, part }: { speech: CardSpeechController; model: C
   return <>{words.map((word, index) => <Word key={word.start} start={word.start} text={word.text} spoken={current === -2 ? undefined : index <= current} current={index === current} />)}</>;
 }
 
-/** Opens More when speech reaches text that is still hidden (a word cut by the 3-line clamp, or a note), and keeps the spoken word inside the scrolling body. Renders nothing. */
-function FollowSpeech({ speech, model, paragraph, open, dismissed, hasNotes, onOpen }: { speech: CardSpeechController; model: CardSpeech; paragraph: React.RefObject<HTMLParagraphElement | null>; open: boolean; dismissed: React.MutableRefObject<boolean>; hasNotes: boolean; onOpen: () => void }) {
+/** Opens More as soon as speech starts when there is hidden text (the card grows upward from above its place: opening it later would throw the highlighted word up the screen), and keeps the spoken word inside the scrolling body. Renders nothing. */
+function FollowSpeech({ speech, model, paragraph, open, dismissed, hasNotes, clipped, onOpen }: { speech: CardSpeechController; model: CardSpeech; paragraph: React.RefObject<HTMLParagraphElement | null>; open: boolean; dismissed: React.MutableRefObject<boolean>; hasNotes: boolean; clipped: boolean; onOpen: () => void }) {
   const charIndex = useSyncExternalStore(speech.subscribe, () => { const state = speech.getState(); return state.state !== 'stopped' && state.text === model.text ? state.charIndex : -1; }, () => -1);
-  const noteStart = model.notes[0]?.start ?? Infinity;
   useEffect(() => {
     if (charIndex < 0) { dismissed.current = false; return; }
     const root = paragraph.current?.closest('.rp-desc');
     if (!open) {
       if (dismissed.current) return;
-      if (hasNotes && charIndex >= noteStart) { onOpen(); return; }
+      if (hasNotes || clipped) { onOpen(); return; }
       // Layout is read only now, while a word of the description is being spoken (never when the card opens, D038).
       const box = paragraph.current;
       const word = box?.querySelector<HTMLElement>('[data-current]');
@@ -103,7 +102,7 @@ function FollowSpeech({ speech, model, paragraph, open, dismissed, hasNotes, onO
       if (rect.height && rect.bottom > view.bottom) body.scrollTop += rect.bottom - view.bottom + 4;
       else if (rect.height && rect.top < view.top) body.scrollTop -= view.top - rect.top + 4;
     }
-  }, [charIndex, open, hasNotes, noteStart, onOpen, paragraph, dismissed]);
+  }, [charIndex, open, hasNotes, clipped, onOpen, paragraph, dismissed]);
   return null;
 }
 
@@ -141,7 +140,7 @@ function Description({ model, language, routeNote, speech, seekable, onSeek }: {
     {/* Hidden while open, its words drawn by CSS only when the popup measures the closed height (RoomPopup.tsx). */}
     {open && notes.length > 0 && routeNote && <p className="rp-note rp-hint-kept" hidden data-hint={t(language, 'routeNoteAvailable')} />}
     {(clipped || open || notes.length > 0) && <button type="button" className="rp-more" aria-expanded={open} aria-controls={notes.length ? 'room-popup-description room-popup-notes' : 'room-popup-description'} onClick={() => { if (open) dismissed.current = true; setOpen(value => !value); }}>{t(language, open ? 'showLess' : 'showMore')}</button>}
-    <FollowSpeech speech={speech} model={model} paragraph={paragraph} open={open} dismissed={dismissed} hasNotes={notes.length > 0} onOpen={openFromSpeech} />
+    <FollowSpeech speech={speech} model={model} paragraph={paragraph} open={open} dismissed={dismissed} hasNotes={notes.length > 0} clipped={clipped} onOpen={openFromSpeech} />
   </div>;
 }
 

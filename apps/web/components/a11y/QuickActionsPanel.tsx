@@ -1,10 +1,10 @@
-// Owns: the lazy accessibility panel ("What would help you?"): dialog semantics, focus trap, Escape, outside-tap close, the header with the language
+// Owns: the lazy accessibility panel ("What would help you?"): dialog semantics, focus trap, Escape, outside-tap close, the header with "reset all", the language
 // switch and Done, the quick row (text size, voice, directions as text), the choice cards and "More options" (the section registry, sections.tsx,
-// with the count and "reset all"). Fetched on first open only.
+// with the count of options on). Fetched on first open only.
 // Does not own: the button (QuickActions.tsx), what a card sets (cards-model.ts), state (a11y-store.ts), the pictures (card-art.tsx).
 // Tests: tests/integration/a11y-quick-actions.test.tsx
 import { useEffect, useRef, useState } from 'react';
-import { ALargeSmall, Accessibility, Captions, Check, Contrast, Ear, EyeOff, Palette, SlidersHorizontal, Sparkles, Sun, Volume2, type LucideIcon } from 'lucide-react';
+import { ALargeSmall, Accessibility, Captions, Check, Contrast, Ear, EyeOff, Palette, RotateCcw, SlidersHorizontal, Sparkles, Sun, Volume2, type LucideIcon } from 'lucide-react';
 import { getDirection, t } from '@wayfinding/i18n';
 import type { Language } from '@wayfinding/map-engine';
 import './a11y-panel.css';
@@ -91,6 +91,7 @@ export default function QuickActionsPanel({ ctx, onLanguage, onClose, onResetAll
       <div id="a11y-live" className="sr-only" role="status" aria-live="polite" aria-atomic="true" data-testid="a11y-live" />
       <header className="qa-header">
         <h2 id="a11y-panel-title"><SignLabel text={x.title} /></h2>
+        <button type="button" className="qa-reset" data-testid="a11y-reset" onClick={onResetAll} disabled={!count && !cards.on.length && ctx.zoom === 1}><RotateCcw aria-hidden="true" /><span className="qa-reset-label"><SignLabel text={x.resetAll} /></span></button>
         {onLanguage && <LanguageSwitch language={language} onChange={onLanguage} />}
         <button type="button" className="qa-done" onClick={() => onClose(true)}><SignLabel text={x.done} /></button>
       </header>
@@ -117,7 +118,6 @@ export default function QuickActionsPanel({ ctx, onLanguage, onClose, onResetAll
           </section>)}
           <div className="qa-footer">
             <p className="qa-note" data-testid="a11y-count">{count ? `${count} ${x.activeNote}` : x.noneActive}</p>
-            <button type="button" className="qa-reset" data-testid="a11y-reset" onClick={onResetAll} disabled={!count && !cards.on.length && ctx.zoom === 1}><SignLabel text={x.resetAll} /></button>
           </div>
         </div>}
       </div>

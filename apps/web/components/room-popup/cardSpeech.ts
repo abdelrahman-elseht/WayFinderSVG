@@ -126,7 +126,7 @@ export function createCardSpeech(service: () => TTSService | null): CardSpeechCo
       set({ state: 'playing', charIndex: startAt, text });
       tts.speak(text, language, {
         startAt,
-        onBoundary: ({ charIndex }) => { if (mine === token && state.state === 'playing') set({ state: 'playing', charIndex, text }); },
+        onBoundary: ({ charIndex }) => { if (mine === token && state.state === 'playing' && charIndex > state.charIndex) set({ state: 'playing', charIndex, text }); },
         onEnd: () => { if (mine === token) set({ state: 'stopped', charIndex: -1, text }); },
       });
     },

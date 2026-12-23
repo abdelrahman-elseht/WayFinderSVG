@@ -761,6 +761,8 @@ Changed after the first review:
 - **The step sentence is never cut and never scrolls** (the hidden last line of the partial route holds the word "not"). A sentence over 44 characters is drawn at three quarters of the step size, at every text setting (`longStep` in `RouteCaptions.tsx`, `--rc-long`).
 - A note under a step is never larger than the "Then:" line, and on narrow screens with enlarged text the three buttons stay in one row, so the card stays under the header.
 - **A whole room card or none above the route card.** Where name, place, More and the action row do not fit, only the small label shows, and it cannot be pressed; where not even the label fits, it goes too.
+- **All steps stays under the header.** The list gets the height that is free and scrolls inside it. Where that is less than about three rows, it takes the step's place (the current row is highlighted); the toggle, the buttons and the partial-route lines stay. Opening it does not move the map.
+- With enlarged text, and in Arabic, the last line of the step leaves a quarter of its own size above the buttons, so the dots under Arabic letters stay clear of them.
 - On the main screen an open room card lies in front of the search bar.
 - The room card stays clear of the Low reach and Accessibility buttons, and the destination label stays under the header and above the route card.
 - High contrast: chosen and hovered buttons are drawn in the accent colour with white text, at least 7:1.
@@ -772,3 +774,11 @@ Changed after the first review:
 - Several cards can be on. Pale colours plus bright light is the dark mode; "can hardly see" wins the colours over both. Turning a card off undoes only what it set; a change made by hand stays (`a11y/cards-model.ts`).
 - Lift rule: with the wheelchair card on, a route between floors takes the lift without asking (`liftOnly` in `lib/journey.ts`, so the page, nearest place and similar places agree). A closed or unmapped lift is said; the escalator is never used instead. Low reach alone does not turn the rule on. On a phone the card is only the lift rule. No wheelchair-accessibility claim is made; the partial-route note stays.
 - A chosen or hovered card is the dark blue (`--sel`), flat, smaller when pressed.
+
+## D168 - Quick places follow the floor on screen and ask before leaving it (2026-12-23)
+
+- A quick button goes to the place of its type on the floor shown, by the shortest walk from the start. The route still starts at the kiosk.
+- When that floor has none to reach, the bar becomes a question: one button (go to the nearest) when the nearest to the visitor and to the shown floor are the same place, else two, and a close button. Nothing is drawn until a choice.
+- Exits are never asked about: the press goes to the nearest one from the start, as before.
+- The phone page has no quick buttons, so nothing changes there.
+- Also: the place card shows no scroll bar (a fade while text continues), More opens as speech starts and the highlight never moves backwards; the accessibility panel has one Reset in its header, a universal-access icon, and the wheelchair icon is Low reach's; the route card's button reads Whole map or Follow the route without a pressed state; hover never looks like the chosen state.

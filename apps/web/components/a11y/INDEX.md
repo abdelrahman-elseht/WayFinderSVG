@@ -12,8 +12,10 @@ Always loaded (small):
 
 Always loaded also: `cards-model.ts` (pure): what each of the seven choice cards sets, how cards combine, what turning one off undoes (only what the card set; a change by hand stays), the colour pick and the lift rule. The store keeps the card state under its own sessionStorage key; `a11yStore.set` is the "by hand" path, `toggleCard`/`pickColour` the card path.
 
+- `UniversalAccessIcon.tsx`: the Accessibility mark on the button (the wheelchair marks Low reach and the wheelchair card).
+
 Lazy (fetched on first use):
-- `QuickActionsPanel.tsx` + `card-art.tsx` + `strings.ts` + `a11y-panel.css`: dialog shell, header (language switch, Done), quick row (text size, voice, directions as text), the cards and the "More options" tile.
+- `QuickActionsPanel.tsx` + `card-art.tsx` + `strings.ts` + `a11y-panel.css`: dialog shell, header (reset all, language switch, Done), quick row (text size, voice, directions as text), the cards and the "More options" tile.
 - `sections.tsx` + `controls.tsx`: everything under "More options". A rare setting is added by appending to `SECTIONS` and `strings.ts`. All sizes are em of `--acc-u`, layout steps are container queries, so larger text means fewer columns.
 - `ReadingMask.tsx`: focus mask and guide line (transform-only updates from one passive pointermove listener).
 - `colour-modes.ts`: colour-vision and monochrome matrices, dark and yellow-on-black map palettes, DOM filter markup. Loaded only when a contrast or colour mode is on.

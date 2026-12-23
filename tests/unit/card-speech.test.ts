@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
+import { createBrowserTTS } from '@wayfinding/audio';
 import type { Room, RoomContent } from '@wayfinding/map-engine';
 import type { TTSService, TTSSpeakOptions } from '@wayfinding/audio';
 import { t } from '@wayfinding/i18n';
@@ -126,5 +127,34 @@ describe('card speech store', () => {
     createCardSpeech(() => service).speak('   ', 'en');
     expect(speak).not.toHaveBeenCalled();
     expect(unsupported.getState().state).toBe('stopped');
+  });
+});
+
+describe('highlight never moves backwards', () => {
+  it('ignores a boundary behind the current one until the next speak()', () => {
+    let boundary: (b: { charIndex: number }) => void = () => {};
+    const speech = createCardSpeech(() => ({ isSupported: () => true, stop: () => {}, setMuted: () => {}, speak: (_t, _l, o) => { boundary = o!.onBoundary!; } }));
+    speech.speak('one two three', 'en');
+    boundary({ charIndex: 8 }); boundary({ charIndex: 0 });
+    expect(speech.getState().charIndex).toBe(8);
+    speech.speak('one two three', 'en', 0);
+    boundary({ charIndex: 4 });
+    expect(speech.getState().charIndex).toBe(4);
+  });
+
+  it('drops the indexes of a voice that restarts them per sentence and carries on by estimate', () => {
+    vi.useFakeTimers();
+    let utterance: { onboundary: (e: { name: string; charIndex: number }) => void } | null = null;
+    vi.stubGlobal('SpeechSynthesisUtterance', class { constructor() { utterance = this as never; } });
+    vi.stubGlobal('speechSynthesis', { speak: () => {}, cancel: () => {}, getVoices: () => [] });
+    vi.stubGlobal('window', globalThis);
+    const seen: number[] = [];
+    createBrowserTTS().speak('aaaa bbbb cccc. dddd eeee ffff. gggg hhhh iiii.', 'en', { onBoundary: b => seen.push(b.charIndex) });
+    for (const charIndex of [0, 5, 10, 0, 5, 10, 0, 5]) utterance!.onboundary({ name: 'word', charIndex });
+    vi.advanceTimersByTime(2000);
+    expect(seen.slice(0, 3)).toEqual([0, 5, 10]);
+    expect(seen.length).toBeGreaterThan(3);
+    expect(seen).toEqual([...seen].sort((x, y) => x - y));
+    vi.useRealTimers(); vi.unstubAllGlobals();
   });
 });

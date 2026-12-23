@@ -7,8 +7,7 @@
 .search-open{flex:1;min-width:0;padding-inline:var(--bar-gap);color:var(--muted)}
 .search-all{flex:none;padding-inline:var(--bar-gap);background:var(--brand-soft);color:var(--brand-navy);font-weight:700}
 .search-open svg,.search-all svg{flex:none;color:var(--brand)}
-.search-all:hover,.search-close:hover{background:var(--sel-hover);color:var(--white)}
-.search-all:hover svg{color:var(--white)}
+@media(hover:hover){.search-all:hover,.search-close:hover{background:var(--brand-soft)}}
 .search-all:active,.search-close:active{background:var(--sel-press);scale:var(--sel-scale)}
 .search-open:active{scale:var(--sel-scale)}
 .search-glass{flex:none;align-self:center;color:var(--brand)}
@@ -28,7 +27,7 @@
 .place-panel .search-box .search-close{width:var(--touch);display:grid;place-items:center}
 :is(.place-panel,.lr-list) .directory-room .place-mark{background:none;border:0;padding:0;margin:0;color:inherit;font:inherit}
 :is(.place-panel,.lr-list) .directory-room{box-sizing:border-box;width:auto;min-width:0;max-height:none;display:flex;align-items:center;gap:var(--bar-gap);padding:calc(var(--sel-gap) * 2) calc(var(--bar-gap) * .75);border:1px solid var(--line);border-radius:var(--radius);color:var(--brand-navy)}
-:is(.place-panel,.lr-list) .directory-room:hover{background:var(--sel-hover);color:var(--white)}
+@media(hover:hover){:is(.place-panel,.lr-list) .directory-room:not(.active):hover{background:var(--brand-soft)}}
 :is(.place-panel,.lr-list) .directory-room.active{background:var(--sel);color:var(--white)}
 :is(.place-panel,.lr-list) .directory-room:active{background:var(--sel-press);color:var(--white);scale:var(--sel-scale)}
 :is(.place-panel,.lr-list) .directory-room :is(.room-text small,.room-text bdi){color:inherit}
@@ -65,13 +64,13 @@
 .wayfinding-app:not([data-low-reach],[data-phone]) :is(.lr-toggle,.qa-button):active{background:var(--sel-press);color:var(--white);scale:var(--sel-scale)}
 .map-floor-switch{box-sizing:border-box;flex:none;display:flex;align-items:stretch;gap:var(--sel-gap);min-height:var(--tile-h,56px);padding:calc(var(--sel-gap) * 2);border-radius:var(--radius);background:var(--white);box-shadow:var(--shadow);font-family:var(--font-ui)}
 .floor-choice{min-width:var(--touch);min-height:var(--touch);padding-inline:var(--lang-pad);border-radius:calc(var(--radius) - var(--sel-gap));color:var(--brand-navy);font-weight:700;font-size:calc(var(--lang-fs) * var(--a11y-text,1));line-height:var(--lang-lh);transition:background-color var(--sel-time),scale var(--sel-time)}
-.floor-choice:hover{background:var(--sel-hover);color:var(--white)}
+@media(hover:hover){.floor-choice:not([aria-pressed=true]):hover{background:var(--brand-soft)}}
 .floor-choice[aria-pressed=true]{background:var(--sel);color:var(--white)}
 .floor-choice:active{background:var(--sel-press);color:var(--white);scale:var(--sel-scale)}
 .floor-choice:focus-visible{outline:var(--sel-ring) solid var(--brand);outline-offset:2px}
 .map-bottom-row .quick-places{min-height:var(--tile-h);box-sizing:border-box;width:fit-content;max-width:100%;margin-inline:auto;gap:var(--sel-gap);padding:calc(var(--sel-gap) * 2);border-radius:var(--radius);background:var(--white);box-shadow:var(--shadow)}
 .map-bottom-row .quick-button{border-color:transparent;box-shadow:none;border-radius:calc(var(--radius) - var(--sel-gap));transition:background-color var(--sel-time),scale var(--sel-time)}
-.map-bottom-row .quick-button:hover{background:var(--sel-hover);color:var(--white)}
+@media(hover:hover){.map-bottom-row .quick-button:hover{background:var(--brand-soft)}}
 .map-bottom-row .quick-button:active{background:var(--sel-press);color:var(--white);scale:var(--sel-scale)}
 .map-bottom-row .quick-choice{background:var(--sel);color:var(--white)}
 /* Between 1180 and 1400 px the one row holds by giving up side space. */
@@ -181,7 +180,7 @@
 .cat-more{display:grid;place-items:center}
 .cat-children{display:flex;flex-wrap:wrap;gap:var(--sel-gap);margin-block-end:var(--panel-gap)}
 .cat-children button{padding-inline:var(--panel-gap);font-size:var(--meta-fs)}
-:is(.cat-tab,.cat-children button,.cat-more):hover{background:var(--sel-hover);color:var(--white)}
+@media(hover:hover){:is(.cat-tab,.cat-children button,.cat-more):not([aria-selected=true],[aria-pressed=true]):hover{background:var(--brand-soft)}}
 .cat-tab[aria-selected=true],.cat-children button[aria-pressed=true]{background:var(--sel);color:var(--white)}
 :is(.place-panel,.lr-browse) :is(.cat-tab,.cat-children button):focus-visible{outline-offset:calc(var(--sel-ring) * -1)}
 /* The places scroll inside; while there is more below, the last of them fades into the panel's white. */
@@ -205,13 +204,13 @@
 /* The floor choice in the field. */
 .floor-drop{position:relative;flex:none;font-family:var(--font-ui)}
 .place-panel .floor-drop-button{display:flex;align-items:center;gap:var(--sel-gap);min-height:var(--touch);width:100%;padding-inline:var(--panel-gap);border-radius:calc(var(--radius) - var(--sel-gap));background:var(--brand-soft);color:var(--brand-navy);font-weight:700;font-size:var(--meta-fs);white-space:nowrap}
-.place-panel .floor-drop-button:hover{background:var(--sel-hover);color:var(--white)}
+@media(hover:hover){.place-panel .floor-drop-button:hover{background:var(--brand-soft)}}
 .place-panel .floor-drop-button[aria-expanded=true]{background:var(--sel);color:var(--white)}
 .floor-drop-arrow{margin-inline-start:auto}
 .floor-drop-button[aria-expanded=true] .floor-drop-arrow{rotate:180deg}
 .floor-drop-list{position:absolute;top:calc(100% + var(--sel-gap));inset-inline-end:0;z-index:2;min-width:max(100%,var(--drop-w));margin:0;padding:calc(var(--sel-gap) * 2);list-style:none;border-radius:var(--radius);background:var(--white);box-shadow:var(--shadow)}
 .floor-drop-list li{display:flex;align-items:center;justify-content:space-between;gap:var(--panel-gap);min-height:var(--touch);padding-inline:var(--panel-gap);border-radius:calc(var(--radius) - var(--sel-gap));color:var(--brand-navy);font-weight:700;cursor:pointer}
-.floor-drop-list li:hover{background:var(--sel-hover);color:var(--white)}
+@media(hover:hover){.floor-drop-list li:not([aria-selected=true]):hover{background:var(--brand-soft)}}
 .floor-drop-list li[aria-selected=true]{background:var(--sel);color:var(--white)}
 .floor-drop-list li:focus-visible{outline:var(--sel-ring) solid var(--brand);outline-offset:calc(var(--sel-ring) * -1)}
 @media(max-width:700px){
