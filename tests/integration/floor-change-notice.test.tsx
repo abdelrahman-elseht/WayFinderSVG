@@ -12,6 +12,7 @@ import { multiFloorNavigation } from '../../apps/web/lib/multi-floor-navigation'
 import gf from '../../data/buildings/B03/GF.json'; import gfGraph from '../../data/buildings/B03/GF.graph.json'; import gfContent from '../../content/B03/GF.json';
 import first from '../../data/buildings/B03/01.json'; import firstGraph from '../../data/buildings/B03/01.graph.json'; import firstContent from '../../content/B03/01.json';
 
+import { otherLanguage } from '../fixtures/main-screen';
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn(), replace: vi.fn() }) }));
 vi.mock('next/dynamic', () => ({ default: () => () => <div data-testid="floor-map" /> }));
 vi.mock('@react-three/drei', () => ({ Html: ({ children }: { children: React.ReactNode }) => <>{children}</> }));
@@ -37,10 +38,10 @@ async function openFlow(language: 'en' | 'ar' = 'en') {
   render(<WayfindingApp floorData={ground.floorData} graph={ground.graph} contents={ground.contents as RoomContent[]} floorBundles={bundles}
     routeGraph={multiFloorNavigation(bundles)} floorOptions={bundles.map(bundle => bundle.floorData.floor)}
     audioService={{ speak: vi.fn(), stop: vi.fn(), setMuted: vi.fn(), isSupported: () => true }} />);
-  if (language === 'ar') fireEvent.click(screen.getByTestId('language-toggle'));
+  if (language === 'ar') fireEvent.click(otherLanguage());
   fireEvent.change(screen.getByTestId('destination-select'), { target: { value: rooms.find(room => room.code === 'F-23')!.id } });
   fireEvent.click(await screen.findByTestId('transition-choice-escalator'));
-  await waitFor(() => expect(screen.getByTestId('route-status').className).toContain('ok'));
+  await waitFor(() => expect(screen.getByTestId('route-card').className).toContain('ok'));
   const total = playback().duration();
   /** Advances playback by `ms` of fake time, in 20 ms frames, until `until` is true; returns whether it became true. */
   const run = (until: () => boolean, limit = total + 5000) => {
@@ -68,6 +69,19 @@ it('shows "Going to First Floor" at the ride start, pauses, and continues by its
   act(() => { vi.advanceTimersByTime(FLOOR_NOTICE_FADE_MS); }); expect(notice()).toBeNull();
 });
 
+it('Pause and then Play continues the route from the same progress', async () => {
+  const { run, total } = await openFlow();
+  run(() => playback().progress() > 0.1, total);
+  fireEvent.click(screen.getByTestId('route-toggle'));
+  expect(playback().phase()).toBe('paused');
+  const at = playback().progress();
+  expect(at).toBeGreaterThan(0.1);
+  fireEvent.click(screen.getByTestId('route-toggle'));
+  expect(playback().phase()).toBe('playing'); expect(playback().progress()).toBeCloseTo(at, 5);
+  run(() => playback().progress() > at, 500);
+  expect(playback().progress()).toBeGreaterThan(at); expect(playback().progress()).toBeLessThan(at + 0.1);
+});
+
 it('shows once per floor change: playing on and scrubbing back across the mark do not show it again', async () => {
   const { run, total } = await openFlow();
   let shown = 0; let wasShown = false;
@@ -92,6 +106,23 @@ it('any key continues playback at once and the modifier keys do not', async () =
   expect(run(() => !!notice())).toBe(true);
   fireEvent.keyDown(window, { key: 'Shift' }); expect(playback().phase()).toBe('paused');
   fireEvent.keyDown(window, { key: 'Enter' }); expect(playback().phase()).toBe('playing');
+});
+
+it('the route bar button continues while the notice shows, by tap and by keyboard, without pausing again', async () => {
+  const { run } = await openFlow();
+  expect(run(() => !!notice())).toBe(true);
+  const button = screen.getByTestId('route-toggle');
+  fireEvent.click(button);
+  expect(notice()).toBeNull();
+  expect(playback().phase()).toBe('playing');
+  cleanup(); vi.restoreAllMocks(); vi.unstubAllGlobals();
+  const second = await openFlow();
+  expect(second.run(() => !!notice())).toBe(true);
+  // The notice ends on any key; on this button the key belongs to the button, or Enter would continue and then pause.
+  fireEvent.keyDown(screen.getByTestId('route-toggle'), { key: 'Enter' });
+  expect(playback().phase()).toBe('paused');
+  fireEvent.click(screen.getByTestId('route-toggle'));
+  expect(playback().phase()).toBe('playing');
 });
 
 it('dragging the route bar removes the notice and playback continues from the drag end', async () => {

@@ -1,6 +1,9 @@
 // Covers apps/web/components/room-popup/popupModel.ts (placement, Follow approach growth, smoothing).
 import { describe, expect, it } from 'vitest';
-import { POPUP, approachGrowth, cardRect, damperSettled, fitZoom, floorBadge, placeCard, placeFree, popupLook, smoothDamp, smoothstep, type Bounds, type Extents } from '../../apps/web/components/room-popup/popupModel';
+import type { FloorData, Room } from '@wayfinding/map-engine';
+import { roomBlock } from '../../apps/web/components/mapBlocks';
+import gf from '../../data/buildings/B03/GF.json'; import first from '../../data/buildings/B03/01.json'; import second from '../../data/buildings/B03/02.json';
+import { POPUP, approachGrowth, cardRect, damperSettled, fitZoom, floorBadge, growDown, placeCard, placeFree, popupLook, smoothDamp, smoothstep, type Bounds, type Extents, type Rect } from '../../apps/web/components/room-popup/popupModel';
 
 const bounds: Bounds = { left: 0, top: 0, right: 1500, bottom: 950 };
 const card = { w: 600, h: 400 };
@@ -53,6 +56,16 @@ describe('placeCard', () => {
     expect(placeCard(near, card, bounds).side).toBe('below');
     expect(placeCard(near, card, bounds, { previous: 'above' }).side).toBe('above');
     expect(placeCard(block(750, 380), card, bounds, { previous: 'above' }).side).toBe('below'); // 43 px over the margin: flips
+  });
+  it.each([false, true])('never leaves the bounds for a block beyond any edge, and drops the tail (rtl: %s)', rtl => {
+    const beyond = { right: block(2300, 400), left: block(-500, 400), bottom: block(700, 1400), top: block(700, -600) };
+    for (const [edge, ext] of Object.entries(beyond)) for (const previous of [null, 'above', 'below', 'left', 'right'] as const) {
+      const place = placeCard(ext, card, bounds, { rtl, previous });
+      const rect = cardRect(place, card); const at = `${edge}, previous ${previous}`;
+      expect(rect.left, at).toBeGreaterThanOrEqual(bounds.left); expect(rect.right, at).toBeLessThanOrEqual(bounds.right);
+      expect(rect.top, at).toBeGreaterThanOrEqual(bounds.top); expect(rect.bottom, at).toBeLessThanOrEqual(bounds.bottom);
+      expect(place.fits, at).toBe(false);
+    }
   });
   it('uses the side with least overflow and reports it does not fit when nothing does', () => {
     const place = placeCard(block(750, 450, 1400, 800), { w: 1400, h: 900 }, bounds);
@@ -398,5 +411,64 @@ describe('placeFree (D042)', () => {
     const ltr = placeFree(block(800, 200, 100, 80), size, { left: 0, top: 0, right: 1600, bottom: 500 }, { cost: cost([]) })!;
     const rtl = placeFree(block(800, 200, 100, 80), size, { left: 0, top: 0, right: 1600, bottom: 500 }, { cost: cost([]), rtl: true })!;
     expect(ltr.side).toBe('right'); expect(rtl.side).toBe('left');
+  });
+});
+
+describe('More opens the card where it is (growDown)', () => {
+  const screen: Bounds = { left: 48, top: 0, right: 1920, bottom: 1000 };
+  const size = { w: 320, h: 530 }; // the card with the identity row and the action row under the main button
+  const places = [['middle', 960, 500], ['top', 960, 30], ['bottom', 960, 930], ['left', 90, 500], ['right', 1860, 500], ['top-left', 90, 40], ['bottom-right', 1860, 930]] as const;
+  const decide = (ext: Extents, rtl: boolean, cost: (rect: Rect) => number = () => 0) => placeFree(ext, size, screen, { rtl, cost }) ?? placeCard(ext, size, screen, { rtl });
+  /** Checks one opened card against its closed one; returns the placement's side. */
+  function check(ext: Extents, rtl: boolean, open: number, cost?: (rect: Rect) => number) {
+    const closed = decide(ext, rtl, cost);
+    const before = cardRect(closed, size);
+    const grown = growDown(closed, ext, { w: size.w, h: open }, size.h, screen);
+    const after = cardRect(grown.placement, { w: size.w, h: open });
+    expect(after.left).toBeCloseTo(before.left, 6);
+    const limit = screen.bottom - POPUP.margin;
+    if (before.top + open <= limit) expect(after.top).toBeCloseTo(before.top, 6); // not a pixel
+    else expect(after.top).toBeCloseTo(Math.max(screen.top + POPUP.margin, limit - open), 6); // up only as much as needed
+    expect(grown.placement.side).toBe(closed.side);
+    // The tail is kept only while it still touches the card and the card leaves its block clear of it.
+    const T = POPUP.tail; const covers = after.left < ext.maxX && after.right > ext.minX && after.top < ext.maxY && after.bottom > ext.minY;
+    if (!grown.tail) expect(open).toBeGreaterThan(size.h);
+    else if (open > size.h && closed.fits) {
+      expect(covers).toBe(false);
+      if (closed.side === 'above') expect(after.bottom).toBeLessThanOrEqual(closed.ay - T + .5);
+      if (closed.side === 'below') expect(after.top).toBeGreaterThanOrEqual(closed.ay + T - .5);
+      if (closed.side === 'left' || closed.side === 'right') { expect(closed.ay).toBeGreaterThanOrEqual(after.top); expect(closed.ay).toBeLessThanOrEqual(after.bottom); }
+    }
+    // Less: exactly the old rect.
+    expect(cardRect(growDown(closed, ext, size, size.h, screen).placement, size)).toEqual(before);
+    return closed.side;
+  }
+  it.each([false, true])('keeps the top-left on every side and near every screen edge (rtl %s)', rtl => {
+    const sides = new Set<string>();
+    for (const [, x, y] of places) for (const open of [size.h, size.h + 40, size.h + 260, 1400]) sides.add(check(block(x, y), rtl, open));
+    // A crowd above and below pushes the card beside the block, on both sides.
+    for (const band of [[{ left: 0, top: 0, right: 1920, bottom: 480 }], [{ left: 0, top: 600, right: 1920, bottom: 1000 }], [{ left: 0, top: 0, right: 900, bottom: 1000 }], [{ left: 1020, top: 0, right: 1920, bottom: 1000 }]]) {
+      const cost = (rect: Rect) => band.reduce((sum, other) => sum + Math.max(0, Math.min(rect.right, other.right) - Math.max(rect.left, other.left)) * Math.max(0, Math.min(rect.bottom, other.bottom) - Math.max(rect.top, other.top)), 0);
+      sides.add(check(block(960, 500), rtl, size.h + 260, cost));
+    }
+    expect([...sides].sort()).toEqual(['above', 'below', 'left', 'right']);
+  });
+  it.each([['GF', gf], ['01', first], ['02', second]] as const)('holds for every real block of floor %s', (_, data) => {
+    const rooms = (data as unknown as FloorData).rooms;
+    const blocks = rooms.map((room: Room) => roomBlock(room)).filter(block => !!block);
+    expect(blocks.length).toBeGreaterThan(10);
+    const points = blocks.flatMap(block => block!.polygon);
+    const minX = Math.min(...points.map(p => p[0])); const maxX = Math.max(...points.map(p => p[0]));
+    const minY = Math.min(...points.map(p => p[1])); const maxY = Math.max(...points.map(p => p[1]));
+    const zoom = Math.min(1824 / (maxX - minX), 904 / (maxY - minY));
+    const all = blocks.map(block => {
+      const xs = block!.polygon.map(p => 48 + (p[0] - minX) * zoom); const ys = block!.polygon.map(p => 48 + (p[1] - minY) * zoom);
+      return { minX: Math.min(...xs), maxX: Math.max(...xs), minY: Math.min(...ys), maxY: Math.max(...ys) };
+    });
+    const rects = all.map(e => ({ left: e.minX, top: e.minY, right: e.maxX, bottom: e.maxY }));
+    for (const rtl of [false, true]) all.forEach((ext, i) => {
+      const cost = (rect: Rect) => rects.reduce((sum, other, j) => i === j ? sum : sum + Math.max(0, Math.min(rect.right, other.right) - Math.max(rect.left, other.left)) * Math.max(0, Math.min(rect.bottom, other.bottom) - Math.max(rect.top, other.top)), 0);
+      check(ext, rtl, size.h + 180, cost);
+    });
   });
 });

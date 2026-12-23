@@ -5,7 +5,7 @@
 // Does not own: playback timing or what a seek does to the map (callbacks), the pure maths (scrubberModel.ts).
 // Direction: matches the sidebar <progress>: in Arabic (dir=rtl) progress grows from the right edge. Left/Right keys follow the screen.
 // Tests: tests/unit/scrubber-model.test.ts, tests/integration/route-scrubber.test.tsx
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, type KeyboardEvent, type MutableRefObject, type ReactNode, type PointerEvent as ReactPointerEvent } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, type KeyboardEvent, type MutableRefObject, type PointerEvent as ReactPointerEvent } from 'react';
 import type { Language } from '@wayfinding/map-engine';
 import { t } from '@wayfinding/i18n';
 import type { RoutePlaybackPart } from './routePlayback';
@@ -14,13 +14,11 @@ import { floorAtProgress, floorMarks, percentOf, progressFromPixel, stepForKey, 
 /** The parent moves the thumb without rendering: `set` parks it, `run` glides it to the end over the remaining playback time. */
 export interface ScrubberHandle { set: (progress: number) => void; run: (progress: number, remainingMs: number) => void }
 
-export function RouteScrubber({ parts, language, rtl, value, handle, floorLabel, onScrubStart, onScrub, onScrubEnd, trailing }: {
+export function RouteScrubber({ parts, language, rtl, value, handle, floorLabel, onScrubStart, onScrub, onScrubEnd }: {
   parts: readonly RoutePlaybackPart[]; language: Language; rtl: boolean;
   /** Progress while nothing is drawing frames (paused, complete): applied when it changes. */
   value: number; handle: MutableRefObject<ScrubberHandle | null>; floorLabel: (floorId: string) => string;
   onScrubStart: () => void; onScrub: (progress: number) => void; onScrubEnd: () => void;
-  /** Control placed at the inline end of the bar (the view switch), outside the slider. */
-  trailing?: ReactNode;
 }) {
   const fill = useRef<HTMLSpanElement>(null); const rider = useRef<HTMLSpanElement>(null); const root = useRef<HTMLDivElement>(null); const track = useRef<HTMLDivElement>(null); const readout = useRef<HTMLSpanElement>(null);
   const animations = useRef<Animation[]>([]); const timer = useRef<number | null>(null); const announced = useRef({ percent: -1, floorId: '' }); const current = useRef(value); const pointer = useRef<number | null>(null); const box = useRef({ left: 0, width: 1 });
@@ -116,7 +114,8 @@ export function RouteScrubber({ parts, language, rtl, value, handle, floorLabel,
       data-testid="route-scrubber-slider" onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={event => finish(event, true)} onPointerCancel={event => finish(event, false)}
       onLostPointerCapture={event => finish(event, false)} onKeyDown={onKeyDown}>
       <div ref={track} className="scrubber-track">
-        <span ref={fill} className="scrubber-fill" />
+        {/* The painted line has its own box: the route card clips it to its rounded top corners without clipping the thumb. */}
+        <span className="scrubber-line"><span ref={fill} className="scrubber-fill" /></span>
         {marks.map(mark => <span key={`${mark.floorId}-${mark.progress}`} className="scrubber-mark" data-testid="scrubber-floor-mark" style={{ left: `${trackFraction(mark.progress, rtl) * 100}%` }} title={t(language, 'scrubberFloorChange')}>
           <b>{floorLabel(mark.floorId)}</b>
         </span>)}
@@ -124,6 +123,5 @@ export function RouteScrubber({ parts, language, rtl, value, handle, floorLabel,
         <span ref={rider} className="scrubber-rider"><span className="scrubber-thumb" /></span>
       </div>
     </div>
-    {trailing}
   </div>;
 }

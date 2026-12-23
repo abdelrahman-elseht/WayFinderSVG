@@ -25,7 +25,8 @@ import { buildingFit, equipmentBlocksFor, floorCenter, obstaclesFor, roofBlocksF
 
 const SCALE = 100;
 
-export const FloorLayer = memo(function FloorLayer({ input, active, selectedId, pulseId = null, reducedMotion = false, highlightId = null, forcedColors, onSelect, onDrawingReady }: {
+export const FloorLayer = memo(function FloorLayer({ input, frame, active, selectedId, pulseId = null, reducedMotion = false, highlightId = null, forcedColors, onSelect, onDrawingReady }: {
+  /** The free part of the canvas (freeArea.ts): roof text is sized for the view framed in it. */ frame: { width: number; height: number };
   input: FloorLayerInput; active: boolean; selectedId: string | null; /** The route destination while a route plays or has arrived (D050): drawn selected and pulsing on its floor, unless another room is selected. */ pulseId?: string | null; reducedMotion?: boolean; /** Low reach room stepping: drawn with the hover colour (D036). */ highlightId?: string | null; forcedColors: boolean;
   /** Stable. Receives the room id a click selected. */
   onSelect: (id: string) => void; onDrawingReady?: (asset: string) => void;
@@ -59,7 +60,7 @@ export const FloorLayer = memo(function FloorLayer({ input, active, selectedId, 
   // D053: the visitor's text size raises the roof name size cap too; each name still only grows as far as its own roof allows.
   const textScale = useA11y(settings => TEXT_SCALES[settings.textSize] ?? 1);
   const roofBlocks = useMemo(() => { const list = roofBlocksFor(blocks, rooms, contents, language as Language); return textScale === 1 ? list : list.map(block => ({ ...block, textScale })); }, [blocks, rooms, contents, language, textScale]);
-  const livePx = defaultRefPx(buildingFit(blocks, center) ?? viewBoxExtent(floor.viewBox), size.width, size.height);
+  const livePx = defaultRefPx(buildingFit(blocks, center) ?? viewBoxExtent(floor.viewBox), frame.width, frame.height);
   // A hidden floor re-plans its roof text only after the canvas size has settled (a floor change resizes the canvas several times); the shown floor always uses the live size.
   const [settledPx, setSettledPx] = useState(livePx);
   useEffect(() => { if (active) return; const timer = setTimeout(() => setSettledPx(livePx), 600); return () => clearTimeout(timer); }, [active, livePx]);

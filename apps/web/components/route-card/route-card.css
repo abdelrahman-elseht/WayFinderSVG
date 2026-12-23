@@ -1,0 +1,152 @@
+/* Owns: the look and place of the route card (design 2A, D164) and what the main screen hides while a route is shown.
+   Sizes are the 1080p design sizes times --rc-u (the 2.5K and 4K step --k); text also follows the text-size setting, the step also the caption-size setting.
+   Every size, colour and type value is a token in this :root block or from globals.css (tests/unit/a11y-css-tokens.test.ts). */
+:root{
+  --rc-u:calc(var(--k,1) * 1px);
+  --rc-w:1200;--rc-radius:24;--rc-pad:28;--rc-gap:24;--rc-gap-s:8;--rc-arrow:104;--rc-arrow-icon:56;
+  --rc-main-w:190;--rc-main-h:88;--rc-side-w:104;--rc-side-h:80;--rc-icon:28;--rc-touch:56px;--rc-line:8;--rc-thumb:30;--rc-thumb-border:3px;--rc-ring:3px;
+  --rc-fs:18;--rc-fs-big:40;--rc-fs-big-max:76;--rc-long:.75;--rc-under:.25em;--rc-fs-next-max:40;--rc-fs-big-narrow:7vw;--rc-fs-next-narrow:4.5vw;--rc-fs-small-narrow:3.5vw;--rc-fs-next:20;--rc-fs-note:16;--rc-fs-button:22;--rc-fs-side:16;--rc-fw:700;--rc-fw-regular:400;--rc-lh:1.3;
+  --rc-shadow:0 8px 28px color-mix(in srgb,var(--sel) 18%,transparent);
+  --rc-on:var(--white);--rc-meta:var(--muted);--rc-note-bg:var(--brand-soft);--rc-list-max:40dvh;
+}
+/* While a route is shown the card has the screen: the search and the reset button go (WayfindingApp leaves out the quick places, and outside Whole map the floor switch and zoom). */
+.wayfinding-app[data-route-screen] .search-layer{display:none}
+.wayfinding-app[data-route-screen] .map-canvas :is(.map-free,.map-fallback,.map-loading){inset:0 0 var(--route-room,var(--bottom-h))}
+.wayfinding-app[data-route-screen]:not([data-floor-notice]) .map-bottom-row{z-index:39}
+/* Wide screens: centred between the corner box and, in Whole map, the floor switch. */
+.wayfinding-app[data-route-screen] .map-bottom-row{padding-inline-end:clamp(var(--lr-g,12px),calc((100% - var(--rc-w) * var(--rc-u)) / 2),var(--qa-gutter))}
+.route-card{container-type:inline-size;box-sizing:border-box;width:min(calc(var(--rc-w) * var(--rc-u)),100%);margin-inline:auto;display:flex;flex-direction:column;border-radius:calc(var(--rc-radius) * var(--rc-u));background:var(--white);box-shadow:var(--rc-shadow);font-family:var(--font-ui);color:var(--brand-navy);pointer-events:auto}
+.route-card :is(p,h2){margin:0;font-family:var(--font-ui);letter-spacing:normal;line-height:var(--rc-lh);overflow-wrap:anywhere}
+/* The progress line is the slider: the line lies on the card's top edge and the touch area reaches half above it and half below. */
+.route-card .route-scrubber{position:relative;z-index:1;width:100%;min-height:0;margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;contain:layout style}
+.route-card .scrubber-readout{display:none}
+.route-card .scrubber-hit{height:var(--rc-touch);margin-block:calc(var(--rc-touch) / -2) 0;border-radius:0}
+.route-card .scrubber-track{height:calc(var(--rc-line) * var(--rc-u));border-radius:0;background:none;translate:0 50%}
+/* The line lies on the card's top edge, over its full width and inside its rounded corners. */
+.route-card .scrubber-line{background:var(--line);border-radius:0;clip-path:inset(0 0 calc((var(--rc-line) - var(--rc-radius) * 2) * var(--rc-u)) 0 round calc(var(--rc-radius) * var(--rc-u)))}
+.route-card .scrubber-fill{border-radius:0}
+/* The thumb's travel ends half a thumb inside the card, so it never leaves the card's width. */
+.route-card .scrubber-rider{inset-inline:calc(var(--rc-thumb) * var(--rc-u) / 2)}
+.route-card .scrubber-mark{height:calc(var(--rc-line) * var(--rc-u));margin-top:calc(var(--rc-line) * var(--rc-u) / -2)}
+.route-card .scrubber-start-floor b{transform:none}
+.route-card .is-rtl .scrubber-start-floor b{transform:translateX(-100%)}
+/* The thumb shows while the line is touched, focused or pointed at. */
+.route-card .scrubber-thumb{width:calc(var(--rc-thumb) * var(--rc-u));height:calc(var(--rc-thumb) * var(--rc-u));margin:calc(var(--rc-thumb) * var(--rc-u) / -2) 0 0 calc(var(--rc-thumb) * var(--rc-u) / -2);border-width:var(--rc-thumb-border);opacity:0}
+.route-card .scrubber-hit:is(:hover,:active,:focus-visible,[data-dragging]) .scrubber-thumb{opacity:1}
+/* The keyboard ring is on the thumb, not around the whole touch area, which would cover the text under the line. */
+.route-card .scrubber-hit:focus-visible{outline:none}
+.route-card .scrubber-hit:focus-visible .scrubber-thumb{outline:var(--rc-ring) solid var(--brand);outline-offset:var(--rc-ring)}
+.route-card .route-partial-notice{margin:0 calc(var(--rc-pad) * var(--rc-u)) calc(var(--rc-gap-s) * var(--rc-u));padding:calc(var(--rc-gap-s) * var(--rc-u)) calc(var(--rc-gap) * var(--rc-u) / 2);border:0;border-radius:calc(var(--rc-gap-s) * var(--rc-u));background:var(--rc-note-bg);color:var(--brand-navy);font-size:calc(var(--rc-fs-note) * var(--rc-u) * var(--a11y-text,1))}
+.route-card .closure-line{margin-block:calc(var(--rc-gap-s) * var(--rc-u)) 0}
+.route-main{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:calc(var(--rc-gap) * var(--rc-u));padding:calc(var(--rc-gap) * var(--rc-u) * .75) calc(var(--rc-pad) * var(--rc-u))}
+/* The line's touch area already gives the room above. */
+.route-card .route-scrubber~.route-main{padding-block-start:0}
+.route-card .route-partial-notice~.route-main,.route-card .closure-line~.route-main{padding-block-start:calc(var(--rc-gap-s) * var(--rc-u))}
+.route-arrow{display:grid;place-items:center;align-self:center;width:calc(var(--rc-arrow) * var(--rc-u));height:calc(var(--rc-arrow) * var(--rc-u));border-radius:calc(var(--rc-radius) * var(--rc-u) * .75);background:var(--green);color:var(--rc-on)}
+.route-card:is(.failed,.finding) .route-arrow{background:var(--brand-soft);color:var(--brand-navy)}
+.route-arrow svg{width:calc(var(--rc-arrow-icon) * var(--rc-u));height:calc(var(--rc-arrow-icon) * var(--rc-u))}
+.route-arrow .is-left{transform:scaleX(-1)}
+.route-arrow .is-onward{transform:rotate(-90deg)}
+/* The whole text area opens All steps; the chevron at its end is the button. */
+.route-head{position:relative;min-width:0;align-self:stretch;display:flex;flex-direction:column;justify-content:center;padding-inline-end:var(--rc-touch);text-align:start}
+.route-card .route-meta{font-size:min(calc(var(--rc-fs) * var(--rc-u) * var(--a11y-text,1)),var(--rc-fs-next-narrow));color:var(--rc-meta)}
+.route-stack{display:grid}
+.route-group{grid-area:1/1;align-self:center;display:grid;gap:calc(var(--rc-gap-s) * var(--rc-u) / 2);min-width:0}
+.route-card .route-meta{display:flex;align-items:baseline;min-width:0}
+.route-place{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.route-count{flex:none;white-space:pre}
+.route-card .route-captions{--u:var(--rc-u);display:grid;gap:calc(var(--rc-gap-s) * var(--rc-u) / 2);width:auto;margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;color:inherit;contain:none;filter:none}
+.route-card .route-sizer{visibility:hidden;pointer-events:none}
+.route-card .route-captions p{gap:calc(var(--rc-gap-s) * var(--rc-u))}
+.route-card .route-captions .caption-next{display:block}
+.route-card .route-captions .caption-next small{margin-inline-end:calc(var(--rc-gap-s) * var(--rc-u))}
+/* The settings enlarge the step up to a ceiling: beyond it the card would take the map. */
+.route-card .route-captions .caption-current,.route-card .route-big{font-size:calc(min(calc(min(var(--rc-fs-big) * var(--a11y-text,1) * var(--a11y-capx,1),var(--rc-fs-big-max)) * var(--rc-u)),var(--rc-fs-big-narrow)) * var(--rc-step-scale,1));font-weight:var(--rc-fw);line-height:var(--rc-lh)}
+/* A long sentence (RouteCaptions.tsx `longStep`) is drawn smaller at every text setting: it stays whole, above the size of the "Then:" line. */
+.route-card .route-captions .caption-current[data-long]{--rc-step-scale:var(--rc-long)}
+.route-card .route-captions .caption-next{font-size:min(calc(min(var(--rc-fs-next) * var(--a11y-text,1) * var(--a11y-capx,1),var(--rc-fs-next-max)) * var(--rc-u)),var(--rc-fs-next-narrow));font-weight:var(--rc-fw-regular);color:var(--rc-meta)}
+.route-card .route-captions .caption-next small{flex:none;font-size:inherit;font-weight:var(--rc-fw-regular);text-transform:none;letter-spacing:normal}
+/* A note is never larger than the "Then:" line: enlarged, it would outgrow the step it explains and push the card under the header. */
+.route-card .route-captions .caption-note,.route-card .route-reason{font-size:min(calc(min(var(--rc-fs-note) * var(--a11y-text,1) * var(--a11y-capx,1),var(--rc-fs-next-max)) * var(--rc-u)),var(--rc-fs-next-narrow));color:var(--rc-meta)}
+.route-all-toggle{position:absolute;inset:0;width:100%;display:flex;align-items:center;justify-content:flex-end;padding:0;border:0;background:none;color:var(--brand);border-radius:calc(var(--rc-gap-s) * var(--rc-u));cursor:pointer}
+.route-all-toggle svg{width:calc(var(--rc-icon) * var(--rc-u));height:calc(var(--rc-icon) * var(--rc-u));margin-inline-end:calc((var(--rc-touch) - var(--rc-icon) * var(--rc-u)) / 2)}
+.route-all-toggle[aria-expanded=true] svg{rotate:180deg}
+.route-buttons{display:flex;flex-wrap:wrap;align-items:stretch;justify-content:flex-end;gap:calc(var(--rc-gap-s) * var(--rc-u))}
+.route-main-button,.route-side{display:flex;align-items:center;justify-content:center;border:0;border-radius:calc(var(--rc-radius) * var(--rc-u) * .66);font-family:var(--font-ui);font-weight:var(--rc-fw);line-height:var(--rc-lh);text-align:center;cursor:pointer;transition:background-color var(--sel-time),scale var(--sel-time)}
+.route-main-button{gap:calc(var(--rc-gap-s) * var(--rc-u));min-width:calc(var(--rc-main-w) * var(--rc-u));min-height:max(var(--rc-touch),calc(var(--rc-main-h) * var(--rc-u)));align-self:center;padding:calc(var(--rc-gap-s) * var(--rc-u)) calc(var(--rc-gap) * var(--rc-u));background:var(--brand);color:var(--rc-on);font-size:min(calc(var(--rc-fs-button) * var(--rc-u) * var(--a11y-text,1)),var(--rc-fs-next-narrow))}
+.route-side{flex-direction:column;gap:calc(var(--rc-gap-s) * var(--rc-u) / 2);width:calc(var(--rc-side-w) * var(--rc-u) * var(--a11y-text,1));min-width:var(--rc-touch);min-height:max(var(--rc-touch),calc(var(--rc-side-h) * var(--rc-u)));padding:calc(var(--rc-gap-s) * var(--rc-u) / 2);background:none;color:var(--brand);font-size:min(calc(var(--rc-fs-side) * var(--rc-u) * var(--a11y-text,1)),var(--rc-fs-small-narrow))}
+.route-main-button svg,.route-side svg{flex:none;width:calc(var(--rc-icon) * var(--rc-u));height:calc(var(--rc-icon) * var(--rc-u))}
+.route-toggle-label{display:grid;justify-items:center;align-items:center}
+.route-toggle-label>span{grid-area:1/1}
+.route-toggle-label>span[data-off]{visibility:hidden}
+.route-main-button:hover{background:var(--sel-hover)}
+.route-side:hover{background:var(--sel-hover);color:var(--rc-on)}
+.route-side[aria-pressed=true]{background:var(--sel);color:var(--rc-on)}
+:is(.route-main-button,.route-side):active{background:var(--sel-press);color:var(--rc-on);scale:var(--sel-scale)}
+.route-card :is(.route-main-button,.route-side,.route-all-toggle,.route-all):focus-visible{outline:var(--rc-ring) solid var(--brand);outline-offset:2px}
+/* All steps: opens upwards inside the card and scrolls. */
+.route-all{max-height:var(--rc-list-max);overflow-y:auto;overscroll-behavior:contain;margin:0 calc(var(--rc-pad) * var(--rc-u)) calc(var(--rc-gap-s) * var(--rc-u));padding-block-end:calc(var(--rc-gap-s) * var(--rc-u));border-bottom:1px solid var(--line);font-size:calc(var(--rc-fs) * var(--rc-u) * var(--a11y-text,1))}
+.route-all[hidden]{display:none}
+.route-card .route-all h2{font-size:calc(var(--rc-fs-next) * var(--rc-u) * var(--a11y-text,1));font-weight:var(--rc-fw)}
+.route-all ol{margin:calc(var(--rc-gap-s) * var(--rc-u)) 0 0;padding:0;list-style:none;counter-reset:route-step}
+/* The number is inside the row, so every row has one left edge and the current row's colour holds its number too. */
+.route-all li{position:relative;counter-increment:route-step;padding:calc(var(--rc-gap-s) * var(--rc-u) / 2) calc(var(--rc-gap-s) * var(--rc-u));padding-inline-start:2.4em;border-radius:calc(var(--rc-gap-s) * var(--rc-u));line-height:var(--rc-lh)}
+.route-all li[aria-current=step]{background:var(--sel);color:var(--rc-on);font-weight:var(--rc-fw)}
+.route-all li::before{content:counter(route-step) ".";position:absolute;inset-inline-start:.5em}
+/* Too little room for both (RouteCard.tsx `fitList`): the list stands where the step was. The step is only hidden from sight, so it is still announced. */
+.route-card[data-list-only] .route-arrow{display:none}
+.route-card[data-list-only] .route-head{grid-column:1/3;min-height:var(--rc-touch)}
+.route-card[data-list-only] .route-stack{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+/* Large text and Arabic reach below their line (the dots under it): the last line leaves a quarter of its own size above the buttons. */
+html[data-a11y-text] .route-group .route-captions>:last-child,[dir=rtl] .route-group .route-captions>:last-child{padding-block-end:var(--rc-under)}
+/* Enlarged text, or a narrow card: the buttons take their own row, so the step keeps the width. */
+html[data-a11y-text] .route-main{grid-template-columns:auto minmax(0,1fr)}
+html[data-a11y-text] .route-buttons{grid-column:1/-1;justify-content:stretch}
+html[data-a11y-text] .route-main-button{flex:1}
+@container (max-width:1040px){
+  .route-main{grid-template-columns:auto minmax(0,1fr)}
+  .route-buttons{grid-column:1/-1;justify-content:stretch}
+  .route-main-button{flex:1}
+}
+@container (max-width:640px){
+  .route-arrow{width:var(--rc-touch);height:var(--rc-touch)}
+  .route-main{gap:calc(var(--rc-gap) * var(--rc-u) / 2);padding-inline:calc(var(--rc-gap) * var(--rc-u) / 2)}
+  .route-arrow svg{width:calc(var(--rc-icon) * var(--rc-u));height:calc(var(--rc-icon) * var(--rc-u))}
+  .route-side{width:auto;flex:none}
+  /* Enlarged, the three buttons still stand in one row: the main one is as wide as what is left, not a fixed width. */
+  html[data-a11y-text] .route-main-button{min-width:var(--rc-touch);padding-inline:calc(var(--rc-gap) * var(--rc-u) / 2)}
+}
+/* Where the rows stack (search.css), the card stands above the accessibility and Low reach buttons; in Whole map the floor switch already holds that row. */
+@media(max-width:1180px){
+  .wayfinding-app[data-route-screen] .map-bottom-row{padding-inline:var(--lr-g,12px)}
+  .wayfinding-app[data-route-screen] .map-bottom-row:not(:has(.map-floor-switch)) .route-dock{margin-bottom:calc(var(--tile-h) + var(--lr-g,12px))}
+}
+@media(min-width:1181px) and (max-width:1400px){
+  html[data-a11y-text] .wayfinding-app[data-route-screen] .map-bottom-row{padding-inline:var(--lr-g,12px)}
+  html[data-a11y-text] .wayfinding-app[data-route-screen] .map-bottom-row:not(:has(.map-floor-switch)) .route-dock{margin-bottom:calc(var(--tile-h) + var(--lr-g,12px))}
+}
+/* Enlarged text: the card may take 45% of the screen's height at most, so what is not text gives way: a small arrow, tighter lines and
+   buttons one touch target high with the icon beside its word. The text keeps the size the settings give. */
+html[data-a11y-text]{--rc-main-h:64;--rc-side-h:64;--rc-lh:1.2}
+html[data-a11y-text] .route-main{column-gap:calc(var(--rc-gap) * var(--rc-u) / 2);row-gap:calc(var(--rc-gap-s) * var(--rc-u));padding-inline:calc(var(--rc-gap) * var(--rc-u) / 2);padding-block-end:calc(var(--rc-gap) * var(--rc-u) / 2)}
+html[data-a11y-text] .route-arrow{width:var(--rc-touch);height:var(--rc-touch)}
+html[data-a11y-text] .route-arrow svg{width:calc(var(--rc-icon) * var(--rc-u));height:calc(var(--rc-icon) * var(--rc-u))}
+html[data-a11y-text] .route-side{flex-direction:row;width:auto;min-width:calc(var(--rc-side-w) * var(--rc-u));padding-inline:calc(var(--rc-gap) * var(--rc-u) / 2);gap:calc(var(--rc-gap-s) * var(--rc-u))}
+/* On a wide but short screen (1366 x 768) the card also takes the whole width. */
+@media(min-width:1181px) and (max-height:900px){
+  html[data-a11y-text] .wayfinding-app[data-route-screen] .map-bottom-row{padding-inline:var(--lr-g,12px)}
+  html[data-a11y-text] .route-card{width:100%}
+}
+@media(prefers-reduced-motion:reduce){.route-main-button,.route-side{transition:none}:is(.route-main-button,.route-side):active{scale:none}}
+@media(forced-colors:active){
+  .route-card{border:1px solid CanvasText;background:Canvas;color:CanvasText}
+  .route-arrow,.route-main-button,.route-side{border:1px solid ButtonText;background:ButtonFace;color:ButtonText}
+  /* Without this the system paints a plate behind the words and hides them on the Highlight fill. */
+  .route-side[aria-pressed=true],.route-all li[aria-current=step]{forced-color-adjust:none;background:Highlight;color:HighlightText}
+  .route-card .scrubber-track{background:none}.route-card .scrubber-line{background:GrayText}.route-card .scrubber-fill{background:Highlight}.route-card .scrubber-thumb{border-color:Highlight;background:Canvas}
+}
+/* High contrast outlines strips that lie on the map (a11y-modes.css). Inside the card the card's own edge is the outline. */
+[data-a11y-contrast=high] .wayfinding-app .route-card :is(.route-captions,.route-scrubber){border:0}
+/* The walked part is solid; the rest is pale, or the two would be one black line. */
+[data-a11y-contrast=high] .wayfinding-app .route-card .scrubber-line{background:color-mix(in srgb,var(--qa-hc-fg) 25%,var(--qa-hc-bg))}
+[data-a11y-contrast=high] .wayfinding-app .route-card .scrubber-track{background:none}

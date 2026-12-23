@@ -1,6 +1,6 @@
 // Owns: the single source of truth for what the room card says aloud and what it highlights while it speaks (F4/F5): the speech text built from
 // the room name, code, description and the notes that sit under "More", the char offset of every part inside that text, the word split used
-// for the highlight spans, sentence starts (Rewind) and the small external store that tracks playback state and the current char index.
+// for the highlight spans, sentence starts and the small external store that tracks playback state and the current char index.
 // Does not own: the speech engine and its boundary/estimate events (packages/audio), the card markup (RoomPopupCard.tsx), the mute state
 // (a11yStore.voiceMuted, applied to the service by WayfindingApp), or the guard that keeps card speech off while a route plays (WayfindingApp.tsx).
 // Pure and SSR safe: no window access. Tests: tests/unit/card-speech.test.ts, tests/integration/room-popup-tts.test.tsx
@@ -61,7 +61,7 @@ export function buildCardSpeech(room: Room, content: Pick<RoomContent, 'descript
     const next = (match.index ?? 0) + match[0].length;
     if (next < text.length) sentenceStarts.push(next);
   }
-  return { text, description, notes: parts.filter(part => part.id !== 'name' && part.id !== 'code' && part.id !== 'description'), sentenceStarts };
+  return { text, description, notes: parts.filter(part => !['name', 'code', 'description'].includes(part.id)), sentenceStarts };
 }
 
 /** Splits a part into words on whitespace; each word keeps its trailing whitespace. Offsets are absolute (part.start + local index). */
@@ -70,8 +70,18 @@ export function splitWords(part: SpeechPart): SpeechWord[] {
 }
 
 /**
- * Rewind target: the start of the sentence BEFORE the one being spoken; when already in the first sentence, the beginning (0).
- * A stopped card (charIndex < 0) also restarts from the beginning.
+ * Where a paused card continues from: the start of the word at `charIndex` (an estimated position can fall in the middle of a word).
+ * A position on the space after a word belongs to that word, which is the one still highlighted.
+ */
+export function wordStart(text: string, charIndex: number): number {
+  let at = Math.min(Math.max(charIndex, 0), text.length - 1);
+  while (at > 0 && /\s/.test(text[at])) at -= 1;
+  while (at > 0 && !/\s/.test(text[at - 1])) at -= 1;
+  return Math.max(at, 0);
+}
+
+/**
+ * Rewind target of the Low reach card (DockCard.tsx): the start of the sentence BEFORE the one being spoken; in the first sentence, the beginning (0).
  */
 export function rewindTarget(sentenceStarts: readonly number[], charIndex: number): number {
   if (charIndex < 0) return 0;
@@ -80,20 +90,25 @@ export function rewindTarget(sentenceStarts: readonly number[], charIndex: numbe
   return current > 0 ? sentenceStarts[current - 1] : 0;
 }
 
-export interface CardSpeechState { state: 'playing' | 'stopped'; /** Offset in `text` of the word being spoken; -1 when stopped. */ charIndex: number; /** The text this state is about. */ text: string }
+export interface CardSpeechState { state: 'playing' | 'paused' | 'stopped'; /** Offset in `text` of the word being spoken (kept while paused); -1 when stopped. */ charIndex: number; /** The text this state is about. */ text: string }
 
-/** What RoomPopupCard needs: read the state, subscribe, start from an offset, stop. */
+/** What RoomPopupCard needs: read the state, subscribe, start from an offset, pause, stop. */
 export interface CardSpeechController {
   subscribe(listener: () => void): () => void;
   getState(): CardSpeechState;
   /** Speaks `text` from `startAt` (default 0); no-op when speech is unavailable. */
   speak(text: string, language: Language, startAt?: number): void;
+  /**
+   * Cancels the voice and keeps the place; no-op unless playing. Continuing is speak() from the kept `charIndex`:
+   * speechSynthesis.pause() / resume() are unreliable on Android and with network voices, so they are not used.
+   */
+  pause(): void;
   stop(): void;
 }
 
 const STOPPED: CardSpeechState = { state: 'stopped', charIndex: -1, text: '' };
 /** Stand-in used when a card is rendered without speech wiring (CMS preview, tests): never playing, controls are not shown. */
-export const NO_CARD_SPEECH: CardSpeechController = { subscribe: () => () => {}, getState: () => STOPPED, speak: () => {}, stop: () => {} };
+export const NO_CARD_SPEECH: CardSpeechController = { subscribe: () => () => {}, getState: () => STOPPED, speak: () => {}, pause: () => {}, stop: () => {} };
 
 /**
  * The store behind the card's highlight and buttons. Every speak() gets a token, so a late end/boundary event from a superseded utterance
@@ -122,9 +137,16 @@ export function createCardSpeech(service: () => TTSService | null): CardSpeechCo
         onEnd: () => { if (mine === token) set({ state: 'stopped', charIndex: -1, text }); },
       });
     },
+    pause() {
+      if (state.state !== 'playing') return;
+      token += 1; // first, so the cancelled utterance's late onEnd cannot clear the paused state
+      service()?.stop();
+      set({ state: 'paused', charIndex: wordStart(state.text, state.charIndex), text: state.text });
+    },
     stop() {
       token += 1;
-      service()?.stop();
+      // Only when the card is the one speaking: ending a silent card must not cut the route's voice.
+      if (state.state === 'playing') service()?.stop();
       set(state.state === 'stopped' ? state : { state: 'stopped', charIndex: -1, text: state.text });
     },
   };

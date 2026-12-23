@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// Covers D039 in apps/web/components/WayfindingApp.tsx (same-floor route): Follow view is the default view, one switch on the route bar changes it
+// Covers D039 in apps/web/components/WayfindingApp.tsx (same-floor route): Follow view is the default view, Whole map in the route card changes it
 // and holds until the kiosk resets, and the destination card is a chip while the route is in progress and opens on a tap or on arrival.
 // Cross-floor starts are in tests/integration/multifloor-wayfinding.test.tsx.
 import React from 'react';
@@ -13,6 +13,7 @@ import { syntheticCorner } from '../fixtures/routing';
 import floorJson from '../../data/buildings/B03/GF.json';
 import contentJson from '../../content/B03/GF.json';
 
+import { openPlaces, openPlanning, otherLanguage } from '../fixtures/main-screen';
 const captured = vi.hoisted(() => ({ props: {} as { followView?: boolean; playbackPhase?: string } }));
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn(), replace: vi.fn() }) }));
 vi.mock('next/dynamic', () => ({ default: () => (props: typeof captured.props) => { captured.props = props; return <div />; } }));
@@ -40,7 +41,7 @@ function renderApp() {
   return floor;
 }
 const chip = () => screen.queryByTestId('room-popup-chip');
-const toggle = () => screen.getByTestId('follow-view-toggle');
+const toggle = () => screen.getByTestId('whole-map-toggle');
 const run = (ms: number) => { now = ms; act(() => tick(now)); };
 
 it('starts a route in Follow view with the switch pressed and the destination card minimized', () => {
@@ -48,9 +49,9 @@ it('starts a route in Follow view with the switch pressed and the destination ca
   fireEvent.change(screen.getByTestId('destination-select'), { target: { value: floor.rooms[0].id } });
   expect(captured.props.playbackPhase).toBe('playing');
   expect(captured.props.followView).toBe(true);
-  expect(toggle().getAttribute('aria-pressed')).toBe('true');
+  expect(toggle().getAttribute('aria-pressed')).toBe('false');
   expect(chip()).not.toBeNull();
-  expect(screen.getAllByTestId('follow-view-toggle')).toHaveLength(1); // the old side-panel switch is gone
+  expect(screen.getAllByTestId('whole-map-toggle')).toHaveLength(1);
 });
 
 it('switches to the normal view with one button and keeps the choice for the next routes until the kiosk resets', () => {
@@ -58,50 +59,52 @@ it('switches to the normal view with one button and keeps the choice for the nex
   const select = screen.getByTestId('destination-select');
   fireEvent.change(select, { target: { value: floor.rooms[0].id } });
   fireEvent.click(toggle());
-  expect(toggle().getAttribute('aria-pressed')).toBe('false');
+  expect(toggle().getAttribute('aria-pressed')).toBe('true');
   expect(captured.props.followView).toBe(false);
-  fireEvent.change(select, { target: { value: '' } });
+  fireEvent.click(screen.getByTestId('route-end'));
   fireEvent.change(select, { target: { value: floor.rooms[0].id } });
   expect(captured.props.playbackPhase).toBe('playing');
   expect(captured.props.followView).toBe(false);
-  expect(toggle().getAttribute('aria-pressed')).toBe('false');
+  expect(toggle().getAttribute('aria-pressed')).toBe('true');
+  fireEvent.click(screen.getByTestId('route-end'));
+  const start = screen.getByTestId('start-select') as HTMLSelectElement; // gives Reset something to do
+  fireEvent.change(start, { target: { value: [...start.options].find(option => option.value && option.value !== floor.rooms[0].id && !option.disabled)!.value } });
   fireEvent.click(screen.getByTestId('reset-kiosk'));
   fireEvent.change(select, { target: { value: floor.rooms[0].id } });
   expect(captured.props.followView).toBe(true);
-  expect(toggle().getAttribute('aria-pressed')).toBe('true');
+  expect(toggle().getAttribute('aria-pressed')).toBe('false');
 });
 
 it('is follow again after a route reset, and the switch is a labelled button in en and ar', () => {
   const floor = renderApp();
   fireEvent.change(screen.getByTestId('destination-select'), { target: { value: floor.rooms[0].id } });
   expect(toggle().tagName).toBe('BUTTON');
-  expect(toggle().textContent).toBe('Follow view');
-  fireEvent.click(screen.getByTestId('playback-reset'));
-  fireEvent.click(screen.getByTestId('playback-toggle'));
+  expect(toggle().textContent).toBe('Whole map');
+  fireEvent.click(screen.getByTestId('route-end'));
+  fireEvent.change(screen.getByTestId('destination-select'), { target: { value: floor.rooms[0].id } });
   expect(captured.props.followView).toBe(true);
-  fireEvent.click(screen.getByTestId('language-toggle'));
-  expect(toggle().textContent).toBe('عرض المتابعة');
+  fireEvent.click(otherLanguage());
+  expect(toggle().textContent).toBe('الخريطة كاملة');
   expect(document.querySelector('.wayfinding-app')?.getAttribute('dir')).toBe('rtl');
 });
 
-it('uses the normal view and disables the switch with reduced motion', () => {
+it('uses the normal view and has no switch with reduced motion', () => {
   a11yStore.set({ reducedMotion: true });
   const floor = renderApp();
   fireEvent.change(screen.getByTestId('destination-select'), { target: { value: floor.rooms[0].id } });
   expect(captured.props.followView).toBe(false);
-  expect((toggle() as HTMLButtonElement).disabled).toBe(true);
-  expect(toggle().getAttribute('aria-pressed')).toBe('false');
+  expect(screen.queryByTestId('whole-map-toggle')).toBeNull(); // the map is whole already
 });
 
 it('keeps the card whole when a room is selected, a chip while the route plays, paused or scrubbed, and whole again on arrival', () => {
   const floor = renderApp();
   const room = floor.rooms[0];
-  fireEvent.click(document.querySelector<HTMLElement>('.mode-tabs button')!); // Browse
+  openPlaces();
   fireEvent.click(document.querySelector<HTMLElement>(`[data-testid="room-directory"] [data-room-id="${room.id}"]`)!);
   // No route yet: a selected room is the whole card.
   expect(screen.queryByTestId('room-details')).not.toBeNull();
   expect(chip()).toBeNull();
-  fireEvent.click(document.querySelectorAll<HTMLElement>('.mode-tabs button')[1]); // Navigate
+  openPlanning();
 
   fireEvent.change(screen.getByTestId('destination-select'), { target: { value: room.id } });
   fireEvent.click(toggle()); // normal view
@@ -110,11 +113,11 @@ it('keeps the card whole when a room is selected, a chip while the route plays, 
   expect(chip()).not.toBeNull();
   expect(chip()!.getAttribute('aria-hidden')).toBeNull();
 
-  fireEvent.click(screen.getByTestId('playback-toggle')); // pause
+  fireEvent.click(screen.getByTestId('route-toggle')); // pause
   expect(captured.props.playbackPhase).toBe('paused');
   expect(chip()).not.toBeNull();
 
-  fireEvent.click(screen.getByTestId('playback-toggle')); // play again
+  fireEvent.click(screen.getByTestId('route-toggle')); // play again
   const slider = screen.getByTestId('route-scrubber-slider');
   fireEvent.keyDown(slider, { key: 'ArrowRight' }); // seeking: paused while the key is handled, playing after
   expect(chip()).not.toBeNull();
@@ -135,13 +138,13 @@ it('opens the card from the chip by click and by keyboard, and a tap on the room
   fireEvent.click(chip()!);
   expect(chip()).toBeNull();
 
-  fireEvent.click(screen.getByTestId('playback-toggle')); // pause: the card state follows the phase and collapses
+  fireEvent.click(screen.getByTestId('route-toggle')); // pause: the card state follows the phase and collapses
   expect(chip()).not.toBeNull();
   chip()!.focus();
   await user.keyboard('{Enter}');
   expect(chip()).toBeNull();
 
-  fireEvent.click(screen.getByTestId('playback-toggle')); // play: chip again
+  fireEvent.click(screen.getByTestId('route-toggle')); // play: chip again
   expect(chip()).not.toBeNull();
   await user.tab(); // chip is a focusable control
   const second = document.querySelector<HTMLElement>('[data-testid="room-popup-chip"]')!;

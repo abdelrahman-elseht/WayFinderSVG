@@ -1,6 +1,8 @@
 // @vitest-environment jsdom
 // Covers apps/web/components/room-popup/RoomPopup.tsx: focus into the card on open, Escape closes, focus returns to the opener;
 // bridge publication; the compact Follow label. Placement itself is covered by tests/unit/room-popup-model.test.ts.
+import { NO_CARD_SPEECH } from '../../apps/web/components/room-popup/cardSpeech';
+import { readFileSync } from 'node:fs';
 import { useState } from 'react';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
@@ -114,23 +116,23 @@ describe('room pop-up', () => {
     expect(bridge.shell).toBeNull();
   });
 
-  it('lays the card out as in mockup v5: photo hero with name and code, description, Start here and Go here', () => {
+  it('lays the card out as in mockup v5: picture, identity row, description, Go there and the action row', () => {
     const actions = { onClose: vi.fn(), onDestination: vi.fn(), onStart: vi.fn(), onSpeak: vi.fn(), onStop: vi.fn(), onSignLanguage: vi.fn() };
     render(<RoomPopupCard room={room} content={signed} floor={floor.floor as Floor} language="en" {...actions} />);
     const card = screen.getByTestId('room-details');
     const hero = card.querySelector('.rp-hero')!;
     expect(hero.querySelector('svg image')?.getAttribute('href')).toBe(mapRasterFor(floor.floor.mapAsset)?.url ?? floor.floor.mapAsset); // drawing crop until a photo exists
-    expect(hero.querySelector('h2')?.textContent).toBe(room.name.en);
-    expect(hero.querySelector('.rp-meta')?.textContent).toBe(`${room.code} · ${floor.floor.name.en}`);
+    const head = card.querySelector('.rp-head')!; // name, code and floor moved off the picture to the identity row
+    expect(head.querySelector('h2')?.textContent).toBe(room.name.en);
+    expect(head.querySelector('.rp-meta')?.textContent).toBe(`${room.code} · ${floor.floor.name.en}`);
     expect(hero.querySelector('.rp-close')).toBe(card.querySelector('button')); // close is first in tab order
-    expect(hero.querySelectorAll('.rp-round').length).toBe(2); // close and mute
-    const row = card.querySelector('.rp-actions')!;
-    expect([...row.children].map(button => button.textContent)).toEqual(['Start here', 'Go here']);
-    fireEvent.click(within(card).getByRole('button', { name: 'Go here' })); fireEvent.click(within(card).getByRole('button', { name: 'Start here' }));
+    expect(hero.querySelectorAll('button').length).toBe(1); // close only: mute and the speech buttons left the picture
+    expect([...card.querySelector('.rp-actions')!.querySelectorAll('button')].map(button => button.textContent)).toEqual(['Go there', 'Sign language', 'Start from there']); // one main button, then the row (no Listen without speech wiring)
+    fireEvent.click(within(card).getByRole('button', { name: 'Go there' })); fireEvent.click(within(card).getByRole('button', { name: 'Start from there' }));
     fireEvent.click(within(card).getByTestId('sign-language-action'));
     fireEvent.click(within(card).getByRole('button', { name: 'Close' }));
     for (const action of [actions.onClose, actions.onDestination, actions.onStart, actions.onSignLanguage]) expect(action).toHaveBeenCalledTimes(1);
-    expect(within(card).queryByRole('button', { name: 'Replay description' })).toBeNull(); // the audio row is gone; voice is the mute toggle on the hero
+    expect(within(card).queryByRole('button', { name: 'Replay description' })).toBeNull(); // no replay button: Listen in the row speaks
     expect(within(card).getByTestId('sign-language-action').textContent).toBe('Sign language');
     expect(card.querySelector('.rp-desc-text')?.textContent).toBe('Live room description'); // spans split the words; the text itself is unchanged
   });
@@ -149,8 +151,8 @@ describe('room pop-up', () => {
     vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(60);
     render(<RoomPopupCard room={qualified} content={signed} floor={floor.floor as Floor} language="ar" />);
     const card = screen.getByTestId('room-details');
-    expect(within(card).getByRole('button', { name: 'اذهب إلى هنا' })).toBeTruthy();
-    expect(within(card).getByRole('button', { name: 'ابدأ من هنا' })).toBeTruthy();
+    expect(within(card).getByRole('button', { name: 'اذهب إلى هناك' })).toBeTruthy();
+    expect(within(card).getByRole('button', { name: 'ابدأ من هناك' })).toBeTruthy();
     // Notes are kept under the disclosure: a short hint while collapsed, the full notes after More.
     expect(within(card).queryByText('المدخل الموضح فقط')).toBeNull();
     expect(within(card).getByText('تتوفر ملاحظة عن المسار')).toBeTruthy();
@@ -169,23 +171,72 @@ describe('room pop-up', () => {
     expect(screen.queryByText('Route note available')).toBeNull();
   });
 
-  it('mute toggle on the hero reads and writes the shared voiceMuted state, with aria-pressed and en/ar names', () => {
-    for (const [language, mute, unmute] of [['en', 'Mute voice', 'Unmute voice'], ['ar', 'كتم الصوت', 'إلغاء كتم الصوت']] as const) {
-      a11yStore.set({ voiceMuted: false });
-      const { unmount } = render(<RoomPopupCard room={room} content={content} floor={floor.floor as Floor} language={language} />);
-      const button = within(screen.getByTestId('room-details')).getByRole('button', { name: mute });
-      expect(button.getAttribute('aria-pressed')).toBe('false'); expect(button.closest('.rp-hero')).toBeTruthy(); expect(button.querySelector('svg')).toBeTruthy();
-      fireEvent.click(button);
-      expect(a11yStore.get().voiceMuted).toBe(true); // what the header button and the accessibility panel read
-      expect(within(screen.getByTestId('room-details')).getByRole('button', { name: unmute }).getAttribute('aria-pressed')).toBe('true');
-      act(() => { a11yStore.set({ voiceMuted: false }); }); // changed elsewhere: the card follows
-      expect(within(screen.getByTestId('room-details')).getByRole('button', { name: mute }).getAttribute('aria-pressed')).toBe('false');
+  it('has no mute toggle: Listen unmutes the shared voiceMuted state and speaks', () => {
+    for (const [language, listen] of [['en', 'Listen'], ['ar', 'استمع']] as const) {
+      a11yStore.set({ voiceMuted: true });
+      const speech = { ...NO_CARD_SPEECH, speak: vi.fn() };
+      const { unmount } = render(<RoomPopupCard room={room} content={content} floor={floor.floor as Floor} language={language} speech={speech} />);
+      expect(within(screen.getByTestId('room-details')).queryByRole('button', { name: /mute|كتم/i })).toBeNull();
+      fireEvent.click(within(screen.getByTestId('room-details')).getByRole('button', { name: listen }));
+      expect(a11yStore.get().voiceMuted).toBe(false); // what the header button and the accessibility panel read
+      expect(speech.speak).toHaveBeenCalledWith(expect.any(String), language, 0);
       unmount();
     }
   });
 
-  it('hides the mute toggle when voice is off in the CMS', () => {
-    render(<RoomPopupCard room={room} content={content} floor={floor.floor as Floor} language="en" voiceAllowed={false} />);
-    expect(screen.queryByRole('button', { name: 'Mute voice' })).toBeNull();
+  it('has no Listen when voice is off in the CMS', () => {
+    render(<RoomPopupCard room={room} content={content} floor={floor.floor as Floor} language="en" voiceAllowed={false} speech={{ ...NO_CARD_SPEECH }} />);
+    expect(screen.queryByRole('button', { name: 'Listen' })).toBeNull();
+  });
+});
+
+describe('the measured closed height', () => {
+  it('stays while More is open, so the card is placed as closed', () => {
+    let observe = () => {};
+    const Observer = globalThis.ResizeObserver;
+    globalThis.ResizeObserver = class { constructor(run: () => void) { const last = observe; observe = () => { last(); run(); }; } observe() {} unobserve() {} disconnect() {} } as unknown as typeof ResizeObserver;
+    const height = vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockImplementation(function (this: HTMLElement) {
+      if (!this.classList.contains('room-popup-card')) return 0;
+      return this.querySelector('.rp-desc-text[data-open]') && !this.hasAttribute('data-measure-closed') ? 700 : 400;
+    });
+    try {
+      const bridge = createPopupBridge();
+      render(<RoomPopup bridge={bridge} room={{ ...room, navigationPartial: true }} content={content} floor={floor.floor as Floor} language="en" takeFocus={false} destinationLabel={false} reducedMotion={false} onClose={() => {}} />);
+      expect([bridge.cardH, bridge.baseH]).toEqual([400, 400]);
+      fireEvent.click(screen.getByRole('button', { name: 'More' }));
+      act(() => observe());
+      expect([bridge.cardH, bridge.baseH]).toEqual([700, 400]);
+      expect(screen.getByTestId('room-details').closest('[data-measure-closed]')).toBeNull();
+      fireEvent.click(screen.getByRole('button', { name: 'Less' }));
+      act(() => observe());
+      expect([bridge.cardH, bridge.baseH]).toEqual([400, 400]);
+    } finally { height.mockRestore(); globalThis.ResizeObserver = Observer; }
+  });
+});
+
+describe('a room card above the route card', () => {
+  // jsdom lays nothing out: the route card's top edge and the card's least height are given.
+  it('keeps only the label while the whole card does not fit, and gives the card back when it does', () => {
+    let routeTop = 300;
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
+      const top = this.classList.contains('route-card') ? routeTop : 0;
+      return { top, bottom: top + 100, left: 0, right: 1000, width: 1000, height: 1200, x: 0, y: top, toJSON() {} } as DOMRect;
+    });
+    vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockImplementation(function (this: HTMLElement) { return this.hasAttribute('data-measure-least') ? 400 : 0; });
+    const bridge = createPopupBridge(); const expand = vi.fn();
+    const popup = (layoutKey: string) => <div>
+      <div className="route-card" />
+      <RoomPopup bridge={bridge} room={room} content={content} floor={floor.floor as Floor} language="en" takeFocus={false} destinationLabel={false} minimized onExpand={expand} reducedMotion={false} layoutKey={layoutKey} onClose={() => {}} />
+    </div>;
+    const view = render(popup('short'));
+    // Nothing to press: the label is not a button, and the loop is told to keep the card closed.
+    expect(bridge.tight).toBe(true);
+    expect(screen.queryByTestId('room-popup-chip')).toBeNull();
+    expect(bridge.labelShell?.textContent).toContain(room.code);
+    expect(bridge.labelShell?.isConnected).toBe(true);
+    routeTop = 900; view.rerender(popup('tall'));
+    expect(bridge.tight).toBe(false);
+    fireEvent.click(screen.getByTestId('room-popup-chip'));
+    expect(expand).toHaveBeenCalledOnce();
   });
 });

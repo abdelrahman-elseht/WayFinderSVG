@@ -92,22 +92,21 @@ describe('simplified route steps', () => {
     for (const item of all) expect(countMisaligned(item.graph, item.route)).toBe(0);
   });
 
-  it('never changes left/right of a kept turn and keeps the side order of the source', () => {
-    for (const item of all) {
-      const kept = item.steps.filter(step => step.kind === 'turn');
-      for (const step of kept) expect(side(step.type), 'side').toBe(side(item.route.instructions[step.representative!].type));
-      const source = item.route.instructions.filter(i => ['left', 'right', 'slight-left', 'slight-right'].includes(i.type)).map(i => side(i.type));
-      let at = 0;
-      for (const entry of source) if (at < kept.length && side(kept[at].type) === entry) at += 1;
-      expect(at, 'kept sides are a subsequence of the source sides').toBe(kept.length);
+  // Turns come from the walked line (route-steps-geometry.test.ts): the graph's fragments give many source instructions the wrong side.
+  it('gives every turn one side, and a kept source instruction agrees with it', () => {
+    for (const item of all) for (const step of item.steps.filter(entry => entry.kind === 'turn')) {
+      expect(side(step.type)).toBe(step.side === 'left' ? 'L' : 'R');
+      if (step.representative !== null) expect(side(item.route.instructions[step.representative].type)).toBe(side(step.type));
     }
   });
 
-  it('always keeps lift, stairs, escalator, destination and arrival', () => {
+  it('always keeps lift, stairs, escalator and arrival, and says the destination side at most once, last before arriving', () => {
     for (const item of all) {
       const source = item.route.instructions;
       expect(item.steps.filter(step => step.kind === 'vertical').length).toBe(source.filter(i => VERTICAL.includes(i.type)).length);
-      expect(item.steps.filter(step => step.kind === 'destination').length).toBe(source.filter(i => i.type.startsWith('destination')).length);
+      const destinations = item.steps.flatMap((step, i) => step.kind === 'destination' ? [i] : []);
+      expect(destinations.length).toBeLessThanOrEqual(1);
+      if (destinations.length) expect(destinations[0]).toBe(item.steps.length - 2);
       expect(item.steps.at(-1)?.kind).toBe('arrival');
     }
   });
@@ -138,7 +137,7 @@ describe('simplified route steps', () => {
       for (let i = 1; i < item.steps.length; i++) {
         expect(plan.nodeMs[i]).toBeGreaterThanOrEqual(plan.nodeMs[i - 1]);
         expect(plan.announceMs[i]).toBeGreaterThanOrEqual(plan.announceMs[i - 1]);
-        expect(plan.announceMs[i]).toBeLessThanOrEqual(Math.max(plan.nodeMs[i], plan.voiceStartMs[i], plan.announceMs[i - 1]));
+        expect(plan.announceMs[i]).toBeLessThanOrEqual(Math.max(plan.nodeMs[i], plan.announceMs[i - 1]));
       }
       expect(spokenOverlaps(plan)).toBe(0);
       expect(plan.nodeMs.at(-1)).toBeCloseTo(plan.totalMs, 3);
@@ -191,6 +190,21 @@ describe('simplified route steps', () => {
     expect(partial.at(-1)!.text.en).toBe(t('en', 'mappedSegmentEnd'));
     const note = buildRouteSteps({ graph: item.graph, route: item.route, parts, destinationNote: true });
     expect(note.at(-1)!.text.ar).toBe(t('ar', 'mappedApproachArrival'));
+  });
+
+  it('names the destination on arrival, in text and voice; an unverified approach stays as a note under it', () => {
+    const item = all.find(entry => entry.scope === 'GF')!;
+    const parts = routePlaybackPlan(item.graph, item.route);
+    const destinationName = { en: 'Auditorium', ar: 'قاعة المحاضرات' };
+    const plain = buildRouteSteps({ graph: item.graph, route: item.route, parts, destinationName }).at(-1)!;
+    expect(plain.text).toEqual({ en: 'You have arrived at Auditorium.', ar: 'لقد وصلت إلى قاعة المحاضرات.' });
+    expect(plain.voice).toEqual(plain.text);
+    expect(plain.note).toBeUndefined();
+    const noted = buildRouteSteps({ graph: item.graph, route: item.route, parts, destinationName, destinationNote: true }).at(-1)!;
+    expect(noted.text).toEqual(plain.text); expect(noted.voice).toEqual(plain.text);
+    expect(noted.note).toEqual({ en: t('en', 'mappedApproachArrival'), ar: t('ar', 'mappedApproachArrival') });
+    // A partial route does not reach the destination, so it never says that it did.
+    expect(buildRouteSteps({ graph: item.graph, route: item.route, parts, destinationName, partialRoute: true }).at(-1)!.text.en).toBe(t('en', 'mappedSegmentEnd'));
   });
 
   it('adds no landmark or distance wording: only the source facts are spoken', () => {

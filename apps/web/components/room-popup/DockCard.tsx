@@ -1,0 +1,166 @@
+'use client';
+// Owns: the docked room card of Low reach, unchanged from the earlier pop-up card: its markup (D035, mockup popup-option-a-v5): photo hero with name, code and floor over a scrim, close button, description
+// with a 3-line More toggle (it also holds the route notes) beside the sign-language tile, the voice mute toggle on the hero, the Rewind / Stop-Play
+// buttons, the word-by-word speech highlight with tap-to-seek (F2, F4), and the Start here (20%) / Go here (80%) row (F3).
+// Does not own: placement, scale and fades (popupModel.ts, ../map-render/RoomPopupDriver.tsx), focus and Escape (RoomPopup.tsx), the look (room-popup.css),
+// the spoken text, word split and playback store (cardSpeech.ts), the speech engine (packages/audio), the CMS preview card (../DestinationDetails.tsx,
+// which also supplies the drawing crop used while a room has no photo).
+// Photo slot: `content.image` (the CMS photo field) fills the hero; without one the hero shows the source-drawing crop. Nothing else changes when a real photo arrives.
+import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type MouseEvent, type Ref } from 'react';
+import { Play, SkipBack, Square, Volume2, VolumeX, X } from 'lucide-react';
+import { t } from '@wayfinding/i18n';
+import { SourceThumbnail, type DestinationDetailsProps } from '../DestinationDetails';
+import { isPlaceholderVideo } from '../RoomContentPresentation';
+import { a11yStore, useA11y } from '../a11y/a11y-store';
+import { SignLabel } from '../a11y/AltText';
+import { roomName } from '../../lib/display-name';
+import './dock-card.css';
+import { NO_CARD_SPEECH, buildCardSpeech, rewindTarget, splitWords, type CardSpeech, type CardSpeechController, type SpeechPart } from './cardSpeech';
+
+export type DockCardProps = Omit<DestinationDetailsProps, 'collapsed' | 'preview'> & {
+  /** The body (everything under the hero): the render loop fades it in after the plate during the Follow morph. */
+  bodyRef?: Ref<HTMLDivElement>;
+  /** False when voice is turned off in the CMS: the mute toggle is then not shown. */
+  voiceAllowed?: boolean;
+  /** The speech store and commands (cardSpeech.ts, created by WayfindingApp). Without it the card shows plain text and no Rewind / Stop buttons. */
+  speech?: CardSpeechController;
+};
+
+const DOCK_W = 320; const DOCK_HERO_H = 196;
+
+/** Words of one speech part as spans (whole words, trailing whitespace inside). `spoken` is the highlight state, only meaningful while playing. */
+const Word = memo(function Word({ start, text, spoken, current }: { start: number; text: string; spoken: boolean | undefined; current: boolean }) {
+  return <span className="rp-word" data-testid="tts-word" data-start={start} data-spoken={spoken === undefined ? undefined : String(spoken)} data-current={current ? '' : undefined}>{text}</span>;
+});
+
+/** The index (in `words`) of the word being spoken in this part, or -1 before it / -2 when this text is not playing. Primitive, so a part re-renders only when its own word changes. */
+function useCurrentWord(speech: CardSpeechController, model: CardSpeech, part: SpeechPart, words: ReturnType<typeof splitWords>): number {
+  return useSyncExternalStore(speech.subscribe, () => {
+    const state = speech.getState();
+    if (state.state !== 'playing' || state.text !== model.text) return -2;
+    if (state.charIndex < part.start) return -1;
+    if (state.charIndex >= part.start + part.text.length) return words.length; // past this part: every word is spoken, none is current
+    let found = -1;
+    for (let index = 0; index < words.length; index += 1) if (words[index].start <= state.charIndex) found = index; else break;
+    return found;
+  }, () => -2);
+}
+
+/** A part's text as highlightable words. Their text concatenates to exactly the spoken part; a screen reader still reads one normal run of text. */
+function Words({ speech, model, part }: { speech: CardSpeechController; model: CardSpeech; part: SpeechPart }) {
+  const words = useMemo(() => splitWords(part), [part]);
+  const current = useCurrentWord(speech, model, part, words);
+  return <>{words.map((word, index) => <Word key={word.start} start={word.start} text={word.text} spoken={current === -2 ? undefined : index <= current} current={index === current} />)}</>;
+}
+
+/** Opens More when speech reaches text that is still hidden (a word cut by the 3-line clamp, or a note), and keeps the spoken word inside the scrolling body. Renders nothing. */
+function FollowSpeech({ speech, model, paragraph, open, dismissed, hasNotes, onOpen }: { speech: CardSpeechController; model: CardSpeech; paragraph: React.RefObject<HTMLParagraphElement | null>; open: boolean; dismissed: React.MutableRefObject<boolean>; hasNotes: boolean; onOpen: () => void }) {
+  const charIndex = useSyncExternalStore(speech.subscribe, () => { const state = speech.getState(); return state.state === 'playing' && state.text === model.text ? state.charIndex : -1; }, () => -1);
+  const noteStart = model.notes[0]?.start ?? Infinity;
+  useEffect(() => {
+    if (charIndex < 0) { dismissed.current = false; return; }
+    const root = paragraph.current?.closest('.rp-desc');
+    if (!open) {
+      if (dismissed.current) return;
+      if (hasNotes && charIndex >= noteStart) { onOpen(); return; }
+      // Layout is read only now, while a word of the description is being spoken (never when the card opens, D038).
+      const box = paragraph.current;
+      const word = box?.querySelector<HTMLElement>('[data-current]');
+      if (box && word && word.getBoundingClientRect().bottom > box.getBoundingClientRect().bottom + 1) onOpen();
+      return;
+    }
+    const body = root?.closest<HTMLElement>('.rp-body');
+    const word = root?.querySelector<HTMLElement>('[data-current]');
+    if (body && word) {
+      const view = body.getBoundingClientRect(); const rect = word.getBoundingClientRect();
+      if (rect.height && rect.bottom > view.bottom) body.scrollTop += rect.bottom - view.bottom + 4;
+      else if (rect.height && rect.top < view.top) body.scrollTop -= view.top - rect.top + 4;
+    }
+  }, [charIndex, open, hasNotes, noteStart, onOpen, paragraph, dismissed]);
+  return null;
+}
+
+/** Description clamped to three lines with a toggle; the toggle appears only when the text is really cut off. */
+function Description({ model, language, routeNote, speech, seekable, onSeek }: { model: CardSpeech; language: DestinationDetailsProps['language']; routeNote: boolean; speech: CardSpeechController; seekable: boolean; onSeek: (offset: number) => void }) {
+  const paragraph = useRef<HTMLParagraphElement>(null);
+  const [open, setOpen] = useState(false);
+  const [clipped, setClipped] = useState(false);
+  const dismissed = useRef(false); // the visitor pressed Less during speech: do not re-open until the next playback
+  const text = model.description.text;
+  const notes = model.notes;
+  useLayoutEffect(() => {
+    const element = paragraph.current;
+    if (!element || open) return;
+    const measure = () => setClipped(element.scrollHeight > element.clientHeight + 1);
+    // Reading scrollHeight here forces a full layout inside the tap that opens the card (about 20 ms at 3x CPU, D038). A ResizeObserver reports the
+    // size right after the frame's own layout, so it is the first measurement; only without one (tests) is it read at once.
+    if (typeof ResizeObserver === 'undefined') { measure(); return; }
+    const observer = new ResizeObserver(measure);
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [text, open]);
+  const openFromSpeech = useMemo(() => () => setOpen(true), []);
+  // One delegated handler for every word: tap a word and speech restarts from it (cardSpeech: char offset of the word in the spoken text).
+  const seek = (event: MouseEvent<HTMLElement>) => {
+    if (!seekable) return;
+    const word = (event.target as HTMLElement).closest<HTMLElement>('[data-start]');
+    if (word) onSeek(Number(word.dataset.start));
+  };
+  return <div className="rp-desc">
+    <p ref={paragraph} id="room-popup-description" className="rp-desc-text" data-open={open ? '' : undefined} data-seekable={seekable ? '' : undefined} onClick={seek}><span className="rp-flow"><Words speech={speech} model={model} part={model.description} /></span></p>
+    {notes.length > 0 && (open
+      ? <div className="rp-notes" id="room-popup-notes" data-seekable={seekable ? '' : undefined} onClick={seek}>{notes.map(part => <p className="rp-note" key={part.id}>{part.id === 'partialRoute' ? <strong><Words speech={speech} model={model} part={part} /></strong> : <Words speech={speech} model={model} part={part} />}</p>)}</div>
+      : routeNote && <p className="rp-note rp-note-hint">{t(language, 'routeNoteAvailable')}</p>)}
+    {(clipped || open || notes.length > 0) && <button type="button" className="rp-more" aria-expanded={open} aria-controls={notes.length ? 'room-popup-description room-popup-notes' : 'room-popup-description'} onClick={() => { if (open) dismissed.current = true; setOpen(value => !value); }}>{t(language, open ? 'showLess' : 'showMore')}</button>}
+    <FollowSpeech speech={speech} model={model} paragraph={paragraph} open={open} dismissed={dismissed} hasNotes={notes.length > 0} onOpen={openFromSpeech} />
+  </div>;
+}
+
+/** Rewind and Stop / Play. Rewind jumps to the start of the PREVIOUS sentence (the first sentence, or a stopped card, restarts from the beginning); Stop cancels and clears the highlight, then becomes Play. */
+function SpeechControls({ model, language, speech, playing, disabled, onSpeak }: { model: CardSpeech; language: DestinationDetailsProps['language']; speech: CardSpeechController; playing: boolean; disabled: boolean; onSpeak: (offset: number) => void }) {
+  const rewind = () => onSpeak(rewindTarget(model.sentenceStarts, playing ? speech.getState().charIndex : -1));
+  return <div className="rp-tts" role="group" aria-label={t(language, 'ttsControls')}>
+    <button type="button" className="rp-tts-btn" data-testid="tts-rewind" aria-label={t(language, 'ttsRewind')} disabled={disabled} onClick={rewind}><SkipBack className="rp-mirror" size={20} strokeWidth={2.5} aria-hidden="true" /></button>
+    <button type="button" className="rp-tts-btn" data-testid="tts-toggle" data-action={playing ? 'stop' : 'play'} aria-label={t(language, playing ? 'ttsStop' : 'ttsPlay')} disabled={disabled} onClick={() => { if (playing) speech.stop(); else onSpeak(0); }}>{playing ? <Square size={18} strokeWidth={2.5} aria-hidden="true" /> : <Play size={20} strokeWidth={2.5} aria-hidden="true" />}</button>
+  </div>;
+}
+
+export function DockCard({ room, content: raw, floor, language, audioSupported = true, voiceAllowed = true, onClose, onDestination, onStart, onSignLanguage, bodyRef, speech: speechProp }: DockCardProps) {
+  // The same state as the header mute button and the accessibility panel (a11yStore.voiceMuted); the app mutes the speech service from it.
+  const muted = useA11y(setting => setting.voiceMuted);
+  const content = raw && isPlaceholderVideo(raw) ? { ...raw, signLanguageVideo: undefined } : raw;
+  const rtl = language === 'ar';
+  const alternate = rtl ? 'en' : 'ar';
+  // Spoken text, description and notes come from one model (cardSpeech.ts): the highlighted words are exactly the spoken words.
+  const model = useMemo(() => buildCardSpeech(room, content, language), [room, content?.description, language]); // eslint-disable-line react-hooks/exhaustive-deps
+  const speech = speechProp ?? NO_CARD_SPEECH;
+  const playing = useSyncExternalStore(speech.subscribe, () => { const state = speech.getState(); return state.state === 'playing' && state.text === model.text; }, () => false);
+  // Tap-to-seek and the buttons do nothing when voice is muted, unsupported or switched off in the CMS (no errors, no sound).
+  const speechUsable = !!speechProp && voiceAllowed && audioSupported && !muted;
+  const speakFrom = (offset: number) => { if (speechUsable) speech.speak(model.text, language, offset); };
+  return <aside id="room-details" dir={rtl ? 'rtl' : 'ltr'} className="rp-card" aria-label={t(language, 'roomDetails')} data-testid="room-details" data-tts-state={playing ? 'playing' : 'stopped'}>
+    <div className="rp-hero" style={{ aspectRatio: `${DOCK_W} / ${DOCK_HERO_H}` }}>
+      {content?.image ? <img className="rp-photo" src={content.image} alt={content.imageAlt[language]} decoding="async" /> : <SourceThumbnail room={room} floor={floor} language={language} hero={DOCK_W / DOCK_HERO_H} />}
+      <button type="button" className="rp-round rp-close" aria-label={t(language, 'close')} onClick={onClose}><X size={20} strokeWidth={2.5} aria-hidden="true" /></button>
+      {voiceAllowed && <button type="button" className="rp-round rp-mute" aria-label={t(language, muted ? 'unmuteVoice' : 'muteVoice')} aria-pressed={muted} disabled={!audioSupported} onClick={() => a11yStore.set({ voiceMuted: !muted })}>{muted ? <VolumeX size={20} strokeWidth={2.5} aria-hidden="true" /> : <Volume2 size={20} strokeWidth={2.5} aria-hidden="true" />}</button>}
+      {speechProp && voiceAllowed && <SpeechControls model={model} language={language} speech={speech} playing={playing} disabled={!speechUsable} onSpeak={speakFrom} />}
+      <div className="rp-over">
+        <h2 className="rp-title"><SignLabel text={roomName(room, language)} language={language} /></h2>
+        <p className="rp-meta"><bdi>{room.code}</bdi><span aria-hidden="true"> · </span>{floor.name[language]}</p>
+      </div>
+    </div>
+    <div ref={bodyRef} className="rp-body">
+      <p className="rp-sr" lang={alternate} dir={alternate === 'ar' ? 'rtl' : 'ltr'}>{roomName(room, alternate)}</p>
+      <div className="rp-info" data-sign={content?.signLanguageVideo?.url ? '' : undefined}>
+        <Description key={room.id} model={model} language={language} routeNote={!!(room.navigationPartial || room.navigationNote)} speech={speech} seekable={speechUsable} onSeek={speakFrom} />
+        {content?.signLanguageVideo?.url && <button type="button" className="rp-sign" aria-haspopup="dialog" aria-label={t(language, 'signLanguageDescription')} data-testid="sign-language-action" onClick={event => { event.currentTarget.focus(); onSignLanguage?.(); }}>
+          <span className="rp-play" aria-hidden="true" /><span className="rp-sign-caption">{t(language, 'signLanguageShort')}</span>
+        </button>}
+      </div>
+      <div className="rp-actions">
+        <button type="button" className="rp-btn rp-start" onClick={onStart}><SignLabel text={t(language, 'setStart')} language={language} /></button>
+        <button type="button" className="rp-btn rp-go" onClick={onDestination}><SignLabel text={t(language, 'setDestination')} language={language} /></button>
+      </div>
+    </div>
+  </aside>;
+}

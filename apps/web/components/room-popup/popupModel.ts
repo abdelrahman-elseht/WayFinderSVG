@@ -8,7 +8,7 @@ export const POPUP = {
   /** Design width of the card (mockup popup-option-a-v5). The CSS card is this wide times the 4K and text-size zoom; `unit` below is that factor. */
   cardW: 320,
   /** Design height of the photo hero. */
-  heroH: 196,
+  heroH: 232,
   /** Distance between the block edge and the card edge; the tail tip touches the block, the tail is an 18 px diamond whose centre is 1 px outside the card edge, so its tip reaches the block. */
   tail: 13,
   /** Keep the card this far inside the workspace. */
@@ -23,6 +23,8 @@ export const POPUP = {
   growShareOfRoute: .8,
   /** The card at the start of growth, as a share of its full size (mockup: scale .36 from the bottom centre). */
   minScale: .36,
+  /** A paused card's time to finish growing: the mockup's grow phase (30% of its 3.4 s cycle). */
+  openSeconds: 1,
   /** The label scales up by this much while it fades (mockup: 1.35). */
   labelGrow: 1.35,
   /** Content rise in px while it fades in (mockup: 6). */
@@ -142,11 +144,14 @@ export function placeCard(ext: Extents, size: { w: number; h: number }, bounds: 
   const left = bounds.left + margin; const right = bounds.right - margin; const top = bounds.top + margin; const bottom = bounds.bottom - margin;
   const cx = clamp((ext.minX + ext.maxX) / 2, left + inset, right - inset);
   const cy = clamp((ext.minY + ext.maxY) / 2, top + inset, bottom - inset);
+  // How far each side is from fitting: past either bound along its own axis (a block off screen pushes the card out past the far one too), or,
+  // across it, the clamped tail spot missing the block. 0 = the whole card is inside the bounds and touches the block.
+  const missX = Math.max(0, ext.minX - cx, cx - ext.maxX); const missY = Math.max(0, ext.minY - cy, cy - ext.maxY);
   const overflow = {
-    above: Math.max(0, top - (ext.minY - T - h)),
-    below: Math.max(0, ext.maxY + T + h - bottom),
-    right: Math.max(0, ext.maxX + T + w - right),
-    left: Math.max(0, left - (ext.minX - T - w)),
+    above: Math.max(missX, top - (ext.minY - T - h), ext.minY - T - bottom),
+    below: Math.max(missX, ext.maxY + T + h - bottom, top - (ext.maxY + T)),
+    right: Math.max(missY, ext.maxX + T + w - right, left - (ext.maxX + T)),
+    left: Math.max(missY, left - (ext.minX - T - w), ext.minX - T - right),
   } satisfies Record<Side, number>;
   const order: Side[] = rtl ? ['above', 'below', 'left', 'right'] : ['above', 'below', 'right', 'left'];
   // When nothing fits the card still stays on screen (it may then overlap the block; the tail is dropped by the caller).
@@ -183,6 +188,20 @@ export function placeCard(ext: Extents, size: { w: number; h: number }, bounds: 
   const fits = side !== null;
   if (!side) side = order.reduce((best, candidate) => overflow[candidate] < overflow[best] ? candidate : best, order[0]);
   return build(side, fits);
+}
+
+/**
+ * The card as it is now, at the place decided for its CLOSED height (`baseH`): More (and speech opening it) only adds downwards. The top-left corner
+ * stays; only when the bottom would leave the bounds does the card move up, as little as needed, and no higher than the top bound (its body then
+ * scrolls). `tail` is false when the taller card no longer leaves the tail its place between card and block. Unscaled card px, like `placement`.
+ */
+export function growDown(placement: Placement, ext: Extents, size: { w: number; h: number }, baseH: number, bounds: Bounds, unit = 1): { placement: Placement; tail: boolean } {
+  if (size.h <= baseH) return { placement, tail: true };
+  const top = placement.ay + placement.oy;
+  const moved = Math.min(top, Math.max(bounds.top + POPUP.margin, bounds.bottom - POPUP.margin - size.h));
+  const bottom = moved + size.h; const gap = POPUP.tail * unit; const { side, ay } = placement;
+  const tail = side === 'above' ? bottom <= ay - gap + .5 : side === 'below' ? moved >= ay + gap - .5 : ay >= moved && ay <= bottom && !(ext.minY > bottom || ext.maxY < moved);
+  return { placement: moved === top ? placement : { ...placement, oy: placement.oy + (moved - top) }, tail };
 }
 
 /** Follow view growth 0 (compact label) .. 1 (full card) from the route length still to travel, in plan units. */

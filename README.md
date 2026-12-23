@@ -54,10 +54,10 @@ The kiosk screen works without this. For `/cms` and `/admin`, open `apps\web\.en
 
 | To | Run | Then open |
 | --- | --- | --- |
-| Try it or work on it | `.\run.cmd` | [localhost:3000](http://localhost:3000) |
-| Run it on the kiosk (faster production build) | `.\kiosk.cmd` | [localhost:3000](http://localhost:3000) |
+| Try it or work on it | `.\run.cmd` | [localhost:3001](http://localhost:3001) |
+| Run it on the kiosk (faster production build) | `.\kiosk.cmd` | [localhost:3001](http://localhost:3001) |
 
-The CMS is at [localhost:3000/cms](http://localhost:3000/cms). Stop the app with `Ctrl+C`. If port 3000 is busy, add a port, for example `.\run.cmd -p 3001`. `kiosk.cmd` rebuilds each time, so pulled code and changed settings are always included; the build stops if any floor, content or graph data is invalid.
+The CMS is at [localhost:3001/cms](http://localhost:3001/cms). Stop the app with `Ctrl+C`. If port 3001 is busy, add a port, for example `.\run.cmd -p 3002`. `kiosk.cmd` rebuilds each time, so pulled code and changed settings are always included; the build stops if any floor, content or graph data is invalid.
 
 ### After `git pull`
 

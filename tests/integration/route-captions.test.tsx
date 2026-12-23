@@ -42,6 +42,17 @@ describe('RouteCaptions', () => {
     expect(host.querySelector('[data-testid=caption-current] svg')!.getAttribute('class')).toContain('is-left');
   });
 
+  it('says to continue straight once a turn is passed, with the coming step under it, in English and Arabic', () => {
+    for (const [language, text] of [['en', 'Continue straight.'], ['ar', 'تابع السير مباشرة.']] as const) {
+      act(() => root.render(<RouteCaptions steps={steps} index={0} language={language} rtl={language === 'ar'} onward />));
+      expect(host.querySelector('[data-testid=caption-current]')!.textContent).toBe(text);
+      const icon = host.querySelector('[data-testid=caption-current] svg')!.getAttribute('class')!;
+      expect(icon).toContain('is-onward'); expect(icon).not.toContain('is-left');
+      expect(host.querySelector('[data-testid=caption-next]')!.textContent).toContain(steps[1].text[language]);
+      expect(host.querySelector('[data-testid=route-captions]')!.getAttribute('aria-live')).toBe('polite');
+    }
+  });
+
   it('renders nothing without steps', () => {
     act(() => root.render(<RouteCaptions steps={[]} index={0} language="en" rtl={false} />));
     expect(host.querySelector('[data-testid=route-captions]')).toBeNull();

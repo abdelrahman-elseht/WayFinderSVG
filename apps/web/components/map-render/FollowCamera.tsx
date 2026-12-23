@@ -14,6 +14,7 @@ import { routeLengthOf, type RideVisualRoute } from './escalatorRide';
 import type { BlockBatchMesh } from './BlockBatch';
 import type { PopupBridge } from '../room-popup/popupBridge';
 import { driveRoomPopup } from './RoomPopupDriver';
+import { frameIn, type Area } from './freeArea';
 import { clearBlockFades, fadeTargetCount, setBlockFade, setTransparentBlocks } from './followFade';
 import { FOLLOW_PARAMS, blocksSight, createOccluder, createPose, dampFactor, overviewPose, type Occluder } from './followCameraModel';
 import { createChaseState, stepChase } from './followChase';
@@ -56,9 +57,11 @@ function setOpacity(entry: FadeEntry, opacity: number) {
   setBlockFade(entry.id, opacity);
 }
 
-export function FollowCamera({ active, zoomScale, visual, liveReveal, tip, center, blocks, floorId, popup, onSettled }: {
+export function FollowCamera({ active, frame, zoomScale, visual, liveReveal, tip, center, blocks, floorId, popup, onSettled }: {
   /** Chase while true; ease back to the overview camera while false. */
   active: boolean;
+  /** The free part of the canvas (freeArea.ts): the arrow and the route are framed in it. */
+  frame: Area;
   /** D053: the visitor's zoom of this camera, a multiplier of the chase distance (above 1 is farther). Read every frame. */
   zoomScale?: MutableRefObject<number>; visual: VisualRoute | undefined; liveReveal: MutableRefObject<number>; tip: RouteTip;
   center: [number, number]; blocks: MapBlock[]; floorId: string; onSettled: () => void;
@@ -103,7 +106,7 @@ export function FollowCamera({ active, zoomScale, visual, liveReveal, tip, cente
   // Endpoint pins face the default camera's quaternion; during Follow view that slot holds the chase camera's, and is given back here.
   useEffect(() => () => { if (state.borrowed) overview.quaternion.copy(state.savedQuaternion); state.borrowed = false; restore(); invalidate(); }, [invalidate, overview, state]);
   // A new visual or floor while chasing is carried by stepChase in the frame that first uses it (the pose moves with the tip, no overview, D048); a new route re-seeds.
-  useEffect(() => { state.settled = false; }, [floorId, visual, state]);
+  useEffect(() => { state.settled = false; }, [floorId, visual, frame, state]);
 
   useFrame(({ gl, scene, size, invalidate }, delta) => {
     const dt = Math.min(delta, .05);
@@ -113,7 +116,7 @@ export function FollowCamera({ active, zoomScale, visual, liveReveal, tip, cente
     const reach = state.dir.y < -1e-4 ? overview.position.y / -state.dir.y : 0;
     state.ground.copy(overview.position).addScaledVector(state.dir, reach);
     const toCamera = state.dir.negate();
-    overviewPose([state.ground.x, 0, state.ground.z], [toCamera.x, toCamera.y, toCamera.z], (overview.top - overview.bottom) / overview.zoom, state.overviewPose);
+    overviewPose([state.ground.x, 0, state.ground.z], [toCamera.x, toCamera.y, toCamera.z], frame.height / overview.zoom, state.overviewPose);
 
     state.reveal = effectiveReveal(visual, liveReveal);
     const mode = stepChase(state, { active, visual, floorId, reveal: state.reveal, center, dt, distanceScale: zoomScale?.current ?? 1 });
@@ -121,12 +124,15 @@ export function FollowCamera({ active, zoomScale, visual, liveReveal, tip, cente
     const aim = state.aim;
 
     const shown = state.shown;
-    const aspect = size.width / Math.max(1, size.height);
-    if (camera.aspect !== aspect || camera.fov !== shown.fov) { camera.aspect = aspect; camera.fov = shown.fov; camera.updateProjectionMatrix(); }
+    const framed = camera.userData as { area?: Area; width?: number; height?: number };
+    if (camera.fov !== shown.fov || framed.area !== frame || framed.width !== size.width || framed.height !== size.height) {
+      Object.assign(framed, { area: frame, width: size.width, height: size.height });
+      camera.fov = shown.fov; frameIn(camera, frame, size.width, size.height); // also sets the aspect and updates the matrix
+    }
     camera.position.set(shown.px, shown.py, shown.pz); camera.lookAt(shown.tx, shown.ty, shown.tz);
     camera.updateMatrixWorld();
     if (process.env.NODE_ENV !== 'production') logSwitchFrame(state, visual, floorId, center, camera, size);
-    if (popup) driveRoomPopup(popup, camera, size, { k: state.k, remaining: state.remaining, routeLength: visual ? routeLengthOf(visual as RideVisualRoute) : 0, dt });
+    const popupMoving = !!popup && driveRoomPopup(popup, camera, size, { k: state.k, remaining: state.remaining, routeLength: visual ? routeLengthOf(visual as RideVisualRoute) : 0, dt });
 
     // Fade blocks that sit between the camera and the arrow; only the per-block opacity moves (the batch's ghost mesh is already compiled).
     if (fadesStale.current) {
@@ -156,7 +162,7 @@ export function FollowCamera({ active, zoomScale, visual, liveReveal, tip, cente
       const near = (a: number, b: number) => Math.abs(a - b) < 1e-3;
       const at = state.chaseSmooth; const goal = state.chaseDesired;
       const idle = chasing && state.k > .999 && state.lastReveal === state.reveal && !fading && near(at.px, goal.px) && near(at.py, goal.py) && near(at.pz, goal.pz) && near(at.tx, goal.tx) && near(at.tz, goal.tz);
-      if (!idle) invalidate();
+      if (!idle || popupMoving) invalidate();
     }
     state.lastReveal = state.reveal;
   }, 1);

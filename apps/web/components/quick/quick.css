@@ -1,0 +1,20 @@
+/* The quick buttons . On a wide screen they sit in the route dock, beside the accessibility button, above any captions and route bar. */
+.quick-places{display:flex;flex-wrap:wrap;justify-content:center;align-items:stretch;gap:calc(8px * min(var(--k,1),1.6));pointer-events:auto;font-family:var(--font-ui)}
+.quick-button{box-sizing:border-box;min-width:calc(84px * min(var(--k,1),1.6));min-height:max(64px,calc(64px * min(var(--k,1),1.6)));padding:6px 10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:2px solid var(--brand);border-radius:var(--radius);background:var(--white);color:var(--brand-navy);font:700 calc(14px * min(var(--k,1),1.6) * var(--a11y-text,1))/1.25 var(--font-ui);cursor:pointer;box-shadow:0 2px 10px #0f2e6326}
+.quick-button svg{width:calc(28px * min(var(--k,1),1.6));height:calc(28px * min(var(--k,1),1.6));flex:none}
+.quick-button:focus-visible{outline:4px solid var(--brand-blue);outline-offset:3px}
+.quick-phone{display:none}
+/* A phone has no room beside the accessibility button: one even row above the map's bottom controls. */
+@media(max-width:800px){
+  .quick-wide{display:none}
+  .quick-phone{display:flex;position:absolute;inset-inline:8px;bottom:calc(var(--lr-g,12px) * 2 + var(--lr-t,72px));z-index:36}
+  .quick-phone .quick-button{flex:1 1 0;min-width:0;padding:4px 2px;font-size:13px;overflow-wrap:normal}
+  .quick-phone .quick-places{flex:1;flex-wrap:nowrap;gap:4px}
+}
+/* Low reach: in the row of section buttons, at their height. */
+.lr-tabs .quick-places{flex:1 1 auto;justify-content:flex-end;margin-inline-start:12px}
+/* Three in a row leave no room for a whole word at 13px on the narrowest screens. */
+@media(max-width:359px){.quick-phone .quick-places{flex-wrap:wrap}.quick-phone .quick-button{flex-basis:40%}}
+.lr-tabs .quick-button{box-shadow:none;min-height:var(--lr-t,64px);min-width:0}
+[data-a11y-contrast=high] .wayfinding-app .quick-button{background:var(--qa-hc-bg);color:var(--qa-hc-fg);border:2px solid var(--qa-hc-fg)}
+@media(forced-colors:active){.quick-button{border-color:ButtonText;background:ButtonFace;color:ButtonText}}

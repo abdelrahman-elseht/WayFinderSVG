@@ -1,7 +1,7 @@
 // Sign tokenizer: word sign when the manifest has a picture, fingerspelling otherwise, plain text where no letter picture exists.
 import { describe, expect, it } from 'vitest';
 import fs from 'node:fs';
-import { dictionary, t } from '@wayfinding/i18n';
+import { dictionary, t, type TranslationKey } from '@wayfinding/i18n';
 import { normaliseArabic, signTokens, type SignManifest } from '../../apps/web/components/a11y/sign-tokens';
 
 const latin = Object.fromEntries([...'abcdefghijklmnopqrstuvwxyz'].map(ch => [ch, `en/${ch}.webp`]));
@@ -58,7 +58,7 @@ describe('every step template', () => {
     it(`${language}: ${keys.length} templates, every letter of every word becomes a picture and no word is dropped`, () => {
       expect(keys.length).toBeGreaterThanOrEqual(12);
       for (const key of keys) {
-        const text = t(language, key).replace('{floor}', floor[language]);
+        const text = t(language, key as TranslationKey).replace('{floor}', floor[language]).replace('{name}', language === 'ar' ? 'أسانسير' : 'Lift');
         const words = text.split(/\s+/).map(word => word.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '')).filter(Boolean);
         const result = signTokens(text, language, shipped);
         const groups = result.tokens.filter(token => token.kind === 'gap').length + 1;

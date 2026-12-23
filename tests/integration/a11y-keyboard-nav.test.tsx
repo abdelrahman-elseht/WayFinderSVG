@@ -12,6 +12,7 @@ import graphJson from '../../data/buildings/B03/GF.graph.json';
 import contentJson from '../../content/B03/GF.json';
 
 (globalThis as unknown as { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+import { otherLanguage } from '../fixtures/main-screen';
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn(), replace: vi.fn() }) }));
 vi.mock('next/dynamic', () => ({ default: () => () => <div data-testid="isolated-map-stub" /> }));
 afterEach(() => { cleanup(); a11yStore._resetForTests(); });
@@ -28,6 +29,13 @@ async function chooseAuditorium(user: ReturnType<typeof userEvent.setup>) {
   await user.keyboard('auditorium');
   await user.keyboard('{Enter}'); // one match: selects it
   await waitFor(() => expect(screen.getByRole('button', { name: 'Start route' })).toBeTruthy());
+}
+
+/** While a route is shown End stands in for Reset; with the route ended, another starting point gives Reset something to do. */
+async function endThenChangeStart(user: ReturnType<typeof mount>) {
+  await user.click(screen.getByTestId('route-end'));
+  const start = screen.getByTestId('start-select') as HTMLSelectElement;
+  fireEvent.change(start, { target: { value: [...start.options].find(option => option.value && !option.disabled)!.value } });
 }
 
 describe('keyboard access', () => {
@@ -61,7 +69,7 @@ describe('keyboard access', () => {
 
   it('searches Arabic text', async () => {
     const user = mount();
-    await user.click(screen.getByTestId('language-toggle'));
+    await user.click(otherLanguage());
     await user.click(screen.getByRole('link', { name: 'ابحث عن وجهة' }));
     await user.keyboard('قاعة');
     expect(within(screen.getByRole('list', { name: 'النتائج' })).getAllByRole('button').some(b => b.textContent!.includes('قاعة المحاضرات'))).toBe(true);
@@ -91,7 +99,7 @@ describe('keyboard access', () => {
     expect(live()).toBe(afterPrev);
     expect(document.getElementById('kb-current')!.textContent).toBe(afterPrev);
     // the playback sits on the same step and is paused
-    expect(screen.getByTestId('playback-toggle').textContent).toMatch(/Start|Resume|Play/i);
+    expect(screen.getByTestId('route-toggle').getAttribute('aria-label')).toMatch(/Start|Continue|Play/i);
   });
 
   it('says first and last step at the ends', async () => {
@@ -108,9 +116,18 @@ describe('keyboard access', () => {
   it('returns focus to the search field and announces after a reset', async () => {
     const user = mount();
     await chooseAuditorium(user);
-    await user.click(screen.getByTestId('reset-kiosk'));
+    await endThenChangeStart(user); screen.getByTestId('reset-kiosk').focus(); await user.keyboard('{Enter}'); // by keyboard: a tap leaves focus alone (next test)
     await waitFor(() => expect(document.activeElement).toBe(screen.getByLabelText('Find destination')));
     expect(live()).toBe('Session reset');
+    expect(screen.queryByRole('button', { name: 'Start route' })).toBeNull();
+  });
+
+  it('does not move focus to its hidden search, which would open over the header, when Reset is tapped', async () => {
+    const user = mount();
+    await chooseAuditorium(user);
+    await endThenChangeStart(user); await user.click(screen.getByTestId('reset-kiosk'));
+    await waitFor(() => expect(live()).toBe('Session reset'));
+    expect(document.querySelector('.kb-nav')!.contains(document.activeElement)).toBe(false);
     expect(screen.queryByRole('button', { name: 'Start route' })).toBeNull();
   });
 
@@ -118,14 +135,14 @@ describe('keyboard access', () => {
     const user = mount();
     await chooseAuditorium(user);
     expect(document.activeElement!.id).toBe('kb-summary');
-    fireEvent.click(screen.getByLabelText('Clear route')); // clears the destination under the focused summary, without moving focus
+    fireEvent.click(screen.getByRole('button', { name: 'Clear route' })); // clears the destination under the focused summary, without moving focus
     await waitFor(() => expect(document.activeElement).not.toBe(document.body));
     expect(document.activeElement).toBe(screen.getByLabelText('Find destination'));
   });
 
   it('works in Arabic with RTL and Arabic labels', async () => {
     const user = mount();
-    await user.click(screen.getByTestId('language-toggle'));
+    await user.click(otherLanguage());
     await user.click(screen.getByRole('link', { name: 'ابحث عن وجهة' }));
     await user.keyboard('قاعة المحاضرات{Enter}');
     await waitFor(() => expect(screen.getByRole('button', { name: 'ابدأ المسار' })).toBeTruthy());

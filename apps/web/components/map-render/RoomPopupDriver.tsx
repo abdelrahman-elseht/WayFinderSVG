@@ -10,7 +10,7 @@ import * as THREE from 'three';
 import type { Point, Room } from '@wayfinding/map-engine';
 import type { MapBlock } from '../mapBlocks';
 import type { PopupBridge, PopupTarget } from '../room-popup/popupBridge';
-import { POPUP, approachGrowth, cardRect, damperSettled, lerp, placeCard, placeFree, popupLook, smoothDamp, smoothstep, type Extents, type Rect } from '../room-popup/popupModel';
+import { POPUP, approachGrowth, cardRect, damperSettled, growDown, lerp, placeCard, placeFree, popupLook, smoothDamp, smoothstep, type Extents, type Rect } from '../room-popup/popupModel';
 import { BLOCK_BASE_Y } from './blockBatchModel';
 
 const SCALE = 100;
@@ -19,7 +19,9 @@ const extents: Extents = { minX: 0, maxX: 0, minY: 0, maxY: 0 };
 const otherExtents: Extents = { minX: 0, maxX: 0, minY: 0, maxY: 0 };
 /** A card covering at least this share of another block's outline counts as covering that block. */
 const COVER_SHARE = .1;
-/** Overlap with an edge control or the open drawer is never worth it: this many px squared per px squared. */
+/** The search bar, the bottom row, the edge controls and the open panel are never worth covering: any overlap costs more than every block could,
+ *  so a clear spot always wins; among spots that all overlap, the least overlap does (this many px squared per px squared). */
+const AVOID_ANY = 1e10;
 const AVOID_WEIGHT = 1e3;
 /** Follow view keeps the previous candidate while it costs at most this many px squared more than the best (smoothing sees no jumps). */
 const KEEP_TOLERANCE = 3000;
@@ -118,12 +120,22 @@ export function driveRoomPopup(bridge: PopupBridge, camera: THREE.Camera, size: 
   camera.updateMatrixWorld();
   if (!project(target, camera, size.width, size.height, bridge.canvasLeft, bridge.canvasTop, extents)) { hide(bridge); return false; }
   const { state } = bridge;
-  const box = { w: bridge.cardW, h: bridge.cardH };
+  // The side and the shift are always decided with the card's closed height; an opened description only grows it downwards (growDown).
+  const box = { w: bridge.cardW, h: bridge.baseH || bridge.cardH };
 
   // Growth: 1 (full card) unless Follow view is heading for this room; the chase blend fades the effect in with the camera.
   let growth = 1;
-  if (follow && id === bridge.growthId) growth = lerp(1, approachGrowth(follow.remaining, follow.routeLength), smoothstep(0, 1, follow.k));
-  else if (bridge.minimized) growth = 0; // normal view (or Follow view parked) during a route: the chip, not the card (D039)
+  let opening = false;
+  if (bridge.tight) growth = 0; // no room for the whole card above the route card: the label only
+  else if (follow && id === bridge.growthId) {
+    growth = lerp(1, approachGrowth(follow.remaining, follow.routeLength), smoothstep(0, 1, follow.k));
+    // Paused half way through the morph the card would be an empty plate: it goes on by itself to the full card, at the morph's own pace.
+    if (bridge.paused && (state.held > 0 || popupLook(growth, bridge.reducedMotion).plateOpacity > .002)) {
+      state.held = Math.min(1, Math.max(state.held, growth) + follow.dt / POPUP.openSeconds);
+      opening = state.held < 1;
+    }
+    growth = Math.max(growth, state.held);
+  } else if (bridge.minimized) growth = 0; // normal view (or Follow view parked) during a route: the chip, not the card (D039)
   const look = popupLook(growth, bridge.reducedMotion);
 
   // Where the card goes, always decided at full size, so the side never changes just because the card is still small. While it grows
@@ -131,23 +143,34 @@ export function driveRoomPopup(bridge: PopupBridge, camera: THREE.Camera, size: 
   // D042: the card is searched over positions touching the block edge (placeFree); the cost is the overlap with the other blocks plus a heavy
   // charge for the edge controls, and a centred spot wins ties. When nothing fits the old side order places it clamped on screen.
   const others = otherRects(bridge, id!, camera, size);
-  const cost = (rect: Rect) => overlapArea(rect, others) + AVOID_WEIGHT * overlapArea(rect, bridge.avoid);
+  const cost = (rect: Rect) => { const over = overlapArea(rect, bridge.avoid); return overlapArea(rect, others) + (over && AVOID_ANY + AVOID_WEIGHT * over); };
   const unit = bridge.unit;
   const free = placeFree(extents, box, bridge.bounds, { rtl: bridge.rtl, unit, cost, previousKey: state.fullKey, keepTolerance: follow ? KEEP_TOLERANCE * unit * unit : 0 });
-  const full = bridge.probe?.useLegacy ? placeCard(extents, box, bridge.bounds, { rtl: bridge.rtl, unit }) : free ?? placeCard(extents, box, bridge.bounds, { rtl: bridge.rtl, unit, previous: state.fullSide });
+  let decided = bridge.probe?.useLegacy ? placeCard(extents, box, bridge.bounds, { rtl: bridge.rtl, unit }) : free ?? placeCard(extents, box, bridge.bounds, { rtl: bridge.rtl, unit, previous: state.fullSide, crowd: cost });
+  // Nothing fits: clamp it clear of the controls (up and down only if the card can stand between the bar and the bottom row).
+  let room = bridge.bounds;
+  if (!decided.fits) {
+    const { clear, bounds } = bridge; const tall = box.h + 2 * POPUP.margin <= clear.bottom - clear.top;
+    room = tall ? clear : { ...clear, top: bounds.top, bottom: bounds.bottom };
+    decided = placeCard(extents, box, room, { rtl: bridge.rtl, unit });
+  }
+  const now = { w: bridge.cardW, h: bridge.cardH };
+  const { placement: full, tail } = growDown(decided, extents, now, box.h, room, unit);
   if (bridge.probe) {
     const legacy = placeCard(extents, box, bridge.bounds, { rtl: bridge.rtl, unit });
-    const rect = cardRect(full, box); const legacyRect = cardRect(legacy, box);
+    const rect = cardRect(full, now); const legacyRect = cardRect(legacy, box);
     Object.assign(bridge.probe, { side: full.side, key: full.key ?? null, covered: coverCount(rect, others), legacySide: legacy.side, legacyCovered: coverCount(legacyRect, others), coveredShare: coveredShare(rect, others), legacyShare: coveredShare(legacyRect, others), others: others.length, rect, block: { left: extents.minX, top: extents.minY, right: extents.maxX, bottom: extents.maxY } });
   }
   const { ax, ay, ox, oy, side } = full;
-  const lx = Math.min(Math.max((extents.minX + extents.maxX) / 2, bridge.bounds.left + 90), bridge.bounds.right - 90);
-  const ly = Math.max(extents.minY, bridge.bounds.top + 56);
+  // The label sits above its anchor and is centred on it: the anchor is held so that the whole pill stays in the free part of the map, not under the header or the route card.
+  const half = Math.max(90, bridge.labelW / 2 + POPUP.margin);
+  const lx = Math.min(Math.max((extents.minX + extents.maxX) / 2, bridge.bounds.left + half), bridge.bounds.right - half);
+  const ly = Math.max(Math.min(extents.minY, bridge.bounds.bottom), bridge.bounds.top + Math.max(56, bridge.labelH + POPUP.margin));
 
   // Smoothing: Follow view only. A new target, the first frame or a big jump snaps; otherwise each output follows a critically damped spring.
   const goal = { ax, ay, ox, oy, lx, ly };
   const jump = state.seeded ? Math.max(Math.abs(state.ax.value - ax), Math.abs(state.ay.value - ay)) : Infinity;
-  let moving = false;
+  let moving = opening;
   if (follow && state.seeded && state.targetId === id && jump < POPUP.snapDistance) {
     for (const key of OUTPUTS) { smoothDamp(state[key], goal[key], POPUP.smoothTime, follow.dt); if (!damperSettled(state[key], goal[key])) moving = true; }
   } else {
@@ -162,7 +185,8 @@ export function driveRoomPopup(bridge: PopupBridge, camera: THREE.Camera, size: 
   shell.style.transform = `translate3d(${px(state.ax.value)}px,${px(state.ay.value)}px,0) scale(${round3(look.scale)})`;
   bridge.card.style.transform = `translate(${px(state.ox.value)}px,${px(state.oy.value)}px)`;
   const cardShown = look.plateOpacity > .002;
-  if (cardShown !== state.cardVisible) {
+  // Also when the loop's memory was cleared (a new layout) under a card still on screen: it must not stay there unseen and pressable.
+  if (cardShown !== state.cardVisible || (!cardShown && shell.style.visibility !== 'hidden')) {
     shell.style.visibility = cardShown ? 'visible' : 'hidden'; state.cardVisible = cardShown;
     // A card that appears already whole (normal view) gets the quick open animation of room-popup.css; one that grows in (Follow view) does not.
     if (cardShown && look.plateOpacity > .99) shell.setAttribute('data-pop', ''); else shell.removeAttribute('data-pop');
@@ -171,17 +195,21 @@ export function driveRoomPopup(bridge: PopupBridge, camera: THREE.Camera, size: 
   }
   const plate = round3(look.plateOpacity);
   if (bridge.plate) bridge.plate.style.opacity = plate;
-  if (bridge.tail) bridge.tail.style.opacity = plate;
-  if (bridge.content) { bridge.content.style.opacity = round3(look.contentOpacity); bridge.content.style.transform = look.rise > .01 ? `translate3d(0,${px(look.rise)}px,0)` : ''; }
+  if (bridge.tail) bridge.tail.style.opacity = tail ? plate : '0';
+  const content = bridge.content;
+  // A shop card's header (logo and name, RoomPopupCard.tsx) stands outside the body's scroll: it fades and rises with the content.
+  const head = content?.previousElementSibling?.classList.contains('rp-head') ? content.previousElementSibling as HTMLElement : null;
+  for (const item of [content, head]) if (item) { item.style.opacity = round3(look.contentOpacity); item.style.transform = look.rise > .01 ? `translate3d(0,${px(look.rise)}px,0)` : ''; }
   const live = look.contentOpacity > .6;
-  if (live !== state.live) { state.live = live; if (live) shell.setAttribute('data-live', ''); else shell.removeAttribute('data-live'); }
+  if (live !== state.live || (!live && shell.hasAttribute('data-live'))) { state.live = live; if (live) shell.setAttribute('data-live', ''); else shell.removeAttribute('data-live'); }
 
   const label = bridge.labelShell;
   if (label) {
-    const labelShown = look.labelOpacity > .002;
+    // Where not even the label fits between the header and the route card, it goes too: nothing half hidden.
+    const labelShown = look.labelOpacity > .002 && (!bridge.tight || bridge.bounds.bottom - bridge.bounds.top >= bridge.labelH + POPUP.margin);
     label.style.transform = `translate3d(${px(state.lx.value)}px,${px(state.ly.value)}px,0) scale(${round3(look.labelScale)})`;
-    if (labelShown !== state.labelVisible) { label.style.visibility = labelShown ? 'visible' : 'hidden'; state.labelVisible = labelShown; }
-    label.style.opacity = round3(look.labelOpacity);
+    if (labelShown !== state.labelVisible || (!labelShown && label.style.visibility !== 'hidden')) { label.style.visibility = labelShown ? 'visible' : 'hidden'; state.labelVisible = labelShown; }
+    label.style.opacity = labelShown ? round3(look.labelOpacity) : '0';
   }
   return moving;
 }

@@ -29,7 +29,8 @@ function schedule() {
   scheduled = true;
   const api = window as unknown as IdleApi;
   if (api.requestIdleCallback) api.requestIdleCallback(pump, { timeout: 2000 });
-  else window.setTimeout(() => pump({ timeRemaining: () => 8, didTimeout: false }), 32);
+  // The clock must really run out: a job that waits for a download returns false, and with a fixed 8 ms here the loop never ended and froze the page (browsers without requestIdleCallback).
+  else window.setTimeout(() => { const end = performance.now() + 8; pump({ timeRemaining: () => end - performance.now(), didTimeout: false }); }, 32);
 }
 
 /** Queue a job; a job with a key already queued is ignored. `front` puts it ahead of the rest (used for the floor the visitor is heading to). */

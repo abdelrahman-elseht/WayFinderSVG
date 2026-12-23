@@ -192,6 +192,8 @@ export interface NavigationNode {
   transitionName?: string;
   transitionAccessibility?: 'confirmed' | 'inaccessible' | 'unknown';
   transitionRestriction?: 'open' | 'closed' | 'unknown';
+  /** Escalator way, read for wording only (lib/landing-names.ts); no published graph here sets it. */
+  transitionDirection?: 'up' | 'down';
   status: EvidenceStatus;
   adminReview?: AdminDrawingReview;
 }

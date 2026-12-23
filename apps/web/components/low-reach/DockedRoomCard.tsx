@@ -2,11 +2,11 @@
 // Owns: the selected room's card inside the Low reach strip (D036): the same RoomPopupCard as the floating pop-up (photo, name, code, floor, More,
 // sign-language tile, mute, Rewind / Stop-Play, word highlight, close, Start here / Go here), in a layout that fits the strip's height. Moves focus into the card when it opens and
 // closes on Escape, like the floating card.
-// Does not own: the card content (../room-popup/RoomPopupCard.tsx), selection state (WayfindingApp.tsx) or the look (low-reach.css).
+// Does not own: the card content (../room-popup/DockCard.tsx), selection state (WayfindingApp.tsx) or the look (low-reach.css).
 import { useEffect, useRef } from 'react';
-import { RoomPopupCard, type RoomPopupCardProps } from '../room-popup/RoomPopupCard';
+import { DockCard, type DockCardProps } from '../room-popup/DockCard';
 
-export function DockedRoomCard({ takeFocus, ...card }: RoomPopupCardProps & { takeFocus: boolean }) {
+export function DockedRoomCard({ takeFocus, ...card }: DockCardProps & { takeFocus: boolean }) {
   const root = useRef<HTMLDivElement>(null);
   const closeRef = useRef(card.onClose); closeRef.current = card.onClose;
   const takeFocusRef = useRef(takeFocus); takeFocusRef.current = takeFocus;
@@ -24,5 +24,5 @@ export function DockedRoomCard({ takeFocus, ...card }: RoomPopupCardProps & { ta
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
   }, []);
-  return <div ref={root} className="lr-dock" data-testid="lr-room-card"><RoomPopupCard {...card} /></div>;
+  return <div ref={root} className="lr-dock" data-testid="lr-room-card"><DockCard {...card} /></div>;
 }

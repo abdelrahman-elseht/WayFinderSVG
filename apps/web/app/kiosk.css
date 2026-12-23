@@ -32,9 +32,6 @@
    floor switcher at the end, and the route dock (captions over the route bar) fills the space between. All three share the --lr-t height. */
 .map-bottom-row{position:absolute;inset-inline:0;bottom:var(--lr-g,12px);z-index:37;display:flex;align-items:flex-end;gap:var(--lr-g,12px);padding-inline:var(--qa-gutter,164px) var(--lr-g,12px);pointer-events:none}
 .route-dock{flex:1;min-width:0;display:flex;flex-direction:column;gap:calc(6 * min(var(--k), 1.12) * 1px);pointer-events:none}
-/* The open directory drawer covers the start edge of the map: the row (and the notice text) use only the map area beside it. */
-.wayfinding-app[data-directory-open] .map-bottom-row{padding-inline-start:calc(var(--directory-expanded-width) + var(--lr-g,12px))}
-.wayfinding-app[data-directory-open]:not([data-low-reach]) .floor-notice{padding-inline-start:calc(var(--directory-expanded-width) + var(--qa-pad))}
 .wayfinding-app[data-low-reach] .floor-notice{padding-block-end:calc(var(--lr-strip-h) + var(--qa-pad))}
 .route-dock>.route-scrubber{min-height:var(--lr-t,72px)}
 .map-bottom-row>.map-floor-switch{pointer-events:auto}
@@ -48,6 +45,7 @@
 .scrubber-readout{min-width:3em;font-size:calc(12 * var(--u,1px));font-weight:700;text-align:center;direction:ltr;font-variant-numeric:tabular-nums}
 .scrubber-hit{flex:1;min-width:0;height:calc(38 * var(--u,1px));display:flex;align-items:center;padding-inline:calc(16 * var(--u,1px));touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer;border-radius:var(--radius);direction:ltr}
 .scrubber-track{position:relative;flex:1;height:calc(7.7 * var(--u,1px));border-radius:calc(4 * var(--u,1px));background:var(--line)}
+.scrubber-line{position:absolute;inset:0;border-radius:inherit}
 .scrubber-fill{position:absolute;inset:0;border-radius:calc(4 * var(--u,1px));background:var(--green);transform:scaleX(0);transform-origin:left center}
 .is-rtl .scrubber-fill{transform-origin:right center}
 .scrubber-rider{position:absolute;inset:0;pointer-events:none}
@@ -121,6 +119,8 @@
 .main-layout{position:relative}
 .map-workspace{flex:1;min-width:0}
 .map-canvas{inset:0;transition:none}
+/* The part of the canvas the view is framed in (components/map-render/freeArea.ts): all of it, unless the main screen keeps its bars clear (search.css). */
+.map-free{position:absolute;inset:0;visibility:hidden;pointer-events:none}
 /* The directory is a drawer over the map: closed by default, so it takes no map area. Its tab stays on the inline-start edge. */
 @media(min-width:801px){
   .directory-shell,.directory-shell.is-collapsed{position:absolute;inset-block:0;inset-inline-start:0;z-index:60;flex:none;overflow:visible;background:transparent;transition:none}

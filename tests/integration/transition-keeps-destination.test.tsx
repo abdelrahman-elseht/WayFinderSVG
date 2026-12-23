@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 // Cross-floor journey: the destination the visitor chose must survive the floor change that playback makes (escalator ride start / lift), including the
-// tap that ends the "Going to <floor>" notice. Reported on the kiosk: GF start, Bionics and Rehabilitation Lab (F-11) on 01, Go here, escalator; after the
+// tap that ends the "Going to <floor>" notice. Reported on the kiosk: GF start, Bionics and Rehabilitation Lab (F-11) on 01, Go there, escalator; after the
 // floor change the Library (F-31, the block under the finger beside the escalator landing) card opened instead of Bionics.
 // Cause: the notice used to turn `pointer-events: none` on at pointer-down, so the browser delivered the tap's click to the map under it, where react-three-fiber
 // (stale initialHits) selected the block under the finger. The test models that browser rule: the click goes to the topmost element that takes pointer events.
@@ -79,7 +79,7 @@ async function journey(flow: Flow, gesture: 'quick-tap' | 'long-press' | 'wait')
   if (flow.start) fireEvent.change(screen.getByTestId('start-select'), { target: { value: byCode(flow.start).id } });
   fireEvent.change(screen.getByTestId('destination-select'), { target: { value: destination.id } });
   fireEvent.click(await screen.findByTestId(`transition-choice-${flow.option}`));
-  await waitFor(() => expect(screen.getByTestId('route-status').className).toContain('ok'));
+  await waitFor(() => expect(screen.getByTestId('route-card').className).toContain('ok'));
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] }); // only the notice's own timers; the frame loop is driven by hand
   expect(run(() => !!notice())).toBe(true);
   expect(playback().floor()).toBe(destination.floorId);
@@ -141,7 +141,7 @@ describe('the notice owns the whole tap', () => {
     const { run } = await open();
     fireEvent.change(screen.getByTestId('destination-select'), { target: { value: byCode('F-11').id } });
     fireEvent.click(await screen.findByTestId('transition-choice-escalator'));
-    await waitFor(() => expect(screen.getByTestId('route-status').className).toContain('ok'));
+    await waitFor(() => expect(screen.getByTestId('route-card').className).toContain('ok'));
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
     expect(run(() => !!notice())).toBe(true);
     const el = notice()!;
