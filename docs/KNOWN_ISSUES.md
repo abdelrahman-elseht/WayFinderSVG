@@ -410,3 +410,10 @@ What is built is described in `docs/mall/`. This list is what is missing, unprov
 
 - Prayer room has one type only, so there is no men's and women's pair for it (D174).
 - With the largest text on a 360x640 screen the page is a few pixels taller than the screen, and Listen, Start from there and the lift or escalator choices are reached by scrolling the place card (D176).
+
+## Found while making the baseline (2026-12-24, `80a9abf`, not changed)
+
+- Most places on floor 01 have no route to or from floor 02: 154 of 1,350 ordered pairs from 01 to 02. A journey that touches floor 02 applies the strict wall check to the other floor too (`unsafeGeometryFor` in `apps/web/lib/journey.ts`), which drops hand-edited paths of floor 01 that the other journeys use. With the check off for those journeys, 1,122 pairs have a route.
+- 5,922 of 16,502 drawn routes leave the walkable area somewhere (floors GF and 01), and 294 cross or touch a wall.
+- `tests/integration/route-endpoint-pin-idle.test.tsx` passes, but an uncaught error (`model.built.turn is not a function`, `RoofNames.tsx`) is reported beside it.
+- Running the tests rewrites the committed file `artifacts/qa/r2-all-pairs.json`.

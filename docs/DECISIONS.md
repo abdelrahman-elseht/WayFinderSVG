@@ -892,3 +892,10 @@ Kiosk page wider than 600 px, at most 500 px high, with a finger (`(max-height: 
 - The place card is D176's sheet standing at the inline end, under the header (320-340 px; half the screen with enlarged text). The quick bar hides; floors and the two buttons stay on the map part.
 - The route card is a panel at the same side; "All steps" opens inside it. On the narrowest (720 px or less) the main button's word goes under its icon.
 - Every other size is unchanged.
+
+## D178 - A baseline of B03 before the automatic-map work (2026-12-24, plan task U001)
+
+- The starting commit is `80a9abf` (`claude/wonderful-cerf-crhvdn`).
+- `scripts/baseline/` records the routes, the failing tests and (not run yet) pictures of each floor. How to run it and what the columns mean: `scripts/baseline/README.md`.
+- The output is kept outside the repository, because it describes the client's building.
+- The routes are measured by running the app's own loading, search and line-drawing code in Node, not a copy of its rules.
