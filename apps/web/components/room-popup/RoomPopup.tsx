@@ -3,9 +3,11 @@
 // It measures its workspace and card on resize, publishes target and layout to the shared bridge, and manages focus (into the card on open,
 // back to the opener on close) and Escape. Position, scale and opacity are written by the render loop (../map-render/RoomPopupDriver.tsx),
 // never by React, so nothing here re-renders per frame.
+// On a screen 600 px wide or less (not the route screen) the card is a bottom sheet (`sheet`, place-sheet.css, D176): CSS places it, the loop
+// only places the name pill, and the measure publishes how much of the map the sheet covers.
 // Above a route card the whole card must fit, or only the label is shown: never a cut card.
 // Does not own: the card content (RoomPopupCard.tsx), placement maths (popupModel.ts), selection state (../WayfindingApp.tsx).
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import type { DestinationDetailsProps } from '../DestinationDetails';
 import { t } from '@wayfinding/i18n';
 import { RoomPopupCard } from './RoomPopupCard';
@@ -15,6 +17,7 @@ import type { PopupBridge } from './popupBridge';
 import type { CardSpeechController } from './cardSpeech';
 import { roomName } from '../../lib/display-name';
 import './room-popup.css';
+import './place-sheet.css';
 
 /** The card's height as it would be with the description closed. While More is open it is measured with the closed look switched on for a moment
  *  (room-popup.css `[data-measure-closed]`): nothing is painted in between, and the body keeps its scroll. */
@@ -38,7 +41,44 @@ function leastHeight(card: HTMLElement): number {
   return height;
 }
 
+const NARROW = '(max-width: 600px)';
+const narrowMedia = () => typeof window.matchMedia === 'function' ? window.matchMedia(NARROW) : null;
+const watchNarrow = (change: () => void) => { const media = narrowMedia(); media?.addEventListener?.('change', change); return () => media?.removeEventListener?.('change', change); };
+/** True on a screen narrow enough for the place card to be a bottom sheet (D176). */
+export function useNarrowSheet(): boolean { return useSyncExternalStore(watchNarrow, () => !!narrowMedia()?.matches, () => false); }
+/** The gap above an open sheet, and the least height of map that still follows an opened card (below it the map stays framed for the closed one). */
+const SHEET_GAP = 8;
+const SHEET_MAP_MIN = 160;
+
+/** The sheet's layout: its tallest size (under the search bar), how much of the map it covers (`--sheet-room`; `--sheet-map` for the camera), and
+ *  whether the controls above it still fit (`data-tall`). The name pill stays between the bar and the sheet. */
+function measureSheet(bridge: PopupBridge, workspace: HTMLElement, shell: HTMLElement, cardEl: HTMLElement, label: HTMLElement | null) {
+  const space = workspace.getBoundingClientRect();
+  const bar = document.querySelector('.search-bar')?.getBoundingClientRect();
+  const top = bar && bar.height ? Math.max(0, bar.bottom - space.top) : 0;
+  shell.style.setProperty('--popup-max-h', `${Math.max(0, space.height - top - SHEET_GAP)}px`);
+  const height = cardEl.offsetHeight;
+  const free = space.height - top - height;
+  const tallness = (selector: string) => workspace.querySelector<HTMLElement>(selector)?.offsetHeight ?? 0;
+  // The floors at one side; the reset, wheelchair and Accessibility buttons at the other (the reset button is as high as Accessibility).
+  const controls = Math.max(tallness('.map-floor-switch'), tallness('.qa-button') * 2 + tallness('.wc-button') + SHEET_GAP * 2);
+  shell.toggleAttribute('data-tall', free < controls + SHEET_GAP * 2);
+  workspace.style.setProperty('--sheet-room', `${Math.round(height)}px`);
+  workspace.style.setProperty('--sheet-map', `${Math.round(free >= SHEET_MAP_MIN ? height : closedHeight(cardEl) || height)}px`);
+  const canvas = workspace.querySelector('[data-testid="floor-map"]')?.getBoundingClientRect();
+  bridge.canvasLeft = canvas ? canvas.left - space.left : 0; bridge.canvasTop = canvas ? canvas.top - space.top : 0;
+  bridge.bounds = bridge.clear = { left: 0, top, right: space.width, bottom: space.height - height };
+  // The controls above the sheet, where they now stand (--sheet-room has just moved them): the name pill keeps off them.
+  bridge.avoid = [...workspace.querySelectorAll<HTMLElement>('.map-floor-switch,.qa-button,.wc-button>button,.map-reset')].filter(item => item.checkVisibility?.({ visibilityProperty: true }) !== false)
+    .map(item => item.getBoundingClientRect()).filter(r => r.width > 1 && r.height > 1).map(r => ({ left: r.left - space.left, top: r.top - space.top, right: r.right - space.left, bottom: r.bottom - space.top }));
+  const pill = label?.querySelector('.room-popup-pill')?.getBoundingClientRect();
+  if (pill?.width) { bridge.labelW = pill.width; bridge.labelH = Math.max(pill.height, label!.getBoundingClientRect().top - pill.top); }
+  bridge.invalidate?.();
+}
+
 type Props = Omit<DestinationDetailsProps, 'collapsed' | 'preview'> & {
+  /** The route screen: the card there stays the floating one. */
+  routeScreen?: boolean;
   bridge: PopupBridge;
   /** Move focus into the card on open and give it back on close. False for a card the app opened by itself (Follow view) or for a room opened
    *  by the keyboard route flow, which has its own focus target (the route summary, a11y/KeyboardNav.tsx). */
@@ -64,7 +104,8 @@ type Props = Omit<DestinationDetailsProps, 'collapsed' | 'preview'> & {
   layoutKey?: string;
 };
 
-export function RoomPopup({ bridge, takeFocus, destinationLabel, minimized = false, paused = false, scrubbing = false, onExpand, reducedMotion, layoutKey = '', ...details }: Props) {
+export function RoomPopup({ bridge, takeFocus, destinationLabel, minimized = false, paused = false, scrubbing = false, onExpand, reducedMotion, layoutKey = '', routeScreen = false, ...details }: Props) {
+  const sheet = useNarrowSheet() && !routeScreen;
   const { room, floor, language, onClose } = details;
   const shell = useRef<HTMLDivElement>(null);
   const card = useRef<HTMLDivElement>(null);
@@ -79,22 +120,22 @@ export function RoomPopup({ bridge, takeFocus, destinationLabel, minimized = fal
   // Publish elements and target. Cleared on unmount so the loop hides the pop-up at once.
   useLayoutEffect(() => {
     bridge.shell = shell.current; bridge.card = card.current; bridge.plate = plate.current; bridge.content = content.current; bridge.tail = tail.current; bridge.labelShell = label.current;
-    bridge.targetId = room.id; bridge.growthId = destinationLabel ? room.id : null; bridge.minimized = minimized; bridge.rtl = rtl; bridge.reducedMotion = reducedMotion;
+    bridge.targetId = room.id; bridge.growthId = destinationLabel ? room.id : null; bridge.minimized = minimized; bridge.sheet = sheet; bridge.rtl = rtl; bridge.reducedMotion = reducedMotion;
     bridge.baseH = 0; bridge.state.seeded = false; bridge.state.side = null; bridge.state.fullSide = null; bridge.state.fullKey = null;
     bridge.invalidate?.();
     return () => {
-      bridge.shell = null; bridge.card = null; bridge.plate = null; bridge.content = null; bridge.tail = null; bridge.labelShell = null; bridge.targetId = null; bridge.growthId = null;
+      bridge.shell = null; bridge.card = null; bridge.plate = null; bridge.content = null; bridge.tail = null; bridge.labelShell = null; bridge.targetId = null; bridge.growthId = null; bridge.sheet = false;
       Object.assign(bridge.state, { held: 0, cardVisible: false, labelVisible: false, live: false, seeded: false, side: null, fullSide: null, fullKey: null, targetId: null });
       bridge.invalidate?.();
     };
-  }, [bridge, room.id, destinationLabel, minimized, rtl, reducedMotion]);
+  }, [bridge, room.id, destinationLabel, minimized, rtl, reducedMotion, sheet]);
   // A card shrunk to its label stays mounted: a video in it must not play on unseen.
   useEffect(() => { if (minimized || tight) pauseCardMedia(); }, [minimized, tight]);
   // The label may have just appeared or gone with `tight`: the loop is given the element without starting the pop-up over.
   useLayoutEffect(() => {
     bridge.tight = tight; bridge.labelShell = label.current; bridge.state.labelVisible = false; bridge.invalidate?.();
     return () => { bridge.tight = false; };
-  }, [bridge, tight]);
+  }, [bridge, tight, sheet]);
 
   // A drag of the route bar takes the card back to what the arrow says; a pause lets it finish opening.
   useLayoutEffect(() => {
@@ -105,7 +146,7 @@ export function RoomPopup({ bridge, takeFocus, destinationLabel, minimized = fal
   // Without the WebGL map (fallback drawing, or the canvas has not started) nothing positions the card. After a moment it docks to the
   // inline-end side of the workspace like the old side panel, so it is never lost; the render loop undocks it as soon as it places it.
   useEffect(() => {
-    const timer = window.setTimeout(() => { if (!bridge.state.seeded) shell.current?.setAttribute('data-docked', ''); }, 1200);
+    const timer = window.setTimeout(() => { if (!bridge.state.seeded && !bridge.sheet) shell.current?.setAttribute('data-docked', ''); }, 1200);
     return () => window.clearTimeout(timer);
   }, [bridge, room.id]);
 
@@ -113,6 +154,17 @@ export function RoomPopup({ bridge, takeFocus, destinationLabel, minimized = fal
   useLayoutEffect(() => {
     const workspace = shell.current?.parentElement; const cardEl = card.current;
     if (!workspace || !cardEl) return;
+    if (sheet) {
+      const run = () => measureSheet(bridge, workspace, shell.current!, cardEl, label.current);
+      run();
+      const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(run);
+      for (const item of [workspace, cardEl]) observer?.observe(item);
+      shell.current?.removeAttribute('data-docked');
+      return () => {
+        observer?.disconnect();
+        workspace.style.removeProperty('--sheet-room'); workspace.style.removeProperty('--sheet-map'); shell.current?.removeAttribute('data-tall');
+      };
+    }
     const measure = () => {
       const space = workspace.getBoundingClientRect();
       // D042: the card is sized to the screen (not to the 4K step), so its default content shows whole and it takes at most a quarter of the width.
@@ -174,7 +226,7 @@ export function RoomPopup({ bridge, takeFocus, destinationLabel, minimized = fal
     // A layout-key change with an unchanged size fires no observation, so ask for one more measurement in the next frame.
     const frame = window.requestAnimationFrame(run);
     return () => { observer.disconnect(); window.cancelAnimationFrame(frame); bridge.measurePending = false; };
-  }, [bridge, room.id, rtl, layoutKey, destinationLabel, minimized, tight]);
+  }, [bridge, room.id, rtl, layoutKey, destinationLabel, minimized, tight, sheet]);
 
   // Focus: into the card when the visitor opened it, back to where they were when it closes. Decided when the room opens: a later change
   // (Go here sets the destination) must not pull focus away from the control the visitor is using.
@@ -207,14 +259,14 @@ export function RoomPopup({ bridge, takeFocus, destinationLabel, minimized = fal
   }, []);
 
   return <>
-    <div ref={shell} className="room-popup" data-side="above" data-reduced={reducedMotion ? '' : undefined} dir={rtl ? 'rtl' : 'ltr'}>
+    <div ref={shell} className="room-popup" data-sheet={sheet ? '' : undefined} data-side="above" data-reduced={reducedMotion ? '' : undefined} dir={rtl ? 'rtl' : 'ltr'}>
       <div ref={card} className="room-popup-card">
-        <div ref={plate} className="room-popup-plate" style={{ opacity: 0 }}><RoomPopupCard {...details} bodyRef={content} /></div>
+        <div ref={plate} className="room-popup-plate" style={{ opacity: 0 }}><RoomPopupCard {...details} sheet={sheet} bodyRef={content} /></div>
       </div>
       <span ref={tail} className="room-popup-tail" aria-hidden="true" style={{ opacity: 0 }} />
     </div>
-    {(destinationLabel || minimized || tight) && <div ref={label} className="room-popup-label" dir={rtl ? 'rtl' : 'ltr'} aria-hidden={minimized && !tight ? undefined : 'true'} style={{ visibility: 'hidden', opacity: 0 }}>
-      {minimized && !tight
+    {(destinationLabel || minimized || tight || sheet) && <div ref={label} className="room-popup-label" dir={rtl ? 'rtl' : 'ltr'} aria-hidden={minimized && !tight && !sheet ? undefined : 'true'} style={{ visibility: 'hidden', opacity: 0 }}>
+      {minimized && !tight && !sheet
         ? <button type="button" className="room-popup-pill" data-testid="room-popup-chip" aria-label={`${roomName(room, language)}, ${room.code}. ${t(language, 'popupExpand')}`} onClick={onExpand}><span className="rp-badge">{floorBadge(floor.level)}</span><strong>{roomName(room, language)}</strong><bdi>{room.code}</bdi></button>
         : <div className="room-popup-pill"><span className="rp-badge">{floorBadge(floor.level)}</span><strong>{roomName(room, language)}</strong><bdi>{room.code}</bdi></div>}
     </div>}

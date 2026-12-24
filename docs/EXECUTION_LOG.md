@@ -210,3 +210,7 @@ Branch `opt/optimisation01-search-labels`. Decision record: D061.
 ## Narrow screen buttons - 24 December 2026
 - D174. Production build at 390x844 and 360x640, English and Arabic; 1366x768 and 1080x1920 home identical to the previous commit. Rows of 6 and 8 were checked by adding buttons in the page, not from data. Not checked: a real phone, touch pinch and twist, a screen reader, forced colours.
 - D175: the phone's wheelchair button and the end of the wheelchair card with Low reach. In a browser: button on = no lift or escalator question, off = the question; on a kiosk, card on, then "Full screen" = card off and the question back. `closures-visitor.test.tsx` set up "lift rule without Low reach" by closing Low reach, which D175 ends; it now sets it as a phone does, with the same checks.
+
+## Place sheet on narrow screens - 24 December 2026
+- D176. Production build at 390x844 and 360x640, English and Arabic, largest text, forced colours, no WebGL; 768x1024 and 1366x768 keep the floating card. Not checked: a real phone, a screen reader.
+- With the largest text the sheet scrolls inside; on 360x640 the small actions (and in the lift question the two choices) need that scroll.

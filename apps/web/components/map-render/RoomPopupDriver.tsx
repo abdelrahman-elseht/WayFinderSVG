@@ -102,6 +102,36 @@ function hide(bridge: PopupBridge) {
   if (bridge.labelShell && state.labelVisible) { bridge.labelShell.style.visibility = 'hidden'; bridge.labelShell.style.opacity = '0'; state.labelVisible = false; }
 }
 
+/** D176: the sheet stands where CSS puts it; only the name pill follows the block, held between the search bar and the sheet. */
+function placePill(bridge: PopupBridge) {
+  const label = bridge.labelShell;
+  if (!label) return;
+  const { bounds, state } = bridge;
+  const half = bridge.labelW / 2 + POPUP.margin / 2;
+  const least = bounds.top + bridge.labelH + POPUP.margin / 2;
+  let y = Math.max(Math.min(extents.minY, bounds.bottom), least);
+  // Beside the controls that stand at the pill's height; with no width left between them, above them, or else cut short between them.
+  const level = bridge.avoid.filter(r => r.top < y && r.bottom > y - bridge.labelH);
+  const middle = (bounds.left + bounds.right) / 2;
+  let from = Math.max(bounds.left, ...level.filter(r => r.left + r.right < 2 * middle).map(r => r.right));
+  let to = Math.min(bounds.right, ...level.filter(r => r.left + r.right >= 2 * middle).map(r => r.left));
+  let cap = 0;
+  if (to - from < half * 2) {
+    const above = Math.min(...level.map(r => r.top)) - POPUP.margin / 2;
+    if (above >= least) { y = Math.min(y, above); from = bounds.left; to = bounds.right; }
+    else cap = to - from - POPUP.margin;
+  }
+  const x = cap ? (from + to) / 2 : Math.max(Math.min((extents.minX + extents.maxX) / 2, to - half), from + half);
+  label.style.setProperty('--sheet-pill', cap ? `${px(cap)}px` : '');
+  const shown = bounds.bottom - bounds.top >= bridge.labelH + POPUP.margin;
+  label.style.transform = `translate3d(${px(x)}px,${px(y)}px,0)`;
+  // A pill held inside the screen keeps its point over the block.
+  const reach = Math.max(0, (cap || bridge.labelW) / 2 - POPUP.margin * 2);
+  label.style.setProperty('--sheet-point', `${px(Math.max(-reach, Math.min(reach, (extents.minX + extents.maxX) / 2 - x)))}px`);
+  label.style.visibility = shown ? 'visible' : 'hidden'; label.style.opacity = shown ? '1' : '0';
+  state.labelVisible = shown; state.seeded = true;
+}
+
 export type FollowInput = { /** Chase blend 0 (overview) .. 1 (behind the arrow). */ k: number; /** Route length still to travel, plan units. */ remaining: number; routeLength: number; dt: number };
 
 const OUTPUTS = ['ax', 'ay', 'ox', 'oy', 'lx', 'ly'] as const;
@@ -120,6 +150,7 @@ export function driveRoomPopup(bridge: PopupBridge, camera: THREE.Camera, size: 
   camera.updateMatrixWorld();
   if (!project(target, camera, size.width, size.height, bridge.canvasLeft, bridge.canvasTop, extents)) { hide(bridge); return false; }
   const { state } = bridge;
+  if (bridge.sheet) { placePill(bridge); return false; }
   // The side and the shift are always decided with the card's closed height; an opened description only grows it downwards (growDown).
   const box = { w: bridge.cardW, h: bridge.baseH || bridge.cardH };
 

@@ -410,3 +410,5 @@ What is built is described in `docs/mall/`. This list is what is missing, unprov
 
 - Prayer room has one type only, so there is no men's and women's pair for it (D174).
 - A phone on its side (for example 844x390) counts as in the hand but is wider than 800 px, so it gets the wide layout: the page is taller than the screen and scrolls, and there is a gap where the Low reach button was (D174). Nothing overlaps.
+- With the largest text on a 360x640 screen the page is a few pixels taller than the screen, and Listen, Start from there and the lift or escalator choices are reached by scrolling the place card (D176).
+- In forced colours the "Go there" text of the place card is not readable, on every screen size. Seen on 2026-12-24, older than D176, not fixed yet.

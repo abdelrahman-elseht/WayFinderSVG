@@ -877,3 +877,10 @@ Kiosk page at 800 px wide or less; not Low reach, `/r` or the route screen.
 
 - Kiosk: the wheelchair card turns Low reach on; closing Low reach (its "Full screen" button or the switch in the panel) also takes the card off. A card that is on always means "always by lift", without the lift or escalator question. This replaces the earlier rule that the lift rule stayed after Low reach was closed. Low reach alone still never sets the lift rule.
 - A screen in the hand (D174, and the phone page `/r`): a wheelchair button is always on the map, above Accessibility. One tap turns the same card on, another off, and a short sentence says so.
+
+## D176 - Narrow kiosk page: the place card is a bottom sheet (2026-12-24, the user's choice)
+
+Kiosk page at 600 px wide or less; not Low reach, `/r` or the route screen. Wider screens are unchanged.
+- The card stands at the bottom, full width: picture, name, one floor line with "More", then Go there, Listen and Start from there in one row (they wrap with large text). The description and route notes show under More, and a closed card still says "Route note available"; the card then grows up to the search bar and scrolls. Listen opens More as before.
+- The quick bar is hidden while it is open; floors, wheelchair button, Accessibility and reset stand above it, and step aside when it is too tall.
+- A picked place does not pull the map off the whole-building view; the name pill marks its block, and the map is framed above the card.
