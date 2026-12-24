@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { chosen, editorState, openEditor, openGroup } from './helpers/paths-editor';
 
 const artifactDirectory = process.env.QA_ARTIFACT_DIR || 'artifacts/qa/floor-01/admin-editor';
 const credentials = {
@@ -49,24 +50,10 @@ async function readSession(page: Page, floorId: 'GF' | '01'): Promise<Session> {
 }
 
 async function selectSourceControl(page: Page, id: string) {
-  const control = page.locator(`[data-testid="control-${id}"]`);
-  if (await control.count()) {
-    await control.click();
-  } else {
-    const cluster = page.locator('g[role="button"]').filter({
-      has: page.locator('title', { hasText: `source: ${id}` }),
-    });
-    await expect(cluster).toHaveCount(1);
-    const title = await cluster.locator('title').textContent() || '';
-    const members = title.split(' · ').map(member => member.replace(/^(source|graph): /, ''));
-    expect(members).toContain(id);
-    const selected = page.locator('.editor-right code');
-    for (let attempt = 0; attempt < members.length; attempt++) {
-      await cluster.press('Enter');
-      if (await selected.textContent() === id) break;
-    }
-  }
-  await expect(page.locator('.editor-right code')).toHaveText(id);
+  // Enter chooses exactly this handle even where points lie on one another (a mouse press there takes the next one underneath).
+  await page.locator(`[data-testid="control-${id}"]`).press('Enter');
+  await openGroup(page, 'Exact position and details');
+  await expect(chosen(page).locator('code', { hasText: new RegExp(`^${id}$`) })).toHaveCount(1);
 }
 
 async function screenshot(page: Page, name: string) {
@@ -110,27 +97,31 @@ test('Floor 01 admin source editing stays isolated and GF remains unchanged', as
   });
 
   await page.setViewportSize({ width: 1440, height: 1000 });
-  await page.goto('/admin');
-  await expect(page.getByRole('heading', { name: 'Navigation layers' })).toBeVisible();
-  await expect(page.getByLabel('Navigation graph canvas')).toBeVisible();
-  const floorPicker = page.getByRole('combobox', { name: 'Floor', exact: true });
-  await expect(floorPicker).toHaveValue('GF');
-  await expect(page.locator('.editor-brand')).toHaveText('B03 / GF');
-  await expect(page.locator('.canvas-heading')).toContainText('Graph current');
+  await openEditor(page);
+  const floorButton = (id: string) => page.getByTestId(`paths-floor-${id}`);
+  const drawing = (id: string) => page.locator(`.editor-canvas image[href="/maps/B03/${id}/master.svg"]`);
+  const notice = page.locator('.editor-status');
+  await expect(floorButton('GF')).toHaveAttribute('aria-pressed', 'true');
+  await expect(drawing('GF')).toHaveCount(1);
+  await expect(editorState(page)).toContainText('No changes');
+  await expect(editorState(page)).not.toContainText('check needed');
   const gfBefore = await readSession(page, 'GF');
   const gfSessionHashesBefore = {
     config: hashValue(gfBefore.config),
     runtimeGraph: hashValue(gfBefore.runtimeGraph),
   };
   await selectSourceControl(page, 'spine:0/1');
-  await expect(page.getByRole('spinbutton', { name: 'Node X' })).toBeEnabled();
+  await expect(page.getByRole('spinbutton', { name: 'Handle X' })).toBeEnabled();
+  await openGroup(page, 'Expert tools');
   await page.getByRole('button', { name: 'Clear selection' }).click();
   await screenshot(page, 'desktop-gf-initial');
 
-  await floorPicker.selectOption('01');
-  await expect(page.locator('.editor-brand')).toHaveText('B03 / 01');
-  await expect(page.locator('.canvas-heading')).toContainText('Graph current');
-  await expect(page.getByRole('status')).toContainText(/Floor 01 source spine editor ready/i);
+  await floorButton('01').click();
+  await expect(floorButton('01')).toHaveAttribute('aria-pressed', 'true');
+  await expect(drawing('01')).toHaveCount(1);
+  await expect(editorState(page)).toContainText('No changes');
+  await expect(editorState(page)).not.toContainText('check needed');
+  await expect(notice).toContainText('Ready.');
   const floor01 = await readSession(page, '01');
   expect(floor01.floor.floor.id).toBe('01');
   expect(floor01.floor.floor.name.en).toBe('First Floor');
@@ -138,33 +129,37 @@ test('Floor 01 admin source editing stays isolated and GF remains unchanged', as
   expect(floor01.floor.rooms.length).toBeGreaterThan(0);
   expect(floor01.spines.length).toBeGreaterThan(0);
   await expect(page.locator(`image[href="${floor01.floor.floor.mapAsset}"]`)).toHaveCount(1);
-  await expect(page.getByRole('combobox', { name: 'Room', exact: true }).locator('option')).toHaveCount(floor01.floor.rooms.length + 1);
+  await openGroup(page, 'Expert tools');
+  await expect(page.getByRole('combobox', { name: 'Room filter', exact: true }).locator('option')).toHaveCount(floor01.floor.rooms.length + 1);
   await expect(page.locator('[data-spine]')).toHaveCount(
     floor01.spines.reduce((count, spine) => count + spine.coordinates.length - 1, 0),
   );
-  await expect(page.getByLabel('Corridor centerlines lock')).toHaveCount(1);
-  await expect(page.getByRole('button', { name: 'Build source candidate', exact: true })).toHaveCount(0);
-  await expect(page.getByRole('button', { name: 'Save isolated draft only', exact: true })).toBeVisible();
-  await expect(page.getByRole('status')).toContainText(/room approaches and derived graph are read-only/i);
+  await openGroup(page, 'Show on the map');
+  await expect(page.getByLabel('Corridor lines lock')).toHaveCount(1);
+  // Upper floors are edited like GF since "enable navigation graph authoring" (6d4af54): no isolated-draft-only mode. Nothing changed, so
+  // there is nothing to publish or save yet (D170).
+  await expect(page.getByTestId('paths-publish')).toHaveCount(0);
+  await expect(page.getByTestId('paths-save')).toHaveCount(0);
   await screenshot(page, 'desktop-floor-01-loaded');
 
   const sourceSpine = floor01.spines.find(spine => spine.id === 'spine:0');
   if (!sourceSpine) throw new Error('First Floor source spine 0 is missing');
   const originalX = sourceSpine.coordinates[1][0];
   await selectSourceControl(page, 'spine:0/1');
-  const nodeX = page.getByRole('spinbutton', { name: 'Node X' });
+  const nodeX = page.getByRole('spinbutton', { name: 'Handle X' });
   await expect(nodeX).toBeVisible();
   await nodeX.fill(String(originalX + 1));
+  await nodeX.press('Enter');
   await expect(nodeX).toHaveValue(String(originalX + 1));
-  await expect(page.locator('.canvas-heading')).toContainText('Unsaved preview edits');
+  await expect(editorState(page)).toContainText('Unsaved changes');
   await page.getByRole('button', { name: 'Undo', exact: true }).click();
-  await expect(page.locator('.canvas-heading')).toContainText('Source unchanged');
+  await expect(editorState(page)).toContainText('No changes');
   await selectSourceControl(page, 'spine:0/1');
-  await expect(page.getByRole('spinbutton', { name: 'Node X' })).toHaveValue(String(originalX));
+  await expect(page.getByRole('spinbutton', { name: 'Handle X' })).toHaveValue(String(originalX));
   await page.getByRole('button', { name: 'Redo', exact: true }).click();
-  await expect(page.locator('.canvas-heading')).toContainText('Unsaved preview edits');
+  await expect(editorState(page)).toContainText('Unsaved changes');
   await selectSourceControl(page, 'spine:0/1');
-  await expect(page.getByRole('spinbutton', { name: 'Node X' })).toHaveValue(String(originalX + 1));
+  await expect(page.getByRole('spinbutton', { name: 'Handle X' })).toHaveValue(String(originalX + 1));
 
   const graphNodes = (floor01.graph as { nodes: GraphNode[] }).nodes;
   let approach: GraphNode | undefined;
@@ -188,19 +183,21 @@ test('Floor 01 admin source editing stays isolated and GF remains unchanged', as
   await page.mouse.down();
   await page.mouse.move(graphBox.x + graphBox.width / 2 + 35, graphBox.y + graphBox.height / 2 + 12, { steps: 5 });
   await page.mouse.up();
-  await expect(page.locator(`[data-testid="${graphNodeId}"]`)).toHaveAttribute('cx', nodeBefore.x || '');
-  await expect(page.locator(`[data-testid="${graphNodeId}"]`)).toHaveAttribute('cy', nodeBefore.y || '');
-  await expect(page.locator('.editor-right')).toContainText('read-only derived node');
-  await expect(page.getByRole('spinbutton', { name: 'Graph node X' })).toHaveCount(0);
-  await expect(page.locator('.canvas-heading')).toContainText('Unsaved preview edits');
-  await screenshot(page, 'desktop-floor-01-read-only-approaches');
+  // Room approaches were read-only here until "enable navigation graph authoring" (6d4af54). Now the drag moves the node in the preview, and its
+  // exact position can be typed. GF must still not change (checked below).
+  await expect.poll(async () => Number(await graphNode.getAttribute('cx'))).toBeGreaterThan(Number(nodeBefore.x));
+  await openGroup(page, 'Exact position and details');
+  await expect(chosen(page).locator('code', { hasText: approach.id })).toHaveCount(1);
+  await expect(page.getByRole('spinbutton', { name: 'Point X' })).toBeEnabled();
+  await expect(editorState(page)).toContainText('Unsaved changes');
+  await screenshot(page, 'desktop-floor-01-moved-approach');
 
-  await page.getByRole('button', { name: 'Run in admin', exact: true }).click();
-  await expect(page.getByRole('status')).toContainText(/Admin preview generated|safety check/i, { timeout: 180_000 });
-  await expect(page.locator('.editor-report')).toContainText(/Admin simulation only|Reconstruction diagnostics/i);
-  await page.getByRole('button', { name: 'Save isolated draft', exact: true }).last().click();
-  await expect(page.getByRole('status')).toContainText(/Preview draft .* saved/i, { timeout: 150_000 });
-  await expect(page.getByRole('status')).toContainText(/does not change navigation/i);
+  await page.getByRole('button', { name: 'Check the change', exact: true }).click();
+  await expect(notice).toContainText(/Checked\.|safety check/i, { timeout: 180_000 });
+  await expect(page.locator('.paths-report > summary')).toContainText('Full report');
+  await page.getByTestId('paths-save').click();
+  await expect(notice).toContainText(/Saved for later as .*/i, { timeout: 150_000 });
+  await expect(notice).toContainText(/visitors see no change/i);
   await screenshot(page, 'desktop-floor-01-preview-draft');
 
   const gfAfter = await readSession(page, 'GF');
@@ -215,31 +212,32 @@ test('Floor 01 admin source editing stays isolated and GF remains unchanged', as
   expect(gfSessionHashesAfter).toEqual(gfSessionHashesBefore);
   const gfSourceHashesAfter = hashGfSourceFiles();
   expect(gfSourceHashesAfter).toEqual(gfSourceHashesBefore);
-  await floorPicker.selectOption('GF');
-  await expect(page.locator('.editor-brand')).toHaveText('B03 / GF');
-  await expect(floorPicker).toHaveValue('GF');
-  await expect(page.locator('.canvas-heading')).toContainText('Graph current');
-  await expect(page.getByRole('status')).toContainText(/Ready\./);
+  await floorButton('GF').click();
+  await expect(floorButton('GF')).toHaveAttribute('aria-pressed', 'true');
+  await expect(drawing('GF')).toHaveCount(1);
+  await expect(editorState(page)).toContainText('No changes');
+  await expect(notice).toContainText(/Ready\./);
   await screenshot(page, 'desktop-gf-restored');
 
   await page.setViewportSize({ width: 390, height: 844 });
-  await floorPicker.selectOption('01');
-  await expect(page.getByLabel('Navigation graph canvas')).toBeVisible();
-  await expect(page.getByRole('status')).toContainText(/room approaches and derived graph are read-only/i);
+  await floorButton('01').click();
+  await expect(page.getByRole('application', { name: 'Map of the paths' })).toBeVisible();
+  await expect(notice).toContainText('Ready.');
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-  await expect.poll(() => page.locator('.editor-toolbar').evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true);
+  await expect.poll(() => page.locator('.cms-head').evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true);
   const mobilePanelLayout = await page.evaluate(() => {
-    const left = document.querySelector('.editor-left')!.getBoundingClientRect();
-    const right = document.querySelector('.editor-right')!.getBoundingClientRect();
-    return { leftWidth: left.width, rightWidth: right.width, stacked: right.top > left.top };
+    const steps = document.querySelector('.paths-steps')!.getBoundingClientRect();
+    const map = document.querySelector('.paths-stage')!.getBoundingClientRect();
+    return { stepsWidth: steps.width, mapWidth: map.width, stacked: steps.top >= map.bottom };
   });
-  expect(mobilePanelLayout.leftWidth).toBeGreaterThan(350);
-  expect(mobilePanelLayout.rightWidth).toBeGreaterThan(350);
+  // Narrow screens put the map above the steps.
+  expect(mobilePanelLayout.stepsWidth).toBeGreaterThan(350);
+  expect(mobilePanelLayout.mapWidth).toBeGreaterThan(350);
   expect(mobilePanelLayout.stacked).toBe(true);
   await screenshot(page, 'mobile-floor-01-loaded');
-  await floorPicker.selectOption('GF');
-  await expect(page.locator('.editor-brand')).toHaveText('B03 / GF');
-  await expect(page.locator('.canvas-heading')).toContainText('Graph current');
+  await floorButton('GF').click();
+  await expect(drawing('GF')).toHaveCount(1);
+  await expect(editorState(page)).toContainText('No changes');
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await screenshot(page, 'mobile-gf-restored');
 
@@ -259,8 +257,8 @@ test('Floor 01 admin source editing stays isolated and GF remains unchanged', as
         ? (floor01.graph as { nodes: unknown[] }).nodes.length
         : null,
       sourceControlEditUndoRedo: 'passed; preview edit retained for isolated preview and draft',
-      protectedRoomApproachId: approach.id,
-      derivedApproachDrag: 'coordinates unchanged',
+      roomApproachId: approach.id,
+      derivedApproachDrag: 'moved in the preview only',
     },
     apiRequests,
     networkResponses,

@@ -15,9 +15,11 @@ fs.mkdirSync(OUT, { recursive: true });
 const shot = async (page: Page, name: string) => { const file = path.join(OUT, name); fs.mkdirSync(path.dirname(file), { recursive: true }); await page.screenshot({ path: file }); };
 const writeJson = (name: string, value: unknown) => fs.writeFileSync(path.join(OUT, name), `${JSON.stringify(value, null, 2)}\n`);
 const floorRooms = (floor: string) => (JSON.parse(fs.readFileSync(path.resolve(`data/buildings/B03/${floor}.json`), 'utf8')).rooms as { id: string; code: string; category: string; public: boolean; buildingId: string; name: { en: string } }[]).filter(room => room.public && room.buildingId === 'B03');
-const DEFAULT_STEPPED = ['laboratory', 'restroom', 'office'];
+// Changing rooms follow the restroom switch (D057).
+const DEFAULT_STEPPED = ['laboratory', 'restroom', 'office', 'changing'];
+const steppedByDefault = (floor: string) => floorRooms(floor).filter(room => isListedDestination(room) && DEFAULT_STEPPED.includes(room.category));
 /** The rooms the Rooms list offers: public rooms minus the corridors, stairs, lobbies, storage, IT and service rooms of D061. */
-const publicRooms = (floor: string) => (JSON.parse(fs.readFileSync(path.resolve(`data/buildings/B03/${floor}.json`), 'utf8')).rooms as { public: boolean; buildingId: string; name: { en: string } }[]).filter(room => room.public && room.buildingId === 'B03' && isListedDestination(room)).length;
+const publicRooms = (floor: string) => floorRooms(floor).filter(isListedDestination).length;
 
 type Taps = { name: string; ok: boolean }[];
 type PlaybackHook = { phase: () => string; progress: () => number };
@@ -152,7 +154,7 @@ test('room stepping reaches every room on GF, 01 and 02', async ({ browser }) =>
   const page = await context.newPage(); await open(page, { lowReach: true });
   const report: Record<string, unknown> = {};
   for (const [index, floor] of ['GF', '01', '02'].entries()) {
-    const listed = publicRooms(floor); const expected = floorRooms(floor).filter(room => DEFAULT_STEPPED.includes(room.category)).length;
+    const listed = publicRooms(floor); const expected = steppedByDefault(floor).length;
     await toFind(page);
     if (index > 0) { await tap(page, floorButton(page, index)); }
     await expect(floorButton(page, index)).toHaveAttribute('aria-pressed', 'true');
@@ -229,7 +231,8 @@ test('keyboard-only journey: same flow with Tab, Enter, Space and arrow keys', a
     for (let tabs = 1; tabs <= max; tabs++) {
       await page.keyboard.press('Tab');
       if (await focused(handle)) {
-        const ring = await handle!.evaluate(element => { const style = getComputedStyle(element.closest('.lr-search') ?? element); return (style.outlineStyle !== 'none' && parseFloat(style.outlineWidth) >= 2) || style.boxShadow !== 'none'; });
+        const ring = await handle!.evaluate(element => { // The route's progress line rings its thumb, not its 56 px touch area (D164).
+        const style = getComputedStyle(element.closest('.lr-search') ?? element.querySelector('.scrubber-thumb') ?? element); return (style.outlineStyle !== 'none' && parseFloat(style.outlineWidth) >= 2) || style.boxShadow !== 'none'; });
         log.push({ target: name, tabs, focusRing: ring }); expect(ring, `${name} shows a focus ring`).toBe(true); return;
       }
     }
@@ -378,7 +381,7 @@ test('curation defaults: stepped counts per floor and no circulation room', asyn
   const report: Record<string, unknown> = {};
   for (const [index, floor] of ['GF', '01', '02'].entries()) {
     const rooms = floorRooms(floor); const byCode = new Map(rooms.map(room => [room.code, room]));
-    const expected = rooms.filter(room => DEFAULT_STEPPED.includes(room.category)).length;
+    const expected = steppedByDefault(floor).length;
     await toMove(page);
     if (index > 0) await floorButton(page, index).click();
     await expect(floorButton(page, index)).toHaveAttribute('aria-pressed', 'true');
@@ -399,33 +402,34 @@ test('curation defaults: stepped counts per floor and no circulation room', asyn
 test('curation publish path: exclude one GF office, include one GF service room; draft leaves the kiosk alone, publish changes the walk, search still finds the excluded room', async ({ browser }) => {
   fs.rmSync(SETTINGS_STORE, { force: true });
   const EXCLUDED = { id: 'B03-GF-G-15', code: 'G-15', search: 'Translation' }; const INCLUDED = { id: 'B03-GF-G-19', code: 'G-19' };
+  const stepped = steppedByDefault('GF').length; const offices = floorRooms('GF').filter(room => room.category === 'office').length;
   const kiosk = await browser.newContext({ viewport: { width: 1920, height: 1080 } });
   const kioskPage = await kiosk.newPage(); const errors = await open(kioskPage, { lowReach: true });
   const codesOnLap = async (page: Page, total: number) => { await toMove(page); const seen = await walk(page, total); await toFind(page); return seen.map(item => item.code); };
-  const before = await codesOnLap(kioskPage, 15);
+  const before = await codesOnLap(kioskPage, stepped);
   expect(before).toContain(EXCLUDED.code); expect(before).not.toContain(INCLUDED.code);
 
   const admin = await browser.newContext({ viewport: { width: 1440, height: 1500 }, extraHTTPHeaders: { Authorization: `Basic ${Buffer.from('test-admin:test-password').toString('base64')}` } });
   const cms = await admin.newPage(); const cmsErrors: string[] = []; cms.on('console', message => { if (message.type() === 'error' && !message.location().url.endsWith('/favicon.ico')) cmsErrors.push(message.text()); });
   await cms.goto('/cms?tab=kiosk', { waitUntil: 'domcontentloaded' });
   await cms.getByTestId('kiosk-row-rooms').click(); await expect(cms.getByTestId('lrr')).toBeVisible();
-  await expect(cms.getByTestId('lrr-summary')).toContainText('15 rooms will be stepped on this floor');
-  await expect(cms.getByTestId('lrr-count-office')).toHaveText('6');
+  await expect(cms.getByTestId('lrr-summary')).toContainText(`${stepped} rooms will be stepped on this floor`);
+  await expect(cms.getByTestId('lrr-count-office')).toHaveText(String(offices));
   await cms.getByTestId('lrr').scrollIntoViewIfNeeded(); await shot(cms, `${DIR}/cms-section-en-defaults.png`);
   await cms.getByTestId(`lrr-${EXCLUDED.id}-exclude`).check(); await cms.getByTestId(`lrr-${INCLUDED.id}-include`).check();
-  await expect(cms.getByTestId('lrr-summary')).toContainText('15 rooms');
+  await expect(cms.getByTestId('lrr-summary')).toContainText(`${stepped} rooms`);
   await cms.getByTestId('lrr-search').fill('G-'); await cms.getByTestId('lrr-search').fill('');
   await cms.getByTestId('settings-save').click(); await expect(cms.getByTestId('settings-status')).toContainText('Draft saved');
   await cms.getByTestId('lrr').scrollIntoViewIfNeeded(); await shot(cms, `${DIR}/cms-section-en-draft-saved.png`);
 
   await kioskPage.reload({ waitUntil: 'networkidle' }); await expect(kioskPage.getByTestId('low-reach-strip')).toBeVisible();
-  const afterDraft = await codesOnLap(kioskPage, 15);
+  const afterDraft = await codesOnLap(kioskPage, stepped);
   expect(afterDraft, 'the draft does not change the kiosk').toEqual(before);
 
   await cms.getByTestId('settings-publish').click(); await expect(cms.getByTestId('settings-status')).toContainText('Published');
   await kioskPage.reload({ waitUntil: 'networkidle' }); await expect(kioskPage.getByTestId('low-reach-strip')).toBeVisible();
-  const afterPublish = await codesOnLap(kioskPage, 15);
-  expect(afterPublish).not.toContain(EXCLUDED.code); expect(afterPublish).toContain(INCLUDED.code); expect(new Set(afterPublish).size).toBe(15);
+  const afterPublish = await codesOnLap(kioskPage, stepped);
+  expect(afterPublish).not.toContain(EXCLUDED.code); expect(afterPublish).toContain(INCLUDED.code); expect(new Set(afterPublish).size).toBe(stepped);
   await toMove(kioskPage); await kioskPage.getByTestId('step-next').click(); await kioskPage.waitForTimeout(600);
   await shot(kioskPage, `${DIR}/kiosk-stepper-after-publish.png`);
   // Search still finds the excluded room and it can be opened.
