@@ -133,3 +133,8 @@ Branch `opt/optimisation01-search-labels`. Decision record: D061.
 ## Narrow screen buttons - 24 December 2026
 - Ported to the academy edition (D-academy-6). Its two pairs are toilets and prayer rooms; it has no offers, closures or phone page.
 - Checked in a production build at 390x844, 360x640 and 1366x768, English and Arabic. Not checked: a real phone, touch pinch and twist, a screen reader, forced colours.
+
+## Place sheet on narrow screens - 24 December 2026
+- Ported to the academy edition (D-academy-7); it has no gallery, offers, closures or phone page. One addition: the name pill is measured again when its width changes, because here its first measure came out too small and it ran off a 360 px screen.
+- Production build at 390x844 and 360x640, English and Arabic, largest text; 768x1024 and 1366x768 keep the floating card. Not checked: a real phone, a screen reader, forced colours, no WebGL.
+- With the largest text the sheet scrolls inside.

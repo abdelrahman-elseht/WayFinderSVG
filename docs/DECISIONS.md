@@ -421,3 +421,10 @@ User decision: a separate branch, `claude/academy-new-design`, built on `opt/opt
 - 800 px wide or less, not Low reach: one white bar with a Toilets and a Prayer room button, each opening Men and Women above it; the wide row and Low reach keep the four buttons. A pair with one listed type stays that type's own button. Floors stand upright at the inline start above the bar, Accessibility alone at the inline end; zoom, turn and reset are not shown (the keyboard reaches them), and reset shows once the map was moved. The route screen follows the same places.
 - A screen in the hand (600 px wide or less, or a phone on its side): no Low reach button or mode. The wheelchair card means "always by lift", and a wheelchair button above Accessibility turns the same card on and off. This edition has no phone page.
 - Closing Low reach also takes the wheelchair card off, so the lift or escalator question returns until the card is chosen again. Low reach alone still never sets the lift rule.
+
+## D-academy-7 - Narrow screens: the place card is a bottom sheet (academy version of D176, 2026-12-24, the user's choice)
+
+600 px wide or less; not Low reach or the route screen. Wider screens are unchanged.
+- The card stands at the bottom, full width: picture, name, one floor line with "More", then Go there, Listen and Start from there in one row (they wrap with large text). The description and route notes show under More, and a closed card still says "Route note available"; the card then grows up to the search bar and scrolls. Listen opens More as before.
+- The quick bar is hidden while it is open; floors, wheelchair button, Accessibility and reset stand above it, and step aside when it is too tall.
+- A picked place does not pull the map off the whole-building view; the name pill marks its block, and the map is framed above the card.

@@ -31,6 +31,8 @@ export interface PopupBridge {
   /** The whole card does not fit above the route card: the loop keeps the label, whatever the Follow view says, until it fits. */
   tight: boolean;
   rtl: boolean; reducedMotion: boolean;
+  /** D-academy-7: the card is a bottom sheet placed by CSS; the loop only places the name pill over the block. */
+  sheet?: boolean;
   /** The visitor has paused the route (not while dragging the route bar): a card that has begun to grow finishes opening. */
   paused: boolean;
   // Layout, measured by RoomPopup on resize (never per frame).

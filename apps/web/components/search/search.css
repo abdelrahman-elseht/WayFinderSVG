@@ -226,3 +226,6 @@
 .start-change{min-height:var(--touch);min-width:var(--touch);padding-inline:var(--panel-gap);border-radius:var(--radius);color:var(--brand);font-weight:700;text-decoration:underline}
 :is(.panel-back,.start-change,.cat-tab,.floor-drop-button):active{scale:var(--sel-scale)}
 @media(prefers-reduced-motion:reduce){:is(.panel-back,.start-change,.cat-tab,.floor-drop-button):active{scale:none}}
+/* No room for the brand name beside "start over": the logo stays (the link keeps its spoken name). */
+@media(max-width:375px){.app-header:has(.reset-kiosk) .brand>span:not(.brand-icon){display:none}}
+@media(max-width:480px){html[data-a11y-text] .app-header:has(.reset-kiosk) .brand>span:not(.brand-icon){display:none}}

@@ -6,7 +6,7 @@
 // Does not own: placement, scale and fades (popupModel.ts, ../map-render/RoomPopupDriver.tsx), focus and Escape (RoomPopup.tsx), the look (room-popup.css),
 // the spoken text, word split and playback store (cardSpeech.ts), the speech engine (packages/audio), the drawing crop (../DestinationDetails.tsx).
 // Low reach shows the same card in its strip (../low-reach/DockedRoomCard.tsx). A place on another floor asks lift or escalator here (WayChoice.tsx).
-import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState, useId, useSyncExternalStore, type MouseEvent, type ReactNode, type Ref } from 'react';
+import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useId, useSyncExternalStore, type MouseEvent, type ReactNode, type Ref } from 'react';
 import { Hand, MapPin, Pause, Play, RotateCcw, Volume2, X } from 'lucide-react';
 import { t } from '@wayfinding/i18n';
 import { GoButton } from './GoButton';
@@ -32,6 +32,8 @@ export type RoomPopupCardProps = Omit<DestinationDetailsProps, 'collapsed' | 'pr
   arrived?: boolean;
   /** The place is on another floor and the visitor has pressed "Go there": the button is the lift or escalator question (D167). */
   choice?: WayChoiceProps;
+  /** D-academy-7: the card is the narrow screen's bottom sheet: the description shows only under More, and More stands on the floor line. */
+  sheet?: boolean;
   /** At the end of the identity row (Low reach: the language switch). */
   headExtra?: ReactNode;
 };
@@ -97,11 +99,9 @@ function FollowSpeech({ speech, model, paragraph, open, dismissed, hasNotes, cli
 }
 
 /** Description clamped to three lines with a toggle; the toggle appears only when the text is really cut off. */
-function Description({ model, language, routeNote, speech, seekable, onSeek }: { model: CardSpeech; language: DestinationDetailsProps['language']; routeNote: boolean; speech: CardSpeechController; seekable: boolean; onSeek: (offset: number) => void }) {
+function Description({ model, language, routeNote, speech, seekable, onSeek, open, setOpen, sheet, dismissed }: { model: CardSpeech; language: DestinationDetailsProps['language']; routeNote: boolean; speech: CardSpeechController; seekable: boolean; onSeek: (offset: number) => void; open: boolean; setOpen: (open: boolean) => void; /** The card's own floor line has the toggle, and closed shows no text. */ sheet: boolean; /** Set by a press of Less. */ dismissed: React.MutableRefObject<boolean> }) {
   const paragraph = useRef<HTMLParagraphElement>(null);
-  const [open, setOpen] = useState(false);
   const [clipped, setClipped] = useState(false);
-  const dismissed = useRef(false); // the visitor pressed Less during speech: do not re-open until the next playback
   const text = model.description.text;
   const notes = model.notes;
   useLayoutEffect(() => {
@@ -115,7 +115,7 @@ function Description({ model, language, routeNote, speech, seekable, onSeek }: {
     observer.observe(element);
     return () => observer.disconnect();
   }, [text, open]);
-  const openFromSpeech = useMemo(() => () => setOpen(true), []);
+  const openFromSpeech = useMemo(() => () => setOpen(true), [setOpen]);
   // One delegated handler for every word: tap a word and speech restarts from it (cardSpeech: char offset of the word in the spoken text).
   const seek = (event: MouseEvent<HTMLElement>) => {
     if (!seekable) return;
@@ -129,8 +129,8 @@ function Description({ model, language, routeNote, speech, seekable, onSeek }: {
       : routeNote && <p className="rp-note rp-note-hint">{t(language, 'routeNoteAvailable')}</p>)}
     {/* Hidden while open, its words drawn by CSS only when the popup measures the closed height (RoomPopup.tsx). */}
     {open && notes.length > 0 && routeNote && <p className="rp-note rp-hint-kept" hidden data-hint={t(language, 'routeNoteAvailable')} />}
-    {(clipped || open || notes.length > 0) && <button type="button" className="rp-more" aria-expanded={open} aria-controls={notes.length ? 'room-popup-description room-popup-notes' : 'room-popup-description'} onClick={() => { if (open) dismissed.current = true; setOpen(value => !value); }}>{t(language, open ? 'showLess' : 'showMore')}</button>}
-    <FollowSpeech speech={speech} model={model} paragraph={paragraph} open={open} dismissed={dismissed} hasNotes={notes.length > 0} clipped={clipped} onOpen={openFromSpeech} />
+    {!sheet && (clipped || open || notes.length > 0) && <button type="button" className="rp-more" aria-expanded={open} aria-controls={notes.length ? 'room-popup-description room-popup-notes' : 'room-popup-description'} onClick={() => { if (open) dismissed.current = true; setOpen(!open); }}>{t(language, open ? 'showLess' : 'showMore')}</button>}
+    <FollowSpeech speech={speech} model={model} paragraph={paragraph} open={open} dismissed={dismissed} hasNotes={notes.length > 0} clipped={sheet || clipped} onOpen={openFromSpeech} />
   </div>;
 }
 
@@ -172,8 +172,14 @@ function ActionRow({ model, language, speech, status, listen, sign, onStart }: {
   </div>;
 }
 
-export function RoomPopupCard({ room, content: raw, floor, language, audioSupported = true, voiceMissing = false, voiceAllowed = true, onClose, onDestination, onStart, onSignLanguage, bodyRef, speech: speechProp, arrived, choice, headExtra }: RoomPopupCardProps) {
+export function RoomPopupCard({ room, content: raw, floor, language, audioSupported = true, voiceMissing = false, voiceAllowed = true, onClose, onDestination, onStart, onSignLanguage, bodyRef, speech: speechProp, arrived, choice, headExtra, sheet = false }: RoomPopupCardProps) {
   const card = useGoFocus(!!choice);
+  // More, for the room it was pressed on: another room opens closed. `dismissed`: Less pressed during speech, so it does not re-open until the next playback.
+  const [openFor, setOpenFor] = useState<string | null>(null);
+  const more = openFor === room.id;
+  const setMore = useCallback((next: boolean) => setOpenFor(next ? room.id : null), [room.id]);
+  useEffect(() => () => setOpenFor(null), [room.id]);
+  const dismissed = useRef(false);
   // The same state as the header mute button and the accessibility panel (a11yStore.voiceMuted); the app mutes the speech service from it.
   const muted = useA11y(setting => setting.voiceMuted);
   const content = raw && isPlaceholderVideo(raw) ? { ...raw, signLanguageVideo: undefined } : raw;
@@ -193,7 +199,7 @@ export function RoomPopupCard({ room, content: raw, floor, language, audioSuppor
   const [broken, setBroken] = useState<string | null>(null);
   const photo = content?.image && content.image !== broken ? content.image : null;
   const drawing = floor.mapAsset ? <SourceThumbnail room={room} floor={floor} language={language} hero={POPUP.cardW / POPUP.heroH} /> : null;
-  return <aside ref={card} data-choosing={choice ? '' : undefined} id="room-details" dir={rtl ? 'rtl' : 'ltr'} className="rp-card" aria-label={t(language, 'roomDetails')} data-testid="room-details" data-tts-state={status}>
+  return <aside ref={card} data-choosing={choice ? '' : undefined} data-more={sheet && more && !choice ? '' : undefined} id="room-details" dir={rtl ? 'rtl' : 'ltr'} className="rp-card" aria-label={t(language, 'roomDetails')} data-testid="room-details" data-tts-state={status}>
     <div className="rp-hero" data-empty={!photo && !drawing ? '' : undefined} style={{ aspectRatio: photo || drawing ? `${POPUP.cardW} / ${POPUP.heroH}` : undefined }}>
       {photo ? <img className="rp-photo" data-testid="popup-photo" src={photo} alt={content?.imageAlt[language] || roomName(room, language)} onError={() => setBroken(photo)} /> : drawing}
       <button type="button" className="rp-round rp-close" aria-label={t(language, 'close')} onClick={onClose}><X size={20} strokeWidth={2.5} aria-hidden="true" /></button>
@@ -202,14 +208,16 @@ export function RoomPopupCard({ room, content: raw, floor, language, audioSuppor
     <div className="rp-head">
       <div className="rp-id">
         <h2 className="rp-title"><SignLabel text={roomName(room, language)} language={language} /></h2>
-        <p className="rp-meta"><bdi>{room.code}</bdi><span aria-hidden="true"> · </span>{floor.name[language]}</p>
+        <p className="rp-meta"><bdi>{room.code}</bdi><span aria-hidden="true"> · </span>{floor.name[language]}
+          {sheet && !choice && (!!model.description.text || model.notes.length > 0) && <><span aria-hidden="true"> · </span><button type="button" className="rp-more rp-sheet-more" aria-expanded={more} aria-controls={model.notes.length ? 'room-popup-description room-popup-notes' : 'room-popup-description'} onClick={() => { if (more) dismissed.current = true; setMore(!more); }}>{t(language, more ? 'showLess' : 'showMore')}</button></>}
+        </p>
       </div>
       {headExtra}
     </div>
     <div ref={bodyRef} className="rp-body">
       <div className="rp-scroll">
         <p className="rp-sr" lang={alternate} dir={alternate === 'ar' ? 'rtl' : 'ltr'}>{roomName(room, alternate)}</p>
-        <Description key={room.id} model={model} language={language} routeNote={!!(room.navigationPartial || room.navigationNote)} speech={speech} seekable={seekable} onSeek={speakFrom} />
+        <Description key={room.id} model={model} language={language} routeNote={!!(room.navigationPartial || room.navigationNote)} speech={speech} seekable={seekable} onSeek={speakFrom} open={more} setOpen={setMore} sheet={sheet} dismissed={dismissed} />
       </div>
       <div className="rp-actions">
         {choice ? <WayChoice language={language} {...choice} /> : !arrived && <GoButton onClick={onDestination}><SignLabel text={t(language, 'cardGoThere')} language={language} /></GoButton>}

@@ -1,0 +1,48 @@
+/* Owns: the place card as a bottom sheet on a screen 600 px wide or less (D-academy-7): the sheet's look and opening, and what the page around it does
+   while it is open (quick bar hidden, floors and buttons above it, the map framed above it, the name pill on the block).
+   RoomPopup.tsx puts `data-sheet` on the pop-up only there, publishes --sheet-room, --sheet-map and `data-tall`.
+   Does not own: the card's content (RoomPopupCard.tsx), its colours and type (room-popup.css), where the controls stand (../quick/quick-narrow.css),
+   the pill's position (../map-render/RoomPopupDriver.tsx). */
+.room-popup[data-sheet]{--sheet-hero:clamp(84px,16dvh,130px);--sheet-rise:32px;--sheet-time:220ms;--sheet-go:7.5em;--sheet-act:4.6em;--sheet-way-pic:56px;--sheet-text-min:4.5em;--rp-zoom:var(--a11y-text,1);inset:auto 0 0 0;width:auto;height:auto;visibility:visible!important;transform:none!important}
+.room-popup[data-sheet] .room-popup-card{position:static;width:auto;pointer-events:auto;transform:none!important}
+.room-popup[data-sheet] .room-popup-plate{opacity:1!important;border-inline:0;border-bottom:0;border-radius:var(--rp-r-card) var(--rp-r-card) 0 0;animation:rp-sheet-in var(--sheet-time) ease-out}
+.room-popup[data-sheet][data-reduced] .room-popup-plate{animation-name:rp-fade}
+.room-popup[data-sheet] .room-popup-tail{display:none}
+.room-popup[data-sheet] .rp-card{overflow-y:auto;overscroll-behavior:contain}
+.room-popup[data-sheet] :is(.rp-head,.rp-body){opacity:1!important;transform:none!important}
+.room-popup[data-sheet] .rp-hero{aspect-ratio:auto!important;height:var(--sheet-hero);flex:0 1000 auto}
+.room-popup[data-sheet] .rp-hero[data-empty]{height:var(--rp-hero-empty)}
+.room-popup[data-sheet] .rp-card[data-more] .rp-hero{flex-shrink:0}
+.room-popup[data-sheet] .rp-hero::after{content:none}
+.room-popup[data-sheet] .rp-head{margin-top:0;padding-top:var(--rp-gap);background:none}
+/* "More" on the floor line: a full target that does not make the line taller. */
+.room-popup[data-sheet] .rp-sheet-more{display:inline-block;min-width:44px;margin-block:-14px;padding:14px 0;text-align:start;font-size:inherit;line-height:inherit;vertical-align:baseline;pointer-events:auto}
+/* Closed, only the line that says a route note exists stays (the note itself is under More). */
+.room-popup[data-sheet] .rp-card:not([data-more]) .rp-desc>:not(.rp-note-hint),.room-popup[data-sheet] [data-measure-closed] .rp-desc>:not(.rp-hint-kept){display:none}
+.room-popup[data-sheet] :is(.rp-note-hint,.rp-hint-kept){margin:0}
+.room-popup[data-sheet] .rp-card[data-more] .rp-scroll{min-height:var(--sheet-text-min)}
+.room-popup[data-sheet] .rp-scroll .rp-closure:last-child{margin-bottom:0}
+/* One row: "Go there" takes the free width, the small actions stand beside it; with no room (large text, four actions) they go under it. */
+.room-popup[data-sheet] .rp-actions{display:flex;flex-wrap:wrap;align-items:stretch}
+.room-popup[data-sheet] .rp-go{flex:1 1 var(--sheet-go)}
+.room-popup[data-sheet] .rp-row{flex:0 1 auto;max-width:100%;grid-auto-columns:minmax(44px,var(--sheet-act))}
+.room-popup[data-sheet] .rp-act{min-height:var(--rp-btn-h)}
+.room-popup[data-sheet] .rp-act>span{min-height:0}
+/* Lift or escalator: the question takes the row's place, the pictures are smaller, and the picture above gives way first. */
+.room-popup[data-sheet] .rp-choice{flex:1 0 100%}
+.room-popup[data-sheet] .rp-card[data-choosing] .rp-row{flex:1 0 100%;grid-auto-columns:minmax(0,1fr)}
+.room-popup[data-sheet] .rp-way img{max-height:var(--sheet-way-pic)}
+.room-popup[data-sheet]~.room-popup-label .room-popup-pill{max-width:calc(var(--sheet-pill,100vw - 24px) / var(--rp-zoom))}
+.room-popup[data-sheet]~.room-popup-label .room-popup-pill::after{left:calc(50% + var(--sheet-point,0px) / var(--rp-zoom))}
+/* Large text: an opened card gives the picture's room to the text and the buttons. */
+html[data-a11y-text] .room-popup[data-sheet] .rp-card[data-more] .rp-hero{flex-shrink:1000}
+html[data-a11y-text] .room-popup[data-sheet]{--sheet-text-min:3em}
+@keyframes rp-sheet-in{from{opacity:0;transform:translateY(var(--sheet-rise))}}
+@media(prefers-reduced-motion:reduce){.room-popup[data-sheet] .room-popup-plate{animation-name:rp-fade}}
+/* The page around it. The quick bar makes way; the controls stand just above the sheet, and step aside when a tall sheet leaves them no room. */
+.wayfinding-app .map-workspace:has(>.room-popup[data-sheet]) .quick-phone{display:none}
+.wayfinding-app .map-workspace:has(>.room-popup[data-sheet]){--nb-above:calc(var(--sheet-room,0px) + var(--nb-g))}
+.wayfinding-app .map-workspace:has(>.room-popup[data-sheet][data-tall]) :is(.map-floor-switch,.qa-button,.wc-button,.map-control-stack){visibility:hidden}
+.wayfinding-app:has(.search-layer[data-open]) .room-popup[data-sheet]{visibility:hidden!important}
+/* The map is framed above the sheet, and above the controls too where that still leaves it a fair height. */
+html:root .wayfinding-app.wayfinding-app:not([data-low-reach]) .map-workspace:has(>.room-popup[data-sheet]) .map-canvas :is(.map-free,.map-fallback,.map-loading){inset:calc(var(--bar-h) + var(--bar-gap) * 2) 0 clamp(var(--sheet-map,0px),100% - var(--bar-h) - var(--bar-gap) * 2 - 180px,var(--sheet-map,0px) + (var(--nb-tile) + var(--nb-pad) * 2 + var(--nb-g)) * 3)}
