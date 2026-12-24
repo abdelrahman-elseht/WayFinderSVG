@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { FIT_FILL, buildingFit } from '../../apps/web/components/map-render/sceneModel';
 import { defaultRefPx } from '../../apps/web/components/map-render/roofPlan';
-import { DEFAULT_AZIMUTH, FLIP_MARGIN, TWIST_START, createTwist, homeView, inHomeView, nextFlip, onlyTurned, turnQuad, turnRoofQuads, wrapAngle } from '../../apps/web/components/map-render/mapTurn';
+import { DEFAULT_AZIMUTH, FLIP_MARGIN, GROWN_FILL, TWIST_START, createTwist, homeView, inHomeView, nextFlip, onlyTurned, turnQuad, turnRoofQuads, wrapAngle } from '../../apps/web/components/map-render/mapTurn';
 import type { RoofLabelLayout } from '../../apps/web/components/map-render/roofTextLayout';
 
 const deg = Math.PI / 180;
@@ -58,18 +58,19 @@ describe('the whole view of a turned map', () => {
       expect(homeView(blocks, center, fallback, area, azimuth)).toEqual({ x: fit.x, z: fit.z, zoom: defaultRefPx(fit, area.width, area.height) });
     }
   });
-  it('keeps the whole building inside the margin at 45, 90 and 180 degrees, never closer than the default', () => {
+  it('keeps the whole building inside the margin at 45, 90 and 180 degrees, and fills it', () => {
     for (const area of areas) {
-      const most = homeView(blocks, center, fallback, area, DEFAULT_AZIMUTH).zoom;
       for (const turn of [0, 45, 90, 180]) {
         const { zoom } = homeView(blocks, center, fallback, area, at(turn)); const [width, height] = size(zoom, at(turn));
-        expect(zoom).toBeLessThanOrEqual(most + 1e-9);
         expect(width).toBeLessThanOrEqual(area.width * FIT_FILL + 1e-6); expect(height).toBeLessThanOrEqual(area.height * FIT_FILL + 1e-6);
-        // Never smaller than needed: one side reaches the margin, or the default scale caps it.
-        expect(Math.max(width / area.width, height / area.height) > FIT_FILL - 1e-6 || zoom > most - 1e-9).toBe(true);
+        // Never smaller than needed: one side reaches the margin, less the room for the outside columns when it is larger than the default view.
+        const usual = homeView(blocks, center, fallback, area, DEFAULT_AZIMUTH).zoom;
+        expect(Math.max(width / area.width, height / area.height)).toBeGreaterThan(FIT_FILL * (zoom > usual ? GROWN_FILL : 1) - 1e-6);
       }
     }
+    // A long building turned upright: smaller on a wide screen, larger on a tall one.
     expect(homeView(blocks, center, fallback, areas[0], at(90)).zoom).toBeLessThan(homeView(blocks, center, fallback, areas[0], at(0)).zoom);
+    expect(homeView(blocks, center, fallback, areas[1], at(90)).zoom).toBeGreaterThan(homeView(blocks, center, fallback, areas[1], at(0)).zoom);
   });
   it('refits from the whole view only: not after zooming in or moving', () => {
     const home = homeView(blocks, center, fallback, areas[0], DEFAULT_AZIMUTH);
