@@ -1,0 +1,77 @@
+/* Owns: the page's controls on a narrow screen (D-academy-6): one bar of quick places with the two-choice panel above it, the upright floor switch
+   above the bar at the inline start, the Accessibility button at the inline end, the "whole map" button (the reset button) above it, and the room the map keeps clear.
+   The route screen keeps the same places around the route card. Low reach keeps its own layout.
+   Does not own: what the buttons do (QuickPlaces.tsx, ../FloorSwitch.tsx, ../WayfindingApp.tsx), when the map counts as moved (../FloorMap.tsx). */
+.quick-choices{display:none}
+@media(max-width:800px){
+  html:root .wayfinding-app.wayfinding-app:not([data-low-reach]){
+    --nb-g:var(--bar-gap,8px);--nb-pad:var(--sel-gap,4px);--nb-tile:44px;
+    --nb-row:calc(56px * var(--a11y-text,1));--nb-pop:0px;
+    --nb-bar:calc(var(--nb-row) + var(--nb-pad) * 2);
+    --nb-above:calc(var(--nb-g) * 2 + var(--nb-bar) + var(--nb-pop));
+    --bottom-h:calc(var(--nb-g) * 3 + var(--nb-bar) + var(--nb-tile) * 3 + var(--nb-pad) * 4)}
+  html:root .wayfinding-app.wayfinding-app:not([data-low-reach]):has(.quick-phone .quick-choices){--nb-pop:calc(var(--nb-row) + var(--nb-pad) * 2 + var(--nb-g))}
+
+  /* The bar. */
+  html:root .wayfinding-app.wayfinding-app:not([data-low-reach]) .quick-phone{inset-inline:var(--nb-g);bottom:var(--nb-g)}
+  html:root .wayfinding-app.wayfinding-app:not([data-low-reach]) .quick-places[data-bar]:not(.quick-question){position:relative;flex:1;display:grid;grid-auto-rows:minmax(var(--nb-row),auto);gap:var(--nb-pad);padding:var(--nb-pad);border-radius:var(--radius);background:var(--white);box-shadow:var(--shadow)}
+  .quick-places[data-bar][data-cols="1"]{grid-template-columns:1fr}
+  .quick-places[data-bar][data-cols="2"]{grid-template-columns:repeat(2,minmax(0,1fr))}
+  html:root .wayfinding-app.wayfinding-app:not([data-low-reach]) .quick-places[data-bar] .quick-button{min-width:0;min-height:var(--nb-tile);padding:var(--nb-pad) calc(var(--nb-pad) / 2);border-color:transparent;border-radius:calc(var(--radius) - var(--nb-pad));box-shadow:none;white-space:nowrap}
+  html:root .wayfinding-app.wayfinding-app:not([data-low-reach]) .quick-places[data-bar] .quick-button svg{width:24px;height:24px}
+  html:root .wayfinding-app.wayfinding-app:not([data-low-reach]) .quick-places[data-bar] .quick-button[aria-expanded=true]{background:var(--sel);color:var(--white)}
+  html[data-a11y-text] .wayfinding-app.wayfinding-app:not([data-low-reach]) .quick-places[data-bar] .quick-button{white-space:normal}
+
+  /* The two choices, over their own button. */
+  .wayfinding-app:not([data-low-reach]) .quick-places[data-bar] .quick-choices{display:flex;position:absolute;left:0;bottom:calc(100% + var(--nb-g));gap:var(--nb-pad);padding:var(--nb-pad);border-radius:var(--radius);background:var(--white);box-shadow:var(--shadow);animation:quick-ask-in var(--sel-time,.15s) ease-out}
+  html:root .wayfinding-app.wayfinding-app:not([data-low-reach]) .quick-places[data-bar] .quick-choices .quick-button{min-width:calc(var(--nb-tile) * 2);min-height:var(--nb-row);background:var(--white);color:var(--brand-navy);font-size:13px}
+
+  /* Floors: upright, the lowest at the bottom, above the bar at the inline start. */
+  html:root .wayfinding-app.wayfinding-app:not([data-low-reach]) .map-bottom-row{bottom:var(--nb-above);padding-inline:var(--nb-g);flex-direction:column;align-items:flex-start;gap:var(--nb-g)}
+  html:root .wayfinding-app.wayfinding-app:not([data-low-reach]) .map-floor-switch{flex-direction:column-reverse;margin:0;align-self:flex-start;min-height:0;padding:var(--nb-pad);gap:var(--nb-pad)}
+  html:root .wayfinding-app.wayfinding-app:not([data-low-reach]) .floor-choice{min-width:var(--nb-tile);min-height:var(--nb-tile);padding-inline:var(--nb-pad)}
+  html:root .wayfinding-app.wayfinding-app:not([data-low-reach]) .floor-choice{font-size:0}
+  html:root .wayfinding-app.wayfinding-app:not([data-low-reach]) .floor-choice::after{content:attr(data-short);font-size:var(--lang-fs)}
+  .wayfinding-app:not([data-low-reach]) .floor-choice>*{display:none}
+
+  /* Accessibility alone at the inline end; Low reach starts from its panel (the wheelchair card). */
+  .wayfinding-app:not([data-low-reach]) .lr-toggle{display:none}
+  html:root .wayfinding-app.wayfinding-app:not([data-low-reach]) .qa-button{inset-inline:auto var(--nb-g);bottom:var(--nb-above);width:calc(var(--nb-tile) + var(--nb-pad) * 2);height:calc(var(--nb-tile) + var(--nb-pad) * 2);border:0;border-radius:var(--radius);clip-path:none}
+  html:root .wayfinding-app.wayfinding-app:not([data-low-reach]) .qa-button .qa-label{display:none}
+  html:root .wayfinding-app.wayfinding-app:not([data-low-reach]) .qa-button .qa-badge{position:absolute;top:0;inset-inline-end:0;padding-inline:var(--nb-pad);border-radius:var(--radius);background:var(--brand);color:var(--white)}
+
+  /* The wheelchair button of a screen in the hand (D-academy-6) stands on Accessibility. */
+  html:root .wayfinding-app.wayfinding-app:not([data-low-reach]) .wc-button{inset-inline:auto var(--nb-g);bottom:calc(var(--nb-above) + var(--nb-tile) + var(--nb-pad) * 2 + var(--nb-g))}
+  html:root .wayfinding-app.wayfinding-app:not([data-low-reach]) .wc-button button{width:calc(var(--nb-tile) + var(--nb-pad) * 2);height:calc(var(--nb-tile) + var(--nb-pad) * 2)}
+  html:root .wayfinding-app.wayfinding-app:not([data-low-reach]) .wc-said{inset-inline:auto calc(100% + var(--nb-g))}
+  html:root .wayfinding-app.wayfinding-app:not([data-low-reach]):has(.wc-button) .map-control-stack.map-control-stack{bottom:calc(var(--nb-above) + (var(--nb-tile) + var(--nb-pad) * 2 + var(--nb-g)) * 2)}
+
+  /* Zoom, turn and reset are not shown (fingers do it). The keyboard still reaches them and sees them while one has its focus; "whole map" (the
+     reset button) shows above Accessibility once the visitor has moved the map. */
+  html:root .wayfinding-app.wayfinding-app:not([data-low-reach]) .map-control-stack{inset-block:auto calc(var(--nb-above) + var(--nb-tile) + var(--nb-pad) * 2 + var(--nb-g));inset-inline-end:var(--nb-g);translate:none;zoom:1}
+  html:root .wayfinding-app.wayfinding-app:not([data-low-reach]) .map-control-stack:not(:has(:focus-visible)){width:auto;padding:0;gap:0;border:0;background:none;box-shadow:none}
+  html:root .wayfinding-app.wayfinding-app:not([data-low-reach]) .map-control-stack:not(:has(:focus-visible))>*{position:absolute;width:1px;height:1px;min-width:0;min-height:0;margin:0;padding:0;border:0;overflow:hidden;clip-path:inset(50%)}
+  html:root .wayfinding-app.wayfinding-app[data-map-moved]:not([data-low-reach]) .map-control-stack:not(:has(:focus-visible))>.map-reset{position:static;display:grid;place-items:center;width:calc(var(--nb-tile) + var(--nb-pad) * 2);height:calc(var(--nb-tile) + var(--nb-pad) * 2);clip-path:none;border-radius:var(--radius);background:var(--white);color:var(--brand-navy);box-shadow:var(--shadow)}
+
+  /* While the list is open it takes the height; only Accessibility stays below it. */
+  html:root .wayfinding-app.wayfinding-app:not([data-low-reach]):has(.search-layer[data-open]) :is(.map-floor-switch,.wc-button,.map-control-stack){visibility:hidden}
+  html:root .wayfinding-app.wayfinding-app:not([data-low-reach]):has(.search-layer[data-open]) .qa-button{bottom:var(--nb-g)}
+  html:root .wayfinding-app.wayfinding-app:not([data-low-reach]) .search-layer[data-open]{--panel-bottom:calc(var(--nb-g) * 2 + var(--nb-tile) + var(--nb-pad) * 2)}
+  /* The question about another floor (D-academy-3) is taller than the bar: the controls above step aside. */
+  .wayfinding-app:not([data-low-reach]):has(.quick-phone .quick-question) :is(.map-floor-switch,.qa-button,.wc-button,.map-control-stack){visibility:hidden}
+
+  /* The route screen: the card alone at the bottom with its buttons in one row; the floors (Whole map) and Accessibility stand above it, clear of
+     the progress line's touch area. */
+  .wayfinding-app[data-route-screen]:not([data-low-reach]) .map-workspace{--nb-lift:calc(var(--rc-touch) / 2 + var(--nb-g));--nb-above:calc(var(--route-room,0px) + var(--nb-lift))}
+  html:root .wayfinding-app.wayfinding-app[data-route-screen]:not([data-low-reach]) .map-bottom-row{bottom:var(--nb-g);align-items:stretch;gap:var(--nb-lift)}
+  .wayfinding-app[data-route-screen]:not([data-low-reach]) .map-floor-switch{order:-1}
+  html:root .wayfinding-app.wayfinding-app[data-route-screen]:not([data-low-reach]) .map-bottom-row .route-dock{margin-bottom:0}
+  .wayfinding-app[data-route-screen]:not([data-low-reach]) .route-card .route-buttons{flex-wrap:nowrap}
+  .wayfinding-app[data-route-screen]:not([data-low-reach]) .route-card .route-main-button{flex:1 0 auto;min-width:max-content;min-height:var(--rc-touch);align-self:stretch;padding-inline:var(--nb-g)}
+  .wayfinding-app[data-route-screen]:not([data-low-reach]) .route-card .route-side{flex:0 1 auto;flex-direction:column;gap:var(--nb-pad);min-width:var(--rc-touch);max-width:calc(var(--nb-tile) * 2 * var(--a11y-text,1));min-height:var(--rc-touch);padding-inline:var(--nb-pad)}
+  /* The open list of steps covers the map: the controls above the card step aside. */
+  .wayfinding-app[data-route-screen]:not([data-low-reach]):has(.route-all:not([hidden])) :is(.map-floor-switch,.qa-button,.wc-button,.map-control-stack){visibility:hidden}
+}
+@media(prefers-reduced-motion:reduce){.quick-places[data-bar] .quick-choices{animation:none!important}}
+[data-a11y-contrast=high] .wayfinding-app[data-map-moved] .map-reset,[data-a11y-contrast=high] .wayfinding-app .quick-places[data-bar],[data-a11y-contrast=high] .wayfinding-app .quick-choices{background:var(--qa-hc-bg);color:var(--qa-hc-fg);border:2px solid var(--qa-hc-fg)}
+@media(forced-colors:active){.wayfinding-app[data-map-moved] .map-reset,.quick-places[data-bar],.quick-choices{border:2px solid ButtonText;background:ButtonFace;color:ButtonText}}

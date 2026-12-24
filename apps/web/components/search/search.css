@@ -153,7 +153,7 @@
 .app-header{flex-wrap:wrap}
 .app-header .header-actions{margin-inline-start:auto;flex:0 1 auto;flex-wrap:wrap;justify-content:flex-end;max-width:100%}
 .app-header .reset-kiosk{white-space:normal}
-@media(max-width:480px){.app-header{gap:8px;padding-inline:8px}.app-header .brand small{display:none}.header-actions{gap:4px}.lang-choice{padding-inline:8px}.app-header .reset-kiosk span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.app-header .reset-kiosk{min-width:44px}}
+@media(max-width:480px){.app-header{gap:8px;padding-inline:8px}.app-header .brand small{display:none}.header-actions{gap:4px}.lang-choice{padding-inline:8px}.app-header .reset-kiosk span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.app-header .reset-kiosk{flex:none;min-width:44px;gap:0;justify-content:center;font-size:0}}
 .lr-tabs .lang-switch{margin-inline-start:auto;align-self:center}
 /* A phone keeps the header on one row: the logo stands for the name once the text is enlarged, and the switch gives up its side space. */
 @media(max-width:480px){

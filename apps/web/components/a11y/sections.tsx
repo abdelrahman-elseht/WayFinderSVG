@@ -25,6 +25,7 @@ export interface PanelContext {
   brailleAllowed: boolean;
   signsAllowed: boolean;
   audioSupported: boolean;
+  phone?: boolean;
 }
 export interface PanelSection { id: string; title: A11yStringKey; icon: LucideIcon; visible?: (ctx: PanelContext) => boolean; render: (ctx: PanelContext, text: (typeof a11yStrings)['en']) => ReactNode }
 
@@ -53,11 +54,11 @@ export const SECTIONS: PanelSection[] = [
     {brailleAllowed && <Switch label={x.braille} hint={x.brailleHint} checked={settings.braille} onChange={braille => set({ braille })} />}
     {signsAllowed && <Switch label={x.signs} hint={x.signsHint} checked={settings.signs} onChange={signs => set({ signs })} />}
   </> },
-  { id: 'movement', title: 'movement', icon: Hand, render: ({ settings, set }, x) => <>
+  { id: 'movement', title: 'movement', icon: Hand, render: ({ settings, set, phone }, x) => <>
     <Switch label={x.reducedMotion} hint={x.reducedMotionHint} checked={settings.reducedMotion} onChange={reducedMotion => set({ reducedMotion })} />
     <Switch label={x.largeTargets} hint={x.largeTargetsHint} checked={settings.largeTargets} onChange={largeTargets => set({ largeTargets })} />
-    <Switch label={x.lowReach} hint={x.lowReachHint} checked={settings.lowReach} onChange={lowReach => set({ lowReach })} />
-    <Switch label={x.reachMode} hint={x.reachModeHint} checked={settings.reachMode} onChange={reachMode => set({ reachMode })} />
+    {!phone && <><Switch label={x.lowReach} hint={x.lowReachHint} checked={settings.lowReach} onChange={lowReach => set({ lowReach })} />
+    <Switch label={x.reachMode} hint={x.reachModeHint} checked={settings.reachMode} onChange={reachMode => set({ reachMode })} /></>}
     <Switch label={x.extendedTimeouts} hint={x.extendedTimeoutsHint} checked={settings.extendedTimeouts} onChange={extendedTimeouts => set({ extendedTimeouts })} />
   </> },
   { id: 'session', title: 'session', icon: Timer, render: (_ctx, x) => <p className="qa-note">{x.sessionNote}</p> },

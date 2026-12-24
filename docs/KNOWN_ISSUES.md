@@ -199,3 +199,7 @@ omit that connector.
 - A route is not reframed when the map is turned while it shows (one framed after turning uses the turned direction).
 - Roof text is laid out for the default direction: turned about 90 degrees it reads sideways.
 - Not checked on real touch hardware.
+
+## Phone on its side
+
+- A phone on its side (for example 844x390) counts as in the hand but is wider than 800 px, so it gets the wide layout: the page is taller than the screen and scrolls, and there is a gap where the Low reach button was (D-academy-6). Nothing overlaps.

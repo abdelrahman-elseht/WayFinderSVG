@@ -123,10 +123,10 @@ export function RoomPopup({ bridge, takeFocus, destinationLabel, minimized = fal
       // The search bar, the bottom row, the edge controls and the open panel: the card is placed off them. The bar and Low reach stand outside the workspace.
       const rects = (selector: string) => [...document.querySelectorAll(selector)].filter(item => item.checkVisibility?.({ visibilityProperty: true }) !== false)
         .map(item => item.getBoundingClientRect()).filter(r => r.width > 1 && r.height > 1).map(r => ({ left: r.left - space.left, top: r.top - space.top, right: r.right - space.left, bottom: r.bottom - space.top }));
-      const bar = rects('.search-bar'); const row = rects('.route-card,.quick-places,.map-floor-switch,.qa-button,.lr-toggle'); const zoom = rects('.map-control-stack');
+      const bar = rects('.search-bar'); const row = rects('.route-card,.quick-places,.quick-choices,.map-floor-switch,.qa-button,.wc-button>button,.lr-toggle'); const zoom = rects('.map-control-stack');
       bridge.avoid = [...bar, ...row, ...zoom, ...rects('.search-layer[data-open] .place-panel')];
       // Too wide to stand beside the accessibility and Low reach boxes (a narrow screen with large text): the card's room ends above them, so they never cover "Go there".
-      const corner = rects('.qa-button,.lr-toggle');
+      const corner = rects('.qa-button,.wc-button>button,.lr-toggle');
       const beside = space.width - Math.max(0, ...corner.map(r => rtl ? space.width - r.left : r.right));
       // (On a narrow screen any card does: placed wherever it fits, it cannot stay beside them.)
       const floor = cardEl.offsetWidth > beside || cardEl.offsetWidth * 2.5 >= space.width ? corner.map(r => r.top) : [];

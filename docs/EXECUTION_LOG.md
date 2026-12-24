@@ -129,3 +129,7 @@ Branch `opt/optimisation01-search-labels`. Decision record: D061.
 
 ## Turning the map, floor message spacing, Low reach labels - 23 December 2026
 - Ported to the academy edition (D-academy-5). The voice test fix of the main version does not apply: that test case is not in this edition.
+
+## Narrow screen buttons - 24 December 2026
+- Ported to the academy edition (D-academy-6). Its two pairs are toilets and prayer rooms; it has no offers, closures or phone page.
+- Checked in a production build at 390x844, 360x640 and 1366x768, English and Arabic. Not checked: a real phone, touch pinch and twist, a screen reader, forced colours.

@@ -17,6 +17,7 @@ Always loaded also: `cards-model.ts` (pure): what each of the seven choice cards
 
 Lazy (fetched on first use):
 - `QuickActionsPanel.tsx` + `card-art.tsx` + `strings.ts` + `a11y-panel.css`: dialog shell, header (reset all, language switch, Done), quick row (text size, voice, directions as text), the cards and the "More options" tile.
+- `WheelchairButton.tsx` + `wheelchair-button.css`: the wheelchair card as an always-visible button on a screen in the hand (`../phone/useHandheld.ts`), where there is no Low reach (D-academy-6).
 - `sections.tsx` + `controls.tsx`: everything under "More options". A rare setting is added by appending to `SECTIONS` and `strings.ts`. All sizes are em of `--acc-u`, layout steps are container queries, so larger text means fewer columns.
 - `ReadingMask.tsx`: focus mask and guide line (transform-only updates from one passive pointermove listener).
 - `colour-modes.ts`: colour-vision and monochrome matrices, dark and yellow-on-black map palettes, DOM filter markup. Loaded only when a contrast or colour mode is on.
@@ -32,5 +33,5 @@ Keyboard and Braille-display access (slice 3, decision D029; evidence `artifacts
 
 The lift rule: `useLiftOnly()` is read by `../WayfindingApp.tsx`, which picks the shortest mapped lift (or no floor link at all).
 
-Tests: `tests/unit/a11y-cards-model.test.ts`, `tests/integration/a11y-lift-rule.test.tsx`, `tests/integration/a11y-keyboard-nav.test.tsx`, `tests/unit/a11y-*.test.ts` (braille, sign-tokens included), `tests/integration/a11y-alt-text.test.tsx`, `tests/integration/a11y-quick-actions.test.tsx`. CSS token check: `tests/unit/a11y-css-tokens.test.ts`.
+Tests: `tests/unit/a11y-cards-model.test.ts`, `tests/integration/a11y-lift-rule.test.tsx`, `tests/integration/a11y-keyboard-nav.test.tsx`, `tests/unit/a11y-*.test.ts` (braille, sign-tokens included), `tests/integration/a11y-alt-text.test.tsx`, `tests/integration/a11y-quick-actions.test.tsx`. CSS token check: `tests/unit/a11y-css-tokens.test.ts`. Narrow screens and screens in the hand: `tests/integration/quick-narrow.test.tsx`, `low-reach-in-hand.test.tsx`.
 - `lowReach` (D036): stored option (default off, one root attribute `data-a11y-low-reach`), switch under More options (Movement), set by the wheelchair card, and the quick-actions button label `lrAccess`. The mode itself lives in `components/low-reach/`; the old `reachMode` is separate.

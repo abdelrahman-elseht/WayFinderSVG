@@ -20,9 +20,10 @@ export interface CardsState {
 export const NO_CARDS: Readonly<CardsState> = Object.freeze({ on: [], pick: 'deuteranopia', before: {} }) as CardsState;
 
 /** What one card sets. */
-export function cardSettings(id: CardId, pick: ColourPick): Partial<A11ySettings> {
+/** `phone`: a screen in the hand, where there is no Low reach (D-academy-6). */
+export function cardSettings(id: CardId, pick: ColourPick, phone = false): Partial<A11ySettings> {
   switch (id) {
-    case 'wheelchair': return { lowReach: true };
+    case 'wheelchair': return phone ? {} : { lowReach: true };
     case 'pale': return { contrast: 'high' };
     case 'colours': return { colour: pick };
     case 'light': return { contrast: 'dark', reducedMotion: true };
@@ -31,17 +32,18 @@ export function cardSettings(id: CardId, pick: ColourPick): Partial<A11ySettings
     case 'simple': return { simplified: true };
   }
 }
-export const combinedSettings = (on: readonly CardId[], pick: ColourPick): Partial<A11ySettings> =>
-  CARD_IDS.filter(id => on.includes(id)).reduce<Partial<A11ySettings>>((all, id) => ({ ...all, ...cardSettings(id, pick) }), {});
+export const combinedSettings = (on: readonly CardId[], pick: ColourPick, phone = false): Partial<A11ySettings> =>
+  CARD_IDS.filter(id => on.includes(id)).reduce<Partial<A11ySettings>>((all, id) => ({ ...all, ...cardSettings(id, pick, phone) }), {});
 
 export interface CardChange { cards: CardsState; patch: Partial<A11ySettings> }
 
-export function toggleCard(cards: CardsState, settings: A11ySettings, id: CardId): CardChange {
+export function toggleCard(cards: CardsState, settings: A11ySettings, id: CardId, phone = false): CardChange {
   const turningOn = !cards.on.includes(id);
   const on = turningOn ? [...cards.on, id] : cards.on.filter(item => item !== id);
-  const wanted = combinedSettings(on, cards.pick) as Record<string, unknown>;
+  const wanted = combinedSettings(on, cards.pick, phone) as Record<string, unknown>;
   const before = { ...cards.before } as Record<string, unknown>; const patch: Record<string, unknown> = {};
-  for (const key of Object.keys(cardSettings(id, cards.pick))) {
+  // A wheelchair card turned on at a big screen still has its setting to give back if the page is narrow when it is turned off.
+  for (const key of Object.keys(cardSettings(id, cards.pick, phone && turningOn))) {
     const now = settings[key as keyof A11ySettings];
     if (turningOn) {
       if (now === wanted[key]) continue;
@@ -60,8 +62,10 @@ export function pickColour(cards: CardsState, settings: A11ySettings, pick: Colo
   return { cards: { ...cards, pick, before: { colour: settings.colour, ...cards.before } }, patch: { colour: pick } };
 }
 
-/** The visitor changed these settings by hand: no card holds them any more. */
-export function handChange(cards: CardsState, keys: readonly (keyof A11ySettings)[]): CardsState {
+/** The visitor changed these settings by hand: no card holds them any more. Closing Low reach also takes the wheelchair card off (D-academy-6), so a card
+    that is on always means what it says. `next` is the settings after the change. */
+export function handChange(cards: CardsState, keys: readonly (keyof A11ySettings)[], next?: A11ySettings): CardsState {
+  if (keys.includes('lowReach') && next && !next.lowReach && cards.on.includes('wheelchair')) cards = { ...cards, on: cards.on.filter(id => id !== 'wheelchair') };
   if (!keys.some(key => key in cards.before)) return cards;
   const before = { ...cards.before };
   for (const key of keys) delete before[key];

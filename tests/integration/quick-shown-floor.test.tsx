@@ -48,6 +48,13 @@ const ask = async () => { await showFloor('02'); await press('quick-prayer-women
 const noRoute = () => { expect(destination()).toBe(''); expect(screen.queryByTestId('route-card')).toBeNull(); expect(screen.queryByTestId('way-choice')).toBeNull(); };
 
 describe('quick buttons and the shown floor', () => {
+  it('marks the map as moved by the zoom button, and the reset button clears the mark (D-academy-6)', async () => {
+    mount(); const app = document.querySelector('.wayfinding-app')!;
+    await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Zoom in' })); });
+    expect(app.hasAttribute('data-map-moved')).toBe(true);
+    await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Reset map view' })); });
+    expect(app.hasAttribute('data-map-moved')).toBe(false);
+  });
   it('has four buttons with every floor listed, named in both languages', () => {
     mount();
     const row = screen.getAllByTestId('quick-places')[0];

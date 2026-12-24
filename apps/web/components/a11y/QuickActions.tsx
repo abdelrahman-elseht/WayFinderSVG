@@ -30,18 +30,20 @@ export interface QuickActionsProps {
   busy?: boolean;
   /** Called silently when the idle time ends (no dialog, D049). The a11y settings are reset by this component first. */
   onIdleReset: () => void;
+  /** A screen in the hand (D-academy-6): the options that move a big screen's controls down are not offered. */
+  phone?: boolean;
   /** Puts the language switch in the panel's header. */
   onLanguage?: (language: Language) => void;
 }
 
-export function QuickActions({ language, zoom, onMapZoom, captionsAllowed, voiceAllowed, brailleAllowed = true, signsAllowed = true, audioSupported, dirty, busy = false, onIdleReset, onLanguage }: QuickActionsProps) {
+export function QuickActions({ language, zoom, onMapZoom, captionsAllowed, voiceAllowed, brailleAllowed = true, signsAllowed = true, audioSupported, dirty, busy = false, onIdleReset, onLanguage, phone = false }: QuickActionsProps) {
   const settings = useA11ySettings();
   const cards = useCards();
   const filter = useDomFilter();
   const [open, setOpen] = useState(false);
   const [epoch, setEpoch] = useState(0);
   const button = useRef<HTMLButtonElement>(null);
-  // A lift rule without a setting of its own (Low reach switched off by hand) is still an option that is on.
+  // A lift rule without a setting of its own (a screen in the hand) is still an option that is on.
   const count = activeCount(settings) + (cards.on.includes('wheelchair') && !settings.lowReach ? 1 : 0);
   const idleOn = dirty || count > 0;
   const extended = settings.extendedTimeouts;
@@ -72,7 +74,7 @@ export function QuickActions({ language, zoom, onMapZoom, captionsAllowed, voice
   }, [idleOn, extended, epoch, resetEverything]);
 
   const close = useCallback((returnFocus: boolean) => { setOpen(false); if (returnFocus) button.current?.focus(); }, []);
-  const ctx: PanelContext = { language, settings, cards, set: a11yStore.set, zoom, onMapZoom, captionsAllowed, voiceAllowed, brailleAllowed, signsAllowed, audioSupported };
+  const ctx: PanelContext = { language, settings, cards, set: a11yStore.set, zoom, onMapZoom, captionsAllowed, voiceAllowed, brailleAllowed, signsAllowed, audioSupported, phone };
   const label = t(language, 'quickActions');
   return <>
     {filter && <svg className="qa-filter-defs" width="0" height="0" aria-hidden="true" focusable="false" dangerouslySetInnerHTML={{ __html: filter }} />}

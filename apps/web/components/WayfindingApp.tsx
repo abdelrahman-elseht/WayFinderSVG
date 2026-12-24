@@ -26,6 +26,9 @@ import type { WayOption } from './room-popup/WayChoice';
 import { RouteScrubber, type ScrubberHandle } from './RouteScrubber';
 import { RouteCaptions } from './RouteCaptions';
 import { FloorSwitch } from './FloorSwitch';
+import './quick/quick-narrow.css';
+import { useHandheld } from './phone/useHandheld';
+import { WheelchairButton } from './a11y/WheelchairButton';
 import { FloorChangeNotice } from './FloorChangeNotice';
 import { onwardAt, planSteps, stepIndexAt, voiceIndexAt, type RouteStep } from '../lib/route-steps';
 import { createRouteVoice, HOLD_CAP_MS } from '../lib/route-voice';
@@ -93,6 +96,8 @@ function withDevLog(service: TTSService): TTSService {
   };
 }
 /** Per quick kind: none on the shown floor, or one is there but no route leads to it. */
+/** A press of the map's zoom or turn buttons is a move by the visitor (D-academy-6); FloorMap marks the drags and pinches. */
+const markMapMoved = (from: Element) => from.closest('.wayfinding-app')?.setAttribute('data-map-moved', '');
 const QUICK_NONE = { 'toilet-men': ['quickNoneMen', 'quickBlockedMen'], 'toilet-women': ['quickNoneWomen', 'quickBlockedWomen'], 'prayer-men': ['quickNonePrayerMen', 'quickBlockedPrayerMen'], 'prayer-women': ['quickNonePrayerWomen', 'quickBlockedPrayerWomen'] } as const;
 type DirectoryRoom = Pick<Room, 'id' | 'code' | 'buildingId' | 'floorId' | 'name' | 'category' | 'centroid' | 'doorNodeId' | 'aliases' | 'public' | 'navigationPartial' | 'navigationNote' | 'geometryStatus' | 'contentRef'>;
 type FloorDirectory = { floor: Floor; rooms: DirectoryRoom[]; kiosks: FloorData['kiosks']; navigationDefaults: FloorData['navigationDefaults']; revision: string };
@@ -539,7 +544,9 @@ export function WayfindingApp({ floorData, graph, contents, floorBundle, initial
   useEffect(() => () => dropArrival(), [dropArrival]);
   // Follow view (chase camera) is the default view of a route (D039); the visitor's switch holds until the kiosk resets for the next visitor.
   // Reduced motion never uses it, and Low reach keeps the normal view because its pad moves the camera.
-  const lowReach = useA11y(setting => setting.lowReach);
+  // A screen in the hand has no Low reach (D-academy-6).
+  const inHand = useHandheld();
+  const lowReach = useA11y(setting => setting.lowReach) && !inHand;
   const followViewOn = followView && !reducedMotion && !lowReach;
   // The route screen: while a route is shown on the main screen, the route card stands at the bottom instead of the quick places.
   const routeScreen = !lowReach && routeArmed && !!destinationId && !showTransitionChoice;
@@ -778,7 +785,8 @@ export function WayfindingApp({ floorData, graph, contents, floorBundle, initial
       return () => document.removeEventListener('keydown', onKey);
     }
     const kind = quickReturn.current; quickReturn.current = null;
-    if (kind) document.querySelectorAll<HTMLElement>(`[data-testid="quick-${kind}"]`).forEach(button => button.focus({ preventScroll: true }));
+    // The narrow bar has one button per pair, the wide row one per kind: only the layout on screen can take the focus.
+    if (kind) for (const selector of [`[data-kinds~="${kind}"]`, `[data-testid="quick-${kind}"]`]) document.querySelectorAll<HTMLElement>(selector).forEach(button => button.focus({ preventScroll: true }));
   }, [quickAsk, closeQuickAsk]);
   useEffect(() => { quickPress.current += 1; setQuickAsk(null); }, [accessibleOnly, lowReach]);
   const floorLabel = (id: string) => floorNameLocalized(id)?.[language] ?? id;
@@ -923,7 +931,7 @@ export function WayfindingApp({ floorData, graph, contents, floorBundle, initial
     <KeyboardNav language={language} rooms={listedAllRooms} destination={destinationRoom ? { name: roomName(destinationRoom, language), code: destinationRoom.code } : null} route={kbRoute} steps={kbSteps} stepIndex={captionIndex} playing={playbackPhase === 'playing'} resetToken={kioskResets} resetFocus={kbReset} onChoose={goToRoom} onStep={goToStep} />
     {!routeScreen && <a className="skip-link" href="#directory" onClick={event => { event.preventDefault(); document.querySelector<HTMLElement>('[data-testid="search-open"]')?.click(); }}>{t(language, 'skipToDirectory')}</a>}
     {lowReach && <a className="skip-link" href="#lr-room-search" onClick={event => { event.preventDefault(); if (lowView !== 'find') { if (selectedId) closeCard(); low.setMoveOpen(false); if (destinationId) endRoute(); } requestAnimationFrame(() => document.getElementById('lr-room-search')?.focus()); }}>{t(language, 'skipToDirectory')}</a>}
-    <LowReachToggle language={language} />
+    {!inHand && <LowReachToggle language={language} />}
     <header className="app-header"><a className="brand" href="#main-content" aria-label={t(language, 'appTitle')}><span className="brand-icon"><img src="/academy-logo.webp" alt="" /></span><span><strong><SignLabel text={c.brand} language={language} /></strong><small><SignLabel text={c.wayfinding} language={language} /></small></span></a>
       <div className="header-actions">
         {!routeScreen && !!(destinationId || selectedTransitionId || selectedId || customStartId || floorId !== defaultOriginDirectory.floor.id) && <button className="reset-kiosk" onClick={resetKiosk} data-testid="reset-kiosk"><RotateCcw size={15} /><SignLabel text={kioskNode ? c.resetKiosk : t(language, 'resetPlanningRoute')} language={language} /></button>}
@@ -947,10 +955,11 @@ export function WayfindingApp({ floorData, graph, contents, floorBundle, initial
           </div>
           {!lowReach && !(routeScreen && !wholeMap) && <FloorSwitch language={language} floors={availableFloors.map(option => ({ id: option.id, name: option.name[language] }))} floorId={floorId} onChange={changeFloor} />}
         </div>
-        {!lowReach && !routeScreen && <div className="quick-phone"><QuickPlaces language={language} available={quickAvailable} onChoose={(kind, press) => { void goToNearest(kind, press.detail === 0); }} ask={quickQuestion} /></div>}
-        {!(routeScreen && !wholeMap) && <div className="map-control-stack" role="group" aria-label={t(language, 'mapControls')}><button onClick={() => zoomBy(1.2)} aria-label={t(language, 'zoomIn')}><Plus size={20} /></button><button onClick={() => zoomBy(1 / 1.2)} aria-label={t(language, 'zoomOut')}><Minus size={20} /></button>{!flatMap && <button onClick={() => setTurn(value => value + 1)} aria-label={t(language, 'turnMap')}><RotateCw size={19} /></button>}<span /><button onClick={() => { setZoom(1); setReset(value => value + 1); }} aria-label={t(language, 'resetView')}><LocateFixed size={19} /></button></div>}
+        {!lowReach && !routeScreen && <div className="quick-phone"><QuickPlaces bar key={`quick-bar-${kioskResets}`} onSpeak={words => { if (settings.voiceEnabled && !muted) audio.current?.speak(words, language); }} language={language} available={quickAvailable} onChoose={(kind, press) => { void goToNearest(kind, press.detail === 0); }} ask={quickQuestion} /></div>}
+        {!(routeScreen && !wholeMap) && <div className="map-control-stack" role="group" aria-label={t(language, 'mapControls')}><button onClick={event => { markMapMoved(event.currentTarget); zoomBy(1.2); }} aria-label={t(language, 'zoomIn')}><Plus size={20} /></button><button onClick={event => { markMapMoved(event.currentTarget); zoomBy(1 / 1.2); }} aria-label={t(language, 'zoomOut')}><Minus size={20} /></button>{!flatMap && <button onClick={event => { markMapMoved(event.currentTarget); setTurn(value => value + 1); }} aria-label={t(language, 'turnMap')}><RotateCw size={19} /></button>}<span /><button className="map-reset" onClick={event => { event.currentTarget.closest('.wayfinding-app')?.removeAttribute('data-map-moved'); setZoom(1); setReset(value => value + 1); }} aria-label={t(language, 'resetView')}><LocateFixed size={19} /></button></div>}
         {shownPopupRoom && !lowReach && <RoomPopup bridge={popupBridge} voiceAllowed={settings.voiceEnabled} room={shownPopupRoom} content={shownPopupContent} floor={activeFloor.floor} language={language} audioSupported={audioSupported} voiceMissing={voiceMissing} takeFocus={shownPopupRoom === selected && shownPopupRoom.id !== destinationId} destinationLabel={!choice && followViewOn && shownPopupRoom.id === destinationId && !cardExpanded} minimized={routeInProgress && shownPopupRoom.id === destinationId && !cardExpanded} onExpand={() => setCardExpanded(true)} reducedMotion={reducedMotion} paused={playbackPhase === 'paused'} scrubbing={scrubbing} arrived={routeScreen && playbackPhase === 'complete' && shownPopupRoom.id === destinationId} layoutKey={`${playbackPhase}-${directoryCollapsed}-${routeScreen}-${wholeMap}`} onClose={closeCard} choice={shownPopupRoom.id === destinationId ? choice : undefined} onDestination={() => goToRoom(shownPopupRoom.id)} onStart={() => { changeStart(shownPopupRoom.id); setMode('navigate'); if (routeScreen) setDirectoryCollapsed(false); /* route planning, with its Go button, takes the card's place */ }} speech={cardControls} onSpeak={() => { if (phaseRef.current !== 'playing') cardSpeech.speak(speechText, language); }} onStop={() => cardSpeech.stop()} onSignLanguage={() => setSignLanguageRoomId(shownPopupRoom.id)} />}
-        <QuickActions language={language} onLanguage={setLanguage} zoom={zoom} onMapZoom={setZoom} captionsAllowed={settings.captionsEnabled} voiceAllowed={settings.voiceEnabled} brailleAllowed={settings.brailleEnabled ?? false} signsAllowed={settings.signsEnabled ?? false} audioSupported={audioSupported} dirty={!!destinationId || !!selectedId || !!customStartId || !!quickAsk} busy={playbackPhase === 'playing' || !!floorNotice} onIdleReset={resetKiosk} />
+        {inHand && <WheelchairButton language={language} />}
+        <QuickActions phone={inHand} language={language} onLanguage={setLanguage} zoom={zoom} onMapZoom={setZoom} captionsAllowed={settings.captionsEnabled} voiceAllowed={settings.voiceEnabled} brailleAllowed={settings.brailleEnabled ?? false} signsAllowed={settings.signsEnabled ?? false} audioSupported={audioSupported} dirty={!!destinationId || !!selectedId || !!customStartId || !!quickAsk} busy={playbackPhase === 'playing' || !!floorNotice} onIdleReset={resetKiosk} />
       </section>
     </main>
     <div className="sr-only" aria-live="polite" aria-atomic="true" data-testid="live-status">{selected ? `${t(language, 'selectedRoom')}: ${roomName(selected, language)}, ${selected.code}.` : ''} {route && route.status !== 'ok' ? route.reason?.[language] : ''} {quickQuestion?.sentence} {muted ? t(language, 'audioMuted') : ''} {low.announcement} {floorNotice ? `${t(language, 'floorNoticeGoing')} ${floorName(floorNotice.floorId)}.` : ''}</div>

@@ -415,3 +415,9 @@ User decision: a separate branch, `claude/academy-new-design`, built on `opt/opt
 
 - Labs has the groups Rehabilitation, Computers and electronics and Engineering; their rooms are in `apps/web/lib/place-category-groups.ts`. `Room.category` and the map data do not change. F-25 and F-32, and any lab added later, show under All only.
 - A search for a group's name, in either language, finds its labs.
+
+## D-academy-6 - Narrow screens: one quick bar, and no Low reach in the hand (academy version of D174 and D175, 2026-12-24)
+
+- 800 px wide or less, not Low reach: one white bar with a Toilets and a Prayer room button, each opening Men and Women above it; the wide row and Low reach keep the four buttons. A pair with one listed type stays that type's own button. Floors stand upright at the inline start above the bar, Accessibility alone at the inline end; zoom, turn and reset are not shown (the keyboard reaches them), and reset shows once the map was moved. The route screen follows the same places.
+- A screen in the hand (600 px wide or less, or a phone on its side): no Low reach button or mode. The wheelchair card means "always by lift", and a wheelchair button above Accessibility turns the same card on and off. This edition has no phone page.
+- Closing Low reach also takes the wheelchair card off, so the lift or escalator question returns until the card is chosen again. Low reach alone still never sets the lift rule.

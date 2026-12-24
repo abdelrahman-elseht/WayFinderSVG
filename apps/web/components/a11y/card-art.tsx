@@ -12,13 +12,17 @@ const arrow = (x: number, back = false) => <path d={back ? `M${x + 20} 54h-20m7-
 const word = (text: string, y: number, size: number, fill: string) => <text x={66} y={y} fontSize={size} fontWeight={700} fill={fill} textAnchor="middle">{text}</text>;
 const path = (background: string, stroke: string) => <><rect x={8} y={8} width={116} height={68} rx={5} fill={background} /><path d="M22 62L54 28 108 46" fill="none" stroke={stroke} strokeWidth={9} strokeLinecap="round" strokeLinejoin="round" /></>;
 
-function picture(id: CardId | 'more', language: Language): { art: ReactNode; mirror?: boolean } {
+const lift = (x: number) => <g transform={`translate(${x} 12)`}><rect width={56} height={84} rx={6} fill="#DDE3EA" stroke={INK} strokeWidth={3} /><path d="M28 3v78" stroke={INK} strokeWidth={2} /><path d="M17 36l-5 8h10zM39 48l-5-8h10z" fill={INK} /></g>;
+
+function picture(id: CardId | 'more', language: Language, phone: boolean): { art: ReactNode; mirror?: boolean } {
   const ar = language === 'ar'; const library = ar ? 'مكتبة' : 'Library';
   /** Before and after: the order follows the reading direction. */
   const pair = (before: ReactNode, after: ReactNode, beforeFill = '#fff', afterFill = '#fff') => <>{screen(ar ? 208 : 12, before, 132, beforeFill)}{arrow(ar ? 166 : 166, ar)}{screen(ar ? 12 : 208, after, 132, afterFill)}</>;
   switch (id) {
-    case 'wheelchair': return { mirror: ar, art: <>{screen(6, <>{bar(10, 10, 26, 12, BLUE)}{bar(42, 10, 26, 12, BLUE)}{bar(74, 10, 26, 12, BLUE)}{bar(10, 32, 92, 42, '#EEF2F8')}</>)}{arrow(130)}{screen(162, <>{bar(10, 10, 92, 36, '#EEF2F8')}{bar(8, 54, 30, 22, BLUE)}{bar(41, 54, 30, 22, BLUE)}{bar(74, 54, 30, 22, BLUE)}</>)}
-      <g transform="translate(290 12)"><rect width={56} height={84} rx={6} fill="#DDE3EA" stroke={INK} strokeWidth={3} /><path d="M28 3v78" stroke={INK} strokeWidth={2} /><path d="M17 36l-5 8h10zM39 48l-5-8h10z" fill={INK} /></g></> };
+    // A screen in the hand has no controls to move down: stairs give way to the lift.
+    case 'wheelchair': if (phone) return { mirror: ar, art: <><path d="M74 92h22v-18h22v-18h22v-18h22" fill="none" stroke={PALE} strokeWidth={8} strokeLinecap="round" strokeLinejoin="round" />{arrow(186)}{lift(230)}</> };
+      return { mirror: ar, art: <>{screen(6, <>{bar(10, 10, 26, 12, BLUE)}{bar(42, 10, 26, 12, BLUE)}{bar(74, 10, 26, 12, BLUE)}{bar(10, 32, 92, 42, '#EEF2F8')}</>)}{arrow(130)}{screen(162, <>{bar(10, 10, 92, 36, '#EEF2F8')}{bar(8, 54, 30, 22, BLUE)}{bar(41, 54, 30, 22, BLUE)}{bar(74, 54, 30, 22, BLUE)}</>)}
+      {lift(290)}</> };
     case 'pale': return { art: pair(word(library, 50, 27, '#C3CAD6'), <>{word(library, 50, 27, '#000')}<rect x={14} y={20} width={104} height={44} rx={6} fill="none" stroke="#000" strokeWidth={4} /></>) };
     case 'colours': return { art: pair(path('#8a9a5b', '#a8874a'), path('#F6E7A8', '#0059B3')) };
     case 'light': return { art: pair(word(library, 50, 27, INK), word(library, 50, 27, '#E8ECF2'), '#fff', '#17212B') };
@@ -31,7 +35,7 @@ function picture(id: CardId | 'more', language: Language): { art: ReactNode; mir
   }
 }
 
-export function CardArt({ id, language }: { id: CardId | 'more'; language: Language }) {
-  const { art, mirror } = picture(id, language);
+export function CardArt({ id, language, phone = false }: { id: CardId | 'more'; language: Language; phone?: boolean }) {
+  const { art, mirror } = picture(id, language, phone);
   return <span className="qa-art" aria-hidden="true"><svg viewBox="0 0 352 108" direction="ltr" focusable="false" style={mirror ? { transform: 'scaleX(-1)' } : undefined}>{art}</svg></span>;
 }

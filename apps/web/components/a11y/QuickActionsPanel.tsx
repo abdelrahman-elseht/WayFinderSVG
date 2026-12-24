@@ -32,18 +32,18 @@ const CARDS: Record<CardId, { icon: LucideIcon; name: A11yStringKey; text: A11yS
 const PICK_NAMES = ['red', 'green', 'blue', 'all'] as const;
 
 function Card({ id, ctx }: { id: CardId; ctx: PanelContext }) {
-  const { language, cards } = ctx; const x = a11yStrings[language];
+  const { language, cards, phone } = ctx; const x = a11yStrings[language];
   const on = cards.on.includes(id); const { icon: Icon } = CARDS[id];
-  const name = x[CARDS[id].name]; const text = x[CARDS[id].text];
+  const name = x[CARDS[id].name]; const text = x[id === 'wheelchair' && phone ? 'cardWheelchairPhone' : CARDS[id].text];
   const root = useRef<HTMLDivElement>(null);
   const toggle = () => {
-    a11yStore.toggleCard(id); announce(`${name}: ${on ? x.off : x.on}`);
+    a11yStore.toggleCard(id, phone); announce(`${name}: ${on ? x.off : x.on}`);
     // The wheelchair card shrinks the panel into the Low reach strip: the card just pressed stays in view.
     window.requestAnimationFrame(() => root.current?.scrollIntoView?.({ block: 'nearest' }));
   };
   return <div ref={root} className="qa-card" data-card={id} data-on={on}>
     <button type="button" className="qa-card-hit" aria-pressed={on} aria-labelledby={`qa-n-${id}`} aria-describedby={`qa-d-${id}`} onClick={toggle} />
-    <CardArt id={id} language={language} />
+    <CardArt id={id} language={language} phone={phone} />
     <span className="qa-card-name"><Icon className="qa-card-icon" aria-hidden="true" /><strong id={`qa-n-${id}`}><SignLabel text={name} /></strong><span className="qa-tick" aria-hidden="true">{on && <Check />}</span></span>
     <div className="qa-card-text">
       {id === 'colours' && on
@@ -60,7 +60,7 @@ export default function QuickActionsPanel({ ctx, onLanguage, onClose, onResetAll
   const x = a11yStrings[language];
   const panel = useRef<HTMLDivElement>(null);
   const [more, setMore] = useState(false);
-  // A lift rule without a setting of its own (Low reach switched off by hand) is still an option that is on.
+  // A lift rule without a setting of its own (a screen in the hand) is still an option that is on.
   const count = activeCount(settings) + (cards.on.includes('wheelchair') && !settings.lowReach ? 1 : 0);
   useEffect(() => {
     panel.current?.querySelector<HTMLElement>('.qa-done')?.focus({ preventScroll: true });
