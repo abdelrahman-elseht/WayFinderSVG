@@ -27,6 +27,7 @@ import { RouteScrubber, type ScrubberHandle } from './RouteScrubber';
 import { RouteCaptions } from './RouteCaptions';
 import { FloorSwitch } from './FloorSwitch';
 import './quick/quick-narrow.css';
+import './quick/side-layout.css';
 import { useHandheld } from './phone/useHandheld';
 import { WheelchairButton } from './a11y/WheelchairButton';
 import { FloorChangeNotice } from './FloorChangeNotice';

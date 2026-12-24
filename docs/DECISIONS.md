@@ -428,3 +428,10 @@ User decision: a separate branch, `claude/academy-new-design`, built on `opt/opt
 - The card stands at the bottom, full width: picture, name, one floor line with "More", then Go there, Listen and Start from there in one row (they wrap with large text). The description and route notes show under More, and a closed card still says "Route note available"; the card then grows up to the search bar and scrolls. Listen opens More as before.
 - The quick bar is hidden while it is open; floors, wheelchair button, Accessibility and reset stand above it, and step aside when it is too tall.
 - A picked place does not pull the map off the whole-building view; the name pill marks its block, and the map is framed above the card.
+
+## D-academy-8 - A phone on its side: one screen, the card at the side (academy version of D177, 2026-12-24, the user's choice)
+
+Wider than 600 px, at most 500 px high, with a finger; not Low reach. Every other size is unchanged.
+- The page is one screen high. Header and search bar are compact. Floors, the quick bar, then wheelchair above Accessibility stand along the map's bottom; each quick button keeps the width of one of its choices.
+- The place card is the D-academy-7 sheet at the inline end; the quick bar hides while it is open. The route card is a panel at the same side, with "All steps" inside it; at 720 px or less the main button's word goes under its icon.
+- Forced colours: "Go there" and the Low reach main button are readable.

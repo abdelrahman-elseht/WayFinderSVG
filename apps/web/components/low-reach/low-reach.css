@@ -190,7 +190,7 @@
 @media(prefers-reduced-motion:reduce){.lr-btn,.lr-tile,.lr-toggle{transition:none}:is(.lr-btn,.lr-tile):active:not(:disabled){scale:none}}
 @media(forced-colors:active){
   .lr-strip,.lr-toggle,.lr-btn,.lr-tile,.lr-search,.lr-accessible{background:Canvas;color:CanvasText;border:1px solid CanvasText;forced-color-adjust:auto}
-  .lr-btn.lr-primary{background:Highlight;color:HighlightText;border-color:Highlight}
+  .lr-btn.lr-primary{forced-color-adjust:none;background:Highlight;color:HighlightText;border-color:Highlight}
   .wayfinding-app[data-low-reach] :is(.qa-button,.quick-button,.directory-room,.cat-tab,.cat-children button){border:1px solid ButtonText}
   .lr-list .directory-room[data-highlight]{outline-color:Highlight}
 }

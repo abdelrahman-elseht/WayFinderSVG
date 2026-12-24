@@ -114,7 +114,8 @@
   .rp-card{background:Canvas;color:CanvasText}
   .rp-hero::after,.rp-head{background:none}
   .rp-round,.rp-btn,.rp-act{background:ButtonFace;color:ButtonText;border:2px solid ButtonText}
-  .rp-go,.rp-act[data-on]{background:Highlight;color:HighlightText;border-color:Highlight}
+  /* adjust none: otherwise the browser paints its own block behind the words and hides them (the colours here are the system's). */
+  .rp-go,.rp-act[data-on]{forced-color-adjust:none;background:Highlight;color:HighlightText;border-color:Highlight}
   .room-popup-pill{--rp-pill-bg:Canvas;color:CanvasText;border:2px solid CanvasText}
   .rp-badge{background:CanvasText;color:Canvas}
 }

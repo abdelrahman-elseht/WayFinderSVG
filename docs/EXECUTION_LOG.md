@@ -138,3 +138,7 @@ Branch `opt/optimisation01-search-labels`. Decision record: D061.
 - Ported to the academy edition (D-academy-7); it has no gallery, offers, closures or phone page. One addition: the name pill is measured again when its width changes, because here its first measure came out too small and it ran off a 360 px screen.
 - Production build at 390x844 and 360x640, English and Arabic, largest text; 768x1024 and 1366x768 keep the floating card. Not checked: a real phone, a screen reader, forced colours, no WebGL.
 - With the largest text the sheet scrolls inside.
+
+## Phone on its side - 24 December 2026
+- Ported to the academy edition (D-academy-8). Differences: no phone page; the quick bar is one row of two pairs, so there is no row counting and each button has a set width.
+- Production build at 844x390, 667x375 and 932x430, English and Arabic, largest text at 844x390: page height equals screen height, no overlaps. Forced colours at 1366x768 with a card open. Not checked: a real phone, a screen reader, no WebGL, pixel comparison of other sizes.

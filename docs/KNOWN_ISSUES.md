@@ -200,11 +200,7 @@ omit that connector.
 - Roof text is laid out for the default direction: turned about 90 degrees it reads sideways.
 - Not checked on real touch hardware.
 
-## Phone on its side
-
-- A phone on its side (for example 844x390) counts as in the hand but is wider than 800 px, so it gets the wide layout: the page is taller than the screen and scrolls, and there is a gap where the Low reach button was (D-academy-6). Nothing overlaps.
-
 ## Place sheet (D-academy-7)
 
 - With the largest text on a 360x640 screen, Listen, Start from there and the lift or escalator choices are reached by scrolling the place card.
-- In forced colours the "Go there" text of the place card is likely unreadable on every screen size, as in the main version (the rules are the same; not checked here).
+- On a phone held sideways, the lift or escalator question is taller than the panel in Arabic: its access note, Listen and Start from there are reached by scrolling the card; with the largest text "Go there" is too (D-academy-8).
