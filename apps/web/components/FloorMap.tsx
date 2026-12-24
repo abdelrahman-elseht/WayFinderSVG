@@ -245,8 +245,13 @@ function Scene(props: Props & { free: Area | null }) {
     const offset = offsetAt(azimuth);
     controls.current?.target.set(x, 0, z); camera.position.copy(offset).add(new THREE.Vector3(x, 0, z)); camera.lookAt(x, 0, z); controls.current?.update();
   }, [selectedId, camera, center, routeFrame, fit]);
+  // D174: whether the visitor has moved, zoomed or turned the map, as an attribute on the app for the "whole map" button: no React state.
+  const moveFrom = useRef('');
+  const viewKey = () => { const target = controls.current?.target; return target ? [(camera as THREE.OrthographicCamera).zoom, target.x, target.z, azimuthNow()].map(value => value.toFixed(2)).join() : ''; };
+  const markMoved = (moved: boolean) => { gl.domElement?.closest('.wayfinding-app')?.toggleAttribute('data-map-moved', moved); };
   const resetSeen = useRef(reset);
   useEffect(() => {
+    if (resetSeen.current !== reset) markMoved(false);
     controls.current?.target.set(fit.x, 0, fit.z); camera.position.copy(CAMERA_OFFSET).add(new THREE.Vector3(fit.x, 0, fit.z)); camera.lookAt(fit.x, 0, fit.z);
     // A reset is exactly the default view, also in scale (a turn may have refitted it). Not on mount.
     if (resetSeen.current !== reset && !routeFrame) {
@@ -327,7 +332,7 @@ function Scene(props: Props & { free: Area | null }) {
     {props.popupBridge && <RoomPopupDriver bridge={props.popupBridge} rooms={popupPlaces} blocks={blocks} center={center} />}
     {followMounted && props.liveReveal && <Suspense fallback={null}><FollowCamera active={followActive} frame={area} zoomScale={followZoom} visual={props.visualRoute} liveReveal={props.liveReveal} tip={routeTip} center={center} blocks={blocks} floorId={floor.id} popup={props.popupBridge} onSettled={settleFollow} /></Suspense>}
     {props.padBridge && <PadCamera bridge={props.padBridge} controls={controls} center={center} width={width} depth={depth} cameraOffset={CAMERA_OFFSET} disabled={followMounted} />}
-    <OrbitControls ref={controls} enabled={!followMounted} minPolarAngle={POLAR_ANGLE} maxPolarAngle={POLAR_ANGLE} enableDamping={false} minZoom={minZoom} maxZoom={MAP_MAX_ZOOM} mouseButtons={{ LEFT: THREE.MOUSE.PAN, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.ROTATE }} touches={{ ONE: THREE.TOUCH.PAN, TWO: THREE.TOUCH.DOLLY_PAN }} />
+    <OrbitControls ref={controls} onStart={() => { moveFrom.current = viewKey(); }} onEnd={() => { if (moveFrom.current && viewKey() !== moveFrom.current) markMoved(true); moveFrom.current = ''; }} enabled={!followMounted} minPolarAngle={POLAR_ANGLE} maxPolarAngle={POLAR_ANGLE} enableDamping={false} minZoom={minZoom} maxZoom={MAP_MAX_ZOOM} mouseButtons={{ LEFT: THREE.MOUSE.PAN, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.ROTATE }} touches={{ ONE: THREE.TOUCH.PAN, TWO: THREE.TOUCH.DOLLY_PAN }} />
     <PinchGuard controls={controls} />
     <MapTurn controls={controls} framing={framing} turn={props.turn ?? 0} reset={reset} reducedMotion={props.reducedMotion ?? false} disabled={followMounted} minPinchGap={PINCH_MIN_GAP} />
     <FollowZoomInput enabled={followMounted} scale={followZoom} onChange={invalidate} />

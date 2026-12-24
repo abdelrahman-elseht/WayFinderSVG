@@ -103,10 +103,11 @@ it('with the wheelchair card on, a route to another floor takes the lift without
   mount([]); wheelchair(); goTo(F31);
   // Low reach is on with the card, so the route stands in the strip.
   await waitFor(() => expect(screen.getByTestId('low-reach-strip')).toBeTruthy());
-  act(() => { a11yStore.set({ lowReach: false }); }); await onRoute();
+  // Closing Low reach also takes the card off (D175).
+  act(() => { a11yStore.set({ lowReach: false }); }); expect(a11yStore.getCards().on).not.toContain('wheelchair'); await onRoute();
   expect(screen.queryByTestId('way-choice')).toBeNull();
   expect(screen.getByTestId('route-card').textContent).toMatch(/elevator|lift/i); expect(screen.getByTestId('route-card').textContent).not.toMatch(/escalator/i);
-  wheelchair(); await onRoute(); expect(screen.queryByTestId('way-choice')).toBeNull();
+  wheelchair(); act(() => { a11yStore.toggleCard('wheelchair'); }); await onRoute(); expect(screen.queryByTestId('way-choice')).toBeNull();
 });
 
 it('Low reach alone still asks lift or escalator', async () => {
@@ -115,7 +116,7 @@ it('Low reach alone still asks lift or escalator', async () => {
 });
 
 it('with the wheelchair card on and the lifts closed, says the lift is closed and never offers the escalator instead', async () => {
-  mount([lift(4), lift(5)]); wheelchair(); act(() => { a11yStore.set({ lowReach: false }); }); goTo(F31);
+  mount([lift(4), lift(5)]); act(() => { a11yStore.toggleCard('wheelchair', true); }); goTo(F31); // as on a phone: the lift rule without Low reach (D175)
   const dialog = await screen.findByTestId('closure-dialog'); expect(dialog.textContent).toContain('The lift is closed because of maintenance');
   expect(screen.queryByTestId('way-choice')).toBeNull();
   expect(screen.queryByTestId('route-card')?.className ?? '').not.toContain('ok');

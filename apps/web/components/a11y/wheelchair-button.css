@@ -1,0 +1,16 @@
+/* Owns: the look of the phone's wheelchair button and the sentence beside it (D175). Its place on the narrow kiosk page is in ../quick/quick-narrow.css. */
+.wc-button{position:absolute;bottom:var(--lr-g,12px);inset-inline-start:var(--lr-g,12px);z-index:var(--qa-z-ui)}
+.wc-button button{display:grid;place-items:center;width:52px;height:52px;padding:0;border:0;border-radius:var(--radius);background:var(--white);color:var(--brand-navy);box-shadow:var(--shadow);cursor:pointer;transition:background-color var(--sel-time),scale var(--sel-time)}
+.wc-button button svg{width:24px;height:24px}
+.wc-button button:active{scale:var(--sel-scale)}
+.wc-button button[aria-pressed=true]{background:var(--sel);color:var(--white)}
+.wc-button button:focus-visible{outline:4px solid var(--qa-focus);outline-offset:2px}
+@media(hover:hover){.wc-button button:not([aria-pressed=true]):hover{background:var(--brand-soft)}}
+.wc-said{position:absolute;top:50%;translate:0 -50%;inset-inline-start:calc(100% + 8px);width:max-content;max-width:min(230px,60vw);padding:8px 12px;border-radius:var(--radius);background:var(--brand-navy);color:var(--white);font-family:var(--font-ui);font-size:calc(14px * var(--a11y-text,1));font-weight:600;line-height:1.35;pointer-events:none}
+/* The phone page: above its Accessibility button. */
+.wayfinding-app[data-phone] .wc-button{inset-inline-start:10px;bottom:66px}
+.wayfinding-app[data-phone] .wc-button button{width:48px;height:48px;border-radius:50%}
+@media(prefers-reduced-motion:reduce){.wc-button button{transition:none}.wc-button button:active{scale:none}}
+[data-a11y-contrast=high] .wc-button button{border:2px solid var(--qa-hc-fg);background:var(--qa-hc-bg);color:var(--qa-hc-fg)}
+[data-a11y-contrast=high] .wc-button button[aria-pressed=true]{background:var(--qa-hc-fg);color:var(--qa-hc-bg)}
+@media(forced-colors:active){.wc-button button{border:2px solid ButtonText}.wc-button button[aria-pressed=true]{forced-color-adjust:none;background:Highlight;color:HighlightText}}

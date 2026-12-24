@@ -43,7 +43,7 @@ function Card({ id, ctx }: { id: CardId; ctx: PanelContext }) {
   };
   return <div ref={root} className="qa-card" data-card={id} data-on={on}>
     <button type="button" className="qa-card-hit" aria-pressed={on} aria-labelledby={`qa-n-${id}`} aria-describedby={`qa-d-${id}`} onClick={toggle} />
-    <CardArt id={id} language={language} />
+    <CardArt id={id} language={language} phone={phone} />
     <span className="qa-card-name"><Icon className="qa-card-icon" aria-hidden="true" /><strong id={`qa-n-${id}`}><SignLabel text={name} /></strong><span className="qa-tick" aria-hidden="true">{on && <Check />}</span></span>
     <div className="qa-card-text">
       {id === 'colours' && on

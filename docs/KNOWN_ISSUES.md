@@ -405,3 +405,7 @@ What is built is described in `docs/mall/`. This list is what is missing, unprov
 - Only the "Turn the map" button refits the whole view. After a two-finger twist, a right-button drag or Low reach's turn buttons, part of the building can be off screen until the button is pressed, or the map is zoomed out or reset.
 - A route is not reframed when the map is turned while it shows (one framed after turning uses the turned direction).
 - Roof text is laid out for the default direction: turned about 90 degrees it reads sideways.
+
+## Narrow kiosk header
+
+- Prayer room has one type only, so there is no men's and women's pair for it (D174).

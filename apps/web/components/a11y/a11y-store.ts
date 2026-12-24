@@ -76,7 +76,7 @@ export const a11yStore = {
   set(patch: Partial<A11ySettings>) {
     const next = sanitizeA11y({ ...snapshot.settings, ...patch });
     if (keysEqual(next, snapshot.settings)) return;
-    const cards = handChange(snapshot.cards, (Object.keys(next) as (keyof A11ySettings)[]).filter(key => next[key] !== snapshot.settings[key]));
+    const cards = handChange(snapshot.cards, (Object.keys(next) as (keyof A11ySettings)[]).filter(key => next[key] !== snapshot.settings[key]), next);
     if (cards !== snapshot.cards) writeCards(cards);
     snapshot = { ...snapshot, settings: next, cards };
     refreshTheme(next); writeStored(next); emit();

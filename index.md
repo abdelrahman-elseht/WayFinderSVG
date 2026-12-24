@@ -64,3 +64,5 @@ Where things are in this repository. One line each. Start here, then open only w
 | `ROUTE_SMOOTHING.md`, `navigation-v2/` | Route drawing and graph work |
 | `navigation-editor-admin.md` | The `/admin` path editor |
 | `handoffs/`, `research/` | Past handoffs and research |
+- [quick-narrow.css](apps/web/components/quick/quick-narrow.css): narrow kiosk screen's buttons (D174); test [quick-narrow.test.tsx](tests/integration/quick-narrow.test.tsx)
+- [WheelchairButton.tsx](apps/web/components/a11y/WheelchairButton.tsx) and [useHandheld.ts](apps/web/components/phone/useHandheld.ts): the phone's wheelchair button, no Low reach in the hand (D174, D175); test [low-reach-in-hand.test.tsx](tests/integration/low-reach-in-hand.test.tsx)

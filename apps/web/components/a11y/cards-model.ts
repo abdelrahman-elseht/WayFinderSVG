@@ -61,8 +61,10 @@ export function pickColour(cards: CardsState, settings: A11ySettings, pick: Colo
   return { cards: { ...cards, pick, before: { colour: settings.colour, ...cards.before } }, patch: { colour: pick } };
 }
 
-/** The visitor changed these settings by hand: no card holds them any more. */
-export function handChange(cards: CardsState, keys: readonly (keyof A11ySettings)[]): CardsState {
+/** The visitor changed these settings by hand: no card holds them any more. Closing Low reach also takes the wheelchair card off (D175), so a card
+    that is on always means what it says. `next` is the settings after the change. */
+export function handChange(cards: CardsState, keys: readonly (keyof A11ySettings)[], next?: A11ySettings): CardsState {
+  if (keys.includes('lowReach') && next && !next.lowReach && cards.on.includes('wheelchair')) cards = { ...cards, on: cards.on.filter(id => id !== 'wheelchair') };
   if (!keys.some(key => key in cards.before)) return cards;
   const before = { ...cards.before };
   for (const key of keys) delete before[key];

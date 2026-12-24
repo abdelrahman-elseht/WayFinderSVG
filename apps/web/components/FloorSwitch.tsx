@@ -11,8 +11,11 @@ export interface FloorSwitchOption { id: string; name: string }
 /** "Ground Floor" reads "Ground", "الدور الأرضي" reads "الأرضي"; any other name stays whole. */
 export const shortFloorName = (name: string) => name.replace(/\s+floor$/i, '').replace(/^(الدور|الطابق)\s+/, '');
 
+/** The narrow screen's vertical switch (D174): "G" for the ground floor, the number for the others. Ids of another form keep the short name. */
+export const floorCode = (id: string, name: string) => id === 'GF' ? 'G' : /^0\d$/.test(id) ? String(Number(id)) : shortFloorName(name);
+
 export function FloorSwitch({ language, floors, floorId, onChange }: { language: Language; floors: readonly FloorSwitchOption[]; floorId: string; onChange: (floorId: string) => void }) {
   return <div className="map-floor-switch" role="group" aria-label={t(language, 'floor')} data-testid="floor-switch">
-    {floors.map(floor => <button key={floor.id} type="button" className="floor-choice" aria-label={floor.name} aria-pressed={floor.id === floorId} data-testid={`floor-${floor.id}`} onClick={() => { if (floor.id !== floorId) onChange(floor.id); }}><SignLabel text={shortFloorName(floor.name)} language={language} /></button>)}
+    {floors.map(floor => <button key={floor.id} type="button" className="floor-choice" aria-label={floor.name} aria-pressed={floor.id === floorId} data-short={floorCode(floor.id, floor.name)} data-testid={`floor-${floor.id}`} onClick={() => { if (floor.id !== floorId) onChange(floor.id); }}><SignLabel text={shortFloorName(floor.name)} language={language} /></button>)}
   </div>;
 }

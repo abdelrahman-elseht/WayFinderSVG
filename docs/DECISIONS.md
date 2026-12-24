@@ -772,7 +772,7 @@ Changed after the first review:
 
 - The panel is "What would help you?": Done, the language switch, a row with text size, voice and directions as text, seven cards (wheelchair, pale colours, mix up colours, bright light, can hardly see, hard to hear, simpler) and "More options" with every other setting. Cards use existing modes only.
 - Several cards can be on. Pale colours plus bright light is the dark mode; "can hardly see" wins the colours over both. Turning a card off undoes only what it set; a change made by hand stays (`a11y/cards-model.ts`).
-- Lift rule: with the wheelchair card on, a route between floors takes the lift without asking (`liftOnly` in `lib/journey.ts`, so the page, nearest place and similar places agree). A closed or unmapped lift is said; the escalator is never used instead. Low reach alone does not turn the rule on. On a phone the card is only the lift rule. No wheelchair-accessibility claim is made; the partial-route note stays.
+- Lift rule: with the wheelchair card on, a route between floors takes the lift without asking (`liftOnly` in `lib/journey.ts`, so the page, nearest place and similar places agree). A closed or unmapped lift is said; the escalator is never used instead. Low reach alone does not turn the rule on. On a phone the card is only the lift rule. No wheelchair-accessibility claim is made; the partial-route note stays. Closing Low reach takes the card off: see D175.
 - A chosen or hovered card is the dark blue (`--sel`), flat, smaller when pressed.
 
 ## D166 - The staff pages: a side menu and three numbered steps, starting with Shops and Rooms (2026-12-23)
@@ -864,3 +864,16 @@ Points (D166): choose (floor, type filter; points visitors cannot reach are list
 - Low reach's turn buttons lose the 60 degree limit: its reason was upside-down names.
 - The "Turn the map" button refits: while the whole building is in view (no own zoom or pan, no route or chosen room) the eased step also sets the zoom and centre of the default view seen from the new direction (same free area and margin, `homeView` in `map-render/mapTurn.ts`). It fills the free part, so on a tall screen the building grows when turned upright (user, 2026-12-24). A twist or right-button drag never zooms, and a press after one still refits (`onlyTurned`: up to 10% of finger wobble). Otherwise the button only turns. Floor changes and +/- go on from what is on screen; Reset gives the default view. Low reach's turn buttons only turn.
 - A press that travelled more than 10 px is a drag and chooses nothing.
+
+## D174 - Narrow screens: one quick bar, pairs behind one button (2026-12-24, the user's choice)
+
+Kiosk page at 800 px wide or less; not Low reach, `/r` or the route screen.
+- One white bar. A quick kind with two published types (toilets men/women, security/information; `QUICK_KINDS`) is one button whose two choices open above it. Up to 4 buttons in one row, 5-6 in rows of 3, 7-8 in rows of 4. The data allows 6, so there is no "More".
+- Above the bar: the floor switch upright at the inline start (G, 1, 2; G lowest), Accessibility alone at the inline end. Low reach does not exist on a screen in the hand (600 px wide or less, or a phone on its side): it brings a big screen's top within reach (the user, 2026-12-24). The wheelchair card stays and means "always by lift"; zoom without a pinch is "Map zoom" in the panel. From 601 to 800 px the button is not shown, but the wheelchair card starts Low reach.
+- Zoom, turn and reset are not shown; the keyboard still reaches them. The reset button alone shows above Accessibility once the visitor has moved, zoomed or turned the map.
+- The route screen follows the same places: the card alone at the bottom with its buttons in one row, the floors (Whole map) and Accessibility above it; both step aside while the list of steps is open. The "Going to ... Floor" message is smaller there, and the header's reset button is its icon with the name kept for screen readers.
+
+## D175 - The wheelchair choice and Low reach end together; the phone's wheelchair button (2026-12-24, the user's choice)
+
+- Kiosk: the wheelchair card turns Low reach on; closing Low reach (its "Full screen" button or the switch in the panel) also takes the card off. A card that is on always means "always by lift", without the lift or escalator question. This replaces the earlier rule that the lift rule stayed after Low reach was closed. Low reach alone still never sets the lift rule.
+- A screen in the hand (D174, and the phone page `/r`): a wheelchair button is always on the map, above Accessibility. One tap turns the same card on, another off, and a short sentence says so.

@@ -46,6 +46,13 @@ const choices = () => [...(screen.queryAllByTestId('quick-ask')[0]?.querySelecto
 const destination = () => (screen.getByTestId('destination-select') as HTMLSelectElement).value;
 
 describe('quick buttons and the shown floor', () => {
+  it('marks the map as moved by the zoom button, and the reset button clears the mark (D174)', async () => {
+    mount(); const app = document.querySelector('.wayfinding-app')!;
+    await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Zoom in' })); });
+    expect(app.hasAttribute('data-map-moved')).toBe(true);
+    await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Reset map view' })); });
+    expect(app.hasAttribute('data-map-moved')).toBe(false);
+  });
   for (const floor of ['GF', '01', '02']) {
     it(`goes to the toilet of shown floor ${floor}, with no question`, async () => {
       mount(); if (floor !== 'GF') await press(`floor-${floor}`);

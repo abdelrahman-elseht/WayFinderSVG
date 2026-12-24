@@ -206,3 +206,7 @@ Branch `opt/optimisation01-search-labels`. Decision record: D061.
 - Decisions D172 (lab groups) and D173 (turning). Checked in a production build: 1366x768 English, 1080x1920 Arabic, phone 390x844; floor and language change while turned, reset, reduced motion, after a route.
 - The "Going to ... Floor" message is one group above the route card: the same gaps between title, hint, arrow and card on every screen (the hint ran into the title on sideways screens).
 - Not checked: real touch hardware.
+
+## Narrow screen buttons - 24 December 2026
+- D174. Production build at 390x844 and 360x640, English and Arabic; 1366x768 and 1080x1920 home identical to the previous commit. Rows of 6 and 8 were checked by adding buttons in the page, not from data. Not checked: a real phone, touch pinch and twist, a screen reader, forced colours.
+- D175: the phone's wheelchair button and the end of the wheelchair card with Low reach. In a browser: button on = no lift or escalator question, off = the question; on a kiosk, card on, then "Full screen" = card off and the question back. `closures-visitor.test.tsx` set up "lift rule without Low reach" by closing Low reach, which D175 ends; it now sets it as a phone does, with the same checks.

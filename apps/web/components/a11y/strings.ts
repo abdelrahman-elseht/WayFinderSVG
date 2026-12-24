@@ -6,7 +6,7 @@ import type { Language } from '@wayfinding/map-engine';
 const en = {
   title: 'What would help you?', lead: 'Tap what fits you and the screen sets itself up. You can choose more than one.', done: 'Done',
   directions: 'Directions as text', more: 'More options', moreText: 'Rarely needed: letter spacing, a reading line, speech speed.',
-  cardWheelchair: 'I use a wheelchair', cardWheelchairText: 'Buttons move down within reach. Changing floor is always by lift.', cardWheelchairPhone: 'Changing floor is always by lift.',
+  cardWheelchair: 'I use a wheelchair', cardWheelchairText: 'Buttons move down within reach. Changing floor is always by lift.', cardWheelchairPhone: 'Changing floor is always by lift.', wheelchairOff: 'Lift only is off.',
   cardPale: 'I miss pale colours', cardPaleText: 'Weak contrast. Text turns black on white, with clear edges.',
   cardColours: 'I mix up colours', cardColoursText: 'The map and route change to colours you can tell apart.', ask: 'Which are hard to tell apart?', red: 'Red', green: 'Green', blue: 'Blue', all: 'All',
   cardLight: 'Bright light bothers me', cardLightText: 'The screen turns dark and nothing moves.',
@@ -37,7 +37,7 @@ type Strings = typeof en;
 const ar: Strings = {
   title: 'ما الذي يساعدك؟', lead: 'اضغط على ما يناسبك وستضبط الشاشة نفسها. يمكنك اختيار أكثر من واحد.', done: 'تم',
   directions: 'الإرشادات كنص', more: 'خيارات أخرى', moreText: 'نادرة الاستخدام: المسافات وخط القراءة وسرعة الصوت.',
-  cardWheelchair: 'أستخدم كرسيًا متحركًا', cardWheelchairText: 'تنزل الأزرار لتصل إليها، والانتقال بين الأدوار دائمًا بالمصعد.', cardWheelchairPhone: 'الانتقال بين الأدوار دائمًا بالمصعد.',
+  cardWheelchair: 'أستخدم كرسيًا متحركًا', cardWheelchairText: 'تنزل الأزرار لتصل إليها، والانتقال بين الأدوار دائمًا بالمصعد.', cardWheelchairPhone: 'الانتقال بين الأدوار دائمًا بالمصعد.', wheelchairOff: 'تم إيقاف خيار المصعد فقط.',
   cardPale: 'لا أرى الألوان الباهتة', cardPaleText: 'ضعف التباين. يصبح النص أسود على أبيض بحدود واضحة.',
   cardColours: 'أخلط بين الألوان', cardColoursText: 'تتغير الخريطة والمسار إلى ألوان تميّز بينها.', ask: 'أي الألوان يصعب التمييز بينها؟', red: 'الأحمر', green: 'الأخضر', blue: 'الأزرق', all: 'الكل',
   cardLight: 'يزعجني الضوء الساطع', cardLightText: 'تصبح الشاشة داكنة وبدون حركة.',
