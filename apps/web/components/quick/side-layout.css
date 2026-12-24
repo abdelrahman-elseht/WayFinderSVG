@@ -1,0 +1,103 @@
+/* Owns: the kiosk page on a screen in the hand held sideways (D177): the page is exactly one screen high, a compact header and search bar, the
+   floors, quick bar and two buttons in one line along the map's bottom, and the place card and route card as a panel at the inline end with the map
+   in the rest. The narrow screen's rules (quick-narrow.css, place-sheet.css) apply here too; this file only moves what a short wide screen needs.
+   Does not own: what the controls do, the sheet flag and its measuring (../room-popup/RoomPopup.tsx), the phone page (../phone/phone.css).
+   `:not(#_,…)` keeps off the phone page and Low reach, and the id gives weight: these rules come after the narrow ones whatever order the files load in. */
+@media(min-width:601px) and (max-height:500px) and (pointer:coarse){
+  html .wayfinding-app:not(#_,[data-phone],[data-low-reach]){--side-w:clamp(320px,40vw,340px);--side-taken:0px;--touch:44px;--bar-h:48px;--bar-gap:8px;--pic:40px;--pic-w:60px;--pic-h:48px;--row-fs:16px;--meta-fs:13px;--panel-gap:6px;--tile-w:250px;
+    height:100dvh;min-height:0;overflow:hidden;
+    --nb-above:var(--nb-g);--bottom-h:calc(var(--nb-g) * 2 + var(--nb-bar))}
+  html .wayfinding-app:not(#_,[data-phone],[data-low-reach]) .main-layout{flex:1;min-height:0;overflow:hidden}
+  html .wayfinding-app:not(#_,[data-phone],[data-low-reach]) .map-workspace{min-height:0;--nb-above:var(--nb-g)}
+
+  /* One compact row of header. */
+  html .wayfinding-app:not(#_,[data-phone],[data-low-reach]) .app-header{flex:none;flex-wrap:nowrap;min-height:48px;padding-block:2px;padding-inline:max(12px,env(safe-area-inset-left)) max(12px,env(safe-area-inset-right));gap:8px}
+  html .wayfinding-app:not(#_,[data-phone],[data-low-reach]) .app-header .brand small{display:none}
+  html .wayfinding-app:not(#_,[data-phone],[data-low-reach]) .app-header .brand-icon{width:30px;height:34px}
+  html .wayfinding-app:not(#_,[data-phone],[data-low-reach]) .app-header .header-actions{flex:none;flex-wrap:nowrap}
+  html .wayfinding-app:not(#_,[data-phone],[data-low-reach]) .app-header :is(.lang-choice,.header-audio,.reset-kiosk){min-height:40px}
+  html[data-a11y-text] .wayfinding-app:not(#_,[data-phone],[data-low-reach]) .app-header{zoom:min(var(--a11y-text),1.2)}
+
+  /* The search bar and the open list. */
+  html .wayfinding-app:not(#_,[data-phone],[data-low-reach]) .search-bar{min-height:var(--bar-h);padding:2px}
+  html .wayfinding-app:not(#_,[data-phone],[data-low-reach]) :is(.search-open,.search-all){min-height:44px}
+  html .wayfinding-app:not(#_,[data-phone],[data-low-reach]) .search-layer[data-open]{--panel-bottom:var(--nb-g);inset-inline-end:calc(var(--nb-tile) + var(--nb-pad) * 2 + var(--nb-g) * 2)}
+  html .wayfinding-app:not(#_,[data-phone],[data-low-reach]) .place-panel{padding:var(--panel-gap)}
+  /* One line in the field: the panel is wide, the height is what is short. */
+  html .wayfinding-app:not(#_,[data-phone],[data-low-reach]) .place-panel .search-box{flex-wrap:nowrap}
+  html .wayfinding-app:not(#_,[data-phone],[data-low-reach]) .place-panel .search-box input{flex:1 1 0}
+  html .wayfinding-app:not(#_,[data-phone],[data-low-reach]) .place-panel .floor-drop{order:0;flex-basis:auto}
+
+  /* The bottom line: floors (a row) at the inline start, the quick bar between, the two buttons stacked at the inline end. */
+  html .wayfinding-app:not(#_,[data-phone],[data-low-reach]) .map-bottom-row{flex-direction:row;align-items:flex-end;padding-inline:var(--nb-g);gap:0}
+  html .wayfinding-app:not(#_,[data-phone],[data-low-reach]) .route-dock{flex:1;align-self:flex-end;min-width:0}
+  html .wayfinding-app:not(#_,[data-phone],[data-low-reach]) .map-floor-switch{order:-1;flex-direction:row;align-self:flex-end}
+  html .wayfinding-app:not(#_,[data-phone],[data-low-reach]) .quick-wide{display:none}
+  html .wayfinding-app:not(#_,[data-phone],[data-low-reach]) .quick-phone{display:flex;justify-content:center;inset-inline:calc(var(--nb-tile) * 3 + var(--nb-pad) * 4 + var(--nb-g) * 2) calc(var(--nb-tile) + var(--nb-pad) * 2 + var(--nb-g) * 2)}
+  html .wayfinding-app:not(#_,[data-phone],[data-low-reach]) .quick-places[data-bar]:not(.quick-question){flex:0 1 auto}
+  html .wayfinding-app:not(#_,[data-phone],[data-low-reach]) .map-canvas :is(.map-free,.map-fallback,.map-loading){top:calc(var(--bar-h) + var(--bar-gap) * 2);bottom:var(--bottom-h);inset-inline:0}
+
+  /* A place or a route: the panel takes the inline end, the rest is the map with its floors and buttons. */
+  html .wayfinding-app:not(#_,[data-phone],[data-low-reach]) .map-workspace:has(>.room-popup[data-sheet]),html .wayfinding-app[data-route-screen]:not(#_,[data-phone],[data-low-reach]) .map-workspace{--side-taken:var(--side-w)}
+  html .wayfinding-app:not(#_,[data-phone],[data-low-reach]) .map-workspace:has(>.room-popup[data-sheet]) .quick-phone{display:none}
+  html .wayfinding-app:not(#_,[data-phone],[data-low-reach]) :is(.qa-button,.wc-button){inset-inline:auto calc(var(--side-taken) + var(--nb-g))}
+  html .wayfinding-app:not(#_,[data-phone],[data-low-reach]) .map-control-stack{inset-inline:auto calc(var(--side-taken) + var(--nb-g))}
+  html .wayfinding-app:not(#_,[data-phone],[data-low-reach]) .main-layout:has(.room-popup[data-sheet]) .search-layer:not([data-open]){inset-inline-end:calc(var(--side-w) + var(--bar-gap))}
+  html .wayfinding-app:not(#_,[data-phone],[data-low-reach]) .map-workspace:has(>.room-popup[data-sheet]) .map-canvas :is(.map-free,.map-fallback,.map-loading){inset-block:calc(var(--bar-h) + var(--bar-gap) * 2) calc(var(--nb-tile) + var(--nb-pad) * 2 + var(--nb-g) * 2);inset-inline:0 var(--side-w)}
+
+  /* The place card (D176's sheet) standing at the side. */
+  html .wayfinding-app:not(#_,[data-phone],[data-low-reach]) .room-popup[data-sheet]{--sheet-hero:116px;--sheet-way-pic:28px;--sheet-go:6em;--sheet-act:4.2em;--sheet-text-min:3em;top:0;bottom:0;inset-inline:auto 0;width:var(--side-w)}
+  html .wayfinding-app:not(#_,[data-phone],[data-low-reach]) .room-popup[data-sheet] :is(.room-popup-card,.room-popup-plate){height:100%}
+  html .wayfinding-app:not(#_,[data-phone],[data-low-reach]) .room-popup[data-sheet] .room-popup-plate{border-radius:0;border:0;border-inline-start:1px solid var(--line)}
+  html .wayfinding-app:not(#_,[data-phone],[data-low-reach]) .room-popup[data-sheet] .rp-card{height:calc(var(--popup-max-h,100dvh) / var(--rp-zoom));border-radius:0}
+  html .wayfinding-app:not(#_,[data-phone],[data-low-reach]) .room-popup[data-sheet] .rp-hero{border-radius:0}
+
+  /* The route card: the progress line on top, the step (scrolls if it must), the three buttons at the bottom. */
+  html .wayfinding-app[data-route-screen]:not(#_,[data-phone],[data-low-reach]) .map-bottom-row{top:0;bottom:0;padding:0;align-items:stretch}
+  html .wayfinding-app[data-route-screen]:not(#_,[data-phone],[data-low-reach]) .map-floor-switch{margin:var(--nb-g)}
+  html .wayfinding-app[data-route-screen]:not(#_,[data-phone],[data-low-reach]) .route-dock{flex:none;align-self:stretch;width:var(--side-w);min-height:0;margin:0;margin-inline-start:auto;padding:var(--nb-g);box-sizing:border-box;justify-content:flex-end}
+  html .wayfinding-app[data-route-screen]:not(#_,[data-phone],[data-low-reach]) .route-card{--rc-pad:14;--rc-gap:16;--rc-fs-big:22;--rc-fs-next:15;--rc-fs-big-max:40;--rc-fs:15;--rc-fs-next-max:22;--rc-main-h:56;--rc-side-h:56;flex:1 1 0;min-height:0;width:100%}
+  html .wayfinding-app[data-route-screen]:not(#_,[data-phone],[data-low-reach]) .route-card:has(>.route-scrubber){padding-block-start:calc(var(--rc-touch) / 2)}
+  html .wayfinding-app[data-route-screen]:not(#_,[data-phone],[data-low-reach]) .route-card .route-scrubber{flex:none;padding-inline:calc(var(--rc-pad) * var(--rc-u))}
+  html .wayfinding-app[data-route-screen]:not(#_,[data-phone],[data-low-reach]) .route-card .scrubber-line{clip-path:none;border-radius:var(--radius)}
+  html .wayfinding-app[data-route-screen]:not(#_,[data-phone],[data-low-reach]) .route-main{flex:1 1 0;min-height:0;grid-template-columns:auto minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
+  html .wayfinding-app[data-route-screen]:not(#_,[data-phone],[data-low-reach]) .route-arrow{align-self:start}
+  html .wayfinding-app[data-route-screen]:not(#_,[data-phone],[data-low-reach]) .route-head{min-height:0;overflow-y:auto;overscroll-behavior:contain;justify-content:flex-start}
+  /* The card's height is fixed here, so no room is kept for the longest step: the one shown starts at the top. */
+  html .wayfinding-app[data-route-screen]:not(#_,[data-phone],[data-low-reach]) .route-card .route-sizer{display:none}
+  html .wayfinding-app[data-route-screen]:not(#_,[data-phone],[data-low-reach]) .route-buttons{grid-column:1/-1;flex-wrap:wrap;gap:var(--nb-pad)}
+  html .wayfinding-app[data-route-screen]:not(#_,[data-phone],[data-low-reach]) .route-card .route-main-button{flex:1 1 0;min-width:max-content}
+  /* Arabic's widest word there is long: icon over word, so three buttons stay on one line. */
+  html .wayfinding-app[data-route-screen]:not(#_,[data-phone],[data-low-reach]) .route-card[dir=rtl] .route-main-button{flex-direction:column;gap:2px;padding-inline:var(--nb-pad)}
+  html .wayfinding-app[data-route-screen]:not(#_,[data-phone],[data-low-reach]) .route-card .route-side{flex:0 1 72px;min-width:44px;padding-inline:var(--nb-pad)}
+  html .wayfinding-app[data-route-screen]:not(#_,[data-phone],[data-low-reach]) .route-all{flex:1 1 0;min-height:0;margin-block-start:0}
+  html .wayfinding-app[data-route-screen]:not(#_,[data-phone],[data-low-reach]) .route-all:not([hidden])~.route-main{flex:none;grid-template-rows:auto auto}
+  /* The list opens in the panel, not over the map: the map's controls stay. */
+  html .wayfinding-app[data-route-screen]:not(#_,[data-phone],[data-low-reach]) .map-workspace:has(.route-all:not([hidden])) :is(.map-floor-switch,.qa-button,.wc-button,.map-control-stack){visibility:visible}
+  html .wayfinding-app[data-route-screen]:not(#_,[data-phone],[data-low-reach]) .map-canvas :is(.map-free,.map-fallback,.map-loading){top:0;bottom:calc(var(--nb-tile) + var(--nb-pad) * 2 + var(--nb-g) * 2);inset-inline:0 var(--side-w)}
+
+  /* The floor change message stands on the map part, beside the card. */
+  html .wayfinding-app[data-floor-notice]:not(#_,[data-phone],[data-low-reach]) .floor-notice{padding-inline-end:calc(var(--side-w) + var(--qa-pad))}
+  /* Its hint points down at a bar along the bottom on other screens: here it stands in the flow, without the arrow. */
+  html .wayfinding-app:not(#_,[data-phone],[data-low-reach]) .floor-notice-pointer{position:static;transform:none;margin:0;width:auto;max-width:100%}
+  html .wayfinding-app:not(#_,[data-phone],[data-low-reach]) .floor-notice-arrow{display:none}
+  html .wayfinding-app:not(#_,[data-phone],[data-low-reach]) .floor-notice-title{font-size:calc(var(--qa-fs-title) * var(--qa-scale))}
+  html .wayfinding-app:not(#_,[data-phone],[data-low-reach]) .floor-notice-hint{font-size:calc(var(--qa-fs-head) * var(--qa-scale))}
+
+  /* Enlarged text: the panel takes half the screen, the quick bar keeps its one row (its words wrap), and the route buttons stay small enough
+     to leave the step its room. What is still too tall scrolls inside its panel. */
+  html[data-a11y-text] .wayfinding-app:not(#_,[data-phone],[data-low-reach]){--side-w:50vw}
+  html[data-a11y-text] .wayfinding-app:not(#_,[data-phone],[data-low-reach]):has(.quick-phone [data-rows="1"]){--nb-rows:1}
+  html[data-a11y-text] .wayfinding-app:not(#_,[data-phone],[data-low-reach]):has(.quick-phone [data-rows="2"]){--nb-rows:2}
+  html[data-a11y-text] .wayfinding-app:not(#_,[data-phone],[data-low-reach]) .quick-places[data-bar][data-cols="3"]{grid-template-columns:repeat(3,minmax(0,1fr))}
+  html[data-a11y-text] .wayfinding-app:not(#_,[data-phone],[data-low-reach]) .quick-places[data-bar][data-cols="4"]{grid-template-columns:repeat(4,minmax(0,1fr))}
+  html .wayfinding-app:not(#_,[data-phone],[data-low-reach]) .room-popup[data-sheet]~.room-popup-label .room-popup-pill{max-width:calc(var(--sheet-pill,var(--sheet-free,100vw)) / var(--rp-zoom))}
+  html[data-a11y-text] .wayfinding-app[data-route-screen]:not(#_,[data-phone],[data-low-reach]) .route-card{--rc-fs-button:15;--rc-fs-side:12;--rc-fs-big:18;--rc-fs:13;--rc-fs-next:13}
+  html[data-a11y-text] .wayfinding-app[data-route-screen]:not(#_,[data-phone],[data-low-reach]) .route-card .route-side{flex-direction:column}
+  /* The search bar beside the panel keeps its list button to the icon (its name stays for screen readers), as narrow screens do. */
+  html[data-a11y-text] .wayfinding-app:not(#_,[data-phone],[data-low-reach]) .main-layout:has(.room-popup[data-sheet]) .search-all span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+}
+/* The narrowest of them: the main button's word goes under its icon like the others', so the three stay on one line. */
+@media(min-width:601px) and (max-width:720px) and (max-height:500px) and (pointer:coarse){
+  html .wayfinding-app[data-route-screen]:not(#_,[data-phone],[data-low-reach]) .route-card .route-main-button{flex-direction:column;gap:2px;padding-inline:var(--nb-pad)}
+}

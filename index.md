@@ -66,4 +66,5 @@ Where things are in this repository. One line each. Start here, then open only w
 | `handoffs/`, `research/` | Past handoffs and research |
 - [quick-narrow.css](apps/web/components/quick/quick-narrow.css): narrow kiosk screen's buttons (D174); test [quick-narrow.test.tsx](tests/integration/quick-narrow.test.tsx)
 - [place-sheet.css](apps/web/components/room-popup/place-sheet.css): the place card as a bottom sheet at 600 px or less (D176); test [place-sheet.test.tsx](tests/integration/place-sheet.test.tsx)
+- [side-layout.css](apps/web/components/quick/side-layout.css): a phone on its side, the card and route at the side (D177); test [side-layout.test.tsx](tests/integration/side-layout.test.tsx)
 - [WheelchairButton.tsx](apps/web/components/a11y/WheelchairButton.tsx) and [useHandheld.ts](apps/web/components/phone/useHandheld.ts): the phone's wheelchair button, no Low reach in the hand (D174, D175); test [low-reach-in-hand.test.tsx](tests/integration/low-reach-in-hand.test.tsx)

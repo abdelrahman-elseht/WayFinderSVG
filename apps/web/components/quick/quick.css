@@ -10,7 +10,7 @@
 .quick-ask{align-self:center;margin:0;padding:8px 14px;border-radius:var(--radius);background:var(--white);color:var(--ink);font-weight:700;font-size:calc(17px * min(var(--k,1),1.6) * var(--a11y-text,1))}
 .quick-phone{display:none}
 /* A phone has no room beside the accessibility button: one even row above the map's bottom controls. */
-@media(max-width:800px){
+@media(max-width:800px),(max-height:500px) and (pointer:coarse){
   .quick-wide{display:none}
   .quick-phone{display:flex;position:absolute;inset-inline:8px;bottom:calc(var(--lr-g,12px) * 2 + var(--lr-t,72px));z-index:36}
   .quick-phone .quick-button{flex:1 1 0;min-width:0;padding:4px 2px;font-size:13px;overflow-wrap:normal}
@@ -33,7 +33,7 @@
 .quick-ask-choices .quick-button[data-quiet],.map-bottom-row .quick-ask-choices .quick-button[data-quiet]{background:var(--white);color:var(--brand-navy)}
 .quick-ask-close:focus-visible{outline:4px solid var(--brand-blue);outline-offset:3px}
 @keyframes quick-ask-in{from{opacity:0;transform:scale(.96)}}
-@media(max-width:800px){.quick-phone .quick-places.quick-question{padding:var(--sel-gap,4px);border-radius:var(--radius);background:var(--white);box-shadow:var(--shadow)}.quick-phone .quick-ask-choices .quick-button{flex:1 1 40%}}
+@media(max-width:800px),(max-height:500px) and (pointer:coarse){.quick-phone .quick-places.quick-question{padding:var(--sel-gap,4px);border-radius:var(--radius);background:var(--white);box-shadow:var(--shadow)}.quick-phone .quick-ask-choices .quick-button{flex:1 1 40%}}
 @media(prefers-reduced-motion:reduce){.quick-places.quick-question{animation:none}}
 [data-a11y-contrast=high] .wayfinding-app .quick-ask-choices .quick-button[data-quiet],[data-a11y-contrast=high] .wayfinding-app .quick-ask-close{background:var(--qa-hc-bg);color:var(--qa-hc-fg);border:2px solid var(--qa-hc-fg)}
 [data-a11y-contrast=high] .wayfinding-app .quick-ask-choices .quick-button:not([data-quiet]){background:var(--qa-hc-fg);color:var(--qa-hc-bg)}

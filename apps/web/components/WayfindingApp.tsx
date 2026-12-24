@@ -30,6 +30,7 @@ import { RouteCard } from './route-card/RouteCard';
 import { RouteCaptions } from './RouteCaptions';
 import { FloorSwitch } from './FloorSwitch';
 import './quick/quick-narrow.css';
+import './quick/side-layout.css';
 import { LanguageSwitch } from './language/LanguageSwitch';
 import { PlaceSearch } from './search/PlaceSearch';
 import { PlacePanel } from './search/PlacePanel';

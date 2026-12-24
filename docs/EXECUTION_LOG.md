@@ -215,3 +215,14 @@ Branch `opt/optimisation01-search-labels`. Decision record: D061.
 - D176. Production build at 390x844 and 360x640, English and Arabic, largest text, forced colours, no WebGL; 768x1024 and 1366x768 keep the floating card. Not checked: a real phone, a screen reader.
 - With the largest text the sheet scrolls inside; on 360x640 the small actions (and in the lift question the two choices) need that scroll.
 - D176 follow-up: at 360 px the name pill stays inside the screen when its font arrives late, and the header fits (the brand name gives way to "start over" at 375 px or less).
+
+## A phone on its side - 24 December 2026
+- D177. Production build at 844x390, 667x375 and 932x430, English and Arabic: home, two choices, list, search, card, More, lift question, route, steps, Whole map, floor-change message, after End; no page scroll, no overlaps. Text at 175% at 844x390. `/r` at 844x390 unchanged by eye. Not checked: a real phone, a screen reader, forced colours, dark and yellow themes at this size.
+- With the largest text the panels scroll inside: "Go there" and the lift question's choices need that scroll, and the route step does when it is long.
+
+
+## Older browser specs brought up to date - 24 December 2026
+- `low-reach`, `admin-editor`, `floor-01-admin-editor` and `floor-02` follow the screens of D061, D164, D167 and D170; only tests and their helpers changed (`helpers/paths-editor.ts` is new). Stepped-room counts come from the floor data.
+- Changed in meaning: a mouse-free Enter chooses a line handle on First; approaches on upper floors can be moved (commit 6d4af54), with GF still checked unchanged; "Publish" shows only for a change (D170); the second lift car replaces the lobby's map label (D021); the First Floor journey ends at a listed room (D061).
+- Production build for the editor and `floor-02`, development server for `low-reach`; software rendering, no real GPU or kiosk.
+- After the phone work (D174 to D177) the kiosk page at 2160x3840, home and place card, is pixel for pixel the same as before D174.

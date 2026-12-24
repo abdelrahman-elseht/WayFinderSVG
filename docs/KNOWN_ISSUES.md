@@ -285,9 +285,9 @@ What is built is described in `docs/mall/`. This list is what is missing, unprov
 
 ### Tests that fail without these features
 - 30 Vitest cases and 2 files that cannot load failed before this work; the list is in `specs/004-mall-kiosk-features/baseline.md`. Some other tests pass the 5 s limit only on a faster machine.
-- The older browser suites `wayfinding.qa`, `floor-01.qa`, `floor-02.qa` and `floor-picker.qa` failed before this work and need rewriting. `wayfinding.qa` was partly updated with the shops: 12 of its 15 tests still fail, most on old expectations (a button inside the closed directory panel, labels without the floor name, no Linux reference pictures). The same 12 failed with the same errors before and after merging the shops with the ads.
+- The older browser suites `wayfinding.qa`, `floor-01.qa` and `floor-picker.qa` failed before this work and need rewriting. `wayfinding.qa` was partly updated with the shops: 12 of its 15 tests still fail, most on old expectations (a button inside the closed directory panel, labels without the floor name, no Linux reference pictures). The same 12 failed with the same errors before and after merging the shops with the ads.
 
-- `tests/e2e/low-reach.spec.ts`: "room stepping", "keyboard-only" and "curation defaults" fail with the same errors on 18c1b45, before the card work. The room counts and floor buttons they expect are out of date, and "keyboard-only" needs a development server.
+- `tests/e2e/low-reach.spec.ts` needs a development server (`__playback` and `__pad` exist only there) and Chrome with a screen (`xvfb-run` on a headless machine).
 - `navigation-authoring` (2 cases) fails, as it did before this work. `content-store` can run into the 5 s limit on a busy machine.
 
 ### Phones and QR codes (D100 to D102)
@@ -337,7 +337,7 @@ What is built is described in `docs/mall/`. This list is what is missing, unprov
 
 ## Low reach (D167)
 
-- `tests/e2e/low-reach.spec.ts` was updated for the new views but has not been run: it needs headed Chrome with throwaway stores.
+- `tests/e2e/low-reach.spec.ts` passes (9 of 9) on a development server with throwaway stores, with software rendering; not run on a real GPU.
 - Not checked: high contrast, a keyboard-only walk, a phone hand-off from the way view, a screen reader, a real kiosk, 4K, or a place with a logo or sign language video. Largest text was seen on an upright screen in Arabic only.
 - On a wide screen the way view leaves an empty band between the card and the bottom row.
 - The Arabic wording of the new labels has not been checked by an Arabic reader.
@@ -388,7 +388,7 @@ What is built is described in `docs/mall/`. This list is what is missing, unprov
 - Fixed with D170: checking Ground Floor paths ("Run in admin"; publishing was not affected) stopped with "None", because G-02 (Corridor 1) lost its point in an earlier publication and `reconstruct_centerline_graph.py` expected one for every room. Such rooms are now listed as `roomsWithoutApproach`. `opt/optimisation01` still has the old check.
 - `tests/qa/*_test.py`: `floor_01_admin_editor_test` (3) and `floor_01_simplify_protected_test` (1) fail, as before D170. They write `data/buildings/B03/01.graph.json`: run them one at a time and restore it.
 - Publishing from the editor also rewrites `data/buildings/B03/<floor>.graph.json` in the project folder, as before.
-- The browser specs `floor-01-admin-editor.qa` and `floor-02.qa` in `tests/e2e` still use the old names and were not run.
+- The browser specs `admin-editor.qa`, `floor-01-admin-editor.qa` and `floor-02.qa` follow the new names and pass. The last `floor-02` case (publish) needs its own server with the sign-in in the spec, throwaway stores and `QA_FLOOR_02_ISOLATED=1`. The `floor-01` check takes about two minutes. Publishing rewrites files under `data/`: restore them after a run.
 - The preview shows the unpublished paths of the floor being edited; paths saved for later on another floor are not in it.
 - Room, point and line identifiers, server error texts, history entries from older drafts and the JSON reports are shown as they are, in English.
 - A status message keeps the language it was written in until the next message.
@@ -409,6 +409,4 @@ What is built is described in `docs/mall/`. This list is what is missing, unprov
 ## Narrow kiosk header
 
 - Prayer room has one type only, so there is no men's and women's pair for it (D174).
-- A phone on its side (for example 844x390) counts as in the hand but is wider than 800 px, so it gets the wide layout: the page is taller than the screen and scrolls, and there is a gap where the Low reach button was (D174). Nothing overlaps.
 - With the largest text on a 360x640 screen the page is a few pixels taller than the screen, and Listen, Start from there and the lift or escalator choices are reached by scrolling the place card (D176).
-- In forced colours the "Go there" text of the place card is not readable, on every screen size. Seen on 2026-12-24, older than D176, not fixed yet.

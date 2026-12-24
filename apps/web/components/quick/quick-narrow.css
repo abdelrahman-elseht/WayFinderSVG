@@ -3,7 +3,7 @@
    The route screen keeps the same places around the route card. Low reach and the phone page keep their own layout.
    Does not own: what the buttons do (QuickPlaces.tsx, ../FloorSwitch.tsx, ../WayfindingApp.tsx), when the map counts as moved (../FloorMap.tsx). */
 .quick-choices{display:none}
-@media(max-width:800px){
+@media(max-width:800px),(max-height:500px) and (pointer:coarse){
   html:root .wayfinding-app.wayfinding-app:not([data-low-reach],[data-phone]){
     --nb-g:var(--bar-gap,8px);--nb-pad:var(--sel-gap,4px);--nb-tile:44px;
     --nb-row:calc(56px * var(--a11y-text,1));--nb-rows:1;--nb-pop:0px;

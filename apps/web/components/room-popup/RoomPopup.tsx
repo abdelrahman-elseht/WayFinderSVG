@@ -18,6 +18,7 @@ import type { CardSpeechController } from './cardSpeech';
 import { roomName } from '../../lib/display-name';
 import './room-popup.css';
 import './place-sheet.css';
+import { useHandheld } from '../phone/useHandheld';
 
 /** The card's height as it would be with the description closed. While More is open it is measured with the closed look switched on for a moment
  *  (room-popup.css `[data-measure-closed]`): nothing is painted in between, and the body keeps its scroll. */
@@ -44,30 +45,37 @@ function leastHeight(card: HTMLElement): number {
 const NARROW = '(max-width: 600px)';
 const narrowMedia = () => typeof window.matchMedia === 'function' ? window.matchMedia(NARROW) : null;
 const watchNarrow = (change: () => void) => { const media = narrowMedia(); media?.addEventListener?.('change', change); return () => media?.removeEventListener?.('change', change); };
-/** True on a screen narrow enough for the place card to be a bottom sheet (D176). */
-export function useNarrowSheet(): boolean { return useSyncExternalStore(watchNarrow, () => !!narrowMedia()?.matches, () => false); }
+/** True where the place card is a sheet: a narrow screen (D176), or one in the hand held sideways, where it stands at the side (D177). */
+export function useNarrowSheet(): boolean {
+  const narrow = useSyncExternalStore(watchNarrow, () => !!narrowMedia()?.matches, () => false);
+  return useHandheld() || narrow;
+}
 /** The gap above an open sheet, and the least height of map that still follows an opened card (below it the map stays framed for the closed one). */
 const SHEET_GAP = 8;
 const SHEET_MAP_MIN = 160;
 
-/** The sheet's layout: its tallest size (under the search bar), how much of the map it covers (`--sheet-room`; `--sheet-map` for the camera), and
+/** The sheet's layout. Standing at the side (D177, side-layout.css: narrower than the workspace) it takes the full height, and the name pill keeps
+ *  to the map beside it. At the bottom: its tallest size (under the search bar), how much of the map it covers (`--sheet-room`; `--sheet-map` for the camera), and
  *  whether the controls above it still fit (`data-tall`). The name pill stays between the bar and the sheet. */
 function measureSheet(bridge: PopupBridge, workspace: HTMLElement, shell: HTMLElement, cardEl: HTMLElement, label: HTMLElement | null) {
   const space = workspace.getBoundingClientRect();
   const bar = document.querySelector('.search-bar')?.getBoundingClientRect();
   const top = bar && bar.height ? Math.max(0, bar.bottom - space.top) : 0;
-  shell.style.setProperty('--popup-max-h', `${Math.max(0, space.height - top - SHEET_GAP)}px`);
-  const height = cardEl.offsetHeight;
+  const side = cardEl.offsetWidth > 0 && cardEl.offsetWidth < space.width - 1 ? cardEl.offsetWidth : 0;
+  shell.style.setProperty('--popup-max-h', `${Math.max(0, side ? space.height : space.height - top - SHEET_GAP)}px`);
+  const height = side ? 0 : cardEl.offsetHeight;
+  // Beside the panel the name pill has only the map's width (side-layout.css).
+  if (side) workspace.style.setProperty('--sheet-free', `${Math.round(space.width - side - SHEET_GAP * 2)}px`); else workspace.style.removeProperty('--sheet-free');
   const free = space.height - top - height;
   const tallness = (selector: string) => workspace.querySelector<HTMLElement>(selector)?.offsetHeight ?? 0;
   // The floors at one side; the reset, wheelchair and Accessibility buttons at the other (the reset button is as high as Accessibility).
   const controls = Math.max(tallness('.map-floor-switch'), tallness('.qa-button') * 2 + tallness('.wc-button') + SHEET_GAP * 2);
-  shell.toggleAttribute('data-tall', free < controls + SHEET_GAP * 2);
+  shell.toggleAttribute('data-tall', !side && free < controls + SHEET_GAP * 2);
   workspace.style.setProperty('--sheet-room', `${Math.round(height)}px`);
   workspace.style.setProperty('--sheet-map', `${Math.round(free >= SHEET_MAP_MIN ? height : closedHeight(cardEl) || height)}px`);
   const canvas = workspace.querySelector('[data-testid="floor-map"]')?.getBoundingClientRect();
   bridge.canvasLeft = canvas ? canvas.left - space.left : 0; bridge.canvasTop = canvas ? canvas.top - space.top : 0;
-  bridge.bounds = bridge.clear = { left: 0, top, right: space.width, bottom: space.height - height };
+  bridge.bounds = bridge.clear = { left: bridge.rtl ? side : 0, top, right: space.width - (bridge.rtl ? 0 : side), bottom: space.height - height };
   // The controls above the sheet, where they now stand (--sheet-room has just moved them): the name pill keeps off them.
   bridge.avoid = [...workspace.querySelectorAll<HTMLElement>('.map-floor-switch,.qa-button,.wc-button>button,.map-reset')].filter(item => item.checkVisibility?.({ visibilityProperty: true }) !== false)
     .map(item => item.getBoundingClientRect()).filter(r => r.width > 1 && r.height > 1).map(r => ({ left: r.left - space.left, top: r.top - space.top, right: r.right - space.left, bottom: r.bottom - space.top }));
@@ -168,7 +176,7 @@ export function RoomPopup({ bridge, takeFocus, destinationLabel, minimized = fal
       shell.current?.removeAttribute('data-docked');
       return () => {
         observer?.disconnect(); pillWatch?.disconnect();
-        workspace.style.removeProperty('--sheet-room'); workspace.style.removeProperty('--sheet-map'); shell.current?.removeAttribute('data-tall');
+        workspace.style.removeProperty('--sheet-room'); workspace.style.removeProperty('--sheet-map'); workspace.style.removeProperty('--sheet-free'); shell.current?.removeAttribute('data-tall');
       };
     }
     const measure = () => {

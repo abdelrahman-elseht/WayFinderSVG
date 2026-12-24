@@ -884,3 +884,11 @@ Kiosk page at 600 px wide or less; not Low reach, `/r` or the route screen. Wide
 - The card stands at the bottom, full width: picture, name, one floor line with "More", then Go there, Listen and Start from there in one row (they wrap with large text). The description and route notes show under More, and a closed card still says "Route note available"; the card then grows up to the search bar and scrolls. Listen opens More as before.
 - The quick bar is hidden while it is open; floors, wheelchair button, Accessibility and reset stand above it, and step aside when it is too tall.
 - A picked place does not pull the map off the whole-building view; the name pill marks its block, and the map is framed above the card.
+
+## D177 - A phone on its side: one screen, the card at the side (2026-12-24, the user's choice)
+
+Kiosk page wider than 600 px, at most 500 px high, with a finger (`(max-height: 500px) and (pointer: coarse)`); not Low reach or `/r`.
+- The page is exactly one screen high. Header and search bar are compact. The narrow screen's controls (D174) stand in one line along the map's bottom: floors G/1/2, the quick bar, then wheelchair above Accessibility.
+- The place card is D176's sheet standing at the inline end, under the header (320-340 px; half the screen with enlarged text). The quick bar hides; floors and the two buttons stay on the map part.
+- The route card is a panel at the same side; "All steps" opens inside it. On the narrowest (720 px or less) the main button's word goes under its icon.
+- Every other size is unchanged.
