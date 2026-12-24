@@ -21,3 +21,12 @@ apps/web/.data/
 # Private Node.js downloaded by setup.cmd
 .tools/
 .data/media/
+
+# Client drawings and what is extracted from them stay outside this repository (docs/PRIVATE_DRAWINGS.md)
+*.pdf
+*.dwg
+*.dxf
+/B03_*_Floor/
+/maps/*/*/source/
+/maps/*/*/inspection/
+*.semantic-review.png

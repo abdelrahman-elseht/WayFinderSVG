@@ -3,15 +3,19 @@ from pathlib import Path
 import hashlib
 import json
 import math
+import sys
 import xml.etree.ElementTree as ET
 from collections import Counter
 from shapely.geometry import Point, Polygon, LineString
 from shapely.ops import unary_union
 from shapely.strtree import STRtree
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'scripts'))
+from floor_context import source_file
+
 ROOT = Path(__file__).resolve().parents[2]
 def read(path):
-    return json.loads((ROOT / path).read_text(encoding='utf-8'))
+    return json.loads(source_file(path).read_text(encoding='utf-8'))
 
 def main():
     checks = []
@@ -21,10 +25,10 @@ def main():
     align = read('maps/B03/GF/alignment.json')
     manifest = read('maps/B03/GF/manifest.json')
     for name, digest in manifest['files'].items():
-        check(hashlib.sha256((ROOT/'maps/B03/GF'/name).read_bytes()).hexdigest() == digest, 'Manifest digest: '+name)
+        check(hashlib.sha256(source_file(f'maps/B03/GF/{name}').read_bytes()).hexdigest() == digest, 'Manifest digest: '+name)
     sources = {s:read('maps/B03/GF/source/'+s+'.json') for s in ['0001','0002']}
     for sid, source in sources.items():
-        check(hashlib.sha256((ROOT/source['file']).read_bytes()).hexdigest() == source['sha256'], 'Original PDF hash: '+sid)
+        check(hashlib.sha256(source_file(source['file']).read_bytes()).hexdigest() == source['sha256'], 'Original PDF hash: '+sid)
         check(source['pageCount'] == 1 and source['pageRotation'] == 270, 'One rotated source page: '+sid)
         check(any('GROUND FLOOR ( B03 ) - PART ' in ' '.join(t['text'].split()) for t in source['texts']), 'Source title identifies ground floor part: '+sid)
     for anchor in align['anchors']:

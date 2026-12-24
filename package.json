@@ -22,6 +22,7 @@
     "raster:maps": "node scripts/integration/pipeline.mjs raster",
     "pipeline": "node scripts/integration/pipeline.mjs all",
     "prebuild": "node scripts/integration/pipeline.mjs prepare",
+    "check:drawings": "node scripts/release/check-no-drawings.mjs",
     "demo:seed": "node scripts/demo/demo-venue.mjs",
     "demo:remove": "node scripts/demo/demo-venue.mjs remove",
     "demo:analytics": "node scripts/demo/analytics-demo.mjs"

@@ -2,7 +2,7 @@
 
 Bilingual Arabic/English kiosk directory and source-based 2.5D map for **Building B03, Ground Floor**. The two original PDF sheets are two parts of one floor. The app includes searchable room selection, drawing thumbnails, RTL layout, speech controls, keyboard access, map pan/zoom/reset, and drawing-based route planning with bilingual turn instructions.
 
-For repository orientation, read [memory.md](memory.md). The verified First Floor and Second Floor source packs are under `B03_First_Floor/` and `B03_Second_Floor/`; use the [two-floor spec-plan handoff](docs/handoffs/B03_FLOOR_01_02_SPEC_PLANS_HANDOFF.md) to prepare their parallel implementation worktrees. When adding a source-backed floor, follow the repeatable [floor expansion runbook](docs/FLOOR_ONBOARDING.md); the local guardrails live in [AGENTS.md](AGENTS.md).
+For repository orientation, read [memory.md](memory.md). The client's drawings and the source packs `B03_First_Floor/` and `B03_Second_Floor/` are private and not in this repository: see [docs/PRIVATE_DRAWINGS.md](docs/PRIVATE_DRAWINGS.md); use the [two-floor spec-plan handoff](docs/handoffs/B03_FLOOR_01_02_SPEC_PLANS_HANDOFF.md) to prepare their parallel implementation worktrees. When adding a source-backed floor, follow the repeatable [floor expansion runbook](docs/FLOOR_ONBOARDING.md); the local guardrails live in [AGENTS.md](AGENTS.md).
 
 The First Floor [phase 1â€“2 bundle](specs/002-b03-first-floor-wayfinding/spec-plan.md) accounts for all 59 schedule entries: 54 mapped directory records and five individually evidenced source exceptions. It provides canonical vectors, bilingual semantics and validated drawing-based routes. Set `WAYFINDING_FLOOR_ID=01` before building to preview it; choose a supported start because no upper-floor kiosk/default origin is evidenced. See [deployment](docs/DEPLOYMENT.md) for pinned source dependencies and floor-scoped commands.
 
@@ -29,6 +29,8 @@ The newest work is on the `opt/optimisation01` branch until it is merged:
 ```powershell
 git switch opt/optimisation01
 ```
+
+**For a copy that is delivered to a client**, clone without the history, which still holds the drawings, and run the check before delivery: [docs/PRIVATE_DRAWINGS.md](docs/PRIVATE_DRAWINGS.md), "Before delivering a copy".
 
 ### 2. Run the setup
 
@@ -107,10 +109,7 @@ macOS/Linux:
 .venv/bin/python -m pip install -r scripts/map-ingest/requirements.txt -r scripts/semantic-map/requirements.txt
 ```
 
-The runner selects `PYTHON_EXECUTABLE` when set, then repository `.venv`, then system Python. `PYTHON_EXECUTABLE` is an executable path, without extra command arguments. Keep these originals in the repository root:
-
-- `2761-SOD-B03-DWG-AAR-15-GF-Z-0001-01.pdf`
-- `2761-SOD-B03-DWG-AAR-15-GF-Z-0002-01.pdf`
+The runner selects `PYTHON_EXECUTABLE` when set, then repository `.venv`, then system Python. `PYTHON_EXECUTABLE` is an executable path, without extra command arguments. The drawings are private: set `WAYFINDING_DRAWINGS_DIR` to the private folder first, as [docs/PRIVATE_DRAWINGS.md](docs/PRIVATE_DRAWINGS.md) says.
 
 ```sh
 npm run pipeline
@@ -132,13 +131,11 @@ This runs source ingestion, repeat-generation/source checks, semantic generation
 | Path | Responsibility |
 | --- | --- |
 | `maps/B03/GF/master.svg` | Canonical cleaned vector presentation. |
-| `maps/B03/GF/source/` | Full source extraction and room schedule; never bundled as client data. |
-| `maps/B03/GF/alignment.json` | Source transforms, crop, anchor residuals and null calibration. |
-| `maps/B03/GF/inspection/` | Source and merged-plan review images. |
+| `maps/B03/GF/evidence-index.json` | Counts of the source paths and texts, no content. |
+| Private: `source/`, `alignment.json`, `inspection/` | Full extraction, transforms and review images: [docs/PRIVATE_DRAWINGS.md](docs/PRIVATE_DRAWINGS.md). |
 | `data/buildings/B03/GF.json` | Floor, rooms, source references and kiosk configuration. |
 | `data/buildings/B03/GF.graph.json` | Source-derived navigation graph, routing policy and geometry constraints. |
 | `data/buildings/B03/GF.review.json` | Semantic confidence, door evidence and unresolved geometry. |
-| `data/buildings/B03/GF.semantic-review.png` | Candidate contours over the original vector master. |
 | `content/B03/GF.json` | Localized descriptions and explicit photograph placeholders. |
 | `apps/web/` | Next.js application; production asset at `public/maps/B03/GF/master.svg`. |
 | `packages/map-engine/src/` | Shared types, runtime validator and data-driven building/floor/kiosk registry. |

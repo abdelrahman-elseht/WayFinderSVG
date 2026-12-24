@@ -6,15 +6,15 @@ from pathlib import Path
 import collections, hashlib, html, json, math
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from floor_context import selection
+from floor_context import drawings_root, publish_map, selection
 selected = selection()
 if selected.floor != 'GF':
     from pack_adapter import ingest
     ingest(selected.floor)
     raise SystemExit(0)
 import pymupdf as fitz
-ROOT = Path(__file__).resolve().parents[2]
-OUT = ROOT / 'maps/B03/GF'
+DRAWINGS = drawings_root()
+OUT = DRAWINGS / 'maps/B03/GF'
 CONFIG = json.loads((Path(__file__).with_name('config.json')).read_text(encoding='utf-8-sig'))
 
 def number(x): return round(float(x), 5)
@@ -41,7 +41,7 @@ def svg_d(items):
 def intersects(a,b): return a[0]<=b[2] and a[2]>=b[0] and a[1]<=b[3] and a[3]>=b[1]
 def contains(a,b): return a[0]<=b[0] and a[1]<=b[1] and a[2]>=b[2] and a[3]>=b[3]
 def extract(source):
-    path=ROOT/source['file']; doc=fitz.open(path); page=doc[0]; m=page.rotation_matrix
+    path=DRAWINGS/source['file']; doc=fitz.open(path); page=doc[0]; m=page.rotation_matrix
     spans=[]
     for b in page.get_text('dict')['blocks']:
         for line in b.get('lines',[]):
@@ -100,5 +100,6 @@ def main():
     artifacts=[OUT/'master.svg',OUT/'alignment.json',OUT/'source/0001.json',OUT/'source/0002.json',OUT/'source/room-schedule.json',OUT/'inspection/0001.png',OUT/'inspection/0002.png',OUT/'inspection/master.png']
     hashes={str(p.relative_to(OUT)).replace('\\','/'):hashlib.sha256(p.read_bytes()).hexdigest() for p in artifacts}
     write_json(OUT/'manifest.json',{'schemaVersion':1,'generator':'scripts/map-ingest/ingest.py','pymupdfVersion':fitz.VersionBind,'files':hashes})
+    publish_map('GF')
     print(json.dumps({'viewBox':vb,'keptPaths':kept,'maxAnchorResidual':alignment['maxAnchorResidual'],'hashes':hashes},indent=2))
 if __name__=='__main__': main()

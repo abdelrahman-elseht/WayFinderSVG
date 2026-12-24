@@ -5,15 +5,19 @@ curves have 96 subdivisions. Display geometry never alters route constraints.
 """
 import json
 import math
+import sys
 from pathlib import Path
 from shapely.geometry import Polygon, LineString, box
 from shapely.ops import unary_union
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'scripts'))
+from floor_context import source_file
 
 ROOT = Path(__file__).resolve().parents[2]
 
 
 def read(path):
-    return json.loads((ROOT/path).read_text(encoding='utf-8'))
+    return json.loads(source_file(path).read_text(encoding='utf-8'))
 
 
 def affine(p, m):

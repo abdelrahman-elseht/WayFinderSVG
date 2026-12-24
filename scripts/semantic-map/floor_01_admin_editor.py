@@ -231,11 +231,14 @@ def execute(payload):
     graph, evidence, stats = current['graph'], {}, current['graphSimplification']
     previous = persistence.read_snapshot(ROOT, FLOOR_ID) or {}
     authoring = any(normalized_edits.values())
-    if FLOOR_ID != '02' and changed and action != 'save' and not merges and not authoring:
+    # Rebuilding the paths from a moved corridor line reads the private drawing (docs/PRIVATE_DRAWINGS.md). Without it the
+    # preview is the overlay below, which is also exactly what 'save' publishes.
+    rebuild = FLOOR_ID != '02' and changed and action != 'save' and not merges and not authoring and bool(os.environ.get('WAYFINDING_DRAWINGS_DIR'))
+    if rebuild:
         protected_edits = set(moves) | set(deleted) | set(previous.get('nodeMoves', {})) | set(previous.get('deletedNodes', []))
         rebuilt, evidence = preview_graph(proposed, current['floor'], protected_node_ids=protected_edits)
         graph, stats = simplify_graph(rebuilt, protected_node_ids=protected_edits)
-    if FLOOR_ID == '02' or action == 'save' or merges or authoring:
+    if not rebuild and (FLOOR_ID == '02' or changed or action == 'save' or merges or authoring):
         combined_moves, combined_deleted = publication_edits(previous, applied, deleted, current['graph'])
         graph, excluded = overlay, overlay_excluded
         combined_moves = {key: point for key, point in combined_moves.items() if key not in merge['aliases']}

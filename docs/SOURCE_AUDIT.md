@@ -16,7 +16,7 @@ The accepted extractor is **PyMuPDF 1.26.7**, distinct from the GF pin. Install 
 
 ## Sources and inspection
 
-Both source files remain unchanged at repository root:
+Both source files are unchanged in the private drawings folder ([PRIVATE_DRAWINGS.md](PRIVATE_DRAWINGS.md)); every path to a sheet, pack, extraction or inspection picture in this document is relative to it:
 
 - `2761-SOD-B03-DWG-AAR-15-GF-Z-0001-01.pdf`: one page, 20,717 vector paths, 244 text spans. Title explicitly says `@ GROUND FLOOR ( B03 ) - PART 1`.
 - `2761-SOD-B03-DWG-AAR-15-GF-Z-0002-01.pdf`: one page, 20,684 vector paths, 334 text spans. Title explicitly says `@ GROUND FLOOR ( B03 ) - PART 2`.

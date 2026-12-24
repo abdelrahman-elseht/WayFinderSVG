@@ -7,11 +7,15 @@ from pathlib import Path
 import hashlib
 import json
 import math
+import sys
 import xml.etree.ElementTree as ET
 import pymupdf
 from shapely.geometry import Point, LineString, Polygon, box
 from shapely.ops import unary_union
 from shapely.strtree import STRtree
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'scripts'))
+from floor_context import source_file
 
 ROOT = Path(__file__).resolve().parents[2]
 checks = 0
@@ -24,7 +28,7 @@ def check(condition, message):
 
 
 def read(path):
-    return json.loads((ROOT/path).read_text(encoding='utf8'))
+    return json.loads(source_file(path).read_text(encoding='utf-8'))
 
 
 def affine(p, m):
@@ -61,11 +65,11 @@ def main():
     check(not svg.findall('.//{http://www.w3.org/2000/svg}image'), 'No raster architecture')
     for manifest_path, base in [('B03_First_Floor/manifest.json', 'B03_First_Floor'), ('maps/B03/01/manifest.json', 'maps/B03/01')]:
         for name, digest in read(manifest_path)['files'].items():
-            check(hashlib.sha256((ROOT/base/name).read_bytes()).hexdigest() == digest, f'Manifest bytes: {base}/{name}')
+            check(hashlib.sha256(source_file(f'{base}/{name}').read_bytes()).hexdigest() == digest, f'Manifest bytes: {base}/{name}')
     raws = {}; original_walls = []; contour_ink = []
     frame = box(580, 315, 3490, 1900)
     for source in align['sources']:
-        sid = source['id']; path = ROOT/'B03_First_Floor/source/pdfs'/source['file']
+        sid = source['id']; path = source_file(f"B03_First_Floor/source/pdfs/{source['file']}")
         check(hashlib.sha256(path.read_bytes()).hexdigest() == expected[sid], 'Immutable PDF hash')
         raw = read(f'maps/B03/01/source/{sid}.json'); raws[sid] = raw
         check(raw == read(f'B03_First_Floor/source/{sid}.json'), 'Unchanged full extraction IDs/coordinates')

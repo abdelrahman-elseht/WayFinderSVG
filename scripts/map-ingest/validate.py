@@ -2,13 +2,13 @@
 from pathlib import Path
 import hashlib, json, subprocess, sys, xml.etree.ElementTree as ET
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from floor_context import selection
+from floor_context import drawings_root, selection
 selected = selection()
 if selected.floor != 'GF':
     from pack_adapter import verify
     verify(selected.floor)
     raise SystemExit(0)
-ROOT=Path(__file__).resolve().parents[2]
+ROOT=drawings_root()
 OUT=ROOT/'maps/B03/GF'
 
 def check():

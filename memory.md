@@ -8,6 +8,7 @@ This is the compact map of the current B03 wayfinding workspace. It records dura
 
 - The accepted source packs now cover **Building B03 Ground Floor** (`GF`), **First Floor** (`01`), and **Second Floor** (`02`). GF's two root PDFs are overlapping parts of one floor; First Floor has two aligned source sheets; Second Floor intentionally has only the supplied Part 02 sheet.
 - The accepted GF bundle contains 54 directory rooms, source-derived candidate geometry, a drawing-based graph, bilingual content, and an explicit Main Entrance planning default. Physical kiosk position, metre scale, public access, and wheelchair suitability remain unknown.
+- The drawings, source packs and extractions are private since 2026-12-24 and not in this repository (`docs/PRIVATE_DRAWINGS.md`). Paths to them in older documents are relative to the private folder.
 - `B03_First_Floor/` and `B03_Second_Floor/` are verified source-evidence packs, not runtime semantic bundles. They contain unchanged PDFs, extracted vectors/text, cleaned SVGs, schedules, alignment/validation/manifest metadata, inspection images, and deterministic rebuild scripts. Do not advertise runtime floor options until semantic bundles, floor-scoped graph evidence, registry imports, and browser checks exist.
 - The shared registry and validator are multi-floor aware, but the app entry point currently imports only `B03/GF`; the UI floor selector consequently has one option.
 
@@ -29,7 +30,7 @@ This is the compact map of the current B03 wayfinding workspace. It records dura
 The established flow is:
 
 ```text
-root PDFs
+PDFs in the private drawings folder
   -> scripts/map-ingest/config.json + ingest.py
   -> maps/B03/GF/source + alignment.json + master.svg + inspection/
   -> scripts/semantic-map/{explore.py,navigation-config.json,drawing_graph.py,generate.py}

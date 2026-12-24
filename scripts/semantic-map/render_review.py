@@ -3,12 +3,12 @@ from pathlib import Path
 import json, html
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from floor_context import selection
+from floor_context import drawings_root, selection, source_file
 selected = selection()
 from PIL import Image, ImageDraw, ImageFont
 ROOT=Path(__file__).resolve().parents[2]
 data=json.loads((ROOT/f'data/buildings/{selected.building}/{selected.floor}.json').read_text(encoding='utf-8'))
-base=Image.open(ROOT/f'maps/{selected.building}/{selected.floor}/inspection/master.png').convert('RGBA')
+base=Image.open(source_file(f'maps/{selected.building}/{selected.floor}/inspection/master.png')).convert('RGBA')
 layer=Image.new('RGBA',base.size); draw=ImageDraw.Draw(layer)
 x,y,w,h=data['floor']['viewBox']; sx=base.width/w; sy=base.height/h
 def pt(p):return ((p[0]-x)*sx,(p[1]-y)*sy)
@@ -32,6 +32,8 @@ for node in graph['nodes']:
  p=pt(node['point']);draw.ellipse([p[0]-4,p[1]-4,p[0]+4,p[1]+4],fill=(255,190,50,255),outline=(150,70,0,255))
 draw.rectangle((10,10,650,42),fill=(255,255,255,235))
 draw.text((18,18),'Orange routes | blue navigation | D display only | ? open/unresolved | access unknown',font=font,fill=(30,35,50,255))
-output=ROOT/f'data/buildings/{selected.building}/{selected.floor}.semantic-review.png'
+# The picture shows the drawing itself, so it stays with the drawings (docs/PRIVATE_DRAWINGS.md).
+output=drawings_root()/f'data/buildings/{selected.building}/{selected.floor}.semantic-review.png'
+output.parent.mkdir(parents=True,exist_ok=True)
 Image.alpha_composite(base,layer).convert('RGB').save(output)
-print(f'Rendered {output.relative_to(ROOT)}')
+print(f'Rendered {output}')

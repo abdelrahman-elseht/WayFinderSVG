@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import path from 'node:path';
 import { validateFloorBundle } from '@wayfinding/map-engine';
 import { findRoute } from '@wayfinding/routing';
 import { searchRooms } from '@wayfinding/search';
@@ -7,8 +8,12 @@ import floor from '../../data/buildings/B03/01.json';
 import graph from '../../data/buildings/B03/01.graph.json';
 import contents from '../../content/B03/01.json';
 import review from '../../data/buildings/B03/01.review.json';
-import schedule from '../../maps/B03/01/source/room-schedule.json';
 import topology from '../../data/buildings/B03/01.shortest-paths.review.json';
+
+// The room schedule comes from the private drawing (docs/PRIVATE_DRAWINGS.md). Without it the two tests that need it are skipped.
+const drawings = process.env.WAYFINDING_DRAWINGS_DIR;
+const schedule: { rows: { code: string; name: string }[] } = drawings
+  ? JSON.parse(readFileSync(path.join(drawings, 'maps/B03/01/source/room-schedule.json'), 'utf8')) : { rows: [] };
 
 const bundle = validateFloorBundle(floor, graph, contents);
 const rooms = new Map(bundle.floorData.rooms.map(room => [room.code, room]));
@@ -54,7 +59,7 @@ describe('First Floor source-backed phase 2 bundle', () => {
     expect(findRoute(bundle.graph, rooms.get('F-01')!.doorNodeId, rooms.get('F-20')!.doorNodeId).status).toBe('ok');
   });
 
-  it('accounts for every schedule row without fabricated positions or translations', () => {
+  it.skipIf(!drawings)('accounts for every schedule row without fabricated positions or translations', () => {
     expect(schedule.rows).toHaveLength(59);
     expect(review.rooms).toHaveLength(59);
     expect(bundle.floorData.rooms).toHaveLength(54);
@@ -82,7 +87,7 @@ describe('First Floor source-backed phase 2 bundle', () => {
     expect(review.rooms.find(row => row.code === 'F-17')!.planLabels.length).toBeGreaterThan(1);
   });
 
-  it('classifies all 3,481 ordered schedule pairs through the production router', () => {
+  it.skipIf(!drawings)('classifies all 3,481 ordered schedule pairs through the production router', () => {
     const outcomes = [];
     const totals: Record<string, number> = {};
     let crossSeam = 0;

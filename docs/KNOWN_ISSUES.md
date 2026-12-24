@@ -417,3 +417,10 @@ What is built is described in `docs/mall/`. This list is what is missing, unprov
 - 5,922 of 16,502 drawn routes leave the walkable area somewhere (floors GF and 01), and 294 cross or touch a wall.
 - `tests/integration/route-endpoint-pin-idle.test.tsx` passes, but an uncaught error (`model.built.turn is not a function`, `RoofNames.tsx`) is reported beside it.
 - Running the tests rewrites the committed file `artifacts/qa/r2-all-pairs.json`.
+
+## Client drawings (D179, 2026-12-24)
+
+- **The git history and the older branches still hold the B03 drawings**, and the repository was public when this was written. Nothing was rewritten; what to do is the product owner's choice (plan D5).
+- `apps/web/public/maps/B03/<floor>/master.svg` is served to anyone and carries CAD layer names. Plan task U101 (Q11) limits what visitors receive.
+- `npm run check:drawings` cannot recognise a new screenshot or crop of a drawing.
+- With the drawings present, these source checks stop at the same points as before D179, because the map data and content were edited after they were written: `tests/qa/source_truth.py`, `floor_01_source_truth.py`, `display_footprints.py` and three tests of `floor_01_admin_editor_test.py`.

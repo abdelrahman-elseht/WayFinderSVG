@@ -2,7 +2,7 @@
 from pathlib import Path
 import json, hashlib, subprocess, sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from floor_context import selection
+from floor_context import read_json as read, selection
 selected = selection()
 if selected.floor != 'GF':
  from floor_01 import verify
@@ -11,7 +11,6 @@ if selected.floor != 'GF':
 from shapely.geometry import Point, Polygon, LineString
 from shapely.ops import unary_union
 ROOT=Path(__file__).resolve().parents[2]
-def read(path):return json.loads((ROOT/path).read_text(encoding='utf-8'))
 paths=['data/buildings/B03/GF.json','data/buildings/B03/GF.graph.json','data/buildings/B03/GF.review.json','content/B03/GF.json']
 if '--regenerate' in sys.argv:
  before={p:hashlib.sha256((ROOT/p).read_bytes()).hexdigest() for p in paths}

@@ -43,14 +43,15 @@ def authoring_source_references(root, floor, spine_records):
         references.update(item['source'] for item in room.get('provenance', [])
                           if isinstance(item.get('source'), str))
     base = f'maps/B03/{floor_id}'
-    for name in ('master.svg', 'alignment.json'):
-        if (root / base / name).exists():
-            references.add(base + '/' + name)
-    for path in sorted((root / base / 'source').glob('*.json')):
-        source = json.loads(path.read_text('utf-8'))
-        for collection in ('paths', 'texts'):
-            references.update(f'{base}/source/{path.name}#{item["id"]}'
-                              for item in source.get(collection, []) if isinstance(item.get('id'), str))
+    if (root / base / 'master.svg').exists():
+        references.add(base + '/master.svg')
+    # The extracted drawing is private (docs/PRIVATE_DRAWINGS.md). Its ids are plain sequences, so counts are enough to list them.
+    index = root / base / 'evidence-index.json'
+    if index.exists():
+        references.add(base + '/alignment.json')
+        for sheet, counts in json.loads(index.read_text('utf-8'))['sources'].items():
+            references.update(f'{base}/source/{sheet}.json#{sheet}-path-{n:05}' for n in range(counts['paths']))
+            references.update(f'{base}/source/{sheet}.json#{sheet}-text-{n:04}' for n in range(counts['texts']))
     return sorted(references)
 
 

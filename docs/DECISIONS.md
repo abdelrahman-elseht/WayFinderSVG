@@ -899,3 +899,11 @@ Kiosk page wider than 600 px, at most 500 px high, with a finger (`(max-height: 
 - `scripts/baseline/` records the routes, the failing tests and (not run yet) pictures of each floor. How to run it and what the columns mean: `scripts/baseline/README.md`.
 - The output is kept outside the repository, because it describes the client's building.
 - The routes are measured by running the app's own loading, search and line-drawing code in Node, not a copy of its rules.
+
+## D179 - Client drawings leave the repository (2026-12-24, plan task U006)
+
+- The B03 PDF files, the source packs, the full extraction, the alignment and the pictures of the sheets are in a private folder outside the repository. What moved, what stays and why: `docs/PRIVATE_DRAWINGS.md`.
+- Tools find them through `WAYFINDING_DRAWINGS_DIR` and stop with a clear message without it. The app, the build and `npm test` do not need them.
+- `npm run check:drawings` fails when a folder to be delivered holds a drawing. A copy is delivered without git history, because the history is unchanged and still holds them.
+- `master.svg` stays: the floor picture for visitors is made from it and the CMS shows it.
+- `/admin`, floor 01, "Check the change" after moving a corridor line: without the drawings it shows what Save publishes, not a rebuilt network.

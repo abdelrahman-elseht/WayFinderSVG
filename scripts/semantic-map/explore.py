@@ -2,7 +2,7 @@ from pathlib import Path
 import json, math, collections
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from floor_context import selection
+from floor_context import read_json as read, selection
 if selection().floor != 'GF':
  from floor_01 import inspect
  inspect()
@@ -12,7 +12,6 @@ from shapely.ops import unary_union, polygonize
 from shapely.strtree import STRtree
 from shapely import set_precision
 ROOT=Path(__file__).resolve().parents[2]
-def read(p):return json.loads((ROOT/p).read_text(encoding='utf-8'))
 align=read('maps/B03/GF/alignment.json')
 paths=[]; labels=[]
 for source in align['sources']:

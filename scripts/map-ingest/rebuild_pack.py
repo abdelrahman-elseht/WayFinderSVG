@@ -11,6 +11,9 @@ import json
 import struct
 import zlib
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from floor_context import drawings_root
+
 if sys.platform == 'win32':
     try:
         import cairocffi
@@ -18,7 +21,7 @@ if sys.platform == 'win32':
         import cairo
         sys.modules['cairocffi'] = cairo
 
-root = Path(__file__).resolve().parents[2]
+root = drawings_root()
 if len(sys.argv) not in (2, 3) or sys.argv[1] != 'B03_First_Floor/scripts/rebuild.py':
     raise SystemExit('Expected the registered First Floor rebuild script')
 namespace = runpy.run_path(str(root / sys.argv[1]), run_name='source_pack')

@@ -32,7 +32,7 @@ Where things are in this repository. One line each. Start here, then open only w
 | `packages/` | Shared packages: `map-engine` (types; `media.ts`: the pictures and videos of a room or shop), `routing`, `search`, `i18n`, `audio` |
 | `data/buildings/B03/` | Rooms, graphs and review records per floor (mostly generated) |
 | `content/B03/` | Room content (descriptions, photos) shipped with the app |
-| `maps/`, `B03_Ground_Floor/`, `B03_First_Floor/`, `B03_Second_Floor/`, `2761-SOD-*.pdf` | Source drawings and their exports; keep as evidence |
+| `maps/` | The cleaned map picture of each floor. The client's drawings are private: `docs/PRIVATE_DRAWINGS.md` |
 | `scripts/` | Data pipeline, map extraction, setup, performance tools; `demo/` holds the demo venue and its invented clip (`demo-clip.webm`) |
 | `tests/` | `unit/`, `integration/` (Vitest), `e2e/` (Playwright; each file says which server it needs), `fixtures/`, `qa/`, `agentic/` |
 | `docs/` | Project documentation (list below) |

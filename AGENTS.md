@@ -16,6 +16,7 @@ This file is the repository-local contract. Keep it short. Start with [README.md
 
 ## Hard gates
 
+- Never commit a client drawing, data extracted from one, or a picture of one. They live outside this repository: [docs/PRIVATE_DRAWINGS.md](docs/PRIVATE_DRAWINGS.md). `npm run check:drawings` checks it.
 - Preserve original evidence and provenance. Never invent room geometry, kiosk coordinates, metre scale, photographs, architectural dimensions, or accessibility claims.
 - A drawing-based route is a corridor/approach graph. Every segment must stay in the graph's navigable-area union and have no contact with supplied wall segments; do not route through room solids, voids, the building envelope, or a straight room-centroid shortcut.
 - Use source-derived door or approach nodes. Keep candidate/unknown status and bilingual partial-route notes; directory visibility does not grant physical access.

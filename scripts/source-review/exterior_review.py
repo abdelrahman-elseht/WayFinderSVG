@@ -1,8 +1,10 @@
 """Read-only original vector review; PNG crops are visual QA, never traced geometry."""
-import json
+import json, sys
 from pathlib import Path
 import pymupdf as fitz
-ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from floor_context import drawings_root
+ROOT=drawings_root()
 OUT=ROOT/'artifacts/qa'; OUT.mkdir(exist_ok=True,parents=True)
 sources={k:json.loads((ROOT/f'maps/B03/GF/source/{k}.json').read_text(encoding='utf8')) for k in ['0001','0002']}
 crops={'g06':(3250,880,3650,1200),'g06-wide':(3190,980,3590,1390),'g17':(2880,1490,3390,1870),'g23':(1930,1520,2480,1890),'front':(1800,1500,3400,1990),'lobby14-context':(2630,1280,3270,1640),'lobby14-bottom':(2800,1500,3060,1750)}

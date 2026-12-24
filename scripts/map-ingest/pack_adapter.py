@@ -1,7 +1,8 @@
 """Copy a hash-verified evidence pack, preserving its vectors and coordinates.
 
 The adapter has no two-sheet assumption: seamX can be null and its source list
-comes from alignment.json. PDFs remain at their immutable source-pack paths.
+comes from alignment.json. Packs and full output are private (docs/PRIVATE_DRAWINGS.md);
+only master.svg and the evidence counts return to the repository.
 """
 import hashlib
 import json
@@ -15,7 +16,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from floor_context import ROOT, read_json, write_json
+from floor_context import ROOT, drawings_root, publish_map, read_json, write_json
 
 
 def digest(path):
@@ -23,7 +24,7 @@ def digest(path):
 
 
 def check_pack(cfg):
-    pack = ROOT / cfg['sourcePack']
+    pack = drawings_root() / cfg['sourcePack']
     if cfg['floorId'] == '02':
         pack = Path(os.environ.get('B03_SECOND_FLOOR_PACK', pack))
     manifest = read_json(pack / 'manifest.json')
@@ -63,7 +64,7 @@ def ingest(floor_id):
     if floor_id == '02':
         align['viewBox'] = cfg['displayViewBox']
         align['displayOutline'] = cfg['displayOutline']
-    out = ROOT / cfg['output']
+    out = drawings_root() / cfg['output']
     names = ['master.svg', 'alignment.json', 'validation.json', 'source/room-schedule.json']
     names += [f"source/{s['id']}.json" for s in align['sources']]
     names += [p.relative_to(pack).as_posix() for p in sorted((pack / 'inspection').glob('*.png'))]
@@ -98,6 +99,7 @@ def ingest(floor_id):
         acceptedPackManifestSha256=digest(pack / 'manifest.json'),
         sourceFiles={s['id']: f"{cfg['sourcePack']}/source/pdfs/{s['file']}" for s in align['sources']},
         files={name: digest(out / name) for name in names}))
+    publish_map(floor_id)
     print(f'INGESTED {cfg["buildingId"]}/{floor_id}: {len(names)} exact accepted-pack artifacts')
 
 
