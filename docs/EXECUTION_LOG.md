@@ -214,3 +214,4 @@ Branch `opt/optimisation01-search-labels`. Decision record: D061.
 ## Place sheet on narrow screens - 24 December 2026
 - D176. Production build at 390x844 and 360x640, English and Arabic, largest text, forced colours, no WebGL; 768x1024 and 1366x768 keep the floating card. Not checked: a real phone, a screen reader.
 - With the largest text the sheet scrolls inside; on 360x640 the small actions (and in the lift question the two choices) need that scroll.
+- D176 follow-up: at 360 px the name pill stays inside the screen when its font arrives late, and the header fits (the brand name gives way to "start over" at 375 px or less).

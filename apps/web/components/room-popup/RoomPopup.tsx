@@ -72,7 +72,8 @@ function measureSheet(bridge: PopupBridge, workspace: HTMLElement, shell: HTMLEl
   bridge.avoid = [...workspace.querySelectorAll<HTMLElement>('.map-floor-switch,.qa-button,.wc-button>button,.map-reset')].filter(item => item.checkVisibility?.({ visibilityProperty: true }) !== false)
     .map(item => item.getBoundingClientRect()).filter(r => r.width > 1 && r.height > 1).map(r => ({ left: r.left - space.left, top: r.top - space.top, right: r.right - space.left, bottom: r.bottom - space.top }));
   const pill = label?.querySelector('.room-popup-pill')?.getBoundingClientRect();
-  if (pill?.width) { bridge.labelW = pill.width; bridge.labelH = Math.max(pill.height, label!.getBoundingClientRect().top - pill.top); }
+  // A pill the loop has cut short (--sheet-pill) keeps its full width on record: the cut one would undo the cut, frame after frame.
+  if (pill?.width) { if (!label!.style.getPropertyValue('--sheet-pill')) bridge.labelW = pill.width; bridge.labelH = Math.max(pill.height, label!.getBoundingClientRect().top - pill.top); }
   bridge.invalidate?.();
 }
 
@@ -156,12 +157,17 @@ export function RoomPopup({ bridge, takeFocus, destinationLabel, minimized = fal
     if (!workspace || !cardEl) return;
     if (sheet) {
       const run = () => measureSheet(bridge, workspace, shell.current!, cardEl, label.current);
+      label.current?.style.removeProperty('--sheet-pill');
       run();
       const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(run);
       for (const item of [workspace, cardEl]) observer?.observe(item);
+      // The pill too, while it is whole: its width changes after the first measure (a font arriving), and a stale width lets it run off the screen.
+      const pill = label.current?.querySelector('.room-popup-pill');
+      const pillWatch = !pill || typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => { if (!label.current?.style.getPropertyValue('--sheet-pill')) run(); });
+      if (pill) pillWatch?.observe(pill);
       shell.current?.removeAttribute('data-docked');
       return () => {
-        observer?.disconnect();
+        observer?.disconnect(); pillWatch?.disconnect();
         workspace.style.removeProperty('--sheet-room'); workspace.style.removeProperty('--sheet-map'); shell.current?.removeAttribute('data-tall');
       };
     }
