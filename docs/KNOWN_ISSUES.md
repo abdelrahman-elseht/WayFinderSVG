@@ -409,3 +409,4 @@ What is built is described in `docs/mall/`. This list is what is missing, unprov
 ## Narrow kiosk header
 
 - Prayer room has one type only, so there is no men's and women's pair for it (D174).
+- A phone on its side (for example 844x390) counts as in the hand but is wider than 800 px, so it gets the wide layout: the page is taller than the screen and scrolls, and there is a gap where the Low reach button was (D174). Nothing overlaps.
