@@ -62,6 +62,8 @@ async function openFlow({ language = 'en' as 'en' | 'ar', wps = 2, missing = [] 
   const rooms = [...(gf as unknown as FloorData).rooms, ...(first as unknown as FloorData).rooms];
   let now = 0; let frames = 0; const due = new Map<number, FrameRequestCallback>();
   vi.spyOn(performance, 'now').mockImplementation(() => now);
+  // The idle queue's slice must end although this clock stands still, or a job that waits for a download loops for ever: every question costs 1 ms.
+  vi.stubGlobal('requestIdleCallback', (callback: IdleRequestCallback) => window.setTimeout(() => { let left = 8; callback({ didTimeout: false, timeRemaining: () => left-- }); }, 32));
   vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => { due.set(++frames, callback); return frames; });
   vi.stubGlobal('cancelAnimationFrame', (id: number) => { due.delete(id); });
   vi.stubGlobal('matchMedia', () => ({ matches: false }));
@@ -259,8 +261,6 @@ describe('a language without an installed voice', () => {
   it('the card says why in the accessibility panel, in the current language only', async () => {
     const flow = await openFlow({ language: 'ar', missing: ['ar'] });
     fireEvent.click(screen.getByTestId('a11y-button'));
-    // Real timers need the real clock too: with it standing still the idle queue's 8 ms slice never ends.
-    vi.mocked(performance.now).mockRestore();
     await act(async () => { vi.useRealTimers(); await new Promise(resolve => setTimeout(resolve, 50)); });
     expect(await screen.findByText(HINT)).toBeTruthy();
     fireEvent.click(otherLanguage());

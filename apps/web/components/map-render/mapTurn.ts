@@ -46,14 +46,13 @@ export const atDefault = (azimuth: number) => Math.abs(wrapAngle(azimuth - DEFAU
 /** The camera target on the ground and the zoom that show the whole building. */
 export interface HomeView { x: number; z: number; zoom: number }
 /**
- * The default view seen from `azimuth`: the same fit and margin in the same free area, and never closer than the default direction's.
+ * The default view seen from `azimuth`: the same fit and margin in the same free area, so it is smaller or larger than the default one as the building's turned shape allows.
  * `fallback` is the extent used when a floor has no blocks.
  */
 export function homeView(blocks: readonly MapBlock[], center: Point, fallback: FitExtent, area: { width: number; height: number }, azimuth: number, margin = 1): HomeView {
   const base = buildingFit(blocks, center) ?? { ...fallback, x: 0, z: 0 };
-  const most = defaultRefPx(base, area.width, area.height);
   const fit = atDefault(azimuth) ? base : buildingFit(blocks, center, 100, azimuth) ?? base;
-  return { x: fit.x, z: fit.z, zoom: Math.min(most, defaultRefPx(fit, area.width, area.height)) * margin };
+  return { x: fit.x, z: fit.z, zoom: defaultRefPx(fit, area.width, area.height) * margin };
 }
 /** How much a hand turn may also zoom and slide the map (fingers never keep their distance) and still leave the visitor in the whole-building view. */
 export const HAND_TURN = { zoom: .1, slide: .1 };
